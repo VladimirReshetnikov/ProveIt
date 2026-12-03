@@ -1,0 +1,349 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,enumitem,xcolor,hyperref,fancyhdr}
+\definecolor{ink}{HTML}{193B54}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={The exponential amortization law for graph tensor libraries},pdfauthor={AI-assisted research note}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\textsc{Graph tensor libraries}}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\operatorname{R}}
+\newcommand{\AR}{\widetilde{\operatorname{R}}}
+\newcommand{\GT}{\operatorname{GT}}
+\newcommand{\M}{\mathcal M}
+\newcommand{\T}{\mathcal T}
+\newcommand{\RF}{\mathcal F^{\rm rt}}
+\newcommand{\D}{\mathcal D}
+\newcommand{\E}{\mathbb E}
+\newcommand{\U}{\mathcal U}
+\newcommand{\N}{\mathcal L}
+\newcommand{\eps}{\varepsilon}
+\allowdisplaybreaks[2]
+\title{\vspace{-1em}\bfseries\color{ink} The exponential amortization law\\for graph tensor libraries\\[4pt]\large\normalfont A sharp library-size transition, uniform over fields,\\and constant-factor rank bounds for forest ensembles}
+\author{AI-assisted mathematical research note}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the all-field quadratic spectral mass bound recorded in the ProveIt theorem collection. We determine the optimal exponential direct-sum amortization of graph tensors drawn from the complete libraries of $k$-edge matchings, trees with $k$ edges, and rooted spanning forests with $k$ edges, on $n$ labeled parties. Every individual tensor has ordinary and asymptotic rank $q^k$ at bond dimension $q\ge2$. For every admissible library size $N$ the minimum possible joint asymptotic rank is, up to a factor polynomial in $n$ and logarithmic in $\log q$, exactly
+\[\max\{q^k,\ N((q+1)/2)^k\}.\]
+The lower bound applies to every library; a uniformly sampled $N$-element sublibrary attains the upper bound with high probability, simultaneously over every field. Thus the optimal savings exhibit a sharp phase transition at $N=(2q/(q+1))^k$. For complete spanning-tree and rooted-forest libraries the polynomial loss disappears: at even order the rank is within a factor $e/2$ of an explicit balanced-cut value, uniformly in $q$ and $k$. We also prove that exact additivity for any library of bipartite graph tensors is equivalent to bipartiteness of the union support, and quantify its failure in the presence of an odd cycle. The proofs combine the catalogued mass bound with the matrix-tree and matrix-forest identities, a matching recursion, and a uniform finite-net argument. No classification of the full asymptotic spectrum is needed.
+\end{abstract}
+
+\section{Statement of the library-size law}\label{sec:main}
+Fix a field $\F$, an integer alphabet $q\ge2$, and $n\ge2$ labeled parties. For a simple graph $G$ on $[n]$, possibly with isolated vertices, let $\GT_q(G)$ be the graph tensor obtained by placing a $q$-dimensional identity wire on each edge and grouping its incident half-wires at each vertex. Explicitly,
+\[
+ \GT_q(G)=\sum_{(i_e)\in[q]^{E(G)}}\bigotimes_{v=1}^n e_{(i_e:e\ni v)}.
+\]
+An isolated vertex carries a one-dimensional factor. Tensor powers always combine corresponding parties. For a nonzero tensor $T$, write $\AR_\F(T)=\lim_{h\to\infty}\R_\F(T^{\boxtimes h})^{1/h}$, where $\R$ is ordinary separated tensor rank. For a finite library $\N$ of graphs define
+\[
+ X_{\N,q}=\bigoplus_{G\in\N}\GT_q(G).
+\]
+Here direct sum uses disjoint local blocks at \emph{every} party; the library branch is fully tagged. In the rooted case the branch is indexed by the rooted forest, not just its underlying graph. A forest with $k$ edges has rank and asymptotic rank $q^k$: the explicit sum has $q^k$ terms and a bipartition crossing all edges gives a matrix of rank $q^k$. The same argument applies to any bipartite graph with $k$ edges.
+
+We use the following three complete combinatorial universes (all vertices not in the listed edges are isolated):
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Universe $\U$ & Admissible range & Cardinality $|\U|$\\
+\midrule
+$\M_{n,k}$: matchings of $k$ edges & $1\le k\le\lfloor n/2\rfloor$ & $\dfrac{n!}{(n-2k)!2^k k!}$\\[4pt]
+$\T_{n,k}$: trees on $k+1$ vertices & $1\le k\le n-1$ & $\binom{n}{k+1}(k+1)^{k-1}$\\[4pt]
+$\RF_{n,k}$: rooted spanning forests & $1\le k\le n-1$ & $\binom{n-1}{k}n^k$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the third row each connected component has exactly one distinguished root; two choices of roots of the same underlying forest give two tagged copies. The first two rows have distinct graph supports. The tree count is Cayley's formula (or the matrix-tree theorem); the rooted count is also proved in Section~\ref{sec:forests}.
+
+Set
+\[
+ a=\frac{q+1}{2},\qquad b=\frac{q-1}{q+1},\qquad \rho=\frac{a}{q},\qquad
+ D=\binom n2,\quad L=k\lceil\log_2 q\rceil,\quad B=D\lceil\log_2(L+1)\rceil.
+\]
+Define the loss factors
+\begin{align*}
+ C_{\M}(n,k,q)&=\prod_{j=0}^{k-1}\left(1+\frac b{n-2j-1}\right),\\
+ C_{\T}(n,k,q)&=(1+b/k)^k,\\
+ C_{\RF}(n,k,q)&=(1+b/(n-1))^k.
+\end{align*}
+In all cases write $C=C_{\U}(n,k,q)$.
+
+\begin{theorem}[Optimal finite library tradeoff]\label{thm:tradeoff}
+Assume Input M of Section~\ref{sec:inputs}. Let $1\le N\le |\U|$. Every $N$-element sublibrary $\N\subseteq\U$ satisfies, over every field,
+\begin{equation}\label{eq:lower}
+ \AR_\F(X_{\N,q})\ge \max\{q^k,N a^k\}.
+\end{equation}
+For every integer $s\ge1$, a uniformly sampled $N$-element sublibrary (sampling without replacement) satisfies, with probability at least $1-2^{-s}$, \emph{simultaneously for all fields},
+\begin{equation}\label{eq:upper}
+ \AR_\F(X_{\N,q})\le 2\big(2 C N a^k+(B+s)q^k\big).
+\end{equation}
+For the full library a sharper bound holds without sampling:
+\begin{equation}\label{eq:full}
+ |\U|a^k\le\AR_\F(X_{\U,q})\le C|\U|a^k.
+\end{equation}
+The loss factors obey $C_{\T},C_{\RF}\le e^b<e$ and
+\begin{equation}\label{eq:Cbound}
+ C_{\M}\le\min\left\{e^b(2k-1)^{b/2},\ \exp\!\left(\frac{bk}{n-2k+1}\right)\right\}.
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Sharp exponential transition]\label{cor:phase}
+For a fixed $q\ge2$, take $n\to\infty$, $k=k(n)$ admissible with $k/\log n\to\infty$, and $N=N(n)\le |\U|$ with $k^{-1}\ln N\to\sigma\in[0,\infty)$. Let $R_{\min}(n,k,N,q)$ be the smallest joint asymptotic rank among all such libraries over a given field. Then
+\begin{align}
+ \lim_{n\to\infty}\frac{\ln R_{\min}}{k}&=\max\{\ln q,\sigma+\ln a\},\label{eq:phase1}\\
+ \lim_{n\to\infty}\frac1k\ln\frac{Nq^k}{R_{\min}}&=\min\{\sigma,\ln(q/a)\}.\label{eq:phase2}
+\end{align}
+A single sequence of libraries can attain these rates over every field. In particular the optimal amortization factor grows exponentially in $k$ for every $\sigma>0$. For perfect matchings $n=2k$ each branch has the same local dimension $q$ at every party. For instance, at $q=2$ the transition is at $N=(4/3)^k$: below it one can save essentially the whole library-size factor at exponential scale, and above it the optimal exponential saving saturates at $(4/3)^k$.
+\end{corollary}
+\begin{proof}
+Use $s=n$ in Theorem~\ref{thm:tradeoff}. Then $\ln(B+n)=O(\ln n)$ for fixed $q$, and $\ln C=O(\ln n)$. The upper and lower bounds therefore have identical logarithms up to $O(\ln n)=o(k)$. Subtract from $\ln N+k\ln q$ to obtain \eqref{eq:phase2}. The uniform probability assertion supplies the field-independent sequence.\end{proof}
+
+\section{Imported input and spectral reduction}\label{sec:inputs}
+We accept the recent mathematical claims in the user-supplied ProveIt collection as stipulated. Only one nonclassical imported inequality is needed for our main result:
+\begin{quote}
+\textbf{Input M (quadratic spectral mass inequality).} For every fixed field and number of parties, every asymptotic spectral point $\phi$ has wire prices $d_{ij}=\log_2\phi(E_{ij}(2))$ satisfying
+\begin{equation}\label{eq:mass}
+ \sum_{i<j}u_i u_j d_{ij}\le \frac14\left(\sum_i u_i\right)^2
+ \qquad(u_i\ge0).
+\end{equation}
+Here $E_{ij}(q)$ denotes the identity wire between sites $i,j$ with trivial factors at all other sites.
+\end{quote}
+This is explicitly the mass lemma in ProveIt's \emph{An exact mass law for multipartite graph tensors} \cite{multipartite}, and equation (mass) of \emph{Rigidity and vanishing-gap hardness for asymptotic graph tensor rank} \cite{rigidity}. It follows, as those notes explain, from Zhou's all-field complete-graph upper bound $\AR_\F(\GT_2(K_r))\le2^{r^2/4}$ \cite{zhou}: for integer $u_i$, group the vertices of $K_{\sum_i u_i}$ in blocks of sizes $u_i$, erase the internal wires by local maps and evaluate the resulting tensor with $\phi$. Extend by homogeneity to rational and then real masses. The all-field version of the complete-graph result is explicitly assumed in the cited packages; we accept it rather than independently certify it. We do not use the exact rectangular multiplication formula, nor assume that all spectral metrics are Euclidean. Web family 379.1 \cite{euclidean} motivates the price formulation and is part of the inspected collection.
+
+The other substantial general theorem is classical Strassen spectral duality \cite{strassen}: on fixed-order tensors over $\F$, normalized spectral points are nonnegative semiring homomorphisms, monotone for local linear restriction, additive on direct sums, multiplicative on legwise products, and normalized by $\phi(\Delta_n(r))=r$ for the fully shared $r$-label. Their maximum on a tensor equals its asymptotic rank. A bipartition flattening rank is one such point. Since
+\[
+ \Delta_n(1)\preceq E_{ij}(2)\preceq\Delta_n(2),
+\]
+we have $0\le d_{ij}\le1$. Here $A\preceq B$ means $A$ is a local restriction of $B$. Wire dimensions multiply under legwise products, and monotonicity sandwiches $q^h$ between adjacent powers of two. Taking $h$th roots yields $\phi(E_{ij}(q))=q^{d_{ij}}$ for every integer $q\ge2$. Hence
+\begin{equation}\label{eq:spectral}
+ \AR_\F(X_{\N,q})=\max_\phi \sum_{G\in\N}\prod_{ij\in E(G)}q^{d_{ij}}.
+\end{equation}
+This formula remains valid with several tagged copies of an underlying graph. It is critical that the same spectral point evaluates all branches; replacing the maximum of a sum by the sum of maxima would erase the savings.
+
+For most of the proof only the following weaker, field-independent outer relaxation is necessary:
+\begin{equation}\label{eq:outer}
+ \D_n=\left\{d\in[0,1]^D:\ \sum_{\{i,j\}\subseteq S}d_{ij}\le\frac{|S|^2}{4}\quad\forall S\subseteq[n]\right\}.
+\end{equation}
+This follows from \eqref{eq:mass} by taking indicator masses. We do not claim the converse. All upper bounds below hold on this entire set; therefore a single probabilistic choice of library works for every field. The exact additivity criterion in Section~\ref{sec:add} additionally uses the full mass bound and the triangle inequality.
+
+\section{Universal lower bound and upper bound for matchings}
+\begin{lemma}[Averaging flattenings]\label{lem:cut}
+For every library of $N$ forests with $k$ edges per branch, $\AR_\F(X_{\N,q})\ge N a^k$. No recent imported inequality is needed for this lower bound.
+\end{lemma}
+\begin{proof}
+Assign each vertex an independent uniform bit, defining a random bipartition. For a forest $G$, the edge crossing indicators are jointly independent fair bits: prescribe all $k$ edge differences and one initial bit per component, and there is a unique vertex labeling. Thus exactly $2^{n-k}$ vertex labelings realize each prescribed crossing pattern. The flattening rank of $\GT_q(G)$ at a cut is $q^{\#\text{crossing edges}}$, since every crossing wire contributes a factor $q$ and all internal wires contribute rank one. Nontrivial cuts are spectral points; the all-on-one-side cuts have rank one for each nonzero branch. For $n\ge2$ and $k\ge1$, their value $N$ in this averaging convention is bounded by the rank of any nontrivial cut (the full direct sum would have rank one under the empty cut, so we use $N$ only as a per-branch sum, not as its empty-cut flattening rank). The expected \emph{sum of branch flattening ranks} is $N a^k$. Some nontrivial cut has sum at least this mean, because $a>1$. At a nontrivial cut the direct sum is a block diagonal matrix, so its flattening rank is exactly that sum. This proves the assertion. Restricting to one branch also yields $\AR\ge q^k$, establishing \eqref{eq:lower}.\end{proof}
+
+\begin{lemma}[A weighted edge average]\label{lem:edge}
+For any $d\in\D_n$, every vertex subset $S$ of size $r\ge2$ satisfies
+\begin{equation}\label{eq:edge}
+ \frac1{\binom r2}\sum_{\{i,j\}\subseteq S}q^{d_{ij}}
+ \le a\left(1+\frac b{r-1}\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Convexity of $q^x$ on $[0,1]$ yields $q^x\le1+(q-1)x$. By \eqref{eq:outer}, the average of $d_{ij}$ on $S$ is at most $r/(2(r-1))$. Substitution gives \eqref{eq:edge}.\end{proof}
+
+\begin{lemma}[Matching partition function]\label{lem:match}
+For every $d\in\D_n$,
+\begin{equation}\label{eq:matching}
+ \frac1{|\M_{n,k}|}\sum_{G\in\M_{n,k}}\prod_{e\in G}q^{d_e}
+ \le a^k C_{\M}(n,k,q).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Generate a uniform $k$-edge matching by choosing a uniformly random unordered edge on the remaining vertices and deleting its endpoints, repeated $k$ times. Each matching has the same number $k!$ of generation orders and every such order has the same probability. Let $P(S,j)$ denote the expected product for a uniform $j$-edge matching on $S$. Then $P(S,0)=1$ and
+\[
+ P(S,j)=\frac1{\binom{|S|}2}\sum_{e\subseteq S,\,|e|=2}q^{d_e}P(S\setminus e,j-1).
+\]
+Induct using \eqref{eq:edge} at each remaining cardinality. This gives precisely \eqref{eq:matching}. To verify \eqref{eq:Cbound}, use $\ln(1+x)\le x$ and bound the denominators from below by $1,3,\dots,2k-1$ or by $n-2k+1$. The elementary integral estimate $\sum_{j=1}^k(2j-1)^{-1}\le1+\tfrac12\ln(2k-1)$ supplies the first bound.\end{proof}
+
+\section{Trees and rooted forests: a uniform constant-factor law}\label{sec:forests}
+For a fixed $d\in\D_n$, put $w_{ij}=q^{d_{ij}}$ and form the real symmetric weighted Laplacian $A$ of the complete graph on any subset $S$ of size $r\ge2$. Thus $A_{ij}=-w_{ij}$ for $i\ne j$ and $A_{ii}=\sum_{j\ne i}w_{ij}$. It is positive semidefinite and its kernel consists of the constant vectors, since every weight is positive. If $\lambda_1,\ldots,\lambda_{r-1}$ are its positive eigenvalues, \eqref{eq:edge} gives
+\begin{equation}\label{eq:trace}
+ \frac1{r-1}\sum_{i=1}^{r-1}\lambda_i
+ =\frac{2\sum_{i<j\in S}w_{ij}}{r-1}
+ \le ra\left(1+\frac b{r-1}\right).
+\end{equation}
+
+\begin{lemma}[Tree partition function]\label{lem:tree}
+For every $d\in\D_n$,
+\begin{equation}\label{eq:tree}
+ \frac1{|\T_{n,k}|}\sum_{G\in\T_{n,k}}\prod_{e\in G}q^{d_e}
+ \le a^k(1+b/k)^k.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix a $(k+1)$-element subset $S$ and write $r=k+1$. By the weighted matrix-tree theorem \cite{kirchhoff}, the sum of the products of edge weights over its spanning trees is $r^{-1}\prod_{i=1}^{r-1}\lambda_i$. By AM--GM and \eqref{eq:trace}, this is at most $r^{-1}(ra(1+b/k))^k$. The number of such trees is $r^{r-2}=r^{k-1}$ (also by applying the same theorem to unit weights). Division gives the bound for a uniform tree on $S$. Averaging over $S$ proves \eqref{eq:tree}.\end{proof}
+
+\begin{lemma}[Rooted-forest partition function]\label{lem:forest}
+For every $d\in\D_n$,
+\begin{equation}\label{eq:forest}
+ \frac1{|\RF_{n,k}|}\sum_{G\in\RF_{n,k}}\prod_{e\in G}q^{d_e}
+ \le a^k(1+b/(n-1))^k.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use $r=n$ in \eqref{eq:trace}. The coefficient of $z^k$ in $\det(I+zA)$ equals both the $k$th elementary symmetric polynomial $e_k(\lambda_1,\ldots,\lambda_{n-1})$ and the total weight of rooted spanning forests with $k$ edges. For completeness, orient each edge arbitrarily and let $J$ be the signed incidence matrix. Write $A=J\operatorname{diag}(w_e)J^{\mathsf T}$. The coefficient expansion using Cauchy--Binet is
+\[
+ \sum_{|E'|=k}\det(J_{E'}^{\mathsf T}J_{E'})\prod_{e\in E'}w_e.
+\]
+If $E'$ contains a cycle the determinant is zero. For a forest, its squared-minor expansion is the product of its component sizes: in each component of size $h$, a nonzero maximal minor of the incidence matrix selects all but one of its $h$ rows, and each such determinant is $\pm1$ by leaf elimination. Isolated vertices have factor one. This product counts root choices and proves the coefficient identity. With unit weights the nonzero Laplacian eigenvalues are all $n$, giving $|\RF_{n,k}|=\binom{n-1}k n^k$.
+
+Maclaurin's inequality for nonnegative variables gives
+\[
+ e_k(\lambda)\le \binom{n-1}k\left(\frac{\sum_i\lambda_i}{n-1}\right)^k.
+\]
+It follows also by repeatedly equalizing a pair at fixed sum: the terms involving both variables have a nonnegative coefficient and their product increases. Combine with \eqref{eq:trace} and divide by the count. This proves \eqref{eq:forest}.\end{proof}
+
+Lemmas~\ref{lem:match}, \ref{lem:tree} and \ref{lem:forest}, applied in \eqref{eq:spectral}, prove the full-library upper bound of Theorem~\ref{thm:tradeoff}. For trees and rooted forests $C\le e^b$ since $k\le n-1$. The next result improves this to a factor at most $e/2$ relative to an explicit lower certificate.
+
+\begin{theorem}[Balanced-cut certificate for complete forest ensembles]\label{thm:constant}
+Let $n\ge2$ be even and $1\le k\le n-1$. For the complete rooted-forest library let
+\[
+ H_{n,k}=\binom{n-1}k(na)^k\left(1+\frac{bk}{n-1}\right).
+\]
+Then, uniformly in $n,k,q$ and the field,
+\begin{equation}\label{eq:forestconstant}
+ H_{n,k}\le\AR_\F(X_{\RF_{n,k},q})\le
+ H_{n,k}\frac{(1+b/(n-1))^k}{1+bk/(n-1)}\le \frac e2 H_{n,k}.
+\end{equation}
+For all labeled spanning trees (not rooted), put $H^{\rm tree}_n=q(na)^{n-2}$. Then
+\begin{equation}\label{eq:treeconstant}
+ H^{\rm tree}_n\le\AR_\F(X_{\T_{n,n-1},q})\le
+ H^{\rm tree}_n\frac{(1+b/(n-1))^{n-1}}{1+b}\le \frac e2 H^{\rm tree}_n.
+\end{equation}
+\end{theorem}
+\begin{proof}
+A balanced bipartition into two halves has $d_e=1$ on crossing edges and zero otherwise. Its complete weighted graph has edge weights $q$ across the cut and $1$ inside a half. Direct diagonalization of its Laplacian gives $na$ with multiplicity $n-2$, $nq=na(1+b)$ once, and zero once. Indeed vectors with zero sum supported in one half have eigenvalue $n(q+1)/2$, and the vector constant $+1$ and $-1$ on opposite halves has eigenvalue $nq$. Thus its $e_k$ is
+\[
+ (na)^k\left(\binom{n-2}k+(1+b)\binom{n-2}{k-1}\right)=H_{n,k}.
+\]
+It is the value of an actual flattening of the direct sum. For spanning trees the same eigenvalues give the matrix-tree value $n^{-1}(na)^{n-2}nq=H^{\rm tree}_n$. For the upper bounds apply Lemmas~\ref{lem:forest} and \ref{lem:tree}. With $t=bk/(n-1)\in[0,1)$, the ratio is at most $e^t/(1+t)\le e/2$, because the function is increasing on $[0,1]$.\end{proof}
+
+\section{Perfect matchings: exact cut series and the large-alphabet limit}
+\begin{proposition}[Explicit perfect-matching bounds]\label{prop:perfect}
+Let $n=2m$ and $k=m$. Define
+\begin{equation}\label{eq:balmatch}
+ Z_m(q)=(m!)^2\sum_{j=0}^{\lfloor m/2\rfloor}
+ \frac{q^{m-2j}}{(m-2j)!\,4^j(j!)^2}.
+\end{equation}
+Then
+\begin{equation}\label{eq:perfectbound}
+ Z_m(q)\le\AR_\F(X_{\M_{2m,m},q})\le\prod_{j=1}^m((q+1)j-1).
+\end{equation}
+For fixed $q$, as $m\to\infty$,
+\[
+ Z_m(q)\sim (2m-1)!!\,a^m\sqrt{(q+1)/2}.
+\]
+If $q=q(m)$ with $q/m\to\infty$, the joint rank is asymptotic to $m!q^m$, uniformly over fields. In particular the ratio of the sum of individual asymptotic ranks to the joint rank is then asymptotic to $2^m/\sqrt{\pi m}$.
+\end{proposition}
+\begin{proof}
+At a balanced cut, a matching with $m-2j$ crossing edges has $j$ internal edges in each half. Choose the $m-2j$ crossing vertices in each half, pair across the cut in $(m-2j)!$ ways, and match the remaining $2j$ vertices internally in each half. Multiplying by $q^{m-2j}$ gives exactly the summand of \eqref{eq:balmatch}. The upper bound is \eqref{eq:matching} multiplied by $(2m-1)!!$, since the edge average at remaining size $2j$ is at most $((q+1)j-1)/(2j-1)$.
+
+For fixed $q$, write
+\[
+ Z_m(q)=m![z^0]\left(q+(z+z^{-1})/2\right)^m
+ =\frac{m!(q+1)^m}{2\pi}\int_{-\pi}^{\pi}
+ \left(\frac{q+\cos t}{q+1}\right)^m\,dt.
+\]
+The integrand has unique maximum at $0$ and equals $\exp(-mt^2/(2(q+1))+O(mt^4))$ near zero. Rescale $t=u/\sqrt m$ and use dominated convergence on a small fixed neighborhood, with exponentially small complement; the integral is asymptotic to $\sqrt{2\pi(q+1)/m}$. Stirling's formula gives $(2m-1)!!\sim m!2^m/\sqrt{\pi m}$, establishing the stated equivalence. For growing $q$, the $j=0$ term gives $Z_m(q)\ge m!q^m$ and the upper product is at most $m!(q+1)^m$. Their ratio is at most $e^{m/q}$, which tends to one under the stated hypothesis. The final ratio follows from the same Stirling estimate.\end{proof}
+
+\section{Uniform random sublibraries}\label{sec:sampling}
+We now prove \eqref{eq:upper}. The key is that the complete-library bounds were established on the explicit outer set $\D_n$, not merely for any one field's spectrum.
+
+\begin{lemma}[A uniform sample bound]\label{lem:sample}
+Let $\U$ be a finite set of $k$-edge graphs (with distinct tags allowed), and suppose that for every $d\in\D_n$,
+\[
+ \frac1{|\U|}\sum_{G\in\U}q^{\sum_{e\in G}d_e-k}\le\mu.
+\]
+For a uniform $N$-element sample without replacement, with probability at least $1-2^{-s}$ the following inequality holds simultaneously for every $d\in\D_n$:
+\begin{equation}\label{eq:sample}
+ \sum_{G\in\N}q^{\sum_{e\in G}d_e-k}\le 2(2N\mu+B+s).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For fixed $d$, let $X_G=q^{\sum_{e\in G}d_e-k}\in[0,1]$. To bound the exponential moment of the sample sum, write $y_G=2^{X_G}$. The sample is uniform without replacement, so
+\[
+ \E\,2^{\sum_{G\in\N} X_G}
+ =\frac{e_N((y_G)_{G\in\U})}{\binom{|\U|}N}
+ \le\left(\frac1{|\U|}\sum_G y_G\right)^N
+ \le(1+\mu)^N\le 2^{2N\mu}.
+\]
+The first inequality is Maclaurin's inequality, also used in Lemma~\ref{lem:forest}. The second uses $2^x\le1+x$ for $0\le x\le1$ and the mean bound; the last uses $1+t\le e^t\le 2^{2t}$ for $t\ge0$. Markov's inequality gives, for this table, failure probability at most $2^{-B-s}$ at threshold $2N\mu+B+s$.
+
+Discretize the outer set using the grid $\{0,1/L,\ldots,1\}^D$. The number of feasible grid tables is at most $(L+1)^D\le2^B$. Therefore the threshold holds at every feasible grid table except on an event of probability at most $2^{-s}$. Given any $d\in\D_n$, round each coordinate down to a grid point $\underline d$. Nonnegative linear constraints in \eqref{eq:outer} ensure $\underline d\in\D_n$. Since $q^{k/L}\le2$,
+\[
+ q^{\sum_{e\in G}d_e-k}\le q^{k/L}q^{\sum_{e\in G}\underline d_e-k}
+ \le2q^{\sum_{e\in G}\underline d_e-k}.
+\]
+Sum over the sampled library. This proves \eqref{eq:sample} uniformly on the continuous outer set, with no assumption about its realizability by spectral points.\end{proof}
+
+Apply Lemma~\ref{lem:sample} with $\mu=C\rho^k$, using the three full-library bounds. Multiplying by $q^k$ and maximizing as in \eqref{eq:spectral} yields \eqref{eq:upper}. Together with the lower bound and the elementary estimates for $C$, this completes the proof of Theorem~\ref{thm:tradeoff}.
+
+\paragraph{A finite construction and its limitations.}
+The sampling statement is over distinct members of the indicated universe, not sampling with replacement. The same field-independent guarantee follows from the probabilistic method even without an implementation of spectral points. One could enumerate libraries and test the finite set of grid tables from the proof, using exact real algebraic comparisons (the numbers $q^{j/L}$ are algebraic). This yields a terminating deterministic search for a certified library, but is not claimed to be efficient. For large libraries the full array of coefficients is itself enormous. We do not claim a polynomial-time rank decomposition, a fast tensor contraction algorithm, or a finite-power speedup with a uniform rate of convergence. The invariant takes the tensor-power limit first for each finite library, and then the library-size asymptotics.
+
+\section{Exactly when is the direct sum additive?}\label{sec:add}
+The preceding results give exponential rates for many branches. There is also a finite structural threshold, with no sampling and no restriction to forests.
+
+\begin{theorem}[Union bipartiteness criterion]\label{thm:add}
+Let $\N=(G_1,\ldots,G_N)$ be any nonempty finite list of bipartite graphs on $[n]$, each with $k\ge1$ edges. Repeated supports are allowed as separate tags. Under Input M,
+\[
+ \boxed{\ \AR_\F(X_{\N,q})=Nq^k\quad\Longleftrightarrow\quad
+ \bigcup_{j=1}^N G_j\text{ is bipartite}.\ }
+\]
+If the union has an odd cycle of length $\ell$, then
+\begin{equation}\label{eq:oddgap}
+ \AR_\F(X_{\N,q})\le q^k\left(N-1+q^{-1/(2\ell-1)}\right)<Nq^k.
+\end{equation}
+In particular, whether the direct sum realizes any strict savings at all is decidable by a linear-time bipartiteness test on the union support.
+\end{theorem}
+\begin{proof}
+If the union is bipartite, take a cut crossing all edges. It simultaneously realizes value $q^k$ on all branches, while their rank sum is at most $Nq^k$. For the other direction, spectral wire prices obey the triangle inequality: composing the wires $E_{uv}(2)$ and $E_{vw}(2)$ by a local contraction at $v$ restricts their product to $E_{uw}(2)$. Use \eqref{eq:mass} with masses $1/2,1,1/2$ at three distinct vertices $u,v,w$ to obtain
+\[
+ \tfrac12(d_{uv}+d_{vw})+\tfrac14d_{uw}\le1.
+\]
+If both adjacent edges have price at least $1-\eps$, then $d_{uw}\le4\eps$. Write an odd cycle as $v_0v_1\cdots v_{2h}v_0$ with $\ell=2h+1$, and let $\eps$ be the largest deficit $1-d_e$ among its edges for the given spectral point. By the preceding estimate and the triangle inequality along the even path,
+\[
+ 1-\eps\le d(v_0,v_{2h})\le4h\eps.
+\]
+Consequently $\eps\ge1/(4h+1)=1/(2\ell-1)$. At least one branch contains an edge with that deficit. Its spectral evaluation is at most $q^{k-1/(2\ell-1)}$; every other branch is at most $q^k$. Maximizing gives \eqref{eq:oddgap}, proving the converse.\end{proof}
+
+\begin{corollary}[Smallest matching obstruction and exact four-party example]\label{cor:k4}
+Any two matchings, even if not perfect, have additive asymptotic rank when they have the same number of edges. Three perfect matchings can already be strictly nonadditive. On four parties the complete library of the three perfect matchings has exact joint rank $2q^2+1$ over every field.
+\end{corollary}
+\begin{proof}
+The union of two matchings has components which are paths, isolated edges or even cycles (on any cycle, edges alternate between the matchings). It is bipartite. On four vertices the three perfect matchings partition the edges of $K_4$. Their scores $z_1,z_2,z_3$ satisfy $0\le z_i\le2$ and $\sum z_i\le4$ by \eqref{eq:mass} at unit masses. The maximum of $q^{z_1}+q^{z_2}+q^{z_3}$ under these constraints is $2q^2+1$: the objective is convex and increasing, so a maximizing vertex of the constrained polytope has coordinates $(2,2,0)$ up to permutation. A balanced cut realizes exactly that vector.\end{proof}
+
+\begin{remark}[A larger exact library]
+For $n=2m$ with $m$ even, take a one-factorization of $K_{m,m}$ into $m$ perfect matchings, and combine one-factorizations of the two copies of $K_m$ pairwise into $m-1$ additional perfect matchings. The usual cyclic-shift and round-robin constructions give these factorizations (also described in the verification script). The resulting $2m-1$ matchings partition $E(K_{2m})$. Their spectral scores are in $[0,m]$ and sum to at most $m^2$. Convexity as above gives an exact rank $m q^m+(m-1)$, achieved at the prescribed balanced cut. The same elementary argument bounds every one-factorization by this value, but we do not claim equality for all one-factorizations.
+\end{remark}
+
+\section{Significance, novelty boundary, and further research}
+The catalogued multipartite mass-law paper \cite{multipartite} already constructs a same-support family with linear amortization in the number of parties. The heterogeneous matrix batching note \cite{batch} finds logarithmic savings in its own three-party format, and the universal matching-source paper \cite{universal} studies how large libraries must be to simulate targets after coarsening. Our problem is different: for an arbitrary prescribed number of distinct branches, we minimize the \emph{joint asymptotic rank} in a full matching or forest universe. The matching case keeps individual local dimensions fixed, even as the optimal saving grows exponentially in the number of parties. The principal new ingredients are the partition-function estimates, their simultaneous discretized sampling consequence, and the sharp exponential threshold. The balanced-cut tree estimates give additional finite, dimension-independent approximation guarantees; the odd-cycle criterion addresses the exact onset of savings.
+
+A targeted repository and external-literature search found related work on graph rank, spectral geometry, tensor-rank speedups and universal matching libraries, but not this specific library-size law. This is a bounded novelty assessment, not a worldwide priority claim. We have not independently verified Input M, formalized the new proofs in Lean, or resolved a previously named major open conjecture. The claims are mathematical deductions from the accepted input, not claims of measured finite-size circuit complexity. The accompanying tests check finite combinatorics, determinant identities, grid rounding, explicit lower witnesses and the scalar bounds; they do not evaluate unknown spectral points or replace the proofs.
+
+Further research questions:
+\begin{enumerate}[itemsep=2pt,topsep=3pt]
+\item Can the full perfect-matching rank be determined exactly for fixed $q$? Does the balanced-cut certificate attain the maximum for all even orders, or do fractional spectral tables improve it?
+\item Can the random sublibrary be derandomized with a succinct explicit construction at the transition, e.g. using pseudorandom permutations or combinatorial designs, without exhaustive grid search?
+\item Can the method be extended to sparse cyclic graph ensembles, where the individual rank is no longer always a cut rank and edge-crossing indicators satisfy parity constraints?
+\item Is there a corresponding uniform finite-power decomposition with a quantitative overhead and convergence rate as the number of parties grows?
+\end{enumerate}
+
+\begin{thebibliography}{99}\small
+\bibitem{multipartite} ProveIt research package, \emph{An exact mass law for multipartite graph tensors}, 3 December 2026, mass lemma and uniform amortization theorem. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/tensor-rank-and-tensor-conversion/multipartite_tensor_rank_research}{Repository source}.
+\bibitem{rigidity} ProveIt research package, \emph{Rigidity and vanishing-gap hardness for asymptotic graph tensor rank}, 3 December 2026, spectral formulation. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/tensor-rank-and-tensor-conversion/graph_tensor_rigidity}{Repository source}.
+\bibitem{euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, 24 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{Web catalog family 379}.
+\bibitem{zhou} H. Zhou, \emph{Asymptotic Spectral Geometry and the Complexity of Tensors}, 28 November 2026. \href{https://arxiv.org/abs/2611.38525}{arXiv:2611.38525}. All-field complete-graph bound as imported by \cite{multipartite}.
+\bibitem{strassen} V. Strassen, The asymptotic spectrum of tensors, \emph{J. Reine Angew. Math.} 384 (1988), 102--152.
+\bibitem{kirchhoff} R. P. Stanley, \emph{Enumerative Combinatorics}, Vol. 2, Cambridge University Press, 1999, section on the matrix-tree theorem. The rooted-forest identity used here is derived directly by Cauchy--Binet.
+\bibitem{batch} ProveIt research package, \emph{Sharp logarithmic amortization for heterogeneous matrix multiplication batches}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/tensor-rank-and-tensor-conversion/heterogeneous_matrix_batches}{Repository source}.
+\bibitem{universal} ProveIt research package, \emph{Universal under Every Coarse View}, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/tensor-rank-and-tensor-conversion/universal_tensor_sources}{Repository source}.
+\end{thebibliography}
+\end{document}

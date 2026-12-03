@@ -1,0 +1,256 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathcal R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cut}{\partial}
+\title{A universal expander amplification of Sidorenko counterexamples\\\large Fixed regular witnesses, linear edit resilience, and uniform failure of forcing}
+\author{Research note prepared for ProveIt}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the 35-vertex Sidorenko counterexample of the OpenAI mathematics catalog (family 161). We prove a transfer theorem: a single finite connected nonbipartite regular graph witnesses an exponentially strong Sidorenko deficit for a two-terminal augmentation of \emph{every} connected bipartite graph. The augmentation preserves induced subgraphs, bounded degree, expansion, and, on 2-connected inputs, 2-vertex-connectivity. The deficit survives an arbitrary linear number of edge additions and deletions on the fixed vertex set. Moreover, there is an interval of positive host densities at which all bipartite patterns in these edit neighborhoods fail forcing, with a uniform positive normalized four-cycle gap. Combining the transfer with the catalog's deterministic Ramanujan construction (family 178), every bounded-degree bipartite graph embeds as an induced subgraph in a 2-connected bounded-degree expander counterexample with only linear vertex overhead. The proof uses regular-host reduction, exact finite regularization, mixing along two paths, and a separate block-kernel interpolation. No new external conjecture is invoked; the two catalog inputs are taken as hypotheses rather than independently certified.
+\end{abstract}
+
+\section{Statements and context}
+For a finite simple graph $F$, write $v(F)=|V(F)|$, $e(F)=|E(F)|$, and $c(F)$ for its number of components, including isolated vertices. For a bounded symmetric nonnegative kernel $W$ on a probability space, put
+\[
+ t(F,W)=\E\prod_{uv\in E(F)}W(X_u,X_v),\qquad p(W)=\E W(X,Y),
+\]
+where all vertex labels are independent. For $p(W)>0$, let
+\[
+ \R(F,W)=\frac{t(F,W)}{p(W)^{e(F)}}=t(F,W/p(W)).
+\]
+For a finite simple graph $G$, use its adjacency kernel on the uniform space $V(G)$; thus $p(G)=2e(G)/v(G)^2$ and the density counts all homomorphisms, not just injections. Sidorenko's inequality says $\R(F,G)\ge 1$ for every bipartite $F$ and positive-density $G$. We take the following catalog results as given.
+
+\paragraph{Input A (family 161, \cite{sid}).} The incidence graph $H$ of the 22 triples in Appendix~\ref{sec:triples}, on 13 points, is connected and bipartite, with $v(H)=35$, $e(H)=66$. There exists a finite simple $G_0$ with $p(G_0)>0$ and $\R(H,G_0)<1$.
+
+\paragraph{Input B (family 178, \cite{ram}).} For every fixed $d\ge3$, all sufficiently large even $n$ admit a deterministic polynomial-bit-time construction of a simple $d$-regular graph with all adjacency eigenvalues on $\mathbf1^\perp$ in $(-2\sqrt{d-1},2\sqrt{d-1})$.
+
+The following result is the main new deduction. For a graph $S$ with at least two vertices let $\partial_S U$ denote the edges between $U$ and its complement and define
+\[
+ \iota(S)=\min_{0<|U|\le v(S)/2}\frac{|\partial_S U|}{|U|}.
+\]
+The edit distance of two graphs on the same vertex set is the cardinality of the symmetric difference of their edge sets.
+
+\begin{theorem}[Universal resilient amplification]\label{thm:main}
+Assume Input A. There exist a single finite simple connected nonbipartite regular graph $G$, positive integers $L,R$, and constants $\kappa,c_0,p_*,\zeta>0$ with the following properties. For every connected simple bipartite graph $S$ with $N\ge2$ vertices and $m\ge1$ edges, there is a simple bipartite graph $F=\mathcal A(S)$ containing $S$ as an induced subgraph, satisfying
+\begin{align*}
+ v(F)&=N+R(35+2L-2)m,\\
+ e(F)&=(1+R(66+2L))m,\\
+ \Delta(F)&\le\max\{(R+1)\Delta(S),7\}.
+\end{align*}
+It is bridgeless, and is 2-vertex-connected if $S$ is 2-vertex-connected. For $D=\Delta(S)$ and $C=1+R(35+2L-2)D$,
+\begin{equation}\label{eq:expand}
+ \iota(F)\ge\frac{1}{C\bigl(1+(1+D)/\iota(S)\bigr)}.
+\end{equation}
+Every simple graph $F'$ on $V(F)$ at edit distance at most $\kappa m$ satisfies
+\begin{equation}\label{eq:gap}
+ \R(F',G)\le 2^{-m}\le \exp(-c_0 v(F)).
+\end{equation}
+In particular every bipartite such $F'$ violates Sidorenko's inequality with the same host $G$. For every such bipartite $F'$ and every $0<p\le p_*$, there is a regular finite-step graphon $W$ of mean $p$ for which
+\begin{equation}\label{eq:force}
+ t(F',W)=p^{e(F')},\qquad t(C_4,W)\ge(1+\zeta)p^4.
+\end{equation}
+All the constants, including $G$, are independent of $S$ and $F'$. Given $S$ by an adjacency list, the augmentation takes $O(N+m)$ graph-construction operations with these constants fixed (or $O((N+m)\log(N+m))$ bit time for writing the labeled edges).
+\end{theorem}
+
+\begin{corollary}[Induced universality inside counterexample expanders]\label{cor:universality}
+Assume Inputs A and B. For every fixed $D_0$ there are constants $a,b,h>0$ and a deterministic polynomial-bit-time algorithm that takes any simple bipartite graph $J$ of maximum degree at most $D_0$ on $n\ge1$ vertices and produces a simple 2-vertex-connected bipartite graph $F$ containing $J$ as an induced subgraph, with
+\[
+ v(F)\le an,\qquad \Delta(F)\le b,\qquad \iota(F)\ge h.
+\]
+The graph $F$ satisfies \eqref{eq:gap} for every edit of at most $\kappa v(F)/(2+R(35+2L-2))$ edges, and the same uniform forcing conclusions hold for the bipartite members of this neighborhood. In particular there exist arbitrarily large bounded-degree expander counterexamples, with linear-size edit neighborhoods of counterexamples, all using a single regular finite witness.
+\end{corollary}
+
+The catalog's original amplification varies the \emph{host} by tensor powers while the pattern is fixed. Here the host is fixed and the \emph{patterns} vary over an entire universal construction. The expander and robustness conditions are simultaneous. The proof does not claim a regular counterexample \emph{pattern} or a counterexample of arbitrarily high girth.
+
+\section{A single finite, regular, mixing host}
+\begin{lemma}[Regular witness]\label{lem:regular}
+Under Input A, there exists a finite simple connected nonbipartite regular graph $G$ with $p(G)>0$ and $0<\R(H,G)<1$.
+\end{lemma}
+\begin{proof}
+Coregliano--Razborov's symmetric regular-host reduction \cite[Theorem 8.2]{cr} says that a positive constant-factor Sidorenko bound on all regular graphons for a fixed bipartite graph implies the full symmetric Sidorenko inequality. Its contrapositive gives a bounded symmetric nonnegative regular kernel violating the inequality for $H$. Scale it into $[0,1]$ so its positive mean is $p\in(0,1)$; homogeneity preserves the ratio. Mixing the kernel with the constant kernel $p$ by a sufficiently small positive amount preserves both regularity and strict deficit, by continuity of the finite density polynomial. We obtain a graphon $W$ with $\eta\le W\le1$, for some $\eta>0$, and row integral $p$ almost everywhere.
+
+For clarity we prove the finite regularization step rather than assuming the regular-host reduction produces a finite graph. Sample $n$ independent labels and then edges independently conditional on these labels, with probabilities $W$. Call the resulting graph $B_n$. Conditional on a single vertex's label, its degree has distribution $\operatorname{Bin}(n-1,p)$: the other labels and incident edge randomizers are independent. A Chernoff bound and a union bound give, with probability tending to one,
+\[
+ \max_x|\deg_{B_n}(x)-p(n-1)|=O(\sqrt{n\log n}).
+\]
+Also $t(H,B_n)\to t(H,W)$ in probability: the noninjective label tuples have relative mass $O(1/n)$, and the covariance of two injective tuple indicators is zero for disjoint tuples, leaving variance $O(1/n)$.
+
+Choose an integer $d_n=p(n-1)+O(1)$ with $nd_n$ even and $0<d_n<n-1$ for large $n$. Add or delete edges to make the total exactly $nd_n/2$, using $O(n^{3/2}\sqrt{\log n})$ edits. While a vertex $u$ has degree above $d_n$ and $v$ has degree below it, there exists $w\ne u,v$ adjacent to $u$ but not to $v$ (compare their neighborhoods outside $\{u,v\}$). Replace $uw$ by $vw$. This preserves simplicity and the edge total and decreases $\sum_x|\deg(x)-d_n|$ by two. The initial degree discrepancy after the first stage is still $O(n^{3/2}\sqrt{\log n})$. Hence only $o(n^2)$ edge edits are needed to reach a $d_n$-regular graph $G_n$. Changing $k$ edges changes $t(H,\cdot)$ by at most $2e(H)k/n^2$, by a union bound over the edges of a uniformly chosen vertex tuple. Consequently $p(G_n)\to p$ and $t(H,G_n)\to t(H,W)$ in probability. The strict gap survives for large $n$.
+
+We ensure the repaired graph is connected and nonbipartite. For every pair of disjoint sets of size at least $pn/3$ and every set of size at least $pn/3$, the sampled graph has at least a fixed positive multiple of $n^2$ edges respectively across the pair and internally, with probability tending to one. Indeed, conditional on the labels these counts stochastically dominate binomial variables of probabilities $\eta$; the Chernoff failure probability is $\exp(-\Omega(n^2))$ for each choice, and there are at most $3^n+2^n$ choices. The property of having a positive multiple of $n^2$ such edges survives $o(n^2)$ edits. Every component of $G_n$ has at least $d_n+1>pn/3$ vertices, ruling out disconnection. Every positive-degree regular bipartite graph has equal part sizes, so its lack of edges inside a part would violate the internal-edge property. Thus there is a suitable finite $G=G_n$. Positivity of $\R(H,G)$ follows by mapping the two sides of $H$ to the ends of any edge of $G$.
+\end{proof}
+
+Write $q=|V(G)|$, $d=\deg(G)>0$, $M=q/d$ and set
+\[
+ K(x,y)=M\,\mathbf1_{xy\in E(G)},\qquad P=A_G/d,\qquad \alpha=t(H,K)\in(0,1).
+\]
+Here $K$ has mean one and constant row integral one on the uniform probability space. Define $K^{[L]}$ to be the kernel obtained by integrating the internal vertices of a path of $L$ edges, with its endpoints fixed. Direct matrix multiplication gives
+\[
+ K^{[L]}(x,y)=q(P^L)_{xy}.
+\]
+Since $G$ is connected and nonbipartite, the symmetric stochastic matrix $P$ has nonconstant eigenvalues of absolute value at most $\lambda<1$. Hence
+\begin{equation}\label{eq:mix}
+ \max_{x,y}|K^{[L]}(x,y)-1|\le q\lambda^L.
+\end{equation}
+Set $\beta=(1+\alpha)/2\in(0,1)$, $\delta=(1-\alpha)/8$. As $0<\delta<1$, we have $\alpha(1+\delta)^2\le\alpha+3\delta<\beta$. Fix $L\ge1$ with $q\lambda^L\le\delta$ and then $R\ge1$ with
+\begin{equation}\label{eq:R}
+ M\beta^R\le 1/4.
+\end{equation}
+All choices are absolute constants once $H$ and $G$ are fixed. For computation one can test \eqref{eq:mix} directly by rational matrix powers, without approximating eigenvalues.
+
+\section{Two-terminal negative gadgets}
+Choose adjacent vertices $a,b$ of $H$. For an edge $uv$ of $S$, keep the edge $uv$ and attach $R$ private copies of $H$. In each copy connect $u$ to $a$ and $v$ to $b$ by two paths of length $L$. The $L-1$ internal vertices of each path are new and private. Different copies share only their skeleton terminals. Call the result $F=\mathcal A(S)$. Put
+\[
+ g=35+2L-2,\qquad B=66+2L.
+\]
+One copy adds $g$ vertices and $B$ edges. The bipartition of each copy can be oriented to agree with the skeleton colors: its terminals $a,b$ are opposite, and both paths have the same length. The degree and size assertions in Theorem~\ref{thm:main} follow at once.
+
+\begin{center}
+\begin{tikzpicture}[scale=1, every node/.style={font=\small}]
+\node[circle,draw,fill=black!7,inner sep=3pt] (u) at (-3,0) {$u$};
+\node[circle,draw,fill=black!7,inner sep=3pt] (v) at (3,0) {$v$};
+\draw[very thick] (u)--node[below]{original edge} (v);
+\node[draw,rounded corners,minimum width=2.3cm,minimum height=1.15cm] (h) at (0,1.5) {$H$};
+\node[circle,fill=white,draw,inner sep=2pt] (a) at (-1.15,1.5) {$a$};
+\node[circle,fill=white,draw,inner sep=2pt] (b) at (1.15,1.5) {$b$};
+\draw[thick] (u) -- node[above left]{length $L$} (a);
+\draw[thick] (b) -- node[above right]{length $L$} (v);
+\node at (0,2.45) {$R$ private copies per edge};
+\end{tikzpicture}
+
+\small One copy of the two-terminal gadget. Every edge of the skeleton is retained.
+\end{center}
+
+For fixed labels $x,y$ at $u,v$, let $Z(x,y)$ be the normalized conditional contribution from one gadget, excluding the original edge. Integrating the two paths first,
+\[
+ Z(x,y)=\E_{(z_w)_{w\in V(H)}}\left[\prod_{ij\in E(H)}K(z_i,z_j)
+ K^{[L]}(x,z_a)K^{[L]}(y,z_b)\right]\le(1+\delta)^2\alpha<\beta.
+\]
+The inequality is pointwise in $x,y$, using nonnegativity. Conditional on all skeleton labels, private gadgets are independent. Therefore
+\begin{equation}\label{eq:factor}
+ \R(F,G)=\E\prod_{uv\in E(S)}K(X_u,X_v)Z(X_u,X_v)^R
+ \le(M\beta^R)^m\le4^{-m}.
+\end{equation}
+No assumption on the correlations of skeleton labels is made. This is why the construction works for arbitrary skeletons rather than just trees or chains.
+
+\paragraph{Connectivity.} The source triple system has every point pair in exactly two faces; thus every incidence edge belongs to a 4-cycle (use any other point on its face and the second face on the pair). The face-neighbor graph, joining faces sharing a point pair, is connected, and every point occurs in a face. Hence $H$ is connected and bridgeless. In fact it is 2-vertex-connected: deleting a point still leaves the face-neighbor paths realized through at least one surviving point of each shared pair, and all other points retain a face neighbor. Deleting a face of degree three cannot disconnect a bridgeless connected graph: each resulting component would need at least two edges to that face, which would require degree at least four.
+
+In $F$, the retained edge $uv$, its two attached paths, and the edge $ab$ in a copy form a cycle, so all skeleton and path edges belong to cycles; the edges within $H$ already do. This proves bridgelessness. If $S$ is 2-connected, deleting any skeleton vertex leaves a connected skeleton and each gadget still has its other attachment; deleting a private path vertex leaves one part of that path attached to its skeleton endpoint and the other part attached to the copy, which still connects via the other path; deleting a vertex of $H$ leaves its remaining vertices connected, with at least one attachment intact. Any dangling path segment in the last case remains attached to the skeleton. Hence $F$ is 2-connected.
+
+\section{Expansion and adversarial resilience}
+\begin{lemma}[Expansion under bounded connected replacements]\label{lem:expand}
+Suppose a graph $T$ contains $S$ on distinct anchor vertices. Partition $V(T)$ into clusters indexed by $V(S)$, each containing its anchor, inducing a connected subgraph, and of size at most $C$. Then
+\[
+ \iota(T)\ge [C(1+(1+\Delta(S))/\iota(S))]^{-1}
+\]
+provided $\iota(S)>0$. Additional intercluster edges are harmless.
+\end{lemma}
+\begin{proof}
+For $0<|U|\le v(T)/2$, classify clusters as full, empty, and partial, with respective counts $f,z,r$. Write $b_U=|\partial_T U|$. Each partial cluster supplies a distinct internal cut edge, so $r\le b_U$. The skeleton boundary of the set of full anchors has size at least $\iota(S)\min(f,N-f)\ge\iota(S)\min(f,z)$ (with zero interpreted trivially). At most $\Delta(S)r$ of its edges can end in partial clusters and fail to cross $U$. Thus $\iota(S)\min(f,z)\le (1+\Delta(S))b_U$. Since both $U$ and its complement have at least $|U|$ vertices, the cluster size bound yields $|U|\le C\min(f+r,z+r)$. Combining these estimates proves the claim.
+\end{proof}
+Assign each entire private gadget to one of the two endpoints of its skeleton edge. The new vertices of the gadget together with that anchor induce a connected graph. Its cluster size is at most $C=1+RgD$. Lemma~\ref{lem:expand} gives \eqref{eq:expand}.
+
+\paragraph{Edits.} Let $k=|E(F')\triangle E(F)|$, with $a_+$ added edges. Mark a gadget bad if any of its own $B$ edges was deleted. At most $k$ gadgets are bad. Bound every new factor by $M$, every surviving skeleton factor by $M$, and all surviving original factors in each bad gadget by $M^B$. Then integrate the unspoiled private gadgets as before. If $r$ is the number of bad gadgets,
+\begin{align*}
+ \R(F',G)&\le M^m\beta^{Rm-r}M^{Br+a_+}\\
+ &\le 4^{-m}Q^k,\qquad Q=M^{B+1}/\beta>1.
+\end{align*}
+This also handles added edges joining different gadgets: they have been bounded pointwise \emph{before} integrating. No positivity of individual adjacency entries is required, and no division by an edge weight is used. Take
+\[
+ \kappa=\min\{1,\log 2/\log Q\},\qquad c_0=\frac{\log 2}{2+Rg}.
+\]
+Then $k\le\kappa m$ implies \eqref{eq:gap}, because connectedness and $N\ge2$ give $N\le2m$, so $v(F)\le(2+Rg)m$. The edit theorem does not claim that arbitrary edits preserve expansion, connectivity, or the bipartition; it asserts the density bound regardless of those properties.
+
+\section{Uniform nonforcing at common host densities}
+Let $F'$ be any bipartite member of the edit neighborhood above. Its cycle rank $\ell(F')=e(F')-v(F')+c(F')$ changes by at most one per edit. Since $F$ is connected,
+\[
+ \ell(F)=m-N+1+Rm(B-g)=m-N+1+33Rm,
+\]
+so $\ell(F')\ge(33R-\kappa)m\ge(33R-1)m$. Even if $F'$ has isolated vertices, mapping its two sides into the ends of a single edge of $G$ gives
+\begin{equation}\label{eq:lower}
+ t(F',K)\ge q^{-v(F')}M^{e(F')}\ge q^{-(2+Rg)m}>0.
+\end{equation}
+Choose a fixed integer $s\ge2$ such that $s^{33R-1}>q^{2+Rg}$. On the uniform $s$-point space define for $0\le\theta\le1$
+\[
+ B_\theta(i,j)=1-\theta+\theta s\,\mathbf1_{i=j}.
+\]
+This is a mean-one regular kernel, with $0\le B_\theta\le s$. At $\theta=1$, an edge requires equal endpoint labels; each component is monochromatic. Hence
+\[
+ t(F',B_0)=1,\qquad t(F',B_1)=s^{\ell(F')}.
+\]
+Tensor products of kernels use independent labels in the two coordinates and multiply every homomorphism density. Thus $f(\theta)=t(F',K)t(F',B_\theta)$ is a continuous polynomial, with $f(0)<1$ by \eqref{eq:gap} and $f(1)>1$ by \eqref{eq:lower} and the choice of $s$. Some $\theta_*$ satisfies $f(\theta_*)=1$. For every $0<p\le p_*=1/(Ms)$, the kernel
+\[
+ W=p\,K\otimes B_{\theta_*}
+\]
+is a $[0,1]$-valued regular step graphon of mean $p$ and has exactly the random-graph $F'$-density. The same finite support size $qs$ suffices for every $F'$ and $p$; only the interpolation parameter changes.
+
+For the four-cycle, $t(C_4,K)=\operatorname{tr}(P^4)=1+\sum_{j=2}^q\lambda_j(P)^4$. At least one nonconstant eigenvalue is nonzero, since the diagonal of $P$ is zero and its trace is zero while its constant eigenvalue is one. Put $\zeta=\operatorname{tr}(P^4)-1>0$. The normalized operator for $B_\theta$ is $\theta I+(1-\theta)\mathbf1\mathbf1^T/s$, so $t(C_4,B_\theta)=1+(s-1)\theta^4\ge1$. This gives \eqref{eq:force}. Sampling a graphon gives finite simple graphs converging in each of these fixed densities by the same tuple variance argument as in Lemma~\ref{lem:regular}. Thus for each pattern $F'$ the graphon yields an actual sequence witnessing failure of $p$-forcing. The four-cycle gap is uniform in $F'$ at every fixed $p$ in the common interval. There is no assertion that one and the same interpolation parameter works for all patterns.
+
+This completes the proof of Theorem~\ref{thm:main}.
+
+\section{Induced universality and deterministic expanders}
+We prove Corollary~\ref{cor:universality}. Use Input B with $d_0=8$. Given $J$ with $n$ vertices and a chosen bipartition, take an even $t\ge 2n$ sufficiently large for Input B, with $t=O(n)$ (the threshold is a fixed constant). Let $U$ be its 8-regular nonbipartite Ramanujan graph on $t$ vertices. Its bipartite double cover $X$ has vertices $(x,0),(x,1)$ and edges between opposite copies of adjacent vertices. The adjacency matrix is $\left(\begin{smallmatrix}0&A_U\\ A_U&0\end{smallmatrix}\right)$; its eigenvalues are $\pm\lambda_i(A_U)$. In particular $X$ is connected and its second-largest eigenvalue is at most $2\sqrt7$ (the eigenvalue $-8$ is immaterial). The elementary spectral cut estimate is
+\begin{equation}\label{eq:ramcut}
+ |\partial_X A|\ge (8-2\sqrt7)|A|(1-|A|/v(X)),\qquad \iota(X)\ge h_X=4-\sqrt7>1.
+\end{equation}
+Indeed, apply the Laplacian quadratic form to the indicator of $A$ minus its mean. Also $X$ is 2-connected: if deleting one vertex disconnects it, take a smallest remaining component $A$, with $|A|\le v(X)/2$. Every vertex in $A$ has at least seven neighbors inside $A$, so $|A|\ge8$. But the original boundary has at most eight edges, all incident to the deleted vertex, contradicting \eqref{eq:ramcut}.
+
+Start the skeleton $S$ with $X$ and a disjoint copy of $J$. Attach every vertex $j$ of $J$ to two distinct vertices of $X$ of the opposite color. Choose these anchor pairs disjoint within each side of $X$; $t\ge2n$ guarantees this. Thus $J$ is induced in $S$, $S$ is bipartite, and $\Delta(S)\le D=\max\{9,D_0+2\}$. The attachments make $S$ 2-connected: after deleting any single vertex the surviving core remains connected and every surviving new vertex retains an attachment to it. Group each new vertex into the cluster of its first core anchor. Each cluster is connected and has size at most two. Lemma~\ref{lem:expand} shows
+\[
+ \iota(S)\ge h_S=[2(1+9/h_X)]^{-1}>0.
+\]
+Here $v(S)=2t+n=O(n)$ and $e(S)\le Dv(S)/2=O(n)$. Now apply Theorem~\ref{thm:main}. Since $S$ is induced in $F$, so is $J$. The degree and expansion bounds follow with the displayed $D,h_S$; the vertex count is $O(n)$. The allowed edit threshold in the corollary is at most $\kappa m$ since $v(F)\le(2+Rg)m$. This proves all assertions.
+
+\paragraph{Algorithmic uniformity.} The existence of $G$ and the fixed integer constants can be made effective in a weak but sufficient sense: enumerate finite simple regular connected nonbipartite graphs by size and check the strict rational inequality for $H$ by exact homomorphism counting. Lemma~\ref{lem:regular} proves termination under Input A. Then compute $L$ by exact rational matrix multiplication and $R$ by \eqref{eq:R}. No quantitative bound on this initialization is claimed. A fixed initialization can be hardwired or run once; it does not depend on $J$. The core is produced using Input B, and gadget attachment is linear in the number of edges. The resulting polynomial-time statement is conditional on the two inputs, not a claim of practical efficiency of the witness search.
+
+\section{Scope, novelty, and further questions}
+\paragraph{What is new in this note.} The primary source already derives arbitrarily strong deficits for a fixed pattern by varying the host, and gives one nonforcing example. We instead prove a fixed finite regular host for an induced-universal family of large patterns; obtain expansion, 2-connectivity, and linear edit resilience; and exhibit a common positive-density interval with a uniform normalized four-cycle gap. The key step is the pointwise two-terminal contraction, rather than an inequality that holds only on average over random terminal labels. The symmetric regular-host reduction is prior work, not a new contribution. The deterministic all-size core construction is also an imported result. The supplied theorem catalog's package index and web sections were inspected selectively, not all 377 packages or thousands of statements. Targeted searches for Sidorenko amplification and expander counterexamples did not identify this combined theorem. Priority and significance remain provisional pending a wider literature review and expert verification.
+
+\paragraph{Limits.} The output patterns contain copies of $H$ and have internal degree-two vertices when $L>1$. They need not be regular or high-girth. The finite witness is existential and effectively enumerable, not numerically instantiated here. The proofs are ordinary mathematical proofs, not newly checked in Lean. The accompanying script checks the finite combinatorial input and construction identities; it does not certify the imported counterexample or replace the proof of the universal result. The graphon forcing witnesses may depend on the pattern.
+
+\paragraph{Further research.} Can a negative two-terminal gadget be constructed with no degree-two vertices, while preserving a uniform bound below one? Can a prescribed regular or high-girth expander itself be made a counterexample without an induced fixed copy of $H$? Can the finite regular witness be made small, or the terminal mixing length explicitly bounded from the rank-layer construction in family 161? Can the common forcing interval be extended to every density in $(0,1)$? Finally, a formal Lean development of the transfer theorem would isolate the imported assumptions and make the combinatorial consequences machine-checkable.
+
+\appendix
+\section{The finite pattern}\label{sec:triples}
+The following triples are transcribed from family 161, Table 1 (\cite{sid}, source \texttt{complex.tex}). Point labels are $0,\dots,12$, and each triple introduces its own face vertex. The incidence edges are the three point--face pairs for each triple.
+\begin{center}
+\begin{tabular}{r l@{\quad}r l}
+\toprule
+Face & Points & Face & Points\\\midrule
+0&0,1,3&11&3,10,11\\
+1&0,1,9&12&4,8,9\\
+2&0,2,3&13&4,8,11\\
+3&0,2,9&14&5,6,7\\
+4&1,3,10&15&5,6,11\\
+5&1,7,10&16&5,7,10\\
+6&1,7,12&17&5,10,11\\
+7&1,9,12&18&6,7,12\\
+8&2,3,4&19&6,8,11\\
+9&2,4,9&20&6,8,12\\
+10&3,4,11&21&8,9,12\\\bottomrule
+\end{tabular}
+\end{center}
+The accompanying script verifies the 33 point pairs of multiplicity two, connectedness of the face-neighbor graph, the incidence graph's vertex/edge counts, maximum degree six, and connectedness after every one-vertex deletion.
+
+\begin{thebibliography}{9}
+\bibitem{sid} OpenAI, \emph{A counterexample to Sidorenko's conjecture}, 23 September 2026, theorem \texttt{thm:main}, Table 1 and corollaries on amplification and forcing. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/161-counterexamples-to-sidorenkos/161.1-a-counterexample-to-sidorenkos.md}{ProveIt family 161.1 catalog statement}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-counterexample-to-Sidorenkos-conjecture-September-23-2026/build/sections/introduction.tex#L18-L26}{upstream theorem source}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-counterexample-to-Sidorenkos-conjecture-September-23-2026/build/sections/complex.tex}{triple table}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/161-counterexamples-to-sidorenkos/lean.md}{cataloged formalization scope}.\par
+\bibitem{cr} L. N. Coregliano and A. A. Razborov, \emph{Biregularity in Sidorenko's Conjecture}, 2021, Theorem 8.2 (symmetric regular-host reduction). \href{https://arxiv.org/abs/2108.06599}{arXiv:2108.06599}, p.~28 of the August 2021 version.\par
+\bibitem{ram} OpenAI, \emph{Deterministic nonbipartite Ramanujan graphs in every fixed degree}, 23 September 2026, theorem \texttt{thm:main}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/178-deterministic-nonbipartite-ramanujan/178.1-deterministic-nonbipartite-ramanujan.md}{ProveIt family 178.1 catalog statement}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Deterministic-nonbipartite-Ramanujan-graphs-in-every-fixed-degree-September-23-2026/build/sections/introduction.tex#L24-L34}{upstream theorem source}.\par
+\bibitem{catalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorems directory}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog}, accessed 3 December 2026. The catalog itself distinguishes extracted theorem statements from independent proof review.
+\end{thebibliography}
+\end{document}

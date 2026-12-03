@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs}
+\usepackage[margin=0.92in]{geometry}
+\setlength{\emergencystretch}{2em}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Per}{Per}
+\DeclareMathOperator{\TV}{TV}
+\newcommand{\C}{\mathbb C}\newcommand{\R}{\mathbb R}\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}
+\newcommand{\VP}{\mathsf{VP}}\newcommand{\VNP}{\mathsf{VNP}}
+\newcommand{\E}{\mathbb E}\newcommand{\Prb}{\mathbb P}
+\newcommand{\ii}{\mathrm i}
+\title{Hidden global complexity under exact local independence\\[5pt]\large Homogeneous symmetric local rules, maximally independent marginals, and one-query permanent recovery}
+\author{Research derivation for the ProveIt theorem collection}
+\date{December 3, 2026}
+\hypersetup{pdftitle={Hidden global complexity under exact local independence},pdfauthor={Research derivation for ProveIt}}
+\begin{document}
+\maketitle
+\begin{abstract}
+On an explicit $L\times L$ square torus with $N=L^2$ sites and $Q=16N$ edge labels, we construct a family of one-round randomized processes. Edge labels are independent and uniform, each vertex uses the same fully permutation-symmetric four-input rule, and each local coin is private. All $N-1$ output bits are jointly uniform, for every omitted site, and the entire law has total variation distance at most $\eta^N/2$ from uniform for any fixed rational $0<\eta<1$. The sole possibly nonzero nonconstant Fourier coefficient is a homogeneous tensor contraction. We prove an explicit affine specialization from the permanent to that coefficient: a symmetric half-edge tagging construction turns local bijections of a connected graph to itself into automorphisms, and a two-state square-grid network enforces permutation matrices. The global coefficient is $\VNP$-complete under affine substitutions and nonzero scalar rescalings; using the claimed permanent lower bound in OpenAI family 379.3, every exact likelihood circuit, even in the ordinary border model, has size $\exp(\Omega((\log N)^2/(\log\log N)^2))$. This bound persists on every nonempty relatively open set of valid local rules and, for exact computation, with division and bounded comparison control. Independently of the new catalogued results, one exact rational likelihood query suffices to recover a binary permanent in polynomial bit time. In contrast, the process is efficiently exactly sampleable and each likelihood admits a deterministic FPTAS. The algebraic transfer, local independence, one-query reduction, and approximation algorithm are proved here; the upstream superpolynomial circuit bound is an accepted premise, not re-proved.
+\end{abstract}
+
+\section{Main result and assumptions}
+A familiar obstacle in exact inference is that simple local marginals need not determine global correlations. Here the stronger phenomenon is that \emph{every proper marginal} is already known, the stochastic process is homogeneous and invariant under permutations of its local inputs, and the only undetermined correlation is computationally hard. No varying external fields, instance-dependent graph, boundary pins in the evaluated process, long-range shared randomness, or globally coordinated coin are needed.
+
+For $L\ge5$, let $H_L=C_L\square C_L$ be the undirected square torus: its sites are $(\Z/L\Z)^2$, with two neighbors in each coordinate direction. Write $N=L^2$, so $|E(H_L)|=2N$. Set $Q=16N$. A local rule is specified by a rational or real tensor $S\in\R^{[Q]^4}$ in the subspace
+\begin{equation}\label{eq:subspace}
+\mathcal W_Q=\left\{S:\ S_{a_1a_2a_3a_4}=S_{a_{\pi(1)}a_{\pi(2)}a_{\pi(3)}a_{\pi(4)}}\ (\pi\in S_4),\quad
+ \sum_{a_1=1}^Q S_{a_1a_2a_3a_4}=0\right\}.
+\end{equation}
+The second equation is required for every triple; by symmetry it holds in every leg. Fix a rational $0<\eta<1$ and impose $\|S\|_\infty\le\eta$. Independently draw $A_e\in[Q]$ uniformly for each edge. Given all labels, draw mutually independent signs $Y_v\in\{-1,1\}$ with
+\begin{equation}\label{eq:local}
+ \Prb(Y_v=y\mid A)=\frac{1+y S_{A|_{E(v)}}}{2}.
+\end{equation}
+The order of incident edges is immaterial. All conditional probabilities are in $[(1-\eta)/2,(1+\eta)/2]$. A sign is fair even conditioned on any proper subset of its four local edge labels.
+
+\paragraph{Accepted catalogued inputs.} The user requests that the claims in ProveIt be accepted. The main imported premise is OpenAI family 379.3, Theorem \texttt{thm:main} in \cite{openai-per,cat-per}, which states in characteristic zero that the degree-component border arithmetic circuit size of the order-$m$ permanent satisfies
+\begin{equation}\label{eq:input}
+ \underline L_{\C}^{[m]}(\Per_m)\ge
+ \exp\!\left(c\frac{(\log m)^2}{(\log\log m)^2}\right)
+\end{equation}
+for an absolute $c>0$ and all sufficiently large $m$. This notion allows arbitrary other output degrees and takes Zariski closure after retaining degree $m$. We also give an alternative, weaker transfer directly from family 379.2's grid lower bound \cite{openai-grid,cat-grid}. Neither input is independently validated here. The two transfers do not require any of the catalog's exact matrix multiplication exponents.
+
+\begin{theorem}[Main theorem]\label{thm:main}
+For $H_L,Q,S$ as above, let
+\begin{equation}\label{eq:kappa}
+ K_L(S)=Q^{-2N}\sum_{a:E(H_L)\to[Q]}\prod_{v\in V(H_L)} S_{a|_{E(v)}}.
+\end{equation}
+Then:
+\begin{enumerate}
+\item The distribution has the exact form
+\begin{equation}\label{eq:law}
+ \Prb(Y=y)=2^{-N}\left(1+K_L(S)\prod_{v}y_v\right).
+\end{equation}
+Every proper marginal is uniform, $|K_L(S)|\le\eta^N$, and $\TV(\mathcal L(Y),U_N)=|K_L(S)|/2$. The upper bound is attained, and the law has full support. Sampling is possible in expected polynomial bit time for explicitly given rational $S$.
+\item Over $\C$, the polynomial family $K_L$ on the complexification of $\mathcal W_Q$ is $\VNP$-complete under polynomial-size affine substitutions followed by nonzero scalar rescaling. More precisely, an explicit linear-plus-constant map $S=\Phi_L(X)$, with Gaussian rational coefficients and zero leg sums, satisfies
+\begin{equation}\label{eq:per-reduction}
+ K_L(\Phi_L(X))=Q^{-2N}(8N)4^{2N}\Per_{L-2}(X).
+\end{equation}
+The substitution need not be a real stochastic rule. The identity is a polynomial reduction; a separate real rational reduction is given in part 4.
+\item Assuming \eqref{eq:input}, the ordinary border circuit size of $K_L$, of each prescribed complete-output probability, and of the probability of one prescribed sign conditioned on the other $N-1$ signs, is
+\begin{equation}\label{eq:bound}
+ \exp\!\left(\Omega\!\left(\frac{(\log N)^2}{(\log\log N)^2}\right)\right).
+\end{equation}
+The same lower bound holds for exact arithmetic computation on every nonempty relatively open subset of the strict promise $\|S\|_\infty<\eta$. Division and bounded worst-case comparison control do not remove this lower bound. The measure is scalar arithmetic complexity, not a bit-time lower bound.
+\item Without \eqref{eq:input}, exact evaluation of a complete-output probability for real rational promised inputs is $\#\mathsf P$-hard under a polynomial-time reduction with one exact rational query. The reduction always uses the same torus and the same symmetric rule at all vertices. The rational entries have polynomial bit lengths. The same holds for $K_L$ and the indicated conditional probability.
+\item There is an unconditional deterministic fully polynomial-time relative approximation scheme for any complete-output probability or indicated conditional probability, for fixed $\eta$. There is also an additive approximation scheme for $K_L$. These are polynomial in the full input length and $1/\varepsilon$.
+\end{enumerate}
+\end{theorem}
+
+A relative error guarantee for $K_L$ itself is not asserted (the value can vanish). For the circuit claims the independent inputs can be taken to be the coordinates of the symmetric zero-marginal space; giving all entries as redundant inputs instead does not change the lower bound. The bit algorithm uses a dense rational table. The alphabet grows only linearly with the number of sites, and the number of independent scalar inputs is polynomial in $N$.
+
+\section{Local independence is exact, not asymptotic}\label{sec:local}
+The following argument works on any connected loopless graph with a centered tensor at each vertex; symmetry and homogeneity are not needed yet.
+\begin{lemma}[Boundary cancellation]\label{lem:cancel}
+For any nonempty proper set $I\subset V(H_L)$,
+\[
+ \E\prod_{v\in I}Y_v=0.
+\]
+For $I=V(H_L)$ the same expectation equals $K_L(S)$.
+\end{lemma}
+\begin{proof}
+Conditional independence in \eqref{eq:local} gives $\E[\prod_{v\in I}Y_v\mid A]=\prod_{v\in I}S_{A|_{E(v)}}$. If $I$ is nonempty and proper, connectivity gives an edge $e=uv$ crossing its boundary, with $u\in I$, $v\notin I$. The uniform label $A_e$ occurs in exactly one factor. Averaging this label with all other labels fixed makes the product zero by \eqref{eq:subspace}. For $I=V$ there is no boundary edge and the expectation is precisely \eqref{eq:kappa}.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:main}(1)]
+On the Boolean sign cube, expand the indicator of a prescribed output $y$ as $2^{-N}\prod_v(1+y_vY_v)$ and take expectations. By Lemma~\ref{lem:cancel} only the empty and full sets survive, giving \eqref{eq:law}. Summing over any omitted sign cancels the parity term and yields every proper uniform marginal. By direct bounding of the product in \eqref{eq:kappa}, $|K_L|\le\eta^N<1$. Thus the distribution has full support, and
+\[
+ \tfrac12\sum_y|\Prb(Y=y)-2^{-N}|=\tfrac12 |K_L|.
+\]
+Because $Q$ is even, choose $f:[Q]\to\{-1,1\}$ with exactly $Q/2$ values of each sign and set $S_{abcd}=\eta f(a)f(b)f(c)f(d)$. It satisfies \eqref{eq:subspace}, and each $f(A_e)$ occurs twice in the product, so $K_L=\eta^N$. This proves sharpness. Exact sampling on rational input follows by sampling each edge label with rejection from a dyadic range, and each conditional Bernoulli by rejection from the range of its denominator. Each uses an expected constant number of trials, each trial taking polynomially many random bits and bit operations in the input length. Independent random bits are used for each sampling operation.
+\end{proof}
+
+For fixed $u$ and a prescribed sign string $y$ on $V\setminus\{u\}$, the conditional law is especially transparent:
+\begin{equation}\label{eq:cond}
+ \Prb(Y_u=b\mid Y_{V\setminus\{u\}}=y)=\frac{1+bK_L(S)\prod_{v\ne u}y_v}{2}.
+\end{equation}
+Conditioning on fewer than $N-1$ signs leaves any one unobserved sign exactly fair. Any prescribed complete assignment and every last-sign conditional are therefore nonzero affine readouts of the same scalar.
+
+\section{A universal symmetric homogeneous tagging identity}\label{sec:tag}
+For a finite connected simple $d$-regular graph $H$ with $d\ge2$ and an edge-label alphabet $[q]$, let $X_{v,\alpha}$ be one independent variable for each vertex $v$ and each assignment $\alpha:E(v)\to[q]$. Its heterogeneous state-sum polynomial is
+\begin{equation}\label{eq:hetero}
+ Z_{H,q}(X)=\sum_{a:E(H)\to[q]}\prod_{v\in V(H)}X_{v,a|_{E(v)}}.
+\end{equation}
+If $S$ is a single $d$-leg tensor on $[Q]$, used at \emph{every} vertex, let $\mathcal Z_H(S)$ denote its unnormalized ordinary edge contraction, i.e. \eqref{eq:hetero} with every local tensor equal to $S$. The usual edge contraction is bilinear, not Hermitian; this distinction is essential below.
+
+\begin{theorem}[Homogenization by half-edge tags]\label{thm:tag}
+Take $Q=4q|E(H)|$. There is an explicit linear map $X\mapsto S_H(X)$ over $\Q(\ii)$ into symmetric $d$-tensors with zero sum in each leg, such that
+\begin{equation}\label{eq:tag}
+ \mathcal Z_H(S_H(X))=|\Aut(H)|\,4^{|E(H)|} Z_{H,q}(X).
+\end{equation}
+Every coordinate of $S_H(X)$ is zero or a fourth root of unity times a single variable $X_{v,\alpha}$. For fixed $d$, the map has polynomial description size in $|V(H)|+q$.
+\end{theorem}
+\begin{proof}
+For each pair $(e,a)\in E(H)\times[q]$, allocate four separate coordinates in the ambient $\C^Q$. On this block let $r=(1,-1,0,0)$ and $s=(0,0,1,-1)$, and define $w_{e,a}^+=r+\ii s$ and $w_{e,a}^-=r-\ii s$. Extend both vectors by zero off the block. Using the standard bilinear dot product,
+\begin{equation}\label{eq:gram}
+ w^+\cdot w^+=w^-\cdot w^-=0,\qquad w^+\cdot w^-=4,
+\end{equation}
+and vectors from distinct blocks have zero dot product. Each vector has coordinate sum zero. Fix an ordering of the endpoints of every edge $e$; write $w_{v,e,a}$ for $w^+$ at its first endpoint and $w^-$ at its second endpoint.
+
+At each target vertex $v$ list its incident edges as $e_1,\ldots,e_d$. Define
+\begin{equation}\label{eq:sym}
+ S_H(X)=\sum_{v\in V(H)}\sum_{\alpha:E(v)\to[q]} X_{v,\alpha}
+ \sum_{\pi\in S_d}\bigotimes_{j=1}^d w_{v,e_{\pi(j)},\alpha(e_{\pi(j)})}.
+\end{equation}
+This is an unnormalized sum over all permutations, hence fully symmetric; every leg sum vanishes term by term. Order the incident edges at each physical vertex arbitrarily to evaluate the contraction.
+
+Expand $\mathcal Z_H(S_H(X))$ by selecting one term of \eqref{eq:sym} at each physical vertex. Such a selection specifies a target vertex $f(u)$ for each physical $u$, a bijection from the edges incident to $u$ to those incident to $f(u)$, and a label on each target incidence. By \eqref{eq:gram}, a summand can be nonzero only when each physical edge joins opposite endpoints of the same target edge, with the same target edge label. In that case every edge contributes $4$. Thus the map $f:H\to H$ is a graph homomorphism locally bijective on incident edges. Its image is nonempty and closed under taking neighbors. Since the target is connected, $f$ is onto. Domain and target have the same finite number of vertices, so $f$ is bijective; it is a graph automorphism. Because $H$ is simple, the incidence maps are then determined by $f$. Conversely, each automorphism and each labeling of the target edges produces exactly one nonzero expanded summand of weight $4^{|E(H)|}\prod_v X_{v,a|_{E(v)}}$. This proves \eqref{eq:tag}.
+
+To check the coordinate claim, fix an ordered $d$-tuple of ambient coordinates. Each coordinate identifies its block $(e,a)$. A nonzero term must use $d$ distinct edges and they must have a common vertex. In a simple graph with $d\ge2$, two distinct edges have at most one common endpoint. Hence the target vertex, local edge assignment, and permutation in \eqref{eq:sym} are unique, if any exist. Each selected vector entry is $1,-1,\ii$, or $-\ii$. Their product is a fourth root of unity. Enumerating vertices, labelings and permutations, or simply constructing the dense table, takes polynomial time for fixed $d$.
+\end{proof}
+
+\paragraph{Why the complex tags are legitimate.} A real positive-definite inner product cannot give a nonzero vector of zero self-pairing. The isotropic complex vectors are used solely for an identity between formal polynomials. Real stochastic rules are still real and strictly positive in the promised region. A complex lower bound applies to real circuits by extending their constants to $\C$. Section~\ref{sec:bit} supplies an explicit real-only exact-query reduction, so the bit-hardness claim does not rely on evaluating a complex probability.
+
+\begin{lemma}[Torus automorphism count]\label{lem:aut}
+For $L\ge5$, $|\Aut(H_L)|=8L^2$.
+\end{lemma}
+\begin{proof}
+Translations, coordinate interchange, and independent coordinate sign changes give $8L^2$ distinct automorphisms. At any vertex, two opposite neighbors have only that vertex as a common neighbor, whereas two perpendicular neighbors have exactly two common neighbors (the vertex and a square's opposite corner). This follows immediately from the coordinate differences when $L\ge5$. Thus automorphisms preserve opposite pairs. After a translation and the eight directional symmetries, an arbitrary automorphism can be made to fix the origin and all its neighbors. Unique straight continuation along opposite pairs fixes the two coordinate cycles pointwise. Inductively for $1\le i,j\le L-1$, the point $(i,j)$ is the unique common neighbor of $(i-1,j)$ and $(i,j-1)$ other than $(i-1,j-1)$, so it is fixed as well. Hence the normalized automorphism is the identity.
+\end{proof}
+
+\section{A two-state permanent network on a square torus}\label{sec:per}
+Let $m=L-2$ and use the $m\times m$ square of sites $\{1,\ldots,m\}^2$ inside $H_L$. All edges have the binary alphabet $\{0,1\}$ (identified with $[2]$). In the square interpret the west and east edge labels of a site $(i,j)$ as $r_-,r_+$ and its north and south labels as $c_-,c_+$. For matrix variables $x_{ij}$ define its local table as
+\begin{equation}\label{eq:site}
+ T_{ij}(r_-,r_+,c_-,c_+)=
+ \begin{cases}
+ 1 & r_+=r_-,\ c_+=c_-,\\
+ x_{ij} & (r_-,r_+,c_-,c_+)=(0,1,0,1),\\
+ 0 & \text{otherwise}.
+ \end{cases}
+\end{equation}
+Fix every edge not internal to the square to a deterministic label: left and top boundary edges to $0$, right and bottom boundary edges to $1$, and all other such edges to $0$. These pins are enforced by the local tables of the exterior vertices, whose entries are $1$ exactly when all their incident labels equal their fixed values and $0$ otherwise. Each edge not internal to the square has at least one exterior endpoint. The pins agree at any edge shared by two exterior vertices. The graph remains a torus; pins occur only inside the heterogeneous polynomial used for a reduction.
+
+\begin{lemma}[Permanent as a binary state sum]\label{lem:per}
+With the indicated tables and pins, $Z_{H_L,2}(X)$ specializes to $\Per_m(x)$.
+\end{lemma}
+\begin{proof}
+A term that survives the local constraints has each horizontal bit nondecreasing from left to right, and each vertical bit nondecreasing from top to bottom. The only possible increase occurs simultaneously in both directions at a site with weight $x_{ij}$. Boundary conditions force exactly one increase in every row and every column. Hence the increasing sites are the positions of a permutation matrix. Conversely each permutation determines all row and column prefix bits uniquely; the exterior edges are already fixed. Thus the surviving terms are exactly the permutation monomials with multiplicity one. This argument is a formal polynomial identity, also when some of the variables are assigned zero.
+\end{proof}
+
+Combine Theorem~\ref{thm:tag} for $q=2,d=4$ with Lemmas~\ref{lem:aut} and \ref{lem:per}. Since $Q=4\cdot2\cdot2N=16N$, the resulting tensor $\Phi_L(x)$ satisfies \eqref{eq:per-reduction}. In addition every full table coordinate is $0$, a fourth root of unity, or a fourth root of unity times a single matrix variable. These coordinate-level facts will make the one-query reduction particularly simple.
+
+\section{Algebraic complexity consequences}\label{sec:algebra}
+\subsection{Coordinates and membership}
+Write $b_j=e_j-e_Q$ for $1\le j<Q$. They form a real and complex basis of the zero-sum subspace of $\C^Q$. Independent coordinates $z_I$, indexed by multisets $I$ of size four from $[Q-1]$, parametrize $\mathcal W_Q$ by
+\begin{equation}\label{eq:param}
+ S(z)=\sum_{i_1,\ldots,i_4\in[Q-1]}z_{\{i_1,i_2,i_3,i_4\}}
+ b_{i_1}\otimes b_{i_2}\otimes b_{i_3}\otimes b_{i_4}.
+\end{equation}
+Here braces indicate a multiset. The entries with all four indices below $Q$ are exactly the corresponding $z_I$. Any symmetric centered tensor is recovered from these entries by summing each missing index with a minus sign, so the map is bijective. The number of coordinates is $\binom{Q+2}{4}=O(N^4)$. In particular the promised set has nonempty relative interior: if $|z_I|<\eta/(Q-1)^4$, all entries have modulus below $\eta$.
+
+The homogeneous polynomial $K_L(S(z))$ has degree $N$ and polynomially many variables. Encode each edge label by $\lceil\log_2 Q\rceil$ Boolean bits. Each local table lookup is a polynomial-size arithmetic circuit in those bits and $z$, using products of bit equality indicators and the linear table entries. Invalid labels are given weight zero. Their product, scaled by $Q^{-2N}$, is an arithmetic circuit of size polynomial in $N$ and the $O(N\log N)$ summation bits. Summing over all bits gives precisely $K_L$, proving $\VNP$ membership. The standard $\VNP$-completeness of the permanent in characteristic different from two \cite{valiant79} and \eqref{eq:per-reduction} now imply $\VNP$-completeness under affine substitutions and nonzero scalar rescaling. We do not assert completeness under the more restrictive convention allowing only variable-or-constant substitutions without scalar factors. The same membership and completeness hold for the likelihood polynomials, by closure under affine scalar readouts (a constant term can be introduced with a single summation bit or by dividing by the number of summands in characteristic zero).
+
+\subsection{Border and exact lower bounds}
+Let $P_L(z)$ denote $K_L$, any complete-output likelihood, or any last-sign conditional, in the independent coordinates. From \eqref{eq:law} and \eqref{eq:cond}, $K_L$ is obtained from $P_L$ by a nonzero affine readout. The substitution $z_I=(\Phi_L(x))_I$ is affine and explicitly given by the preceding construction. Each coordinate is zero, a constant, or a constant times one matrix variable. Over $\C$ all constants are allowed in the arithmetic model. Composing a size-$s$ circuit with this substitution, scaling its output and subtracting the constant if needed, yields a circuit of size at most $s+\operatorname{poly}(N)$ for the permanent if $P_L$ is computed exactly. The bound also holds for ordinary border size: coefficient specialization, affine output transformation and extraction of the homogeneous degree-$m$ component are polynomial (indeed affine-linear) maps on the degree-$\le N$ coefficient space. If $P_L$ is in the Zariski closure of size-$s$ outputs of degree at most $N$, its image lies in the Zariski closure of the degree-$m$ components of circuits with size at most $s+\operatorname{poly}(N)$. This is the precise source model in \eqref{eq:input}; no claim that border limits preserve positivity is required. The same reasoning works for ordinary border circuits on the full redundant tensor entries by substituting the affine table entries directly.
+
+Since $m=L-2=\Theta(\sqrt N)$, the lower bound in \eqref{eq:input} exceeds every polynomial in $N$. Subtracting the polynomial overhead preserves its asymptotic form \eqref{eq:bound}. This proves the border claim.
+
+\begin{proposition}[Real open domains and division]\label{prop:div}
+The exact lower bound holds for arithmetic circuits with addition, subtraction, multiplication, division, and arbitrary real constants which compute $P_L$ on any nonempty open set in the real coordinate space. It also holds for algorithms with comparisons and a finite worst-case bound on scalar operations and comparisons per $L$ on that set.
+\end{proposition}
+\begin{proof}
+If a division-free circuit agrees on a nonempty open set with $P_L$, their difference is a real polynomial vanishing on an open set, hence zero identically. For a circuit with divisions that is defined there, choose $a$ in the open set. Every division denominator evaluated at $a$ is nonzero. Substitute $z=a+t(z-a)$ at the input and compute each gate modulo $t^{N+1}$ in $\R[z][t]$. Each constant term is its real value at $a$. For a series $D(t)$ with nonzero constant $d_0$, its inverse coefficients obey $u_0=d_0^{-1}$ and $u_k=-d_0^{-1}\sum_{j=1}^k d_j u_{k-j}$. Thus polynomial arithmetic with scalar constants simulates every operation at $O((N+1)^2)$ overhead. On the open set the rational output equals $P_L$; the resulting rational function identity holds over the fraction field, by clearing denominators. The output series is exactly $P_L(a+t(z-a))$ modulo $t^{N+1}$. Since this polynomial has $t$-degree at most $N$, summing the coefficients at $t=1$ computes $P_L$ identically. The polynomial simulation overhead cannot eliminate \eqref{eq:bound}.
+
+For comparisons, fix $L$ and unroll the bounded computation into its finitely many paths. On a path, all scalar expressions are rational in $z$, and all branch conditions are semialgebraic, after clearing nonzero denominators. A finite union of semialgebraic sets with empty interior cannot cover a nonempty open set (each such set has lower dimension). Some path therefore holds throughout a nonempty open subset. Along that path there is a fixed rational circuit of at most the original scalar operation bound. The preceding simulation applies. This assertion uses the usual scalar model with finitely branching comparisons and no uncharged operations such as arbitrary table oracles on real data.
+\end{proof}
+
+\subsection{Independent transfer from the grid theorem}
+The previous argument uses the stronger permanent theorem. For comparison, use the larger alphabet $Q'=8n(n+2)^2=4n|E(H_{n+2})|$ and apply Theorem~\ref{thm:tag} with $q=n$. Pin non-grid edges to label $1$ with indicator factors in the heterogeneous local tables and give all exterior sites constant indicator tables. The grid entries are independent variables, with the missing incident legs at the boundary fixed to label $1$. The resulting specialization of $\mathcal Z_H$ is a nonzero scalar multiple of the $n\times n$ grid polynomial in family 379.2, with $n$ labels per edge. By the same border argument, the full likelihood under this larger alphabet has lower bound $N^{\Omega((\log N)^{1/12})}$, using only \cite{openai-grid,cat-grid}. This also shows the homogenization applies directly to the source graph state sums, without first passing through the permanent. The stronger \eqref{eq:bound} and smaller alphabet in Theorem~\ref{thm:main} use family 379.3 instead.
+
+\section{One exact rational query recovers a permanent}\label{sec:bit}
+We now work entirely over the reals for queries, with binary input matrix $X\in\{0,1\}^{m\times m}$. The unconditional $\#\mathsf P$-hardness of computing its permanent is classical \cite{valiant79}. By the coordinate assertion after Lemma~\ref{lem:per}, write $\Phi_L(X)=A+\ii B$ with $A,B$ integer real symmetric zero-leg-sum tensors and every pair of coordinates $(A_\alpha,B_\alpha)$ in $\{(0,0),(1,0),(-1,0),(0,1),(0,-1)\}$. Put
+\[
+ F(t)=\mathcal Z_{H_L}(A+tB)=\sum_{k=0}^N c_k t^k\in\Z[t].
+\]
+For each of $Q^{2N}$ edge assignments, a product of $N$ linear factors contributes integer coefficients of magnitude at most $\binom Nk$; hence
+\begin{equation}\label{eq:height}
+ |c_k|\le C:=2^N Q^{2N}\qquad(0\le k\le N).
+\end{equation}
+Let $M=2C+1$, choose fixed rational $\delta=\eta/2$, and present the one valid rational input
+\begin{equation}\label{eq:query}
+ S=\delta(A+M^{-1}B).
+\end{equation}
+This lies strictly within the promised domain, since $\|S\|_\infty\le\delta$. It uses exactly the same local table at every site. Query the probability $p$ that every output sign is $+1$. By \eqref{eq:law} and homogeneity, exact rational arithmetic recovers
+\begin{equation}\label{eq:packed}
+ J=M^N Q^{2N}\delta^{-N}(2^N p-1)
+   =\sum_{k=0}^N c_k M^{N-k}\in\Z.
+\end{equation}
+Decode the signed digits starting at $c_N$: at each step choose the unique residue in $[-C,C]$ congruent to the current integer modulo $M$, subtract it, and divide by $M$. The uniqueness follows because $M=2C+1$; this works even for negative integers and leading zero coefficients. Having recovered all $c_k$, evaluate $F(\ii)=\sum_k c_k\ii^k$ by integer pairs. The identity \eqref{eq:tag}, Lemma~\ref{lem:aut}, and Lemma~\ref{lem:per} give
+\[
+ \Per_m(X)=\frac{F(\ii)}{8N\,4^{2N}}.
+\]
+The right side is a nonnegative integer with zero imaginary part. No stochastic oracle was queried at a complex input.
+
+For bit complexity, $\log M=O(N\log Q)$, so $S$ has polynomial-size rational entries and the dense table of $Q^4$ entries has polynomial total length in $m$. The integer $J$ has $O(N\log M+\log C)=O(N^2\log Q)$ bits. The exact oracle response itself can be encoded with polynomially many bits, because all terms have a common denominator dividing $(\mathrm{den}(\delta)M)^N Q^{2N}2^N$. Constructing the table, decoding $N+1$ signed digits, and evaluating at $\ii$ are polynomial-time bit operations. This is a one-query polynomial-time metric reduction to the function returning an exact rational likelihood. Replacing the readout $2^N p-1$ by $K_L$ or the affine conditional readout of \eqref{eq:cond} gives the other hardness claims. None of these arguments invokes \eqref{eq:input}.
+
+\section{Approximation despite exact hardness}\label{sec:approx}
+For fixed rational $0<\eta<1$ let $0<\varepsilon<1$ be the requested relative accuracy. If $\eta^N\le\varepsilon/2$, simply return the uniform probability $2^{-N}$ for a complete output or $1/2$ for the last-sign conditional. Equations \eqref{eq:law} and \eqref{eq:cond} give relative error at most
+\[
+ \frac{|K_L|}{1-|K_L|}\le\frac{\varepsilon/2}{1-\varepsilon/2}\le\varepsilon.
+\]
+For additive approximation to $K_L$ itself, return zero whenever $\eta^N\le\varepsilon$.
+
+Otherwise $N=O_\eta(\log(1/\varepsilon)+1)$, and it suffices to evaluate the contraction exactly in time $\exp(O(N))$ times polynomial input-bit cost. Here is an explicit bound, avoiding exponential dependence on the entire edge-label configuration space.
+
+Let $D$ be the product of the denominators of the explicitly supplied rational entries of $S$ (positive denominators), and $W=DS$ the integer table. If the full input length is $B_{\rm in}$, then $\log D\le B_{\rm in}$ and $|W_\alpha|\le D$. Let $a,b\in[Q]^L$ specify incoming and outgoing vertical labels on a row. Define the $Q^L\times Q^L$ integer transfer matrix
+\begin{equation}\label{eq:transfer}
+ R_{a,b}=\sum_{h\in[Q]^L}\prod_{j=1}^L W_{a_j,b_j,h_{j-1},h_j},\qquad h_0=h_L.
+\end{equation}
+Its entries sum out the horizontal periodic row labels. Summing over cyclic sequences of vertical label vectors yields
+\begin{equation}\label{eq:trace}
+ \mathcal Z_{H_L}(W)=\operatorname{tr}(R^L),\qquad
+ K_L(S)=\frac{\operatorname{tr}(R^L)}{D^N Q^{2N}}.
+\end{equation}
+Building $R$ costs $O(L Q^{3L})$ integer operations. Using ordinary matrix multiplication to compute successive powers up to $L$ costs $O(L Q^{3L})$ more. Each entry of a power $R^k$ ($k\le L$) sums at most $Q^{(2k-1)L}$ products of $kL$ entries of $W$; its bit length, and those of the partial sums in these computations, are $O(N(B_{\rm in}+\log Q)+1)$. Thus bit time is $Q^{O(L)}\operatorname{poly}(B_{\rm in},N)$. With $Q=16L^2$, $L\log Q=O(L^2)=O(N)$. When $\eta^N>\varepsilon/2$ this time is polynomial in $B_{\rm in}$ and $1/\varepsilon$, with exponent depending on fixed $\eta$. The exact result can be returned in rational form, giving the desired relative or absolute accuracy. Testing the threshold uses only rational powers of fixed rational $\eta$ and integer comparisons. This proves the stated approximation schemes without a mixing-time assumption or any imported complexity theorem.
+
+\section{Scope, distinctions, and further consequences}
+\paragraph{An exact likelihood separation with a uniform graph.} The graph is fixed by its size; only a single local table changes. Every proper marginal can be answered without reading that table, yet computing a full likelihood exactly on an open set is conditionally superpolynomial. The local stochastic rule never has zero conditional probability, even if $\eta$ is arbitrarily small. The exact sampling and approximation statements are unconditional. This does not assert hardness of sampling, numerical approximation of ordinary likelihoods, or Boolean circuit lower bounds.
+
+\paragraph{A related positive partition function.} The same proof also concerns the homogeneous positive symmetric tensor $U=1+S$ (all entries of the constant tensor are $1$). Its normalized torus contraction equals $1+K_L(S)$ by expanding the vertex product and using the boundary cancellation. Dividing $U$ by $Q^4$ makes it a normalized probability tensor with every proper marginal uniform. The contraction of that normalized tensor differs only by a known scalar. Thus the exact lower bound applies also to a strictly positive isotropic-in-the-legs vertex model arbitrarily close to the uniform product table. Here isotropic means permutation symmetry of the four index positions, not invariance under changes of basis. The relative approximation scheme follows by the same argument.
+
+\paragraph{Relation to catalogued results.} The web catalog's families 379.2 and 379.3 supply hard heterogeneous grid and permanent polynomials. The ProveIt package \emph{One weakly interacting spin model realizes the entire strict Valiant hierarchy} \cite{spin} transfers grid hardness to two-spin models on instance-dependent bipartite subcubic graphs, with variable site fields. Its assumptions and FPTAS are different. The package \emph{Exact determinant hardness at maximal incomplete independence} \cite{maxind} already establishes a global parity-biased sampler with all proper marginals uniform and a hard determinant expectation. Our new restriction is that the joint signs arise in one round on a predetermined square torus from independent nearest-neighbor labels and one fully symmetric common coin table; the hard quantity is itself a single likelihood. The tagging and two-state permanent compiler are the central additional constructions. Symmetric edge-coloring models and their orthogonal invariance are classical \cite{holant}; we do not claim the general model or invariance as new. The targeted literature and repository check is not a comprehensive priority search; novelty is proposed for the joint strengthening, not certified.
+
+\paragraph{Necessary qualifications.} The growing alphabet matters: for fixed $Q$ the number of independent table variables is constant, and any degree-$N$ polynomial in that many variables has a nonuniform polynomial-size circuit by monomial expansion (with arbitrary scalar coefficients). Our result is not a fixed-alphabet superpolynomial nonuniform lower bound. The proof uses characteristic zero; complex bilinear tags and the automorphism scalar can fail in characteristic two or other exceptional characteristics. The exact lower bound is conditional on the cited new source. A one-query $\#\mathsf P$ reduction does not by itself imply a particular unconditional time lower bound. The ordinary border statement is formal algebraic complexity, not numerical conditioning or floating-point accuracy.
+
+\paragraph{Reproducibility.} The companion \texttt{verify.py} checks the tag Gram identity and explicit tensor coordinates over Gaussian integers, small-graph contraction versus the automorphism identity, exact permanent-grid identities, the sign distribution and marginal cancellation, the row-transfer formula, and signed-radix reconstruction, using exact finite calculations. These checks are not a formal proof or an independent validation of the imported premise.
+
+\begin{thebibliography}{9}
+\bibitem{openai-per} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, November 24, 2026, Theorem \texttt{thm:main}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/build/intro.tex\#L22-L32}{Pinned theorem source}.
+\bibitem{cat-per} ProveIt, web catalog, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.3-circuit-lower-bounds-for-hamiltonian.md}{family 379.3}, inspected December 3, 2026. Blob \texttt{a96dc83692307ec16a3f01b75e42f55440d3d06b}.
+\bibitem{openai-grid} OpenAI, \emph{Paths, trees and grids separate Valiant's hierarchy}, November 24, 2026, Theorem \texttt{thm:main}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Paths-trees-and-grids-separate-Valiants-hierarchy-November-24-2026/build/intro.tex\#L40-L63}{Pinned theorem source}.
+\bibitem{cat-grid} ProveIt, web catalog, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.2-paths-trees-and-grids-separate-valiants.md}{family 379.2}, inspected December 3, 2026. Blob \texttt{2a9892c2a96e19ef6355a1b252d84e1f770716a6}.
+\bibitem{spin} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/spin_hierarchy_research_2026-12-02/paper.tex}{\emph{One weakly interacting spin model realizes the entire strict Valiant hierarchy}}, December 2, 2026.
+\bibitem{maxind} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/maximal_independence_determinant_2026-12-02/README.md}{\emph{Exact determinant hardness at maximal incomplete independence}}, December 2, 2026.
+\bibitem{valiant79} L. G. Valiant, \emph{The complexity of computing the permanent}, Theoret. Comput. Sci. 8 (1979), 189--201. \href{https://doi.org/10.1016/0304-3975(79)90044-6}{DOI}. See also L. G. Valiant, \emph{Completeness classes in algebra}, Proc. STOC (1979), 249--261.
+\bibitem{holant} \emph{The Converse of the Real Orthogonal Holant Theorem}, ICALP 2025, article 136. \href{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ICALP.2025.136}{DOI page}. Background on symmetric edge-coloring models and orthogonal invariance.
+\end{thebibliography}
+\end{document}

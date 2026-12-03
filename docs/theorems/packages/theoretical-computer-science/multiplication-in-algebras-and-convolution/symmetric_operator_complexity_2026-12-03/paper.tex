@@ -1,0 +1,591 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,enumitem}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{xcolor,hyperref,fancyhdr}
+\definecolor{navy}{RGB}{25,49,81}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Symmetric operator multiplication}\rhead{\small Research note}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\RR}{\widetilde R}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Om}{\omega_{\F}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rk}{\operatorname{rank}}
+\title{\bfseries The sharp exponent of permutation-invariant\\ matrix multiplication\\[5pt]\large A fast Schur-coordinate transform, an exact tensor-rank law,\\ and a scalar trace lower bound}
+\author{AI-assisted research note for the ProveIt theorem collection}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The algebra of permutation-invariant operators on $n$ qubits has dimension
+$\binom{n+3}{3}$, although its operators act on a space of dimension $2^n$.
+We prove that its exact arithmetic multiplication exponent in the natural
+orbit-sum coordinates is $1+\omega_{\F}$, where $\omega_{\F}$ is the square
+matrix multiplication exponent over a characteristic-zero field. The same
+holds for every fixed local operator basis, including symmetrized Pauli
+coordinates over $\mathbb C$, and for one scalar trace of a product of three
+arbitrary invariant operators. The upper bound is not merely a block-basis
+algorithm: we exhibit a weightwise fast Schur transform and its inverse,
+reducing their cost to $O_\varepsilon(n^{3+\varepsilon})$. The key is a
+factorization of the matrix-coefficient change of basis into a binomial
+transform, diagonal scalings, and polynomial evaluation in a Newton basis
+at the quadratic nodes $k(n+1-k)$. Under the stipulated ProveIt input
+$\omega_{\F}=9/4$, the exact exponent is $13/4$, or $13/12$ in the compressed
+input dimension. For every fixed split semisimple algebra we also derive
+an exact rank formula for its symmetric tensor-power algebras, their sharp
+polynomial exponent, and an explicit gamma-product leading constant.
+The recent input is assumed, not independently certified.
+\end{abstract}
+
+\section{Statements and computational model}
+Let $\F$ be a field of characteristic zero. Write
+\[
+\mathcal S_d(n)=\bigl(\Mat_d(\F)^{\otimes n}\bigr)^{\mathfrak S_n}
+=\End_{\mathfrak S_n}((\F^d)^{\otimes n}),
+\]
+where the symmetric group acts by permutation of tensor factors (or by
+conjugation on operators). Products are ordinary algebra products, not
+entrywise products or symmetrizations of the output. For a fixed basis
+$E_1,\ldots,E_{d^2}$ of $\Mat_d(\F)$ and a weak composition $\alpha$ of $n$
+into $d^2$ parts, use the orbit-sum basis
+\[
+O_\alpha=\sum_{\substack{i_1,\ldots,i_n\in[d^2]\\
+\#\{j:i_j=a\}=\alpha_a\ \forall a}}E_{i_1}\otimes\cdots\otimes E_{i_n}.
+\]
+Each distinct word occurs once. The input consists of coefficients in this
+basis, not a dense $d^n\times d^n$ array. Its dimension is
+$D_d(n)=\binom{n+d^2-1}{d^2-1}$ by the orbit count. The coordinates of the
+answer are required in the same basis. Normalizations by nonzero known
+scalar factors are equivalent at linear cost.
+
+For a finite-dimensional algebra $B$, let $T_B$ be its multiplication
+3-tensor in $B^*\otimes B^*\otimes B$. Write $R(T)$ for ordinary rank and
+$\RR(T)=\lim_{m\to\infty}R(T^{\otimes m})^{1/m}$ for asymptotic rank, with
+corresponding modes grouped. The limit exists by submultiplicativity.
+The tensor-power index $m$ in this definition is distinct from the
+symmetrization index $n$. Circuits are nonuniform straight-line programs
+with scalar field constants and $+,-,\times,/$, correct as rational-function
+identities. An exponent $e$ means that for each $\varepsilon>0$ there is a
+family of size $O_\varepsilon(n^{e+\varepsilon})$; a matching lower bound
+excludes every exponent smaller than $e$. No bit-cost, conditioning,
+finite-field function-circuit, or uniform generation of optimal square
+matrix algorithms is asserted.
+
+\begin{theorem}[Fast symmetric multiplication]\label{thm:main}
+For $d=2$ and any fixed local basis, the exact arithmetic exponent of
+multiplication in $\mathcal S_2(n)$ equals $1+\Om$. The exact rank law is
+\begin{equation}\label{eq:qubit-rank}
+\RR(T_{\mathcal S_2(n)})=\sum_{k=0}^{\lfloor n/2\rfloor}(n-2k+1)^{\Om}.
+\end{equation}
+Every formal multiplication circuit has at least half this many
+nonscalar multiplications or divisions. Under the accepted input
+$\Om=9/4$ this rank is $(2/13+o(1))n^{13/4}$; the circuit exponent is $13/4$,
+or $13/12$ measured in $D_2(n)$. The basis conversion used in the upper
+bound costs $O_\varepsilon(n^{3+\varepsilon})$ in either direction and
+requires no nonconstant divisions.
+\end{theorem}
+
+\begin{theorem}[One scalar]\label{thm:scalar}
+In the same input model, computing just $\Tr(XYZ)$ for three arbitrary
+operators in $\mathcal S_2(n)$ has exact arithmetic exponent $1+\Om$.
+Here $\Tr$ is the usual trace on the full $2^n$-dimensional physical space.
+\end{theorem}
+
+The closest algorithmic precedent we located is the polynomial-time
+simulation of symmetric quantum systems by Anschuetz, Bauer, Kiani and
+Lloyd~\cite{abkl}, who use a change from symmetrized Pauli coordinates to
+Schur blocks. We do not claim novelty for the Schur-block strategy or
+Schur--Weyl duality. The proposed contributions are the fast explicit
+weight transform, the matching all-circuit exponent in the original
+coordinates, the scalar consequence, and the general rank asymptotics.
+
+\section{Rank of semisimple algebras}
+We use the classical asymptotic spectrum theorem~\cite{strassen}: over a
+field, $\RR(T)$ is the maximum of the values of spectral points, which are
+normalized, restriction-monotone, additive on direct sums and multiplicative
+on grouped tensor products. The ProveIt web catalog's family 379.6
+records the recent square-rank theorem and a single spectral point
+attaining the square exponent simultaneously for every matrix size
+\cite{openai}. We assume those statements as stipulated. The following
+argument also explains why the dependence on the square exponent is
+unconditional given classical spectral duality.
+
+\begin{lemma}[Bilinear extraction]\label{lem:bilinear}
+If a formal circuit for a bilinear map has $q$ nonscalar multiplication
+or division gates, its tensor has rank at most $2q$.
+\end{lemma}
+\begin{proof}
+Choose a field-valued point where every denominator of the circuit is
+nonzero; it exists because $\F$ is infinite. Translate the inputs to that
+point. Keep only bidegrees $(0,0),(1,0),(0,1),(1,1)$ in the two input
+families, equivalently work in the quotient killing degrees at least two
+in either family. Every $(1,1)$ component is a linear combination of
+previous such components plus at most two new products of linear forms in
+the two families. For a product the new terms are $f_{10}g_{01}$ and
+$f_{01}g_{10}$. For a quotient $h=f/g$, compare bidegree $(1,1)$ in
+$hg=f$ and divide by the nonzero constant $g_{00}$; the new terms are
+$-h_{10}g_{01}/g_{00}$ and $-h_{01}g_{10}/g_{00}$. Linear gates add none,
+and multiplication by constants or division by a constant adds none.
+The output's translated mixed component is the original bilinear map.
+Collect the at most $2q$ products and their linear output coefficients.
+\end{proof}
+
+\begin{lemma}[Balanced sum]\label{lem:sum}
+If $B=\bigoplus_{i=1}^s\Mat_{b_i}(\F)$ is split semisimple, then
+\begin{equation}\label{eq:sum}\RR(T_B)=\sum_{i=1}^s b_i^{\Om}.\end{equation}
+In particular under the catalogued result the power is $9/4$.
+\end{lemma}
+\begin{proof}
+Let $M_b$ be the square multiplication tensor. For fixed $b\ge2$,
+$M_b^{\otimes m}\simeq M_{b^m}$. Bilinear extraction gives
+$\RR(M_b)\le b^{\Om}$. Conversely, recurse a fixed rank-$r$ algorithm
+at size $b^m$; its linear combinations cost a fixed constant per entry
+at each recursion node. Since $r\ge b^{2m}$ by flattening, the resulting
+arithmetic exponent is at most $\log_{b^m}r$ (an extra logarithmic factor
+at equality is immaterial). Pad arbitrary side lengths to powers of
+$b^m$ and let $m\to\infty$. Hence $\RR(M_b)=b^{\Om}$.
+
+For completeness, any spectral point evaluates a wire of dimension $q$
+between two of the three parties to $q^a$ for some $a\ge0$: its value
+is multiplicative and nondecreasing in integer $q$, and comparison of
+powers of $q$ and 2 gives the claimed power law. Since $M_b$ is a product
+of three such wires, its value is $b^{a_1+a_2+a_3}$. A spectral point
+maximizing $M_2$ therefore simultaneously maximizes every $M_b$. The
+multiplication tensor of $B$ is the direct sum of the $M_{b_i}$. The
+common maximizer and additivity give the lower bound in \eqref{eq:sum};
+subadditivity of asymptotic rank (or the spectral maximum formula) gives
+the reverse. This is the balanced special case of ProveIt's more general
+rectangular asymptotic sum formula~\cite{sum}.
+\end{proof}
+
+\section{The explicit two-dimensional Schur transform}\label{sec:transform}
+Set $d=2$ and use the four matrix units $E_{11},E_{12},E_{21},E_{22}$.
+Put $G=\begin{pmatrix}a&b\\c&d\end{pmatrix}$, where in this section the
+letter $d$ in $G$ is a variable, not the local dimension. The orbit
+expansion is $G^{\otimes n}=\sum_\alpha G^\alpha O_\alpha$. On the
+block indexed by $0\le k\le h=\lfloor n/2\rfloor$, take the polynomial
+representation
+\[
+\rho_k(G)=(\det G)^k\Sym^{n-2k}(G)
+\]
+in the monomial basis $x^{m-i}y^i$, $m=n-2k$. Define a linear transform
+$\Phi$ by requiring $\Phi(G^{\otimes n})=(\rho_k(G))_{k=0}^h$; this is
+well-defined by coefficient comparison in the independent variables
+$a,b,c,d$. We prove directly that $\Phi$ is an invertible algebra map
+and compute it rapidly; this also gives the usual two-dimensional
+Schur decomposition without requiring construction of a basis on the
+exponential physical space.
+
+\subsection{Weight separation}
+The row-two and column-two totals of a monomial are denoted $r,s$.
+The corresponding matrix coefficient in block $k$ has row $r-k$,
+column $s-k$ (indices start at zero), and exists precisely for
+$k\le r,s\le n-k$. By independent swaps of rows or columns of $G$,
+we can reduce the weight to $0\le r,s\le h$. On matrix coefficients such
+a swap reverses the corresponding weight and contributes the known sign
+$(-1)^k$, since $\rho_k$ of the swap matrix permutes the monomial basis
+with that scalar. The orbit-coordinate permutation and these sign
+changes cost only linear time. No transposition convention is needed.
+
+For reduced weights write $R=\min(r,s)$, $z=ad/(bc)$. The monomials of
+weight $(r,s)$ are precisely
+\begin{equation}\label{eq:monomial}
+ a^{n-r-s}b^s c^r z^t,\qquad 0\le t\le R.
+\end{equation}
+This is notation for actual monomials with nonnegative exponents,
+not a division in the algorithm. Define $f_k(z)$ by factoring out the
+common monomial in the coefficient of $x^{m-r+k}y^{r-k}$ in
+\[(ad-bc)^k(a x+c y)^{n-s-k}(b x+d y)^{s-k}.\]
+Expansion gives
+\begin{equation}\label{eq:f}
+f_k(z)=(z-1)^k\sum_{j=0}^{R-k}
+\binom{n-s-k}{r-k-j}\binom{s-k}{j}z^j,\qquad 0\le k\le R.
+\end{equation}
+If the orbit coefficient vector on this weight is $u=(u_t)_{t=0}^R$,
+its Schur-block output vector is $v_k=\sum_t [z^t]f_k(z)u_t$.
+Thus we seek a fast transform on a vector of length $R+1$, repeated
+for at most $(n+1)^2$ weights.
+
+\subsection{Binomial and Newton factorization}
+Write $w=z-1$. Let $M_{lk}=[w^l]f_k(1+w)$ for $0\le l,k\le R$.
+For $l\ge k$, use $\binom{s-k}{j}\binom{j}{l-k}
+=\binom{s-k}{l-k}\binom{s-l}{j-l+k}$ and Vandermonde's identity to get
+\begin{align}
+M_{lk}&=\binom{s-k}{l-k}\binom{n-k-l}{r-l}\label{eq:coeff}\\
+&=\frac{1}{(s-l)!(r-l)!}\,
+\frac{(s-k)!}{(n-r-k)!}\,
+\frac{(n-k-l)!}{(l-k)!}.\nonumber
+\end{align}
+It is zero for $l<k$. The diagonal entries are nonzero, so the weight
+transforms are invertible even before acceleration.
+
+The crucial factorization uses the distinct quadratic nodes
+$\xi_j=j(n+1-j)$ for $0\le j\le R$. Define
+\[
+A_l=\frac{1}{(s-l)!(r-l)!},\qquad
+C_k=\frac{(s-k)!(n-k-R)!}{(n-r-k)!(R-k)!},\qquad
+N_l(X)=\prod_{j=l+1}^{R}(\xi_j-X).
+\]
+All scalar factors are nonzero. For $k\le l$,
+\begin{align*}
+\frac{(n-k-l)!}{(l-k)!}
+&=\frac{(n-k-R)!}{(R-k)!}\prod_{j=l+1}^R (j-k)(n+1-j-k)\\
+&=\frac{(n-k-R)!}{(R-k)!}N_l(\xi_k).
+\end{align*}
+For $k>l$, the product contains the zero factor with $j=k$.
+Consequently the identity $M_{lk}=A_l C_k N_l(\xi_k)$ holds everywhere.
+
+\begin{proposition}[Fast weight transform]\label{prop:weight}
+The map $u\mapsto v$ and its inverse each use
+$O_\varepsilon((R+1)^{1+\varepsilon})$ arithmetic operations, with
+known constants depending on $n,r,s$. In particular the full transform
+and inverse cost $O_\varepsilon(n^{3+\varepsilon})$.
+\end{proposition}
+\begin{proof}
+Define
+\begin{equation}\label{eq:algorithm}
+\begin{aligned}
+b_l&=\sum_{t=0}^l(-1)^{l-t}\binom lt u_t,\\
+y_l&=A_l b_l,\\
+Q(X)&=\sum_{l=0}^R y_l N_l(X),\\
+v_k&=C_k Q(\xi_k).
+\end{aligned}
+\end{equation}
+Indeed $[z^t](z-1)^l=(-1)^{l-t}\binom lt$ and the factorization of $M$
+proves these formulas. The first line is one polynomial convolution
+after scaling: $b_l/l!=\sum_{t\le l}(u_t/t!)((-1)^{l-t}/(l-t)!)$.
+Its inverse uses the same formula with all signs positive. The second
+and fourth lines are invertible diagonal scalings. The third is
+conversion from a reversed Newton basis; the final evaluation is at
+$R+1$ distinct nodes. To invert, interpolate $Q$ from $v_k/C_k$, recover
+its Newton coefficients, undo the scalings and apply the inverse
+binomial transform.
+
+Here are the algorithmic details. Over an infinite field, polynomial
+multiplication of length $L$ costs $O_\delta(L^{1+\delta})$ for each
+$\delta>0$: split into $b$ equal blocks, evaluate the block polynomial
+at $2b-1$ fixed field points, recursively multiply, and interpolate.
+This gives exponent $\log_b(2b-1)\to1$. All interpolation constants
+are fixed; unbalanced lengths are padded. A balanced product tree
+for the linear factors $X-\xi_j$ costs $O_\delta(L^{1+\delta})$
+(up to a harmless logarithm). A Newton expansion converts to monomials
+by splitting its ordered factors in half, combining the left polynomial
+and the right polynomial multiplied by the left factor product. The
+inverse uses quotient and remainder by that monic product, recursively.
+Polynomial division by a fixed monic polynomial uses reversed-series
+inversion and multiplication; the series inverse can be computed by
+doubling the precision, or precomputed since the divisor is fixed.
+Multipoint evaluation descends a remainder tree. Interpolation uses the
+same tree: given values $q_i$, combine $q_i/P'(\xi_i)$ at leaves with
+sibling product polynomials, where $P(X)=\prod_i(X-\xi_i)$. The resulting
+polynomial is $\sum_i q_i P(X)/((X-\xi_i)P'(\xi_i))$. Each level costs
+at most $O_\delta(L^{1+\delta})$ and there are $O(\log L)$ levels.
+Taking $\delta<\varepsilon$ absorbs the logarithms. Every divisor is
+fixed and nonzero, and factorials up to $n$ can be precomputed in $O(n)$
+operations. The scales for one weight require $O(R+1)$ operations.
+Summing the weight costs over at most $(n+1)^2$ weights proves the
+bound. For $R=0$ the transform is a single scalar.
+\end{proof}
+
+\subsection{Algebra structure and change of local basis}
+The tensors $G^{\otimes n}$, with $G\in\Mat_2(\F)$, span the invariant
+algebra: if a linear functional vanishes on all of them, its coefficient
+polynomial in $a,b,c,d$ vanishes on an infinite field, so it is zero.
+For any $G,H$, $G^{\otimes n}H^{\otimes n}=(GH)^{\otimes n}$ and
+$\rho_k(GH)=\rho_k(G)\rho_k(H)$, also for singular matrices by polynomial
+identities. Bilinearity and spanning prove that $\Phi$ is an algebra
+homomorphism. Each reduced weight transform is square and invertible;
+row and column swaps handle all weights. All entries of all blocks occur
+exactly once, since their indices are $r-k,s-k$. Thus
+\begin{equation}\label{eq:schur}
+\Phi:\mathcal S_2(n)\xrightarrow{\sim}\bigoplus_{k=0}^h
+\Mat_{n-2k+1}(\F).
+\end{equation}
+This explicit proof does not expand any $2^n$-dimensional operator.
+
+\begin{lemma}[Arbitrary fixed local basis]\label{lem:basis}
+For a fixed vector space of dimension $D$, the orbit-sum coefficients
+of symmetric $n$-tensors in any two fixed bases convert in
+$O_\varepsilon(n^{D-1+\varepsilon})$ scalar operations in either direction
+when $D\ge2$.
+\end{lemma}
+\begin{proof}
+If the local change matrix is $L$, the orbit coefficient transform is the
+transpose of substitution by $L$ on degree-$n$ homogeneous polynomials,
+possibly with inverse depending on the direction. This follows by
+expanding $(\sum x_i E_i)^{\otimes n}$ and comparing coefficients, as
+above. Factor $L$ by Gaussian elimination into a fixed number (depending
+only on $D$) of coordinate permutations, scalings, and elementary shears.
+The first two act diagonally or by permutation on the monomial array.
+For a shear, fix the exponents of the other $D-2$ variables, leaving a
+homogeneous polynomial of some degree $m\le n$ in the two affected
+variables. Substitution is a univariate binomial shift, up to scaling
+and index reversal. Explicitly its transpose maps
+$u_l\mapsto \sum_{t\le l}\binom lt c^{l-t}u_t$ (or its index reversal);
+the factorial convolution in Proposition~\ref{prop:weight} applies with
+$c$ instead of $-1$. There are $O((n+1)^{D-2})$ choices of the fixed
+exponents. Each shift costs $O_\varepsilon((n+1)^{1+\varepsilon})$.
+Invert each elementary change by negating the shear or inverting the
+scaling. This proves the bound.
+\end{proof}
+
+\section{Sharp arithmetic complexity}\label{sec:complexity}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Lemma~\ref{lem:sum} to \eqref{eq:schur}, giving
+\eqref{eq:qubit-rank}. Lemma~\ref{lem:bilinear} and $R\ge\RR$ prove the
+lower bound in any coordinates, even allowing divisions. For fixed
+$\Om\ge2$, the sum is $\Theta(n^{1+\Om})$ since a positive fraction of
+its terms have side length at least $n/2$, and all are at most $n+1$.
+For the upper bound, transform both inputs by Proposition~\ref{prop:weight},
+multiply the matching blocks by square algorithms of cost
+$O_\varepsilon((n-2k+1)^{\Om+\varepsilon})$, and apply the inverse transform.
+The block cost is $O_\varepsilon(n^{1+\Om+\varepsilon})$, and both
+transform costs are $O_\varepsilon(n^{3+\varepsilon})$, which fit since
+$\Om\ge2$. Lemma~\ref{lem:basis} with $D=4$ proves the same result
+for an arbitrary fixed basis, in particular the Pauli matrices over
+$\mathbb C$. Finally the elementary Riemann sum of a power along the
+mesh of step 2 gives
+\[
+\sum_{k=0}^{\lfloor n/2\rfloor}(n-2k+1)^{\Om}
+=\frac{n^{1+\Om}}{2(1+\Om)}+O(n^{\Om}).
+\]
+Substitute $\Om=9/4$ and $D_2(n)\sim n^3/6$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:scalar}]
+Use the matrix-unit orbit basis first. If $\alpha^t$ denotes the counts
+with the two off-diagonal units exchanged, then
+\begin{equation}\label{eq:trace}
+\Tr(O_\alpha O_\beta)=\mathbf1_{\beta=\alpha^t}
+\frac{n!}{\prod_{i,j}\alpha_{ij}!}.
+\end{equation}
+Indeed, trace of a product of two matrix-unit words is 1 exactly when
+the second word is the termwise transpose of the first, and 0 otherwise.
+Thus the trace pairing is nondegenerate and the coordinate recovery
+from its dual is a permutation and nonzero diagonal scaling. For
+$Z=\sum z_\beta O_\beta$, the partial derivatives of $g(X,Y,Z)=\Tr(XYZ)$
+with respect to $z_\beta$ are $\Tr(XY O_\beta)$. Reverse-mode formal
+automatic differentiation produces them in $O(s+D_2(n))$ operations
+from a circuit of size $s$ for $g$ (Baur--Strassen~\cite{baur};
+propagate one adjoint per gate using the product and quotient rules).
+Recover $XY$ using \eqref{eq:trace} in $O(D_2(n))$ operations.
+For a different local basis, one can first convert the inputs and use
+the transpose of the known coordinate change, or reduce from the
+matrix-unit coordinates using Lemma~\ref{lem:basis}. Under the accepted
+$\Om=9/4$, the latter has strictly smaller exponent than multiplication;
+for $\Om=2$, the exponent-three lower bound follows directly from the
+fact that the trace trilinear form is nondegenerate in each mode: all
+$D_2(n)$ input variables in each mode are essential, so any fan-in-two
+circuit for the scalar uses at least $D_2(n)-1$ gates. For arbitrary
+$\Om>2$, the multiplication lower bound from Theorem~\ref{thm:main}
+and the strictly cheaper transforms give the required lower bound.
+The upper bound multiplies $X,Y$ and takes the trace pairing with $Z$,
+using \eqref{eq:trace}; basis conversion is again within the claimed
+exponent. This proves the statement for every characteristic-zero field.
+\end{proof}
+
+\begin{remark}
+The scalar problem has a dense input of three compressed coefficient
+vectors, but just one output. The lower bound is not an output-size
+argument when $\Om>2$. It comes from a nondegenerate trace pairing and
+formal differentiation. The result does not assert hardness for a
+single expectation value when the third operator is fixed or belongs
+to a low-dimensional subset, nor for approximate physical observables.
+\end{remark}
+
+\section{Symmetric powers of arbitrary split semisimple algebras}
+This section is independent of the fast two-dimensional transform. Fix
+$A=\bigoplus_{i=1}^s \Mat_{d_i}(\F)$ with $d_i\ge1$, and let
+$B_n=(A^{\otimes n})^{\mathfrak S_n}$. Write
+\[
+L=\sum_i d_i,\quad D=\sum_i d_i^2,\quad
+P=\sum_i\binom{d_i}{2}=\frac{D-L}{2},\qquad e=L-1+\Om P.
+\]
+For a partition $\lambda$ with at most $d$ rows, pad with zero rows and
+set $w_d(\lambda)=\prod_{1\le a<b\le d}(\lambda_a-\lambda_b+b-a)/(b-a)$.
+Empty products equal 1.
+
+\begin{theorem}[Exact symmetric-power rank and its leading constant]\label{thm:general}
+For every $n\ge0$,
+\begin{equation}\label{eq:general}
+\RR(T_{B_n})=\sum_{\substack{\lambda^{(i)}:\,\ell(\lambda^{(i)})\le d_i\\
+\sum_i |\lambda^{(i)}|=n}}
+\prod_i w_{d_i}(\lambda^{(i)})^{\Om}.
+\end{equation}
+As $n\to\infty$ this is $C(A,\Om)n^e(1+O(n^{-1}))$, with
+\begin{equation}\label{eq:constant}
+C(A,\omega)=\frac{1}{\Gamma(L+\omega P)}\prod_{i=1}^s
+\frac{\displaystyle\prod_{j=1}^{d_i}\Gamma(1+(d_i-j)\omega/2)
+\Gamma(1+j\omega/2)}{\displaystyle d_i!\,\Gamma(1+\omega/2)^{d_i}
+\prod_{1\le a<b\le d_i}(b-a)^\omega}.
+\end{equation}
+If $L=1$ then $A=\F$ and the statement has the evident constant value 1.
+In precomputed split-block coordinates the full scalar arithmetic
+multiplication exponent is $e$. No fast natural-coordinate transform
+for general $A$ is assumed.
+Under the accepted $\omega=9/4$ the exponent is
+$D-1+(D-L)/8$, and since $\dim B_n=\binom{n+D-1}{D-1}$,
+the exponent in the compressed dimension for $D>1$ is
+\begin{equation}\label{eq:dim}
+1+\frac{D-L}{8(D-1)}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Expand $A^{\otimes n}$ as a direct sum of matrix-algebra sectors indexed
+by words in $[s]$ of length $n$. The permutation action permutes sectors;
+its orbits are indexed by occupancy vectors $(n_1,\ldots,n_s)$ with
+sum $n$. An invariant in an orbit is determined by its representative
+component fixed by its stabilizer $\prod_i\mathfrak S_{n_i}$. Conversely
+such a component extends uniquely by permutation to the orbit, preserving
+products because the sectors are orthogonal ideals. Hence
+\[
+B_n\simeq\bigoplus_{n_1+\cdots+n_s=n}\bigotimes_{i=1}^s\mathcal S_{d_i}(n_i).
+\]
+Schur--Weyl duality over characteristic zero and the Weyl dimension
+formula~\cite{green,fulton} give
+$\mathcal S_d(m)\simeq\bigoplus_{\lambda\vdash m,\ell(\lambda)\le d}
+\Mat_{w_d(\lambda)}(\F)$. The split form over any characteristic-zero
+field follows from the rational Specht modules and the split polynomial
+representations of $\mathrm{GL}_d$, or by base extension of the rational
+Schur decomposition. Tensoring matrix algebras multiplies their sizes.
+Lemma~\ref{lem:sum} now gives \eqref{eq:general}. Independently, the
+orbit-sum basis on a local vector-space basis of $A$ gives the stated
+binomial dimension. The block-coordinate lower bound is Lemma~\ref{lem:bilinear};
+the upper bound uses square algorithms with fixed exponent slack.
+All block sizes are $O(n^P)$ and hence the sum of their costs with
+exponent $\Om+\delta$ is at most $O(n^{P\delta})$ times the sum in
+\eqref{eq:general}. The number of blocks is already bounded by that sum.
+If $P=0$, the algebra is a product of copies of $\F$ and multiplication
+is coordinatewise, with the same conclusion.
+
+For the asymptotics use the simplex $\Sigma$ of nonnegative coordinates
+$x_{i,a}$ with sum 1, ordered within each group
+$x_{i,1}\ge\cdots\ge x_{i,d_i}$. Integrate in the first $L-1$ coordinates,
+eliminating the last; this is lattice-normalized measure, not Euclidean
+surface measure. For $x_{i,a}=\lambda^{(i)}_a/n$,
+\[
+n^{-P}\prod_i w_{d_i}(\lambda^{(i)})
+=\prod_i\prod_{a<b}\frac{x_{i,a}-x_{i,b}+(b-a)/n}{b-a}.
+\]
+The right side differs uniformly by $O(n^{-1})$ from its limit; all
+factors are bounded and nonnegative. Since $\Om\ge2$, taking the
+$\Om$-power preserves the uniform $O(n^{-1})$ error. The limiting
+integrand is Lipschitz on the compact simplex, whose planar faces have
+only $O(n^{L-2})$ boundary grid cells. The lattice Riemann sum therefore
+has error $O(n^{-1})$ after normalization. The integral is strictly
+positive (there is an open region of strict within-group inequalities).
+This proves the stated asymptotic with the constant equal to
+\[
+\int_\Sigma\prod_i\prod_{a<b}
+\left(\frac{x_{i,a}-x_{i,b}}{b-a}\right)^\Om\,dx.
+\]
+To evaluate it, remove the ordering restriction and divide by
+$\prod_i d_i!$, since the absolute Vandermonde integrand is symmetric
+within groups and ties have measure zero. On the nonnegative orthant,
+write $t=\sum_{i,a}y_{i,a}$ and $y=tx$, with Jacobian $t^{L-1}$.
+The homogeneous Vandermonde weight contributes $t^{\Om P}$, so its
+exponential-weight integral equals $\Gamma(L+\Om P)$ times its simplex
+integral. The orthant integral factors over groups. The Laguerre--Selberg
+integral (DLMF 5.14.5~\cite{dlmf}) for $d$ variables, with parameters
+$a=1$ and $c=\Om/2$, is
+\[
+\int_{[0,\infty)^d} e^{-\sum y_j}\prod_{a<b}|y_a-y_b|^{\Om}\,dy
+=\prod_{j=1}^{d}\frac{\Gamma(1+(d-j)\Om/2)\Gamma(1+j\Om/2)}
+{\Gamma(1+\Om/2)}.
+\]
+Include the Weyl denominators to obtain \eqref{eq:constant}. Substitution
+of $\Om=9/4$ yields $e=D-1+(D-L)/8$, proving \eqref{eq:dim}.
+\end{proof}
+
+\begin{corollary}[Fixed local dimension]\label{cor:d}
+For $A=\Mat_d(\F)$, the block-coordinate exponent under the accepted
+input is $d-1+9d(d-1)/8$. The rank overhead relative to the compressed
+dimension has exponent $d/(8(d+1))$ for $d\ge2$. In particular:
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}\toprule
+Local $d$ & Dimension exponent & Multiplication exponent & Relative exponent\\\midrule
+2 & 3 & $13/4$ & $13/12$\\
+3 & 8 & $35/4$ & $35/32$\\
+4 & 15 & $33/2$ & $11/10$\\
+5 & 24 & $53/2$ & $53/48$\\\bottomrule
+\end{tabular}
+\end{center}
+Only the $d=2$ assertion is proved here for arbitrary fixed local
+orbit-sum coordinates. The other rows describe tensor rank and the
+arithmetic exponent in split-block coordinates.
+\end{corollary}
+
+\section{Consequences, interpretation, and reproducibility}
+\paragraph{A reduction equivalence.} The formula $1+\Om$ for qubit
+operators, not just the conditional numerical value $13/4$, is a useful
+barrier: an exponent below $13/4$ for exact multiplication of arbitrary
+symmetrized Pauli inputs would force a square matrix multiplication
+exponent below $9/4$. This conclusion relies on exact formal arithmetic,
+not on quantum state preparation or physical measurements. It is not a
+statement about $\mathrm P$ versus $\mathrm{BQP}$.
+
+\paragraph{Where the new upper bound enters.} Schur--Weyl duality gives
+$O(n)$ blocks of side $O(n)$ for qubits; a dense weightwise coordinate
+change might cost $O(n^4)$, exceeding the predicted block exponent.
+The factorization \eqref{eq:algorithm} avoids that bottleneck by sharing
+work via binomial convolution and Newton evaluation. The lower bound
+applies to arbitrary circuits, so even algorithms mixing distinct
+Schur sectors cannot improve the exponent under the accepted premise.
+
+\paragraph{Scope of the source review.} Both the main ProveIt theorem
+index and the \texttt{web} subdirectory were inspected using GitHub.
+The OpenAI family 379.6 statement of the square exponent is the only
+new numerical premise used. The nearby asymptotic sum formula package
+was inspected; it already covers split semisimple algebras in general,
+so Lemma~\ref{lem:sum} is not claimed as a new result. The new applications
+are to permutation-invariant powers, their asymptotics and especially
+the fast original-coordinate transform. A targeted search for Schur
+algebras, symmetric operator simulation and the change of basis found
+prior polynomial-time Schur methods~\cite{abkl} and classical representation
+theory, but does not establish worldwide priority. No Lean formalization,
+peer review, or independent proof of the catalogued exponent is claimed.
+
+\paragraph{Computational supplement.} The accompanying \texttt{verify.py}
+uses exact rational arithmetic to verify \eqref{eq:coeff}, the Newton
+factorization, forward/inverse transformations including swaps, and
+multiplication against dense operators for small $n$. It also checks the
+trace pairing and Weyl dimension-sum identities. These are regression
+checks, not a proof of the asymptotic claims. The reference implementation
+uses elementary polynomial arithmetic for small examples, not the fast
+polynomial or square matrix multiplication algorithms in the theorem.
+The complete complexity analysis is in Proposition~\ref{prop:weight}
+and Theorem~\ref{thm:main}.
+
+\begin{thebibliography}{9}
+\bibitem{openai} OpenAI, \emph{The matrix multiplication exponent is nine
+fourths}, 24 November 2026, family 379.6, Theorem \texttt{thm:square},
+Corollary \texttt{cor:tight}, Corollary \texttt{cor:extremal-price}.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{Pinned source};
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{ProveIt statement catalog}.
+\bibitem{sum} ProveIt research collection, \emph{The exact asymptotic sum
+formula for matrix multiplication}, 1 December 2026, Theorem 5.2.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/tensor-rank-and-tensor-conversion/asymptotic_sum_formula}{Package}.
+\bibitem{strassen} V. Strassen, The asymptotic spectrum of tensors,
+\emph{J. Reine Angew. Math.} 384 (1988), 102--152.
+\bibitem{abkl} E. R. Anschuetz, A. Bauer, B. T. Kiani and S. Lloyd,
+Efficient classical algorithms for simulating symmetric quantum systems,
+\emph{Quantum} 7 (2023), 1189. \href{https://doi.org/10.22331/q-2023-11-28-1189}{DOI}.
+\bibitem{green} J. A. Green, \emph{Polynomial Representations of GL$_n$},
+2nd ed., Springer, 2007.
+\bibitem{fulton} W. Fulton and J. Harris, \emph{Representation Theory:
+A First Course}, Springer, 1991.
+\bibitem{baur} W. Baur and V. Strassen, The complexity of partial
+derivatives, \emph{Theoret. Comput. Sci.} 22 (1983), 317--330.
+\bibitem{dlmf} NIST Digital Library of Mathematical Functions,
+\href{https://dlmf.nist.gov/5.14.E5}{Eq. 5.14.5}, Selberg-type integrals.
+\end{thebibliography}
+\end{document}

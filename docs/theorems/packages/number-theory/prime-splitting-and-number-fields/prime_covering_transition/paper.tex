@@ -1,0 +1,261 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Ee}{\mathbb E}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\I}{\mathsf I}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\setlength{\emergencystretch}{2em}
+\title{\textbf{A Poisson--Gumbel--Gaussian transition in repeated arithmetic covering arrays}\\[4pt]\large Growing multiplicity, common shocks, and an exact fluctuation law}
+\author{AI-assisted research note}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We combine two recent ProveIt results on partial and repeated prime-splitting coverage. In a family of $r$ totally real $S_4$-fields, require every splitting pattern on every $(r-s)$-subset to occur at least $m$ times. Write $H=\log\binom rs$, $w=1/24$, and assume $s\to\infty$, $s\le r^{1/3}$, $m/H\to a>0$. When $w^sH\to c<\infty$, the centered completion index converges to a Gumbel variable plus an independent, scaled Poisson variable and a deterministic drift. The number of deficient subsets has a mixed-Poisson law. When $w^sH\to\infty$, a different deterministic centering and a growing fluctuation scale yield a Gaussian limit. A bivariate tilted local bound proves that nonglobal overlaps do not affect these limits, even at large multiplicity. The probability theorems are unconditional; the arithmetic statements use the accepted finite-prime sampling theorem and an iterated field-height limit. The result is a candidate new contribution; historical priority and formal verification are not certified.
+\end{abstract}
+
+\section{Input, problem, and main results}
+The partial-covering paper \cite{partial} treats $m=1$ and identifies a shared shock: a prime split completely in every field satisfies all completely split partial requirements at once. The repeated-full-word paper \cite{repeat} treats $s=0$ and finds a different competition between rare full words. We address the previously untreated combination $s\to\infty$ and $m\asymp\log\binom rs$. The arithmetic model is precisely the sampling input of \cite{partial,gumbel}, not a new equidistribution claim.
+
+Let $f_n(X)=X^4-6nX^2+X+1$ and
+\[
+ F(n)=16(6n)^4+4(6n)^3-128(6n)^2-144(6n)+229.
+\]
+Sample an ordered $r$-tuple uniformly from $1\le n_i\le T$ with $F(n_i)$ squarefree and their classes independent in $\Q^\times/\Q^{\times 2}$. Let $K_i=\Q[X]/(f_{n_i})$. The accepted theorem gives totally real $S_4$-fields with product Galois group of their normal closures. At every fixed finite set of rational primes, their splitting labels converge as $T\to\infty$ to independent rows, with independent coordinates within each row. Writing $p_j$ for the $j$th prime, the five unramified labels have limiting weights
+\[
+ (w,6w,3w,8w,6w),\qquad w=1/24,
+\]
+where the first label $\I$ means complete splitting. The row-$j$ probabilities $q_{j,b}$ satisfy $q_{j,b}=w_b+O(j^{-1/2})$, and $\eta=\sup_j q_{j,\I}<1$. There can be an extra ramification label, not required in any pattern. All constants are independent of $r$. This is Input (A) of \cite{partial}, which cites the squarefree quartic theorem \cite{sf} and totally real ERH \cite{erh}. We take that input as given, as requested.
+
+For an omitted set $S\subseteq[r]$, $|S|=s$, and a prescribed unramified word on $[r]\setminus S$, count all rows realizing that word. Let $J=J_{r,s}^{(m)}$ be the first row index when every such count is at least $m$; $J_T$ is the analogous prime index in the field experiment. A row can contribute to many requirements. Set
+\begin{equation}\label{setup}
+ t=r-s,\quad M=\binom rs,\quad H=\log M,\quad u=w^s,\quad \alpha=w^t,\quad l=m-1.
+\end{equation}
+Throughout we assume $r\to\infty$, $s\to\infty$, $s\le r^{1/3}$, and $m/H\to a\in(0,\infty)$. Hence $H=o(r)$, $H/\log r\to\infty$, and $u\to0$. Define
+\[
+ D(\lambda,k)=\lambda-k+k\log(k/\lambda),\qquad
+ b-a+a\log(a/b)=1,\quad b>a,
+ \quad z=a/b,\quad h=1-z.
+\]
+The equation uniquely defines $b$ because its left side increases from zero to infinity on $(a,\infty)$. Let $B_r>0$ be the unique solution of
+\begin{equation}\label{Br}
+ M\Pp(\Pois(B_r)\le l)=1.
+\end{equation}
+
+\begin{theorem}[Finite common-shock law]\label{thm:finite}
+Suppose $uH\to c\in[0,\infty)$ and put $\gamma=bc$. Let $G\sim\Pois(\gamma)$ and let $V$ be an independent standard Gumbel random variable, with CDF $\exp(-e^{-x})$. Then
+\begin{equation}\label{finite}
+ h(\alpha J-B_r)\ \xrightarrow{d}\ V+h\gamma+G\log z.
+\end{equation}
+Equivalently, the CDF converges at every real $x$ to
+\begin{equation}\label{cdf}
+ \sum_{g=0}^\infty e^{-\gamma}\frac{\gamma^g}{g!}
+ \exp\{-e^{-x+h\gamma}z^g\}.
+\end{equation}
+At cutoff $N=\lfloor\alpha^{-1}(B_r+x/h)\rfloor$, let $G_N$ count completely split full rows and $W_N$ count all deficient partial requirements (counts $<m$). Then
+\[
+ (G_N,W_N)\xrightarrow{d}(G,W),\qquad
+ W\mid G=g\ \sim\ \Pois(e^{-x+h\gamma}z^g).
+\]
+For $c=0$ this is the ordinary Gumbel law. For $c>0$ it is a nontrivial, continuous Poisson-shifted Gumbel law, not the defective Gumbel law for one-fold coverage.
+\end{theorem}
+
+For the other regime, define a real-valued centering using the function
+\begin{align*}
+ \mu(y)&=(1-u)y, & k(y)&=l-uy,\\
+ F_r(y)&=D(\mu(y),k(y))+\tfrac12\log(2\pi k(y))
+             +\log(1-k(y)/\mu(y)).
+\end{align*}
+For large $r$, let $A_r$ be the root of $F_r(A_r)=H$ in a fixed sufficiently small neighborhood of $bH$ of radius $\epsilon H$ (existence and uniqueness are proved below).
+\begin{theorem}[Many common shocks]\label{thm:gauss}
+If $uH\to\infty$, then
+\begin{equation}\label{gauss}
+ \frac{h(\alpha J-A_r)}{|\log z|\sqrt{u A_r}}
+ \ \xrightarrow{d}\ N(0,1).
+\end{equation}
+Both $A_r/H$ and $B_r/H$ tend to $b$. Moreover,
+\begin{equation}\label{shift}
+ A_r-B_r=-\frac{-h-\log z}{h}\,uB_r+o(uH).
+\end{equation}
+The scale in \eqref{gauss} diverges in normalized row units; thus an ordinary Gumbel centering with bounded fluctuations cannot describe this regime.
+\end{theorem}
+\begin{corollary}[Arithmetic transfer]\label{cor:arith}
+Both theorems, including the joint cutoff law, hold for the specified totally real field family in the iterated limit $T\to\infty$ and then $r\to\infty$. In every regime with the standing hypotheses,
+\[
+ \frac{J_T}{24^t H}\longrightarrow b,\qquad
+ \frac{p_{J_T}}{24^t\,t\log24\,H}\longrightarrow b
+\]
+in iterated probability. No simultaneous-height rate is asserted.
+\end{corollary}
+
+\section{Poissonization and elimination of other words}
+We give the full probabilistic argument. At a deterministic cutoff $N=O(\alpha^{-1}H)$, track every row with at least $t$ occurrences of $\I$. Such a row is the only kind that can satisfy a completely split partial requirement. If $q_j=q_{j,\I}$, the probability of tracking is at most $M q_j^t$. For $j\le r^4$ the sum is at most $r^4 M\eta^t=o(1)$. For $j>r^4$, $q_j^t\le 2\alpha$ for large $r$, so the sum of squared tracking probabilities over the remaining rows is at most $4NM^2\alpha^2=o(1)$, since $H=o(r)$. By coupling a labelled Bernoulli count at each row to a labelled Poisson count, with error at most the squared tracking probability, the vector of exact tracked-word counts is within $o(1)$ in total variation of independent Poisson variables with the same individual means. This is the rare-row argument of \cite{partial}. It controls every statistic of the tracked rows simultaneously at the cutoff, regardless of the number of subsets.
+
+For $t\le d\le r$, define $L_d=\sum_{j\le N}q_j^d$. Uniformly over $d$ and $N=O(\alpha^{-1}H)$,
+\begin{equation}\label{L}
+ L_d=Nw^d+o(1).
+\end{equation}
+Indeed the first $r^4$ terms contribute $o(1)$ in both the actual and homogeneous sums. Later products have relative error $O(rj^{-1/2})$ by expanding the logarithm, so the summed absolute error is $O(rw^d\sqrt N)=o(1)$. We write $\lambda=N\alpha$, and use $L_t=\lambda+o(1)$ and $L_r=u\lambda+o(1)$.
+
+\begin{lemma}[Nonminimal patterns finish earlier]\label{lem:other}
+If $\lambda/H\to b$, the probability that any deficient requirement contains a non-$\I$ letter tends to zero.
+\end{lemma}
+\begin{proof}
+A word with $v\ge1$ non-$\I$ letters has homogeneous row probability at least $3^v\alpha$. Beyond row $r^4$ each word probability differs from its homogeneous probability by relative $O(1/r)$ uniformly, including when $v$ grows, as each of the five weights is positive. For any constant $b'<b$ sufficiently close to $b$, its actual expected count is at least $3^v b'H$. A sum of independent Bernoulli variables of mean $\mu_0$ has lower-tail bound $\exp(-D(\mu_0,l))$ for $l<\mu_0$, by the exponential Markov inequality and $1+x\le e^x$. Choose $b'$ so that $3b'>a$ and $D(3b',a)>1$. Then for large $r$, $D(3b',l/H)>1+\delta$ for fixed $\delta>0$. Since $D(y,k)/y$ increases for $y>k$, we have $D(3^v b'H,l)\ge 3^{v-1}(1+\delta)H\ge v(1+\delta)H$. A union bound yields at most
+\[
+ \sum_{v=1}^t \exp(H+v\log(4r)-v(1+\delta)H)=o(1)
+\]
+using $\log r=o(H)$. This proof applies in every regime of $uH$.
+\end{proof}
+
+\section{Poisson tails and the overlap estimate}
+Write $p_k(\mu)=\Pp(\Pois(\mu)\le k)$ for integral $k\ge0$. Uniformly when $k/\mu$ stays in a compact subinterval of $(0,1)$ and $\mu\to\infty$, Stirling's formula gives
+\begin{equation}\label{tail}
+ p_k(\mu)=\frac{e^{-D(\mu,k)}}{(1-k/\mu)\sqrt{2\pi k}}(1+o(1)).
+\end{equation}
+To see uniformity, divide the tail by its last mass. The resulting sum over $j\ge0$ consists of $(k)_j/\mu^j$, zero for $j>k$, bounded by a common geometric sequence. For each fixed $j$ the ratio to $(k/\mu)^j$ tends uniformly to one. The claim follows by a finite truncation and Stirling. In particular, for fixed real $d$ and fixed nonnegative integer $g$, whenever $k/\mu\to z\in(0,1)$,
+\begin{equation}\label{ratio}
+ \frac{p_{k-g}(\mu+d)}{p_k(\mu)}\longrightarrow e^{-(1-z)d}z^g.
+\end{equation}
+This also holds for convergent bounded $d$, by the same expansion. The derivatives are $D_\mu=1-k/\mu$ and $D_k=\log(k/\mu)$.
+
+\begin{lemma}[Bivariate lower-tail ratio]\label{lem:biv}
+Let $X=U+V_1$ and $Y=U+V_2$, with independent Poisson variables $U,V_1,V_2$ of means $d,\mu-d,\mu-d$. Suppose $k/\mu\in[\epsilon,1-\epsilon]$, $0\le d\le(1-\epsilon)\mu$, and $\mu\to\infty$, for fixed $\epsilon>0$. There is a constant $C_\epsilon$ such that
+\begin{equation}\label{biv}
+ \frac{\Pp(X\le k,Y\le k)}{p_k(\mu)^2}
+ \le C_\epsilon\exp\{d(1-k/\mu)^2\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Set $v=k/\mu$. Tilt the joint law by $v^{X+Y}$ divided by its expectation. Under the tilted law $U,V_1,V_2$ are independent with means $v^2d,v(\mu-d),v(\mu-d)$, respectively, and the normalizing factor is
+\[
+ Z=\exp(2\mu(v-1)+d(v-1)^2).
+\]
+Conditioning on $U$, the maximal joint point mass of $(X,Y)$ under the tilt is bounded by $C/\mu$: each exclusive Poisson variable has mean at least $\epsilon^2\mu$, and its maximal mass is $O(\mu^{-1/2})$ by Stirling. Thus
+\begin{align*}
+ \Pp(X\le k,Y\le k)
+ &=Z v^{-2k}\sum_{i,j\ge0}v^{i+j}\Pp_{\rm tilt}(X=k-i,Y=k-j)\\
+ &\le \frac{C Z v^{-2k}}{\mu(1-v)^2}.
+\end{align*}
+By \eqref{tail}, $p_k(\mu)^2$ is asymptotic to
+$\exp(2\mu(v-1))v^{-2k}/[2\pi k(1-v)^2]$. Dividing proves the bound. The local mass factor is crucial: a Chernoff-only bound loses a factor of order $H$, which can spoil overlap summation when $s$ is large.
+\end{proof}
+
+\section{Conditional Poisson approximation}
+Work in the coupled Poisson model. Let $G_N$ count the global all-$\I$ row; it is $\Pois(L_r)$. For each $s$-set $S$ let $C_S$ count the nonglobal tracked rows satisfying $\I$ on $[r]\setminus S$. Conditional on $G_N=g$, the other exact row counts remain independent Poisson variables, and $C_S\sim\Pois(\mu)$ where $\mu=L_t-L_r$. A split requirement is deficient exactly when $C_S\le k=l-g$. Let $W$ count these deficiencies. For $k<0$, $W=0$ automatically. Otherwise write $p=p_k(\mu)$ and $\nu=Mp$.
+
+Two disjoint omission sets have no shared nonglobal word: satisfying both forces complete splitting on all $r$ coordinates. Thus the graph joining intersecting omissions is a dependency graph for the conditional indicators, including independence from the entire family of nonneighbors. If $|S\cap T|=i$ with $1\le i<s$, put $j=s-i$. The common count has mean $d=L_{t+j}-L_r\ge0$, while the exclusive counts are independent Poisson of mean $\mu-d$. Assume henceforth $\lambda/H\to b$ and $g=o(H)$. All estimates in this section are uniform over any ranges with these convergences uniform. Then $k/\mu\to z$ and $d/\mu\le w+o(1)$ uniformly over overlaps, so \eqref{biv} applies.
+
+The identity $b(1-z+z\log z)=1$ gives
+\begin{equation}\label{ineq}
+ b(1-z)^2\le2,
+\end{equation}
+since $1-v+v\log v\ge(1-v)^2/2$ on $(0,1]$ (differentiate, or integrate $-\log v\ge1-v$). By \eqref{L},
+\begin{equation}\label{expbound}
+ d(1-k/\mu)^2\le (2+o(1))w^jH+o(1).
+\end{equation}
+The errors are uniform; in particular no relative estimate of tiny shared means is required.
+
+For a fixed $S$ and uniformly chosen $s$-set $T$, the chance of at least $i$ common elements is at most $(s^2/(r-s+1))^i\le (2r^{-1/3})^i$. Also $H\le s\log r$ and $s/i\le j+1$, so $w^j s/i\le (j+1)24^{-j}\le1/12$. For sufficiently large $r$, the exponential in \eqref{expbound} is at most a constant times $r^{i/5}$. It follows that
+\begin{align*}
+ \Pp_T(S\cap T\ne\varnothing)&=O(r^{-1/3}),\\
+ \Ee_T\left[\mathbf1_{1\le |S\cap T|<s}
+ \frac{\Pp(C_S\le k,C_T\le k)}{p^2}\right]&=O(r^{-2/15}).
+\end{align*}
+Indeed the sum over $i\ge1$ is dominated by a geometric series with ratio $2r^{-2/15}$.
+
+\begin{lemma}[Uniform conditional laws]\label{lem:cond}
+In the above ranges, if $\nu$ stays bounded, the conditional law of $W$ differs in total variation from $\Pois(\nu)$ by $o(1)$. If $\nu\to\infty$, then $W/\nu\to1$ in conditional probability. If $\nu\to0$, then $\Pp(W>0\mid G_N=g)\to0$.
+\end{lemma}
+\begin{proof}
+The dependency-graph Chen--Stein bound \cite{agg} has terms $b_1\le\nu^2 O(r^{-1/3})$ and $b_2\le\nu^2 O(r^{-2/15})$ by the preceding estimates (the self-pair occurs only in $b_1$), with the third term zero. This gives the bounded-mean assertion. In general the variance bound is $\Var W\le\nu+\nu^2 O(r^{-2/15})$, by independence of disjoint omissions and the joint-probability bound for the others. Chebyshev yields the divergent case; Markov yields the vanishing case. All are uniform with the displayed bounds.
+\end{proof}
+
+\section{Proof of the fluctuation theorems}
+\subsection{Centering and finite shocks}
+First, testing \eqref{Br} at $y=(b\pm\epsilon)H$ for sufficiently small fixed $\epsilon>0$ using \eqref{tail} shows that $B_r/H\to b$: the logarithm of the left hand side divided by $H$ tends to $1-D(b\pm\epsilon,a)$, with opposite signs. Strict monotonicity and continuity of $p_l(y)$ in $y>0$ give uniqueness. In fact an explicit second-order expansion is available. Set $a_r=l/H$, let $b_r>a_r$ solve $D(b_r,a_r)=1$, and write $h_r=1-a_r/b_r$. Then
+\begin{equation}\label{explicit}
+ B_r=b_rH-\frac{\frac12\log(2\pi l)+\log h_r}{h_r}+o(1).
+\end{equation}
+Indeed the right hand side is a bounded-logarithmic perturbation of $b_rH$; Taylor expansion of $D$ has error $O((\log H)^2/H)=o(1)$ there, and \eqref{tail} gives $\log(Mp_l)=o(1)$. Changing this argument by any fixed $\epsilon>0$ changes that logarithm asymptotically by $\mp h\epsilon$ by \eqref{ratio}; monotonicity then localizes $B_r$ to $o(1)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+At the stated cutoff $\lambda=B_r+x/h+o(1)$. By \eqref{L}, the global count has mean $L_r=u\lambda+o(1)\to\gamma$. For fixed $g$, the conditional mean of deficient split requirements is
+\[
+ \nu=M p_{l-g}(L_t-L_r)
+ =\frac{p_{l-g}(B_r+x/h-\gamma+o(1))}{p_l(B_r)}
+ \longrightarrow e^{-x+h\gamma}z^g
+\]
+by \eqref{ratio} and \eqref{Br}. Lemma~\ref{lem:cond} gives the conditional Poisson law for every fixed $g$. Since the global counts form a tight sequence, summing over $g$ proves joint convergence of $(G_N,W)$. The rare-row total variation coupling transfers the result to the original independent rows; Lemma~\ref{lem:other} shows that the total deficient count agrees with $W$ with probability $1-o(1)$. The event $J\le N$ is exactly that the total deficient count is zero, proving \eqref{cdf}. Conditioning on $G$ verifies the equivalent representation \eqref{finite}.
+\end{proof}
+
+\subsection{Many shocks and Gaussian fluctuations}
+The function $F_r(y)$ in the definition of $A_r$ is well defined on $[ (b-\epsilon)H,(b+\epsilon)H ]$ for any sufficiently small fixed $\epsilon>0$ and all large $r$: there $k(y)>0$ and $k(y)<\mu(y)$, with ratio bounded away from 0 and 1. The normalized endpoint values tend to $D(b-\epsilon,a)$ and $D(b+\epsilon,a)$. Its derivative on this interval is
+\begin{equation}\label{Fprime}
+ F'_r(y)=(1-u)(1-k(y)/\mu(y))-u\log(k(y)/\mu(y))+O(H^{-1}),
+\end{equation}
+where the error is from the two logarithmic prefactors. It is uniformly positive, giving existence and uniqueness, and $A_r/H\to b$ by testing arbitrarily small $\epsilon$. In any $o(H)$ neighborhood of $A_r$ the derivative tends uniformly to $h$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:gauss}]
+Put $\Gamma_r=uA_r$, so $\Gamma_r\to\infty$ and $\Gamma_r=o(H)$. For a fixed real $x$ set
+\[
+ N=\left\lfloor\alpha^{-1}\left(A_r+\frac{|\log z|}{h}\sqrt{\Gamma_r}\,x\right)\right\rfloor,
+ \qquad \lambda=N\alpha.
+\]
+The actual Poissonized global mean is $L_r=u\lambda+o(1)$, and $L_r/\Gamma_r\to1$. Thus
+\[
+ Z_r=\frac{G_N-u\lambda}{\sqrt{\Gamma_r}}\xrightarrow{d}N(0,1)
+\]
+by the Poisson central limit theorem. We compare the logarithm of the conditional mean $\nu$ to $-\sqrt{\Gamma_r}(x+Z_r)|\log z|$. Fix any $K>0$ and restrict to $|Z_r|\le K$. In that range $g=u\lambda+O(\sqrt{\Gamma_r})=o(H)$ and $k=l-g$ is positive. The actual nonglobal mean is $\mu(\lambda)+o(1)$; substituting it for $\mu(\lambda)$ changes the logarithm of the tail by $o(1)$, by the uniform tail formula and bounded derivatives. Taylor expanding the logarithm of the tail at the real threshold $k(\lambda)$ is legitimate using the smooth expression on the right of \eqref{tail}, evaluated at the integer $k=l-g$. The threshold perturbation is $-\sqrt{\Gamma_r}Z_r$; the second derivative of $D$ with respect to $k$ is $1/k=O(1/H)$, so the remainder is $O(\Gamma_r/H)=o(1)$ uniformly. The prefactor logarithms change by $O(\sqrt{\Gamma_r}/H)=o(1)$. The derivative $D_k$ tends to $\log z$. Finally \eqref{Fprime} yields $F_r(\lambda)-H=|\log z|\sqrt{\Gamma_r}\,x+o(\sqrt{\Gamma_r})$. Combining these estimates,
+\begin{equation}\label{meanlarge}
+ \frac{\log \nu}{\sqrt{\Gamma_r}}
+ =-|\log z|(x+Z_r)+o(1),
+\end{equation}
+uniformly on $|Z_r|\le K$. If $x+Z_r\ge\delta>0$, the conditional mean vanishes uniformly; if $x+Z_r\le-\delta$, it diverges uniformly. Lemma~\ref{lem:cond} then bounds the conditional completion probabilities by $1-o(1)$ in the former region and $o(1)$ in the latter. The intermediate band has limiting probability at most $\Phi(-x+\delta)-\Phi(-x-\delta)$. Let $K\to\infty$ and $\delta\downarrow0$. Hence the split completion probability tends to $\Pp(Z>-x)=\Phi(x)$. The coupling and Lemma~\ref{lem:other} give \eqref{gauss} for all requirements.
+
+For the shift formula, $D(B_r,l)+\frac12\log(2\pi l)+\log(1-l/B_r)=H+o(1)$ by \eqref{Br} and \eqref{tail}. The change in this smooth expression from subtracting $uB_r$ from both arguments of $D$ is
+\[
+ F_r(B_r)-H=uB_r(-h-\log z)+o(uH).
+\]
+Indeed the derivative along simultaneous subtraction is $-(D_\mu+D_k)$, tending uniformly to $-h-\log z$ over the interval of length $uB_r=o(H)$; the prefactor change is $O(u)$ and the initial $o(1)$ is negligible. The mean-value theorem, $A_r/H,B_r/H\to b$, and \eqref{Fprime} give \eqref{shift}. The coefficient $-h-\log z>0$ follows from $\log z<z-1$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:arith}]
+For each fixed $r,s,m,N$, the events involving $J_T\le N$, $G_N$ and deficient counts are finite-prime events. The accepted finite-dimensional sampling theorem transfers their probabilities when $T\to\infty$ first; no uniformity in $r$ or $N$ is needed. For finite $uH$ the limit laws and $B_r/H\to b$ imply $\alpha J/H\to b$ in probability; for divergent $uH$, the scale $\sqrt{uA_r}=o(H)$ and $A_r/H\to b$ give the same result. For a sequence with neither a finite nor infinite limit of $uH$, every subsequence admits a further subsequence with a limit in $[0,\infty]$, proving the leading-order assertion in general. The prime number theorem $p_j\sim j\log j$, together with $\log(24^t H)\sim t\log24$, yields the prime-scale assertion. The field experiment is finite-height first throughout.
+\end{proof}
+
+\section{Consequences, interpretation, and limitations}
+The cutoff count is mixed Poisson with random intensity $\Lambda=e^{-x+h\gamma}z^G$. Its first two moments are explicit:
+\[
+ \Ee\Lambda=e^{-x},\qquad
+ \Var\Lambda=e^{-2x}(e^{\gamma h^2}-1).
+\]
+These follow from $\Ee[v^G]=e^{\gamma(v-1)}$. In particular the limiting deficit count has variance $e^{-x}+e^{-2x}(e^{\gamma h^2}-1)$, strictly exceeding the mean for positive $c$. This is a statement about the limiting random variable, not convergence of the finite-size second moment. The completion probability at fixed $x$ is $\Ee e^{-\Lambda}$, strictly greater than the independent-coupon Gumbel probability for $c>0$ by strict Jensen inequality. Common shocks favor earlier completion despite leaving the marginal intensity unchanged in the limit. The random shift in \eqref{finite} has mean $\gamma(h+\log z)<0$ and variance $\gamma(\log z)^2$; these are moments of the limit distribution's shift. No assertion of moment convergence for the finite stopping times is needed.
+
+The phase parameter is $uH=24^{-s}\log\binom rs$. Finite positive values lie near the logarithmic omission window identified in \cite{partial}. With growing multiplicity, the earlier defective one-fold law becomes a proper continuous law; above the window, the accumulated number of completely split primes is the dominant fluctuation source. The exact nonlinear center $A_r$ is necessary in general: dropping higher-order terms of order $(uH)^2/H$ can be invalid on the Gaussian scale. The result is not a direct independent-coupon theorem because a single row can satisfy many overlapping requirements and a global row satisfies every minimal word. The bivariate tilted estimate, together with the conditional dependency graph, is what controls the remaining correlations without an artificial factor of $H$.
+
+\paragraph{Scope and comparison.} The partial paper \cite{partial} handles one-fold coverage; the repeated paper \cite{repeat} handles full words and a different competition between patterns. Neither states the growing-multiplicity, near-full-strength limit laws proved here. We also examined the repository's web catalog, specifically OpenAI family 020 and AxiomMath AX-2, and searched literature on covering designs and group coupon collection. Classical Poisson approximation for random covering designs \cite{design,group} provides related methods; the exact model and common-shock fluctuation laws above did not appear in the sources inspected. This is a limited priority check, not an exhaustive search of the literature or all repository files. The probability proof uses standard Poisson approximation and Stirling estimates. The arithmetic part is conditional on the accepted source theorem; neither its Lean verification nor an independent proof of the upstream arithmetic inputs is supplied. The included script checks finite Poisson identities and the numerical asymptotic formulas, not the proof itself.
+
+\paragraph{Further research questions.} Can the omission bound be extended to $s$ comparable to $\sqrt r$ or larger, where conditional dependency neighborhoods no longer have vanishing density? Can the arithmetic transfer be made simultaneous with explicit height growth by quantitative squarefree sieves? What laws occur for bounded $s$ (so global rows provide a nonvanishing fraction of the mean) and for $m/H\to0$ or $\infty$? Can a point-process version capture the joint limiting completion times of several multiplicities? The last question requires control of the dependence between different cutoff times, not just the one-cutoff argument used here.
+
+\begin{thebibliography}{10}
+\bibitem{partial} ProveIt, \emph{A common-shock phase transition for arithmetic covering arrays}, Dec. 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/number-theory/partial_prime_splitting_research/paper.tex}{Source}; blob \texttt{f80a32a0f4abb6ce03a4b6536dea5bc69e0d1a94}.
+\bibitem{repeat} ProveIt, \emph{A Gaussian--Gumbel phase transition in repeated prime-splitting patterns}, Dec. 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/number-theory/prime_splitting_transition/paper.tex}{Source}; blob \texttt{e8e135682e665b8cf0a840eb2d8474e405d48a93}.
+\bibitem{gumbel} ProveIt, \emph{A Gumbel law for collecting all simultaneous prime-splitting patterns}, Nov. 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/number-theory/prime_splitting_gumbel_research}{Package}. Used via Input (A) of \cite{partial}.
+\bibitem{sf} OpenAI/math, \emph{Squarefree values of quartics and power-free values of polynomials}, Sept. 24, 2026, Theorem \texttt{thm:density}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/number-theory/020-squarefree-quartics-and-power-free}{Web catalog family 020}; source snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{erh} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, pole-removed Dedekind-zeta theorem. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/axiommath/number-theory/erh-totally-real/statements.md}{Web catalog AX-2}; source snapshot \texttt{c578e9b1b80b7d649bde82eb8f0ff02d176ae301}.
+\bibitem{agg} R. Arratia, L. Goldstein, L. Gordon, Two moments suffice for Poisson approximations: the Chen--Stein method, \emph{Ann. Probab.} 17 (1989), 9--25. \href{https://doi.org/10.1214/aop/1176991491}{DOI}.
+\bibitem{design} A. P. Godbole, S. Janson, Random covering designs, \emph{J. Combin. Theory Ser. A} 75 (1996), 85--98. \href{https://doi.org/10.1006/jcta.1996.0065}{DOI}.
+\bibitem{group} On a Generalisation of the Coupon Collector Problem, \emph{J. Theoret. Probab.} (2025). \href{https://doi.org/10.1007/s10959-025-01417-w}{DOI}.
+\end{thebibliography}
+\end{document}

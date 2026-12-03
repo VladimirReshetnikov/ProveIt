@@ -1,0 +1,793 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[letterpaper,margin=1.08in]{geometry}
+\usepackage{microtype,booktabs,array,enumitem,xcolor,xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Adaptive query complexity of tree Ising sampling}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{15pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\IID}{\mathrm{IID}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\title{Two sharp thresholds for exact Ising sampling on trees\\[3pt]\large Sparse adaptive queries, fractional-moment obstructions, and quantitative approximation}
+\author{Research prepared for the ProveIt project}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $T_d$ be the infinite $d$-regular tree, $b=d-1\ge2$, and let
+$\mu_\theta$ be its free zero-field ferromagnetic Ising law with
+$\theta=\tanh\beta$. We prove that an automorphism-equivariant exact
+sampler using independent vertex labels can have a finite expected
+number of adaptive label inspections if and only if $\theta<1/b$.
+Queries may jump arbitrarily far, and their cost is the number of distinct
+labels read, not the volume or radius of a neighborhood. Combined with
+OpenAI family 236, accepted as an input, this gives a strict interval of
+parameters where a measurable IID factor exists but no finite-mean query
+implementation does. More generally, for every $0<p\le1$, a bounded invariant field with
+invariant query law and finite $p$th query moment has absolutely summable
+normalized radial covariances $\sum_k b^{pk}|\gamma_k|<\infty$.
+In particular, any exact sampler at the reconstruction
+threshold has infinite expected square root of its query count. The proof
+combines adaptive transcript resampling, a fractional revealment estimate,
+and the exact geometry of two-center spheres in a tree. Conditioning
+on the sizes of the two independent explorations handles the endpoint
+$p=1/2$ and all smaller moments. It yields
+quantitative lower bounds on sampling work under arbitrary invariant
+approximation couplings, and applies also to finite-state broadcast chains.
+All new query obstructions and the finite-mean threshold are proved
+independently of the assumed factor-existence result.
+\end{abstract}
+
+\section{Introduction and main conclusions}
+The free Ising state has a simple description if a distinguished root is
+allowed: start from a fair sign and multiply by independent edge signs of
+mean $\theta$ along paths. The harder question is to generate the same
+joint law from independent labels attached to the vertices, without
+privileging any vertex or end. A measurable factor may require infinitely
+many labels to determine its output; a terminating algorithm is a different
+notion.
+
+The catalogued theorem of OpenAI family 236 \cite{OAI236} determines
+measurable factor existence exactly:
+\begin{equation}\label{eq:import}
+ \mu_\theta\text{ is an }\Aut(T_d)\text{-factor of IID}
+ \quad\Longleftrightarrow\quad \theta\le b^{-1/2}.
+\end{equation}
+Its Lean scope explicitly does not include finitary coding or coding-radius
+bounds. We use \eqref{eq:import} as an accepted premise, as requested;
+no proof of it is claimed here. A prior ProveIt paper \cite{ProveItRadius}
+shows an inverse-radius obstruction at the reconstruction threshold.
+The present question concerns a different resource: the number of labels
+inspected, including sparse, arbitrarily distant adaptive inspections.
+The radius and this cost need not be comparable.
+
+\begin{theorem}[Sharp finite-mean threshold]\label{thm:phase}
+For $d\ge3$ and $0\le\theta<1$, there is an equivariant exact query
+implementation of $\mu_\theta$ with finite expected query count if and
+only if $\theta<1/b$. Below $1/b$ such an implementation can have an
+exponential moment. At $\theta=1/b$ an almost surely terminating
+implementation exists, but every exact implementation has infinite mean
+query count. For $\theta<1/b$, its optimal mean query count $M_d(\theta)$
+satisfies
+\begin{equation}\label{eq:meanbounds}
+ \sqrt{\frac{1+\theta}{2(1-b\theta)}}\ \le\ M_d(\theta)\ \le\
+ (1+d^2)\frac{1+\theta}{1-b\theta},
+\end{equation}
+where the infimum is over implementations with invariant query law as
+in Definition~\ref{def:query}. The threshold also holds for arbitrary
+root decision trees implementing an equivariant factor (without an
+invariance assumption on the original query order or law).
+\end{theorem}
+
+Together with the accepted input, this gives the following phase diagram.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Parameter & Measurable factor & Terminates a.s. & Finite mean\\
+\midrule
+$0\le\theta<1/b$ & yes & yes & yes\\
+$\theta=1/b$ & yes & yes & no\\
+$1/b<\theta\le1/\sqrt b$ & yes$^*$ & not decided here & no\\
+$1/\sqrt b<\theta<1$ & no$^*$ & no$^*$ & no\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Asterisks denote conclusions using \eqref{eq:import}. In
+particular the existence of a measurable factor in the third row is not
+an algorithmic claim. We neither prove nor assume a terminating
+implementation there.
+
+\begin{theorem}[Fractional-moment obstruction]\label{thm:fraction}
+Suppose that $1/b\le\theta\le1/\sqrt b$ and set
+\[
+ a(\theta)=-\log_b\theta\in[1/2,1].
+\]
+Every exact adaptive query implementation of an equivariant factor with
+law $\mu_\theta$, if it exists, satisfies
+\begin{equation}\label{eq:fraction}
+  \E N^p=\infty\qquad(p\ge a(\theta)).
+\end{equation}
+In particular at $\theta=1/\sqrt b$ one has $\E\sqrt N=\infty$.
+The query count $N$ counts distinct vertex labels. No bound on jump
+length, connectivity of the queried set, label entropy, or internal
+computation is imposed.
+\end{theorem}
+
+The two thresholds in Theorem~\ref{thm:phase} are exact, but the fractional
+moment boundary in \eqref{eq:fraction} is an impossibility result, not a
+claim of attainability for every smaller $p$. Likewise the near-critical
+exponents in \eqref{eq:meanbounds} are not asserted to be optimal.
+
+\section{Model and a general resampling inequality}
+\label{sec:model}
+Let $(U_w)_{w\in V}$ be IID labels on a standard Borel probability space,
+for example uniform labels in $[0,1]$. Each label may encode countably
+many independent random variables. For all lower bounds we allow arbitrary
+measurable operations on each revealed label, so this is a strong oracle
+model and not a bit-operation or running-time model.
+
+\begin{definition}[Adaptive query implementation]\label{def:query}
+At each vertex $v$, a deterministic measurable decision rule, given the
+rooted graph and the transcript so far, either stops and outputs a value
+$Y_v$ or specifies a finite nonempty batch of previously unread vertices.
+The labels at that batch are revealed. The choice of batch cannot depend
+on unread labels. Repeated reads may be cached and are not charged.
+The algorithm stops almost surely after finitely many labels. Write
+$Q_v$ for the random set of inspected vertices and $N_v=|Q_v|$.
+An implementation has \emph{invariant query law} if $Y$ is invariant and
+$Q_{gv}$ has the distribution of $gQ_v$ for every automorphism $g$.
+In particular $N_v$ has a common distribution, denoted $N$.
+An exact factor implementation also satisfies $Y(gU)=gY(U)$ almost surely
+for each fixed $g$. Random seeds used in an algorithm must come from
+vertex labels; no common random seed outside the IID field is available.
+\end{definition}
+
+An equivariant protocol may choose a whole batch of neighbors at once;
+this avoids imposing a hidden ordering on the tree. One can allow arbitrary
+private randomized decisions by storing all private random bits in the
+root label, at the cost of one read. The proof below in fact needs only
+invariance of the query-set marginals and of the output law, not joint
+pointwise equivariance of the exploration. We will remove even the
+query-law assumption for a root algorithm implementing an equivariant
+factor in Section~\ref{sec:symmetry}.
+
+\begin{lemma}[Adaptive transcript resampling]\label{lem:resample}
+Let $F(U),G(U)$ be bounded by $1$ in absolute value and be determined by
+almost surely terminating adaptive decision rules with queried sets
+$Q_F,Q_G$. Let $U'$ be an independent copy of $U$. Then
+\begin{equation}\label{eq:overlap}
+ |\Cov(F(U),G(U))|\le 2\Pp(Q_F(U)\cap Q_G(U')\ne\varnothing)
+ \le 2\sum_w \Pp(w\in Q_F)\Pp(w\in Q_G).
+\end{equation}
+The formula holds also for infinite countable product spaces and finite
+adaptive batches.
+\end{lemma}
+\begin{proof}
+Run the first decision rule on $U$ and retain its entire transcript $\tau$.
+Conditional on $\tau$, all unqueried coordinates retain their independent
+original laws. Here is a direct justification: for each fixed finite
+sequence of queried batches, the event that this sequence is used and the
+rule stops is determined by the labels in their union. There are only
+countably many such sequences. Conditioning on the sequence and these
+labels therefore does not constrain any label outside the union.
+Equivalently one may use induction on the transcript length, followed by
+partitioning according to the almost surely finite stopping length.
+
+Define the hybrid field $W$ by
+\[
+ W_w=\begin{cases}U_w,&w\in Q_F(U),\\ U'_w,&w\notin Q_F(U).\end{cases}
+\]
+The preceding conditional-independence property shows that $(\tau,W)$
+has the same law as $(\tau,U)$. In particular
+$\E[F(U)G(U)]=\E[F(U)G(W)]$. On the other hand, $G(U')$ is independent
+of $F(U)$. Subtraction yields
+\[
+ \Cov(F(U),G(U))=\E\big[F(U)(G(W)-G(U'))\big].
+\]
+If the second rule, when run on $U'$, queries no element of $Q_F(U)$,
+its transcript on $W$ is identical: prove this by induction over its
+batches, since each next batch is specified before its labels are read.
+The outputs then coincide. Otherwise their difference is at most $2$.
+The first inequality in \eqref{eq:overlap} follows. For the second,
+use the union bound and independence of the two runs.
+\end{proof}
+
+This is a two-transcript version of the familiar resampling argument
+behind decision-tree revealment inequalities (compare \cite{OSSS}).
+The essential feature is that the two query sets on the right are
+computed from \emph{independent} IID fields; using two sets from the same
+field would not justify the product of probabilities.
+
+\begin{proposition}[A susceptibility bound]\label{prop:sus}
+Suppose that $Y$ is an invariant field with $|Y_v|\le1$ and an invariant
+query law on $T_d$, with $m=\E N<\infty$. Then
+\begin{equation}\label{eq:sus}
+ \sum_{v\in V}|\Cov(Y_o,Y_v)|\le 2m^2.
+\end{equation}
+The same conclusion holds on any countable transitive unimodular graph
+with an invariant query law.
+\end{proposition}
+\begin{proof}
+Put $q_u(w)=\Pp(w\in Q_u)$. The sum of each row $q_u$ equals $m$.
+On the regular tree the invariance of $q_u(w)$ implies that it depends
+only on $\dist(u,w)$, so the sum of each column is also $m$.
+On a unimodular transitive graph the column identity follows from the
+mass-transport principle applied to $q_u(w)$.
+Summing \eqref{eq:overlap}, and interchanging nonnegative sums, gives
+\[
+ \sum_v|\Cov(Y_o,Y_v)|\le2\sum_w q_o(w)\sum_v q_v(w)=2m^2.
+\]
+\end{proof}
+
+The same argument handles nonuniform bounded outputs by scaling. On a
+transitive graph a finite expected \emph{number} of inspected labels is
+therefore enough to ensure absolutely summable covariances; this does not
+require finiteness of the expected volume of the enclosing ball.
+
+\section{Fractional revealment and radial covariance}\label{sec:fraction}
+We now exploit the geometry of the regular tree. The number of vertices at
+distance $r$ from a root is
+\[
+ s_0=1,\qquad s_r=d b^{r-1}\quad(r\ge1).
+\]
+Let $q_r=\Pp(w\in Q_o)$ for $\dist(o,w)=r$; it is independent of the
+choice of $w$. For $0<p\le1$ define $a_r=b^{pr}q_r$ and
+\begin{equation}\label{eq:C}
+ C_{d,p}=1+\frac{d/b}{1-b^{-p}}.
+\end{equation}
+For $p=1$ we may replace $C_{d,1}$ by $1$ throughout.
+
+\begin{lemma}[Fractional revealment mass]\label{lem:mass}
+If $M_p=\E N^p<\infty$, then
+\begin{equation}\label{eq:l1}
+ A_p:=\sum_{r\ge0}a_r\le C_{d,p} M_p.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $N_r=|Q_o\cap S_r(o)|$. Since $\E N_r=s_r q_r$ and
+$s_r\ge b^r$, Tonelli's theorem gives
+\[
+ A_p=\E\sum_{r\ge0} \frac{b^{pr}}{s_r}N_r
+ \le \E\sum_{w\in Q_o} b^{-(1-p)\dist(o,w)}.
+\]
+For any finite set $Q$ of size $n\ge1$, set $R=\lfloor\log_b n\rfloor$.
+The contribution from $\dist(o,w)\le R$ is at most
+\[
+ \sum_{r=0}^R s_r b^{-(1-p)r}
+ \le\frac{d/b}{1-b^{-p}}b^{pR}\le\frac{d/b}{1-b^{-p}}n^p.
+\]
+The contribution from larger distances is at most
+$n b^{-(1-p)(R+1)}\le n^p$. The empty set contributes zero.
+Taking expectations proves \eqref{eq:l1}. If $p=1$, directly
+$\sum_r b^r q_r\le\sum_r s_r q_r=\E N$.
+\end{proof}
+
+\begin{theorem}[Weighted covariance theorem]\label{thm:weighted}
+Let $Y$ be a bounded invariant field on $T_d$, $|Y_v|\le1$, with
+invariant query law. If $1/2\le p\le1$ and $M_p<\infty$, its radial
+covariance $\gamma_k=\Cov(Y_o,Y_v)$ for $\dist(o,v)=k$ satisfies
+\begin{equation}\label{eq:pointwise}
+ b^{pk}|\gamma_k|\le
+ 4 A_p\sum_{r\ge\lceil k/2\rceil}a_r\longrightarrow0.
+\end{equation}
+If $p>1/2$, additionally
+\begin{equation}\label{eq:sum}
+ \sum_{k=1}^\infty b^{pk}|\gamma_k|
+ \le\frac{2C_{d,p}^2}{1-b^{-(2p-1)}}M_p^2.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Fix $v$ at distance $k\ge1$ from $o$. Every $w$ has a unique nearest
+vertex on the geodesic from $o$ to $v$, at distance $i$ from $o$ for some
+$0\le i\le k$. If $j$ is the distance from $w$ to this vertex, then
+\[
+ \dist(o,w)=i+j,\qquad \dist(v,w)=k-i+j.
+\]
+For $j=0$ there is one such $w$. For $j\ge1$, the number is $b^j$ at
+an endpoint and $(b-1)b^{j-1}$ at an interior vertex. Thus the number
+is at most $b^j$ in all cases. By Lemma~\ref{lem:resample},
+\begin{align}
+ b^{pk}|\gamma_k|
+ &\le 2\sum_{i=0}^k\sum_{j\ge0} b^{pk+j}q_{i+j}q_{k-i+j}\notag\\
+ &=2\sum_{i=0}^k\sum_{j\ge0} b^{-(2p-1)j} a_{i+j}a_{k-i+j}.
+ \label{eq:geodesic}
+\end{align}
+For fixed $k$, the map $(i,j)\mapsto(r,s)=(i+j,k-i+j)$ is injective,
+and $r+s=k+2j\ge k$. Since $2p-1\ge0$, the right side is bounded by
+\[
+ 2\sum_{r+s\ge k}a_r a_s\le4 A_p\sum_{r\ge\lceil k/2\rceil}a_r.
+\]
+This tends to zero by Lemma~\ref{lem:mass}, including at the endpoint
+$p=1/2$. This is the step where summability, rather than a pointwise
+bound on the revealment probabilities, matters.
+
+If $p>1/2$, sum \eqref{eq:geodesic} over $k\ge1$. For each fixed pair
+$r,s$ and each $j\ge0$, there is at most one possible $(k,i)$, namely
+$k=r+s-2j$ and $i=r-j$, and impossible indices only decrease the sum.
+The geometric series in $j$ is $(1-b^{-(2p-1)})^{-1}$. This bounds the
+sum by $2 A_p^2/(1-b^{-(2p-1)})$, proving \eqref{eq:sum}.
+\end{proof}
+
+\begin{remark}[Why the endpoint is not a simple union bound]
+The crude estimate $q_r=O(b^{-pr})$ yields a factor $k+1$ from vertices
+on the path, and at $p=1/2$ the bound for off-path vertices is not summable.
+The weighted $\ell^1$ estimate in Lemma~\ref{lem:mass} removes both
+problems for pointwise decay. The argument giving \eqref{eq:sum} does not apply at $p=1/2$.
+The next result strengthens it by using the actual probability of
+intersection, rather than only its first-moment bound.
+\end{remark}
+
+
+\subsection{All positive fractional moments: size conditioning}
+The preceding proof already settles the exact moment obstruction. We now
+prove a stronger, uniform result: the weighted sum is finite even at
+$p=1/2$ and for $0<p<1/2$. This improvement is useful for quantitative
+approximation and for general invariant fields.
+
+\begin{theorem}[All-moment weighted summability]\label{thm:allp}
+For $0<p<1$ put
+\begin{align}
+ \lambda_p&=\max(0,1/2-p),\quad \delta_p=1-p-\lambda_p>0,\notag\\
+ D_{b,p}&=\frac1{1-b^{-p}}+\frac{2}{(1-b^{-\delta_p})^2},\notag\\
+ K_{b,p}&=\frac1{1-b^{-p}}+D_{b,p}^2.\label{eq:K}
+\end{align}
+Every bounded invariant field with invariant query law and $|Y_v|\le1$
+satisfies
+\begin{equation}\label{eq:allp}
+ \sum_{k\ge1}b^{pk}|\gamma_k|\le 2K_{b,p}(\E N^p)^2.
+\end{equation}
+For $p=1$ the same holds with $K_{b,1}=b/d$ by
+Proposition~\ref{prop:sus}. In particular, for every $0<p\le1$, finite
+$p$th query moment forces $b^{pk}\gamma_k\to0$.
+\end{theorem}
+\begin{proof}
+Take the two independent query explorations in Lemma~\ref{lem:resample}.
+Condition on their respective cardinalities $n,m$. If either is zero,
+the intersection event is impossible. Otherwise, conditional on sizes
+of positive probability, their laws remain independent and radial
+around their respective roots. Let $q_r^{(n)}$ be the conditional
+inclusion probability at distance $r$ for the size-$n$ exploration,
+and define
+\[
+ t_n=\log_b n,\qquad A_r^{(n)}=b^{pr}q_r^{(n)}.
+\]
+Since the conditional expected number in a sphere is at most $n$,
+$q_r^{(n)}\le\min(1,n/s_r)\le\min(1,nb^{-r})$. Thus
+\begin{equation}\label{eq:shape}
+ A_r^{(n)}\le n^p\begin{cases}
+ b^{-p(t_n-r)},&r\le t_n,\\
+ b^{-(1-p)(r-t_n)},&r>t_n.
+ \end{cases}
+\end{equation}
+For fixed sizes let $I_k(n,m)$ be the conditional probability of
+intersection of the independent query sets centered a distance $k$
+apart. Put $t=t_n+t_m=\log_b(nm)$.
+For $1\le k\le t$, the bound $I_k(n,m)\le1$ gives
+\begin{equation}\label{eq:short}
+ \sum_{1\le k\le t}b^{pk} I_k(n,m)
+ \le\frac{(nm)^p}{1-b^{-p}}.
+\end{equation}
+For $k>t$ use the union bound and the two-center count from
+Theorem~\ref{thm:weighted}:
+\[
+ b^{pk} I_k(n,m)\le\sum_{i=0}^k\sum_{j\ge0}
+ b^{(1-2p)j} A_{i+j}^{(n)}A_{k-i+j}^{(m)}.
+\]
+Fix $r=i+j$, $s=k-i+j$. The permissible nonnegative integers $j$ obey
+$k=r+s-2j>t$, hence $r+s>t$ and $0\le j<(r+s-t)/2$.
+Set $x=(r-t_n)_+$ and $y=(s-t_m)_+$. Since $r+s-t\le x+y$,
+the number of choices of $j$ is at most $(1+x)(1+y)$, and each
+weight $b^{(1-2p)j}$ is at most $b^{\lambda_p(x+y)}$.
+We may drop all further restrictions on $r,s$ to get
+\begin{align}
+ \sum_{k>t}b^{pk}I_k(n,m)
+ &\le \left(\sum_{r\ge0} A_r^{(n)}(1+(r-t_n)_+)
+                 b^{\lambda_p(r-t_n)_+}\right)\notag\\
+ &\qquad\cdot\left(\sum_{s\ge0} A_s^{(m)}(1+(s-t_m)_+)
+                 b^{\lambda_p(s-t_m)_+}\right).\label{eq:long}
+\end{align}
+Each parenthesis is bounded by $D_{b,p}n^p$ or $D_{b,p}m^p$,
+respectively. Indeed, using \eqref{eq:shape}, the part $r\le t_n$
+is bounded by $n^p/(1-b^{-p})$. For the part $r>t_n$, write
+$r-t_n=j+u$ with $j\ge0$ integer and $0<u\le1$. Dividing by $n^p$,
+its sum is bounded by
+\[
+ \sum_{j\ge0}(j+2)b^{-\delta_p j}\le\frac{2}{(1-b^{-\delta_p})^2}.
+\]
+This proves the stated bound. Together \eqref{eq:short} and
+\eqref{eq:long} show $\sum_{k\ge1}b^{pk}I_k(n,m)\le K_{b,p}(nm)^p$.
+Average over the two independent sizes and use Tonelli and
+Lemma~\ref{lem:resample} to prove \eqref{eq:allp}. The case $p=1$
+follows directly from the sphere size $s_k=(d/b)b^k$ for $k\ge1$
+and \eqref{eq:sus}.
+\end{proof}
+
+The threshold $k\approx\log_b(nm)$ in this proof separates the range
+where the union bound can overcount a large overlap from the range where
+it is useful. It is precisely this saturation correction that avoids a
+spurious singularity in the constant at $p=1/2$.
+For $p>1/2$, one may use the smaller of the constants in
+\eqref{eq:sum} and \eqref{eq:allp}. The all-moment theorem is also
+valid for fields that are not Ising laws.
+
+\section{Ising consequences and the constructive upper bound}
+\label{sec:ising}
+The broadcast description of $\mu_\theta$ gives
+\begin{equation}\label{eq:cov}
+ \E X_v=0,\qquad \E X_v^2=1,\qquad
+ \Cov(X_o,X_v)=\theta^{\dist(o,v)}.
+\end{equation}
+In particular the susceptibility is infinite when $b\theta\ge1$; below
+that threshold it is exactly
+\begin{equation}\label{eq:chi}
+ \chi=1+\sum_{k\ge1}d b^{k-1}\theta^k
+     =\frac{1+\theta}{1-b\theta}.
+\end{equation}
+Proposition~\ref{prop:sus} now proves the finite-mean impossibility and
+the lower bound in \eqref{eq:meanbounds}.
+
+For Theorem~\ref{thm:fraction}, take $p=a(\theta)\in[1/2,1]$ in
+Theorem~\ref{thm:weighted} (or Theorem~\ref{thm:allp}). Finite $M_p$ would imply
+$b^{pk}\theta^k\to0$, whereas this expression is identically $1$.
+All higher moments must also be infinite. This proof uses only the
+Ising covariance and does not need to know whether a finitary factor
+exists at the parameter in question.
+
+
+\begin{corollary}[Moment blow-up below the obstruction boundary]\label{cor:blowup}
+For an exact Ising query implementation with $0<p\le1$ and
+$0<b^p\theta<1$,
+\[
+ (\E N^p)^2\ge \frac{b^p\theta}{2K_{b,p}(1-b^p\theta)}.
+\]
+If $b^p\theta\ge1$, the moment is infinite. In particular, as the
+reconstruction threshold is approached from below, every exact sampler
+obeys $\E\sqrt N=\Omega_d((1-\sqrt b\theta)^{-1/2})$.
+\end{corollary}
+\begin{proof}
+Substitute \eqref{eq:cov} into \eqref{eq:allp}, then sum the geometric
+series (or note its divergence). At $p=1/2$ the constant $K_{b,p}$ is
+finite and depends only on $d$.
+\end{proof}
+
+\subsection{An explicit sampling protocol from IID vertex labels}
+The following construction is the standard divide-and-color representation
+on a tree, with its query implementation and costs made explicit. It is
+included to certify the positive side of the sharp threshold.
+
+Split the label at each vertex into independent pieces: a continuous rank
+$R_v$, a separate continuous priority $P_v$, a fair sign $S_v$, and $d$
+independent uniform variables $H_{v,1},\ldots,H_{v,d}$. Order the neighbors
+of $v$ by their ranks; for a neighbor $w$ write $j(v,w)$ for its position.
+Open an edge $\{v,w\}$ exactly when both $H_{v,j(v,w)}$ and
+$H_{w,j(w,v)}$ are at most $\sqrt\theta$.
+Conditional on all ranks, these use disjoint independent uniforms for
+all directed edges, so the undirected edge states are IID Bernoulli
+of parameter $\theta$, independent of all priorities and signs.
+
+At vertex $o$, explore its open component $C(o)$ by breadth-first search.
+For each newly visited component vertex, reading all labels within
+distance two suffices to decide all incident edge states. When the
+component has been fully explored, output the sign of its unique
+minimum-priority vertex. This is an automorphism-equivariant procedure
+on the probability-one event of no ties and all clusters finite.
+All ties can be handled by a fixed output on the invariant exceptional
+event when defining a measurable factor. The query rule may inspect
+whole batches, so no hidden ordering is used in exploration.
+
+Conditional on the open edges and priorities, distinct finite components
+receive independent fair signs. On any finite connected subtree, two
+vertices are in the same global open component exactly when their unique
+connecting path is open. Equivalently, when broadcasting along an edge,
+copy the parent sign if the edge is open and take a fresh independent
+fair sign if it is closed. This gives the transition probabilities
+$(1+\theta)/2$ for agreement and $(1-\theta)/2$ for disagreement, hence
+precisely $\mu_\theta$.
+
+The explored cluster has the root offspring distribution
+$\operatorname{Bin}(d,\theta)$ and subsequent offspring distribution
+$\operatorname{Bin}(b,\theta)$. It is finite almost surely when
+$b\theta\le1$: the generating function of non-root offspring has no
+fixed point in $[0,1)$ for mean at most one, with the deterministic-zero
+case immediate. This follows from convexity and strict convexity at the
+critical parameter. The process has finite expected size exactly below
+criticality, where
+\[
+ \E |C(o)|=1+\frac{d\theta}{1-b\theta}=\chi.
+\]
+The number of distinct labels inspected satisfies the deterministic bound
+\begin{equation}\label{eq:cost}
+ |C(o)|\le N_o\le |B_2(o)|\,|C(o)|=(1+d^2)|C(o)|.
+\end{equation}
+Thus the upper estimate in \eqref{eq:meanbounds} follows.
+
+For the exponential-moment assertion below criticality, let
+$f(z)=(1-\theta+\theta z)^b$. Since $f(1)=1$ and $f'(1)=b\theta<1$,
+there exist $z>1$ and $s>1$ with $s f(z)\le z$. Iterating the total
+progeny generating-function recurrence for finite-depth clusters, starting
+with the root-only tree, bounds the non-root generating function at $s$
+by $z$ (indeed $s\le z$). For the root use $s(1-\theta+\theta z)^d$.
+Monotone convergence and \eqref{eq:cost} give an exponential moment of
+$N_o$. At $\theta=1/b$ the algorithm terminates a.s. but the lower bound
+already proved rules out finite mean for every exact algorithm.
+This completes the invariant-query-law part of Theorem~\ref{thm:phase}.
+
+\begin{proposition}[Critical moments of the cluster implementation]
+At $\theta=1/b$, the above particular implementation satisfies
+$\E N_o^p<\infty$ exactly for $0<p<1/2$.
+\end{proposition}
+\begin{proof}
+Let $W$ denote the non-root branching total progeny and $F(s)=\E s^W$.
+It satisfies $F(s)=s(1-1/b+F(s)/b)^b$ for $0<s<1$.
+Put $t=1-s$ and $u=1-F(s)\downarrow0$. Taylor expansion gives
+\[
+ t(1-u)=(1-t)\left(\frac{b-1}{2b}u^2+O(u^3)\right).
+\]
+Consequently $u\sim\sqrt{2bt/(b-1)}$. The root generating function
+$F_0(s)=s(1-u/b)^d$ has $1-F_0(s)\sim(d/b)u$.
+If $Z=|C(o)|$, this implies
+$1-\E e^{-tZ}\asymp\sqrt t$ as $t\downarrow0$.
+For $0<p<1$, Tonelli and the substitution $y=tx$ give
+\[
+ \E Z^p=c_p\int_0^\infty (1-\E e^{-tZ})\,t^{-1-p}\,dt,
+ \qquad
+ c_p=\left(\int_0^\infty(1-e^{-y})y^{-1-p}\,dy\right)^{-1}>0.
+\]
+The integral at zero is finite exactly when $p<1/2$ and its tail is
+finite for every $p>0$. Higher moments diverge by monotonicity.
+Apply \eqref{eq:cost}.
+\end{proof}
+\noindent This is an exact characterization for the displayed construction,
+not a universal lower bound at the uniqueness threshold for
+$1/2\le p<1$.
+
+\section{Removing the symmetry assumption on query decisions}
+\label{sec:symmetry}
+A potentially important loophole would be to allow a root algorithm to
+use a preassigned coordinate system and inspect only one of many
+symmetrically situated labels. The following observation closes it for
+implementations of genuine equivariant factors.
+
+\begin{lemma}[Haar symmetrization]\label{lem:haar}
+Let $F$ be a measurable $\Aut(T_d)$-equivariant factor of IID. Suppose
+one decision rule at $o$, with any fixed coordinate system, computes
+$F(U)_o$ almost surely and uses $N$ labels. There is an implementation
+of the same factor law, on enlarged IID labels, with invariant query
+law and query count $\widetilde N\le N'+1$, where $N'$ has the same law
+as $N$. In particular, finiteness of any positive moment is preserved.
+\end{lemma}
+\begin{proof}
+The root stabilizer $K=\{g\in\Aut(T_d):go=o\}$ is a compact metrizable
+group (the inverse limit of its finite actions on rooted balls). Let
+$G$ have its Haar probability law, independent of $U$. At $o$, simulate
+the given algorithm on $G^{-1}U$, translating queried vertices by $G$
+in the actual graph. The distribution of the simulated input is IID
+for each fixed $G$, so its number of reads has the original law.
+Equivariance gives $F(G^{-1}U)_o=F(U)_o$ for each fixed $G$ almost surely;
+Fubini gives the same statement for the independent random $G$.
+The action and decision rules are measurable on standard Borel spaces.
+
+For any $v$, choose an arbitrary deterministic isomorphism taking $o$
+to $v$, and use it to transport the preceding randomized root protocol.
+Independent Haar seeds at each vertex can be stored in an additional
+component of its IID label and read by its own protocol. For each root
+this adds at most one inspected vertex. Its law of queries is independent
+of the deterministic isomorphism chosen, because two such choices differ
+by an element of $K$ and Haar probability is invariant. Thus all query
+laws transform under automorphisms as required. The output equals the
+original $F(U)$ almost surely at every vertex (the vertex set is countable).
+The enlarged input is still IID and the output factor is equivariant.
+\end{proof}
+
+Apply the lemma to any hypothetical finite-moment root algorithm for an
+Ising factor to obtain the contradiction already proved for invariant
+query laws. This proves the remaining assertions in
+Theorems~\ref{thm:phase} and \ref{thm:fraction}. The explicit quantitative
+bounds for an unsymmetrized root algorithm apply with $N+1$ in place of
+$N$; the threshold itself has no additive-cost qualification.
+
+\section{Quantitative approximate sampling}
+\label{sec:approx}
+It is not meaningful to approximate only the one-vertex Ising marginal:
+a single fair coin already samples it exactly. We measure approximation
+in an invariant joining, i.e., a joint law of $X$ and $Y$ invariant under
+simultaneous tree automorphisms. The joining need not use a common IID
+representation. Let $X\sim\mu_\theta$, $Y_v\in\{-1,1\}$, and
+\begin{equation}\label{eq:err}
+ \Pp(X_o\ne Y_o)\le\eps.
+\end{equation}
+Suppose $Y$ has an invariant adaptive query implementation. Then its
+mean and fractional moments must be large in the regimes below, even
+though arbitrarily accurate finite-radius block approximations exist
+when \eqref{eq:import} applies.
+
+\begin{theorem}[Cost of approximate sampling]\label{thm:approx}
+Let $0<\theta<1$, $0<\eps<\theta/10$, and put
+\[
+ L=\left\lfloor \frac{\log(1/(10\eps))}{\log(1/\theta)}\right\rfloor\ge1.
+\]
+For every $0<p\le1$, every sampler satisfying \eqref{eq:err} has
+\begin{equation}\label{eq:approx}
+ (\E N^p)^2\ge\frac{1}{4K_{b,p}}\sum_{k=1}^L (b^p\theta)^k.
+\end{equation}
+For $1/2<p<1$, the constant $1/(4K_{b,p})$ may be replaced by
+$(1-b^{-(2p-1)})/(4C_{d,p}^2)$ if the latter is larger.
+For $p=1$, this is explicitly
+\begin{equation}\label{eq:approx1}
+ (\E N)^2\ge\frac{d}{4b}\sum_{k=1}^L(b\theta)^k.
+\end{equation}
+\end{theorem}
+\begin{proof}
+By invariance each site has the error bound \eqref{eq:err}.
+The difference between the spin-product expectations at distance $k$
+is at most $4\eps$ by the union bound; also $|\E Y_v|\le2\eps$.
+Thus
+\[
+ |\gamma_k(Y)-\theta^k|\le4\eps+4\eps^2\le5\eps
+\]
+using $\eps<1/4$. For $k\le L$, $\theta^k\ge10\eps$, hence
+$\gamma_k(Y)\ge\theta^k/2$. Insert this into \eqref{eq:allp} to get
+\eqref{eq:approx}, or into \eqref{eq:sum} for the alternate constant.
+For $p=1$ use $K_{b,1}=b/d$ to get \eqref{eq:approx1}. If the moment is infinite the conclusions are automatic.
+\end{proof}
+
+\begin{corollary}[Polynomial and logarithmic work barriers]\label{cor:rates}
+Fix $1/b\le\theta\le1/\sqrt b$, put $a=-\log_b\theta$, and take
+$0<p\le1$. As $\eps\downarrow0$, every sampler as above satisfies
+\[
+ \E N^p\ \ge\
+ \begin{cases}
+ \Omega_{d,p,\theta}(\eps^{-(p-a)/(2a)}),&p>a,\\[2pt]
+ \Omega_{d,p,\theta}(\sqrt{\log(1/\eps)}),&p=a.
+ \end{cases}
+\]
+In particular, with $p=1$ the expected query count is at least
+$\Omega_d(\sqrt{\log(1/\eps)})$ at the uniqueness threshold and
+$\Omega_d(\eps^{-1/2})$ at the reconstruction threshold. At the latter
+threshold even $\E\sqrt N$ is at least
+$\Omega_d(\sqrt{\log(1/\eps)})$.
+\end{corollary}
+\begin{proof}
+Here $L=\log(1/\eps)/(a\log b)+O_\theta(1)$.
+If $p>a$, the last term in the geometric sum is of order
+$\eps^{-(p-a)/a}$; if $p=a$, all $L$ terms equal one. Take square roots.
+\end{proof}
+
+The statements refer to expected work and allow unbounded, sparse query
+sets. They are not claimed optimal approximation exponents. By the accepted
+factor existence theorem, when $\theta\le1/\sqrt b$ an exact measurable
+representation $X=F(U)$ is available. The conditional expectation of
+$X_o$ given the radius-$R$ ball of labels converges to $X_o$ almost surely
+and in $L^1$ by the martingale convergence theorem; take its sign with a
+fixed tie rule. Translating this rule equivariantly gives $Y$ of finite
+radius, with disagreement tending to zero in an invariant joining.
+Thus the approximation problem is nonvacuous throughout the whole factor
+range. This gives existence of approximations, not a complexity upper
+bound in terms of $\eps$.
+
+\section{Extensions to other broadcast chains}
+\begin{proposition}[Markov-chain obstruction]\label{prop:markov}
+Let $P$ be the transition kernel of a stationary reversible finite-state
+broadcast chain on $T_d$. Suppose $P$ has a nonconstant real eigenfunction
+$h$ with eigenvalue $\lambda\ne0$, centered under the stationary law and
+with positive variance. If the chain has an invariant exact query
+implementation with $\E N^p<\infty$ for some $0<p\le1$, then
+\[
+ |\lambda|<b^{-p}.
+\]
+In particular a finite-mean exact implementation requires every such
+nontrivial eigenvalue to have modulus strictly less than $1/b$.
+\end{proposition}
+\begin{proof}
+Normalize $h$ to have supremum norm at most one. For the field
+$Y_v=h(X_v)$ the same query rule suffices; stationarity and the Markov
+property give $\Cov(Y_o,Y_v)=\E h(X_o)^2\lambda^k$ at distance $k$.
+Apply Theorem~\ref{thm:allp}. If $b^p|\lambda|\ge1$ the normalized
+covariance cannot tend to zero.
+\end{proof}
+
+\begin{corollary}[Sharp finite-mean threshold for reset chains]\label{cor:reset}
+Let $\pi$ be any nondegenerate probability law on a finite alphabet and
+let $P_\theta=\theta I+(1-\theta)\one\pi^{\mathsf T}$, $0\le\theta<1$,
+be the copy-or-resample transition kernel. Its stationary tree broadcast
+law admits an equivariant exact finite-mean query implementation if and
+only if $\theta<1/b$. It has a terminating implementation at equality.
+For every $0<p\le1$ with $b^p\theta\ge1$, no exact implementation
+can have finite $p$th query moment. This includes the free $q$-state
+ferromagnetic Potts broadcast law after writing its transition in the
+copy-or-resample form with uniform $\pi$.
+\end{corollary}
+\begin{proof}
+Every centered function of the state is an eigenfunction of eigenvalue
+$\theta$. For $\theta>0$, Proposition~\ref{prop:markov} supplies the
+necessary conditions. For the construction in Section~\ref{sec:ising},
+replace each fair sign stored at a vertex by an independent $\pi$-sample.
+Conditional on the open clusters the colors are independent with law
+$\pi$. This broadcasts according to $P_\theta$, and the query counts are
+unchanged. The case $\theta=0$ is immediate.
+\end{proof}
+
+\section{Scope, antecedents, and open directions}
+\label{sec:scope}
+\paragraph{Source dependency.} The ProveIt theorem collection was
+inspected through its top-level package and results indexes and its
+\texttt{web/} catalog, including the vendor indexes for OpenAI, Anthropic,
+and AxiomMath. The directly relevant external theorem is family 236;
+its statement and Lean-scope note were read in the catalog. The prior
+ProveIt radius paper \cite{ProveItRadius} was read in LaTeX source.
+No imported theorem other than \eqref{eq:import} is needed for the
+conditional measurable-factor classification; the adaptive query results
+are self-contained using standard probability facts. The other vendors
+are not dependencies. The theorem collection is large; this was a targeted
+source review rather than a complete proof audit of every entry.
+
+\paragraph{Comparison with prior work.} The ProveIt radius paper
+establishes an inverse-radius bound at $\theta=b^{-1/2}$, also under
+invariant joinings. Its radius result does not immediately control the
+number of arbitrary sparse inspections. The new argument instead shows
+that finite-mean inspections are impossible already at $\theta=b^{-1}$,
+and yields an infinite square-root query moment at $\theta=b^{-1/2}$,
+without a geometry constraint on query sets. Classical divide-and-color
+sampling and the branching-process calculation establish the positive
+side; their novelty is not asserted. Spinka's work \cite{Spinka} treats
+finite expected coding volume in subcritical Euclidean Ising models.
+Galicza and Pete \cite{GP} discuss susceptibility and coding-volume
+conditions (in particular Remark 4.5); these are close precedents to the
+first-moment statement. The transcript method is in the lineage of OSSS
+\cite{OSSS}; the claimed extension here is the weighted tree estimate,
+its all-moment saturation refinement, and the resulting sparse-query moment and approximation
+obstructions, not the invention of revealment or cluster coupling.
+A targeted search did not identify this exact package of conclusions.
+It does not establish worldwide novelty, and no claim of peer review or
+Lean formalization is made.
+
+\paragraph{What remains open in this note.} Three natural questions are
+whether a terminating implementation exists for the whole interval
+$1/b<\theta\le1/\sqrt b$; whether the necessary moment boundary
+$p<a(\theta)$ is achievable; and what the true minimal approximate-query
+and near-uniqueness mean exponents are. None is settled by the present
+proof. In particular, an infinite expected query count is compatible
+with a terminating algorithm, and cannot be used to claim that every
+measurable factor is nonfinitary. The cost is inspections, not runtime,
+bit complexity, memory, or the number of labels in a containing ball.
+
+\begin{thebibliography}{9}
+\bibitem{OAI236} OpenAI, \emph{The sharp factor-of-IID threshold for the
+free Ising model on regular trees}, September 26, 2026. Family 236,
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-sharp-factor-of-IID-threshold-for-the-free-Ising-model-on-regular-trees-September-26-2026}{pinned source},
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/236.md}{Lean scope}.
+\bibitem{ProveItRadius} ProveIt research package,
+\emph{An inverse-radius obstruction to local sampling at the tree Ising
+reconstruction threshold}, November 30, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/probability-and-statistical-mechanics/ising_locality_and_smooth_volume_2026-11-30/critical_ising_locality.tex}{LaTeX source}; blob
+\texttt{33c4ee08e84f7ad7eac427c9f10698cd83186cab}.
+\bibitem{OSSS} R. O'Donnell, M. Saks, O. Schramm, and R. A. Servedio,
+\emph{Every decision tree has an influential variable}, FOCS 2005,
+31--39. \url{https://arxiv.org/abs/cs/0508071}.
+\bibitem{Spinka} Y. Spinka, \emph{Finitary coding for the sub-critical
+Ising model with finite expected coding volume}, Electron. J. Probab.
+25 (2020), paper 8. \url{https://doi.org/10.1214/20-EJP420}.
+\bibitem{GP} P. Galicza and G. Pete, \emph{Sparse reconstruction in spin
+systems II: Ising and other factor of IID measures}, Probab. Theory
+Related Fields 195 (2026), 1359--1454.
+\url{https://doi.org/10.1007/s00440-025-01395-4}.
+\end{thebibliography}
+\end{document}

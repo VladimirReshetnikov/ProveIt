@@ -1,0 +1,339 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,geometry,microtype,xcolor,hyperref}
+\geometry{margin=1in}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\nul}{\operatorname{null}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bb}{\mathbf 1}
+\title{Sharp Rank-Deficiency Laws Under Independent Random Observations\\\large Symmetric cores, two-dimensional kernels, and weak positive-semidefinite regularization}
+\author{Research note based on the ProveIt theorem collection}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the two sharp symmetric sign-matrix singularity theorems and the uniform biased-bit column estimate in OpenAI family 239, as catalogued by ProveIt. We derive exact exponential rates for rank deficiency after appending an arbitrary number of independent random rows, even with heterogeneous row biases and no upper bound on their number. The error depends on the total information in the rows, not their raw number. In particular, an $n\times n$ symmetric sign core of fixed bias $p$ followed by $k$ independent rows of the same bias is rank deficient with probability $(p^2+(1-p)^2)^{n+k+o(n+k)}$, uniformly in $k$. A maximum-volume principal-minor argument upgrades the upstream one-column estimate to a sharp second-nullity law for symmetric $0/1$ matrices of fixed bias $p<1/2$, uniformly upper-bounding all rank-two mean patterns with entry biases $p$ or $1-p$. This gives exponential conditional simplicity of a zero eigenvalue in the biased sign ensemble. We also prove a matching second-nullity rate under arbitrarily many independent bit observations biased toward zero and transfer all the rectangular rank laws to square matrices by an explicit rational positive-semidefinite update of arbitrarily small norm. All deductions are proved below; the upstream statements are used as assumptions, not re-proved.
+\end{abstract}
+
+\section{Results and scope}
+For an $m\times n$ matrix $M$, put $\nul M=n-\rk M$. All ranks are over $\R$, unless otherwise indicated. A sign with bias $p$ equals $+1$ with probability $p$ and $-1$ otherwise; a bit with bias $p$ equals $1$ with probability $p$ and $0$ otherwise. A symmetric random matrix has independent upper-triangular entries, \emph{including} the diagonal. Define
+\[
+ q(t)=t^2+(1-t)^2,\quad h(t)=t^3+(1-t)^3,\quad b(t)=\max(t,1-t).
+\]
+In this note $p\in(0,1)$ is fixed as $n\to\infty$. Extra-row biases $t_1,\ldots,t_k\in[0,1]$ may depend arbitrarily on $n,k$. All extra rows are mutually independent and independent of the core; entries in row $j$ are independent and have the same bias $t_j$. Empty products are one. Define the effective observation masses
+\[
+ L_q=-\sum_{j=1}^k\log q(t_j),\quad L_h=-\sum_{j=1}^k\log h(t_j),\quad L_b=-\sum_{j=1}^k\log b(t_j).
+\]
+The notation $\exp(o(n+L))$ means an error bounded above and below by $\exp(\pm\eta_n(n+L))$ for some $\eta_n\to0$ depending on the fixed core bias but not on $k$ or the row biases. Since $L_q,L_h,L_b=O(k)$, this is stronger than an error $\exp(o(n+k))$. A one-sided statement means only the corresponding upper bound. We use natural logarithms except for the explicitly base-two imported estimate.
+
+\begin{theorem}[Sharp oversampling law for signs]\label{thm:sign}
+Let $A$ be a symmetric sign core of dimension $n$ with fixed bias $p$, and let $X$ be the $k\times n$ matrix of extra sign rows. Then
+\begin{equation}\label{eq:sign}
+ \Pp\left(\nul\begin{bmatrix}A\\X\end{bmatrix}\ge1\right)
+ =q(p)^n\prod_{j=1}^k q(t_j)\,\exp(o(n+L_q)),
+\end{equation}
+uniformly for all $k\ge0$ and all $t_j\in[0,1]$.
+\end{theorem}
+For homogeneous rows this is the sharp rate $q(p)^{n+k+o(n+k)}$, reducing to $2^{-(n+k)+o(n+k)}$ at $p=1/2$. The initial singularity law is the special case $k=0$. The theorem is not merely that rank becomes full with high probability; it identifies the exponential penalty for every additional independent equation.
+
+\begin{theorem}[Sharp two-nullity law for symmetric bits]\label{thm:bit}
+Fix $0<p<1/2$ and put $b=1-p$. Suppose $B$ is a symmetric bit core with every upper-triangular bias in $\{p,b\}$, and $\rk\E B\le2$. For $d=1,2$,
+\begin{equation}\label{eq:bit-unif}
+ \Pp(\nul B\ge d)\le b^{dn}\exp(o(n)),
+\end{equation}
+uniformly over the bias array. For the homogeneous bias $p$ there is equality up to $\exp(o(n))$. More generally, append independent extra bit rows with biases $t_j\in[0,1]$. Then
+\begin{equation}\label{eq:bit-rect}
+ \Pp\left(\nul\begin{bmatrix}B\\X\end{bmatrix}\ge d\right)
+ \le b^{dn}\prod_{j=1}^k b(t_j)^d\,\exp(o(n+L_b)).
+\end{equation}
+If the core is homogeneous with bias $p$ and all $t_j\le1/2$, equality holds at the same exponential scale. The estimates are uniform in $k$ and the allowed bias arrays.
+\end{theorem}
+In particular, for homogeneous bias $p<1/2$ and $k=0$,
+\[
+ \lim_{n\to\infty}\Pp(\nul B\ge2)^{1/n}=(1-p)^2.
+\]
+The rank-two mean restriction belongs to the imported estimate. The formula also has a simple graph interpretation: the adjacency matrix of a dense random undirected graph with independently sampled loops has a two-dimensional zero eigenspace with probability $(1-p)^{2n+o(n)}$. This does not assert the same rate in the loopless model.
+
+\begin{theorem}[A strict second-nullity gap for biased signs]\label{thm:gap}
+In the model of Theorem~\ref{thm:sign}, suppose $p\ne1/2$, and write $b=b(p)$. Then
+\begin{align}
+ h(p)^n\prod_{j=1}^k h(t_j)\,\exp(-O_p(1))
+ &\le \Pp\left(\nul\begin{bmatrix}A\\X\end{bmatrix}\ge2\right)\notag\\
+ &\le b^{2n}\prod_{j=1}^k h(t_j)\,\exp(o(n+L_h)).\label{eq:gap}
+\end{align}
+Consequently, at $k=0$,
+\begin{equation}\label{eq:conditional}
+ \Pp(\nul A\ge2\mid \det A=0)
+ \le \left(\frac{b^2}{q(p)}\right)^n\exp(o(n)).
+\end{equation}
+For arbitrary extra biases the corresponding conditional probability for the rectangular matrix is exponentially small in $n+L_q$; if all extra biases stay in a fixed compact subinterval of $(0,1)$, it is exponentially small in $n+k$.
+\end{theorem}
+The upper and lower bounds in \eqref{eq:gap} need not agree: $h(p)<b^2$ for strictly biased $p\in(0,1)$, as follows from $b^2-(b^3+(1-b)^3)=(1-b)(2b-1)>0$. Thus this is a sharp \emph{separation} of the exponential scales for nullity one and two, not a claimed exact second-nullity exponent for signs.
+
+\begin{theorem}[Exact rational regularization]\label{thm:regular}
+For any real symmetric integer $n\times n$ matrix $C$ with entries in $\{-1,0,1\}$ and any $k\times n$ integer matrix $X$ with entries in $\{-1,0,1\}$, put
+\[
+ H=n!(1+k)^n,\qquad D=H+1,\qquad T=C+D^{-1}X^{\mathsf T}X.
+\]
+Then, deterministically for every input,
+\begin{equation}\label{eq:reg}
+ \ker T=\ker C\cap\ker X,\qquad
+ \nul T=\nul\begin{bmatrix}C\\X\end{bmatrix}.
+\end{equation}
+Any integer $D>H$ works. In particular the update may have arbitrarily small operator norm, and the displayed choice has binary length $O(n\log(2n(1+k)))$. Thus the preceding sharp probability laws hold unchanged for a square symmetric random matrix after this positive-semidefinite update.
+\end{theorem}
+
+\section{Precise imported results}
+We assume, as requested, the following two results. These are the only non-elementary mathematical inputs to the proofs. Both are recorded in the ProveIt web catalog under OpenAI family 239; see \cite{catalog,oai-fair,oai-bias}.
+
+\paragraph{Input I: sharp singularity rate.} For the homogeneous symmetric sign core of fixed bias $p\in(0,1)$,
+\begin{equation}\label{eq:input1}
+ \Pp(\det A=0)=q(p)^n\exp(o(n)).
+\end{equation}
+The fair and biased cases are stated in the companion manuscripts of 3 and 4 October 2026, respectively. We do not require a polynomial prefactor or uniformity in the core bias.
+
+\paragraph{Input II: uniform biased-bit column estimate.} In the biased manuscript \cite{oai-bias}, Proposition \texttt{prop:column-bound}, write $0<p<1/2$, $b=1-p$, $a=-\log_2 b$. In reference dimension $N$, the bit model consists of symmetric matrices of size $m\in[N-N^{7/10},N]$ with independent upper-triangular entries, biases in $\{p,b\}$, and mean of rank at most two. For $m=N-1$, and a nonsingular $B$, define
+\[
+ \mathcal S(B)=\{z\in\{0,1\}^m:z^{\mathsf T}B^{-1}z\in\{0,1\},
+                         \|B^{-1}z\|_2\le\sqrt N\}.
+\]
+(The source allows a general fixed constant in front of $\sqrt N$; we take it to be one.) For every sufficiently small fixed $e>0$, uniformly in the allowed bias pattern, for all sufficiently large $N$,
+\begin{equation}\label{eq:input2}
+ \Pp(B\text{ nonsingular},\ |\mathcal S(B)|>2^{eN})
+ \le 2^{-N(2a-10e)}=b^{2N}2^{10eN}.
+\end{equation}
+This is the exact parameter regime used below. In particular $N=m+1$ is chosen separately for each minor size, and $e$ is fixed before the limit. We do not extrapolate this estimate to $p=1/2$.
+
+\section{Deterministic rank certificates and a large-corank tail}
+\begin{lemma}[Maximum-volume symmetric basis]\label{lem:maxvol}
+Let $C$ be real symmetric of rank $r>0$. There is an invertible $r\times r$ principal submatrix $B=C_{I,I}$. Choose $I$ maximizing $|\det C_{I,I}|$ among subsets of size $r$. After permuting coordinates write
+\[
+ C=\begin{pmatrix} B&Z\\ Z^{\mathsf T}&F\end{pmatrix}.
+\]
+Then $F=Z^{\mathsf T}B^{-1}Z$ and every entry of $B^{-1}Z$ has absolute value at most one.
+\end{lemma}
+\begin{proof}
+By the spectral theorem the coefficient of $t^{n-r}$ in $\det(tI+C)$ is the product of the $r$ nonzero eigenvalues and is nonzero. The same coefficient is the sum of the order-$r$ principal minors; hence at least one is nonzero. Block elimination gives $\rk C=r+\rk(F-Z^{\mathsf T}B^{-1}Z)$, so the Schur complement vanishes. Set $V=B^{-1}Z$. We have
+\[
+ C=\begin{bmatrix}I_r\\V^{\mathsf T}\end{bmatrix}
+ B\begin{bmatrix}I_r&V\end{bmatrix}.
+\]
+If the $i$th principal index in $I$ is replaced by the $j$th omitted index, the determinant of that principal minor equals $\det B\,V_{ij}^2$: the corresponding change-of-basis matrix is an identity with one row replaced by the $j$th column of $V$ transposed, up to permutation. Maximality implies $|V_{ij}|\le1$. In particular all $\|B^{-1}z_j\|_2\le\sqrt r$ simultaneously. The argument does not assume positive definiteness.
+\end{proof}
+
+\begin{lemma}[Elementary large-corank bound]\label{lem:large}
+Let $C$ be a symmetric random matrix with independent upper-triangular entries, each of maximum point mass at most $b<1$. For every integer $s\ge1$,
+\begin{equation}\label{eq:large}
+ \Pp(\nul C\ge s)\le\sum_{u=s}^n\binom nu b^{u(u+1)/2}\le 2^n b^{s(s+1)/2}.
+\end{equation}
+In particular, with $s_n=\lceil n^{3/5}\rceil$, this is $\exp(-\Omega_b(n^{6/5}))$.
+\end{lemma}
+\begin{proof}
+On nullity $u$, fix a candidate principal basis $I$ of size $n-u$. Reveal its principal block and the cross block. If the former is invertible, the remaining $u(u+1)/2$ independent upper-triangular entries are uniquely prescribed by the vanishing Schur complement. The conditional probability is at most $b^{u(u+1)/2}$, even if some prescribed value is outside the support. There are $\binom nu$ choices; existence follows from Lemma~\ref{lem:maxvol}. For $u=n$ the empty principal basis prescribes every entry to be zero, with the same bound. Sum over $u$.
+\end{proof}
+
+\section{The second-nullity upgrade for symmetric bits}
+\begin{proof}[Proof of \eqref{eq:bit-unif} in Theorem~\ref{thm:bit}]
+Let $s=s_n$ from Lemma~\ref{lem:large}. The event of nullity at least $s$ costs $\exp(-\Omega_p(n^{6/5}))$. For $d\le u<s$, set $r=n-u$ and consider a fixed candidate maximum-volume principal basis $I$ of size $r$. Its random block $B_0$ is in the imported bit model, since taking a principal minor preserves the mean-rank upper bound. Apply \eqref{eq:input2} with $N=r+1$; $r\to\infty$ uniformly for this range of $u$.
+
+If the basis is nonsingular and not in the exceptional event, the $u$ omitted columns $z_1,\ldots,z_u$ must all belong to $\mathcal S(B_0)$ by Lemma~\ref{lem:maxvol}. Each is independent conditional on $B_0$, and any specific $r$-bit column has probability at most $b^r$. The diagonal constraint $z_j^{\mathsf T}B_0^{-1}z_j\in\{0,1\}$ is necessary, regardless of the unexposed bottom block. Thus the conditional probability that the \emph{first $d$} omitted columns pass is at most $(b^r2^{e(r+1)})^d$. We ignore all remaining constraints, which is valid for an upper bound. Adding the bad-core event from \eqref{eq:input2}, the probability that this $I$ is a maximum-volume basis of a matrix of nullity $u$ is bounded by
+\begin{equation}\label{eq:onebasis}
+ b^{dr}2^{de(r+1)}+b^{2(r+1)}2^{10e(r+1)}.
+\end{equation}
+No independence is assumed between badness and the event that $I$ maximizes the determinant; the latter event is simply included in the union of the two events just bounded. For $d\le2$ and $r=n-O(s)$, \eqref{eq:onebasis} is at most $b^{dn}\exp(O_p(s)+O(e n))$. The number of candidates for all $u<s$ is at most $(s+1)n^s=\exp(o(n))$. Therefore
+\[
+ \limsup_{n\to\infty}\frac1n\log \Pp(\nul B\ge d)
+ \le d\log b+O(e),
+\]
+uniformly over bias arrays, and then $e\downarrow0$ proves the upper bound. This order of limits is essential. The uniform $o(n)$ formulation follows by taking the supremum over allowed arrays before the limit superior.
+
+For a homogeneous bias $p$, require the first $d$ rows (and hence columns) to be zero. This prescribes exactly $dn-d(d-1)/2$ distinct upper-triangular bits, so the lower bound is $b^{dn-d(d-1)/2}$. It matches the upper bound in exponential rate.
+\end{proof}
+\begin{remark}
+The key point is the simultaneous norm control on all omitted columns. An arbitrary invertible principal basis need not satisfy it. Also, merely applying the upstream singularity theorem to a principal minor would not produce the factor of two in the exponent.
+\end{remark}
+
+\begin{corollary}[Biased signs: strict multiple-zero bound]\label{cor:sign2}
+For a homogeneous symmetric sign core of fixed bias $p\ne1/2$,
+\[
+ \Pp(\nul A\ge2)\le b(p)^{2n}\exp(o(n)).
+\]
+\end{corollary}
+\begin{proof}
+Negate $A$ if needed to make $p<1/2$. Partition $A=\left(\begin{smallmatrix}t&u^{\mathsf T}\\u&C\end{smallmatrix}\right)$ where $t\in\{-1,1\}$ and $u$ is a sign vector, and condition on $(t,u)$. Let $D_u=\diag(u)$ and
+\[
+ B=\frac12(\bb\bb^{\mathsf T}-tD_u C D_u).
+\]
+This is $-t/2$ times the diagonal congruence of $C-tuu^{\mathsf T}$, the Schur complement. Thus $\nul B=\nul A$. Its upper-triangular bits are independent conditional on $(t,u)$, their biases belong to $\{p,1-p\}$, and its mean is
+\[
+ \E(B\mid t,u)=\tfrac12\bb\bb^{\mathsf T}-\tfrac t2(2p-1)uu^{\mathsf T}.
+\]
+This has rank at most two. Use Theorem~\ref{thm:bit} in dimension $n-1$, uniformly in the conditioned row, and absorb the constant factor $b^{-2}$ into $\exp(o(n))$.
+\end{proof}
+For fair bits the same congruence applied to the fair-sign input gives the first-nullity rate $2^{-n+o(n)}$, but not the second-nullity rate. The latter requires a separate estimate at $p=1/2$.
+
+\section{Independent random observations: a uniform transfer}
+\begin{lemma}[One and two sign constraints]\label{lem:atoms}
+Let $Y\in\{-1,1\}^n$ have independent homogeneous bias $t\in[0,1]$.
+\begin{enumerate}
+\item If $v$ has at least two nonzero coordinates, then $\sup_{c\in\R}\Pp(Yv=c)\le q(t)$ (viewing $Y$ as a row).
+\item If a two-dimensional subspace $W\subseteq\R^n$ contains no coordinate vector, then $\Pp(Yw=0\ \forall w\in W)\le h(t)$.
+\end{enumerate}
+For a random bit row of bias $t$, the probability of annihilating any fixed $d$-dimensional subspace is at most $b(t)^d$.
+\end{lemma}
+\begin{proof}
+For (1), condition on all but two nonzero coefficient positions. Among the four possible sign pairs, a level set has at most two pairs; if there are two they differ in both positions. Their total mass is either $q(t)$ or $2t(1-t)\le q(t)$. Singletons have mass at most $b(t)^2\le q(t)$.
+
+For (2), take a $2\times n$ matrix $L$ whose rows form a basis of $W$. Deleting any column leaves rank two: otherwise a nonzero combination of the rows vanishes except possibly at the deleted position, giving a coordinate vector in $W$. Thus its nonzero columns either contain three pairwise nonparallel directions or consist of exactly two directions each represented at least twice. In the first case select three pairwise nonparallel columns and condition on all other signs. The solution set in $\R^3$ is an affine line whose direction has all three components nonzero. It contains at most two cube vertices, and any two are antipodal because every component changes. Their combined probability is at most $t^3+(1-t)^3=h(t)$ (the alternative complementary weight is $t(1-t)$). A singleton has mass at most $b(t)^3\le h(t)$. In the second case select two columns in each direction, condition on the rest, and use (1) in the two independent pairs: the probability is at most $q(t)^2\le h(t)$, the last inequality being $h(t)-q(t)^2=t(1-t)(2t-1)^2\ge0$.
+
+For bits, choose $d$ linearly independent columns of a full-row-rank $d\times n$ basis matrix for the subspace. Conditional on all other bits, the $d$ selected bits are uniquely determined if a solution exists, so their conditional probability is at most $b(t)^d$.
+\end{proof}
+
+\begin{lemma}[Sequential span certificate]\label{lem:span}
+Fix a subspace $K$ of dimension $r\ge d$, and independent random linear functionals $Y_1,\ldots,Y_k$. Suppose each $d$-dimensional subspace $W\subseteq K$ is annihilated by $Y_j$ with probability at most $a_j$, where $a_j\ge 2^{-d}$. Put $L=-\sum_j\log a_j$. Then
+\begin{equation}\label{eq:span}
+ \Pp\bigl(\dim(K\cap\bigcap_{j=1}^k\ker Y_j)\ge d\bigr)
+ \le e^{-L}\sum_{i=0}^{r-d}\frac{(2^d L)^i}{i!}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $K_j=K\cap\bigcap_{l\le j}\ker Y_l$, with $K_0=K$. Its dimension falls by zero or one at each step. As long as $\dim K_{j-1}\ge d$, conditional on all previous rows, choose a $d$-subspace of $K_{j-1}$ by a deterministic rule. The probability that the dimension does not fall is at most the probability that $Y_j$ annihilates this subspace, hence at most $a_j$. After $\dim K_j<d$ the target event is impossible. Define an auxiliary increment process that records the actual dimension drops until the dimension first falls below $d$ and records ones thereafter. Its conditional probability of incrementing is always at least $1-a_j$.
+
+For clarity, such a binary process stochastically dominates a sum of independent Bernoulli variables with success probabilities $1-a_j$. Indeed, conditional on its preceding increment history, the probability of incrementing is still at least $1-a_j$ by averaging over the finer row history. Realize this conditional probability by an independent uniform random number at each step; using the same uniforms to generate independent Bernoulli$(1-a_j)$ variables gives coordinatewise domination. The event of interest is exactly that the auxiliary process has at most $r-d$ increments. Therefore its probability is at most
+\[
+ \Bigl(\prod_{j=1}^k a_j\Bigr)
+ \sum_{i=0}^{\min(k,r-d)}
+ e_i\left(\frac{1-a_1}{a_1},\ldots,\frac{1-a_k}{a_k}\right),
+\]
+where $e_i$ is the elementary symmetric polynomial of degree $i$, with $e_0=1$. For nonnegative arguments, $e_i(x)\le(\sum_jx_j)^i/i!$. Moreover
+\[
+ \sum_j\frac{1-a_j}{a_j}\le 2^d\sum_j(1-a_j)\le 2^d L.
+\]
+These inequalities give \eqref{eq:span}, including $L=0$ by taking the degree-zero term to be one. Independence is used in the conditional probability bound, not between the actual dimension drops.
+\end{proof}
+
+\begin{proposition}[Uniform transfer of a sharp core rate]\label{prop:transfer}
+Suppose $C$ is a symmetric core with independent upper-triangular entries of maximum atom at most some fixed $b_0<1$. Let $d\ge1$ be fixed. Suppose for a constant $c>0$ that
+\[
+ \Pp(\nul C\ge d)\le\exp(-cn+o(n)).
+\]
+Assume that, almost surely in $C$, each $d$-dimensional subspace of $\ker C$ is annihilated by independent extra row $j$ with probability at most $a_j\in[2^{-d},1]$. The rows are independent of $C$ and of each other. Put $L=-\sum_j\log a_j$. Then
+\begin{equation}\label{eq:transfer}
+ \Pp\left(\nul\begin{bmatrix}C\\X\end{bmatrix}\ge d\right)
+ \le \exp(-cn-L+o(n+L)),
+\end{equation}
+uniformly in $k\ge0$ and the allowed row laws, provided the core error is uniform whenever a family of cores is considered.
+\end{proposition}
+\begin{proof}
+Condition on the core and apply Lemma~\ref{lem:span}; if $r=\nul C<d$, the target event is impossible. Two ranges control the combinatorial factor, with $s=\lceil n^{3/5}\rceil$.
+
+\emph{Range I: $0\le L\le n^{11/10}$.} When $r<s$, the sum in \eqref{eq:span} is at most $(s+1)(1+2^dL)^s$, with logarithm $O_d(n^{3/5}\log n)=o(n)$. Therefore this contribution is at most $\exp(-cn-L+o(n))$. When $r\ge s$, Lemma~\ref{lem:large} bounds the unconditional probability by $\exp(-\Omega_{b_0}(n^{6/5}))$. Since $L\le n^{11/10}$, the latter contribution divided by $\exp(-cn-L)$ tends to zero uniformly. This proves \eqref{eq:transfer} in this range.
+
+\emph{Range II: $L>n^{11/10}$.} Use $r\le n$ without an exceptional event. The terms $(2^d L)^i/i!$ are increasing for $0\le i\le n$, so
+\[
+ \sum_{i=0}^n\frac{(2^dL)^i}{i!}
+ \le(n+1)\frac{(2^dL)^n}{n!}
+ \le(n+1)(2^d e_{\mathrm{Euler}} L/n)^n.
+\]
+Here $e_{\mathrm{Euler}}=\exp(1)$ is Euler's number. The logarithm is $O_d(n(1+\log(L/n)))=o(n+L)$ uniformly for $L/n\ge n^{1/10}$, since $(1+\log x)/x\to0$. Multiply this bound by the initial probability of nullity at least $d$ and by $e^{-L}$. Both ranges yield a uniform vanishing relative logarithmic error. In particular, a large number of nearly deterministic rows does not weaken the conclusion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sign}]
+No coordinate vector can be in the kernel of a sign matrix, because its columns are nonzero. Input I, Lemma~\ref{lem:atoms}(1), and Proposition~\ref{prop:transfer} with $d=1$, $a_j=q(t_j)$, $c=-\log q(p)$ give the upper bound. For the lower bound, require the first two columns of the stacked matrix to agree. Symmetry requires $A_{11}=A_{12}=A_{22}$, of probability $h(p)$, and the remaining $n-2$ comparisons in the core cost $q(p)^{n-2}$. Each extra row contributes $q(t_j)$. Hence the explicit lower bound $h(p)q(p)^{n-2}\prod_jq(t_j)$, matching the upper rate uniformly. All statements concern $n\ge2$ asymptotically.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:bit}]
+Apply Proposition~\ref{prop:transfer} using \eqref{eq:bit-unif}, $c=-d\log b$, and the bit part of Lemma~\ref{lem:atoms}, so $a_j=b(t_j)^d$. For the homogeneous sparse-biased core and $t_j\le1/2$, require the first $d$ columns to be zero throughout. Its probability is exactly $b^{dn-d(d-1)/2}\prod_j(1-t_j)^d$. This is the required lower bound. The same first-nullity conclusion extends to a homogeneous fair-bit core by the observation following Corollary~\ref{cor:sign2}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gap}]
+Corollary~\ref{cor:sign2} and Lemma~\ref{lem:atoms}(2) supply the two assumptions of Proposition~\ref{prop:transfer}, with $d=2$, $c=-2\log b$, and $a_j=h(t_j)\ge1/4$. For the lower bound, require the first three columns to be identical. Their six upper-triangular corner entries must all agree (probability $p^6+(1-p)^6$), while outside the corner each triple costs $h(p)$. The extra rows cost $h(t_j)$ each. Thus the lower bound is exactly $(p^6+(1-p)^6)h(p)^{n-3}\prod_jh(t_j)$ for $n\ge3$. Divide the upper bound by the lower bound in Theorem~\ref{thm:sign}. The ratio is at most a constant depending on $p$ times
+\[
+ \left(\frac{b^2}{q(p)}\right)^n\prod_{j=1}^k\frac{h(t_j)}{q(t_j)}\,\exp(o(n+L_h)).
+\]
+We have $q(p)>b^2$. Also $q(t)^2\le h(t)\le q(t)$, so $L_q\le L_h\le2L_q$. If $x=t(1-t)\in[0,1/4]$, then
+\[
+ \log(q(t)/h(t))=-\log(1-x/q(t))\ge x,
+ \qquad -\log q(t)=-\log(1-2x)\le4x.
+\]
+Thus $\log(q(t)/h(t))\ge\tfrac14[-\log q(t)]$. The ratio is bounded by $\exp(-n\log(q(p)/b^2)-L_q/4+o(n+L_q))$, proving the claimed gaps, also when arbitrarily many observations are deterministic.
+\end{proof}
+
+\section{From rectangular observations to square regularization}
+\begin{proof}[Proof of Theorem~\ref{thm:regular}]
+Let $G=X^{\mathsf T}X$ and $K=\ker C\cap\ker X$. Every $v\in K$ lies in $\ker(C+zG)$ for every scalar $z$. For complex $z=i=\sqrt{-1}$, if $(C+iG)v=0$, taking the imaginary part of $v^*(C+iG)v=0$ gives $\|Xv\|_2^2=0$, because $C$ is real symmetric and hence Hermitian. Thus $Xv=0$ and $Cv=0$. The complex kernel at $i$ is precisely the complexification of $K$, so $C+iG$ has rank $r=n-\dim K$.
+
+For $r>0$, choose a nonzero $r$-minor at $z=i$. Its determinant is an integer polynomial $f(z)$ which is not identically zero. Each matrix entry polynomial has coefficient $\ell_1$-norm at most $1+k$, so by the permutation expansion of an $r\times r$ determinant, every coefficient of $f$ has absolute value at most $r!(1+k)^r\le H$. Any nonzero integer polynomial with coefficient bound $H$ is nonzero at $1/D$ for integer $D>H$: if its degree is $\ell$ and $f(1/D)=0$, multiply by $D^\ell$ and reduce modulo $D$, forcing $D$ to divide its nonzero leading coefficient, a contradiction. The chosen minor remains nonzero, hence $\rk(C+D^{-1}G)\ge r$. The inclusion of $K$ gives the reverse inequality and equality of kernels. If $r=0$ the inclusion already proves the result.
+
+Finally, $\|G\|_{\mathrm{op}}\le\|X\|_F^2\le nk$, so $\|D^{-1}G\|_{\mathrm{op}}\le nk/D$. Taking a larger integer denominator makes the perturbation as small as desired without changing the proof. Stirling's bound, or $n!\le n^n$, gives the asserted encoding length.
+\end{proof}
+\begin{remark}
+For an indefinite core it is \emph{not} true that every positive scalar update has kernel equal to the intersection: a negative eigenvalue can cancel. The rational choice above prevents all such accidental roots simultaneously, not just almost surely. The identity also preserves all nullity thresholds, not only singularity.
+\end{remark}
+
+\section{Further consequences and limitations}
+\begin{corollary}[Exponential Hamming robustness of conditional simplicity]\label{cor:hamming}
+Fix $p\ne1/2$, $b=b(p)$ and $q=q(p)$. Regard a symmetric sign matrix as its $N=n(n+1)/2$ independent signs. Let $\mathcal E_2$ be the set of matrices with nullity at least two, and use Hamming distance on upper-triangular signs. For any fixed $0\le\alpha<\log(q/b^2)$ and $\ell=\lfloor\alpha n/\log n\rfloor$,
+\[
+ \Pp\bigl(\operatorname{dist}(A,\mathcal E_2)\le\ell\mid \det A=0\bigr)
+ \le\exp\bigl(-[\log(q/b^2)-\alpha]n+o(n)\bigr).
+\]
+\end{corollary}
+\begin{proof}
+For a fixed set $S$ of at most $\ell$ sign flips, the probability that the flipped matrix is in $\mathcal E_2$ is at most $(b/(1-b))^{|S|}\Pp(A\in\mathcal E_2)$ by comparing product measures pointwise. Sum over all such $S$. If $\alpha>0$, the logarithm of the sum of likelihood factors is at most
+\[
+ \log(\ell+1)+\ell\log(e_{\mathrm{Euler}}N/\ell)+\ell\log(b/(1-b))
+ =\alpha n+o(n).
+\]
+For $\alpha=0$ the sum is one. Use Corollary~\ref{cor:sign2} and divide by \eqref{eq:input1}. This is a lower bound on the typical distance to double nullity conditional on singularity; it makes no claim of a matching Hamming-radius upper bound.
+\end{proof}
+
+\begin{corollary}[Fixed edge counts, with random loops]\label{cor:fixed}
+Fix $0<p<1/2$. Let $B$ be uniform among symmetric $n\times n$ bit matrices having exactly $m_n=\lfloor p n(n+1)/2\rfloor$ ones on and above the diagonal. For $d=1,2$,
+\[
+ \Pp(\nul B\ge d)= (1-p)^{dn}\exp(o(n)).
+\]
+\end{corollary}
+\begin{proof}
+Write $N=n(n+1)/2$ and condition the homogeneous independent bit model on total count $m_n$. The conditioning event has probability $\Theta_p(N^{-1/2})$ by Stirling's formula, so the upper bound in Theorem~\ref{thm:bit} loses only a polynomial factor. To obtain the lower bound, impose $d$ zero rows, prescribing $L=dn-d(d-1)/2$ zeros, and require $m_n$ ones among the other $N-L$ positions. The independent model assigns this joint event probability
+\[
+ (1-p)^L\Pp(\operatorname{Bin}(N-L,p)=m_n).
+\]
+Since $m_n-p(N-L)=pL+O(1)=O_p(n)$, a bounded multiple of the binomial standard deviation, Stirling's formula gives the last probability $\Theta_{p,d}(N^{-1/2})$. More explicitly, writing $x=m_n/(N-L)=p+O(1/n)$, the exponential term is $\exp(-(N-L)D(x\Vert p))=\exp(-O_{p,d}(1))$, with $D$ the binary relative entropy, while the prefactor is $\Theta_p(N^{-1/2})$. Divide by the conditioning probability. This fixed-total model is distinct from requiring zero diagonal or prescribing every vertex degree.
+\end{proof}
+
+\paragraph{Significance and novelty check.}
+The catalog's family 239 gives the sharp square sign singularity law, and the biased manuscript provides the uniform one-column estimate used here. Theorem~\ref{thm:bit} extracts a second-nullity conclusion from that estimate by a simultaneous maximum-volume certificate. Theorem~\ref{thm:sign} instead adds an arbitrary number of independent linear constraints and determines their exact exponential cost, rather than applying a square estimate to a submatrix. Its error scales with the sum of the negative log row-atom bounds, a feature that remains meaningful for nearly deterministic observations. Theorem~\ref{thm:regular} shows that these rates are also exact rank-deficiency rates for explicit, arbitrarily weak PSD-regularized symmetric matrices. Existing general exponential rank-deficiency estimates such as \cite{han,liang} establish important bounds of order $\exp(-c nk)$ for corank $k$, but their abstracts do not identify the constants obtained here. A targeted search of the ProveIt package-title index and the web family statements, together with a public literature search, found no identical statement. This is not an exhaustive priority search, and we make no claim of independently established world-first status.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Does the biased-bit column bound have a sufficiently strong higher-moment or tail extension to prove $(1-p)^{dn+o(n)}$ for every fixed $d\ge3$? The estimate used here has a bad-core exponent of only $2a$, so the same proof stops at two.
+\item Does the fair-bit model have second-nullity rate $2^{-2n+o(n)}$? The biased proposition was not assumed at its endpoint. Extending it there or proving an equivalent estimate would settle this by the same certificate.
+\item For strictly biased symmetric signs, is the exact second-nullity base $h(p)$, as suggested by triple identical rows, or is another obstruction larger? Equation~\eqref{eq:gap} leaves a genuine gap.
+\item Can the logarithmic robustness radius in Corollary~\ref{cor:hamming} be made linear in $n$? The present proof uses a Hamming-ball union bound and may be far from optimal.
+\item Can sharp rates be proved for loopless adjacency matrices or conditioned degree sequences? Conditioning on all diagonal entries would have exponential cost, so Corollary~\ref{cor:fixed} does not cover that setting.
+\item Can one obtain relative asymptotics, including the polynomial prefactor, uniformly under oversampling? Neither imported input supplies the sharp prefactor. A fixed or data-independent nonvanishing scalar regularizer independent of $n,k$ is another separate question.
+\end{enumerate}
+
+\paragraph{Verification status.}
+The deductions are elementary after the two explicitly imported assertions. The accompanying Python artifact exhaustively checks the maximum-volume identity on small symmetric matrices, the exact rational-regularization identity on small stacked systems, the finite two-dimensional sign anti-concentration inequality on small integer basis matrices, and the sequential Poisson-binomial domination on small heterogeneous systems. It also computes exact small-size nullity probabilities. Such tests are not evidence of the asymptotic estimates by themselves, and the report is not a machine-checked formal proof. The imported results have been assumed as stipulated, not independently certified.
+
+\begin{thebibliography}{9}
+\bibitem{catalog} V. Reshetnikov, \emph{ProveIt theorem catalog}, main branch, inspected 3 December 2026. The package index and web index are at \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{docs/theorems}; family 239 statements are at \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/probability-and-statistical-mechanics/239-sharp-singularity-rates-for-symmetric}{web catalog, OpenAI family 239}. The package index lists 364 delivered packages; the web index gives the vendor snapshot commits.
+\bibitem{oai-fair} OpenAI, \emph{The sharp exponential rate of singularity for symmetric Bernoulli matrices}, 3 October 2026. Theorem \texttt{thm:main}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-sharp-exponential-rate-of-singularity-for-symmetric-Bernoulli-matrices-October-3-2026/build/sections/01-introduction.tex}{Pinned source}.
+\bibitem{oai-bias} OpenAI, \emph{The sharp singularity rate for biased symmetric sign matrices}, 4 October 2026. Theorem \texttt{thm:main} and Proposition \texttt{prop:column-bound}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-sharp-singularity-rate-for-biased-symmetric-sign-matrices-October-4-2026/build/sections/01-introduction.tex}{Main theorem source}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-sharp-singularity-rate-for-biased-symmetric-sign-matrices-October-4-2026/build/sections/02-reductions.tex#L324-L335}{column estimate source}. Source snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{han} Y. Han, \emph{On the rank of a random symmetric matrix in the large-deviation regime}, J. London Math. Soc. 113 (2026), e70581. \href{https://doi.org/10.1112/jlms.70581}{DOI: 10.1112/jlms.70581}.
+\bibitem{liang} H. Liang, K. Yu, T. Yu, \emph{Exponential singularity and rank bounds for random symmetric matrices}, preprint, 29 October 2026, \href{https://arxiv.org/abs/2610.39424}{arXiv:2610.39424}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[letterpaper,margin=0.93in,headheight=15pt]{geometry}
+\usepackage{xcolor,booktabs,enumitem,fancyhdr,xurl,hyperref}
+\definecolor{ink}{HTML}{19374D}
+\definecolor{muted}{HTML}{536575}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={One bit of high-temperature inference is hard},pdfauthor={Research derivation with ChatGPT}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{muted} One bit of high-temperature inference}\fancyhead[R]{\small\color{muted} Research note}\fancyfoot[C]{\small\thepage}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Q}{\mathbb Q}
+\newcommand{\per}{\operatorname{per}}\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\bL}{\underline L}\newcommand{\one}{\mathbf 1}
+\title{\textcolor{ink}{One bit of high-temperature inference is hard}\\[5pt]\large Randomized exact marginal decisions at every vertex,\\ arbitrarily close to independent spins}
+\author{Research derivation with ChatGPT}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the quantitative Laurent-series permanent lower bound recorded in the ProveIt web catalog (Anthropic AF-V02). We prove that one binary decision in a two-state spin system, whether a specified spin has marginal probability greater than $1/2$, requires $\exp(\Omega((\log N)^{4/3}))$ real arithmetic operations and comparisons in worst-case expectation, even for randomized algorithms with two-sided bounded error. The same explicit connected bipartite subcubic graph family works for \emph{every} vertex; ties need not be decided. More strongly, for almost every point of the decision hypersurface, a bounded-error algorithm must spend at least this many steps with probability bounded below on inputs arbitrarily close to that point on either side. The argument uses irreducibility of connected multiaffine partition polynomials and B\"urgisser's degree-sensitive border-factor theorem, avoiding any degree bound on intermediate test polynomials. The interactions and fields can approach one at an arbitrarily fast prescribed rate, and the entire spin law can be arbitrarily close to uniform. A deterministic approximation scheme remains available. Separately, exact threshold queries on connected subcubic bipartite graphs are \#P-hard under polynomial-time Turing reductions on rational inputs, without assuming the new lower bound. The arithmetic lower bound is conditional; priority is unverified.
+\end{abstract}
+\noindent\textbf{Status.} The new proof is an implication from an explicitly identified upstream assertion and classical theorems. The upstream proof has not been independently rebuilt, and this paper is not machine-formalized. The numerical and bit-complexity results below do not depend on the new permanent circuit lower bound.
+{\small\tableofcontents}
+\clearpage
+\section{Model, main results, and scope}
+For a simple graph $G=(V,E)$ with $N=|V|$, fields $z=(z_u:u\in V)>0$ and $\lambda>0$, consider the interaction and partition polynomial
+\[
+ W_\lambda=\begin{pmatrix}1&1\\1&\lambda\end{pmatrix},\qquad
+ Z_{G,\lambda}(z)=\sum_{S\subseteq V}\lambda^{e_G(S)}\prod_{u\in S}z_u,
+\]
+where $e_G(S)$ counts edges with both endpoints in $S$. The probability of $S$ is its summand divided by $Z$. Write $p_v(z)=\Pr(v\in S)$. The task is to decide whether $p_v(z)>1/2$ or $p_v(z)<1/2$, with no requirement when they are equal. This is a two-spin ferromagnetic interaction for $\lambda>1$; no limiting zero or negative field is present in the decision inputs.
+
+We use a nonuniform real arithmetic computation tree: each step performs one binary $+,-,\times,/$ operation or one comparison with zero, with arbitrary real constants and variable inputs. Branches may depend on comparison outcomes. Randomized algorithms have an independent random seed; conditioning on it gives a deterministic tree (possibly unbounded depth), with jointly measurable truncated outputs on inputs and seeds. The random tape may contain real random values, and constants and the entire tree may depend on the graph, the vertex, $\lambda$, and the promised box. Arithmetic and comparisons count toward running time $T(z)$. Division by zero is forbidden on promised inputs; a failure to terminate counts as infinite running time. Success probability is required at each promised input, not just under an input distribution. This model does not include arbitrary transcendental, rounding or discrete bit-extraction primitives.
+
+\begin{theorem}[Every vertex, one bit, randomized lower bound]\label{thm:main}
+Assume AF-V02 in \cite{afcatalog,afstatement}. There are absolute $a>0$ and $n_0$ and explicit connected simple bipartite graphs $H_n$ of maximum degree three, for $n\ge2$, with
+\[
+ N_n=|V(H_n)|=n^2(25n-36),
+\]
+such that for every $n\ge n_0$, every $\lambda>1$, every vertex $v$ of $H_n$, and every positive open box $\mathcal U$ meeting the hypersurface $p_v=1/2$, the following holds. If an algorithm correctly decides the strict threshold on $\mathcal U$ with probability at least $1/2+\delta$ at each off-boundary input, where $0<\delta\le1/2$, then
+\[
+ \sup_{z\in\mathcal U,\ p_v(z)\ne1/2}\mathbb E T(z)
+ \ \ge\ 2\delta\, t_N,\qquad
+ t_N=\left\lfloor\exp\!\big(a(\log N)^{4/3}\big)\right\rfloor.
+\]
+In particular for fixed error below $1/2$ this is $N^{\Omega((\log N)^{1/3})}$. The constants are independent of $\lambda$, of the box, and of the observed vertex.
+
+More precisely write $x=z_{V\setminus\{v\}}$ and let $z_v=r_v(x)$ denote the boundary. For almost every $x$ in its projection within $\mathcal U$,
+\begin{equation}\label{eq:tail}
+ \liminf_{h\downarrow0}\Pr\{T(x,r_v(x)+h)>t_N\}\ge2\delta,
+ \quad
+ \liminf_{h\downarrow0}\Pr\{T(x,r_v(x)-h)>t_N\}\ge2\delta.
+\end{equation}
+The measure is ordinary Lebesgue measure in the $N-1$ coordinates $x$. No claim is made about a fixed nonzero distance from the boundary.
+\end{theorem}
+
+\begin{corollary}[Arbitrarily weak interactions and near-uniform laws]\label{cor:weak}
+Let $0<\eta_N<1/2$ be any prescribed sequence. Choose any real $1<\lambda_N\le1+\eta_N/10$. The box $(1-\eta_N,1+\eta_N)^N$ meets the boundary at every vertex, and the bound of Theorem~\ref{thm:main} holds on that box. On the entire box,
+\[
+ \TV(\Pr_z,\operatorname{Unif}(\{0,1\}^N))
+ \le \min\{1,(e^{4N\eta_N}-1)/2\}.
+\]
+For example, $\eta_N=2^{-N^2}$ gives convergence to the independent uniform law faster than exponentially in $N$ without weakening the arithmetic lower bound. For every fixed $\lambda>1$ one may alternatively take arbitrarily small neighborhoods of any positive threshold point.
+\end{corollary}
+
+\begin{theorem}[Approximation and bit-complexity contrast]\label{thm:bit}
+For $1<\lambda\le2$ rational, on every simple graph of maximum degree three the marginal has a deterministic additive approximation scheme polynomial in the bit length of the rational instance and in the inverse requested accuracy, uniformly in $\lambda$. Hence a margin promise $|p_v-1/2|\ge\varepsilon$ permits polynomial-time decision in these parameters.
+
+For every fixed rational $0<\eta<1/2$ and fixed rational $1<\lambda\le1+\eta/10$, the exact strict comparison problem on rational fields in $(1-\eta,1+\eta)$ on connected simple bipartite subcubic graphs is \#P-hard under deterministic polynomial-time Turing reductions. The queries avoid equality. This last assertion concerns a class of graph inputs and a freely specified observed vertex, not a single fixed graph or a many-one reduction.
+\end{theorem}
+
+\paragraph{Why the distinction matters.} The package \cite{spinpackage} proves hard exact partition-polynomial evaluation for the same type of high-temperature interaction, with positive-field restrictions. An exact comparison gives only one bit, so exact evaluation hardness does not by itself give our result. The bridge here is that the irreducible decision boundary, after changing the sign of just one field, is the full partition polynomial. This works for \emph{every} vertex, even one of degree two introduced by subdivision. The almost-everywhere runtime-tail statement is stronger than excluding a single bounded-depth algorithm. It locates the obstruction next to the boundary and does not impose a fixed lower bound on the margin.
+
+\section{Inputs and the precise algebraic complexity notion}
+For a polynomial $f$ over $\R$, let $L(f)$ count binary division-free arithmetic operations, with arbitrary real constants and input variables free. Let $\bL(f)$ be its approximative complexity: a circuit over $\R(\epsilon)$ produces a polynomial in the input variables whose coefficients are regular at $\epsilon=0$ and specialize there to $f$. Intermediate coefficients may have poles; intermediate degrees are unrestricted. This is the definition in \cite[Def.~2.1]{burgisser}. Embedding $\R(\epsilon)$ in $\R((\epsilon))$ gives a Laurent-series approximant of precisely the type in \cite{afstatement}.
+
+\paragraph{Input A (accepted as requested).} The ProveIt web catalog entry AF-V02 \cite{afcatalog}, and the actual definitions \texttt{Approximates} and \texttt{MainTheoremApprox} at the pinned Anthropic source \cite{afstatement}, assert that, for sufficiently large $n$, the generic permanent needs more than $n^{c(\log_2 n)^{1/3}}$ gates in the Laurent-series approximation model over every characteristic-zero field, for some absolute $c>0$. The source counts variable and constant nodes too, and uses addition and multiplication. For a reachable binary arithmetic circuit with $s$ operation nodes there are at most $2s+1$ input occurrences even without sharing; replacing subtraction by addition and multiplication by $-1$ increases the count only by a constant factor. Consequently there is $c_A>0$ with
+\begin{equation}\label{eq:A}
+ \bL(\per_n)\ge \exp(c_A(\log n)^{4/3})
+\end{equation}
+for all sufficiently large $n$. The catalog also points to the corresponding Lean proof declaration \cite{afproof}; we have checked the statement, not replayed the proof. We do not assume or infer any Boolean circuit lower bound from it.
+
+\paragraph{Input B (classical).} B\"urgisser's border-factor theorem \cite[Theorem 1.3 and Remark 1.4(2)]{burgisser}, in its corrected arXiv version, has the following consequence. If $g$ generates an irreducible real hypersurface of degree $d\ge1$ and a nonzero polynomial $f$ is divisible by $g$, then
+\begin{equation}\label{eq:factor}
+ \bL(g)\le C d^8(L(f)+1).
+\end{equation}
+Indeed the exclusion complexity $\mathrm{EC}(g)$ is at most the division-free cost of any such multiple. Remark 1.4(2) bounds $\bL(g)$ by $O(M(d^4)\mathrm{EC}(g)+d^{2\gamma}M(d))$, where $M$ bounds univariate multiplication and $\gamma$ is a valid matrix multiplication exponent. Schoolbook multiplication $M(k)=O(k^2)$ and $\gamma=3$ give \eqref{eq:factor}. We need only this loose polynomial loss. In particular $\deg f$ and the multiplicity of $g$ in $f$ do not appear. This absence is essential: a short computation can square repeatedly to create exponentially large degrees. The same result can be applied over $\C$ when using the complex form of Input A. Our hypersurfaces are irreducible even over $\C$, with a nonempty smooth real locus.
+
+\paragraph{Input C (repository idea, reproved here).} The ProveIt spin-hierarchy paper \cite{spinpackage} supplies signed hard-core equality wires and a two-edge realization of hard core using $W_\lambda$. We adapt those identities to a new, connected graph family for the generic permanent and reproduce their algebra below. The negative fields appear only in polynomial specializations, never in physical queries. No other new repository theorem is required.
+
+\section{An explicit connected hard partition polynomial}
+The hard-core interaction is $M=\left(\begin{smallmatrix}1&1\\1&0\end{smallmatrix}\right)$. Its partition polynomial is the weighted independent-set polynomial. For a path with internal fields $w_1,\ldots,w_k$, the effective interaction between its two terminal spins, excluding their fields, is
+\[
+ M D(w_1)M\cdots D(w_k)M,\qquad D(w)=\operatorname{diag}(1,w).
+\]
+\begin{lemma}[Two local identities]\label{lem:wire}
+A six-edge hard-core path with five internal fields $(-1,-1,1,-1,-1)$ has effective matrix $I_2$. For $\lambda>1$, put $c_\lambda=1-\lambda^{-2}$ and $r_\lambda=\lambda/(\lambda+1)$. Then
+\begin{equation}\label{eq:soft}
+ W_\lambda D(-\lambda^{-2})W_\lambda
+ = c_\lambda D(r_\lambda)M D(r_\lambda).
+\end{equation}
+Both identities are exact, and $c_\lambda,r_\lambda$ are nonzero.
+\end{lemma}
+\begin{proof}
+Direct multiplication gives $M D(-1)M D(-1)M=\operatorname{diag}(-1,1)$; concatenating two such paths with a field-one junction yields $I_2$. The left side of \eqref{eq:soft} has entries $1-\lambda^{-2}$, $1-\lambda^{-1}$, $1-\lambda^{-1}$, and $0$. The ratio of the off-diagonal entry to the top-left entry is $r_\lambda$. These are also the identities in \cite{spinpackage}.
+\end{proof}
+
+\paragraph{Construction.} Let $J_n$ be the line graph of the complete bipartite graph $K_{n,n}$. Its vertices are $(i,j)$, $1\le i,j\le n$; distinct vertices are adjacent exactly when they share $i$ or $j$. For $n\ge2$, its degree is $d=2(n-1)$ and it is connected. Fix a lexicographic ordering of the neighbors at each vertex. Replace each vertex $u$ by $d$ distinct terminal vertices, one for each incident edge, in this order. Between successive terminals insert the six-edge equality path of Lemma~\ref{lem:wire} (distinct internal vertices). For each original edge, join the two corresponding terminals by a single hard-core edge. Call the resulting simple graph $K_n$. Give the first terminal of $(i,j)$ field $t X_{ij}$ and the remaining terminals field $1$; each equality path has the stated signed fields. Each terminal has one external edge and at most two equality-path edges; all other vertices have degree two. Connectivity is preserved.
+
+Let $P_{K_n,M}$ be its hard-core partition polynomial. After the prescribed specialization, each equality path forces its two endpoints to agree with weight one. Summing its internal spins, and then the terminal spins, gives
+\begin{equation}\label{eq:match}
+ P_{K_n,M}(w(t,X))=\sum_{L\text{ matching in }K_{n,n}} t^{|L|}\prod_{(i,j)\in L}X_{ij}.
+\end{equation}
+A matching of size $n$ is precisely a permutation, so the right side has degree at most $n$ in $t$ and its coefficient of $t^n$ is $\per_n(X)$.
+
+Now subdivide \emph{every} edge of $K_n$ once to form $H_n$. It is connected, simple, bipartite (old vertices versus subdivision vertices), and subcubic. At each newly inserted vertex use field $-\lambda^{-2}$ and at an old vertex $u$ use field $r_\lambda^{-\deg_{K_n}(u)}w_u(t,X)$. Summation over the new spins and \eqref{eq:soft} show
+\begin{equation}\label{eq:compile}
+ Z_{H_n,\lambda}(\psi_\lambda(t,X))=c_\lambda^{|E(K_n)|}P_{K_n,M}(w(t,X)).
+\end{equation}
+The factors $r_\lambda^{\deg(u)\sigma_u}$ from incident paths cancel the old-field rescaling. All substitutions are constants or a constant times $t X_{ij}$.
+
+The counts are exact: each original vertex contributes $d+5(d-1)=6d-5$ vertices and $6(d-1)$ internal path edges; the original graph contributes $n^2d/2$ external edges. Hence
+\[
+ |V(K_n)|=n^2(12n-17),\qquad |E(K_n)|=n^2(13n-19),
+\]
+and subdivision gives $N_n=n^2(25n-36)$ as claimed.
+
+\begin{proposition}[Uniform lower bound for the entire polynomial]\label{prop:Z}
+Under Input A, for all sufficiently large $n$ and all $\lambda>1$,
+\[
+ \bL(Z_{H_n,\lambda})\ge \exp(c_Z(\log N_n)^{4/3})
+\]
+for an absolute $c_Z>0$ independent of $\lambda$.
+\end{proposition}
+\begin{proof}
+Suppose a size-$s$ approximative circuit computes $Z$ in the sense of Section 2. Evaluate its input substitutions in \eqref{eq:compile} at $t=0,1,\ldots,n$. At each fixed $t$ the fields are constants or scalar multiples of individual $X_{ij}$, so the substitution costs at most $O(N)$ arithmetic gates. Divide by the nonzero constant $c_\lambda^{|E(K_n)|}$. The $n$-th coefficient of a polynomial of degree at most $n$ equals a fixed linear combination of its values at these $n+1$ distinct points (e.g. the $n$-th finite difference divided by $n!$). Apply that linear combination to the approximating polynomials using the same parameter $\epsilon$. Since specialization in $\epsilon$ commutes with all these polynomial operations, the result is regular coefficientwise and specializes to $\per_n$. This argument does not require the approximants themselves to have bounded $t$-degree: interpolation is applied to their finitely many specialized values, and only the limit must satisfy the interpolation identity. The cost is $O((n+1)(s+N+1))$ with a uniform absolute constant, since arbitrarily large fixed scalars are permitted. Equation \eqref{eq:A}, $N=\Theta(n^3)$, and absorption of polynomial factors into $\exp(o((\log N)^{4/3}))$ prove the claim.
+\end{proof}
+
+\section{Irreducibility turns a marginal into the full polynomial}
+\begin{lemma}[Connectedness criterion]\label{lem:irr}
+Over any field containing $\lambda\ne0,1$, $Z_{G,\lambda}$ is irreducible if $G$ is connected and nonempty. If $G$ is disconnected with at least two nonempty components, its polynomial factors into their partition polynomials.
+\end{lemma}
+\begin{proof}
+The second assertion follows by independent summation. For the first, suppose $Z=FG$ with both factors nonconstant (in this proof $G$ in the product denotes a polynomial factor). Each variable has degree exactly one in $Z$. In a polynomial ring over a field, degrees in any given variable add under multiplication of nonzero polynomials. Thus the variables partition into disjoint nonempty blocks $U,W$ used by the two factors. The constant coefficient is $1$, so normalize both factors to have constant coefficient one. The coefficient of every singleton monomial is $1$; therefore its coefficient in the factor containing it is also one. The coefficient of $z_u z_w$ for $u\in U,w\in W$ must then be $1$. But the actual coefficient is $\lambda$ if $uw$ is an edge. Connectedness guarantees an edge crossing every nontrivial partition, contradicting $\lambda\ne1$. This argument holds after any field extension.
+\end{proof}
+
+Fix $v$. Separate its field $y=z_v$ and write
+\[
+ Z(x,y)=A(x)+y B(x),\qquad p_v(x,y)=\frac{yB(x)}{A(x)+yB(x)}.
+\]
+Here $A=Z_{G-v,\lambda}(x)$ and $B=Z_{G-v,\lambda}(x')$ with each neighbor field multiplied by $\lambda$; both are positive on positive real inputs. Define
+\begin{equation}\label{eq:boundary}
+ g_v(x,y)=A(x)-yB(x)=Z(x,-y),\qquad r_v(x)=A(x)/B(x).
+\end{equation}
+The threshold is $p_v>1/2$ exactly when $y>r_v(x)$, and $\partial_y g_v=-B\ne0$ on the positive locus. By Lemma~\ref{lem:irr}, $g_v$ is irreducible; it has degree $N$ since the all-one-spin term has coefficient $\lambda^{|E|}\ne0$. The invertible sign change costs at most one gate, so $\bL(g_v)$ inherits Proposition~\ref{prop:Z}, with a constant adjustment. In particular every vertex inherits the same bound, without a hard-vertex selection argument.
+
+More generally for $0<\theta<1$, the boundary polynomial of $p_v=\theta$ is $Z(x,-(1-\theta)y/\theta)$, an invertible scaling. The same proof applies on any open box that meets this boundary. We use $\theta=1/2$ for the rest of the paper.
+
+\section{A local randomized decision-to-factor theorem}
+We give the key argument in a form that can be used for other inference models as well. Let $A,B\in\R[x_1,\ldots,x_m]$ be positive on an open set, and suppose $g=A-yB$ is irreducible. Thus $A,B$ are coprime. Assume $g$ generates a real hypersurface, as is automatic where $B>0$. For $\mathcal U$ a positive open box meeting $g=0$, put
+\[
+ D=\{x:(x,A(x)/B(x))\in\mathcal U\}.
+\]
+This is a nonempty open subset of $\R^m$. We need only Lebesgue measure on $D$.
+
+\begin{lemma}[No cheap exceptional polynomial]\label{lem:cheap}
+There is an absolute constant $C_0$ such that the following holds. Fix an integer $t\ge1$. If
+\begin{equation}\label{eq:budget}
+ \bL(g)> C_0(\deg g)^8(t+1),
+\end{equation}
+then for any deterministic arithmetic computation tree truncated after $t$ steps, the truncated output is locally constant at $(x,A(x)/B(x))$ for almost every $x\in D$. Outputs are $+$, $-$, or $\bot$ (unfinished or invalid).
+\end{lemma}
+\begin{proof}
+Fix a path of at most $t$ steps. Every intermediate rational expression can be represented by a numerator and a denominator polynomial, obtained by maintaining pairs $(P,Q)$ with $P/Q$ as the expression. Initially use $(x_i,1)$ or $(c,1)$. Addition uses $(P_1Q_2+P_2Q_1,Q_1Q_2)$, multiplication uses $(P_1P_2,Q_1Q_2)$, and division uses $(P_1Q_2,Q_1P_2)$, with analogous subtraction. There are at most a constant number of division-free binary operations for each step, sharing earlier pairs. Thus each nonzero numerator or denominator on that path has a circuit of size $O(t+1)$, regardless of its degree or multiplicity. By \eqref{eq:factor} and \eqref{eq:budget}, none is divisible by $g$.
+
+There are finitely many paths in the truncated tree. For any one of these nonzero polynomials $f(x,y)$, its substitution $f(x,A/B)$ is a nonzero rational function: if it were identically zero, $y-A/B$ would divide $f$ in $\R(x)[y]$, and Gauss's lemma, using coprimality of $A,B$, would give $g\mid f$ in $\R[x,y]$. On $D$, $B$ is nonzero. The zero set of the numerator of this nonzero rational function has Lebesgue measure zero (by induction on variable count and Fubini, starting with the univariate root bound). Taking the finite union over all relevant numerators and denominators leaves almost every $x$ outside that exceptional set.
+
+At such a boundary point all nonidentically-zero expressions needed on an executed path have nonzero numerator and denominator. They keep their signs and definedness in a neighborhood. Identically-zero numerators have stable zero tests whenever defined. A division whose divisor numerator is identically zero is invalid throughout its reached path and can be assigned $\bot$; it cannot be taken by an algorithm that is valid on the adjacent promised inputs. Induction along the finite path therefore gives the same truncated outcome throughout a neighborhood. This includes a path that remains unfinished at time $t$. The conclusion follows.
+\end{proof}
+
+\begin{theorem}[Boundary-tail transfer]\label{thm:transfer}
+Under \eqref{eq:budget}, let a randomized arithmetic algorithm decide the strict sign of $y-A(x)/B(x)$ on $\mathcal U$ with pointwise success probability $1/2+\delta$. For almost every $x\in D$ the two one-sided limits of $\Pr(T(x,A/B+h)>t)$ as $h\to0^\pm$ exist, and are equal to a number at least $2\delta$. In particular the worst-case expected cost off the boundary is at least $2\delta t$.
+\end{theorem}
+\begin{proof}
+For a fixed random seed, truncate the deterministic tree at time $t$. For almost every $x\in D$, Lemma~\ref{lem:cheap} says the two one-sided limiting truncated outputs agree. To justify the interchange of seed and point, note that the truncated output as a function of $y$ along any fixed vertical line is semialgebraic: it is specified by finitely many polynomial sign conditions. On each side it therefore has a one-sided limit in the three-element set $\{+,-,\bot\}$. These limits are measurable in $(x,\text{seed})$ since they can be obtained as limits along $h=\pm1/k$ (eventually within the box). Apply Tonelli to the measurable event that the limits differ, first on bounded pieces of $D$, then on their countable union. For almost every $x$, the two limits agree for almost every seed. Bounded convergence then gives a common limiting distribution $q_+,q_-,q_\bot$ on the three outcomes as $h\to0$ from either side. The limits are genuine one-sided limits, not only subsequence limits, because for each seed the semialgebraic output is eventually constant on each side. For any sequence of offsets tending to zero, dominated convergence gives the same limit.
+
+On the positive side, success by the unrestricted algorithm entails either a $+$ output by time $t$ or a $\bot$ at time $t$. On the negative side the analogous event is $-$ or $\bot$. Validity on off-boundary inputs means that $\bot$ there denotes only unfinished computation. Taking limits gives
+\[
+ q_+ +q_\bot\ge\tfrac12+\delta,\qquad
+ q_-+q_\bot\ge\tfrac12+\delta.
+\]
+As the probabilities sum to one, $q_\bot\ge2\delta$. This is the claimed tail on both sides. Since $\mathbb E T\ge t\Pr(T>t)$ at every off-boundary point, the supremum bound follows. The argument does not require correctness, definedness or termination on the boundary itself.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use $g_v$ of \eqref{eq:boundary}. Proposition~\ref{prop:Z} gives $\bL(g_v)\ge\exp(c'(\log N)^{4/3})$ for some absolute $c'>0$. With $a<c'$ and large enough $n$, $C_0N^8(t_N+1)$ is strictly smaller than that lower bound, uniformly over vertices and $\lambda$. Theorem~\ref{thm:transfer} now gives the desired runtime and tail statements. Since $g_v$ is the negative sign convention of the tested quantity, simply label $+$ as $y>r_v(x)$. The orientation has no effect on the argument.
+\end{proof}
+
+\section{Near-independence and efficient approximation}
+\begin{proof}[Proof of Corollary~\ref{cor:weak}]
+For each $x>0$, $B/A$ is the expectation under the spin law on $G-v$ of $\lambda^{k}$, where $0\le k\le\deg(v)\le3$ counts occupied neighbors. Thus
+\begin{equation}\label{eq:bracket}
+ \lambda^{-3}\le r_v(x)\le1.
+\end{equation}
+If $\lambda\le1+\eta/10$, then $\lambda^{-3}\ge 1-3\eta/10>1-\eta$ (use convexity of $(1+u)^{-3}$). Hence for every positive choice of $x$ in the box the boundary lies in its interior. This works even when $\eta$ depends on $N$ with no lower bound.
+
+For $z_u\in(1-\eta,1+\eta)$, each configuration weight $w(S)$ obeys
+\[
+ (1-\eta)^N\le w(S)\le(1+\eta)^N\lambda^{3N/2}.
+\]
+For $0<\eta<1/2$, $\log(1+\eta)-\log(1-\eta)\le3\eta$ and $\log\lambda\le\eta/10$, so the ratio of the largest to smallest weights is at most $e^{4N\eta}$. The likelihood ratio relative to the uniform law is $w(S)$ divided by its uniform expectation, hence between $e^{-4N\eta}$ and $e^{4N\eta}$. The stated total variation estimate follows by summing $|\Pr(S)-2^{-N}|/2$. The fixed-$\lambda$ assertion follows directly from Theorem~\ref{thm:main} at any positive boundary point.
+\end{proof}
+
+\paragraph{An independent approximation guarantee.} The following proof uses the correlation-decay recursion of \cite{spinpackage}; it is included to specify the model and uniform dependence. Let $R_G(v)=p_v/(1-p_v)$ be the odds. For neighbors $u_1,\ldots,u_d$, form $G_i$ from $G-v$ by multiplying the first $i$ neighbor fields by $\lambda$. Telescoping the partition functions as fields are changed gives
+\begin{equation}\label{eq:recursion}
+ R_G(v)=z_v\prod_{i=1}^d f(R_{G_{i-1}}(u_i)),\qquad f(r)=\frac{1+\lambda r}{1+r}.
+\end{equation}
+Indeed multiplying a field at $u$ by $\lambda$ changes $Z$ by the factor $(1+\lambda R)/(1+R)$. Every recursive call deletes its current vertex; below the root the target is a former neighbor of a deleted vertex, hence has degree at most two. In logarithmic odds,
+\[
+ \left|\frac{d\log f(r)}{d\log r}\right|
+ \le\rho=\frac{\sqrt\lambda-1}{\sqrt\lambda+1}<\tfrac15
+ \quad(1<\lambda\le2).
+\]
+The inequality follows from the explicit derivative $(\lambda-1)r/((1+r)(1+\lambda r))$, maximized at $r=1/\sqrt\lambda$. At recursion depth $L$ approximate the odds by the current field. The terminal log error is at most $3\log\lambda<3$, since $1\le f(r)\le\lambda$. At the root, for $L\ge1$ the error is at most $9\rho(2\rho)^{L-1}\le2(2/5)^{L-1}$. The function mapping log odds to probability has derivative at most $1/4$, giving additive error $O((2/5)^L)$. Choose $L=O(\log(1/\varepsilon+2))$ by rational arithmetic. The recursion has $O(2^L)$ nodes, so the gate count is polynomial in $1/\varepsilon$ and the input length. The exact positive rational calculations also have polynomial bit complexity: modified fields are multiplied by $\lambda$ at most three times per vertex along each branch, and the bit length of each rational value is bounded by a constant times the sum of its children's bit lengths plus the local input bit length. More explicitly, forming $f(p/q)$ multiplies numerator and denominator by fixed numerator/denominator of $\lambda$ and adds two integers, costing at most their maximum bit length plus the bit length of $\lambda$ and a constant; products add bit lengths. By induction the root length is polynomial in the number of recursion nodes and input bits. This is uniform for rational $\lambda\in(1,2]$. An approximate marginal to error at most $\varepsilon/2$ decides whenever the true margin is at least $\varepsilon$. A constant $1/2$ already approximates all the marginals on the shrinking boxes of Corollary~\ref{cor:weak} by the total variation bound, but cannot determine the strict sign throughout any neighborhood of a boundary point. This proves the first assertion of Theorem~\ref{thm:bit}.
+
+\section{A rational-input counting-hardness consequence}
+We next prove the independent bit-model assertion of Theorem~\ref{thm:bit}. It is deliberately a Turing reduction, and its oracle is an exact strict decision oracle with arbitrarily fine rational inputs. Fix rational $\lambda,\eta$ as there. No new circuit lower bound is needed in this section.
+
+\begin{lemma}[Recovering odds from strict comparisons]\label{lem:recover}
+For a connected simple bipartite subcubic graph, positive rational fields $x$ in the promised box except at $v$, an oracle for the strict threshold at $v$ computes $r_v(x)$ exactly with polynomially many queries of polynomial bit length, avoiding ties.
+\end{lemma}
+\begin{proof}
+Write $\lambda=a/b$ and $x_u=a_u/b_u$ in positive reduced terms. A common denominator for both $A,B$ is $b^{|E|}\prod_{u\ne v} b_u$. After multiplication by it, every summand is an integer at most
+\[
+ \max(a,b)^{|E|}\prod_{u\ne v}\max(a_u,b_u).
+\]
+Each sum has at most $2^{N-1}$ terms. Thus a bound $H=2^L$ on the reduced numerator and denominator of $r_v=A/B$ is obtained by taking $L=N+1+|E|\lceil\log_2(\max(a,b)+1)\rceil+\sum_{u\ne v}\lceil\log_2(\max(a_u,b_u)+1)\rceil$, a polynomial in the input bit length. By \eqref{eq:bracket}, $r_v\in[\lambda^{-3},1]$, which lies strictly inside the bracket $(1-\eta/2,1+\eta/2)$.
+
+Take $K=2L+10$ enlarged if necessary by a constant depending on the fixed $\eta$. Maintain a rational bracket for $r_v$. At each step while its width exceeds $1/(4H^2)$, select a dyadic $y=j/2^K$ with $j$ odd within $2^{-K}$ of the midpoint. The dyadic grid of odd numerators has spacing $2^{1-K}$, so this is always possible; the width condition ensures the point is interior and the new interval has length at most $3/4$ of the old. All probes stay in the promised box, and their reduced denominators are $2^K>H$, so equality is impossible. By the oracle, retain the correct half-bracket (with the actual dyadic as endpoint). After $O(L+1)$ steps its width is at most $1/(4H^2)$. Distinct reduced rationals with denominators at most $H$ differ by at least $1/H^2$. The unique such rational in the bracket is recovered by continued fractions of the midpoint: the error is less than $1/(2q^2)$ for the true denominator $q\le H$, so it is a convergent. Enumerate and check the convergents. This uses polynomial bit operations by the Euclidean algorithm and gives $r_v$ exactly.
+\end{proof}
+
+\begin{lemma}[Evaluation by self-reduction]\label{lem:eval}
+Given arbitrary simple bipartite subcubic $G$ and rational fields in the promised box, the same oracle computes $Z_{G,\lambda}$ exactly in polynomial time, even if the oracle only accepts connected graphs.
+\end{lemma}
+\begin{proof}
+Order vertices $v_1,\ldots,v_N$, and let $G_j$ be the induced graph on the remaining vertices $v_j,\ldots,v_N$. Splitting on $v_j$, its absent contribution is exactly $Z_{G_{j+1},\lambda}$, since $W_{00}=W_{01}=1$. Thus
+\[
+ Z_{G,\lambda}(z)=\prod_{j=1}^N\left(1+\frac{z_{v_j}}{r_{v_j,G_j}(z_{-v_j})}\right).
+\]
+The ratio depends only on the component containing $v_j$, since other components cancel in numerator and denominator. That component is connected, bipartite and subcubic. Apply Lemma~\ref{lem:recover} on it (an isolated vertex has ratio one). All fields retained by the induction are still in the box. The integer lengths in Lemma~\ref{lem:recover} are polynomial in the original instance size; multiplying $N$ rationals preserves polynomial bit length. This proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of the counting-hardness assertion]
+Given a $0$--$1$ matrix $X$ of order $n$, use the graph $H_n$ and specialization \eqref{eq:compile}. For each $t=0,1,\ldots,n$, let $z^*=\psi_\lambda(t,X)$. This is a vector of rational, possibly negative fields of polynomial bit length and absolute magnitude $O_\lambda(n+1)$ (every old degree is at most three). Define a one-variable polynomial
+\[
+ F_t(u)=Z_{H_n,\lambda}(\one+u(z^*-\one)).
+\]
+It has degree at most $N$ by multiaffinity. Choose a positive rational $s$ with $s\max_i|z_i^*-1|<\eta/2$, for example $s=\eta/(4(1+\max_i|z_i^*-1|))$. Evaluate $F_t$ at $u_j=sj/(N+1)$ for $0\le j\le N$ using Lemma~\ref{lem:eval}. These are distinct rational values with polynomial bit length and every field is in the promised box. Lagrange interpolation recovers $F_t(1)=Z_{H_n,\lambda}(z^*)$. The interpolation coefficients have polynomial bit length: each is a product/quotient of at most $N$ rational differences of polynomial bit length; sums and multiplication of polynomially many such terms preserve polynomial total bit length. Exact oracle evaluations have polynomial bit length by the same denominator argument used above.
+
+Use \eqref{eq:compile}, divide by the fixed nonzero $c_\lambda^{|E(K_n)|}$, and take the $n$-th finite difference in $t$ divided by $n!$. By \eqref{eq:match} this returns the permanent of $X$. The compiler has polynomial size, and all interpolation and odds recovery stages have polynomial cost and query length. Exact $0$--$1$ permanent is \#P-complete by Valiant \cite{valiant}. This establishes \#P-hardness under polynomial-time Turing reductions. All probes satisfy strict inequality by Lemma~\ref{lem:recover}; negative-field evaluations are reconstructed by interpolation, not queried.
+\end{proof}
+
+\section{Consequences, limits and further research}
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+\item \textbf{No easy vertex.} The graph family is explicit and independent of $\lambda$. Irreducibility prevents any one-variable partition of the boundary from losing complexity. Unlike a reduction using a sum of many marginals, this gives the same lower bound for any observed vertex, including new subdivision vertices.
+\item \textbf{Randomization and early stopping.} A small-degree-factor theorem handles huge intermediate degrees and arbitrary real constants. The local measure argument rules out even small worst-case \emph{expected} time; it permits variable runtime, and makes no claim of a fixed distributional lower bound away from the threshold. An average-case statement under a smooth distribution with a margin may be quite different.
+\item \textbf{Precise numerical scope.} The exact decision task is discontinuous across the threshold. The lower bound does not contradict correlation decay, high-temperature sampling, numerical approximation, or the uniform law at $\lambda=1$. At exactly $\lambda=1$, $Z=\prod(1+z_u)$ and the decision is just $z_v>1$. The limiting distinction is singular for exact computation.
+\item \textbf{Models.} The conditional real-arithmetic lower bound is not a Boolean time lower bound; the separate rational-input Turing reduction is not a one-bit many-one \#P-completeness claim. It does not prove a complexity separation such as P versus NP. A tie-breaking convention can only strengthen the problem, since our strict promise excludes ties.
+\item \textbf{Further research.} Can a similar all-site threshold theorem be proved for planar graphs with a fixed geometry, or for a single graph family with all fields but a constant-dimensional input pinned? Can a quantitative margin in terms of input bits be forced while retaining the superpolynomial real-arithmetic lower bound? Can the rational-input counting reduction use only a fixed designated vertex of one explicit graph family rather than arbitrary induced subgraphs? These questions are not solved here.
+\end{itemize}
+
+\paragraph{Novelty audit.} The ProveIt catalog lists existing work on local exact inference, near-uniform permanent hardness, arithmetic numerical anti-concentration and a weak-spin partition hierarchy. We used the last as a source for the local simulation gadgets and the web catalog for the Laurent-series lower bound. Classical work of B\"urgisser already proves decision-to-border-complexity transfers, including randomized tests of polynomial graphs; the general idea of such a transfer is not new. Our specific contributions are the connected-graph irreducibility reduction at every vertex, the strictly local two-sided runtime-tail argument, the explicit connected compiler and the vanishing-interaction conclusion. A targeted public search for randomized algebraic decision complexity of spin marginal thresholds and related factor-complexity work did not locate this combined theorem. This was not an exhaustive search of all papers or all 364 packages in ProveIt; priority remains unverified.
+
+\paragraph{Reproducibility.} The accompanying Python script uses exact rational arithmetic to check the two path identities, graph counts/connectivity/degree and bipartiteness, the matching reduction on small instances, threshold brackets, rational recovery and the marginal recursion on finite examples. These checks are illustrative validation of the reduction, not a substitute for the general proofs or verification of Input A.
+
+\begin{thebibliography}{9}
+\bibitem{afcatalog} ProveIt theorem catalog. \emph{A4. Arithmetic circuit lower bounds and VP versus VNP: statements}, entry AF-V02. \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/statements.md}. Blob inspected: \texttt{9fe17b4108f523032e234f928483f233a8d5b1f3}.
+\bibitem{afstatement} Anthropic. \emph{Superpolynomial lower bounds for the permanent and the Hamiltonian cycle polynomial}, definitions \texttt{Approximates}, \texttt{MainTheoremApprox}. Pinned source: \url{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp/Statement.lean}. See also Hexagon record \url{https://hexagonmath.org/2611.00954v1}.
+\bibitem{afproof} Anthropic. \texttt{Solution.mainTheoremApprox}, pinned source: \url{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp/Solution.lean#L39}.
+\bibitem{spinpackage} ProveIt research package. \emph{One weakly interacting spin model realizes the entire strict Valiant hierarchy}, Dec. 2, 2026, equality-wire and soft-model lemmas, correlation-decay section. \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/spin_hierarchy_research_2026-12-02/paper.tex}. Blob inspected: \texttt{8ee3adb86f1949552033c6aff93046a3cb8acd16}.
+\bibitem{burgisser} P. B\"urgisser. The complexity of factors of multivariate polynomials. \emph{Foundations of Computational Mathematics} 4 (2004), 369--396; corrected version \url{https://arxiv.org/abs/1812.06828}, Theorem 1.3, Remark 1.4(2), Definition 2.1 and Section 4.
+\bibitem{valiant} L. G. Valiant. The complexity of computing the permanent. \emph{Theoretical Computer Science} 8(2) (1979), 189--201. \url{https://doi.org/10.1016/0304-3975(79)90044-6}.
+\end{thebibliography}
+\end{document}

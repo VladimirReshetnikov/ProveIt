@@ -1,0 +1,599 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{enumitem,fancyhdr,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black,breaklinks=true]{hyperref}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{3em}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Spanning trees and graph-minor complexity}\fancyhead[R]{\small Research note, 3 December 2026}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\RR}{\mathbb R}\newcommand{\CC}{\mathbb C}\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\br}{\underline{\mathrm R}}\newcommand{\MM}{\mathrm{MM}}\newcommand{\tr}{\operatorname{tr}}\newcommand{\tw}{\operatorname{tw}}
+\title{Graph-minor barriers for exact weighted spanning trees\\[0.4em]\large The sharp $9/8$ grid exponent, local marginals, and a treewidth law}
+\author{AI-assisted research note for the ProveIt collection}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the recent matrix-multiplication theorem in ProveIt web entry
+379.6, we establish an exact arithmetic exponent of $9/8$ for ordinary
+weighted spanning-tree partition functions on square grids, and for the
+vector of their edge-inclusion probabilities. The result holds even on an
+arbitrarily small open box of positive weights around one. More generally,
+if a connected graph contains a $k\times k$ grid minor, exact evaluation of
+its spanning-tree polynomial requires $\Omega(k^{9/4})$ nonlinear gates,
+even with arbitrary constants and free affine operations. The same bound
+holds for its edge marginal vector. By the linear grid-minor theorem,
+every connected planar graph of treewidth $w$ has an $\Omega(w^{9/4})$
+lower bound; the conclusion extends to each proper minor-closed class.
+On bounded-degree planar graphs of treewidth $\Theta(\sqrt N)$, nested
+dissection supplies the matching $N^{9/8+o(1)}$ exponent. A signed
+cancellation of two circular planar electrical response matrices gives a
+degeneration to the determinant of an arbitrary dense symmetric matrix.
+We transfer this degeneration through arbitrary connected graph minors,
+then extract matrix multiplication by a mixed third derivative. The
+finite border-rank inequality, the graph-minor transfer, and the marginal
+limit are proved explicitly. The numerical exponent is conditional on
+the stipulated catalogued result, not an independent proof of it.
+\end{abstract}
+\tableofcontents
+
+\section{Results and computational model}
+For a finite connected simple graph $G=(V,E)$, with $N=|V|$, put
+\begin{equation}\label{eq:tau}
+ \tau_G(c)=\sum_{T\text{ spanning tree of }G}\prod_{e\in T}c_e,
+ \qquad p_e(c)=\frac{c_e\,\partial_{c_e}\tau_G(c)}{\tau_G(c)}.
+\end{equation}
+The polynomial $\tau_G$ is homogeneous of degree $N-1$, and multiaffine.
+On positive conductances $c_e>0$, $p_e$ is the probability that $e$ belongs
+to a random spanning tree weighted proportionally to $\prod_{e\in T}c_e$.
+We also consider $R_e=\partial_{c_e}\log\tau_G=p_e/c_e$, the effective
+resistance between the endpoints of $e$. The logarithm here denotes a
+normalized derivative, not a primitive gate.
+
+Our circuits are nonuniform rational arithmetic circuits over $\RR$ with
+arbitrary real constants and the operations $+,-,\times,\div$. A
+nonlinear gate is a multiplication with two nonconstant operands, or a
+division with a nonconstant denominator. All affine operations are free
+for the lower bound; they are charged for the upper bound. A circuit need
+only agree with the target on a nonempty open subset of the positive
+orthant. Such agreement implies a rational-function identity: a polynomial
+that vanishes on a nonempty real open set is identically zero. In
+particular the same lower bounds apply when all $c_e\in(1,1+\delta)$, for
+any fixed $\delta>0$. This is an exact arithmetic statement, not a bit
+complexity, monotone-circuit, or approximation lower bound. We consider a
+fixed graph with independent weight variables, rather than an unweighted
+graph as a discrete input.
+
+\paragraph{Imported premise.} For $m\ge2$, let $\MM_m$ denote the
+bilinear tensor of $m\times m$ matrix multiplication. Theorem
+\texttt{thm:square} and Corollary \texttt{cor:tight} in ProveIt web entry
+379.6~\cite{MM} assert
+\begin{equation}\label{eq:mm}
+ \br_{\CC}(\MM_m)\ge m^{9/4},\qquad \omega_F=9/4
+ \quad\text{over every field }F.
+\end{equation}
+Here border rank is geometric border rank, and $\omega_F$ is the infimum
+of square multiplication exponents. We accept these assertions as
+requested. For $m=1$ the border-rank bound is elementary. The lower-bound
+transfer below is stated in terms of border rank, and so has content
+independent of the numerical value of $\omega$.
+
+\begin{theorem}[Finite graph-minor transfer]\label{thm:finite}
+For $r\ge1$, let $H_r$ be the explicit double disk graph of Section~\ref{sec:disk},
+with $N_r=(2r+1)(4r+1)$ vertices and maximum degree four. Suppose $G$ is
+any connected graph containing $H_r$ as a minor. Set $m=\lfloor4r/3\rfloor$.
+If a rational circuit of nonlinear cost $s$ computes $\tau_G$ on a
+nonempty positive open set, then
+\begin{equation}\label{eq:lower}
+ \br_{\CC}(\MM_m)\le 6s.
+\end{equation}
+If it instead computes all $p_e$, or all $R_e$, then
+\begin{equation}\label{eq:lower2}
+ \br_{\CC}(\MM_m)\le 2s.
+\end{equation}
+In the vector statements it already suffices to return the edge
+representatives of one disk of a fixed $H_r$ minor model.
+\end{theorem}
+
+\begin{theorem}[Grid and treewidth law]\label{thm:grid}
+For every connected graph $G$ containing a $k\times k$ square grid minor
+with $k\ge9$, Theorem~\ref{thm:finite} applies with
+\[
+ r=\left\lfloor\frac{k-3}{6}\right\rfloor,\qquad
+ m=\left\lfloor\frac{4r}{3}\right\rfloor.
+\]
+Consequently, under~\eqref{eq:mm}, each of $\tau_G$, $(p_e)_e$ and
+$(R_e)_e$ has nonlinear cost $\Omega(k^{9/4})$ as $k\to\infty$.
+For every fixed proper minor-closed graph class, the lower bound is
+$\Omega(\tw(G)^{9/4})$ as treewidth tends to infinity, with a class-dependent
+constant. In particular this holds uniformly for planar graphs.
+\end{theorem}
+
+\begin{theorem}[Matching upper bounds]\label{thm:upper}
+For every fixed $\epsilon>0$, each of the three tasks can be computed on
+connected bounded-degree planar graphs on $N$ vertices in
+$O_\epsilon(N^{9/8+\epsilon})$ total arithmetic operations under
+\eqref{eq:mm}. Thus the exact arithmetic exponent is $9/8$ on square
+ grids and on every bounded-degree planar family with treewidth
+$\Theta(\sqrt N)$. There also exists an explicit planar bipartite
+subcubic family with this exponent.
+\end{theorem}
+Here and throughout, ``exact exponent'' means a lower bound of order
+$N^{9/8}$ and an upper bound of order $N^{9/8+\epsilon}$ for every fixed
+$\epsilon>0$; it does not assert an $O(N^{9/8})$ implementation.
+
+\section{The electrical network and its dense determinant degeneration}\label{sec:disk}
+\subsection{A standard circular planar disk}
+We use the graph and response theorem already recorded in the supplied
+planar shifted-Laplacian package~\cite{Planar}. Let $b=4r+1$, $d=b-1=4r$.
+A disk $D_r$ has boundary vertices $p_j$, $j\in\mathbb Z/b\mathbb Z$, and
+interior vertices $v_{ij}$, $1\le i\le r$. Its edge set consists of
+\[
+ v_{ij}v_{i,j+1},\qquad v_{ij}v_{i+1,j}\ (i<r),\qquad v_{rj}p_j.
+\]
+There are $I=rb$ interior vertices and $2rb=b(b-1)/2$ edges. Two copies
+of $D_r$ glued along equally labeled boundary vertices form $H_r$.
+They may be placed on opposite hemispheres of a sphere. The graph is
+simple, connected and planar, with $2I+b$ vertices and $4rb$ edges.
+Equivalently, it is a cylinder of $2r+1$ rings of $b$ sites, with
+longitudinal edges between successive rings and circumferential edges
+on every ring except the central one. Its maximum degree is four.
+
+Write the weighted Laplacian of one disk in boundary--interior order as
+\[
+ L(c)=\begin{pmatrix}A(c)&E(c)\\ E(c)^\mathsf T&D(c)\end{pmatrix},
+ \qquad \Lambda(c)=A(c)-E(c)D(c)^{-1}E(c)^\mathsf T.
+\]
+All blocks of $L$ are linear in $c$. The interior Dirichlet block $D$
+is positive definite at positive $c$; $\Lambda$ is symmetric with zero
+row sums. We invoke the classical circular planar electrical-response
+result stated in~\cite[Section 2.5, Theorem 4.6 and Corollary 4.7]{CM}
+and the corresponding response diffeomorphism in~\cite{CIM}: for the
+standard $b=4r+1$ disk above the derivative of $\Lambda$ at every
+positive conductance vector is an isomorphism from the edge-coordinate
+space to symmetric zero-row-sum $b\times b$ matrices. This is exactly
+the electrical input used in~\cite{Planar}. No algorithm for evaluating
+the nonlinear inverse response map is assumed.
+
+Ground $p_{b-1}$ (the last boundary vertex), and use $S(c)$ for the
+principal $d\times d$ block of $\Lambda(c)$ obtained by deleting that
+row and column. Deleting the last row and column is an isomorphism
+from symmetric zero-row-sum matrices to $\Sym_d$: the omitted entries
+are uniquely determined by the row sums. Set $c_0=\mathbf1$ and write
+$J=D S(c_0)$. Therefore there exists a fixed linear isomorphism
+\begin{equation}\label{eq:lift}
+ \ell:\Sym_d\longrightarrow\RR^{2rb},\qquad J\ell(Y)=Y.
+\end{equation}
+The lift is rational because all derivatives at the integer base
+conductance vector are rational. It can be dense; its cost is free
+in our lower-bound model.
+
+\subsection{Cancellation without an identity shift}
+For a real parameter $t\ne0$, assign the two disk conductance vectors
+\begin{equation}\label{eq:weights}
+ c^+(t,Y)=c_0+t\ell(Y),\qquad c^-(t)=-c_0.
+\end{equation}
+These assignments are affine in $Y$ for each fixed $t$. The second
+assignment is negative, but this is only an algebraic specialization
+of the polynomial identity, not an instance of the positive-weight
+promise. At both $c_0$ and $-c_0$ the interior block is nonsingular.
+Since the Laplacian and its Schur complement are homogeneous of degree
+one in the conductances, $S(-c_0)=-S(c_0)$. Consequently
+\begin{equation}\label{eq:schur}
+ S(c^+(t,Y))+S(-c_0)=tY+O(t^2),
+\end{equation}
+with the remainder analytic locally in $(t,Y)$. No fixed mass term is
+present, unlike the construction in~\cite{Planar}.
+
+Kirchhoff's weighted matrix-tree theorem states that $\tau_G$ equals
+any principal cofactor of the Laplacian. For completeness, with a
+reduced oriented incidence matrix $B$, Cauchy--Binet expands
+$\det(B\operatorname{diag}(c)B^\mathsf T)$ into products of $N-1$
+edge weights times squared incidence minors. A minor is zero unless
+its edges form a tree, in which case leaf elimination gives $\pm1$.
+This proves the theorem as a polynomial identity, including signed
+conductance substitutions.
+
+Apply it to $H_r$ grounded at $p_{b-1}$, and eliminate its two disjoint
+interior blocks. We obtain
+\begin{equation}\label{eq:fact}
+ \tau_{H_r}(c^+,c^-)=
+ \det D(c^+)\det D(-c_0)\det\big(S(c^+)+S(-c_0)\big).
+\end{equation}
+Let $C=(-1)^I(\det D(c_0))^2\ne0$. Equations~\eqref{eq:schur}--\eqref{eq:fact}
+give
+\begin{equation}\label{eq:deg}
+ f_t(Y):=\frac{\tau_{H_r}(c^+(t,Y),-c_0)}{C t^d}
+ \longrightarrow \det Y \qquad(t\to0).
+\end{equation}
+In fact $f_t$ is a polynomial in $t,Y$ after cancellation of the factor
+$t^d$: the numerator is a polynomial, and the Schur expansion shows
+that its first $d$ Taylor coefficients in $t$ vanish identically in $Y$.
+The coefficient at degree $d$ is $C\det Y$. Thus convergence holds
+coefficientwise and with all fixed-order derivatives, locally uniformly
+in $Y$. In particular, near $Y=I_d$, $f_t$ has no zeros for sufficiently
+small $|t|$.
+
+\begin{proposition}[Dense marginal limit]\label{prop:marg}
+Let $p_e^+(t,Y)$ and $R_e^+(t,Y)$ be the edge marginals and endpoint
+resistances of the first disk under~\eqref{eq:weights}, interpreted as
+rational functions. In independent symmetric coordinates, write
+$\ell^*$ for the transpose of the matrix of $\ell$. Then on a neighborhood
+of $I_d$,
+\begin{equation}\label{eq:marglim}
+ t\ell^*p^+(t,Y)\longrightarrow\nabla_Y\log\det Y,
+ \qquad t\ell^*R^+(t,Y)\longrightarrow\nabla_Y\log\det Y,
+\end{equation}
+with all fixed-order derivatives.
+\end{proposition}
+\begin{proof}
+For an edge $e$ of the first disk, put $J_e=J(\mathbf e_e)$, where
+$\mathbf e_e$ is its unit coordinate. Modify $c^+$ by adding
+$t z\mathbf e_e$ and call the resulting normalized polynomial
+$f_{t,e}(Y,z)$. The same expansion gives
+$f_{t,e}(Y,z)\to\det(Y+zJ_e)$ coefficientwise. Differentiating at $z=0$
+shows
+\[
+ t R_e^+(t,Y)=\frac{\partial_z f_{t,e}(Y,0)}{f_t(Y)}
+       \longrightarrow \tr(Y^{-1}J_e).
+\]
+Moreover $t p_e^+=(1+t\ell(Y)_e)tR_e^+$ has the same limit. The
+quotients are analytic near $Y=I_d$ even at $t=0$ after cancellation
+as above. Thus their derivatives converge there. For the $j$th
+independent symmetric coordinate with basis matrix $F_j$, equation
+\eqref{eq:lift} gives $\sum_e\ell_{ej}J_e=F_j$. Hence applying
+$\ell^*$ yields $\tr(Y^{-1}F_j)=\partial_j\log\det Y$, as claimed.
+\end{proof}
+The vector limit needs no differentiation of a circuit for marginals.
+It is also unnecessary to divide its individual outputs by conductances;
+this matters for the finite bound~\eqref{eq:lower2}.
+
+\section{An exact degeneration through arbitrary connected minors}\label{sec:minor}
+\begin{lemma}[Spanning-tree minor degeneration]\label{lem:minor}
+Suppose $H$ is a connected minor of a connected graph $G$. There is a
+forest $F\subseteq E(G)$ and a set $K$ of representatives in bijection
+with $E(H)$, disjoint from $F$, such that under the assignment
+\[
+ c_e(u,x)=\begin{cases}u^{-1}&e\in F,\\ x_{e'}&e\in K\text{ representing }e'\in E(H),\\0&\text{otherwise},\end{cases}
+\]
+we have the polynomial degeneration
+\begin{equation}\label{eq:minor}
+ u^{|F|}\tau_G(c(u,x))\longrightarrow\tau_H(x)\qquad(u\to0).
+\end{equation}
+The convergence is coefficientwise. On any neighborhood where
+$\tau_H(x)\ne0$, the marginals and resistances for edges in $K$ converge
+to the corresponding marginals and resistances of $H$, including their
+fixed-order derivatives in $x$.
+\end{lemma}
+\begin{proof}
+Choose disjoint nonempty connected branch sets of a minor model of $H$.
+Since $G$ is connected, attach all unused vertices to these sets, one at
+a time along an edge from an already assigned vertex. Each enlarged
+branch set remains connected. Choose a spanning tree of each enlarged
+branch set and let their union be $F$. For every edge of $H$ choose
+one representative edge between its two corresponding branch sets;
+these form $K$. Contracting $F$ and deleting other edges leaves $H$.
+
+In the spanning-tree expansion, all terms using an edge outside $F\cup K$
+vanish. Each surviving tree $T$ contributes its product of selected
+$x$ variables times $u^{|F|-|T\cap F|}$ to the normalized polynomial.
+The exponent is nonnegative. It is zero exactly for trees containing
+all of $F$, which correspond bijectively to trees of $H$ by contracting
+$F$. Their surviving weights are identical. This proves~\eqref{eq:minor},
+including coefficientwise convergence. For $e\in K$, differentiating
+this normalized polynomial with respect to $x_{e'}$ and taking its
+ratio to the polynomial gives $R_e$, and multiplying by $x_{e'}$ gives
+$p_e$. The denominator is nonzero in a neighborhood of every point
+where $\tau_H$ is nonzero when $u$ is small. Quotient analyticity proves
+the last assertion, including derivatives.
+\end{proof}
+The lemma holds for signed or formal $x$ and is not a stochastic assertion
+at those inputs. For each nonzero $u$ the input substitution is affine in
+$x$. In conjunction with~\eqref{eq:weights} it allows the dense determinant
+and marginal limits from the previous section to be used inside any
+connected graph with an $H_r$ minor. No upper bound on the number of
+vertices outside the minor is needed.
+
+\section{From dense limits to finite border-rank inequalities}
+\subsection{Two circuit lemmas}
+The following elementary rules are related to Baur--Strassen~\cite{BS}
+and to the normalized-derivative argument in the supplied shifted
+Laplacian paper~\cite{Planar}. We include their exact accounting.
+\begin{lemma}[Reverse differentiation]\label{lem:ad}
+If a scalar rational circuit has $s$ nonlinear gates, its gradient
+can be computed with at most $3s$ nonlinear gates, counting the original
+forward pass. Fixed affine input and output maps add no nonlinear cost.
+\end{lemma}
+\begin{proof}
+Initialize the output adjoint to one. Affine gates require only affine
+adjoint propagation. For $w=uv$ the two adjoint updates are
+$\bar u\mathrel{+}=\bar w v$, $\bar v\mathrel{+}=\bar w u$. For
+$w=u/v$, use $a=\bar w/v$ and update
+$\bar u\mathrel{+}=a$, $\bar v\mathrel{-}=aw$. Each nonlinear primal
+gate requires at most two nonlinear gates in the reverse pass.
+Summing all adjoints produces the gradient. This is a rational-function
+identity wherever the forward and reverse evaluation are regular.
+\end{proof}
+
+\begin{lemma}[Mixed derivative rank]\label{lem:mixed}
+Let a vector rational circuit have $q$ nonlinear gates. Its mixed
+bilinear derivative in any two independent input direction groups
+has tensor border rank at most $2q$ wherever the target map is analytic,
+including limits of regular evaluations and fixed affine restrictions.
+\end{lemma}
+\begin{proof}
+At a regular point, first derivatives of all intermediate scalars are
+linear forms in each input group. A multiplication produces at most
+two new rank-one bilinear terms, $u_Av_B+u_Bv_A$. All previous mixed
+terms propagate linearly. For division $w=u/v$, differentiate $wv=u$:
+\[
+ w_{AB}=v_0^{-1}(u_{AB}-w_0v_{AB}-w_Av_B-w_Bv_A).
+\]
+Again at most two new products of linear forms are introduced. Each new
+term has a final output coefficient vector, so the whole mixed tensor
+is a sum of at most $2q$ rank-one tensors. At singular presentations of
+an analytic rational function, use generic regular points approaching
+the point of interest; the derivatives of the target converge. The
+Zariski-closed set of complex tensors of border rank at most $2q$
+is also closed in the Euclidean topology, proving the assertion.
+\end{proof}
+
+\paragraph{A qualification about specializations.}
+Some intermediate denominator might vanish identically after a proposed
+affine input restriction. For any fixed nonzero specialization
+parameters, translate the original input variables by a generic small
+constant vector before restriction. There are finitely many denominator
+polynomials, none identically zero in the original variables. Generic
+translations avoid their simultaneous identically-zero restrictions:
+for instance, choose a translation for which all denominators are
+nonzero at the prescribed base point. Such translations occur arbitrarily
+close to zero, since the nonvanishing set of a nonzero real polynomial
+is dense. For the perturbed restriction, the preceding circuit lemmas
+apply at regular evaluation points. Then send the translation to zero.
+For polynomial outputs all derivatives converge; for the marginals
+we take limits only near points where their rational-function expression
+has a nonzero denominator. We next send the minor parameter $u$ to zero
+with $t$ fixed, and finally $t$ to zero. These are successive finite
+limits of tensors of bounded border rank, so the bound is preserved.
+This argument does not require executing an illegal circuit on negative
+or zero weights, nor a common generic regular domain for all parameter
+values. All input translations and normalizing scalars are affine for
+fixed parameters.
+
+\subsection{Extracting matrix multiplication from a scalar determinant}
+Let $m=\lfloor d/3\rfloor$. Use three disjoint groups of $m$ indices of
+$Y$ and leave remaining coordinates as an identity block. Put
+\begin{equation}\label{eq:blocks}
+ Y(A,B,C)=\begin{pmatrix}
+ I_m&A&C\\ A^\mathsf T&I_m&B\\ C^\mathsf T&B^\mathsf T&I_m
+ \end{pmatrix}\oplus I_{d-3m}.
+\end{equation}
+Here $A,B,C$ are independent real $m\times m$ matrices. The coefficient
+of $xyz$ in $\det Y(xA,yB,zC)$ is $2\tr(AB C^\mathsf T)$. Indeed, put
+$Y=I+M$ with $\tr M=0$. The homogeneous degree-three determinant
+term is $\tr(M^3)/3$, by the elementary Newton identities (or by
+permutation expansion of principal $3\times3$ minors). There are six
+oriented cyclic block walks using all three off-diagonal blocks once;
+their traces coincide and equal $\tr(ABC^\mathsf T)$. This gives the
+coefficient. Consequently the mixed $A,B$ derivative at $A=B=0$ of
+\[
+ (\partial_{C_{ij}}\det Y(A,B,C)|_{C=0})_{i,j}
+\]
+is precisely $2AB$.
+
+Take a circuit of nonlinear cost $s$ for $\tau_G$. Apply the affine
+minor specialization of Lemma~\ref{lem:minor} for the chosen $H_r$ minor,
+then~\eqref{eq:weights} and~\eqref{eq:blocks}. Multiply its scalar output
+by $u^{|F|}/(Ct^d)$, where here the scalar $C$ in the denominator denotes
+the nonzero constant of~\eqref{eq:deg}, not the matrix variable. For
+fixed nonzero $t,u$ these operations add no nonlinear gates. Apply
+Lemma~\ref{lem:ad} and retain only derivatives with respect to the
+matrix $C$, evaluated at $C=0$. Lemma~\ref{lem:mixed} gives border rank
+at most $6s$ for the mixed derivative. The pole-avoidance argument,
+Lemma~\ref{lem:minor}, and~\eqref{eq:deg} imply that these mixed tensors
+converge in the indicated successive limits to $2\MM_m$. Rank is
+unchanged by nonzero scalar multiplication. We obtain~\eqref{eq:lower}.
+
+\subsection{Extracting multiplication from local observables}
+For a circuit already returning marginals on first-disk representatives,
+perform the same affine input specialization with $C=0$ in
+\eqref{eq:blocks}. Keep only these outputs and multiply by the free
+affine map $t\ell^*$ from Proposition~\ref{prop:marg}. For each fixed
+small $t$ the limiting minor polynomial is nonzero in a neighborhood of
+$Y=I$, so the intermediate minor limits are valid. In the final limit
+we get $\nabla_Y\log\det Y$. For each independent symmetric entry
+linking the first and third groups this derivative is
+$2(Y^{-1})_{i,2m+j}$. Writing $Y=I+M$ with $C=0$, the series
+\[
+ (I+M)^{-1}=I-M+M^2-M^3+\cdots
+\]
+near zero shows that its mixed $A,B$ derivative in these entries is
+$2AB$. No reverse sweep is needed. Lemma~\ref{lem:mixed} therefore gives
+border rank at most $2s$ for $\MM_m$. The same proof uses the second
+limit of~\eqref{eq:marglim} if the output is the vector of endpoint
+resistances. This proves~\eqref{eq:lower2} and completes
+Theorem~\ref{thm:finite}.
+
+\section{Square grids, treewidth, and upper bounds}
+\subsection{An explicit square-grid embedding}
+A square grid of side $6r+3$ contains $H_r$ as a topological minor.
+Here is a coordinate construction rather than an appeal to a drawing
+algorithm. Use grid coordinates $-(3r+1)\le x,y\le3r+1$. Draw $2r+1$
+concentric square perimeters of radii $a=r+1,r+2,\ldots,3r+1$ in the
+$\ell_\infty$ norm. On each perimeter select the following $4r+1$
+vertices in clockwise order:
+\begin{align*}
+ \text{top: }&(x,a),\quad x=-r+1,\ldots,1;\\
+ \text{right: }&(a,y),\quad y=0,-1,\ldots,-r+1;\\
+ \text{bottom: }&(x,-a),\quad x=0,-1,\ldots,-r+1;\\
+ \text{left: }&(-a,y),\quad y=-r+1,\ldots,0.
+\end{align*}
+The offsets are strictly inside each side, so none of these vertices is
+a corner. Join consecutive selected vertices along the perimeter
+(except on the central perimeter of radius $2r+1$), using the clockwise
+perimeter paths. Join corresponding vertices on consecutive perimeters
+by the straight unit radial grid edges. The latter are mutually
+disjoint away from shared endpoints and do not meet any perimeter
+interior except at their selected endpoints. The cyclic ordering is
+constant across the layers. Thus the constructed subgraph is a
+subdivision of the cylindrical description of $H_r$ in
+Section~\ref{sec:disk}. Its unused grid edges can be deleted. Contract
+the internal vertices of the perimeter paths to recover $H_r$.
+
+For every $k\ge9$, take $r=\lfloor(k-3)/6\rfloor$ and embed this grid
+in the $k\times k$ grid. By minor transitivity, every graph having the
+latter minor also contains $H_r$. Now $m=\lfloor4r/3\rfloor=\Theta(k)$;
+combining Theorem~\ref{thm:finite} with~\eqref{eq:mm} proves the first
+part of Theorem~\ref{thm:grid}. For the square grid itself $N=k^2$,
+this is $\Omega(N^{9/8})$.
+
+\subsection{Treewidth consequences}
+The linear grid-minor theorem for each fixed proper minor-closed class
+states that a graph of treewidth $w$ in the class has a square grid
+minor of side $\Omega(w)$~\cite{DH}. Applying the preceding result
+proves the treewidth claim, including the planar case. The implied
+constant can depend on the excluded minor, but not on the graph or the
+open weight box. This is a structural, rather than worst-case-only,
+lower bound. For example if a planar family has treewidth
+$\Omega(N^{4/9+\delta})$ for a fixed $\delta>0$, the arithmetic lower
+bound is $\Omega(N^{1+(9/4)\delta})$. On a planar graph the number of
+weight variables is $O(N)$, so this is superlinear in input size.
+
+\subsection{Nested dissection and marginals}
+For positive $c$, a grounded Laplacian of a connected graph is symmetric
+positive definite: extend a vector by zero at the ground, and evaluate
+$\sum_{uv}c_{uv}(x_u-x_v)^2$. Equality forces it to be constant on the
+connected graph and hence zero. Its support graph is a subgraph of $G$.
+For bounded-degree planar support, generalized nested dissection
+computes its $LDL^\mathsf T$ factorization in $O(N^{\alpha/2})$ arithmetic
+operations when square multiplication has an implemented exponent
+$\alpha>2$; this is the planar separator case of the standard
+nested-dissection theorem~\cite[Section 2.5]{AY}, also stated in
+\cite{Planar}. With $\alpha=9/4+2\epsilon$, this supplies the claimed
+upper bound. There is no pivoting obstruction because all Schur
+complements remain positive definite. Multiplying the $N-1$ diagonal
+pivots gives the cofactor. The $O(N)$ matrix-assembly work, affine work,
+and final multiplications do not alter the exponent.
+
+Ordinary reverse differentiation of this determinant algorithm in all
+edge weights has constant-factor total arithmetic overhead (the same
+chain rule as Lemma~\ref{lem:ad}, now charging affine scalar operations).
+Dividing the resulting gradient by $\tau_G>0$ returns every $R_e$;
+multiplying each by $c_e$ gives every $p_e$. There are $O(N)$ such outputs.
+If the graph is fixed, its separator order can be precomputed; the
+bound also allows the usual separator construction. This proves the
+upper half of Theorem~\ref{thm:upper}.
+
+For a family of bounded-degree planar graphs with treewidth
+$\Theta(\sqrt N)$ the treewidth bound matches this upper exponent.
+For an explicit bipartite subcubic family, start from $H_r$. Replace
+every degree-four vertex by two adjacent vertices, splitting its four
+cyclically ordered incident edges into two consecutive pairs. This
+preserves planarity and produces maximum degree three. Subdivide every
+edge once, obtaining a bipartite planar graph of maximum degree three
+and order $\Theta(r^2)$. Contracting the splitting and subdivision
+edges recovers $H_r$. Theorem~\ref{thm:finite} and the upper bound apply,
+proving the final assertion of Theorem~\ref{thm:upper}.
+
+\section{What this adds to the catalog}
+The exact $9/8$ exponent is a consequence of the stipulated recent
+matrix-multiplication theorem, rather than a new proof of that theorem.
+The supplied shifted-Laplacian result~\cite{Planar} is the closest
+catalogued antecedent: it proves a lower bound for $\det(I+\eta L)$,
+rooted spanning forests and local Gaussian data on $H_r$. It supplies
+the disk geometry and electrical input used here. Its signed response
+expansion retains a nonzero mass correction. In contrast, we ground
+one boundary vertex and cancel the two responses at zero mass, causing
+a zero of order $d$ whose leading polynomial is exactly an arbitrary
+dense determinant. This changes the combinatorial target to ordinary
+spanning trees. The contraction/deletion degeneration and its marginal
+version then propagate the finite lower bound to all connected graphs
+containing the disk double, including ordinary square grids and all
+planar families of large treewidth. No large identity mass or artificial
+root connected to every vertex is needed.
+
+The related paper of Curticapean and Wang~\cite{CW} gives an
+$\omega/2$ exponent lower bound for weighted planar perfect matching
+counting, including square grids; that is a different partition
+function and is not claimed here as a new result. The monotone
+spanning-tree circuit lower bounds discussed in the ITCS 2022 paper
+\cite{Monotone} concern a restricted nonnegative computational model.
+Our proof allows arbitrary real constants, subtraction and division.
+The result is not a claim that weighted spanning-tree counting is
+\#P-hard, nor a lower bound on sampling or approximate counting.
+A targeted repository and web search did not reveal a duplicate of the
+combined finite minor transfer, marginal transfer, and grid/treewidth
+law. This is not an exhaustive priority search. The proof is conditional
+on the recent catalogued claims as requested; the classical response
+and separator results are identified explicitly. No Lean or Rocq
+formalization, peer review or independent certification of the
+catalogued theorem is supplied.
+
+\paragraph{Further research questions.}
+Can a lower bound of the form $\Omega(N+\sum_i k_i^{9/4})$ be proved
+for suitably separated large grid minors, rather than only the largest
+one? Can an exact lower bound be found for a \emph{single} specified
+edge marginal, rather than the vector of local outputs? What is the
+optimal exponent for graph families with intermediate treewidth, for
+example long thin rectangles? Can one prove analogous results for the
+bit complexity of exact rational outputs, or for finite-field circuits
+without assuming the characteristic-zero response differential is
+invertible after reduction? None of these stronger claims is used in
+the present proof.
+
+\section{Reproducible finite checks}
+The accompanying \texttt{verify.py} uses only the Python standard
+library. It computes exact modular determinants over the prime field
+$\mathbb F_{1000003}$. It verifies the grounded response Jacobian at
+unit conductances for $r=1,2$, interpolates the entire specialized
+spanning-tree polynomial in $t$ for four sample symmetric matrices,
+checks the order-$d$ leading determinant coefficient and the order-$(d-1)$
+marginal numerator for three edges in each sample, verifies the explicit
+square-grid paths for $1\le r\le8$, enumerates a small contraction/deletion
+example independently, and checks a mixed determinant coefficient for
+$2\times2$ blocks. The stored \texttt{verification.txt} reports the actual
+run. These finite checks do not prove the asymptotic statements or the
+classical response theorem; those are supplied by the written arguments
+and specified inputs. The program is not a fast nested-dissection
+implementation and does not benchmark the imported matrix algorithm.
+
+\begin{thebibliography}{9}
+\bibitem{MM} OpenAI, \emph{The matrix multiplication exponent is nine
+fourths}, 24 November 2026. ProveIt web catalog entry 379.6,
+Theorem \texttt{thm:square}, Corollary \texttt{cor:tight}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Catalog source};
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{pinned upstream manuscript}.
+\bibitem{Planar} ProveIt, \emph{A sharp $9/8$ exponent for planar shifted
+Laplacians}, 2 December 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/arithmetic-complexity-of-matrix-functions/planar_laplacian_complexity_2026-12-02}{Research package}, especially \texttt{sections/graph.tex} and
+\texttt{sections/response\_proof.tex}. Blob identifiers are recorded
+in \texttt{SOURCES.md}.
+\bibitem{CM} E.~B. Curtis and J.~A. Morrow, \emph{Inverse Problems for
+Electrical Networks}, World Scientific, 2000. Section 2.5, Theorem 4.6
+and Corollary 4.7. \href{https://sites.math.washington.edu/~curtis/book.pdf}{Author-hosted text}.
+\bibitem{CIM} E.~B. Curtis, D. Ingerman and J.~A. Morrow,
+Circular planar graphs and resistor networks, \emph{Linear Algebra Appl.}
+283 (1998), 115--150. \href{https://doi.org/10.1016/S0024-3795(98)10087-3}{DOI}.
+\bibitem{DH} E.~D. Demaine and M. Hajiaghayi, Linearity of grid minors
+in treewidth with applications through bidimensionality,
+\emph{Combinatorica} 28 (2008), 19--36.
+\href{https://doi.org/10.1007/s00493-008-2140-4}{DOI}.
+\bibitem{AY} N. Alon and R. Yuster, Matrix sparsification and nested
+dissection over arbitrary fields, \emph{J. ACM} 60(4) (2013), Article 25.
+\href{https://doi.org/10.1145/2508028.2505989}{DOI}.
+\bibitem{BS} W. Baur and V. Strassen, The complexity of partial derivatives,
+\emph{Theor. Comput. Sci.} 22 (1983), 317--330.
+\bibitem{CW} R. Curticapean and J. Wang, \emph{Planar Perfect Matching
+Counting is as Hard as Determinants}, 2 June 2026.
+\href{https://arxiv.org/abs/2606.03975}{arXiv:2606.03975}.
+\bibitem{Monotone} \emph{Monotone Complexity of Spanning Tree Polynomial
+Re-Visited}, ITCS 2022, Article 39.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2022.39}{DOI}.
+\end{thebibliography}
+\end{document}
