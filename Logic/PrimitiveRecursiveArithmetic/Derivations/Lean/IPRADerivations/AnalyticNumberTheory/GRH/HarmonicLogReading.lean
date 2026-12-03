@@ -32,7 +32,8 @@ private theorem eval_fact (x : PTm k) (e : Fin k → Nat) :
     termValue (fact x) e = (termValue x e).factorial :=
   eval_factF x zero e
 
-private theorem eval_harmonic_sum (N F : PTm k) (e : Fin k → Nat) :
+/-- Evaluate the exact integer harmonic sum at any valuation. -/
+theorem eval_harmonic_sum (N F : PTm k) (e : Fin k → Nat) :
     termValue (S N F) e = ∑ i ∈ Finset.range (termValue N e), termValue F e / (i+1) := by
   rw [eval_sumF]
   refine Finset.sum_congr rfl (fun i _ => ?_)
@@ -42,7 +43,8 @@ private theorem eval_harmonic_sum (N F : PTm k) (e : Fin k → Nat) :
   simpa only [hB, eval_var, eval_succ, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.head_cons] using eval_quo (var 1 : PTm 2) (succ (var 0)) ![i,termValue F e] hp
 
-private theorem read_scaled_harmonic (N L : PTm k) (e : Fin k → Nat)
+/-- Below its factorial horizon, the integer sum is the exact scaled harmonic sum. -/
+theorem read_scaled_harmonic (N L : PTm k) (e : Fin k → Nat)
     (h : termValue N e ≤ termValue L e) :
     (termValue (S N (fact L)) e : ℝ) = ((termValue L e).factorial : ℝ) * (harmonic (termValue N e) : ℝ) := by
   rw [eval_harmonic_sum, eval_fact, Nat.cast_sum, harmonic, Rat.cast_sum, Finset.mul_sum]

@@ -25,7 +25,8 @@ open ComparatorDyadicWeights (comparatorWeightPrecision)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def harmonicBody : PTm 2 :=
+/-- Harmonic weight of a retained row with its exact residue indicator. -/
+def harmonicBody : PTm 2 :=
   let z := var 1
   let a := entry (fstT (sndT z)) (var 0)
   let mesh := fstT (fstT z)
@@ -37,7 +38,8 @@ private def harmonicBody : PTm 2 :=
 def harmonicWeight (M F y r : PTm n) : PTm n :=
   ap2 (sumF harmonicBody) (retainedCount y) (pairT (pairT M F) (pairT (cutoffTable y) r))
 
-private theorem harmonic_body_at (i M F R r : PTm n) :
+/-- Read the harmonic weight and residue indicator at the supplied row. -/
+theorem harmonic_body_at (i M F R r : PTm n) :
     Γ ⊢[PRAAx] inst2 harmonicBody i (pairT (pairT M F) (pairT R r)) ≐
       harmonicLogNumerator M (fstT (entry R i)) F *
         eqb (rem (monus (sndT (entry R i)) one) r) zero := by

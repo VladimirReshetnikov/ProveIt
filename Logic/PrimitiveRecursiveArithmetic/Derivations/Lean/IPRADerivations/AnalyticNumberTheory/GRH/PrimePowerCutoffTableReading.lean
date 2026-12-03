@@ -198,4 +198,21 @@ theorem read_cutoff_comparator (m y : PTm n) (e : Fin n → ℕ) :
   · intro j hj
     rw [(row_read y j e (Finset.mem_range.mp hj)).1, (row_read y j e (Finset.mem_range.mp hj)).2]
 
+/-- The actual retained rows sum any weight of their prime and power
+exactly once over the source prime-and-positive-exponent pairs. -/
+theorem read_cutoff_sum (y : PTm n) (e : Fin n → ℕ) {V : Type*} [AddCommMonoid V]
+    (w : ℕ → ℕ → V) :
+    (∑ j ∈ Finset.range (termValue (retainedCount y) e),
+      w (termValue (fstT (entry (cutoffTable y) (num j))) e)
+        (termValue (sndT (entry (cutoffTable y) (num j))) e)) =
+      ∑ pk ∈ primePowerIndices (termValue y e), w pk.1 (pk.1^pk.2) := by
+  refine Finset.sum_bij (fun j _ => pairAt y j e) ?_ ?_ ?_ ?_
+  · exact fun j hj => pair_mem y j e (Finset.mem_range.mp hj)
+  · exact fun i hi j hj he => pairAt_injective y i j e (Finset.mem_range.mp hi) (Finset.mem_range.mp hj) he
+  · intro pk hp
+    obtain ⟨j,hj,h⟩ := pairAt_surjective y e pk hp
+    exact ⟨j, Finset.mem_range.mpr hj, h⟩
+  · intro j hj
+    rw [(row_read y j e (Finset.mem_range.mp hj)).1, (row_read y j e (Finset.mem_range.mp hj)).2]
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimePowerCutoffTableReading
