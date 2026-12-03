@@ -44,7 +44,7 @@ def observationClock (p B M : PTm n) : PTm n := meshPrecision p B+M
 theorem observation_clock_later (p B M : PTm n) : Γ ⊢[PRAAx] le p (observationClock p B M) :=
   le_trans (le_add_right p _) (le_add_right (meshPrecision p B) M)
 
-private theorem actual_mesh_later (s N A z : PTm n) : Γ ⊢[PRAAx] le s (actualRowMesh s N A z) := by
+theorem actual_mesh_later (s N A z : PTm n) : Γ ⊢[PRAAx] le s (actualRowMesh s N A z) := by
   let p := anchorClock s N A z
   let R := radius N z
   let x := GaussianRadiusExponentialName.inputPrecision R p
@@ -54,7 +54,7 @@ private theorem actual_mesh_later (s N A z : PTm n) : Γ ⊢[PRAAx] le s (actual
     le_trans (le_add_right x _) (le_add_right (exponentClock x N z) _)
   exact le_trans hp (le_trans hx hz)
 
-private theorem actual_terms_later (s N A z : PTm n) :
+theorem actual_terms_later (s N A z : PTm n) :
     Γ ⊢[PRAAx] le s (succ (actualRowDegree s N A z)) := by
   let p := anchorClock s N A z
   let R := radius N z
