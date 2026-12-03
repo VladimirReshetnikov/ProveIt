@@ -18,7 +18,7 @@ open TerminalDiagramRadix (diagramLabelCount diagram_labels_in)
 open TerminalFillingDiagramRows (diagramPolynomials)
 open TerminalFillingIntegralReading (markingOver)
 open TerminalFillingMarkingReading (Columns Height Rows Filling fillingFamilyCode
-  fillingProduct originalLabel read_marked_product)
+  fillingProduct originalLabel read_marked_product read_marked_product_from_rows)
 
 open scoped BigOperators
 
@@ -73,6 +73,24 @@ private theorem rename_sourceMinorProduct {σ : Type} (R : Type) [CommRing R]
   congr 1
   funext r c
   exact MvPolynomial.rename_X f ((T j r).val, c.val)
+
+set_option maxHeartbeats 300000 in
+/-- Identify any coded marking whose row indices enumerate the prescribed source fillings. -/
+theorem read_source_marking_from_rows (R : Type) [CommRing R]
+    (layout : SourceLayout D d e colour colourAt) (P count : PTm k)
+    (T : Fin (termValue count e) → SourceFilling D d e colour colourAt)
+    (hRows : ∀ (i : Fin (termValue count e)) (j : Columns d e) (r : Height D d e j),
+      termValue (entry (entry (entry P (num i.val)) (num j.val)) (num r.val)) e =
+        (sourceFillingRows layout (T i) j r).val)
+    (i : Fin (termValue count e)) :
+    markingOver R (entry (diagramPolynomials D P d count) (num i.val)) d e
+        (diagram_labels_in D P d count e i) =
+      MvPolynomial.rename layout.encode (sourceMinorProduct R D d e (T i)) := by
+  rw [read_marked_product_from_rows R D P d count e
+    (fun i => sourceFillingRows layout (T i)) hRows
+    (fun j r c => layout.encode ((layout.rows j r).val, c.val)) layout.cell i,
+    rename_sourceMinorProduct]
+  simp only [fillingProduct, sourceFillingRows, Equiv.apply_symm_apply]
 
 set_option maxHeartbeats 300000 in
 /-- The compiled marking represents the actual source products with the coded variable labels. -/
