@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskBlaschkeCount
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open CountedDiskRationalBlaschkeProduct (factorBody rootProduct factor_at)
 open CountedDiskRationalBlaschkeBoundary (factor_center factor_boundary)
 open GaussianRationalHorner (canonical qmul qzero)
@@ -28,6 +28,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def rootRadii (R N : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift N) ⟶
     canonical (entry (Syn.shift R) (var 0)) ⋏ bounded (entry (Syn.shift R) (var 0)) (num 14) (num 15))
+
+ipra_subst rootRadii [subst_entry, LeanProofs.IPRA.Foundations.BoundedFormulas.subst_up_shift', Syn.up_zero]
 
 private theorem center_bound (R N : PTm n) (h : Γ ⊢[PRAAx] rootRadii R N) :
     Γ ⊢[PRAAx] bounded (rootProduct R N qzero) (pw (num 14) N) (pw (num 15) N) := by
