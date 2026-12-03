@@ -1,0 +1,274 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,xcolor,hyperref}
+\definecolor{navy}{RGB}{24,52,84}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Hot-endpoint compressed snapshots for dynamic weighted thin products}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Pcal}{\mathcal P}
+\newcommand{\Qcal}{\mathcal Q}
+\newcommand{\OO}{\widetilde O}
+\newcommand{\hot}{\mathrm{hot}}
+\newcommand{\cold}{\mathrm{cold}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\title{\textbf{Hot-endpoint compressed snapshots}\\[3pt]\large Dynamic weighted thin products and interval-restricted common-neighbor queries}
+\author{AI-assisted research note}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We introduce an online data structure for exact entries of $A\diag(w)B$, where $A\in\Z^{N\times D}$, $B\in\Z^{D\times N}$ and all three operands admit arbitrary point assignments. Assuming the catalogued thin-product entry oracle of Alman and Vassilevska Williams, for $N\ge D^{18}$ we achieve deterministic $O(N^2/D^{0.063})$ preprocessing and space, $O(N)$ amortized local (matrix-entry) update time, $O(N^2/\sqrt D)$ amortized global (shared-weight) update time, and $O(D^{0.437})$ worst-case query time. A compressed snapshot handles untouched and lightly edited endpoints; exact materialized rows and columns are created only for heavily edited endpoints, with corrections computed at a frozen weight vector. This separation prevents frequent local edits from forcing expensive global rebuilds. Compared with an explicit-product buffered structure at the same query bound, preprocessing, space, and global update time improve by a factor $D^{0.063}$ in the exponent sense, without increasing the local-update bound. We give a worst-case uniform-update variant, a general static-to-dynamic transfer theorem, and an interval-restricted extension. A later external thin-product preprint can be substituted for sharper parameters. Our proofs concern the dynamic reductions; the upstream static theorems are taken as premises, and priority beyond the compared algorithms is not asserted.
+\end{abstract}
+
+\section{Problem and principal result}
+Consider two collections of $N$ feature vectors of dimension $D$. Coordinates may be attributes, tags, intermediate graph vertices, or components of a bilinear scoring rule. A shared coordinate weight changes the scores for potentially all $N^2$ pairs. In contrast, editing one vector coordinate affects at most $N$ scores. We want to exploit this distinction without storing a quadratic table.
+
+\begin{definition}[Dynamic weighted thin product]\label{def:problem}
+Maintain integer arrays $A\in\Z^{N\times D}$, $B\in\Z^{D\times N}$ and $w\in\Z^D$ under the following online operations:
+\begin{align*}
+\mathsf{Left}(i,k,v)&: A_{ik}\gets v,\\
+\mathsf{Right}(k,j,v)&: B_{kj}\gets v,\\
+\mathsf{Weight}(k,v)&: w_k\gets v,\\
+\mathsf{Query}(i,j)&:\ \text{return } F_{ij}=\sum_{k=1}^D A_{ik}w_kB_{kj}.
+\end{align*}
+A left or right edit is called \emph{local}; a weight edit is called \emph{global}. The update and query order is arbitrary and may depend on earlier answers. Every entry or assigned value is an integer of magnitude at most $N^C$ for a fixed constant $C$. All dimensions are fixed at initialization.
+\end{definition}
+We count deterministic word-RAM operations, with $O(\log(2N))$-bit words and a sufficiently large constant (depending on $C$ and any fixed exponent slack). Values, products, and sums in our algorithm have polynomial magnitude; a constant number of words suffices. Amortized bounds are total-time guarantees for every finite operation sequence, not averages over random input. We write $\OO$ only for suppressed polylogarithmic factors.
+
+\begin{theorem}[Main catalog-based bound]\label{thm:main}
+Assume the thin-product entry-query result AF-F14 in the ProveIt web catalog \cite{av,pcweb}. For $1\le D\le N^{1/18}$ and an integer parameter $\lceil D^{0.437}\rceil\le b\le D$, there is a deterministic exact data structure for Definition~\ref{def:problem} with
+\begin{align*}
+\text{preprocessing and space } &O(N^2/D^{0.063}),\\
+\text{local update } &O(N)\quad\text{amortized},\\
+\text{global update } &O(N^2/(bD^{0.063}))\quad\text{amortized},\\
+\text{entry query } &O(b)\quad\text{worst case}.
+\end{align*}
+In particular, at $b=\lceil D^{0.437}\rceil$ the global bound becomes $O(N^2/\sqrt D)$. For $L$ local edits, $G$ global edits and $R$ queries, the total time including initialization is
+\[
+ O\left(\frac{N^2}{D^{0.063}}+LN+G\frac{N^2}{\sqrt D}+RD^{0.437}\right)
+\]
+at this choice of $b$.
+\end{theorem}
+The proof appears in Section~\ref{sec:compiler}. It is important that the same $w$ is shared across pairs, but neither the supports nor the other matrix entries are frozen. For example, in a lopsided tripartite graph with parts of sizes $N,D,N$, binary incidence matrices and signed middle-vertex weights, the structure maintains the weighted common-neighbor count of any outer pair. Setting $w_k\in\{0,1\}$ turns a middle vertex on or off in one global operation; changing an incident edge is a local operation. The structure does not enumerate all common neighbors and needs no sparsity or output-cap promise.
+
+\begin{table}[ht]
+\centering\small
+\caption{Comparable bounds at $b=\lceil D^{0.437}\rceil$, $D\le N^{1/18}$. The dense baseline is the explicit-table architecture described in Section~\ref{sec:comparison}.}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Resource & Direct scan & Explicit product + buffer & Compressed snapshots\\
+\midrule
+Preprocessing & $O(ND)$ & $N^{2+o(1)}$ & $O(N^2/D^{0.063})$\\
+Space & $O(ND)$ & $\Theta(N^2)$ & $O(N^2/D^{0.063})$\\
+Local edit (amort.) & $O(1)$ & $O(N)$ & $O(N)$\\
+Global edit (amort.) & $O(1)$ & $N^2/b$ (output-scale)$^{*}$ & $O(N^2/\sqrt D)$\\
+Query (worst case) & $O(D)$ & $O(b)$ & $O(b)$\\
+\bottomrule
+\end{tabularx}
+\par\smallskip\raggedright\footnotesize $^{*}$Dense rebuilding has a $\Theta(N^2)$ write cost if it explicitly recomputes every entry, and an $O_\eta(N^{2+\eta})$ construction for each fixed $\eta>0$ under the rectangular input. The table is a trade-off, not dominance over direct scanning or a lower bound for all data structures.
+\end{table}
+
+\section{Imported inputs and source boundaries}\label{sec:inputs}
+The primary premise is Corollary 26 of \cite{av}, reproduced as AF-F14 (and AF-F03) in \cite{pcweb}.
+\begin{theorem}[Imported static oracle; AF-F03/AF-F14]\label{thm:oracle}
+Given integer matrices $X\in\Z^{N\times D}$ and $Y\in\Z^{D\times N}$ of polynomially bounded magnitude, with $N\ge D^{18}$, one can deterministically build a static data structure in time and space $O(N^2/D^{0.063})$, with worst-case time $O(D^{0.437})$ to return any subsequently specified entry of $XY$.
+\end{theorem}
+This is a static query oracle; it does not itself support updates to $X$ or $Y$. We use the word-RAM statement as given in the catalog and original paper. The input to it will be $(A_0\diag(w_0),B_0)$; the product of two bounded integers is still within its magnitude promise. There is no inference from an arithmetic exponent alone to word complexity.
+
+We also use the catalogued rectangular matrix multiplication results only to make the explicit-table comparator strong. The OpenAI family 379.6 \cite{openai379} reports a dual exponent at least $1/2$ over every field. The package on exact rectangular exponents \cite{rect} states a stronger law; the only part needed here is an exponent-two upper bound for $D\le N^{1/18}$. Neither the lower bounds nor the full rectangular formula are needed for our new structure. Section~\ref{sec:comparison} discusses the word-RAM implementation of that comparator.
+
+The catalogued package \emph{Complete witnesses below quadratic preprocessing} \cite{witness} also uses AF-F14 but handles capped witness reporting and numerical weight edits within a fixed support envelope. Its reporting bound depends on the intersection size. Here all supports may change and arbitrary signed sums (including large intersections with cancellation) must be returned without a cap. The dynamic compiler below operates on a count/sum oracle, not on a witness list. The persistent sparse-product package \cite{persistent} is mainly an offline compiler for versioned queries; it does not give our mixed online cost separation.
+
+\section{A general compressed-snapshot compiler}\label{sec:compiler}
+We prove a more general result to allow replacement of the imported oracle without changing the dynamic algorithm.
+
+\begin{theorem}[Hot-endpoint compiler]\label{thm:compiler}
+Suppose a deterministic static exact entry oracle for $N\times D$ by $D\times N$ integer products has time and space $O(P)$ and query time $O(q)$ for all inputs of polynomially bounded magnitude. Let $P\ge ND$, $1\le q\le b\le D$, with $b$ integral. Then the dynamic weighted product admits $O(P)$ preprocessing and peak space, $O(b)$ worst-case queries, $O(N)$ amortized local edits and $O(P/b)$ amortized global edits. More precisely, every sequence has total cost $O(P+NL+(P/b)G+bR)$.
+\end{theorem}
+Here $P$ and $q$ may be any convenient bounds with absolute or fixed-parameter constants. One may take $b$ above the order of $q$ rather than its unknown constant; all charges below use big-$O$ bounds. We describe the complete data structure and prove its invariant.
+
+\subsection{Representation at an epoch boundary}
+At an epoch start, let $A_0,B_0,w_0$ be immutable copies of the current arrays. Construct the static oracle
+\[
+ S(i,j)=(A_0\diag(w_0)B_0)_{ij}.
+\]
+Keep also the current $A,B,w$. All copies and input construction cost $O(ND)\le O(P)$. Until the next boundary, we treat $w_0$ as the \emph{base weight vector}, even while $w$ changes. Define the auxiliary, generally unmaterialized matrix
+\begin{equation}\label{eq:base}
+ H=A\diag(w_0)B.
+\end{equation}
+Store three types of correction information:
+\begin{itemize}
+\item For each cold row $i$, a list $R_i$ of coordinate indices of local edits in $A_{i,*}$ since the snapshot. For each cold column $j$, a list $C_j$ for edits in $B_{*,j}$. Lists may repeat indices. A cold list has length less than $b$ outside the promotion procedure.
+\item For each hot row $i$, store the full vector $H_{i,*}$. For each hot column $j$, store $H_{*,j}$. The two caches may contain duplicate cells; both copies are maintained. Initially all endpoints are cold.
+\item A list $W$ of coordinates of global edits since the snapshot, of length less than $b$ between operations. The original value $w_{0,k}$ is kept even if the coordinate is edited repeatedly.
+\end{itemize}
+Keep an array of endpoint flags, pointers to cached vectors, and lists of hot endpoint identifiers. These support deterministic constant-time access and enumeration proportional to the number of hot endpoints. Allocate cold logs of capacity $b$ for each endpoint, or allocate them incrementally; total capacity $O(Nb)\le O(ND)$. For query deduplication use a Boolean array of length $D$ initially zero, plus a temporary list of touched positions; clear only these positions after the query. No unbounded timestamps or randomized hashing are needed.
+
+\subsection{Queries: separate local corrections from shared-weight corrections}
+\begin{lemma}[Two-stage query identity]\label{lem:query}
+For any pair $(i,j)$, the base-weight value $H_{ij}$ is returned by a hot cache if either endpoint is hot. Otherwise, with $K=\operatorname{set}(R_i\cup C_j)$,
+\begin{equation}\label{eq:localcor}
+ H_{ij}=S(i,j)+\sum_{k\in K} w_{0,k}\big(A_{ik}B_{kj}-A_{0,ik}B_{0,kj}\big).
+\end{equation}
+In either case the desired answer is
+\begin{equation}\label{eq:globalcor}
+ F_{ij}=H_{ij}+\sum_{k\in\operatorname{set}(W)}(w_k-w_{0,k})A_{ik}B_{kj}.
+\end{equation}
+Both stages take $O(q+b)=O(b)$ worst-case time.
+\end{lemma}
+\begin{proof}
+If both endpoints are cold, outside their two logs neither matrix coefficient can differ from its snapshot value. Subtract the snapshot sum from \eqref{eq:base} term by term to obtain \eqref{eq:localcor}. If an endpoint is hot, its cache is maintained as exactly the corresponding row or column of $H$, as proved below. Outside $W$, the current and snapshot weights are equal, proving \eqref{eq:globalcor}. Deduplicating lists and evaluating each term takes linear time in the number of list entries. In particular, if both operands change at the same coordinate, the product difference in \eqref{eq:localcor} counts the cross term exactly once. The global correction uses \emph{current} $A,B$, not their snapshot versions, so all weight--operand cross terms are included. No positivity or noncancellation hypothesis is used.
+\end{proof}
+
+\subsection{Local edits and endpoint promotion}
+For a left assignment $A_{ik}\gets v$, let $\Delta=v-A_{ik}$ before the assignment. With frozen $w_0$ the only change in $H$ is
+\begin{equation}\label{eq:left}
+ H_{ij}\gets H_{ij}+\Delta w_{0,k}B_{kj}\qquad(j\in[N]).
+\end{equation}
+If row $i$ is hot, update its whole cached row. For every hot column $j$, also update the one entry at row $i$ in that column's cache. These costs sum to $O(N)$, because there are at most $N$ hot columns. If row $i$ is cold, append $k$ to $R_i$. Right assignments are symmetric: apply $H_{ij}\gets H_{ij}+A_{ik}w_{0,k}\Delta$ for all $i$, updating a whole hot column and one cell of every hot row, or append to its cold log. The current matrix value is always assigned. Whenever both caches store an entry, both receive the same increment.
+
+A cold endpoint is \emph{promoted} immediately on its $b$th local edit in an epoch. To promote row $i$, compute $H_{ij}$ for every $j\in[N]$ by Lemma~\ref{lem:query}'s first stage, with row $i$ temporarily still cold. For a hot column this is a single cached value; for a cold column it is one oracle query and at most $2b$ correction terms. Thus the full row is constructed in $O(N(q+b))=O(Nb)$ time. Mark it hot only after the entire vector has been computed, and discard its cold log. Promotion of a column is identical with the roles reversed. In particular, we never compute a fresh row by $ND$ direct work unless that is already within the bound; the compressed oracle supplies its baseline values.
+
+Every promotion costs $O(Nb)$ and is preceded by $b$ local edits to that very endpoint during this epoch. Left edits are charged to rows and right edits to columns, so no edit pays for two promotions. The total promotion work is $O(N)$ per local edit amortized, even for concentrated updates to one row or one column. Global weight edits only change $w$ and append an index to $W$; they never touch the base-weight caches. Equations~\eqref{eq:left} and its transpose, together with correct promotion, establish the hot-cache invariant inductively after every local edit. A global edit preserves it because $w_0$ is unchanged.
+
+\subsection{Epoch rule, space cap and accounting}
+Take
+\begin{equation}\label{eq:thresholds}
+ h=\max\{1,\lfloor P/N\rfloor\},\qquad T=bh.
+\end{equation}
+End the epoch immediately upon either $b$ global edits or $T$ local edits, whichever happens first. Rebuild from current $A,B,w$, reset all logs and cache flags, and discard old cached vectors. There is no operation between the threshold-triggering edit and the completed rebuild. A rebuild takes $O(P)$ time, including allocating/resetting arrays and releasing old storage. We may use two arenas to avoid costly individual releases; even clearing all used cells costs $O(P)$.
+
+Before any rebuild, the total number of promotions is at most $T/b=h$, since each uses disjoint groups of $b$ local edits. At most $2N$ endpoints exist, so the cache space is $O(N\min\{h,2N\})\le O(P)$, even on the threshold-triggering edit. All other arrays, raw input copies, logs and temporary space use $O(P)$; building the next snapshot while the old one remains live changes this by only a constant factor. Thus the bound is on \emph{peak} space, not only persistent storage between rebuilds.
+
+Charge a rebuild to the threshold causing it. A global-triggered epoch contains $b$ global edits, so its charge is $O(P/b)$ to each of them. A local-triggered epoch contains $T$ local edits; since $P/N\ge 1$ and $h\ge P/(2N)$, its charge is $O(P/T)=O(N/b)\subseteq O(N)$ per local edit. Different epochs are disjoint, and an incomplete epoch requires no final rebuild. Add the $O(N)$ maintenance and amortized promotion work, $O(1)$ global logging, and $O(b)$ queries. This proves Theorem~\ref{thm:compiler} with the stated total-time bound for every sequence.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use Theorem~\ref{thm:oracle} with $P=\lceil N^2/D^{0.063}\rceil$ and $q=D^{0.437}$. Indeed $P\ge ND$ because $N\ge D^{18}\ge D^{1.063}$. Choose any allowed $b$; apply Theorem~\ref{thm:compiler}. At the smallest $b$, the exponents satisfy $0.063+0.437=1/2$. Rounding affects only constants, including $D=1$.
+\end{proof}
+
+\section{Worst-case uniform updates by lagged snapshots}\label{sec:worst}
+The mixed structure gives a separate amortized guarantee for each edit type. There is also a simpler alternative with a worst-case guarantee for \emph{every} edit, but it does not preserve the faster $O(N)$ bound for local edits. This distinction is essential.
+\begin{theorem}[Lagged snapshot compiler]\label{thm:lag}
+Under the static-oracle premises of Theorem~\ref{thm:compiler}, additionally assume $ND=O(P/b)$. There is a deterministic exact data structure with $O(P)$ initialization and peak space, $O(P/b)$ worst-case time for every edit, and $O(q+b)$ worst-case time per query.
+\end{theorem}
+\begin{proof}
+Partition the update stream into consecutive blocks of exactly $b$ edits; queries do not advance the block counter. At initialization build an active snapshot. At the end of the first block freeze a copy of the current arrays, at cost $O(ND)$, and start a builder on that copy. During the next block execute $O(P/b)$ word-RAM steps of the builder per edit, with a large enough fixed constant to finish before the block ends. The builder uses a separate memory arena and a program counter; it reads only the frozen arrays. At that boundary activate the completed oracle, freeze the latest state, and begin the next builder. The initial block needs no prior builder. Pausing a deterministic RAM computation after a bounded number of steps and saving its state has constant overhead per simulated step. Copying, arena turnover (by reuse or clearing cells incrementally), and swapping pointers fit the same budget: do not clear an entire $P$-cell arena in a boundary operation. A constant number of arenas suffices. No future updates need be known to build a frozen snapshot.
+
+Keep the current arrays and the edit identifiers since the active snapshot, at most $2b$ (one full and one partial block). For a query $(i,j)$, collect coordinates $K$ of weight edits, edits to row $i$, and edits to column $j$ in this log. The active arrays $(A_0,B_0,w_0)$ satisfy
+\[
+ F_{ij}=S(i,j)+\sum_{k\in K}
+ \big(A_{ik}w_kB_{kj}-A_{0,ik}w_{0,k}B_{0,kj}\big),
+\]
+where $K$ is deduplicated. The identity holds because every factor outside $K$ equals its snapshot counterpart. The query takes $O(q+b)$ time. At a boundary, discard just the old log and retain the edits after the newly active snapshot. At most two static oracles (active and building, with constant arena overhead) and a constant number of input copies are live. Since every operation has a bounded simulation budget, this proves the worst-case claims.
+\end{proof}
+\begin{corollary}
+For the parameters of Theorem~\ref{thm:main}, the lagged structure has worst-case edit time $O(N^2/(bD^{0.063}))$ and worst-case query time $O(b)$, with unchanged initialization and space. In particular, global-only updates take $O(N^2/\sqrt D)$ worst-case time.
+\end{corollary}
+\begin{proof}
+Since $b\le D$ and $D^{2.063}\le N$ in the indicated regime, $ND\le N^2/(bD^{0.063})$. Apply Theorem~\ref{thm:lag}.
+\end{proof}
+
+\section{Interval-restricted queries}\label{sec:range}
+Suppose the middle coordinates have a fixed order. The query may now specify any interval $[\ell,r]\subseteq[D]$ and ask for
+\[
+ F_{ij}[\ell,r]=\sum_{k=\ell}^r A_{ik}w_kB_{kj}.
+\]
+For instance, a catalog of features can be grouped by time or category, and the user can filter to a contiguous slice. The interval is part of the online query, not part of preprocessing.
+\begin{theorem}[Range extension]\label{thm:range}
+Assume the concrete oracle in Theorem~\ref{thm:oracle}. For $\lceil D^{0.437}\rceil\le b\le D\le N^{1/18}$ there is a deterministic exact interval-query index with
+\begin{align*}
+\text{preprocessing and space}&\quad O(N^2D/b^{1.063}),\\
+\text{local edit}&\quad O(N\log(2D))\text{ amortized},\\
+\text{global edit}&\quad O(N^2/b^{1.063})\text{ amortized},\\
+\text{interval query}&\quad O(b\log(2D))\text{ worst case}.
+\end{align*}
+A variant has worst-case $O(N^2/b^{1.063})$ time for either edit type and the same query/space bounds.
+\end{theorem}
+\begin{proof}
+Build a binary interval tree on $[D]$, splitting an interval of length $s\ge 2b$ into halves whose lengths differ by at most one, and stopping at length $b\le s<2b$. No padding is used; every node has length at most $D$. At each node of length $s$ maintain an independent copy of the hot-endpoint compiler restricted to its coordinates, using the same threshold $b$ and bound $P_s=\lceil N^2/s^{0.063}\rceil$. Its static query time is $O(s^{0.437})\le O(b)$ and $b\le s$, so all hypotheses hold. Each point edit visits exactly one root-to-leaf path. The node's own epoch is independent of those at other nodes.
+
+There are at most $D/b$ leaves and at most twice that many total nodes; $P_s=O(N^2/b^{0.063})$ at each node. The sum of all preprocessing and space bounds is therefore $O(N^2D/b^{1.063})$. This includes raw copies, even with replication across levels. A local edit pays $O(N)$ amortized at each visited node, hence $O(N\log(2D))$; summing nodewise total-time bounds over the entire operation sequence justifies the amortization even when their rebuilds coincide.
+
+A global edit pays $O(N^2/(bs^{0.063}))$ at a visited node. Along a path, node lengths grow geometrically going upward (each parent has size at least $2s-1$, and at least 2 when $s=1$). Consequently $\sum_{\rm path}s^{-0.063}=O(b^{-0.063})$, proving the bound. For worst-case edits use Theorem~\ref{thm:lag} at every node instead; $Ns=O(P_s/b)$ since $s,b\le D\le N^{1/18}$. Summing the same geometric series gives a worst-case bound.
+
+An interval is the disjoint union of $O(\log(2D))$ full tree nodes plus at most two incomplete leaves. Query each full node's current index and scan the incomplete leaves directly using their current arrays, in $O(b)$ time per node or leaf. The sum returns the requested interval value. Standard recursive range decomposition visits only two boundary paths and their included siblings, giving the claimed time, including decomposition. An empty interval may return zero immediately.
+\end{proof}
+For $b=\lceil D^{0.437}\rceil$, the bounds become
+\[
+  \text{space } O(N^2 D^{0.535469}),\quad
+  \text{global edits } O(N^2/D^{0.464531}),\quad
+  \text{queries } O(D^{0.437}\log(2D)).
+\] The number $0.464531$ is exactly $0.437(1+0.063)$. In an explicit-table version of the same tree, every leaf alone needs $\Theta(N^2)$ space, giving total $\Theta(N^2D/b)$; per-node full rebuilds incur $N^2/b$ output-scale work per global edit charged at a leaf. The new bounds save a factor $b^{0.063}$ against this architecture (up to logs for the query budget), not against arbitrary range indices.
+
+\section{Parameter transfer and stronger source variants}\label{sec:variants}
+The compiler is independent of the internal construction of the static oracle. For a static trade-off
+\[
+ P=O(N^2/D^g),\qquad q=O(D^a),\qquad g>0,\quad 0<a<1,
+\]
+choose $b=\lceil D^\beta\rceil$, where $a\le\beta\le1$ and $D^{1+g}\le N$. Then Theorem~\ref{thm:compiler} yields
+\begin{equation}\label{eq:curve}
+ \boxed{\quad S,P=O(N^2/D^g),\quad U_{\rm local}=O(N),\quad
+ U_{\rm global}=O(N^2/D^{g+\beta}),\quad Q=O(D^\beta).\quad}
+\end{equation}
+The $U$ bounds are amortized, $Q$ worst-case. If $D^{2+g}\le N$, Theorem~\ref{thm:lag} gives worst-case uniform $U_{\rm global}$. The interval extension yields $O(N^2D/b^{1+g})$ space and initialization, $O(N\log(2D))$ local amortized edits, $O(N^2/b^{1+g})$ global amortized edits, and $O(b\log(2D))$ worst-case queries, by exactly the same proof.
+
+AF-F12 (Alman--Vassilevska Williams, Theorem 24) gives the general version for each $\varepsilon<\log4/(5\log10)$ and each fixed positive query exponent, with a corresponding $g>0$ and logarithmic factors. To apply \eqref{eq:curve}, absorb the preprocessing logs into a slightly smaller positive $g$, and absorb query logs by taking its input exponent strictly smaller than the desired $a$. If needed decrease $g$ further so $D^{1+g}\le N$ (and $D^{2+g}\le N$ for the lagged version). Thus for every fixed $\varepsilon<\log4/(5\log10)$ and $0<\beta<1$, there is a positive saving $g$ in \eqref{eq:curve} throughout $D\le N^\varepsilon$. No explicit uniform value of this unspecified $g$ is inferred.
+
+\subsection{A separately sourced stronger concrete oracle}
+During the literature search we located Majdoddin's October 12, 2026 preprint \cite[Corollary 9.1]{majd}. Its reported static bounds are $g=0.092,a=0.403$ for $N\ge D^{18}$ and $g=0.077,a=0.421$ for $N\ge D^{14}$. Taking these statements as additional premises yields Table~\ref{tab:variant}, using exactly the same compiler. The first row is the catalog-only theorem; subsequent rows have an additional external dependency. No claim is made that those particular external results were present in the inspected ProveIt catalog.
+\begin{table}[ht]
+\centering\small
+\caption{Concrete dynamic bounds by input oracle. Space and initialization are $O(N^2/D^g)$, local edits $O(N)$ amortized, global edits $O(N^2/D^{g+\beta})$ amortized and queries $O(D^\beta)$ worst-case.}\label{tab:variant}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Source and dimension & $g$ & $a$ & $\beta$ & $g+\beta$\\
+\midrule
+AF-F14; $D\le N^{1/18}$ & .063 & .437 & .437 & .500\\
+Majdoddin; $D\le N^{1/18}$ & .092 & .403 & .403 & .495\\
+Majdoddin; $D\le N^{1/18}$ (same query as AF-F14) & .092 & .403 & .437 & .529\\
+Majdoddin; $D\le N^{1/14}$ & .077 & .421 & .421 & .498\\
+Majdoddin; $D\le N^{1/14}$ (same query exponent) & .077 & .421 & .437 & .514\\
+\bottomrule
+\end{tabular}
+\end{table}
+At $D=\lfloor N^{1/18}\rfloor$, the catalog-only exponents in $N$ are $1.9965$ (space/preprocessing), $1.972222\ldots$ (global edit), and $0.024277\ldots$ (query). Using the second source at the same query exponent gives space/preprocessing $N^{1.994888\ldots}$ and global edits $N^{1.970611\ldots}$. At $D=\lfloor N^{1/14}\rfloor$, $\beta=0.437$ and $g=0.077$ give $N^{1.9945}$ space, $N^{1.9632857\ldots}$ global edits and $N^{0.031214\ldots}$ queries. The extra oracle can improve the same-query trade-off, rather than merely shift the query time.
+
+\section{Comparison and limitations}\label{sec:comparison}
+\subsection{A strong explicit-product comparator}
+To compare like with like, maintain the fully materialized matrix $H=A\diag(w_0)B$ at a frozen base weight, plus the current arrays and at most $b$ global edit identifiers. A local edit updates a whole row or column of $H$ in $O(N)$ time. A global edit changes $w$ and appends an index to the log. For a query, use \eqref{eq:globalcor} with the explicit base entry. Every $b$ global edits, explicitly compute a new full product. This is the natural lazy-rebuilding scheme, and uses $\Theta(N^2)$ space, $O(b)$ query time and $O(N)$ local-edit time. Its full rebuild is output-bound below by $\Omega(N^2)$ word writes whenever the architecture fills the full table anew; one should not compare against cubic multiplication if a rectangular algorithm is available.
+
+Here is why the catalogued rectangular upper bound allows a near-output-linear word-time implementation of that comparator, if desired. The rank formulation for the rectangular exponent (or the usual bilinearization of an arithmetic algorithm) supplies, for every fixed $\eta>0$, a fixed block side $m^2$ and inner side $m$, with a rational-coefficient bilinear formula having at most $(m^2)^{2+\eta/2}$ products. It is enough to use characteristic zero: the explicit rectangular law in \cite{rect} supplies the endpoint $1/2$; alternatively any fixed rational interior dual exponent above $1/18$ suffices by changing the fixed block shape and padding. For a block formula over a fixed algebraic number field, the same argument works in a fixed-degree power basis. To avoid bit growth, choose a fixed prime $p$ not dividing any of the finitely many denominators; reduce the fixed coefficients modulo $p^e$ where $p^e>2N^{3C+1}+1$. Rational coefficients are units where division by fixed denominators is needed, and the bilinear identities remain valid modulo $p^e$. If constants are algebraic, choose an integral primitive element and reduce modulo its fixed monic minimal polynomial in addition to $p^e$; the constant coefficient of the answer gives the integer residue. This is the modular-execution device used in the persistent-product package \cite{persistent}. Tensor-power block recursion, padding the outer dimensions to the next power of $m^2$ and the inner to its square root, has cost $O_\eta(N^{2+\eta})$ word operations: the fixed rank is the branching factor and linear overhead per level is bounded by a fixed constant times the output scale. A logarithmic borderline is absorbed in $\eta$. The output is recovered from centered residues, since $|F_{ij}|\le N^{3C+1}$. The constants and block formula may depend on $\eta,C$; this is an exponent statement, not a practical kernel.
+
+Thus the dense baseline attains global amortized edit time $O_\eta(N^{2+\eta}/b)$ with fixed arbitrary slack and has an $\Omega(N^2/b)$ output-scale charge for a long run of global updates with complete table refreshes. At fixed $D=N^\delta$ and identical $b=D^\beta$, our new bound saves a factor $N^{g\delta}$ compared with even the output-scale term. The space improvement is the same, and the local and query guarantees are preserved. At $\delta=1/18$ and $g=0.063$ this is a factor $N^{0.0035}$, modest in numerical exponent but genuinely polynomial. Equivalently, holding the output-scale global update budget $N^2/\sqrt D$ fixed, the explicit buffered comparator with that rebuilding policy uses $b\asymp\sqrt D$ and our catalog-based query exponent is $0.437$ instead of $0.5$. This is a guarantee comparison, not a lower bound on query algorithms that use a different representation.
+
+\subsection{Related dynamic problems and scope}
+Dynamic set intersection \cite{kpp} studies updates to sets and emptiness, witness or reporting queries; it gives very fast update bounds for some parameter regimes. It does not have a shared signed feature-weight update as in Definition~\ref{def:problem}. Our result should not be interpreted as improving its linear-space or output-sensitive reporting trade-offs. The classic dynamic matrix-inverse problem \cite{vdBNS} and dynamic attention \cite{attention} employ buffering and fast matrix products; they are different problems with different input dimensions and query costs. The present design borrows the lazy rebuilding paradigm, but replaces the dense baseline by a static entry oracle and couples it to the hot-endpoint promotion accounting. The paper of Majdoddin \cite{majd} improves the static entry oracle and hinted online tasks; it is used only as an optional stronger static input in Section~\ref{sec:variants}.
+
+We have not established lower bounds for the fully general dynamic weighted-product problem. In particular, direct scan has $O(1)$ edits and much smaller space but $O(D)$ query time; bit packing can shave logarithms for special binary inputs; distribution-specific structure could yield better bounds. An explicit table may be maintained by other mechanisms, and the output-write argument applies only to complete materialization at each rebuild. Neither universal optimality nor a first-in-literature claim follows. The point of the new compiler is a concrete strict polynomial improvement for a specified strong baseline, preserving its $O(N)$ local update bound even though the snapshot itself is compressed.
+
+\section{Reproducibility and open questions}
+The accompanying Python reference implementation has three versions: a mixed hot-endpoint index, a lagged double-buffer index, and the interval tree of mixed indices. A naive exact static product table stands in for the imported fast oracle, deliberately making small-instance tests possible. The verification script compares against the direct sum after each of 15,840 randomized updates (including long bursts on one endpoint) in 72 instances, checks all mixed invariants, and performs 126,720 mixed/lagged queries and 126,720 range queries. An additional signed instance exhausts 11,340 interval queries. Repeated coordinates, zero assignments, negative entries, cross corrections, both rebuild triggers, and duplicate cache entries are exercised. The exact rational exponent arithmetic is checked separately. These tests verify reference logic, not the complexity of the imported static oracle; the simulated lagged builder does not time-slice the actual fast implementation. The mathematical complexity statements follow from the proofs above, conditional on their named static inputs.
+
+There are several natural directions for improving the result: deamortize the \emph{separate} $O(N)$ local and $O(P/b)$ global bounds simultaneously without paying for a full local promotion at once; lower local costs using batched row materialization while keeping adaptive queries; and find trade-offs below the present $N^2/D^g$ memory scale for weighted lopsided graphs. Any improved deterministic static oracle immediately transfers by Theorem~\ref{thm:compiler}, and stronger word-model assumptions can be substituted transparently. The main unresolved issue is a lower bound identifying which update/query trade-offs are intrinsically necessary.
+
+\begin{thebibliography}{99}\small
+\bibitem{av} J. Alman and V. Vassilevska Williams. Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs. October 5, 2026. Theorems 3, 24 and Corollary 26. \href{https://arxiv.org/abs/2610.06783v1}{arXiv:2610.06783v1}.
+\bibitem{pcweb} ProveIt, web theorem catalog, Anthropic A2: \href{https://github.com/VladimirReshetnikov/ProveIt/blob/59a4cc9c90760b50ea9a2111c855f2fe4c355044/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{AF-F03, AF-F12, AF-F14 statements}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/59a4cc9c90760b50ea9a2111c855f2fe4c355044/docs/theorems/web}{web index}. Accessed December 3, 2026.
+\bibitem{openai379} OpenAI. The Matrix Multiplication Exponent Is Nine Fourths. November 24, 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{Manuscript source}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/59a4cc9c90760b50ea9a2111c855f2fe4c355044/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{ProveIt family 379}.
+\bibitem{rect} ProveIt research package. Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths under $\omega=9/4$. December 3, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/59a4cc9c90760b50ea9a2111c855f2fe4c355044/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/exact_rectangular_matrix_exponents}{Source package}.
+\bibitem{witness} ProveIt research package. Complete witnesses below quadratic preprocessing: Deterministic thin-product reporting, output-sensitive queries, and dynamic weights on a fixed support envelope. December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/59a4cc9c90760b50ea9a2111c855f2fe4c355044/docs/theorems/packages/theoretical-computer-science/arithmetic-complexity-of-matrix-functions/proveit_asymptotic_complexity_2026-12-01_2/witness_index}{Source package}.
+\bibitem{persistent} ProveIt research package. The static complexity of fully persistent sparse products: Cross-version dot products, dynamic triangle traces, and an exponent of $18/13$. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/59a4cc9c90760b50ea9a2111c855f2fe4c355044/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research}{Source package}.
+\bibitem{majd} R. Majdoddin. Thin matrix products up to $D\le N^{0.172}$ and lossless reductions for 3SUM, Exact Triangle and APSP, with 3SUM over abelian groups and a dichotomy for coordinatewise problems. October 12, 2026. Corollary 9.1. \href{https://arxiv.org/html/2610.17420v1}{arXiv:2610.17420v1 (HTML)}.
+\bibitem{kpp} T. Kopelowitz, S. Pettie and E. Porat. Dynamic Set Intersection. WADS 2015. \href{https://arxiv.org/abs/1407.6755}{arXiv:1407.6755}.
+\bibitem{vdBNS} J. van den Brand, D. Nanongkai and T. Saranurak. Dynamic Matrix Inverse: Improved Algorithms and Matching Conditional Lower Bounds. FOCS 2019. \href{https://arxiv.org/abs/1905.05067}{arXiv:1905.05067}.
+\bibitem{attention} J. van den Brand, Z. Song and T. Zhou. Algorithm and Hardness for Dynamic Attention Maintenance in Large Language Models. ICML 2024, PMLR 235:49008--49028. \href{https://proceedings.mlr.press/v235/van-den-brand24a.html}{Proceedings}.
+\end{thebibliography}
+\end{document}

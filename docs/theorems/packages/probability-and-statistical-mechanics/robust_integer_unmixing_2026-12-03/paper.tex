@@ -1,0 +1,338 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}\newcommand{\E}{\mathbb E}\newcommand{\Pp}{\mathbb P}\newcommand{\GL}{\mathrm{GL}}\newcommand{\TV}{\mathrm{TV}}\newcommand{\Cov}{\operatorname{Cov}}\newcommand{\clip}{\operatorname{clip}}\newcommand{\med}{\operatorname{med}}\newcommand{\norm}[1]{\left\lVert #1\right\rVert}\newcommand{\abs}[1]{\left|#1\right|}
+\title{Optimal Robust Integer Unmixing:\\ A Sharp Moment--Contamination Phase Diagram}
+\author{Research note building on the ProveIt theorem catalog}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $X=AZ$, where $A\in\GL_n(\Z)$, the latent vector has diagonal positive covariance of variance ratio at most $\kappa$, and its coordinates need not be independent. We prove exact recovery of $A$ up to signed column permutation from $O(n+\kappa\log(n/\delta))$ observations, even after adaptive adversarial replacement of a fraction $\epsilon$ of the observations. For a fixed directional $p$-moment bound, $4\le p<\infty$, the sharp contamination scale is $\epsilon\asymp\kappa^{-p/(2(p-2))}$. For uniformly subgaussian directional marginals it is $\epsilon\asymp 1/(\sqrt\kappa\log(e\kappa))$. The lower bounds on contamination hold even with known source variances and arbitrarily many samples; the clean-sample lower bound follows from the Gaussian regression subclass in the ProveIt catalog. The estimator uses robust coarse directional variances, adaptive clipped comparisons of squared projections, a lattice theta-series union bound, and a new exchange-stability criterion for integer bases, which does not assume transitivity of the comparisons. The statistical rate is optimal up to constants; we do not claim polynomial computational complexity or a formal proof verification.
+\end{abstract}
+
+\section{Model and main results}
+All logarithms are natural. A signed permutation matrix has exactly one nonzero entry, equal to $\pm1$, in each row and column. We observe a corrupted version of $M$ independent copies of
+\begin{equation}\label{eq:model}
+ \begin{aligned}
+ X&=AZ,\qquad A\in\GL_n(\Z),\qquad \E Z=0,\\
+ \Cov(Z)&=D=\operatorname{diag}(d_1,\dots,d_n),\qquad 0<d_{\min}\le d_{\max}\le\kappa d_{\min}.
+ \end{aligned}
+\end{equation}
+Here $n\ge2$, $\kappa\ge1$, and $\GL_n(\Z)$ means determinant $\pm1$. A strong adversary may inspect the entire clean sample and replace any $\lfloor\epsilon M\rfloor$ or fewer observations by arbitrary vectors. There are no bounds on integer coefficients, no independence assumption on the coordinates of $Z$, and no condition-number bound on $\Cov(X)$ in observed coordinates. The target is the equivalence class $[A]=\{AP:P\text{ signed permutation}\}$. Write $q(v)=\E(vX)^2$ for a row vector $v$.
+
+For $p\ge4$ and $K\ge1$, the moment class $\mathcal M_p(K)$ additionally requires
+\begin{equation}\label{eq:p}
+ \E|vX|^p\le K q(v)^{p/2}\qquad(v\in\R^{1\times n}).
+\end{equation}
+The subgaussian class $\mathcal S(K)$ instead requires for every nonzero $v$
+\begin{equation}\label{eq:sg}
+ \E\exp\big((vX)^2/(Kq(v))\big)\le2.
+\end{equation}
+Both conditions are invariant under invertible linear changes of coordinates. Thus they can equivalently be imposed on $D^{-1/2}Z$ in all directions. We treat $p,K$ as fixed constants; the algorithm may use these bounds but does not require $D$, $A$, or the contamination fraction.
+
+\begin{theorem}[Sharp robust sample order]\label{thm:main}
+In either class there is a finite-search estimator such that, for some positive constants $c,C$ depending only on the indicated moment parameters, if $0<\delta\le1/8$,
+\begin{equation}\label{eq:M}
+ M\ge C\big(n+\kappa\log(n/\delta)\big),
+\end{equation}
+then with probability at least $1-\delta$ over the original sample it recovers $[A]$ \emph{simultaneously for all admissible replacements}, provided
+\begin{equation}\label{eq:rates}
+ \epsilon\le c\begin{cases}
+ \kappa^{-p/(2(p-2))},&\mathcal M_p(K),\vphantom{\dfrac11}\\[2pt]
+ (\sqrt\kappa\log(e\kappa))^{-1},&\mathcal S(K).
+ \end{cases}
+\end{equation}
+For classes containing the Gaussian subclass (in particular for the constants in Theorem~\ref{thm:impossible}), any estimator with uniform error at most $\delta$ requires $M\ge\frac16(n+\kappa\log(n/\delta))$, even without contamination. Consequently the sample order is minimax optimal for fixed moment parameters in the stated contamination range.
+\end{theorem}
+
+\begin{theorem}[Sharp contamination scale]\label{thm:impossible}
+For each fixed $p\ge4$, there is a finite $K_p$ independent of $n,\kappa$ such that for all $K\ge K_p$, $\kappa\ge16$, and $n\ge2$, uniform recovery over $\mathcal M_p(K)$ with error $\delta<3/8$ is impossible, for every $M$, if
+\[
+ \epsilon\ge4\kappa^{-p/(2(p-2))}.
+\]
+For $\mathcal S(K)$ the same impossibility holds for $K\ge512$ and
+\[
+ \epsilon\ge\frac{4}{\sqrt\kappa\log(e\sqrt\kappa)}.
+\]
+In both cases the two indistinguishable models can have the \emph{same known diagonal source covariance}, and may be embedded in the integer acyclic structural-equation subclass with the same known topological order. The bounds are relevant whenever the displayed fraction is at most one.
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}\toprule
+Directional tail assumption & Critical contamination order & Sample order below it\\\midrule
+Fourth moment & $\kappa^{-1}$ & $n+\kappa\log(n/\delta)$\\
+Sixth moment & $\kappa^{-3/4}$ & same\\
+Eighth moment & $\kappa^{-2/3}$ & same\\
+$p$th moment ($p\ge4$) & $\kappa^{-p/(2(p-2))}$ & same\\
+Subgaussian & $\kappa^{-1/2}/\log(e\kappa)$ & same\\\bottomrule
+\end{tabular}
+\end{center}
+Here ``critical order'' denotes matching sufficient and impossible scales up to constants for the full indicated class with a sufficiently large fixed moment bound. No exact leading constant is asserted, and the lower bounds do not apply automatically to narrower subclasses (such as independent or log-concave sources).
+
+\paragraph{Relation to the catalog.} The December 1 integer Gaussian recovery package~\cite{proveit} gives the sharp sample order using a determinant matching, a Gaussian comparison bound, and a theta-series summation. We retain the integer geometry and theta-series idea, replace Gaussian integration by clipped factorized tests, and replace the scalar product-variance objective by a finite exchange tournament. We also give matching contamination counterexamples and extend the sample theorem to dependent, non-Gaussian sources. The Gaussian minimax converse is accepted as requested and cited explicitly below. The \texttt{web/} catalog was inspected as well: family 093~\cite{lsi} supplies a log-Sobolev interpretation of the subgaussian log-concave subclass (Section~\ref{sec:extensions}). None of the new upper-bound or contamination arguments depends on that frontier analytic result. Related robust covariance estimation results~\cite{or,mw} motivate the directional approach, but estimating the entire covariance to relative error of order $\kappa^{-1/2}$ would typically entail a multiplicative $\kappa n$ sample scale rather than the additive rate in~\eqref{eq:M}.
+
+\section{A coarse, uniformly robust directional oracle}\label{sec:coarse}
+We first prove a constant-factor approximation to all directional variances, using only $O(n+\log(1/\delta))$ samples. The oracle is not required to be a quadratic form.
+\begin{lemma}[Coarse oracle]\label{lem:coarse}
+Suppose $\E(vX)^4\le K_4q(v)^2$ for all $v$. Set $L_0=\lceil128K_4\rceil$ and use the first $B_0 L_0$ sample positions, where $B_0$ is the largest odd integer at most $\lfloor M/L_0\rfloor$. For observed vectors $Y_1,\ldots,Y_M$ let
+\begin{equation}\label{eq:q0}
+ q_0(v)=\med_{1\le i\le B_0}\frac1{L_0}\sum_{a=(i-1)L_0+1}^{iL_0}(vY_a)^2.
+\end{equation}
+If $M\ge C_0 L_0(n+\log(1/\delta))$ for a sufficiently large absolute constant $C_0$, and $\epsilon\le1/(16L_0)$, then with probability at least $1-\delta/2$, simultaneously for all replacements and all real $v$,
+\begin{equation}\label{eq:coarse}
+ \tfrac12q(v)\le q_0(v)\le\tfrac32q(v).
+\end{equation}
+\end{lemma}
+\begin{proof}
+On the clean sample write $S_i$ for the average of the $L_0$ outer products in block $i$. For any fixed nonzero $v$, Chebyshev's inequality gives
+\[
+ \Pp\{vS_i v^T<q(v)/2\ \text{or}\ vS_i v^T>3q(v)/2\}
+ \le 4K_4/L_0\le1/32.
+\]
+Call these blocks bad for $v$. The set of bad indices is described by the signs of two quadratic polynomials per block in the $n$ parameters $v$. Warren's sign-pattern bound including zero signs (see Goldberg--Jerrum~\cite{gj}, Corollary 2.1) gives at most $(64e B_0/n)^n$ distinct bad-index patterns on any $2B_0$ blocks, provided $B_0\ge n$.
+
+For clarity, the elementary uniform-probability step is as follows. If some direction has at least $B_0/4$ bad blocks, a rational witness can be selected since the defining bad inequalities are strict (take the first in an enumeration of the rational directions). An independent ghost sample of $B_0$ blocks then has at most $B_0/8$ bad blocks for that direction with conditional probability at least $3/4$, by Markov's inequality. Hence the probability of the original event is at most $4/3$ times the probability that some direction has bad counts differing by at least $B_0/8$ between the two samples. Independently swapping each pair of blocks leaves the joint law invariant. Conditional on the original paired blocks, the count difference for a fixed pattern is a sum of independent centered variables in $[-1,1]$. Hoeffding's inequality and the sign-pattern bound give the upper bound
+\[
+ \frac43(64e B_0/n)^n e^{-B_0/128}.
+\]
+For $B_0\ge8192 n$, $n\log(64e B_0/n)\le B_0/256$; increasing $B_0$ to at least $256\log(4/\delta)$ makes this failure probability less than $\delta/2$. Since $B_0\ge M/(2L_0)$ when $M\ge4L_0$, the claimed order suffices.
+
+On the complementary event fewer than $B_0/4$ clean blocks are bad for each direction. At most $\epsilon M\le B_0/8$ blocks can be changed, regardless of the adversary's choices. Strictly more than half the observed block averages thus belong to $[q(v)/2,3q(v)/2]$ for every $v$, so the median satisfies~\eqref{eq:coarse}. The zero direction is trivial.
+\end{proof}
+In the moment class we may take $K_4=K^{4/p}$ by Lyapunov's inequality; in the subgaussian class take $K_4=4K^2$ using $x^2\le2e^x$ for $x\ge0$. The same observations will be used for the comparisons. The proof never conditions their clean distribution on success of the coarse oracle.
+
+\section{Robust pairwise comparison}\label{sec:compare}
+For distinct nonzero rows $u,v$ with $u\ne\pm v$, define
+\[
+ \begin{gathered}
+ Q=(uX)^2-(vX)^2=((u-v)X)((u+v)X),\qquad q_-=q(u-v),\quad q_+=q(u+v),\\
+ h=\sqrt{q_-q_+},\qquad r=\frac{\min(q_-,q_+)}{\max(q_-,q_+)}.
+ \end{gathered}
+\]
+Both $q_\pm>0$, $0<r\le1$ and $h\sqrt r=\min(q_-,q_+)$. We shall only need reliable comparisons for ordered pairs satisfying
+\begin{equation}\label{eq:signal}
+ \Delta:=q(u)-q(v)\ge h\sqrt r.
+\end{equation}
+Use the analogues $h_0,r_0$ with $q_0$ in place of $q$. On~\eqref{eq:coarse},
+\begin{equation}\label{eq:approx}
+ h/2\le h_0\le3h/2,\qquad r/3\le r_0\le3r.
+\end{equation}
+The algorithm prefers $v$ if $q_0(u)>3q_0(v)$, prefers $u$ if $q_0(v)>3q_0(u)$, and ties $u=\pm v$. Otherwise use the sign of
+\begin{equation}\label{eq:clip}
+ \frac1M\sum_{a=1}^M\clip_T((uY_a)^2-(vY_a)^2),\qquad \clip_T(x)=\max(-T,\min(T,x)),
+\end{equation}
+with a positive sign preferring $v$, negative preferring $u$, and zero a tie. If $q_0(u-v)$ or $q_0(u+v)$ vanishes, outside the good event we may tie. The scale $T$ is the smallest integral power of 2 at least $T_0$, so $T_0\le T<2T_0$, where
+\begin{equation}\label{eq:T0}
+ T_0=\begin{cases}
+  C_p h_0 r_0^{-a},& m=p/2,\ a=1/(2(m-1)),\ C_p=16K,\\
+  C_s h_0\log(e/r_0),& C_s=12K\log(8eK),\quad \mathcal S(K).
+ \end{cases}
+\end{equation}
+The first line is for $\mathcal M_p(K)$. Dyadic rounding is used to handle the random scale without an independent pilot sample or a union bound over infinitely many scales. The comparator is antisymmetric (with ties) and invariant under independently changing the signs of the two rows; it need not be transitive.
+
+\begin{lemma}[Clipped test]\label{lem:clip}
+For a fixed pair obeying~\eqref{eq:signal}, there is an event of clean-sample probability at least $1-7\exp(-c_1Mr)$ on which, whenever~\eqref{eq:coarse} holds and the comparator uses the clipped statistic, it prefers $v$, simultaneously for all replacements, provided
+\begin{equation}\label{eq:pairalpha}
+ \epsilon\le\begin{cases}
+ r^{1/2+a}/(48 C_p),&\mathcal M_p(K),\\[2pt]
+ \sqrt r/(72 C_s\log(e/r)),&\mathcal S(K).
+ \end{cases}
+\end{equation}
+One may take $c_1=[32(K+C_p)]^{-1}$ in the moment case and $c_1=[32(4K^2+3 C_s)]^{-1}$ in the subgaussian case.
+\end{lemma}
+\begin{proof}
+For finite $p$, Cauchy--Schwarz in~\eqref{eq:p} implies $\E|Q|^m\le Kh^m$. Consequently $\E Q^2\le K^{2/m} h^2\le K h^2$. Every possible dyadic threshold on~\eqref{eq:approx} lies in
+\[
+ (C_p/4) h r^{-a}\le T\le 6C_p h r^{-a}.
+\]
+This interval contains at most seven powers of two. For a fixed such threshold the clipping bias is at most
+\[
+ |\E Q-\E\clip_T(Q)|\le \frac{\E |Q|^m}{T^{m-1}}
+ \le\frac{K}{(4K)^{m-1}}h\sqrt r\le\tfrac14 h\sqrt r.
+\]
+The last inequality uses $m\ge2$. Also $T\sqrt r/h\le6C_p$, since $a\le1/2$.
+
+For the subgaussian case, set $U=(u-v)X/\sqrt{q_-}$, $V=(u+v)X/\sqrt{q_+}$. The inequality $2|UV|\le U^2+V^2$ and Cauchy--Schwarz yield $\E\exp(|Q|/(Kh))\le2$, with no independence needed. Thus $\E Q^2\le4K^2h^2$. From~\eqref{eq:approx}, the possible thresholds lie in
+\[
+ (C_s/6)h\log(e/r)\le T\le9C_s h\log(e/r).
+\]
+Indeed $\log(e/r_0)$ differs from $\log(e/r)$ by at most $\log3$, and both logarithms are at least one, so the ratio lies between $1/3$ and 3. Again at most seven powers of two occur. Integration of the exponential tail gives bias at most
+\[
+ \E(|Q|-T)_+\le 2Kh e^{-T/(Kh)}\le\tfrac14 h\sqrt r,
+\]
+by the choice of $C_s$. Moreover $\sqrt r\log(e/r)\le2$, so $T\sqrt r/h\le18C_s$.
+
+In both cases, the mean of $W=\clip_T(Q)$ is at least $3h\sqrt r/4$ by~\eqref{eq:signal}. Its centered magnitude is bounded by $2T$, and its variance is at most $V_0h^2$ with $V_0=K$ or $4K^2$. For the $M$ clean observations Bernstein's inequality gives
+\[
+ \Pp\left\{M^{-1}\sum W_a<\E W-\tfrac14 h\sqrt r\right\}
+ \le\exp\left(-\frac{Mr}{32(V_0+T\sqrt r/(6h))}\right)\le e^{-c_1Mr}.
+\]
+Union-bound over the at most seven deterministic thresholds in the indicated interval. On the resulting event, every such clean statistic is at least $h\sqrt r/2$. Each corrupted observation changes the clipped sum by at most $2T$; after division by $M$, the change is at most $2\epsilon T\le h\sqrt r/4$ by~\eqref{eq:pairalpha}. Therefore the observed statistic is positive. This holds for whichever threshold was selected using the corrupted sample, without conditioning on that selection.
+\end{proof}
+
+\section{The integer gap and the theta-series bound}\label{sec:theta}
+For analysis only change coordinates to the true sources by sending each observed row $u$ to $b=uA\in\Z^n$. This is a bijection of integer rows and preserves all projection values and oracle comparisons. Write $e_j$ for the standard row in source coordinates; its observed counterpart is $e_jA^{-1}$. Let $q(b)=\sum_i d_i b_i^2$ in these coordinates.
+\begin{lemma}[Every relevant lattice row loses]\label{lem:lattice}
+With the sample size and contamination assumptions of Theorem~\ref{thm:main}, with probability at least $1-\delta$ the coarse oracle is good and, simultaneously for every replacement, for each $j$ and every $b\in\Z^n$ with $b_j\ne0$ and $b\ne\pm e_j$, the comparator strictly prefers $e_j$ to $b$.
+\end{lemma}
+\begin{proof}
+Change the sign of $b$ if needed so $b_j\ge1$. Since $q(b)>d_j$, on the coarse event the comparator cannot prefer $b$ via a factor-three comparison. If $q(b)>9d_j$, then $q_0(b)>3q_0(e_j)$ and the coarse comparison already succeeds. Even when $q(b)\le9d_j$, any strict coarse comparison is correct. It remains to handle the deterministic set of short rows $q(b)\le9d_j$.
+
+Take $u=b,v=e_j$, $s=\sum_{i\ne j}d_i b_i^2$. Directly,
+\[
+ q_-=(b_j-1)^2d_j+s,\quad q_+=(b_j+1)^2d_j+s,\quad
+ \Delta=(b_j^2-1)d_j+s\ge q_->0.
+\]
+This verifies~\eqref{eq:signal} because $q_-\le q_+$ and $h\sqrt r=q_-$. Further, by the triangle inequality for $\sqrt q$, $q_+\le(3+1)^2d_j=16d_j$. It follows that
+\begin{equation}\label{eq:gap}
+ r=\frac{q_-}{q_+}\ge\frac{\norm{b-e_j}_2^2}{16\kappa}\ge\frac1{16\kappa}.
+\end{equation}
+In particular the required corruption bounds for all relevant short rows hold if
+\[
+ \epsilon\le\begin{cases}
+ (16\kappa)^{-1/2-a}/(48C_p),&\mathcal M_p(K),\\[2pt]
+ (16\kappa)^{-1/2}/(72C_s\log(16e\kappa)),&\mathcal S(K).
+ \end{cases}
+\]
+Here $r\mapsto\sqrt r/\log(e/r)$ is increasing on $(0,1]$. Taking the minimum with the coarse-oracle bound gives~\eqref{eq:rates}, since $1/2+a=p/(2(p-2))$.
+
+For each fixed short row and $j$, apply Lemma~\ref{lem:clip} to its deterministic threshold interval. The union bound for all pairs, using~\eqref{eq:gap} and extending the sum to all $b-e_j\in\Z^n\setminus\{0\}$, is at most
+\begin{equation}\label{eq:theta}
+ 7n\big(\vartheta(u)^n-1\big),\qquad
+ u=\frac{c_1M}{16\kappa},\quad \vartheta(u)=\sum_{k\in\Z}e^{-uk^2}.
+\end{equation}
+If $x=e^{-u}\le\delta/(112n^2)$, then $\vartheta(u)\le1+2x/(1-x)\le1+4x$ and $4nx\le1$. Since $e^z-1\le2z$ for $0\le z\le1$,~\eqref{eq:theta} is bounded by $56n^2x\le\delta/2$. This requires only $M\ge (16\kappa/c_1)\log(112n^2/\delta)$. Combining with the separate coarse event proves the lemma and the claimed additive sample order. Neither a bound on integer coefficient heights nor a union bound over the mixing matrices is used.
+\end{proof}
+
+\section{Recovering a basis without a scalar objective}\label{sec:basis}
+A robust pairwise comparator may have cycles, so it cannot safely be substituted for the product-variance objective in the Gaussian package. The following exchange argument is the algebraic bridge that avoids this difficulty.
+
+\begin{definition}[Exchange stability]
+For a finite candidate row set $\mathcal V\subset\Z^{1\times n}\setminus\{0\}$, an ordered unimodular basis $U$ with rows in $\mathcal V$ is exchange-stable if, for every row $u_i$ and every $v\in\mathcal V$ for which replacing $u_i$ by $v$ preserves \emph{real linear independence}, the comparator does not strictly prefer $v$ to $u_i$. In this test the replacement basis is not required to be unimodular.
+\end{definition}
+
+\begin{lemma}[Exchange characterization]\label{lem:exchange}
+Assume the strict row comparisons of Lemma~\ref{lem:lattice} hold, and $\mathcal V$ contains all true unmixing rows up to sign. Then the exchange-stable unimodular bases are precisely the true bases up to signed row permutation.
+\end{lemma}
+\begin{proof}
+In source coordinates any true signed coordinate basis is stable: replacing its row $\pm e_j$ preserves linear independence exactly when the new row $b$ has $b_j\ne0$. If $b=\pm e_j$ it ties, otherwise it loses. For any other unimodular basis $B$ in source coordinates choose a non-coordinate row $b_i$. The diagonal entry of $BB^{-1}=I$ gives
+\[
+ \sum_{j=1}^n B_{ij}(B^{-1})_{ji}=1.
+\]
+Thus some $j$ has both factors nonzero. Replacing $b_i$ by $e_j$ gives determinant $\det B\,(B^{-1})_{ji}\ne0$, so the exchange is allowed. Since $B_{ij}\ne0$, the comparator strictly prefers $e_j$ (or $-e_j$) by the lattice lemma. This contradicts stability. The argument would not justify testing only unimodular replacements: the indicated inverse entry need not have magnitude one.
+\end{proof}
+
+\paragraph{Finite candidate set in observed coordinates.} Let $S_i$ now denote the observed block matrices from~\eqref{eq:q0}, and $h_B=(B_0+1)/2$. Set
+\begin{equation}\label{eq:lambda}
+ \lambda=\min_{I\subset\{1,\ldots,B_0\},\ |I|=h_B}\lambda_{\min}\left(\frac1{h_B}\sum_{i\in I}S_i\right).
+\end{equation}
+Every $S_i$ is positive semidefinite. The median of $vS_iv^T$ is at least the average of its $h_B$ smallest values, so $q_0(v)\ge\lambda\norm v_2^2$. On the coarse event $\lambda>0$: otherwise a nonzero null vector for some $h_B$-block average would have $h_B$ zero block values and therefore zero median, contradicting~\eqref{eq:coarse}. If $\lambda=0$, return failure. Otherwise enumerate
+\begin{equation}\label{eq:candidate}
+ \mathcal V=\left\{v\in\Z^{1\times n}\setminus\{0\}:q_0(v)\le 3\max_i q_0(e_i)\right\},
+\end{equation}
+where here $e_i$ are the standard observed rows. This is finite by~\eqref{eq:lambda}. On the coarse event it contains every true signed unmixing row $v_j=e_j A^{-1}$: some observed coordinate row has $A_{ij}\ne0$, so $q(e_i)\ge d_j$, and $q_0(v_j)\le3d_j/2\le3q_0(e_i)$.
+
+Enumerate all unimodular ordered bases in $\mathcal V$; return the inverse of the first exchange-stable basis (or failure if none). By Lemmas~\ref{lem:lattice} and~\ref{lem:exchange}, on their common good event a stable basis exists and every stable basis yields the correct $[A]$. This completes the upper bound of Theorem~\ref{thm:main}. The procedure is a finite exact-real search; it makes no claim of uniform bit complexity on real input, polynomial running time, or numerical precision independent of $A$. For rational observations the eigenvalue lower bound may be replaced by any certified positive rational lower bound (for example determinant divided by a power of trace). For arbitrary real $p$, exact comparisons are understood in the mathematical estimator, not as a Turing implementation of arbitrary real constants.
+
+\section{Matching lower bounds}\label{sec:lower}
+\subsection{Clean sample order}
+The imported Gaussian converse from ProveIt~\cite{proveit}, \texttt{notes/lower\_bounds.tex}, Theorem \texttt{thm:lower}, states that for $n\ge2$, $\kappa\ge1$, $0<\delta\le1/8$, uniform recovery of $[A]$ needs at least
+\[
+ \tfrac16(n+\kappa\log(n/\delta))
+\]
+centered Gaussian samples even when the source variances and topological order are known. Its regression subclass has observed vector $(G_1,\ldots,G_{n-1},b^TG+\eta)$ with $b\in\Z^{n-1}$, independent standard normal $G_i$ and independent $\eta\sim N(0,\kappa)$. The dimension lower bound arises by allowing unbounded integer heights; the logarithmic and confidence terms use one-edge hypotheses and binary tests. All such laws have directional Gaussian moment constant $\E|N(0,1)|^p$ and subgaussian constant, e.g., $K=4$. Since zero replacements are admissible, this theorem transfers directly and proves the sample converse. We assume this cited result as stipulated; the contamination impossibility below is proved independently.
+
+\subsection{Two hard models sharing a large common component}
+Let $t=\kappa^{-1/2}\le1/4$, $D=\operatorname{diag}(\kappa,1,\ldots,1)$, and $B=I+E_{12}$ (one elementary shear). The distinct target classes are $[I]$ and $[B]$, and both have latent covariance $D$. In the common rescaled observed coordinates $Y=D^{-1/2}X$, the two desired covariances are $I$ and
+\begin{equation}\label{eq:F}
+ F=D^{-1/2}BDB^TD^{-1/2}=I+t(E_{12}+E_{21})+t^2 E_{11}.
+\end{equation}
+They satisfy $\norm{F-I}_{\mathrm{op}}\le t+t^2\le5t/4$, hence $F\succeq I/2$. Work first in dimension $n$ for the finite-moment case. Put $C=(1-2t)I$ and for $S=I,F$ define
+\begin{equation}\label{eq:R}
+ R_S=\frac{S-(1-\eta)C}{\eta},\qquad 0<\eta\le t.
+\end{equation}
+Both $R_S$ are positive definite, since the numerator is at least $(2t-5t/4)I$ in the Loewner order. The norm of the numerator is at most $5t/4+2t+\eta(1-2t)\le5t$. Thus $R_S\preceq(5t/\eta)I$. For any centered distribution with covariance $R_S$, a mixture of it with the common centered Gaussian of covariance $C$, using weights $\eta,1-\eta$, has covariance $S$.
+
+\begin{lemma}[Coupling lower bound]\label{lem:couple}
+If two clean laws for distinct target classes have a common component of weight $1-\eta$, then in the strong contamination model with $\epsilon\ge4\eta$ every estimator has worst-case error at least $3/8$, for every $M$.
+\end{lemma}
+\begin{proof}
+Couple the two $M$-samples with common independent Bernoulli($\eta$) mixture labels and the same observations at all common-component positions. Let $N$ be the number of rare positions. If $N\le\lfloor\epsilon M\rfloor$, replace all rare observations by zero in both samples; otherwise make no replacements. These randomized adversaries are legitimate: given the original sample a conditional distribution of its hidden mixture labels can be sampled, and a guarantee for every deterministic replacement rule would imply the same for randomized rules. Under the coupling the corrupted samples agree unless $N>\epsilon M$, an event with probability at most $\E N/(\epsilon M)\le1/4$ by Markov. Their total variation distance is therefore at most $1/4$. Since the target classes are distinct, the sum of the two errors is at least $1-\TV\ge3/4$ by binary testing. The maximum error is at least $3/8$.
+\end{proof}
+
+\subsection{Finite directional moments}
+Set $m=p/2\ge2$ and $\eta=t^{m/(m-1)}\le t$. Use $N(0,R_S)$ for the rare law. For unit $v$ let $q_S=vSv^T\ge1/2$. With $\gamma_p=\E|N(0,1)|^p$, the mixture has
+\begin{align*}
+ \E|vY|^p
+ &\le\gamma_p\left(1+\eta(5t/\eta)^m\right)
+ =\gamma_p(1+5^m)\\
+ &\le 2^m\gamma_p(1+5^m)q_S^m.
+\end{align*}
+The equality uses $t^m\eta^{1-m}=1$. By homogeneity the same bound holds in every direction. Thus take $K_p=2^m\gamma_p(1+5^m)$. Transform back by $D^{1/2}$. For the first law set $Z=X$; for the second set $Z=B^{-1}X$. Both have diagonal covariance $D$ and satisfy the same directional moment bound. The common component is preserved by the common transformation. Lemma~\ref{lem:couple} gives impossibility at $\epsilon\ge4\eta=4\kappa^{-p/(2(p-2))}$. The shear is an acyclic one-edge structural-equation mixing, with the same source variances as the empty graph and a common order putting variable 2 before variable 1.
+
+\subsection{Subgaussian directional marginals}
+To preserve a fixed subgaussian parameter use bounded rare laws rather than rare broad Gaussians. Take $\eta=t/\log(e/t)$ and perform~\eqref{eq:F}--\eqref{eq:R} in dimension two. For each $R_S$, let the rare random vector be uniform on the four vectors $\pm\sqrt2 R_S^{1/2}e_i^T$, $i=1,2$. It has mean zero, covariance $R_S$, and squared norm at most $10t/\eta=10\log(e/t)$. For any unit direction $v$ and $q_S\ge1/2$, the mixture obeys
+\begin{align*}
+ \E e^{(vY)^2/(256q_S)}
+ &\le (1-4/256)^{-1/2}+\eta\exp\big(20\log(e/t)/256\big)\\
+ &\le (1-1/64)^{-1/2}+e^{1/8}t^{7/8}<2,
+\end{align*}
+where $t\le1/4$. The first term bounds the common Gaussian (whose variance is at most one); the second uses $\log(e/t)\ge1$ and $20/256\le1/8$.
+
+For $n>2$, append an independent standard Gaussian vector on the remaining coordinates, identically under both laws, preserving the common-component weight. A direction splits into independent centered contributions $U,V$ with variances $a,b$. The inequality $(U+V)^2/(a+b)\le U^2/a+V^2/b$ for positive $a,b$, independence, and Jensen's inequality imply
+\[
+ \E e^{(U+V)^2/(512(a+b))}
+ \le\E e^{U^2/(512a)}\E e^{V^2/(512b)}\le2.
+\]
+If one variance is zero the corresponding term is omitted. Therefore $K=512$ works in every dimension. Transform back as before and apply Lemma~\ref{lem:couple} to get the claimed threshold $4t/\log(e/t)$. This is of order $1/(\sqrt\kappa\log(e\kappa))$. Theorem~\ref{thm:impossible} follows.
+
+\section{Extensions and consequences}\label{sec:extensions}
+\begin{corollary}[Unknown location]\label{cor:mean}
+Both optimal sample and contamination orders hold for $X=\mu+AZ$ with arbitrary unknown mean $\mu$, with moment conditions imposed on the centered law.
+\end{corollary}
+\begin{proof}
+Discard at most one observation and take disjoint pairs of the rest. Clean differences divided by $\sqrt2$ are centered independent copies with unchanged covariance. At most twice the original fraction (for an even sample size) of paired observations is corrupted. For even sample sizes this bound is exact; for odd sample sizes the fraction is at most $2\epsilon M/(M-1)\le3\epsilon$ for $M\ge3$. By Minkowski, the $p$th directional moment constant is at most $2^{p/2}K$ for the differences. In the subgaussian case, $(a-b)^2/2\le a^2+b^2$ together with independence and Jensen gives constant $2K$ for the differences. The upper bounds follow with changed constants; the lower bounds already hold at $\mu=0$.
+\end{proof}
+
+\begin{corollary}[Unknown-order integer structural equations]\label{cor:causal}
+Consider $X=WX+Z$ with $W$ integer, zero diagonal, and a directed acyclic nonzero pattern. Assume the centered latent vector has diagonal covariance of ratio at most $\kappa$ and belongs to either directional moment class. With the same sample and contamination orders one recovers $W$ exactly without being given a topological order.
+\end{corollary}
+\begin{proof}
+In a topological order, $I-W$ is triangular with diagonal ones, so it is unimodular. Apply the theorem to $A=(I-W)^{-1}$. The unmixing rows are obtained up to signed row permutation. The bipartite graph of nonzero positions in $I-W$ has a unique perfect matching: in triangular coordinates any permutation with all chosen entries nonzero must satisfy the triangular index inequality at every position, and summing the inequalities forces equality everywhere. Thus in arbitrary coordinates there is still a unique perfect matching of the recovered rows to the observed columns. Arrange each row at its matched column and choose its sign to make the diagonal one. Subtract this matrix from $I$ to recover $W$. This is a structural-coefficient statement; a causal interpretation with dependent errors may require additional scientific assumptions not imposed here.
+\end{proof}
+
+\paragraph{A connection to the web catalog.} In the isotropically whitened source coordinates $H=D^{-1/2}Z$, suppose the law is centered and log-concave with a density. The accepted OpenAI family 093 theorem~\cite{lsi} implies that condition~\eqref{eq:sg} gives a dimension-free logarithmic Sobolev constant $O(K)$. Conversely a dimension-free logarithmic Sobolev bound implies Gaussian tails for linear functionals by the classical Herbst argument, hence~\eqref{eq:sg} with a changed absolute constant. For completeness, if $\operatorname{Ent}(f^2)\le L\E\norm{\nabla f}^2$, apply it to $f=e^{\lambda vH/2}$ (by truncation and approximation) to obtain $\log\E e^{\lambda vH}\le L\lambda^2\norm v^2/4$ after integrating the differential inequality. The resulting two-sided tail, integrated against $e^{x^2/(K\norm v^2)}$, gives the desired exponential-square bound for $K$ a sufficiently large multiple of $L$. Thus the subgaussian upper bound includes the full isotropic log-concave dimension-free log-Sobolev subclass and, by the imported theorem, the linearly subgaussian log-concave subclass. The contamination lower examples are not log-concave; this connection is a class characterization, not a sharp lower bound restricted to log-concavity.
+
+\section{Proof audit, limitations, and further questions}
+\begin{center}
+\begin{tabular}{@{}p{.29\linewidth}p{.64\linewidth}@{}}\toprule
+Claim & Main proof ingredients\\\midrule
+Coarse oracle & Blockwise Chebyshev; quadratic sign-pattern count; ghost sample; corruption of at most one block per replacement.\\
+Pairwise tests & Factorized quadratic differences; adaptive dyadic clipping; deterministic threshold union bound; Bernstein and bounded influence.\\
+Uniform lattice comparison & Integer gap~\eqref{eq:gap}; theta-series bound over the entire lattice.\\
+Unique recovery & Cofactor exchange identity, no assumed transitive comparison; finite candidate set.\\
+Optimal sample order & Accepted Gaussian converse from ProveIt; new robust upper bound.\\
+Optimal contamination scale & Two common-component mixtures, one shear, explicit moment calculations, coupling and testing.\\\bottomrule
+\end{tabular}
+\end{center}
+The most important new feature is the simultaneous additive sample law and tail-dependent breakdown law. The proof separates the cost of identifying a coarse covariance geometry from the cost of testing a short integral perturbation of a true coordinate. The contamination threshold arises from the worst allowed mass that can conceal the corresponding off-diagonal covariance change. The proof is not simply covariance estimation followed by the Gaussian package's deterministic stability radius.
+
+\paragraph{Scope.} The constants are deliberately conservative. For each fixed $p,K$ the asymptotic scales match, but no sharp dependence on $K$, exact threshold constants, polynomial-time estimator, or efficient numerical implementation for large coefficients is established. The lower construction allows dependent sources; exact thresholds under independent or log-concave sources remain separate questions. No bound is claimed for arbitrary non-unimodular integer mixing matrices or additional measurement noise. Our targeted search found related robust covariance and ICA literature but did not establish exhaustive novelty; the result is an original deduction in this note, not a claim of independently certified priority or publication. The proofs are mathematical, not Lean- or Rocq-checked. The accompanying script checks integer identities and two-dimensional lower-bound covariance formulas, not the general theorem.
+
+\begin{thebibliography}{9}
+\bibitem{proveit} ProveIt research package, \emph{Integer Gaussian recovery}, 1 December 2026. Main source and \texttt{thm:upper}, \texttt{thm:lower} (lower-bound note): \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/probability-and-statistical-mechanics/integer_gaussian_recovery_2026-12-01}{package}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/probability-and-statistical-mechanics/integer_gaussian_recovery_2026-12-01/notes/lower_bounds.tex}{lower bounds}. The retrieved lower-bound blob SHA was \texttt{b3b00ef4790eb84e204834be7c628d8bc59261d0}.
+\bibitem{lsi} OpenAI, family 093, \emph{A dimension-free logarithmic Sobolev inequality for subgaussian log-concave measures}, 23 September 2026. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-dimension-free-logarithmic-Sobolev-inequality-for-subgaussian-log-concave-measures-September-23-2026/build/sections/01-introduction.tex}{Pinned source}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/convex-and-metric-geometry/093-dimension-free-logarithmic-sobolev}{ProveIt web catalog entry}.
+\bibitem{gj} P. W. Goldberg and M. R. Jerrum, Bounding the Vapnik--Chervonenkis dimension of concept classes parameterized by real numbers, \emph{Machine Learning} 18 (1995), 131--148. Corollary 2.1. \href{https://www.cs.ox.ac.uk/people/paul.goldberg/papers/GJ-ML95.pdf}{Author copy}.
+\bibitem{or} R. I. Oliveira and Z. F. Rico, Improved covariance estimation: optimal robustness and sub-Gaussian guarantees under heavy tails, \emph{Annals of Statistics} 52 (2024), 1953--1977. \href{https://doi.org/10.1214/24-AOS2407}{DOI}.
+\bibitem{mw} S. Minsker and L. Wang, Robust estimation of covariance matrices: adversarial contamination and beyond, \emph{Statistica Sinica} 34 (2024), 1565--1583. \href{https://www3.stat.sinica.edu.tw/sstest/j34n3/J34N314/J34N314.html}{Journal page}.
+\end{thebibliography}
+\end{document}

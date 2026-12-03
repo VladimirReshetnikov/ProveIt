@@ -1,0 +1,287 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\A}{\mathcal A}
+\newcommand{\T}{\mathcal T}
+\newcommand{\C}{\mathcal C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\U}{\mathsf U}
+\title{\textbf{A sharp inverse-Fisher law for population recovery}\\[4pt]\large Removing polynomial losses and optimizing correlated observations}
+\author{Research note prepared with ChatGPT}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove a dimension-uniform, nonasymptotic characterization of local total-variation distribution learning through an arbitrary identifiable finite channel. The complexity parameter is the square of the weighted mean of the square roots of the point-evaluation variances of the inverse Fisher operator. In the product binary model this yields $\Theta(\eps^{-2}[\prod_i(1+J_i^{-1})-1])$, eliminating the factor $k$ in the heterogeneous and $\sqrt{k}$ in the homogeneous bounds of the recent ProveIt spectral-trace theorem, throughout its high-accuracy range. The proof uses a Gaussian prior with inverse-Fisher covariance and an independent replacement of one whitened coordinate: the data are nearly unchanged while the target point mass is replaced by an independent Gaussian. No packing or eigenvalue bucketing is needed. The law also holds globally for transitive experiments and gives an exact spectral complexity parameter for arbitrarily correlated binary noise. We prove that comonotone observed reliabilities simultaneously minimize every inverse spectral contribution at fixed marginals, and obtain an exponential advantage over independent observations. At fixed expected erasure budget, all-or-nothing revelation is the unique minimizer of the spectral complexity parameter. A trace-reconstruction application uses the quantitative lower bound of OpenAI family 122.3 as an explicitly stated premise. All other results have self-contained proofs.
+\end{abstract}
+
+\section{The problem and the inverse-Fisher invariant}
+Let $\mathcal X$ and $\mathcal Y$ be finite sets with $N=|\mathcal X|\ge2$. A known channel $Q(y\mid x)$ maps latent inputs $x$ to observations $y$. An unknown probability law $p$ on $\mathcal X$ generates independent latent inputs; the learner receives $m$ independent draws from the mixture $M_p(y)=\sum_xp(x)Q(y\mid x)$. The target is the entire probability vector in total variation, not its largest pointwise error. Write $m(\mathcal B,\eps)$ for the least fixed integer sample budget of any (possibly randomized) estimator having TV error at most $\eps$ with probability at least $2/3$ for every $p\in\mathcal B$. No computational efficiency is assumed.
+
+Fix a strictly positive reference law $p_0$ and put $M=M_{p_0}$. Omit output symbols of zero $M$-mass. A local population is $p=p_0(1+f)$ with $f\in\Hh=L^2_0(p_0)$, the real Hilbert space of mean-zero functions, and $\|f\|_\infty\le1/2$. Denote this class by $\C_0$. Define the score operator and its Fisher operator by
+\[
+ Kf(y)=\E_{p_0}[f(X)\mid Y=y],\qquad F=K^*K:\Hh\to\Hh,
+ \qquad \frac{M_p}{M}=1+Kf.
+\]
+The adjoint is taken in $L^2(p_0)$ and $L^2(M)$, with mean-zero spaces understood. Thus $\langle f,Ff\rangle_{p_0}=\|Kf\|_M^2$ is the Fisher quadratic form at $p_0$ in relative-density coordinates. Assume $F$ is positive definite on $\Hh$, equivalently that the channel is injective on signed perturbations of mass zero. If it is singular, a nonzero kernel perturbation yields distinct local populations with the same output law, making learning impossible for sufficiently small $\eps$.
+
+For $x\in\mathcal X$ the evaluation representer in $\Hh$ is
+\[
+ e_x(z)=\frac{\mathbf1_{z=x}}{p_0(x)}-1,\qquad
+ v_x=\langle e_x,F^{-1}e_x\rangle_{p_0}>0.
+\]
+Define
+\begin{equation}\label{eq:invariant}
+ B=\sum_xp_0(x)\sqrt{v_x},\qquad \A=B^2,\qquad v_*=\max_xv_x,
+ \qquad L_N=\sqrt{2\log(128N)}.
+\end{equation}
+In probability-vector coordinates $p_0(x)^2v_x$ is the $x$-th diagonal entry of the inverse Fisher covariance on the tangent space of the simplex. Consequently $B$ is the sum of the pointwise efficient standard deviations. The accuracy threshold below reflects the largest relative-density standard deviation, as well as the number of points.
+
+\begin{theorem}[Universal local inverse-Fisher law]\label{thm:main}
+For every identifiable finite channel and strictly positive reference law,
+\begin{equation}\label{eq:main}
+ \frac{\A}{1843200\eps^2}< m(\C_0,\eps)
+ \le \left\lceil\frac{9\A}{2\eps^2}\right\rceil,
+ \qquad 0<\eps\le\frac{B}{30 L_N\sqrt{v_*}}.
+\end{equation}
+The upper bound holds for every $\eps>0$. The constants are absolute, independent of the output alphabet, the condition number of $F$, the reference law and the latent dimension. In particular, the theorem is uniform for growing or increasingly ill-conditioned experiments.
+\end{theorem}
+
+If $v_x$ is constant, $\A=\tr(F^{-1})$: the frame identity $\sum_x p_0(x)e_x\otimes e_x=I_{\Hh}$ implies $\sum_x p_0(x)v_x=\tr(F^{-1})$. Without constant leverage, $\A$ may be far smaller than the trace (Section~\ref{sec:example}). The hypothesis on accuracy is essential to the proof; no arbitrary-channel constant-accuracy characterization is asserted.
+
+\section{The upper bound: inverse scores}
+For each $x$, let $g_x=KF^{-1}e_x\in L^2_0(M)$. The definition of the adjoint gives, for all local (indeed all) populations,
+\begin{equation}\label{eq:inverse}
+ \E_{M_p}g_x=\langle Kf,KF^{-1}e_x\rangle_M=f(x),
+ \qquad \E_Mg_x^2=v_x.
+\end{equation}
+Also $\sum_xp_0(x)g_x=0$ pointwise on the output support, since $\sum_xp_0(x)e_x=0$. Estimate $f(x)$ by the empirical mean $\widetilde f(x)$ of $g_x$. The signed estimate $\widetilde p=p_0(1+\widetilde f)$ has total mass one. If $p\in\C_0$, then $M_p\le(3/2)M$, so
+\[
+ \E_p|\widetilde f(x)-f(x)|^2\le\frac{3v_x}{2m}.
+\]
+Clip the negative entries of $\widetilde p$ to zero and normalize to obtain a probability vector $\widehat p$. Clipping does not increase its $\ell^1$ distance from $p$; the subsequent change in $\ell^1$ equals the excess mass of the clipped vector, at most that vector's distance from $p$. Thus $\TV(\widehat p,p)\le\sum_xp_0(x)|\widetilde f(x)-f(x)|$. Minkowski's inequality in the sampling $L^2$ space yields
+\[
+ \E_p\TV(\widehat p,p)^2\le\left(\sum_xp_0(x)
+ \sqrt{\E_p|\widetilde f(x)-f(x)|^2}\right)^2\le\frac{3\A}{2m}.
+\]
+Markov's inequality gives the asserted budget. For rational input tables the construction is an explicit exact rational algorithm, with finite linear-system inversion in dimension $N-1$. No polynomial-in-$\log N$ complexity is claimed.
+
+\section{The lower bound: independent Gaussian replacement}\label{sec:proof}
+The key is to use all inverse-Fisher directions at once, without requiring comparable eigenvalues. Fix $\eps$ in the range of Theorem~\ref{thm:main}, and assume an integer $m\le\A/(1843200\eps^2)$. Put $s=15\eps/B$. Then $m s^2\le1/8192$ and $s\sqrt{v_*}L_N\le1/2$.
+
+Let $Z$ be a standard Gaussian vector in the Euclidean space $\Hh$ (using the $p_0$ inner product), and let $G=sF^{-1/2}Z$. Thus each evaluation $G(x)$ is a centered normal variable of variance $s^2 v_x$, with no assertion of independence between evaluations. Define the good set $D=\{f:\|f\|_\infty\le1/2\}$. The union bound and the normal tail bound give
+\begin{equation}\label{eq:bad}
+ \delta=\Pp(G\notin D)\le2N e^{-L_N^2/2}=1/64.
+\end{equation}
+For any $f\in\Hh$, define an auxiliary output law $P_f=M(1+Kf)$ if $f\in D$, and $P_f=M$ otherwise. The fallback law outside $D$ is only a technical device to define a joint probability space; it is never used as a claimed observation from a local population. In the true auxiliary experiment, first draw $G$, then draw $Y^m\sim P_G^{\otimes m}$. Let $\widehat p(Y^m)$ be any estimator, including any independent algorithmic randomness, and define $\widehat f(x)=\widehat p(x)/p_0(x)-1$.
+
+\begin{lemma}[One-point replacement]\label{lem:replace}
+In the auxiliary experiment, for every $x$,
+\[
+ \Pp\left\{|\widehat f(x)-G(x)|\ge\tfrac12s\sqrt{v_x}\mid G\in D\right\}\ge\frac{43}{80}.
+\]
+\end{lemma}
+\begin{proof}
+Fix $x$. Let
+\[
+ w=\frac{F^{-1/2}e_x}{\sqrt{v_x}},\qquad u=\frac{F^{-1}e_x}{\sqrt{v_x}}.
+\]
+The first vector is a unit vector; $\|Ku\|_M=1$ and $u(x)=\sqrt{v_x}$. Decompose $Z$ into its component along $w$ and its orthogonal component. Then $G=H+a u$, where $a=s\langle Z,w\rangle\sim N(0,s^2)$ is independent of $H$ and $H(x)=0$. Take $a'$ independent with the same law and let $G'=H+a'u$. Both $G$ and $G'$ have the original Gaussian marginal distribution.
+
+Compare two joint experiments on $(G,G',Y^m)$ (and estimator randomness): the true one with data from $P_G^{\otimes m}$, and a hybrid one with data from $P_{G'}^{\otimes m}$. Both use exactly the same marginal law of $(G,G')$. Conditional on $H,a'$, hybrid observations are independent of $a$. Since $G(x)=a\sqrt{v_x}$, any estimate, conditional on those variables and its data and randomness, can be within $s\sqrt{v_x}/2$ of $G(x)$ with probability at most $1/\sqrt{2\pi}$, using the maximum of the normal density over an interval of length one in standardized units.
+
+On the event $G,G'\in D$ both output densities relative to $M$ are at least $1/2$. By $\KL(P\|Q)\le\chi^2(P\|Q)$ and the normalization of $u$,
+\[
+ \KL(P_G\|P_{G'})\le 2\|K(G-G')\|_M^2=2(a-a')^2.
+\]
+KL adds under products, so Pinsker's inequality gives conditional TV at most $\sqrt m|a-a'|$. On the complement the trivial bound is one. Integrating the conditional TV (or directly bounding probabilities of each event) gives joint TV at most
+\[
+ 2\delta+\sqrt m\,\E|a-a'|\le 2\delta+\sqrt{2m}\,s\le 3/64.
+\]
+Hence the true auxiliary experiment has the failure probability for this point at least $1-1/\sqrt{2\pi}-3/64$. Removing the bad event $G\notin D$ loses at most $1/64$ before conditioning; dividing by $\Pp(G\in D)\le1$ cannot decrease the positive lower bound. Since $1/\sqrt{2\pi}<2/5$, the result is at least $1-2/5-4/64=43/80$.
+\end{proof}
+
+\begin{proof}[Completion of the lower bound in Theorem~\ref{thm:main}]
+Now use the conditional prior $G\mid G\in D$, which consists entirely of valid populations $p=p_0(1+G)$ in $\C_0$. For its actual sampling experiment define the weighted fraction of failed point estimates
+\[
+ W=\frac1B\sum_xp_0(x)\sqrt{v_x}\,
+ \mathbf1_{\{|\widehat f(x)-G(x)|\ge s\sqrt{v_x}/2\}}.
+\]
+No independence across points is needed. By the lemma, $\E W\ge43/80$, and $0\le W\le1$. The true total variation loss satisfies
+\[
+ \TV(\widehat p,p)=\tfrac12\sum_xp_0(x)|\widehat f(x)-G(x)|
+ \ge\frac{sB}{4}W=\frac{15\eps}{4}W.
+\]
+Consequently its probability of exceeding $\eps$ is at least
+\[
+ \Pp(W>4/15)\ge \frac{43/80-4/15}{1-4/15}=\frac{65}{176}>\frac13.
+\]
+The last probability bound follows by splitting the expectation at $4/15$. This contradicts the requirement of success probability $2/3$ at every population, since the conditional prior averages only over allowed populations. The contradiction proves that no such integer $m$ suffices. The proof uses neither asymptotic normality of the observations nor a Cram\'er--Rao inequality for biased estimators; the Gaussian is a deliberately chosen finite-sample prior.
+\end{proof}
+
+\section{Exact spectral laws for products and correlated noise}
+\subsection{Independent binary experiments}
+Take $\mathcal X=\{-1,1\}^k$, $p_0=\U$, and conditionally independent output coordinates $Y_i$ with binary channel laws $Q_{i,+},Q_{i,-}$. Define
+\[
+ M_i=\tfrac12(Q_{i,+}+Q_{i,-}),\quad
+ h_i=\frac{Q_{i,+}-Q_{i,-}}{Q_{i,+}+Q_{i,-}},\quad J_i=\E_{M_i}h_i^2>0,\quad T_i=\E_{M_i}h_i^3.
+\]
+Values off the support do not matter. For $S\subseteq[k]$, $\chi_S(x)=\prod_{i\in S}x_i$. The nonconstant Walsh characters are an orthonormal basis of $\Hh$, and $K\chi_S=\prod_{i\in S}h_i$. Orthogonality under the uniform output law $\otimes_iM_i$ follows from the zero mean of each $h_i$. Thus the eigenvalues of $F$ on these directions are $\lambda_S=\prod_{i\in S}J_i$. Since $\chi_S(x)^2=1$, the evaluation leverage is constant:
+\begin{equation}\label{eq:prod}
+ v_x=\T=\sum_{S\ne\varnothing}\lambda_S^{-1}=\prod_{i=1}^k(1+J_i^{-1})-1.
+\end{equation}
+Here $L_N=\sqrt{2(k+7)\log2}\le (10/3)\sqrt k$ for $k\ge1$, since $16\log 2<100/9$. Therefore the entire accuracy range of the prior paper is covered.
+
+\begin{corollary}[Closing the spectral-trace gap]\label{cor:binary}
+For $0<\eps\le1/(100\sqrt k)$, uniformly over all identifiable binary product channels,
+\[
+ m(\C_0,\eps)=\Theta\!\left(\frac{\prod_i(1+J_i^{-1})-1}{\eps^2}\right).
+\]
+If $T_i=0$ for every $i$, the same formula holds for the full probability simplex. All implied constants are absolute. In particular there is no polynomial loss in $k$, even for unequal or vanishingly small $J_i$.
+\end{corollary}
+\begin{proof}
+The local claim follows from Theorem~\ref{thm:main} and \eqref{eq:prod}. For the global upper bound, the inverse Walsh score for $S$ is $h_S/\lambda_S$. The relation $Q_{i,x_i}/M_i=1+x_i h_i$ shows that its conditional second moment is
+\[
+ \E[(h_S/\lambda_S)^2\mid X=x]=\prod_{i\in S}\frac{J_i+x_iT_i}{J_i^2}=\lambda_S^{-1}
+\]
+when all $T_i=0$. Estimate all Walsh coefficients by empirical inverse scores, invert, clip and normalize as before. Parseval and Cauchy--Schwarz give expected squared TV error at most $\T/m$, uniformly over all populations. The local lower bound remains valid globally.
+\end{proof}
+The spectral-trace paper \cite{spectral} proved the same upper bound, but lower bounds $c\T/((k+1)\eps^2)$ in the heterogeneous setting and $c\T/(\sqrt{k}\eps^2)$ in the homogeneous setting. Its packing approach lost directions when grouping eigenvalues. The new lower proof removes both losses; it also recovers the direct sampling case $J_i=1$ and the parity-limited strong-noise regime without any separate argument.
+
+\subsection{Transitive experiments}
+\begin{theorem}[Global transitive-channel law]\label{thm:trans}
+Suppose a finite group acts transitively on $\mathcal X$, acts by permutations on $\mathcal Y$, and $Q(gy\mid gx)=Q(y\mid x)$ for every group element $g$. With uniform reference and $F$ invertible, let $\T=\tr(F^{-1})$. For $0<\eps\le1/(30L_N)$,
+\[
+ m(\text{all populations},\eps)=\Theta(\T/\eps^2).
+\]
+The upper bound $\lceil3\T/\eps^2\rceil$ holds for all positive accuracies.
+\end{theorem}
+\begin{proof}
+The induced actions on both Hilbert spaces are unitary, and $K$ intertwines them by equivariance and uniformity of $p_0$. Hence $F,F^{-1}$ commute with the latent action, and $e_{gx}=g e_x$ shows that $v_x$ is constant, equal to $\T$. The inverse scores satisfy $g_{gx}(gy)=g_x(y)$, where the leading subscript indexes the score. Therefore $A(y)=N^{-1}\sum_x g_x(y)^2$ is invariant under the output action. Its conditional mean given any latent $z$ is constant in $z$ by transitivity; averaging under uniform $z$ shows that this constant is $N^{-1}\sum_xv_x=\T$. Thus for every latent population $\E_{M_p} A(Y)=\T$. The empirical inverse-score estimator and the clipping bound of Section 2, now using Cauchy--Schwarz over the latent points, give $\E_p\TV^2\le\T/m$. Theorem~\ref{thm:main} supplies the lower bound on its local subfamily.
+\end{proof}
+
+\subsection{Arbitrary correlated additive noise}
+Let $\mathcal X=\{0,1\}^k$ with bitwise addition modulo two. An observed environment $E$ is independent of $X$. Conditional on $E=e$, draw an arbitrary noise vector $Z\sim q_e$ independently of $X$, and report $(E,Y)$ where $Y=X\oplus Z$. No independence among the noise bits is imposed. Let $\widehat q_e(S)=\E_{q_e}(-1)^{\sum_{i\in S}Z_i}$.
+\begin{corollary}[Correlated-noise formula]\label{cor:corr}
+If $\lambda_S=\E_E[\widehat q_E(S)^2]>0$ for every nonempty $S$, then for all populations and $0<\eps\le1/(100\sqrt k)$,
+\begin{equation}\label{eq:corr}
+ m=\Theta\left(\eps^{-2}\sum_{S\ne\varnothing}\frac1{\E_E[\widehat q_E(S)^2]}\right).
+\end{equation}
+If some $\lambda_S=0$, the corresponding Walsh contrast is unidentifiable. If the environment is hidden, replace $\lambda_S$ by $(\E_E\widehat q_E(S))^2$; in particular hiding it cannot improve the spectral parameter.
+\end{corollary}
+\begin{proof}
+Under uniform input, conditional on any environment the observed word $Y$ is uniform. Conditional expectation sends $\chi_S(X)$ to $\chi_S(Y)\widehat q_E(S)$. Distinct characters remain orthogonal, and their squared norms are the claimed eigenvalues. Translation by any cube element on both $X$ and $Y$ gives equivariance, so Theorem~\ref{thm:trans} applies. The hidden case follows by averaging over the environment; Cauchy--Schwarz gives the comparison. A zero eigenvalue annihilates a nonzero mean-zero contrast. Taking the environment constant covers all unobserved additive noise, including arbitrary correlated flips.
+\end{proof}
+Finite environments suffice for the main theorem as stated. If the environment has a general probability law, exactly the same proof applies with $L^2(M)$ on the measurable output space: $K$ has finite-dimensional domain, all displayed scores are measurable, and KL/TV bounds use integrals rather than sums. This observation justifies the continuous reliability examples below; no discretization limit in the minimax theorem is needed.
+
+\section{Optimal dependence of observation reliabilities}\label{sec:coupling}
+In the preceding model let the observed environment be $R=(R_1,\ldots,R_k)\in[0,1]^k$ and, conditional on it, let the noise signs be independent of each other with means $R_i$. The vector $R$ itself can have arbitrary dependence. Formula \eqref{eq:corr} becomes
+\begin{equation}\label{eq:rel}
+ \T(R)=\sum_{S\ne\varnothing}\frac1{\E\prod_{i\in S}R_i^2}.
+\end{equation}
+A zero denominator is interpreted as $+\infty$. The recent binary-information theorem \cite{binary,soft} motivates comparing dependent reliability couplings; our criterion is whole-population recovery, not one-bit retained information.
+
+\begin{theorem}[Simultaneously optimal coupling]\label{thm:couple}
+Fix arbitrary marginal distributions $\mu_i$ of the observed reliabilities. Among all joint couplings, the comonotone coupling $R_i=Q_i(U)$, where $U$ is uniform on $(0,1)$ and $Q_i$ is the marginal quantile function, maximizes every $\lambda_S=\E\prod_{i\in S}R_i^2$ simultaneously. Hence it minimizes \eqref{eq:rel} exactly, and achieves a universally constant-optimal population learning budget among all these couplings at high accuracy whenever the problem is identifiable.
+\end{theorem}
+\begin{proof}
+For nonempty $S$, the layer-cake representation and Tonelli give
+\[
+ \E\prod_{i\in S}R_i^2=\int_{[0,1]^S}\Pp(R_i^2>t_i\text{ for all }i\in S)\,d\mathbf t.
+\]
+Each integrand is at most $\min_{i\in S}\Pp(R_i^2>t_i)$. Under the quantile coupling the events are nested upper intervals in $U$, so equality holds for every threshold (up to null endpoints) and every $S$ simultaneously. Reciprocation and summation prove the spectral claim. The minimax conclusion follows from Corollary~\ref{cor:corr}, with universal constants. We do not claim that the exact integer-valued minimax sample count is minimized by this coupling.
+\end{proof}
+
+\begin{corollary}[An exponential dependence advantage]\label{cor:exp}
+For identical nontrivial marginals let $J=\E R^2>0$ and $r_*=\operatorname*{ess\,sup}R>0$. Independent reliabilities yield $\T_{\rm ind}=(1+J^{-1})^k-1$, while the optimal comonotone spectral value is
+\[
+ \T_{\rm com}=\sum_{d=1}^k\binom{k}{d}(\E R^{2d})^{-1},\qquad
+ \lim_{k\to\infty}\T_{\rm com}^{1/k}=1+r_*^{-2}.
+\]
+For a fixed nonconstant reliability law this is a strict improvement in exponential base. If $r_*=1$, even when $J$ is very small, optimal coupling has base two, the noiseless base.
+\end{corollary}
+\begin{proof}
+The formulas follow from \eqref{eq:rel}. Since $R\le r_*$ almost surely, $\T_{\rm com}\ge(1+r_*^{-2})^k-1$. For any $0<r<r_*$, let $a=\Pp(R\ge r)>0$. Then $\E R^{2d}\ge a r^{2d}$, giving $\T_{\rm com}\le a^{-1}[(1+r^{-2})^k-1]$. Take $k$-th roots and let $r\uparrow r_*$. Nonconstancy ensures $J<r_*^2$.
+\end{proof}
+For instance, $R=1$ with probability $1/2$ and $0$ otherwise gives $\T_{\rm ind}=3^k-1$ versus $\T_{\rm com}=2(2^k-1)$. The same marginal mean number of informative coordinates per individual therefore permits exponentially different sample budgets. The claim concerns independent individuals, not necessarily a reduction in the worst-case number of coordinate observations in one individual.
+
+\subsection{A sharp erasure-budget design theorem}
+An observed erasure mask $M_0\subseteq[k]$ is independent of $X$; the observer receives exactly $X_{M_0}$ and the mask. This is equivalent to replacing every unobserved bit by an independent fair random bit and reporting the mask as environment (one can simulate each model from the other). Thus $\lambda_S=\Pp(S\subseteq M_0)$. Suppose only $\E|M_0|=b\in(0,k]$ is prescribed, with no marginal or symmetry restrictions.
+\begin{theorem}[All-or-nothing revelation]\label{thm:mask}
+The minimum of $\T$ over all such mask designs is exactly $(2^k-1)k/b$. It is attained by revealing the entire word with probability $b/k$ and no coordinate otherwise. For $0<b<k$ this is the unique minimizing mask distribution. If a hard per-individual cap $|M_0|\le r<k$ is imposed, no design is identifiable on the full simplex.
+\end{theorem}
+\begin{proof}
+For each $1\le d\le k$,
+\[
+ \binom{k}{d}^{-1}\sum_{|S|=d}\lambda_S
+ =\E\frac{\binom{|M_0|}{d}}{\binom{k}{d}}\le \frac bk,
+\]
+where $\binom{m}{d}/\binom{k}{d}\le m/k$ (the probability a random $d$-subset lies in a fixed $m$-set is at most the probability its first element lies there). Jensen's inequality for $t\mapsto1/t$ yields $\sum_{|S|=d}\lambda_S^{-1}\ge\binom{k}{d}k/b$. Summation proves the bound. The proposed mask has every nonconstant eigenvalue equal to $b/k$. Equality in the full-size term requires $\Pp(|M_0|=k)=b/k$; the expected-size constraint then forces every other mask to be empty. The hard cap annihilates the full parity direction, so identifiability fails. The same reasoning covers $k=1$, where the mask law is fixed by the budget.
+\end{proof}
+For the optimal design the high-accuracy sample complexity is $\Theta((2^k-1)k/(b\eps^2))$. Independent equally frequent erasures with reveal rate $b/k$ instead have spectral parameter $(1+k/b)^k-1$. The ratio is exponentially large for any fixed budget fraction strictly between zero and one. Under a hard cap there is no finite sample guarantee for, e.g., $\eps<1/4$, even locally: the two densities $1\pm\chi_{[k]}/2$ have TV distance $1/2$ and identical observation law.
+
+\section{Application using the web theorem on trace reconstruction}
+We explicitly use the imported quantitative lower bound of OpenAI family 122.3 \cite{trace}, in the ProveIt \texttt{web} directory. For fixed $q\in(0,1)$ and $0<c<1/(4\log2)$ it asserts that the minimum complete deletion-trace budget $T_q(L)$ for reconstructing every length-$L$ word with success $2/3$ obeys
+\[
+ T_q(L)\ge L^{c\log(q^3\log L)}\quad\text{eventually}.
+\]
+We accept this statement as requested, without rebuilding an upstream formalization.
+\begin{proposition}[Hard segmented populations]\label{prop:del}
+Fix $q$ and $0<c_0<1/(4\log2)$. For all sufficiently large $L$ there exist distinct length-$L$ seeds $u,v$ such that the following holds. Each latent word is the concatenation of $k$ choices from $\{u,v\}$, and an individual provides $b\ge1$ independent deletion traces of each seed, with block boundaries observed. Let $J_b$ be the equal-mixture discrimination of the two $b$-trace seed laws. At $0<\eps\le1/(100\sqrt k)$, local population learning has exact order
+\[
+ m=\Theta\left(\eps^{-2}[(1+J_b^{-1})^k-1]\right),\qquad
+ J_b\le 2b\exp[-c_0\log L\log\log L].
+\]
+In particular $m\ge C\eps^{-2}(\exp[c_0\log L\log\log L]/(2b))^k$ with universal $C>0$. This last lower bound also holds when the $b$ traces of the concatenated word are observed without block boundaries, with individuals still grouped.
+\end{proposition}
+\begin{proof}
+Let $d(P,Q)=1-\sum_y\sqrt{P(y)Q(y)}$ be squared Hellinger distance in the affinity convention, and $d_*$ the minimum distance between two distinct length-$L$ seed trace laws. It is positive, since a full trace occurs with positive probability and distinguishes the words. Maximum likelihood over $2^L$ words from $m$ traces has error at most $2^L(1-d_*)^m\le2^L e^{-m d_*}$: for each competing law use Markov on the square root of the likelihood ratio under the true law and take a union bound. Thus $T_q(L)\le\lceil(L\log2+\log3)/d_*\rceil$. For $c_0<c<1/(4\log2)$ the imported lower bound absorbs the factor $O(L)$ and fixed $q$ term, giving $d_*\le\exp[-c_0\log L\log\log L]$ eventually.
+
+For a minimizing pair, affinity multiplicativity gives $d(P^{\otimes b},Q^{\otimes b})=1-(1-d_*)^b\le b d_*$. Comparing summands shows that equal-mixture discrimination $J(P,Q)=\frac12\sum_y (P-Q)^2/(P+Q)$ satisfies $d(P,Q)\le J(P,Q)\le2d(P,Q)$, since $(\sqrt P+\sqrt Q)^2/(P+Q)\in[1,2]$. Therefore $0<J_b\le2b d_*$. The product theorem applies to the independent segmented groups and proves the exact order, with $\T\ge J_b^{-k}$. Finally, concatenate each of the $b$ corresponding block traces to simulate the ordinary deletion trace of the concatenated word; a learner on unsegmented observations would yield a learner on the more informative segmented experiment. The lower bound transfers, not the upper bound.
+\end{proof}
+This hard-pair reduction is already used in \cite{spectral}; the improvement here is the lossless minimax law for the segmented experiment, not a new single-string trace bound. The result is conditional only insofar as the quantitative existence of hard seed pairs uses \cite{trace}. All previous sections are independent of it.
+
+\section{Why the general invariant is not just a trace}\label{sec:example}
+For a noiseless channel $F=I$, $v_x=1/p_0(x)-1$. Then $\A=(\sum_x\sqrt{p_0(x)(1-p_0(x))})^2$, whereas $\tr(F^{-1})=N-1$, regardless of $p_0$. Even for uniform reference and an asymmetric channel the distinction can be arbitrarily large.
+\begin{proposition}[A localized ill-conditioned direction]
+For $N\ge3$, let a channel distinguish all inputs except that inputs 1 and 2 are mapped to one common symbol with probability $1-\eta$, and each retains its own symbol with probability $\eta\in(0,1]$. The uniform-reference $F$ has eigenvalue $\eta$ on the contrast between 1 and 2 and eigenvalue 1 on the orthogonal mean-zero subspace. In particular
+\[
+ \T=N-2+\eta^{-1},\qquad v_1=v_2=N-1+\tfrac N2(\eta^{-1}-1),\quad
+ v_x=N-1\ (x>2).
+\]
+As $\eta\downarrow0$ with $N$ fixed, $\A/\T\to 2/N$.
+\end{proposition}
+\begin{proof}
+Under uniform input, the posterior at the common symbol is uniform on the two ambiguous inputs. Thus conditional expectation annihilates their contrast on that symbol and preserves it on their individual outputs, with squared norm reduced by $\eta$. All functions constant on the pair are recovered exactly, and the images of the contrast and this complementary space are orthogonal. The contrast normalized in $L^2(\U)$ has values $\pm\sqrt{N/2}$ on the pair and zero elsewhere. Apply $F^{-1}=I+(\eta^{-1}-1)ww^*$ on the tangent space, where $w$ is this contrast. This gives the formulas, and substitution into \eqref{eq:invariant} yields the limit.
+\end{proof}
+
+\section{Scope, relation to the literature, and verification}
+Local Fisher information and inverse-score estimation are classical; related work includes finite-alphabet privatization and asymptotic first-order TV loss \cite{pastore}, local differential privacy and robust distribution learning \cite{chhor}, and the linear-functional population-recovery framework of Polyanskiy, Suresh and Wu \cite{poly}. Our claim is the explicit, nonasymptotic, channel-uniform two-sided characterization for the \emph{entire} distribution in TV, with a stated positivity/accuracy threshold and a high-probability lower bound. The inverse-Fisher Gaussian replacement argument proves it directly without assuming regular asymptotic approximations. A targeted literature search did not establish priority; the note is a proposed research contribution, not a claim of a peer-reviewed breakthrough or exhaustive novelty check.
+
+The supplied code checks exact rational inverse-score identities for randomly generated rational channels, the product and correlated Walsh spectral formulas, the coupling and mask examples, the localized contrast example, and the numerical constants. These are regression tests, not a substitute for the proof. In particular the main lower bound is an analytic argument, not a numerical observation. We do not assert a global bound for arbitrary asymmetric channels, a sharp leading constant, a characterization at fixed positive error for all channels, or a verified Lean proof. No repository was modified.
+
+\begin{thebibliography}{9}
+\bibitem{spectral} ProveIt research collection, \emph{The spectral-trace law for noisy population recovery}, Dec. 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/circuits-query-complexity-and-learning/spectral_population_recovery_2026-12-02}{Research package}.
+\bibitem{binary} ProveIt research collection, \emph{A Universal Sharp Binary-Information Contraction Law}, Dec. 3, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/circuits-query-complexity-and-learning/binary_information_channels_2026-12-03}{Research package}.
+\bibitem{trace} OpenAI, \emph{Quantitative lower bounds for trace reconstruction}, Sept. 24, 2026, family 122.3. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/122-quantitative-trace-reconstruction/122.3-quantitative-lower-bounds-for-trace.md}{Catalog statement}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/quantitative-lower-bounds-for-trace-reconstruction-September-24-2026/build/sections/introduction.tex}{pinned upstream statement}.
+\bibitem{soft} OpenAI, \emph{Sharp binary-information contraction on the discrete cube}, Sept. 24, 2026, family 119.1. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/119-the-courtade-kumar-and-hellinger/119.1-sharp-binary-information-contraction.md}{Catalog statement}. Motivational only; not a premise.
+\bibitem{pastore} A. Pastore and M. Gastpar, Locally Differentially-Private Randomized Response for Discrete Distribution Learning, \emph{JMLR} 22(132), 1--56, 2021. \url{https://www.jmlr.org/papers/v22/18-726.html}.
+\bibitem{chhor} J. Chhor and F. Sentenac, Robust Estimation of Discrete Distributions under Local Differential Privacy, \emph{PMLR} 201, 411--446, 2023. \url{https://proceedings.mlr.press/v201/chhor23a.html}.
+\bibitem{poly} Y. Polyanskiy, A. T. Suresh and Y. Wu, Sample Complexity of Population Recovery, \emph{COLT}, 2017. \url{https://arxiv.org/abs/1702.05574}.
+\end{thebibliography}
+\end{document}

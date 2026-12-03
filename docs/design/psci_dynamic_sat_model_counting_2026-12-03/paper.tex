@@ -1,0 +1,341 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array,xcolor,hyperref}
+\definecolor{navy}{RGB}{18,52,79}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Persistent separator-contraction indexes for dynamic satisfiability and model counting}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\C}{\mathcal C}
+\newcommand{\V}{\mathcal V}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\sat}{\mathsf{SAT}}
+\newcommand{\ct}{\mathsf{Count}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\restr}[2]{#1|_{#2}}
+\DeclareMathOperator{\poly}{poly}
+\DeclareMathOperator{\polylog}{polylog}
+\DeclareMathOperator{\rank}{rank}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt}
+\title{\textbf{Persistent Separator-Contraction Indexes}\par\large Subexponential worst-case updates for modularly structured SAT and model counting}
+\author{AI-assisted mathematical research note}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We design a fully persistent data structure for clause insertions, deletions and satisfiability queries on a fixed tree of overlapping variable bags. Let $m$ be the number of bags, $B$ their maximum size, and $s$ the maximum edge adhesion. Assuming the catalogued uniform subexponential $k$-CNF counting theorem (Anthropic AF-E01), for fixed clause width and fixed $s$ our structure has deterministic worst-case update time $2^{o(B)}\log(m+1)$, preprocessing $m2^{o(B)}$ up to logarithmic factors, and constant-time satisfiability queries at any retained version. The adhesion bound does not bound the union of all interfaces at a bag; even a star whose center has $B$ distinct interface variables is allowed. The construction translates forbidden child states into short clauses and uses weight-balanced heavy-path contraction to obtain logarithmic depth, despite unbounded degree and height. A second compiler gives the same qualitative update bound for counting modulo a fixed prime when the distinct light-interface scopes per bag are linear in its size (in particular, adhesion one). A third compiler maintains exact integer counts when the union of the interfaces is small; assuming OpenAI family 107.1, its matrix-contraction term improves from $2^{3s}$ to $2^{(9/4+\epsilon)s}$, with a separate integer bit-cost analysis. These are new candidate consequences of the accepted premises, not claims of unconditional priority or an unrestricted dynamic SAT algorithm.
+\end{abstract}
+
+\section{Problem, results, and scope}
+
+Dynamic satisfiability usually has two sources of cost: solving a constraint block and propagating the effects of changes through the rest of the instance. A standard bag dynamic program exposes the full assignment table of a bag. If its size is $B$, this may require $2^B$ entries even when every individual edge interface contains only one or two variables. We separate these costs and avoid ever constructing that table for the principal decision variant.
+
+\begin{definition}[Fixed bag tree]
+The input is a nonempty tree $T$ on $m$ nodes, with finite bags $X_v$ of Boolean variables and a fixed clause-width bound $k\ge1$. Each variable occurs on a nonempty connected set of nodes of $T$ (running intersection). A clause belongs to a specified bag containing every variable of the clause. A version specifies a set $\C_v$ of active clauses at each bag; the global formula is $\bigwedge_v\bigwedge_{C\in\C_v}C$. The variable universe $\V=\bigcup_v X_v$ is fixed, including variables that occur in no active clause. A clause is canonicalized as a set of signed literals; tautologies are discarded and the empty clause is permitted. The update specifies a bag and a clause and sets its membership to true or false. The same clause may be present in multiple bags.
+\end{definition}
+
+Define
+\begin{align*}
+ B&=\max_v |X_v|,& n&=|\V|, & S_{uv}&=X_u\cap X_v, &s&=\max_{uv\in E(T)}|S_{uv}|,\\
+ P_v&=\bigcup_{u\sim v} S_{uv},& a&=\max_v |P_v|,& b&=\max_v|X_v\setminus P_v|,&q&=2^s.
+\end{align*}
+The empty maximum for $s$ is zero. We allow $B=0$; use $B+1$ in polynomial estimates. The key distinction is between adhesion $s$ and port width $a$. In general $s\le a\le B$, and $a$ can equal $B$ even if $s=1$. Neither the tree topology nor bags change. A clause can be edited only at a bag containing it. We use the usual pointer model of full persistence: any version root may be read or used as the parent of another update. Forking is just copying a root reference; it need not copy the structure.
+
+Let $L=1+\lceil\log_2(m+1)\rceil$. For width $h$ define
+\[
+ U_h(d)=\sum_{i=0}^{\min(h,d)}2^i\binom di,
+\]
+which bounds the number of distinct non-tautological width-$h$ clauses on $d$ variables, including the empty clause. Write $G_h(d)$ for an upper bound on one conditioned exact local count, including canonicalization and encoding. The imported theorem implies that we can take
+\begin{equation}\label{eq:G}
+ G_h(d)=\poly(d+h+1)\bigl(U_h(d)+1\bigr)^{O(1)}+
+ 2^{O\left(h^2(d+1)\frac{\log\log(d+4)}{\sqrt{\log(d+4)}}\right)}.
+\end{equation}
+All logs in asymptotic estimates are base two; fixed-width constants may depend on $h$. We count the local solver's discrete steps, not arithmetic operations on an unbounded integer. A polynomial preprocessing overhead for clause handling can be included in $G_h$. For fixed $h$, $G_h(d)=2^{o(d)}$ as $d\to\infty$. Write $D_h(d)=\poly(d+h+1)(U_h(d)+1)$ for deterministic clause-table storage or scan time in words (a fixed clause ordering can be used). When $h$ is fixed this is polynomial in $d+1$.
+
+\begin{theorem}[Adhesion-only persistent SAT]\label{thm:sat}
+Assume AF-E01. For $K=\max(k,s)$, a fully persistent deterministic index supports the following bounds, with $H=2^{2s}G_K(B)+D_K(B)+q^3$:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Operation & Cost \\
+\midrule
+Build & $O(m(H+\poly(B+1)+L))$ \\
+Insert/delete one clause at any version & $O(HL)$ worst case \\
+SAT or fork at a version root & $O(1)$ \\
+Retained space, initial & $O(m(D_K(B)+q^2+\poly(B+1)))$ words \\
+Additional retained space per update & $O((D_K(B)+q^2+1)L)$ words \\
+\bottomrule
+\end{tabular}
+\end{center}
+Local solver workspace, reused within the operation, is at most its time bound (plus the contraction workspace). The local formula and Boolean summary compilation can use polynomial overhead already included in $G_K$ and $D_K$. In particular, for fixed $k,s$, the worst-case update time is $2^{o(B)}L$ and retained space per update is $\poly(B+1)L$. No bound on $a$, degree, or tree height is needed.
+\end{theorem}
+
+\begin{corollary}[Beyond logarithmic-size bags]\label{cor:regime}
+Let $k,s$ be fixed and let $m\to\infty$ with
+\[
+ B\le \left\lceil\log_2(m+2)\bigl(\log_2\log_2(m+4)\bigr)^{1/4}\right\rceil.
+\]
+Then SAT preprocessing is $m^{1+o(1)}$, each worst-case update takes $m^{o(1)}$ time, each version query takes constant time, and the initial retained space and additional retained space per version are respectively $m\polylog(m+2)$ and $\polylog(m+2)$ words. The construction is meaningful even when the union of the interfaces of a bag has size $B$.
+\end{corollary}
+
+\begin{theorem}[Modular counting with linear scope count]\label{thm:mod}
+Fix $k,s$, a prime $p$ and a constant $c$. Root the bag tree and choose a largest child at each internal node as its heavy child. Suppose that at every bag the number of distinct nonempty separators of its nonheavy children is at most $c(|X_v|+1)$. Under AF-E01 the same qualitative bounds as Corollary~\ref{cor:regime} hold for exact counts modulo $p$, with update time $2^{o(B)}L$, retained space polynomial in $B+1$ times $L$ per update, and constant-time residue queries. In particular, the scope assumption is automatic when $s\le1$. This theorem allows $a=B$ and does not use a nonzero residue as a certificate of satisfiability.
+\end{theorem}
+
+\begin{theorem}[Exact counting with small total interface]\label{thm:exact}
+Under AF-E01, an index for exact integer counts has build cost
+\[
+ O\bigl(m[2^aG_k(b)+\poly(B+1)2^a+q^3+\poly(B+1)+L]\bigr)
+\]
+and worst-case update cost
+\begin{equation}\label{eq:exact}
+ O\bigl(2^aG_k(b)+(\poly(B+1)2^a+q^3)L\bigr)
+\end{equation}
+in a mixed accounting of local discrete steps and unit-cost integer arithmetic. Here and below the polynomial factors in $B+1$ may depend on fixed $k$. The local count table is computed only for the edited bag. Under the additional assumption of OpenAI 107.1, $q^3$ in these bounds may be replaced by $O_\epsilon(q^{9/4+\epsilon})$ for every fixed $\epsilon>0$. Querying the count returns an immutable integer handle in $O(1)$ time; writing the binary answer costs up to $n+1$ bits. Exact retained numeric entries per update are $O((2^a+q^2)L)$, plus the local clause representation and pointer overhead. Section~\ref{sec:bits} states discrete bit costs.
+\end{theorem}
+
+For fixed $k$ and $a=o(B)$, $b\le B$, the local recomputation is $2^{o(B)}$; if also $s=o(B)$ the propagation factor is subexponential. In contrast to Theorem~\ref{thm:sat}, the exact-counting statement does use small total interface. There is no claim that adhesion alone suffices for subexponential \emph{exact} counting with unbounded-degree bags.
+
+\paragraph{Comparison and contribution.} The standard fixed-tree assignment-table method evaluates $2^{|X_v|}$ assignments when a local truth table must be rebuilt, and one can then apply known tree-inference contraction to update it. Our improvement is the replacement of explicit bag enumeration by an implicit short-CNF summary compiler, with a separate persistent contraction layout. In a star with one distinct shared variable per leaf, an explicit center table has $2^B$ entries, while the adhesion-only SAT construction has subexponential rebuilding cost and polynomial retained space per edited version. The comparison is to these explicit-table algorithms, not a lower bound for all earlier dynamic data structures. Section~\ref{sec:related} gives a limited prior-work audit.
+
+\section{Imported premises and computational model}
+\label{sec:inputs}
+\paragraph{Premise A (Anthropic AF-E01).} The catalog statement~\cite{anthropic,catalog} gives a single deterministic finite-stack, finite-alphabet machine that counts the satisfying assignments of a duplicate-free width-$h$ CNF on $d\ge4$ occurring variables and $r\ge2$ clauses in time
+\[
+ 2^{O\left(\min\left\{\frac{hr}{\sqrt{\log r}},\frac{h^2d\log\log d}{\sqrt{\log d}}\right\}\right)}.
+\]
+The constant is uniform in the displayed parameters. We use its second bound, although sparse local inputs can use the minimum. Conditioning means substituting a fixed assignment, deleting satisfied clauses and false literals, deduplicating and relabeling the remaining occurring variables. An empty clause gives zero. If the remaining formula has zero clauses, return the corresponding power of two. If it has one non-tautological clause of length $j$, count by subtracting its falsifying assignments. If fewer than four variables occur, use exhaustive enumeration. Variables that cease to occur are counted by a free factor $2$ per variable. This proves the local bound~\eqref{eq:G} after taking an eventual monotone envelope and absorbing elementary overhead. No promise that a variable remains in an active clause is needed.
+
+\paragraph{Premise B (OpenAI 107.1).} The catalog records a square matrix multiplication arithmetic exponent at most $9/4$ over $\mathbb C$; its source proof explicitly bounds the exact tensor-rank exponent~\cite{mm,catalog}. We will use this for optional integer matrix multiplication via a fixed algebraic-coefficient lift, not assume it is a uniform word-RAM theorem over all finite fields. Only Premise A is required for Theorems~\ref{thm:sat} and~\ref{thm:mod}. All main claims are conditional on the premises as requested; no upstream Lean proof is replayed here.
+
+\paragraph{Machine accounting.} We use a deterministic random-access pointer machine/word RAM for the retained structure. Its words hold variable labels, indices into current allocated memory, clause identifiers represented by $O(h)$ literals, and (for fixed $p$) residues. Standard unit-cost word operations, including address arithmetic, suffice. The solver can be simulated by arrays of stack symbols and a finite control, one constant-cost step per stack operation with adequate address words. The general bounds allow words large enough to address the declared workspace and version records; in Corollary~\ref{cor:regime} the scratch space is $m^{o(1)}$, so for polynomially many retained versions $\Theta(\log(m+2))$-bit words suffice. If the number of versions is unbounded, word length must accommodate their addresses. Integer counts in Theorem~\ref{thm:exact} are not unit-cost words; explicit bit bounds are given later. The tree and all potential clause locations are supplied; finding a suitable decomposition is outside the update bound.
+
+\section{A fixed logarithmic-depth contraction layout}
+\label{sec:layout}
+We first give a general structural lemma, independent of SAT. For a separator $S$, use its ordered assignment set $\A(S)=\bits^S$. An empty separator has exactly one state. Root the tree at an arbitrary node $r$. Define the parent separator $S_v^-=X_v\cap X_{\operatorname{par}(v)}$ (empty at the root). For each node with children select a largest-subtree child $h(v)$ as heavy, breaking ties by a fixed ordering; other children are light. Put $S_v^+=X_v\cap X_{h(v)}$ if there is a heavy child and $\varnothing$ otherwise. Let $z_v$ be the rooted subtree size.
+
+The basic message $M_v$ is indexed by assignments of $S_v^-$. In a counting semiring it counts satisfying extensions in the subtree of $v$ conditional on that assignment; in the Boolean semiring it records their existence. A local compiler consumes the messages of the light children of $v$ and constructs a transfer matrix $A_v$, indexed by $\A(S_v^-)\times\A(S_v^+)$, such that
+\begin{equation}\label{eq:transfer}
+ M_v=A_v M_{h(v)}.
+\end{equation}
+For no heavy child the right-hand vector is the one-dimensional unit vector. Products are in the relevant semiring. If a heavy path is $v_1,\ldots,v_t$, its head message is the column matrix $A_{v_1}\cdots A_{v_t}$; its last right index is a singleton. The root message is a scalar. The compiler is allowed to combine the light messages through an associative binary aggregate of their lifted summaries (union, pointwise product, or another suitable operation).
+
+\begin{lemma}[Weighted ordered products]\label{lem:weight}
+Given a nonempty ordered sequence of positive integral weights $w_1,\ldots,w_t$ of sum $W$, there is a binary parenthesization of the sequence in which leaf $i$ has depth at most $2(1+\log_2(W/w_i))$. The shape can be constructed in $O(t\log(t+1))$ elementary operations.
+\end{lemma}
+\begin{proof}
+Choose a weighted median pivot $i$ such that the total strictly to each side is at most $W/2$. Recursively parenthesize the nonempty prefix and suffix, and concatenate them with the pivot in order using at most two binary nodes. A leaf either is the pivot or descends into a side of at most half the weight after traversing at most two edges. A sublist containing it always has weight at least $w_i$. Hence the depth bound. Prefix sums and binary search find each pivot, and each leaf becomes a pivot once. The same construction works for unordered associative operations after choosing an arbitrary order.
+\end{proof}
+
+\begin{lemma}[Logarithmic dependency depth]\label{lem:depth}
+Suppose a node compiler takes its own local data and an associative aggregate of lifted light-child messages and returns a transfer matrix satisfying~\eqref{eq:transfer}. There is a fixed expression tree of $O(m)$ nodes and height $O(L)$ whose leaves are the $m$ local data records (and at most $O(m)$ constants), whose root is the global answer, and whose internal nodes are local compilers, light lifts/aggregates, and ordered matrix products. It can be constructed in $O(mL)$ operations excluding local variable bookkeeping and numeric evaluation. It is valid for arbitrary degree and height.
+\end{lemma}
+\begin{proof}
+For a heavy path with head $u$, assign to each member $v$ the weight
+\[
+ w_v=1+\sum_{c\text{ light child of }v} z_c.
+\]
+The off-path light subtrees partition the subtree below $u$ after removing the path itself. Thus $\sum_{v\text{ on path}} w_v=z_u$. Parenthesize its ordered transfer product by Lemma~\ref{lem:weight}. At a bag $v$ use a light aggregation tree with leaf weight $z_c$ for light child $c$, and lift each light head message into the aggregate domain of $v$. A bag compiler has the local record as one child and the aggregate as the other; when there are no light children use the identity constant. Replace each lifted message leaf by the already specified expression for that light child's heavy path.
+
+No message is used twice: each nonroot path head feeds precisely one light lift, while heavy edges are represented by matrix multiplication. Each bag contributes one record, one compiler, at most one identity, and a constant number of binary product nodes amortized over all edges. The entire result is an expression tree rather than a general shared DAG, with $O(m)$ nodes.
+
+A root-to-leaf descent within the expression moves between heavy paths only across a light edge. From path head $u$ to its member $v$, the depth is $O(1+\log(z_u/w_v))$. From that member to a light child's path root $c$, the extra depth is $O(1+\log(w_v/z_c))$ including compiler and lift. Together the cost is $O(1+\log(z_u/z_c))$. Each light child's subtree has at most half the size of its parent's subtree (there exists a heavy child at least as large); hence $z_c\le z_u/2$. At the final bag, the remaining descent to its own record costs $O(1+\log z_u)$. Summing the logarithms telescopes to $\log m$, and the number of path transitions is at most $\log_2 m$. This proves the height bound. Computing subtree sizes and all heavy paths takes linear time; the sum of the parenthesization costs is $O(mL)$.
+\end{proof}
+
+This weighted choice matters. Independently balanced unweighted trees on each heavy path can give an $O(\log^2m)$ height analysis; the size ratios above recover a single logarithm. The lemma is an explicit static contraction construction; logarithmic tree contraction as a general paradigm is classical~\cite{delcher,miller}.
+
+\begin{lemma}[Persistence]\label{lem:persist}
+In the fixed expression of Lemma~\ref{lem:depth}, a single local edit can be applied to any retained version by recomputing only its leaf and its $O(L)$ ancestors, with all other subtrees shared. The answer of a version is its root cache. Each changed node requires only its new cache, child references, and local metadata not already fixed by the shape.
+\end{lemma}
+\begin{proof}
+Store the parent pointers and leaf identifiers in the static shape, not in the version-dependent nodes. Derive the path to the edited leaf by walking the shape's parents, and follow its child indices from the chosen version root. Copy the edited record; on the return path construct immutable nodes with the new changed child and the unchanged sibling. Each node's deterministic evaluation depends only on its children and its static metadata. Inductively the new caches equal those of evaluation from scratch. The earlier root and all its reachable nodes remain valid, regardless of later branching. The shape height bounds traversal and recomputation. A fork without an edit copies a root pointer; no graph traversal or table copy is needed.
+\end{proof}
+
+\section{Adhesion-only satisfiability compiler}
+\label{sec:sat}
+We now avoid materializing the table on $P_v$, which could contain all variables of $X_v$. Use the Boolean semiring $(\bits,\lor,\land)$. A light child's message $M_c$ has one bit for each $\sigma\in\A(S_c^-)$; interpret it as the condition that the child's subtree has some satisfying extension. For each forbidden assignment $\sigma$ with $M_c(\sigma)=0$, define its exclusion clause
+\begin{equation}\label{eq:forbid}
+ C_\sigma=\bigvee_{x\in S_c^-}\begin{cases}x,&\sigma(x)=0,\\\neg x,&\sigma(x)=1.\end{cases}
+\end{equation}
+This clause is false on precisely that assignment to the separator. The empty separator gives either no clause (feasible child) or the empty clause (infeasible child).
+
+\begin{lemma}[Local forbidden-state compilation]\label{lem:forbid}
+The conjunction $F_v$ of the original local clauses and all exclusion clauses from light children has width at most $K=\max(k,s)$. It is equivalent, on assignments to $X_v$, to satisfying the local clauses and admitting an extension in each light subtree. Its distinct non-tautological clause set has size at most $U_K(|X_v|)$, independently of degree.
+\end{lemma}
+\begin{proof}
+For any assignment $\alpha$ on the bag, the light-child exclusion clauses all hold if and only if its restriction to the relevant separator has message bit one. Different light subtrees can overlap in variables only through $X_v$: if a variable occurs in two such subtrees, its occurrence path crosses $v$, so it occurs in $X_v$ and in both separators. Similarly, their intersections with variables of the rest of the tree are precisely their separator variables. Once $\alpha$ is fixed, all overlaps agree and the existential extensions can be chosen independently and glued. Each exclusion clause has width at most $s$. Canonicalization and taking a set union cannot change the conjunction. The count $U_K$ follows by choosing distinct variables and literal signs.
+\end{proof}
+
+At a light lift compute the set of exclusion clauses in~\eqref{eq:forbid}. Use union as the associative light aggregate. It is possible to represent these sets as fixed-index bitsets or sorted canonical clause arrays. A deletion cannot accidentally remove a clause contributed by another child: the binary union is recomputed from both retained children. There is no inverse operation and no need to remember per-clause multiplicities. This feature is particularly useful for persistence.
+
+For an assignment $i$ to $S_v^-$ and $j$ to $S_v^+$, put
+\begin{equation}\label{eq:boolA}
+ A_v[i,j]=\begin{cases}
+ 0,&i,j\text{ disagree on }S_v^-\cap S_v^+,\\
+ \one\{F_v\text{ has a satisfying extension of }i\cup j\},&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Use Premise A to evaluate each entry, by conditioning and checking whether the exact local count is positive. At most $q^2$ entries are needed; the union of the two fixed separators may have size $2s$, but this does not increase the residual clause width or number of remaining bag variables. The aggregate clause set has size bounded independently of the number of children. Hence the transfer costs $O(q^2G_K(B)+D_K(B))$, including reading the local clauses, and stores $O(q^2)$ bits plus pointers. Lifts and unions cost at most $D_K(B)$ words and operations, and Boolean multiplication of at most $q\times q$ matrices costs $O(q^3)$ operations.
+
+\begin{proof}[Proof of Theorem~\ref{thm:sat}]
+For fixed parent state $i$, a subtree extension exists if and only if there exists a compatible heavy-child state $j$, a bag assignment extending $i\cup j$ satisfying $F_v$, and an extension in the heavy subtree at state $j$. By Lemma~\ref{lem:forbid} and running intersection these can be glued. This is precisely~\eqref{eq:transfer} over the Boolean semiring. Induction over the subtree, or associativity along every heavy path, shows that the root is true exactly when the whole formula is satisfiable. Lemmas~\ref{lem:depth} and~\ref{lem:persist} give $O(m)$ cached nodes and $O(L)$ worst-case recomputations. Each has cost bounded by $O(H)$ and cache size bounded by the displayed retained space; the edited local clause set is also polynomially bounded for fixed $k$. The structural preprocessing can compute all intersections by sorting bags and merging along edges, in $O(m\poly(B+1))$ operations, then construct the weighted expression in $O(mL)$. The local counting workspace can be released before proceeding to the next node, so it is not charged to every version. All choices are deterministic. No bag table on its entire port set is ever required.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:regime}]
+For $B=O(\log m\,(\log\log m)^{1/4})$, the exponent in~\eqref{eq:G} for fixed $K$ is at most
+\[
+ O\left(\log m\,\frac{\log\log\log m}{(\log\log m)^{1/4}}\right)=o(\log m).
+\]
+One can use the monotone envelope for smaller $B$. The polynomial local storage factors and logarithmic contraction factor are polylogarithmic in $m$. The stated word length suffices for polynomially many retained versions and the scratch space in this regime.
+\end{proof}
+
+\paragraph{Growing adhesion.} The same formulas apply with $s=s(B)$, not merely fixed $s$. For fixed $k$, a sufficient regime for $H=2^{o(B)}$ is
+\[
+ s=o\left(\frac{(\log(B+4))^{1/4}}{\sqrt{\log\log(B+4)}}\right).
+\]
+Indeed $K^2\log\log B/\sqrt{\log B}=o(1)$ and $U_K(B)\le (2B+1)^K$ for $K\ge1$; the factors $q^2,q^3$ are also subexponential. This observation is about the local exponent, not the polylogarithmic retained-space conclusion for fixed width.
+
+\section{Residue counting with arbitrary port width}\label{sec:mod}
+A Boolean message can be compiled as forbidden states; a general counting message is weighted and cannot be compiled by that method without losing multiplicities. We give a different local compiler for a fixed prime $p$, using its least nonnegative residues as integer weights. It applies even when $P_v=X_v$.
+
+For every distinct nonempty scope $S$ of a light child of $v$, aggregate a table
+\[
+ w_{v,S}(\sigma)=\prod_{c\text{ light}:\,S_c^-=S} M_c(\sigma)\pmod p.
+\]
+There is also a scalar $w_{v,\varnothing}$ for empty-scope children. Missing scopes contribute the multiplicative identity. At a light lift initialize the child's scope table with its message and all other scope tables with identities; the light aggregate is the componentwise product of these arrays. It is associative, works even when factors are zero, and requires no division. The scope list and assignment orders are fixed by the tree. With $r_v$ distinct nonempty scopes, there are at most $1+r_vq$ residue entries per aggregate, independent of degree.
+
+\begin{lemma}[Finite residue weights as CNF]\label{lem:gadget}
+Let $w:\bits^S\to\{0,\dots,p-1\}$, where $|S|\le s$ and $S\ne\varnothing$. There exists a CNF of width at most $s+\ell$, with $\ell=\lceil\log_2 p\rceil$ fresh variables, such that each fixed assignment $\sigma$ to $S$ has exactly $w(\sigma)$ satisfying extensions to the fresh variables. It has at most $2^{s+\ell}$ clauses.
+\end{lemma}
+\begin{proof}
+Regard the fresh variables as an integer $y\in[0,2^\ell-1]$. For each $\sigma$ and each $y\ge w(\sigma)$, add the clause excluding that joint assignment to the original scope and fresh bits, as in~\eqref{eq:forbid}. This forbids exactly the unwanted pairs, including all pairs when $w(\sigma)=0$. The claimed clause width and number follow directly.
+\end{proof}
+
+For a bag $v$ form a local formula $\Psi_v$ consisting of its active clauses and one independent gadget for each distinct nonempty light scope, representing $w_{v,S}$. Let $K'=\max(k,s+\ell)$ and $B'=B+\ell c(B+1)$, using the linear scope hypothesis. The number of variables in $\Psi_v$ is at most $B'$, and its width at most $K'$. For compatible boundary states $i,j$, define
+\begin{equation}\label{eq:modA}
+ A_v[i,j]= w_{v,\varnothing}\,\ct(\Psi_v\mid i\cup j)\pmod p,
+\end{equation}
+and define it to be zero for inconsistent states. Here the count is over all unfixed bag variables and fresh gadget bits. The exact integer count is computed by Premise A before reducing modulo $p$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:mod}]
+For any bag assignment, multiplying the child counts modulo $p$ is correct because each child subtree, conditioned on its separator, has independent free variables outside the bag. The light-scope product groups exactly these factors. Lemma~\ref{lem:gadget} realizes the resulting residue representative as a multiplicity for each scope, with independent auxiliary bits. Summing over compatible bag assignments realizes the correct weighted sum modulo $p$, so~\eqref{eq:modA} satisfies~\eqref{eq:transfer} over $\F_p$. Running intersection again ensures that each global satisfying assignment induces exactly one tuple of consistent local assignments and separator states; no duplicate count is introduced by a variable shared by multiple children. The root is therefore the required residue. Using Lemmas~\ref{lem:depth} and~\ref{lem:persist}, each update takes
+\[
+ O\bigl((q^2G_{K'}(\lceil B'\rceil)+\poly(B+1)q\,2^\ell+q^3)L\bigr),
+\]
+where for fixed parameters all gadget and aggregation work is polynomial in $B+1$. The build is $m$ times the parenthesization and per-node cost. Since $B'=O(B+1)$ and $K'$ is fixed, the same $2^{o(B)}$ and near-linear regime analysis applies. The retained caches have polynomial size per node and no gadget solver workspace is retained. When $s\le1$, each nonempty scope is a singleton contained in $X_v$, so $r_v\le |X_v|$. No conclusion about positivity can be drawn from a residue of zero; use the Boolean variant for that query.
+\end{proof}
+
+The same gadget works for any fixed modulus $p\ge2$ with arithmetic in $\Z/p\Z$; primality is not needed because no division is used. If the set of distinct scopes is superlinear, the gadget variable count may also be superlinear; we make no subexponential-in-$B$ claim for that case.
+
+\section{Exact integer model counts via total-interface tables}\label{sec:exact}
+Let $P_v$ be the union of all incident separators. A variable of $X_v\setminus P_v$ occurs nowhere else: if it occurred at another node, the path would force occurrence in a neighboring bag. Thus these private variables can be eliminated independently. Store the local table
+\[
+ f_v(\alpha)=\#\{\text{assignments of }X_v\setminus P_v\text{ satisfying }\C_v\text{ with }P_v=\alpha\},\qquad \alpha\in\A(P_v).
+\]
+This table costs at most $2^aG_k(b)$ local solver steps plus $2^a\poly(B+1)$ for substitutions, handling original clause data and free variables. In this expression $G_k(b)$ applies to the restricted formula, not the original bag; the separate polynomial term charges reading and conditioning the original clauses, even when $b=0$. It is recomputed only at the edited local record leaf.
+
+Lift each light child's message into a function on $\A(P_v)$ by
+\[
+ g_c(\alpha)=M_c(\restr{\alpha}{S_c^-}).
+\]
+Use pointwise integer product for the light aggregate $g(\alpha)$. The bag compiler constructs
+\begin{equation}\label{eq:intA}
+ A_v[i,j]=\sum_{\substack{\alpha\in\A(P_v)\\\restr{\alpha}{S_v^-}=i,\ \restr{\alpha}{S_v^+}=j}} f_v(\alpha)g(\alpha).
+\end{equation}
+The empty sum is zero. One can initialize the matrix to zero and enumerate each $\alpha$ exactly once, accumulating into its specified entry. The operation uses $O(\poly(B+1)2^a+q^2)$ integer operations and address/indexing work. The light lifts and products have the same $2^a$ size dependence. For a fixed set of tables, maps for restriction can be precomputed or evaluated by scanning the variable lists, both within these bounds.
+
+\begin{lemma}[No multiplicity error]\label{lem:unique}
+For any subtree, any fixed assignment to its parent separator, and any mode of exact counting, the message counts assignments of all variables in the subtree not in that separator, consistent with the boundary, that satisfy all clauses in the subtree. The root count is the exact number of global assignments. All exact stored nonnegative integers, including partial heavy-path matrix entries and light aggregates, are at most $2^n$.
+\end{lemma}
+\begin{proof}
+Use induction on a subtree. For a fixed assignment to the bag, the variables outside the bag in its child subtrees are disjoint by running intersection. The product of child counts and the private completions therefore counts each combined assignment once. Summing over the bag's port assignment conditional on boundary states yields~\eqref{eq:intA}, and summing over the heavy state multiplies it by the heavy-child message as in~\eqref{eq:transfer}. Each assignment induces a unique separator assignment, even if two separators overlap; incompatible state pairs are automatically excluded. The root has empty boundary. For intermediate products, the same interpretation holds for a fragment of a heavy path with its two outer separator states fixed, including its light subtrees. Joining two fragments sums over their common separator, which each combined assignment determines uniquely; any variable appearing on both sides must occur in that separator. At light product nodes the fixed port assignment fixes every intersection between distinct light subtrees, so multiplying counts does not count any common free variable twice. Each cached entry consequently counts at most all assignments of a subset of the $n$ variables (possibly with boundary values fixed), proving the bound. Temporary arithmetic in a fast multiplication algorithm may be signed and larger; its bit bound is addressed below.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exact}, classical backend]
+Equations~\eqref{eq:intA} and~\eqref{eq:transfer} and Lemma~\ref{lem:unique} prove correctness. The expression has one local count-table leaf per bag. On an edit only this leaf invokes the local solver; even a transfer compiler at an ancestor recombines its unchanged local table with a changed light aggregate. Each ancestor operation is a lift, pointwise product, transfer construction or a matrix product of dimensions at most $q$. Lemmas~\ref{lem:depth} and~\ref{lem:persist} give the time and numeric cache bounds. The local clause representation can be copied in polynomial time in $B+1$ and its cost is absorbed in the local and propagation polynomial factors. Section~\ref{sec:bits} gives the faster backend and discrete cost.
+\end{proof}
+
+\section{Fast integer contraction and bit complexity}\label{sec:bits}
+We record why the complex arithmetic premise is sufficient even for integer counts, without asserting an unproved all-field algorithm. Let $\operatorname{Mul}(t)$ be a bound on multiplying two signed $t$-bit integers (one may use $O(t^2)$). Integer additions, exact division by a fixed-scale integer of $O(t)$ bits, and coordinate conversions in a fixed number field can all be performed in $O(t^2)$ bit operations. For simplicity the explicit bounds below use this schoolbook $O(t^2)$ envelope, avoiding any assumptions about fast division.
+
+\begin{lemma}[Algebraic lift of the rank exponent]\label{lem:lift}
+Assume the exact complex matrix multiplication rank exponent is at most $\tau$ (in our application $\tau=9/4$). For every fixed $\epsilon>0$ there is a deterministic integer matrix multiplication algorithm for two $q\times q$ matrices of signed $t$-bit entries using
+\[
+ O_\epsilon\bigl(q^{\tau+\epsilon}(t+\log(q+1)+1)^2\bigr)
+\]
+bit operations and $O_\epsilon(q^2(t+\log(q+1)+1))$ bits of numerical scratch storage, excluding address/loop overhead. The constants and the finite scheme may depend on $\epsilon$. The same bounds hold by padding for compatible smaller rectangular dimensions.
+\end{lemma}
+\begin{proof}
+Choose a fixed base dimension $d\ge2$ and a rank-$R$ decomposition of its multiplication tensor with $R\le d^{\tau+\epsilon/2}$, by the definition of the exact rank exponent. The polynomial equations for a rank-$R$ decomposition have rational coefficients. Since they have a complex solution, they have a solution over $\overline{\mathbb Q}$: the ideal they generate is proper over $\overline{\mathbb Q}$ (otherwise the same certificate contradicts the complex solution), and the weak Nullstellensatz applies. The finitely many coefficients belong to a fixed number field $K$. Take a positive integer $D$ clearing their algebraic-integrality denominators and represent arithmetic in its ring of integers in a fixed integral basis containing $1$. Such a basis exists because the element $1$ is primitive in the free additive lattice: if $1=j\beta$ for an integer $|j|>1$ and algebraic integer $\beta$, then $1/j$ would be a rational algebraic integer. A primitive element of a free integer lattice extends to a basis. The multiplication structure constants in this basis are fixed integers.
+
+After multiplying the coefficients of each of the three legs by $D$, the base bilinear identity returns $D^3AB$ rather than $AB$. Recurse on $d\times d$ blocks for $h=\lceil\log_d q\rceil$ levels, padding to dimension $d^h$. The recursive scaled identity returns $D^{3h}AB$ by induction. Each scalar input to a leaf is obtained by at most $h$ fixed-coefficient linear maps, each combining a fixed number of terms. In the chosen basis every coordinate therefore has $O_\epsilon(t+h)$ bits; one leaf multiplication doubles this order, and the output-side linear maps add only $O_\epsilon(h)$ bits. The output coordinate of $1$ is exactly divisible by $D^{3h}$, with all other coordinates zero; exact division recovers the integer product. This establishes the bit-size bound for all arithmetic. The recursion uses $O(R^h\poly(h))=O_\epsilon(q^{\tau+\epsilon})$ fixed-dimensional ring operations, since $R\ge d^2$ by flattening and at most a logarithm is lost when equality holds. Depth-first evaluation processes one subproduct at a time and accumulates output blocks; at each recursion level at most a constant number of matrices of the current size are needed, giving a geometric $O(q^2)$ bound on live ring elements. Schoolbook arithmetic and exact division yield the stated costs. This is an existence proof of a fixed finite algorithm for each $\epsilon$, not a competitive finite-size implementation.
+\end{proof}
+
+Premise B supplies the hypothesis of Lemma~\ref{lem:lift} with $\tau=9/4$. In the Boolean mode use ordinary integer multiplication on zero-one matrices and threshold each entry at positivity; this equals Boolean multiplication and outputs integers at most $q$. For modulo-$p$ mode multiply least nonnegative residue matrices over the integers and reduce entries modulo $p$, yielding the same result as ring multiplication. These two reductions avoid incorrect inference of a Boolean value from a possibly vanishing residue. In both modes $t=O(\log(p+1))$ or $1$. The polylogarithmic $q$ overhead is absorbed by a small increase in $\epsilon$. Thus all three modes optionally admit a $q^{9/4+\epsilon}$ numerical contraction term (for fixed $p$), although in the fixed-$s$ main regime this is only a constant-factor asymptotic distinction in $m,B$.
+
+For exact counts, Lemma~\ref{lem:unique} gives $t\le n+1$ for every cached entry. Put $E=2^aG_k(b)+2^a\poly(B+1)$ and $J=\poly(B+1)2^a+q^{9/4+\epsilon}$. One conservative bound on update bit work, counting ordinary numerical operations with schoolbook arithmetic and including polylogarithmic pointer/indexing costs, is
+\begin{equation}\label{eq:bit}
+ \softO\bigl(E+JL(n+\log(q+1)+1)^2\bigr).
+\end{equation}
+Here the local machine steps are discrete; canonicalization/addressing add polynomial bag factors already allowed in $E$ and logarithmic word overhead. The notation $\softO$ in this bound hides logarithmic factors in the addressable memory, not powers of $n$ or $q$. If the classical backend is used replace $q^{9/4+\epsilon}$ by $q^3$. The build bound follows by multiplying the corresponding per-node terms by $m$ and adding structural costs. Numerical retained space per update is $O((2^a+q^2)L(n+1))$ bits; include $O(L)$ pointers plus local clauses and fixed metadata. A numeric handle query is $O(1)$ word operations, but outputting the count cannot be claimed to be constant bit time. In SAT and residue modes the output is a bit or fixed-size residue, respectively. This proves the fast-backend part of Theorem~\ref{thm:exact}.
+
+\section{Illustrative regimes and operations}
+
+\subsection*{A star with large total interface}
+Let the center of a star contain $x_1,\ldots,x_B$ and any width-$k$ formula in them. Leaf $i$ has variables $\{x_i,y_i\}$ and arbitrary local width-$k$ clauses. Then $s=1$ and $a=B$. Every child imposes a unary Boolean condition for SAT, or a pair of residue weights for modular counting. Theorem~\ref{thm:sat} treats these conditions as short clauses and Theorem~\ref{thm:mod} treats the weights as constant-size gadgets. For the center, $O(2^{o(B)})$ recomputation replaces explicit $2^B$ assignment enumeration. One can make the tree much larger by attaching further one-adhesion modules below leaves or by making a path of such centers; the weighted layout still incurs a single logarithm in the number of bags.
+
+\subsection*{Superlogarithmic bag sizes}
+For the bound in Corollary~\ref{cor:regime}, the conventional enumeration cost for a full-size edited bag is $2^B=m^{(\log\log m)^{1/4}+o(1)}$, superpolynomial in $m$. Our conditional bound for the same edit is $m^{o(1)}$. This is an asymptotic comparison with materializing all assignments, even if all other propagation costs are optimized. It is not a comparison with a fully compiled truth table for all possible future local clause sets, which can require enormous preprocessing and space.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Operation or cost & Explicit-table contraction & Proposed index \\
+\midrule
+Local SAT or residue rebuild, fixed $k,s$ & Enumerate $2^B$ bag assignments & $2^{o(B)}$ using local counting \\
+Unbalanced tree propagation & Rootward messages may take $m$ steps; balanced contraction can take $O(L)$ & $O(L)$ weighted contraction depth \\
+SAT / fixed residue readout & Cached root: $O(1)$ & Cached root: $O(1)$ \\
+Retained local decision summaries & Full table may have $2^B$ entries & Polynomial in $B$ for fixed $k,s$ \\
+Dense interface matrix product & $O(2^{3s})$ classical multiplication & $O_\epsilon(2^{(9/4+\epsilon)s})$ optional backend \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Additional query interfaces}
+A user can query satisfiability under a temporary pin $x=v$ by selecting any bag containing $x$, inserting its unary clause into a temporary branch, and reading the root. No other bag needs a pin because the running-intersection condition enforces consistency. The temporary branch can be discarded. The same operation supplies exact conditional counts (when the exact variant applies) or residues. A batch of $t$ pins or clause edits costs at most $t$ updates; repeated edits to the same bag may be batched by replacing its local record once. When exact counting is available, a satisfying assignment can be sampled by successive pins with probabilities proportional to exact conditional counts, using exact rejection sampling of uniform bounded integers. There is no sublinear-in-output witness or sampling claim: at least one bit per output variable must be emitted. These are corollaries of the version interface, not independent complexity breakthroughs.
+
+\section{Related work, limitations, and novelty boundary}\label{sec:related}
+
+Tree-based dynamic programming for SAT and model counting, factorized probabilistic inference, and logarithmic tree contraction have longstanding precedents. Delcher, Grove, Kasif and Pearl give logarithmic updates and queries for singly connected Bayesian networks~\cite{delcher}. Miller and Reif develop parallel tree contraction~\cite{miller}. More recently Korhonen maintains a tree decomposition under graph changes with amortized $2^{O(w)}\log n$ time, including dynamic programming schemes on the maintained decomposition~\cite{korhonen}. That is a more general topology-maintenance problem than ours. Our theorem fixes the decomposition, so neither bound dominates the other on all inputs. Chakraborty, Kanesh and Meel discuss the conventional $2^{\mathrm{tw}}$-type model-counting scale and conditional lower bounds under SETH~\cite{ckm}. We assume the strong new fixed-width counting theorem; older ETH/SETH hypotheses are not used as lower bounds in this paper. Nested or hybrid DP with internal solvers is also established in model counting~\cite{fichte}. The contribution here is a particular implicit-CNF child-message compiler that depends on edge adhesion, not the union of ports, its fixed-prime weighted analogue for linear distinct scopes, and their persistent logarithmic-depth combination with the exact catalogued local complexity bounds. The weighted parenthesization proof and algebraic-coefficient lifting argument are supplied to make the resource accounting independently checkable.
+
+The ProveIt package catalog also includes persistent sparse matrix-product queries, dynamic pseudoinverse maintenance, weighted quantile indexes and other data-structure-related results~\cite{catalog,persistent,quantile}. Their operations differ from ours. We inspected the main catalog, the web vendor index, the Anthropic counting and fine-grained algorithm entries, OpenAI 107.1, the web Hexagon complexity survey, and selected related packages. We do not assert that every package proof was read. A targeted search of dynamic treewidth, incremental model counting, tree inference, and hybrid model-counting literature found the related methods above. No exhaustive priority or optimality audit is claimed. In particular, the speedup is demonstrated against the conventional explicit-assignment DP baseline, not asserted to be faster than every current or future solver on every structured instance.
+
+Important limitations are the following. Clause width is fixed in the strongest regime, the graph of bags and variable incidence is fixed, and a suitable tree with small adhesion is supplied. The exact count mode needs small total interface for its strongest subexponential bound, whereas the modular mode needs a linear distinct-scope bound. Exact counts can have linear output length in the variable count. The time bounds use accepted upstream theorems and are not practical runtime estimates. The local algorithm is a theoretical black box; the supplied reference code uses exhaustive enumeration and ordinary matrix multiplication. It checks the new reductions and persistence invariants, not the assumed exponent or upstream implementation. The present proofs are not Lean-formalized or independently refereed.
+
+\section{Conclusion}
+The data structure separates local implicit constraint evaluation from global propagation. For satisfiability, it avoids exposing a bag's full port state space even when the bag participates in arbitrarily many small separators; a fully persistent update affects only logarithmically many cached expressions. The same layout supports modular and exact count compilers with different structural assumptions. The most notable consequence is subpolynomial worst-case edit time and near-linear preprocessing for fixed-width, fixed-adhesion instances with superlogarithmic-size bags, conditional on AF-E01. The result points to a broader program: use recent improvements in exact local algorithms as replacements for expensive explicit factors in dynamic data structures, while independently accounting for interfaces, output lengths and persistence.
+
+\begin{thebibliography}{20}\small
+\bibitem{catalog} ProveIt theorem collection, including the web catalog and package index (accessed December 3, 2026). \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}.
+\bibitem{anthropic} Anthropic, \emph{A subexponential algorithm for $k$-CNF counting}, AF-E01. Catalog statement: \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{ProveIt web catalog}; pinned formal statement: \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/MainResults.lean}{MainResults.lean}.
+\bibitem{mm} OpenAI, \emph{An Upper Bound of $9/4$ for the Matrix Multiplication Exponent}, family 107.1, October 2, 2026. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026/build/paper.tex}{Pinned manuscript source}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/107.1-an-upper-bound-of-9-4-for-the-matrix.md}{catalog statement}.
+\bibitem{delcher} A. L. Delcher, A. Grove, S. Kasif and J. Pearl, \emph{Logarithmic-time updates and queries in probabilistic networks}, 1996. \url{https://arxiv.org/abs/cs/9602102}.
+\bibitem{miller} G. L. Miller and J. H. Reif, \emph{Parallel tree contraction and its application}, FOCS 1985.
+\bibitem{korhonen} T. Korhonen, \emph{Dynamic Treewidth in Logarithmic Time}, FOCS 2025. \url{https://arxiv.org/abs/2504.02790}.
+\bibitem{ckm} D. Chakraborty, P. K. Kanesh and K. S. Meel, \emph{On approximability of propositional model counting}, Theoretical Computer Science, 2026. \url{https://doi.org/10.1016/j.tcs.2026.115930}.
+\bibitem{fichte} \emph{Solving Projected Model Counting by Utilizing Treewidth and its Limits}, Artificial Intelligence, 2022. \url{https://doi.org/10.1016/j.artint.2022.103810}.
+\bibitem{persistent} ProveIt package, \emph{The static complexity of fully persistent sparse products}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research}{Package and reference implementation}.
+\bibitem{quantile} ProveIt package, \emph{A truly subcubic index for exact weighted quantiles of pairwise matrix sums}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/quantile_product_research}{Package and reference implementation}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,367 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.02in]{geometry}
+\usepackage{microtype,booktabs,xcolor,xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\hypersetup{pdftitle={The sharp minimax law for finite noisy channels},pdfauthor={Research extension of the ProveIt theorem collection},pdfsubject={Finite-sample total variation learning, inverse Fisher geometry, correlated noise}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\U}{\mathsf U}
+\newcommand{\Pcal}{\mathcal P}
+\newcommand{\Tcal}{\mathcal T}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\ip}[2]{\langle#1,#2\rangle}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\title{\textbf{The sharp minimax law for finite noisy channels}\\[4pt]\large All-direction Bayesian lower bounds, inverse Fisher geometry,\\ and an exponential separation at identical one-bit information}
+\author{Research extension of the ProveIt theorem collection}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A December 2 ProveIt result characterizes the total-variation sample complexity of product binary experiments by their inverse spectral trace, up to a factor $k+1$ for heterogeneous channels or $\sqrt{k}$ for homogeneous channels. We eliminate these growing losses at high accuracy. More generally, for any known identifiable finite stochastic channel and positive reference population $\mu$, let $G$ be the Fisher operator on the mean-zero space of $L^2(\mu)$, and let $\ell_x$ be the norm of the inverse-Fisher evaluation vector at $x$. The local minimax number of observations is $\Theta((\E_\mu\ell_X)^2/\eps^2)$ whenever $\eps\le c\E_\mu\ell_X/(\max_x\ell_x\sqrt{\log(4|\mathcal X|)})$. The constants are universal, with no condition-number penalty. For transitive channels the same law holds globally and equals the inverse spectral trace divided by $\eps^2$. The proof uses a cut-off, inverse-Fisher Gaussian prior, a directional integration-by-parts bound, and a posterior-pair argument that converts quadratic information into total-variation loss at constant confidence. Applications include correlated additive noise, an endpoint-tail law for hidden common reliability, and channels with identical optimal balanced one-bit information but exponentially different costs of recovering an entire population. The finite-channel theorems are unconditional; the one-bit comparison and hard deletion-seed consequence use explicitly identified catalog premises. Novelty is provisional, not a literature-priority certification.
+\end{abstract}
+
+\section{Main results and relationship to ProveIt}
+
+The problem is to recover an arbitrary probability distribution, not just a single word, a single bit, or each atom to small absolute error. We count independent observations of a known experiment. No computational restriction is imposed. The error metric is total variation on the entire latent distribution, with success at least $2/3$ for every allowed population.
+
+Our immediate starting point is the ProveIt paper \emph{The spectral-trace law for noisy population recovery} \cite{spectral}. Its product experiment has $k$ binary latent coordinates. In coordinate $i$, let the two known output laws be $P_{i,0}$ and $P_{i,1}$, and put
+\[
+ M_i=(P_{i,0}+P_{i,1})/2,\qquad
+ h_i=\frac{P_{i,0}-P_{i,1}}{P_{i,0}+P_{i,1}},\qquad
+ J_i=\E_{M_i}h_i^2>0.
+\]
+We define $h_i=0$ where the denominator is zero. The inverse spectral trace is
+\begin{equation}\label{eq:producttrace}
+ \Tcal=\prod_{i=1}^k(1+J_i^{-1})-1.
+\end{equation}
+The source proves a local upper bound $O(\Tcal/\eps^2)$ and lower bound $\Omega(\Tcal/((k+1)\eps^2))$ when $0<\eps\le 1/(100\sqrt{k})$. The factor $k+1$ improves to $\sqrt{k}$ for equal $J_i$. The source's lower proof chooses a comparable-weight spectral band; this loses the mass in other bands. The present result uses all bands at once.
+
+\begin{theorem}[Exact product sample complexity]\label{thm:productintro}
+For absolute constants $c,C,c_0>0$, every $k\ge1$, all channels with $J_i>0$, and $0<\eps\le c_0/\sqrt{k}$,
+\[
+ c\,\frac{\Tcal}{\eps^2}\le m(\Pcal_0,\eps)
+ \le \left\lceil C\frac{\Tcal}{\eps^2}\right\rceil,
+ \qquad
+ \Pcal_0=\{\pi:1/2\le 2^k\pi(x)\le3/2\ \forall x\}.
+\]
+The lower bound holds on the full simplex as well. If $\E_{M_i} h_i^3=0$ for every $i$, the matching upper bound holds on the full simplex. No comparability of the $J_i$ is required, and they may depend arbitrarily on $k$ and $\eps$.
+\end{theorem}
+
+The accuracy constant in this theorem may be smaller than in \cite{spectral}; the present proof gives, for example, $c_0=1/12000$. It does not settle the general fixed-positive-accuracy problem. The distinction between local and global classes for asymmetric channels is retained.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Setting & Earlier lower scale & Present lower scale\\
+\midrule
+Heterogeneous product & $\Tcal/((k+1)\eps^2)$ & $\Tcal/\eps^2$\\
+Homogeneous product & $\Tcal/(\sqrt{k}\eps^2)$ & $\Tcal/\eps^2$\\
+Identifiable finite channel & Not covered by that theorem & $A^2/\eps^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All rows suppress absolute factors and apply at the stated high accuracies. In the third row $A$ is the inverse-Fisher quantity defined below. In particular, the result is not just an improved exponential rate: it removes the entire dimension-dependent multiplicative gap in sample complexity in the shared regime.
+
+\section{Finite-channel minimax theorem}\label{sec:finite}
+Let $\mathcal X$ and $\mathcal Y$ be finite, $N=|\mathcal X|\ge2$, and let $Q(y\mid x)$ be a known channel. Fix a strictly positive reference distribution $\mu$ on $\mathcal X$. For a latent distribution $\pi$, let $R_\pi(y)=\sum_x\pi(x)Q(y\mid x)$. Write $M=R_\mu$ and remove output symbols with $M(y)=0$; these cannot occur under any $\pi$. Let
+\[
+ \Pcal_0(\mu)=\{\pi:1/2\le\pi(x)/\mu(x)\le3/2\ \forall x\}.
+\]
+The space $H=L^2_0(\mu)$ consists of real functions of $\mu$-mean zero, with inner product $\ip{f}{g}_\mu=\E_\mu fg$. Define the forward operator $K:H\to L^2_0(M)$ and its Fisher operator by
+\begin{equation}\label{eq:forward}
+ Kf(y)=\E_\mu[f(X)\mid Y=y],\qquad G=K^*K.
+\end{equation}
+Here the conditional law is computed at the reference $\mu$. For $f=\pi/\mu-1$, the observation density is exactly $R_\pi/M=1+Kf$. Conditional Jensen gives $\norm{K}\le1$. We assume $K$ injective, equivalently $G$ positive definite on $H$; otherwise there is a nonzero mean-zero $f$ with $Kf=0$, and two distinct populations in $\Pcal_0(\mu)$ have identical observation laws. In that case sufficiently accurate recovery is impossible even with unlimited samples.
+
+Choose any orthonormal eigenbasis $\phi_1,\ldots,\phi_d$ of $H$, $d=N-1$, with $G\phi_j=\lambda_j\phi_j$, $0<\lambda_j\le1$. Define
+\begin{equation}\label{eq:leverage}
+ v_x=\left(\frac{\phi_j(x)}{\sqrt{\lambda_j}}\right)_{j=1}^d,
+ \quad \ell_x=\norm{v_x}_2,\quad
+ A=\E_\mu\ell_X,\quad L=\max_x\ell_x,\quad
+ \Tcal=\tr(G^{-1})=\E_\mu\ell_X^2.
+\end{equation}
+These quantities are independent of the eigenbasis. More intrinsically, $\ell_x^2=\ip{e_x}{G^{-1}e_x}_\mu$, where $e_x(z)=\mathbf 1_{\{z=x\}}/\mu(x)-1$ represents evaluation on $H$. In particular $A,L>0$ and $A^2\le\Tcal$.
+
+\begin{theorem}[Local inverse-Fisher law]\label{thm:local}
+For every finite identifiable channel as above, let $m_0(\eps)$ denote the least nonnegative integer $m$ such that an estimator from $m$ independent outputs achieves $\TV(\widehat\pi,\pi)\le\eps$ with probability at least $2/3$, uniformly over $\pi\in\Pcal_0(\mu)$. Whenever
+\begin{equation}\label{eq:accuracy}
+ 0<\eps\le\frac{A}{8000 L\sqrt{\log(4N)}},
+\end{equation}
+one has
+\begin{equation}\label{eq:local}
+ \boxed{\quad \frac{A^2}{257\cdot10^6\eps^2}<m_0(\eps)
+       \le\left\lceil\frac{14 A^2}{\eps^2}\right\rceil .\quad}
+\end{equation}
+The upper bound holds at every positive accuracy. The lower bound also holds for any population class containing $\Pcal_0(\mu)$ and for any observation obtained from the outputs by a common stochastic postprocessing. The constants do not depend on the alphabet sizes, channel, reference distribution, or eigenvalues.
+\end{theorem}
+
+This is a finite-sample theorem uniform even when $N$, $\mu$, and $Q$ all vary. The local geometry matters: in the nonuniform noiseless case $G=I$, $\ell_x^2=1/\mu(x)-1$, and $A=\sum_x\sqrt{\mu(x)(1-\mu(x))}$. In general $A^2$ rather than $\Tcal$ controls total variation locally. Neither an asymptotic normality theorem nor an interchange of the sample-size and dimension limits is needed.
+
+\subsection{Upper bound: inverse scores and normalization}
+Set $W_j(y)=K\phi_j(y)/\lambda_j$. The orthogonality identities are
+\begin{equation}\label{eq:scores}
+ \E_M W_iW_j=\frac{\delta_{ij}}{\lambda_j},\qquad
+ \E_{R_\pi}W_j=\ip{f}{\phi_j}_\mu.
+\end{equation}
+The first follows from $\ip{K\phi_i}{K\phi_j}_M=\lambda_j\delta_{ij}$; the second follows by expanding $1+Kf$ and using the zero means. Let $\widehat a_j$ be the empirical average of $W_j$, and define $\widetilde f=\sum_j\widehat a_j\phi_j$. At each $x$, the inverse-score kernel $B_x(y)=\sum_j\phi_j(x)W_j(y)$ has second moment $\ell_x^2$ under $M$ and mean $f(x)$ under $R_\pi$. If $\pi\in\Pcal_0(\mu)$, then $R_\pi\le(3/2)M$. Thus
+\begin{equation}\label{eq:pointvariance}
+ \E|\widetilde f(x)-f(x)|\le\sqrt{\frac{3}{2m}}\,\ell_x.
+\end{equation}
+The signed measure $\widetilde\pi=\mu(1+\widetilde f)$ has mass one. Replace negative entries by zero, then divide by the new total mass. Clipping cannot increase the distance in $\ell^1$ from the true probability vector, and the renormalization changes the clipped vector by its excess mass, at most that distance. Therefore the final probability vector $\widehat\pi$ satisfies
+\[
+ \TV(\widehat\pi,\pi)\le\sum_x|\widetilde\pi(x)-\pi(x)|
+ =\E_\mu|\widetilde f-f|.
+\]
+Average \eqref{eq:pointvariance} over $x$ and apply Markov's inequality. For $m\ge14A^2/\eps^2$ the failure probability is at most $\sqrt{3/28}<1/3$. This proves the upper bound and gives an explicit estimator when the channel is provided. The theorem is about sample count, not the bit cost of constructing the inverse operator or representing a large output alphabet.
+
+\section{Lower bound using all spectral directions}\label{sec:lower}
+
+The central device is to put a Gaussian prior in Fisher-whitened coordinates and cut it off only where it would cease to define a valid population. This maintains a bounded prior Fisher matrix regardless of the number and size of the inverse eigenvalues. The quadratic bound is then converted to a genuinely $\ell^1$ bound before the minimax conclusion.
+
+\subsection{A prior supported entirely inside the local simplex}
+Let $\beta>0$ satisfy
+\begin{equation}\label{eq:beta}
+ \beta L\le\frac{1}{8\sqrt{\log(4N)}}.
+\end{equation}
+For $z\in\mathbb R^d$ put $f_z(x)=\beta\,v_x\cdot z$. Its $\mu$-mean is zero. Let $g(z)$ denote the standard Gaussian density, $b(z)=\max_x|f_z(x)|$, and let $\eta(t)=1$ for $0\le t\le1/4$, $\eta(t)=2-4t$ for $1/4<t<1/2$, and $\eta(t)=0$ for $t\ge1/2$. Use the density
+\begin{equation}\label{eq:prior}
+ p(z)=Z^{-1}g(z)\eta(b(z))^2,\qquad
+ Z=\int g(z)\eta(b(z))^2\,dz.
+\end{equation}
+This prior is supported on $\norm{f_z}_\infty\le1/2$, so every associated population $\pi_z=\mu(1+f_z)$ belongs to $\Pcal_0(\mu)$.
+
+Each $f_z(x)$ under $g$ has variance $\beta^2\ell_x^2$. A Gaussian tail bound and union bound imply
+\[
+ 1-Z\le 2N\exp\big(-1/(32\beta^2 L^2)\big)
+ \le\frac1{8N}\le\frac1{16}.
+\]
+Hence $Z\ge15/16$. The function $b$ is $\beta L$-Lipschitz and $\eta\circ b$ is $4\beta L$-Lipschitz. The prior has bounded support: since the $\phi_j$ are orthonormal and $\lambda_j\le1$, $\norm{f_z}_{L^2(\mu)}\ge\beta\norm{z}_2$, so its nonzero density implies $\norm z_2\le1/(2\beta)$. Lipschitz functions have the indicated weak directional derivatives almost everywhere. For any $u\in\mathbb R^d$ the prior score satisfies
+\begin{align}
+ \E_p(\partial_u\log p)^2
+ &=4\int (\partial_u\sqrt p)^2\,dz\notag\\
+ &\le \frac{2+128\beta^2 L^2}{Z}\norm{u}_2^2
+ \le 4\norm{u}_2^2.\label{eq:priorinfo}
+\end{align}
+Indeed, $\partial_u\sqrt p=Z^{-1/2}\sqrt g(\partial_u(\eta\circ b)-(u\cdot z)(\eta\circ b)/2)$, and $(a+b)^2\le2a^2+2b^2$. We used $\E_g(u\cdot z)^2=\norm u_2^2$ and $|\partial_u(\eta\circ b)|\le4\beta L\norm u_2$. The last inequality in \eqref{eq:priorinfo} follows from \eqref{eq:beta}, $N\ge2$, and the lower bound on $Z$. Scores on zero-density sets are defined as zero; the identity with the square-root derivative is valid almost everywhere. This construction gives explicit constants without requiring a smooth strictly positive prior on an invalid part of parameter space.
+
+\subsection{Whitened Fisher information and an integration-by-parts bound}
+Write $\xi_j=K\phi_j/\sqrt{\lambda_j}$. These functions are orthonormal in $L^2(M)$ and have zero mean. The output law at $z$ is
+\begin{equation}\label{eq:likelihood}
+ R_z(y)=M(y)\left(1+\beta\sum_j z_j\xi_j(y)\right).
+\end{equation}
+On the support of the prior, $|Kf_z|\le1/2$ by conditional expectation, so the density factor is at least $1/2$. For a single observation, directional Fisher information is
+\[
+ \E_{R_z}\big(\partial_u\log R_z(Y)\big)^2
+ =\beta^2\E_M\frac{(\sum_j u_j\xi_j)^2}{1+Kf_z}
+ \le 2\beta^2\norm u_2^2.
+\]
+Let $D$ be $m$ independent outputs. The joint density of $z,D$ is $p(z)R_z^{\otimes m}(D)$. Its directional score $S_u$ is the sum of the prior score and all observation scores. The observation scores have conditional mean zero and are conditionally independent given $z$, so cross terms vanish. Equation \eqref{eq:priorinfo} yields
+\begin{equation}\label{eq:joint}
+ \E S_u^2\le(4+2m\beta^2)\norm u_2^2.
+\end{equation}
+The directional version of the Bayesian information inequality \cite{gill} follows here directly. For any estimator $t(D)$ of $f_z(x)$ with finite squared error,
+\begin{equation}\label{eq:ibp}
+ \E[(t(D)-f_z(x))S_u]=\beta\,v_x\cdot u.
+\end{equation}
+To justify integration by parts, for each data string integrate the derivative of $(t(D)-f_z(x))p(z)R_z^{\otimes m}(D)$ along direction $u$. The density has compact support, is continuous and weakly differentiable there, and vanishes at its boundary. One may use the affine likelihood formula on all of $\mathbb R^d$ multiplied by the cut-off (the product is zero outside the prior support). The integral of the derivative is zero. Summing over the finite set of data strings gives \eqref{eq:ibp}. The same argument applies conditional on independent estimator randomness. This establishes the needed version of the inequality without a general regularity theorem.
+
+Take $u=v_x/\ell_x$ (all $\ell_x>0$, since the evaluation functional is nonzero). By Cauchy--Schwarz and \eqref{eq:joint}, the posterior mean estimator satisfies
+\begin{equation}\label{eq:var}
+ \E\operatorname{Var}(f_z(x)\mid D)\ge
+ \frac{\beta^2\ell_x^2}{4+2m\beta^2}.
+\end{equation}
+Thus every coordinate of the latent probability vector remains uncertain at its own inverse-Fisher scale. This is where the proof differs from a packing in a single spectral band.
+
+\subsection{Posterior pairs turn quadratic information into total variation}
+Assume $m\le\beta^{-2}$. Generate data $D$ under the prior; conditional on $D$, let $z,z'$ be independent draws from its posterior. Each marginal is still the original prior. Let $H_x=f_z(x)-f_{z'}(x)$ and $V=\TV(\pi_z,\pi_{z'})=\tfrac12\E_\mu|H_X|$. From \eqref{eq:var} and conditional independence,
+\[
+ \E H_x^2=2\E\operatorname{Var}(f_z(x)\mid D)
+ \ge\frac{\beta^2\ell_x^2}{3}.
+\]
+The prior is dominated by $g/Z$, so its second and fourth moments at $x$ are at most $\beta^2\ell_x^2/Z$ and $3\beta^4\ell_x^4/Z$. Hence
+\[
+ \E H_x^2\le\frac{2\beta^2\ell_x^2}{Z},\qquad
+ \E H_x^4\le\frac{48\beta^4\ell_x^4}{Z}\le52\beta^4\ell_x^4.
+\]
+For the fourth moment we used $|a-b|^4\le8(|a|^4+|b|^4)$, without assuming unconditional independence. H\"older interpolation gives $\E|H_x|\ge(\E H_x^2)^{3/2}/(\E H_x^4)^{1/2}\ge\beta\ell_x/40$. Minkowski's inequality in $L^2$ gives the complementary second-moment bound. Therefore
+\begin{equation}\label{eq:posterior-pair}
+ \E V\ge\frac{\beta A}{80},\qquad \E V^2\le\beta^2 A^2.
+\end{equation}
+Let $s=\beta A/160$. By splitting the expectation at $s$ and applying Cauchy--Schwarz, $\E V\le s+\sqrt{\E V^2\,\Prb(V>s)}$. Thus
+\begin{equation}\label{eq:pairtail}
+ \Prb\{V>\beta A/160\}\ge1/25600.
+\end{equation}
+The estimate is dimension-free. In particular, it is not merely a quadratic-risk lower bound incorrectly interpreted as a total-variation statement.
+
+\subsection{Amplification and minimax conclusion}
+Suppose an estimator with $m_0$ samples achieves TV accuracy $\eps$ with success $2/3$ at every $\pi\in\Pcal_0(\mu)$. Run it independently on $r=257$ disjoint batches. From the $r$ probability vectors, output any vector whose closed TV ball of radius $2\eps$ contains strictly more than half the vectors; if none exists choose an arbitrary output. If a strict majority are within $\eps$ of truth, such a vector exists and any chosen one is within $3\eps$ of truth, by intersection with the good majority and the triangle inequality. Hoeffding's bound gives failure probability at most $\delta=\exp(-r/18)<10^{-6}$, uniformly in the population.
+
+Choose $\beta=1000\eps/A$. By \eqref{eq:accuracy} it satisfies \eqref{eq:beta}. If $r m_0\le\beta^{-2}$, apply \eqref{eq:pairtail} to the amplified experiment. Include its independent random seed in the data if it is randomized; the posterior is unchanged by that seed. The uniform amplified success guarantee applies to each posterior marginal by Bayes' formula. With probability at least $1-2\delta$ both posterior populations lie within $3\eps$ of the same reported vector, and hence are within $6\eps$ of each other. But $\beta A/160=6.25\eps$, so \eqref{eq:pairtail} contradicts $2\delta<1/25600$. This proves $m_0>\beta^{-2}/257$ and completes Theorem~\ref{thm:local}. Postprocessing cannot invalidate the lower bound because the original experiment can simulate it, including its randomness.
+
+\section{Global laws, products and arbitrary correlated additive noise}
+
+\begin{theorem}[Transitive channel law]\label{thm:transitive}
+Suppose a group acts transitively by permutations on $\mathcal X$ and by permutations on $\mathcal Y$, preserving the channel: $Q(gy\mid gx)=Q(y\mid x)$. Take $\mu=\U$, the uniform distribution. If $K$ is injective, then
+\[
+ A=L=\sqrt{\Tcal},\qquad
+ m(\Pcal,\eps)=\Theta(\Tcal/\eps^2)
+ \quad\text{for }0<\eps\le\frac1{8000\sqrt{\log(4N)}}.
+\]
+Here $\Pcal$ is the full simplex and the constants are universal. The same order holds on $\Pcal_0(\U)$.
+\end{theorem}
+\begin{proof}
+The uniform input and induced output reference are invariant under the group. Both $K$ and its adjoint intertwine the induced orthogonal actions, so $G^{-1}$ commutes with the input action. The evaluation vectors $e_x$ form a single orbit; hence $\ell_x^2=\ip{e_x}{G^{-1}e_x}_\mu$ is constant, equal to its average $\Tcal$. The local lower bound follows from Theorem~\ref{thm:local}.
+
+The vector of inverse scores in \eqref{eq:scores} is basis-independent as an $H$-valued function $W(y)$: it is characterized by $\ip{f}{W(y)}_\mu=(KG^{-1}f)(y)$ for every $f\in H$. Equivariance implies $\norm{W(gy)}_{L^2(\mu)}=\norm{W(y)}_{L^2(\mu)}$. Thus the conditional second moment $\E[\sum_j W_j(Y)^2\mid X=x]$ is constant in $x$ by transitivity. Averaging at $\mu$ shows it equals $\sum_j\lambda_j^{-1}=\Tcal$. This identity holds under every population. By Parseval, the mean squared $L^2(\mu)$ error of $\widetilde f$ is at most $\Tcal/m$. Use the same clipping and normalization as before and $L^1\le L^2$; Markov's inequality for the squared error gives failure probability at most $\Tcal/(m\eps^2)$. In particular $m\ge3\Tcal/\eps^2$ suffices globally.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:productintro}]
+For independent product channels, the uniform Walsh basis $\chi_S(x)=(-1)^{\sum_{i\in S} x_i}$, $\varnothing\ne S\subseteq[k]$, satisfies $K\chi_S=\prod_{i\in S}h_i$. Independence under $M=\bigotimes M_i$ and $\E_{M_i}h_i=0$ imply orthogonality, with squared norms $\lambda_S=\prod_{i\in S}J_i$. Since $\chi_S(x)^2=1$, all $\ell_x^2$ equal $\Tcal$ in \eqref{eq:producttrace}. Theorem~\ref{thm:local} applies with $N=2^k$, and $\log(4N)=(k+2)\log2\le3k\log2$ gives the asserted accuracy constant.
+
+For the unrestricted upper bound under the moment condition, $W_S=\prod_{i\in S}(h_i/J_i)$. The exact coordinate identity
+\[
+ \E[W_S^2\mid X=x]=\prod_{i\in S}
+ \frac{J_i+(-1)^{x_i}\E_{M_i}h_i^3}{J_i^2}
+\]
+follows from $P_{i,x_i}/M_i=1+(-1)^{x_i}h_i$. If every third moment vanishes, this is $\lambda_S^{-1}$ for every $x$. The global upper-bound argument of Theorem~\ref{thm:transitive} then applies, whether or not the individual channels admit output symmetries. This recovers and strengthens the precise scope of \cite{spectral}.
+\end{proof}
+
+\begin{corollary}[Arbitrary additive cube noise]\label{cor:additive}
+Let $X\in\{-1,1\}^k$ have an unknown law and observe $Y=X\odot Z$, where $Z$ has any known law $\nu$ on the cube, independent of $X$. Use independent fresh copies of $Z$ and $X$ for each observation. Define $a_S=\E_\nu\prod_{i\in S} Z_i$. If every $a_S\ne0$ for $S\ne\varnothing$, then, uniformly for $0<\eps\le c_0/\sqrt k$,
+\begin{equation}\label{eq:additive}
+ \boxed{\quad m(\Pcal,\eps)=\Theta\left(\frac1{\eps^2}
+               \sum_{\varnothing\ne S\subseteq[k]} a_S^{-2}\right).\quad}
+\end{equation}
+If some nonconstant $a_S=0$, arbitrary populations are not identifiable and recovery at every sufficiently small accuracy is impossible.
+\end{corollary}
+\begin{proof}
+Cube multiplication acts transitively on inputs and outputs and preserves the channel. Under uniform input, $Y$ is uniform and $Z$ is independent of $Y$. Therefore $K\chi_S(y)=a_S\chi_S(y)$ and $\lambda_S=a_S^2$. Theorem~\ref{thm:transitive} proves the assertion. If $a_S=0$, the two distributions $2^{-k}(1\pm\chi_S/2)$ yield the same output and have TV distance $1/2$.
+\end{proof}
+
+\section{Hidden common reliability: one-bit information versus full recovery}
+The ProveIt hidden-common-noise theorem \cite{hidden} extends OpenAI family 119.1, the sharp soft-channel form of the Courtade--Kumar result \cite{openai119}. In this section we use only its stated balanced-summary conclusion. The sample-complexity analysis below does not require that information theorem.
+
+Let $R\in[0,1]$ have a known law, and sample a fresh independent value for each individual. Given $R$, the noise signs $Z_i$ are independent with mean $R$. The observer sees $Y=X\odot Z$ but not $R$. Write $\rho=\E R>0$ and $r_d=\E R^d$, $d\ge1$. Since $a_S=r_{|S|}>0$, Corollary~\ref{cor:additive} immediately yields the following law.
+\begin{theorem}[Hidden common-noise trace]\label{thm:common}
+Uniformly for all such reliability laws (which may vary with $k$) and $0<\eps\le c_0/\sqrt{k}$, the sample complexity of recovering the entire population is
+\begin{equation}\label{eq:common}
+ m(\Pcal,\eps)=\Theta\big(\eps^{-2}F_k\big),\qquad
+ F_k=\sum_{d=1}^k\binom{k}{d}\,(\E R^d)^{-2}.
+\end{equation}
+At fixed mean reliability $\rho\in(0,1]$, the exact extremal values of the functional $F_k$ are
+\begin{equation}\label{eq:extremes}
+ \rho^{-2}(2^k-1)\ \le\ F_k\ \le\ (1+\rho^{-2})^k-1.
+\end{equation}
+The left endpoint is achieved by $R=1$ with probability $\rho$ and $R=0$ otherwise; the right endpoint is achieved by constant $R=\rho$. For $k\ge2$ and $0<\rho<1$ these are the only equality laws for the respective endpoints.
+\end{theorem}
+\begin{proof}
+Formula \eqref{eq:common} is \eqref{eq:additive}. Since $R^d\le R$ and $x\mapsto x^d$ is convex on $[0,1]$, we have $\rho^d\le r_d\le\rho$. Sum their inverse-square bounds to get \eqref{eq:extremes}. Equality for $d=2$ forces $R\in\{0,1\}$ almost surely for the minimum, and constant $R$ for the maximum. Both laws meet all the corresponding bounds simultaneously. The statements of exact extrema concern $F_k$, not the unknown universal constants in the minimax sample count.
+\end{proof}
+
+\paragraph{Identical optimal binary information.} For a separate task take $X$ uniform and an auxiliary balanced randomized sign $U$, formed from $X$ before independent channel randomness. Write $\psi(t)=((1+t)/2)\log(1+t)+((1-t)/2)\log(1-t)$, with continuous endpoint values. The catalogued hidden-noise theorem \cite{hidden} asserts the exact optimal profile
+\[
+ \sup_{U:\,I(U;X)=I_0,\,\E U=0} I(U;Y)
+ =\psi\big(\rho\psi^{-1}(I_0)\big),\qquad 0\le I_0\le\log 2,
+\]
+attained by a soft coordinate. Thus channels with the same $\rho$ have identical optimal balanced one-bit information for every initial information $I_0$, while \eqref{eq:extremes} gives exponentially different population-learning costs. This comparison assumes the source result as requested. It does not assert equality of the information in every fixed summary, or of other channel capacities.
+
+For example, at $\rho=1/2$ the three following reliability laws all have the same optimal balanced one-bit information profile. Their full recovery costs are governed by distinct exact expressions:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Reliability law & $F_k$\\
+\midrule
+$R\equiv1/2$ & $5^k-1$\\
+$R$ uniform on $[0,1]$ & $2^{k-2}(k^2+5k+4)-1$\\
+$\Prb(R=0)=\Prb(R=1)=1/2$ & $4(2^k-1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The uniform-reliability identity follows from $r_d=1/(d+1)$ and the first two moments of a $\operatorname{Bin}(k,1/2)$ variable. In particular, the sample-complexity ratio of constant reliability to preserve-or-resample reliability is $\Theta((5/2)^k)$ at every shared admissible accuracy. At equal means, the common environmental dependence can make total population learning exponentially easier without improving the optimal balanced one-bit information.
+
+\subsection{The endpoint controls the exponential base}
+\begin{theorem}[Endpoint law and polynomial correction]\label{thm:endpoint}
+Fix the reliability law independently of $k$. Let $r=\operatorname{ess\,sup}R>0$ and $p=1/(1+r^2)$. Then
+\[
+ \lim_{k\to\infty}(F_k+1)^{1/k}=1+r^{-2}.
+\]
+Suppose additionally that for some $a>0$ and $\gamma\ge0$,
+\begin{equation}\label{eq:tail}
+ \Prb\{R/r\ge1-u\}\sim a u^\gamma\qquad(u\downarrow0).
+\end{equation}
+Then
+\begin{equation}\label{eq:asymptotic}
+ F_k\sim\frac{(pk)^{2\gamma}}{a^2\Gamma(\gamma+1)^2}
+                   (1+r^{-2})^k.
+\end{equation}
+Consequently $m(\Pcal,\eps)=\Theta(\eps^{-2}k^{2\gamma}(1+r^{-2})^k)$ throughout the high-accuracy range, with law-dependent constants in this last display. When $\gamma=0$, $a$ is exactly the atom at the essential maximum.
+\end{theorem}
+\begin{proof}
+The upper bound $r_d\le r^d$ gives $F_k+1\ge(1+r^{-2})^k$. For $0<\zeta<r$, the probability $w=\Prb(R\ge r-\zeta)>0$ gives $r_d\ge w(r-\zeta)^d$ and therefore $F_k+1\le w^{-2}(1+(r-\zeta)^{-2})^k$. Take $k$th roots, then $\zeta\downarrow0$.
+
+For the second assertion put $B=R/r$ and $b_d=\E B^d$, $b_0=1$. Integration of the tail gives $b_d=d\int_0^1 t^{d-1}\Prb(B\ge t)\,dt$ for $d\ge1$ (the distinction between strict and weak inequalities is immaterial for this integral). Substituting $s=d(1-t)$ and using \eqref{eq:tail} gives
+\[
+ d^\gamma b_d\longrightarrow a\int_0^\infty e^{-s}s^\gamma\,ds
+ =a\Gamma(\gamma+1).
+\]
+For completeness, on $s\le u_0d$ with fixed sufficiently small $u_0>0$, the integrand after multiplication by $d^\gamma$ is bounded by $C e^{-s/2}s^\gamma$ for $d\ge2$. On $s>u_0d$ its integral is bounded by $d^\gamma(1-u_0)^d$; this tends to zero. Dominated convergence gives the limit, also for $\gamma=0$.
+
+Let $D_k\sim\operatorname{Bin}(k,p)$. The binomial theorem yields the exact tilted identity
+\[
+ F_k+1=(1+r^{-2})^k\E[b_{D_k}^{-2}].
+\]
+By the moment asymptotic, $b_d^{-2}\sim d^{2\gamma}/(a^2\Gamma(\gamma+1)^2)$ and $b_d^{-2}\le C(d+1)^{2\gamma}$ for all $d\ge0$. Since $D_k/k\to p$ in probability, bounded convergence in probability of $k^{-2\gamma}b_{D_k}^{-2}$ (uniformly bounded by $C2^{2\gamma}$) proves \eqref{eq:asymptotic}. The subtraction of one is negligible since the base exceeds one. The minimax conclusion follows from Theorem~\ref{thm:common}; no leading constant for the minimax count is asserted.
+\end{proof}
+
+The rate depends on the most reliable environmental values, not the mean reliability that controls optimal balanced one-bit information. For a concrete family, $R/r$ with density $\gamma(1-t)^{\gamma-1}$ for $\gamma>0$ has tail exactly $u^\gamma$ and exhibits the full polynomial correction $k^{2\gamma}$.
+
+\section{Application to grouped deletion traces}\label{sec:deletion}
+The ProveIt grouped trace and spectral-trace papers \cite{deletion,spectral} represent each latent bit by one of two known equal-length seed words. For each individual, $b$ independent deletion traces of its entire word are observed; in the segmented experiment all original seed-block boundaries are supplied. Conditional on the latent choices, seed outputs are independent, and the two possible laws in each block are the corresponding $b$-fold trace laws. This is exactly the product binary experiment. Hence Theorem~\ref{thm:productintro} closes the gap uniformly in $b$, at high accuracy, including intermediate-noise regimes and distinct seed types in different blocks. If the block boundaries are discarded, only the lower bound is asserted, by postprocessing.
+
+\paragraph{Explicit transition.} Take the two-bit seeds $01,10$ and independent retention probability $p_0\in(0,1)$. One trace identifies the seed only if both bits survive; otherwise its distribution conditional on the nonidentifying event is the same for both seeds. With $b$ traces, the reveal probability is $J_b=1-(1-p_0^2)^b$. The score $h$ is $0$ for ambiguous outcomes and $\pm1$ for identifying outcomes, so the third moment vanishes. Thus for any $b\ge1$,
+\[
+ m_{\rm seg}(k,b,\eps)=\Theta\big(\eps^{-2}((1+J_b^{-1})^k-1)\big).
+\]
+Relative to clean full-distribution learning, the trace functional has overhead bounded by a constant if and only if $k(1-J_b)=O(1)$ along a growing-$k$ sequence. Indeed $(1+J_b^{-1})/2=1+(1-J_b)/(2J_b)$, and if $k(1-J_b)=O(1)$ then $J_b\to1$; conversely $\log((1+J_b^{-1})/2)\ge (1-J_b)/2$ for $J_b\le1$ (differentiate or use $1/J_b\ge1+(1-J_b)$ and $-\log J_b\ge1-J_b$ together with AM--GM). The critical group size is $b=(\log k)/[-\log(1-p_0^2)]+O(1)$. If $k(1-J_b)\to\tau<\infty$, the ratio of the inverse trace to $2^k$ tends to $e^{\tau/2}$. This is a trace ratio, not a sharp leading constant for the minimax count.
+
+\paragraph{Imported hard seed premise.} The inspected web catalog 122.3 \cite{openai122} asserts that at fixed deletion probability $q\in(0,1)$, the worst-case number of ordinary traces of a length-$l$ word for reconstruction with success $2/3$ is at least $l^{c\log(q^3\log l)}$ eventually, for every $0<c<1/(4\log2)$. The standard maximum-likelihood argument in \cite{deletion,spectral} gives seed pairs $u,v$ of length $l$ with squared Hellinger distance (convention $1-\sum\sqrt{PQ}$)
+\[
+ d_0\le \exp(-c'\log l\log\log l),\qquad 0<c'<1/(4\log2).
+\]
+Indeed, if all distinct seed pairs had distance at least $d_*$, the maximum-likelihood decoder with $t$ samples has error at most $2^l e^{-td_*}$ by the square-root likelihood ratio and a union bound. Comparing its sufficient $t=\lceil(l\log2+\log3)/d_*\rceil$ with the imported lower bound, then taking a slightly larger $c>c'$, gives the displayed conclusion.
+
+Use the two superseeds $uv,vu$, with their two internal segments visible. For $P=\mathcal D_q(u)^{\otimes b}$ and $Q'=\mathcal D_q(v)^{\otimes b}$ the two output laws are $P\otimes Q'$ and $Q'\otimes P$, symmetric by factor exchange. Their discrimination satisfies $J_b\le 2[1-(1-d_0)^{2b}]\le4bd_0$: Hellinger affinities multiply and the score discrimination of any two laws is at most twice their squared Hellinger distance, by comparing the summands. Theorem~\ref{thm:productintro} yields the exact segmented scale $\eps^{-2}((1+J_b^{-1})^k-1)$ for these actual channels, not just a one-sided base bound. For very strong noise the older strong-noise theorem already matched this scale; the improvement here concerns the uniform validity beyond that regime. The lower bound transfers to ordinary concatenated traces. We do not claim a matching unsegmented upper bound. The hard-pair existence uses web 122.3; the law for every specified pair of channels is independent of it.
+
+\section{Scope, proof audit, and related literature}
+
+\paragraph{What has been established.} The lower bound controls each inverse-Fisher evaluation direction simultaneously; the posterior-pair fourth-moment argument is what makes the resulting minimax bound genuinely a TV result. For products, all leverage scores coincide, recovering the inverse trace rather than its largest band. For general local finite experiments the average leverage is the natural $\ell^1$ quantity. The exact hidden-common-noise functional and endpoint asymptotics then follow without new analytic conjectures. The comparison to balanced one-bit information assumes the published-in-catalog statement, as requested.
+
+\paragraph{Limitations.} The accuracy range shrinks like $1/\sqrt{k}$ on the cube (with conservative constants), and the local finite-channel range additionally involves $A/L$. We neither settle fixed-accuracy recovery for arbitrary moderately noisy product channels nor prove a global matching law for arbitrary asymmetric channels. The prior is supported on full-support distributions, and is used only as a lower-bound device. No efficient general inversion of an implicitly described channel is claimed. Observations are independent across individuals; a single latent reliability sampled once for an entire data set would be a different model. The results do not imply a leading minimax constant or the existence of a polynomial-time trace decoder at small group sizes.
+
+\paragraph{Relation to existing techniques.} The integration-by-parts step is a classical Bayesian Cram\'er--Rao/van Trees inequality \cite{gill}. Use of Fisher information for statistical lower bounds is standard; related work in local privacy includes \cite{barnes}. We do not claim that inequality, Gaussian priors, or Fourier inversion themselves as new. The proposed contribution is the uniform finite-alphabet all-direction TV result with its explicit validity regime and applications, in particular removal of the growing losses in \cite{spectral}. Classical full-distribution estimation under $\ell^1$ loss includes \cite{han}. The population-recovery literature also frequently uses simultaneous per-atom absolute accuracy ($\ell^\infty$), for example \cite{poly}; that task is different from total variation and can have much lower sample requirements. A targeted search for inverse-Fisher total-variation local minimax laws and noisy full-distribution population recovery located related techniques and metrics but did not establish literature priority for the exact present statements. A paper-level proof is given here; no external peer review or proof-assistant verification has been performed.
+
+\paragraph{Source status.} Both the root catalog and its \texttt{web} subdirectory were inspected via GitHub on December 3, 2026. We read the source texts of the spectral-trace and hidden-common-noise packages, the root result statements for grouped deletion traces, and the web statements 119.1 and 122.3 (also the uniform reconstruction result 122.1 for context). The catalog itself explicitly distinguishes claimed paper proofs from independent certification. The finite-channel arguments in this manuscript are self-contained and do not need a new AI theorem as an axiom. Only the one-bit comparison and the hard growing seed existence use the identified assumptions. The accompanying source manifest records exact paths and blob IDs returned by GitHub. The code checks finite-dimensional identities and explicit formulas, not the universal minimax proof.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{spectral} ProveIt, \emph{The spectral-trace law for noisy population recovery}, Dec. 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/circuits-query-complexity-and-learning/spectral_population_recovery_2026-12-02/paper.tex}{LaTeX source}.
+\bibitem{hidden} ProveIt, \emph{Sharp One-Bit Information Bounds for Hidden Common Noise}, Nov. 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/probability-and-statistical-mechanics/hidden_common_noise_research/paper.tex}{LaTeX source}.
+\bibitem{deletion} ProveIt, \emph{Near-exponential barriers to population recovery from polynomially many traces per individual}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/circuits-query-complexity-and-learning/deletion_population_research}{Research package}.
+\bibitem{openai119} OpenAI, \emph{Sharp binary-information contraction on the discrete cube}, Sept. 24, 2026. ProveIt web catalog \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/119-the-courtade-kumar-and-hellinger/119.1-sharp-binary-information-contraction.md}{119.1}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Sharp-binary-information-contraction-on-the-discrete-cube-September-24-2026/build/main.tex}{pinned original source}.
+\bibitem{openai122} OpenAI, \emph{Quantitative lower bounds for trace reconstruction}, Sept. 24, 2026. ProveIt web catalog \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/122-quantitative-trace-reconstruction/122.3-quantitative-lower-bounds-for-trace.md}{122.3}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/quantitative-lower-bounds-for-trace-reconstruction-September-24-2026/build/main.tex}{pinned original source}.
+\bibitem{gill} R. D. Gill and B. Ya. Levit, \emph{Applications of the van Trees inequality: a Bayesian Cram\'er--Rao bound}, Bernoulli 1 (1995), 59--79. \href{https://doi.org/10.2307/3318681}{DOI}.
+\bibitem{barnes} L. P. Barnes, W.-N. Chen, and A. \"Ozg\"ur, \emph{Fisher information under local differential privacy}, 2020. \url{https://arxiv.org/abs/2005.10783}.
+\bibitem{han} Y. Han, J. Jiao, and T. Weissman, \emph{Minimax estimation of discrete distributions under $\ell_1$ loss}, IEEE Trans. Inf. Theory, 2015. \href{https://doi.org/10.1109/TIT.2015.2478816}{DOI}.
+\bibitem{poly} Y. Polyanskiy, A. T. Suresh, and Y. Wu, \emph{Sample complexity of population recovery}, COLT 2017, PMLR 65. \url{https://proceedings.mlr.press/v65/polyanskiy17a.html}.
+\end{thebibliography}
+\end{document}

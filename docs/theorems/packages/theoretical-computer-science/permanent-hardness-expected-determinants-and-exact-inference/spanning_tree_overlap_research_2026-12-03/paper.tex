@@ -1,0 +1,358 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[letterpaper,hmargin=0.95in,vmargin=0.87in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Exact complexity of spanning-tree overlap}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\tr}{tr}
+\title{Exact complexity of random spanning-tree overlap\\[3pt]\large A fixed-fugacity dichotomy, permanent encodings exponentially close to uniformity, and a deterministic approximation scheme}
+\author{AI-assisted mathematical research note}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $T,U$ be independent weighted spanning trees of the \emph{same} complete graph on $N$ vertices, with positive edge weights $w,v$. Although the two individual laws have determinant normalizers and exact polynomial-time samplers, their overlap generating function $H_\lambda(w,v)=\E[\lambda^{|T\cap U|}]$ has a different complexity. For every fixed rational $\lambda\ge0$, $\lambda\ne1$, exact evaluation is \#P-hard by a single exact-value query, even when every edge weight lies in $[1-2^{-N^2},1]$ and the second weight vector is fixed in advance as a function of $N$ and $\lambda$. This includes the disjointness probability at $\lambda=0$. Assuming the Anthropic arithmetic and border-circuit lower bounds catalogued in ProveIt (AF-V01, AF-V02), the exact rational function and its polynomial numerator respectively require $N^{\Omega((\log N)^{1/3})}$ gates (the latter even in border complexity). The lower bounds hold on every nonempty near-uniform weight box, however small. An explicit two-anchor gadget yields the identity $(\lambda-1)^m\per X$ as a highest-weight coefficient on $2m+2$ vertices. A balanced-digit encoding moves the entire reduction into one positive query. For every fixed nonnegative integer $j$, the same hardness holds for $\Prb(|T\cap U|=j)$; by contrast all fixed-order moments are easy. A four-exterior-algebra dynamic program evaluates the full overlap law in $2^{O(N)}$ arithmetic operations. Combining it with an exact uniform-tree recurrence gives a deterministic fully polynomial relative approximation scheme on $[1-2^{-N},1]$, including at every requested overlap probability. These results separate exact algebraic complexity from sampling and finite-precision approximation in a particularly simple determinantal model. The deductions are proved here; the cited recent circuit lower bounds are assumed as requested, not independently certified.
+\end{abstract}
+
+\section{Results and mathematical context}
+Write $E=E(K_N)$, $r=N-1$, and let $\cT_N$ be its labelled spanning trees. For $w=(w_e)_{e\in E}$ define
+\begin{equation}\label{eq:Z}
+ Z(w)=\sum_{T\in\cT_N}w(T),\qquad w(T)=\prod_{e\in T}w_e.
+\end{equation}
+For positive weights the probability of $T$ is $w(T)/Z(w)$. For independent $T,U$ with respective weights $w,v$, put $K=|T\cap U|$, and set $0^0=1$. Define the polynomials and rational functions
+\begin{align}
+ F_\lambda(w,v)&=\sum_{T,U\in\cT_N}w(T)v(U)\lambda^{|T\cap U|},\label{eq:F}\\
+ H_\lambda(w,v)&=\frac{F_\lambda(w,v)}{Z(w)Z(v)}=\E[\lambda^K],\label{eq:H}\\
+ F^{[j]}(w,v)&=[\lambda^j]F_\lambda(w,v),\quad
+ H^{[j]}(w,v)=\frac{F^{[j]}(w,v)}{Z(w)Z(v)}.\label{eq:prob}
+\end{align}
+$F_\lambda$ is homogeneous of degree $r$ separately in $w,v$ and multiaffine in each. All polynomials are defined even for signed or formal weights. Only the positive box is a probabilistic input domain.
+
+\begin{theorem}[Fixed-fugacity dichotomy]\label{thm:main}
+Fix a rational $\lambda\ge0$. If $\lambda=1$, then $H_1=1$ and $F_1=Z(w)Z(v)$ are polynomial-time computable. Otherwise:
+\begin{enumerate}
+\item There is a polynomial-time one-query metric reduction from the $m\times m$ zero--one permanent to exact evaluation of $H_\lambda$ on $K_{2m+2}$ with rational weights in $[1-2^{-N^2},1]$. The vector $v$ in that query depends only on $m,\lambda$, not on the permanent input. The same statement holds for exact evaluation of $F_\lambda$.
+\item Under AF-V01, for some $c_\lambda>0$ and all sufficiently large even $N$, every real straight-line arithmetic circuit with gates $+,-,\times,/$ computing $H_\lambda$ exactly on $[1-\delta_N,1]^{2|E|}$ has at least
+\[
+ N^{c_\lambda(\log_2 N)^{1/3}}
+\]
+ gates, for \emph{any} $0<\delta_N<1$. The circuit may be nonuniform and use arbitrary real constants. The same lower bound holds for exact circuits computing $F_\lambda$.
+\item Under AF-V02 the polynomial family $F_\lambda$ has the same superpolynomial lower bound in division-free border arithmetic complexity over $\R$.
+\end{enumerate}
+The bit reduction is unconditional apart from the standard use of Valiant's permanent theorem to conclude \#P-hardness. Parts 2--3 are conditional on the catalogued lower bounds.
+\end{theorem}
+
+\begin{theorem}[Individual overlap probabilities]\label{thm:coeff}
+For every fixed integer $j\ge0$, the conclusions of Theorem~\ref{thm:main}(1)--(3), with $F^{[j]},H^{[j]}$ in place of $F_\lambda,H_\lambda$, hold on $N=2m+2+j$. More generally the explicit reduction from an $m\times m$ permanent works for any $m\ge1,j\ge0$ with this value of $N$. The bit postprocessing and the arithmetic overhead are polynomial in $N$. Thus for $j$ growing with $N$ the conditional lower bound is still $N^{\Omega((\log N)^{1/3})}$ whenever $m=\Theta(N)$.
+\end{theorem}
+
+\begin{theorem}[Exact and approximate upper bounds]\label{thm:upper}
+For arbitrary positive rational weights and rational $\lambda\ge0$, exact evaluation of $F_\lambda,H_\lambda$ and of the full overlap distribution takes $2^{O(N)}\poly(L)$ bit operations and space, where $L$ is the binary input length (including $\lambda$ when appropriate). For weights in $[1-2^{-N},1]$ there is a deterministic FPTAS for $H_\lambda$ and for each $H^{[j]}$, with running time polynomial in $L,N,1/\eps$; it returns zero exactly if the target is zero. In addition, for any fixed $0<a\le b<\infty$ and fixed $\lambda\ge0$, there is an FPRAS for $H_\lambda$ on $[a,b]^{2|E|}$, using $O_{a,b,\lambda}(\eps^{-2}\log(1/\eta))$ independent tree samples for failure probability $\eta$, with polynomial expected bit work per sample. Here $0<\eps,\eta<1$.
+\end{theorem}
+
+The exact lower and upper bounds concern different computational models; no matching exponential lower bound in the bit model is asserted. In particular, \#P-hardness is not a proof of a deterministic time lower bound without a complexity assumption. The two recent arithmetic bounds are used in their stated algebraic model, not as Boolean lower bounds.
+
+\paragraph{What is imported.} The ProveIt repository's \texttt{docs/theorems/web} catalog states AF-V01 and AF-V02 as follows \cite{af}: for an absolute $c>0$, every sufficiently large $m\times m$ permanent over any characteristic-zero field requires more than $m^{c(\log_2 m)^{1/3}}$ arithmetic gates, also for approximating circuits in the indicated Laurent-series sense. We use the real case and the ordinary division-free Laurent-series approximation model. The underlying source is Anthropic's arithmetic-circuit-lower-bounds project at the snapshot named in the catalog. Its gate count includes inputs and constants; subtraction is simulated with a constant $-1$ and addition/multiplication, so our polynomial overhead bounds account for the stated model. We assume these statements, as requested, rather than rechecking them. The ordinary \#P-completeness of the zero--one permanent is Valiant's theorem \cite{valiant}.
+
+The internal package \emph{Exact common bases below the exponential scale} \cite{common} studies products of selected determinants, including common spanning trees with pinned edge labels. This note pursues a different question: independent trees on one fixed, complete, simple graph, a fixed soft interaction (or a specified overlap size), and near-uniform weights. It does not require that package's conditional Boolean tensor-contraction algorithm. The determinant-product viewpoint motivates our four-exterior-algebra upper bound; the new signed two-anchor gadget supplies the lower bound. The web catalog was inspected, including the OpenAI family index, the AxiomMath number-theory statements, and the specific Anthropic circuit theorem statements and model definitions. A related classical line studies the distribution of the overlap for uniform trees; Moon's formula and the work of B\'{o}na and Wagner \cite{bona} give its Poisson limit. The exact polynomial-time uniform recurrence below is consistent with that work. We distinguish an explicit new derivation from a certified claim of literature priority: the latter is not established by our limited prior-art search.
+
+\section{A signed two-anchor gadget}\label{sec:gadget}
+The central identity has only a linear blowup in vertex count. It is independent of the complexity assumptions.
+\begin{lemma}[Two-anchor permanent identity]\label{lem:gadget}
+For $m\ge1$ and $j\ge0$ let $N=2m+2+j$. There are edge-weight vectors $A_X(z),B(z)$ on $K_N$, whose entries are drawn from $\{0,1,-m,z\}$ and the entries of an $m\times m$ matrix $X$, with $B$ independent of $X$, such that, for $k=2(m+1+j)$,
+\begin{equation}\label{eq:identity}
+ [z^k]F_\lambda(A_X(z),B(z))=\lambda^j(\lambda-1)^m\per X.
+\end{equation}
+The degree in $z$ on the left before extraction is at most $k$. The identity holds over $\Z[X,\lambda]$.
+\end{lemma}
+\begin{proof}
+Use two anchors $a,b$, left vertices $l_1,\ldots,l_m$, right vertices $r_1,\ldots,r_m$, and $j$ extra vertices $h_1,\ldots,h_j$. In each weight vector unspecified edges receive weight zero. The full table is:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Edge & $A_X(z)$ & $B(z)$\\
+\midrule
+$ab$ & $z$ & $0$\\
+$a r_t$ ($1\le t\le m$) & $z$ & $0$\\
+$b l_i$ ($1\le i\le m$) & $0$ & $z$\\
+$a l_1$ & $0$ & $z$\\
+$l_i r_t$ & $X_{it}$ & $1$\\
+$b r_t$ & $0$ & $-m$\\
+$a h_s$ ($1\le s\le j$) & $z$ & $z$\\
+all other edges & $0$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The $z$-edges in each law are distinct and form a tree on its anchor component, with all other vertices isolated. There are $m+1+j$ such edges per law. Since an individual edge occurs at most once per tree, the coefficient of $z^k$ forces \emph{all} of them in both trees. In the first tree the anchors, right vertices and extra vertices are joined. The remaining left vertices must each attach by exactly one edge $l_i r_{f(i)}$, for an arbitrary map $f:[m]\to[m]$. Its residual weight is $\prod_i X_{i,f(i)}$. In the second tree the anchors, left vertices and extra vertices are joined. Each right vertex $r_t$ independently attaches to $l_i$ (weight $1$) or to $b$ (weight $-m$). No other choice makes a tree with all its forced edges.
+
+The forced edges of the two laws intersect in exactly the $j$ edges $a h_s$. No optional edge of one law is a forced edge of the other. For fixed $f$, put $d_t=|f^{-1}(t)|$. Exactly $d_t$ of the $m$ left attachment choices for $r_t$ overlap the first tree, and the dummy choice $b r_t$ does not overlap. Their signed fugacity sum is
+\[
+ (m-d_t)+\lambda d_t-m=(\lambda-1)d_t.
+\]
+Multiplying across the independent right attachments and the common forced edges, then summing over $f$, gives
+\[
+ \lambda^j(\lambda-1)^m
+ \sum_{f:[m]\to[m]}\prod_{i=1}^m X_{i,f(i)}\prod_{t=1}^m d_t.
+\]
+The product of all $d_t$ is nonzero precisely when $f$ is onto. Since both sets have size $m$, such an $f$ is a permutation and all $d_t=1$. This proves the identity as a polynomial, with no positivity requirement on intermediate weights.
+\end{proof}
+
+\begin{corollary}[Hard individual coefficient]\label{cor:coeff}
+With the same gadget,
+\begin{equation}\label{eq:coeffidentity}
+ [z^k]F^{[j]}(A_X(z),B(z))=(-1)^m\per X.
+\end{equation}
+For $j=0$, Lemma~\ref{lem:gadget} gives the entire fixed-fugacity family, including $\lambda=0$.
+\end{corollary}
+\begin{proof}
+Extract the coefficient of $\lambda^j$ in \eqref{eq:identity}. It is the constant term of $(\lambda-1)^m$.
+\end{proof}
+
+\paragraph{Why the dummy edge matters.} Contracting two different marked stars makes each of the two tree laws a partition-matroid choice. Without the dummy choice, the second law contributes $m+(\lambda-1)d_t$, mixing all functions $f$. The weight $-m$ removes the constant term simultaneously at every right vertex. Using two anchors, rather than a single shared root, ensures the dummy never overlaps the first tree. This is why the construction remains valid even at the zero fugacity, where sharing a single forced edge would destroy the reduction.
+
+\section{From signed weights to a positive box}\label{sec:interpolation}
+We now make the signed gadget usable on an arbitrarily small positive box. Fix one of the target numerator polynomials $P=F_\lambda$ with $j=0,\lambda\ne1$, or $P=F^{[j]}$. Let $D=2r$. The target identity has the form
+\begin{equation}\label{eq:generic}
+ [z^k]P(A_X(z),B(z))=\gamma\per X,
+ \qquad \gamma\in\Q\setminus\{0\}.
+\end{equation}
+Here $\gamma=(\lambda-1)^m$ or $(-1)^m$. Let $G=P/(Z(w)Z(v))$ be the corresponding probability statistic.
+
+\begin{lemma}[Local interpolation]\label{lem:local}
+For any real $0<\delta<1$, exact evaluation of $G$ on the box $[1-\delta,1]^{2|E|}$ computes the permanent on $(0,1)^{m^2}$ using $O(N^2)$ evaluations and polynomially many arithmetic operations. The calls have inputs affine in $X$, and all other constants depend only on $m,j,\lambda,\delta$.
+\end{lemma}
+\begin{proof}
+Let $c=1-\delta/2$ and define
+\begin{equation}\label{eq:homotopy}
+ Q(t,z)=P\big(c\one+t(A_X(z)-c\one),\ c\one+t(B(z)-c\one)\big).
+\end{equation}
+It has $t$-degree at most $D$ because $P$ has total degree $D$; it has $z$-degree at most $k$ because only the $k$ occurrences of the forced weight in the two vectors can involve $z$, and $P$ is multiaffine in each. For $z\in[0,1]$ and $X\in(0,1)^{m^2}$, all target weights are between $-m$ and $1$. Choose $D+1$ distinct positive $t_i<\delta/(4(m+2))$ and $k+1$ distinct $z_l\in[0,1]$. Every evaluation lies strictly between $1-\delta$ and $1$, so it is a legal call. The matrix-tree theorem computes $Z(w),Z(v)$ as reduced Laplacian determinants in polynomial arithmetic complexity, and therefore one call to $G$ yields $Q(t_i,z_l)$ after multiplication by these two determinants.
+
+Tensor-product Lagrange interpolation expresses $[z^k]Q(1,z)$ as a linear combination of the $(D+1)(k+1)$ evaluations, with constants independent of $X$. By \eqref{eq:generic} this is $\gamma\per X$. Since $D,k=O(N)$, the claimed cost follows. If the oracle is for $P$ itself, no normalization multiplication is necessary.
+\end{proof}
+
+\begin{proposition}[Conditional exact circuit lower bound]\label{prop:arithmetic}
+Assume AF-V01 over $\R$. For every choice of positive box width $\delta_N<1$, circuits computing $G$ on the box as above satisfy a lower bound $m^{\Omega((\log m)^{1/3})}/\poly(N)$. In particular, if $m=\Theta(N)$, this is $N^{\Omega((\log N)^{1/3})}$.
+\end{proposition}
+\begin{proof}
+Suppose a straight-line circuit with $s$ gates, including division gates defined on the input box, computes $G$ there. Lemma~\ref{lem:local} and polynomial-size determinant circuits give a real rational straight-line circuit of size $S=\poly(N)(s+1)$ which computes $\per X$ for every $X$ in the open cube $(0,1)^{m^2}$. Equality there implies equality as rational functions. We must not simply assume division-free lower bounds apply to circuits with division. Here is an explicit division-removal argument.
+
+Choose $X_0$ in the open cube at which every denominator in the composed circuit is nonzero (the circuit is defined there; choosing a generic such point also suffices). Substitute $X=X_0+uY$ for a formal parameter $u$. At every gate maintain its coefficients of $u^0,\ldots,u^m$. Addition costs $O(m)$ gates and convolution multiplication costs $O(m^2)$. At a division by a series $b(u)$ with nonzero constant term $b_0$, the truncated inverse coefficients satisfy
+\[
+ h_0=b_0^{-1},\qquad h_i=-b_0^{-1}\sum_{l=1}^i b_l h_{i-l}.
+\]
+$b_0$ is a real constant, independent of $Y$. Thus the whole truncated computation is division-free with arbitrary real constants and costs $O(m^2S)$ gates. The output polynomial has total degree $m$, so $\per(X_0+uY)$ is exactly its truncated series. Setting $u=1$, then $Y=X-X_0$, gives a division-free circuit for the permanent. AF-V01 bounds its size below by $m^{c(\log_2 m)^{1/3}}$. Polynomial overhead can be absorbed into a smaller positive constant in the exponent when $m=\Theta(N)$. The same proof for $P$ just omits the two determinants.
+\end{proof}
+
+\begin{proposition}[Conditional border lower bound]\label{prop:border}
+Assume AF-V02 over $\R$. The division-free Laurent-series border circuit complexity of $P$ satisfies the same asymptotic bound as in Proposition~\ref{prop:arithmetic}.
+\end{proposition}
+\begin{proof}
+Apply the polynomial operations of Lemma~\ref{lem:local} directly to approximating circuits for the polynomial $P$. More explicitly, if their output is $P+O(\xi)$ in the formal Laurent-series sense (with the nonnegative output valuation understood), perform each of the $O(N^2)$ affine substitutions in $w,v$ and combine their outputs by the constant Lagrange coefficients. Substitution and addition preserve the constant output term and the positive-order error. Scaling by $1/\gamma$ yields a Laurent-series approximating circuit for $\per X$ of polynomially related size. AF-V02 gives the bound. This is a statement about formal border complexity of the polynomial, not a numerical approximation lower bound for $G$ on a positive box.
+\end{proof}
+
+\section{A single exact rational query}\label{sec:digits}
+Interpolation already gives polynomial-time Turing hardness. A signed-digit argument yields the stronger one-query claim, with the second distribution fixed independently of $X$.
+
+\begin{lemma}[Balanced digit extraction]\label{lem:digit}
+Suppose $R(t,z)\in\Z[t,z]$ has $\deg_t R\le D$, $\deg_z R\le k$, and every coefficient has absolute value at most $M$. Let $B$ be an integer greater than $2M+1$, $J=D+(D+1)k$. From the exact rational value $R(B^{-1},B^{-(D+1)})$ one can recover every coefficient in time polynomial in $D,k,\log B$ and the bit length of that value.
+\end{lemma}
+\begin{proof}
+Write $R(t,z)=\sum_{i=0}^D\sum_{l=0}^k a_{il}t^iz^l$. The integer
+\[
+ I=B^J R(B^{-1},B^{-(D+1)})
+   =\sum_{i,l} a_{il}B^{J-i-(D+1)l}
+\]
+ has one digit per pair: $i+(D+1)l$ uniquely identifies it. Take the least nonnegative residue of $I$ modulo $B$, replace it by the representative in $(-B/2,B/2]$, subtract it, then divide exactly by $B$. This recovers the least significant signed coefficient, even for negative $I$. Iterating through $J+1$ digits recovers the array. The bound $|a_{il}|<B/2$ prevents carries from corrupting the recovery. Intermediate integers have $O(J\log B+\log(J+1))$ bits. All operations use exact integer arithmetic.
+\end{proof}
+
+\begin{proof}[Proof of the one-query assertions in Theorems~\ref{thm:main} and~\ref{thm:coeff}]
+Let $X\in\bits^{m\times m}$. Use the homotopy \eqref{eq:homotopy} with $c=1$ instead of its interior value. If $P=F_\lambda$ write $\lambda=p/q$ in nonnegative relatively prime integers with $q\ge1$; put $Q_0=q^r$ and $C_0=\max(1,p,q)^r$. If $P=F^{[j]}$, use $Q_0=C_0=1$. Define $R(t,z)=Q_0Q(t,z)$; it has integer coefficients. Every factor $1+t(A_e(z)-1)$ or $1+t(B_e(z)-1)$ has coefficient $\ell^1$-norm at most $m+3$ (the possible target values are $0,1,-m,z,0$ or $1$ from $X$). There are $D$ factors per tree pair and at most $N^{2(N-2)}$ tree pairs by Cayley's formula. After clearing $q^r$ the coefficient of the tree-pair fugacity is at most $C_0$. Consequently the coefficient $\ell^1$-norm, and hence every coefficient's absolute value, is bounded by the explicit integer
+\begin{equation}\label{eq:M}
+ M=N^{2(N-2)}C_0(m+3)^D.
+\end{equation}
+Choose a power of two $B>\max\{2M+1,(m+2)2^{N^2}\}$. This can be constructed with polynomial bit length. Set $t=B^{-1}$, $z=B^{-(D+1)}$, and take the two weight vectors in \eqref{eq:homotopy}. Every coordinate lies in $[1-2^{-N^2},1]$: it is at most $1$, and its decrease from $1$ is at most $(m+1)/B$. In particular all coordinates are positive, including the dummy edges. The second vector is computed without $X$ because $B(z)$ and the base $B$ are independent of $X$.
+
+Ask for one exact rational value of $G$ at this input. Compute $Z(w)Z(v)$ by exact rational determinants and multiply the answer by it and by $Q_0$ to obtain $R(B^{-1},B^{-(D+1)})$. If the queried function is $P$, only multiplication by $Q_0$ is needed. Lemma~\ref{lem:digit} recovers the coefficients $a_{il}$. Their sum $\sum_{i=0}^D a_{ik}$ equals $[z^k]R(1,z)=Q_0\gamma\per X$ by \eqref{eq:generic}. Divide by the nonzero known integer $Q_0\gamma$ to recover $\per X$.
+
+All bit lengths are polynomial: $\log B=O(N^2+N\log N+N\log\max(2,p,q))$, $J=O(N^2)$, and every queried weight has denominator dividing $B^{D+2}$. More generally, a common denominator for each tree sum is the product of the edge denominators, since every edge occurs at most once per tree. After clearing it, each term has polynomial bit length, and summing at most $N^{2(N-2)}$ terms adds only $O(N\log N)$ bits. The probability ratio also has polynomial bit length. Thus the exact oracle output and all postprocessing have polynomial length. This is a one-query metric reduction (a polynomial-time map into one query and polynomial-time output decoding), not merely an interpolation algorithm with polynomially many oracle calls. Valiant's theorem now gives the stated \#P-hardness. The choice of base can be increased to enforce any smaller width with a polynomial-bit description.
+\end{proof}
+
+\section{Exact evaluation in single-exponential vertex time}\label{sec:upper}
+We give a self-contained algebraic dynamic program. It uses the signed incidence structure underlying the internal determinant-partition package \cite{common}, but does not need its imported algorithm.
+
+Orient $K_N$ arbitrarily and delete one row from its incidence matrix. The resulting column $b_e\in\Z^r$ has at most two nonzero entries $\pm1$. For any $r$-element edge set $S$, the matrix $B_S$ with these columns has determinant $\pm1$ if $S$ is a tree and zero otherwise: a cycle yields a linear dependence, and an acyclic set of $r=N-1$ edges is a tree, whose incidence determinant is $\pm1$ by leaf elimination. Thus $\det(B_S)^2$ is the tree indicator.
+
+\begin{proposition}[Four exterior powers]\label{prop:exterior}
+Let $V=\Q^r$, $\mathcal A=(\bigwedge V)^{\otimes 4}$ with componentwise wedge multiplication (no extra cross-factor signs), and define
+\[
+ x_e=b_e\otimes b_e\otimes 1\otimes1,\qquad
+ y_e=1\otimes1\otimes b_e\otimes b_e.
+\]
+For a fixed basis orientation let $\omega$ be the top exterior basis vector. Then
+\begin{equation}\label{eq:exterior}
+ F_\lambda(w,v)=[\omega^{\otimes4}]
+ \prod_{e\in E}(1+w_ex_e+v_ey_e+\lambda w_ev_ex_ey_e).
+\end{equation}
+The coefficient can be evaluated in $O(N^2 16^{N-1})$ arithmetic operations and $O(16^{N-1})$ scalar storage. Computing all $\lambda$ coefficients increases these bounds by a polynomial factor in $N$.
+\end{proposition}
+\begin{proof}
+The $x_e$ commute with each other since exchanging degree-one vectors in the first two factors introduces two minus signs; similarly the $y_e$ commute, and they commute with all $x_f$. Expanding the product selects each edge in neither tree, only the first, only the second, or both. The four choices assign exactly the weights in \eqref{eq:F}. Each tree is represented by a pair of wedge products of the same columns. A top coefficient can only arise from $r$ columns in each tree, and it equals $\det(B_T)^2\det(B_U)^2$. This is exactly the indicator of two spanning trees. The identity follows.
+
+Use the exterior basis indexed by subsets of $[r]$ in each of four factors, so the state array has $2^{4r}=16^r$ entries. An $x_e$ or $y_e$ expands into at most four basis monomials, and $x_ey_e$ into at most sixteen. Multiplication by any such monomial sends a basis state to zero if a factor repeats an index, and otherwise to one basis state with sign determined by inversion parity. Each edge update therefore takes $O(16^r)$ arithmetic operations, ignoring polynomial-time bitset operations in a bit model. Keep two successive arrays. For the full polynomial use an extra degree index, truncating above $r$ (a nonzero state cannot have more than $r$ shared edge choices); the overhead is at most $O(N)$. The normalizers are computed separately by the matrix-tree theorem.
+\end{proof}
+
+\paragraph{Bit complexity.} For rational weights clear a common denominator of each four-term edge factor in \eqref{eq:exterior}. The integer factor has at most 25 basis-monomial terms before collisions ($1+4+4+16$). The product's integer coefficients after any prefix have absolute values bounded by the product of the factors' coefficient $\ell^1$-norms, so their bit lengths are polynomial in the input length and $N$. The scalar denominator is the product of edge-factor denominators. Thus exact integer updates cost polynomial bit work per arithmetic update; the $2^{O(N)}\poly(L)$ claims follow. This bound uses exponential space, not polynomial space. For a rational fixed fugacity or the full formal polynomial, the same reasoning applies.
+
+\section{The uniform recurrence and a deterministic FPTAS}\label{sec:detapprox}
+Let $H_\lambda^0(N)=H_\lambda(\one,\one)$ and denote uniform overlap by $K_0$. For any forest $S$ on all $N$ vertices with $c$ components of sizes $s_1,\ldots,s_c$, Cayley's weighted formula gives
+\begin{equation}\label{eq:forest}
+ \Prb(S\subset T)=N^{-(N-c)}\prod_{i=1}^c s_i.
+\end{equation}
+Indeed, contracting the components of $S$ gives a tree on $c$ vertices; for every intercomponent edge there are $s_i s_l$ endpoint choices. For $c\ge2$ the sum over quotient trees is $(\prod_i s_i)(\sum_i s_i)^{c-2}$ by the Pr\"ufer code. For $c=1$ the original forest is itself a tree and the same formula gives probability $1/N^{N-2}$. Divide by $N^{N-2}$ in either case. Nonforests have probability zero.
+
+\begin{proposition}[Uniform law in polynomial time]\label{prop:uniform}
+For each fixed $N\ge2$, define $a_0=1$ and
+\begin{equation}\label{eq:recurrence}
+ a_l=\sum_{s=1}^l\binom{l-1}{s-1}s^s
+       \left(\frac{\lambda-1}{N^2}\right)^{s-1}a_{l-s}
+ \quad(1\le l\le N).
+\end{equation}
+Then $a_N=H_\lambda^0(N)$. This is an exact $O(N^2)$-arithmetic recurrence for fixed $\lambda$; computing all overlap probabilities $[\lambda^j]a_N$ costs polynomial time, including bit complexity for rational $\lambda$ or polynomial coefficients.
+\end{proposition}
+\begin{proof}
+Expand $\lambda^{K_0}=\sum_{S\subseteq T\cap U}(\lambda-1)^{|S|}$. By independence and \eqref{eq:forest},
+\begin{equation}\label{eq:forestsum}
+ H_\lambda^0(N)=\sum_{S\text{ forest on }[N]}
+ \left(\frac{\lambda-1}{N^2}\right)^{|S|}\prod_{C\in\pi(S)}|C|^2,
+\end{equation}
+where $\pi(S)$ denotes the components including isolated vertices. A component on a specified $s$-element label set has $s^{s-2}$ possible trees for $s\ge2$, and one for $s=1$; the total weighted contribution of a component is therefore $s^s((\lambda-1)/N^2)^{s-1}$, also valid at $s=1$. On $l$ labels choose the component containing the least label, its remaining $s-1$ labels, and the forest on the leftover labels. This yields \eqref{eq:recurrence} (keeping $N$ fixed throughout the recurrence). For bit complexity, powers of $N^2q$ clear the denominators, at most $N-1$ factors are used, and the total absolute coefficients are bounded by a polynomial-bit integer using the number of labelled forests ($\le 2^{\binom N2}$ suffices) and the component weights. The formal case uses $O(N)$ coefficients and polynomially many integer/rational operations.
+\end{proof}
+
+\begin{theorem}[Uniformly relative deterministic scheme]\label{thm:fptas}
+Assume $w_e,v_e\in[1-2^{-N},1]$. For any requested nonnegative overlap observable $f:[0,r]\to\Q_{\ge0}$ whose values are supplied with total bit length $L_f$, the expectation $\E[f(K)]$ has a deterministic FPTAS, polynomial in $N,L,L_f,1/\eps$. This includes $H_\lambda$ and every $H^{[j]}$.
+\end{theorem}
+\begin{proof}
+For $N\le3$ compute exactly. Otherwise put $\delta=2^{-N}$. For every tree the likelihood ratio of its weighted law to the uniform law is between $(1-\delta)^r$ and $(1-\delta)^{-r}$: its numerator weight and average tree weight both lie between $(1-\delta)^r$ and $1$. Thus for the two independent laws, pointwise on pairs of trees, the density ratio is between $(1-\delta)^{2r}$ and $(1-\delta)^{-2r}$. For any nonnegative $f$, the same multiplicative bounds hold for the expectations. If the uniform expectation vanishes, positivity of all weights implies the weighted one vanishes too.
+
+By Bernoulli's inequality $(1-\delta)^{2r}\ge1-2r\delta$; for $N\ge4$, $2r\delta\le1/2$, so $(1-\delta)^{-2r}\le1+4r\delta$. Compute the uniform law by Proposition~\ref{prop:uniform} and its expectation of $f$. If $\eps\ge4N\delta$, output that number; the reciprocal likelihood-ratio bound gives relative error at most $\eps$. Otherwise evaluate exactly by Proposition~\ref{prop:exterior} with the full overlap polynomial. Since $\eps<4N2^{-N}$, we have $16^N=(2^N)^4<(4N/\eps)^4$. Therefore even the exact dynamic program is polynomial in $N,1/\eps$ in this second branch. Both branches are deterministic and return a relative approximation with no failure probability. The same argument works for any explicit width bounded by $2^{-N}$.
+\end{proof}
+
+\section{A broader randomized scheme and the easy moment hierarchy}\label{sec:fpras}
+The exponentially small box was needed only for the deterministic FPTAS, not for a randomized relative approximation on arbitrary fixed positive weight ratios. We prove this without assuming any recent sampler theorem.
+
+For positive edge weights $v$ let $L_v$ be the full graph Laplacian, $L_v^+$ its inverse on the orthogonal complement of constants and zero on constants, and $\tilde b_e$ the full oriented incidence column. For an edge set $S$ let $K_v[S]$ be the matrix indexed by $S$ with entries
+\[
+ (K_v)_{ef}=\sqrt{v_ev_f}\,\tilde b_e^{\mathsf T} L_v^+\tilde b_f.
+\]
+It is a positive semidefinite principal submatrix of an orthogonal projection: if $M$ is the incidence matrix times $\operatorname{diag}(\sqrt v)$, then $K_v=M^{\mathsf T}(MM^{\mathsf T})^+ M$. By the matrix-tree theorem and the determinant lemma, for every fixed edge set $S$ and real $u$,
+\begin{equation}\label{eq:tilt}
+ \E_v[(1+u)^{|S\cap U|}]=\det(I+uK_v[S]).
+\end{equation}
+Indeed the left side is the ratio of weighted tree sums with the weights of $S$ multiplied by $1+u$; restricting the Laplacian to $\one^\perp$ removes its zero eigenvalue and the determinant lemma gives the right side. Both sides are polynomials in $u$. Allowing separate tilts $u_e$ similarly shows $\Prb_v(S\subset U)=\det K_v[S]$ by comparing coefficients of $\prod_{e\in S}u_e$. Hadamard's inequality gives the upper bound by the product of the diagonal entries.
+
+If $a\le v_e\le b$, put $\rho=b/a$. On $\one^\perp$, $L_v\succeq aN I$. Therefore
+\begin{equation}\label{eq:edgeprob}
+ (K_v)_{ee}\le \frac{2\rho}{N},\qquad
+ \tr K_v[T]\le2\rho\quad (T\in\cT_N).
+\end{equation}
+Conditional on a first tree $T$, its exact conditional expectation is
+\begin{equation}\label{eq:conditional}
+ Y(T)=\E_v[\lambda^{|T\cap U|}]=Z(v^{(T)})/Z(v),
+ \qquad v^{(T)}_e=v_e\lambda^{\mathbf1_{e\in T}}.
+\end{equation}
+For $\lambda\ge1$, equations \eqref{eq:tilt}--\eqref{eq:edgeprob} give $1\le Y(T)\le\exp(2\rho(\lambda-1))$, using $\log(1+x)\le x$. For $0<\lambda\le1$ we have $0\le Y(T)\le1$, and Jensen's inequality gives
+\[
+ \E[Y(T)]\ge\lambda^{\E K}\ge\lambda^{2\rho},
+\]
+ since $\E(K\mid T)=\tr K_v[T]\le2\rho$. All bounds are constants independent of $N$.
+
+\begin{lemma}[Uniform positive disjointness bound]\label{lem:disjoint}
+For each fixed $\rho=b/a\ge1$ there exists $c_\rho>0$ such that for all $N\ge4$, and all $w,v\in[a,b]^E$, $\Prb(T\cap U=\varnothing)\ge c_\rho$.
+\end{lemma}
+\begin{proof}
+For a fixed vertex $i$ and integer $d\ge1$, use the inclusion formula for the first tree and Hadamard's inequality to obtain
+\[
+ \Prb(\deg_T(i)\ge d)\le\binom{N-1}{d}(2\rho/N)^d
+ \le(2e\rho/d)^d
+\]
+ when $d\le N-1$ (otherwise the event is empty). By a union bound, for all sufficiently large $N$ depending only on $\rho$, with probability at least $1/2$ the maximum degree of $T$ is at most $N/(4\rho)$: use $d=\lfloor N/(4\rho)\rfloor+1$ and the preceding estimate.
+
+On this event, the largest eigenvalue of $K_v[T]$ is at most $2\rho\Delta(T)/N\le1/2$. To see this, the nonzero eigenvalues are those of $(L_v^+)^{1/2}L_{v,T}(L_v^+)^{1/2}$ on $\one^\perp$, where $L_{v,T}$ is the Laplacian restricted to the edges of $T$. Its norm is at most $(aN)^{-1}\|L_{v,T}\|\le2b\Delta(T)/(aN)$ by the elementary Laplacian quadratic form bound. Thus at $u=-1$ in \eqref{eq:tilt}, all eigenvalues $\theta_i$ of $K_v[T]$ lie in $[0,1/2]$, and
+\[
+ Y(T)=\prod_i(1-\theta_i)\ge\exp(-2\sum_i\theta_i)\ge e^{-4\rho}.
+\]
+The expectation is at least $\tfrac12 e^{-4\rho}$ for sufficiently large $N$. For each of the finitely many smaller $N\ge4$, two edge-disjoint spanning trees exist in $K_N$: for $N=4$ the path with edges $12,23,34$ and its complementary edges $13,14,24$ are both trees, and each new vertex can be attached to distinct old vertices in the two trees. The probability of this fixed ordered pair is at least $(a/b)^{2r}/N^{2(N-2)}$. The minimum of these finitely many bounds and $\tfrac12e^{-4\rho}$ is positive. The threshold can be made effective from the displayed union bound.
+\end{proof}
+
+\begin{proof}[Proof of the FPRAS assertion in Theorem~\ref{thm:upper}]
+For $N\le3$ compute exactly. Otherwise use independent samples of the first weighted tree and compute $Y(T)$ exactly by two determinants in \eqref{eq:conditional}. A weighted tree can be sampled exactly in polynomial expected bit time by sequential deletion/contraction of edges: the two nonnegative total tree weights for including or excluding a chosen edge are respectively $w_e Z(G/e)$ and $Z(G-e)$, with multiedges retained and loops discarded. At each stage compute both totals by the matrix-tree theorem, choose a branch with its exact rational probability, and continue. Products of weights from previous contractions cancel in the conditional probability. A rational Bernoulli choice is sampled with unbiased random bits by drawing a uniform integer below its denominator via rejection; expected overhead is polynomial. At most $|E|$ stages are needed, and intermediate rational numbers have polynomial bit length by the determinant or tree-sum bounds.
+
+The random variable $Y$ is bounded by a constant $M_{\rho,\lambda}$ and has mean bounded below by a positive constant $c_{\rho,\lambda}$, including $\lambda=0$ by Lemma~\ref{lem:disjoint}. Hoeffding's inequality, applied to the sample average, gives relative error at most $\eps$ except with probability at most $\eta$ using $O(M_{\rho,\lambda}^2c_{\rho,\lambda}^{-2}\eps^{-2}\log(2/\eta))$ samples. All constants depend only on the fixed ratio and fugacity. The estimate is nonnegative and its rational arithmetic cost is polynomial in the input and sample count. If worst-case bounded random running time is preferred, cap the rational-Bernoulli rejection loops using a logarithmic failure budget and count any cap failure in $\eta$; the sampling distribution conditioned on no cap is not needed for the guarantee, since the capped and exact runs agree unless a cap is hit. This yields the usual bounded-time FPRAS as well.
+\end{proof}
+
+\begin{corollary}[Fixed moments are easy]\label{cor:moments}
+For each fixed nonnegative integer $d$, the exact moments $\E[K^d]$ on arbitrary positive rational weights are computable in polynomial bit time. In particular
+\[
+ \E[K]=\sum_{e\in E} w_e v_e
+  (\tilde b_e^{\mathsf T}L_w^+\tilde b_e)
+  (\tilde b_e^{\mathsf T}L_v^+\tilde b_e).
+\]
+The first moment uses $O(N^3)$ classical arithmetic operations by computing reduced inverse Laplacians and all edge effective resistances.
+\end{corollary}
+\begin{proof}
+The factorial moment $\E\binom Kd=\sum_{|S|=d}\Prb_w(S\subset T)\Prb_v(S\subset U)$ has $O(N^{2d})$ terms. Each inclusion probability is a determinant as above; square roots are unnecessary since $\det K_v[S]=(\prod_{e\in S}v_e)\det(\tilde B_S^{\mathsf T}L_v^+\tilde B_S)$. Ordinary fixed moments are linear combinations of factorial moments. For $d=1$ the formula follows and reduced inverse Laplacians provide all pair resistances using $O(1)$ work per edge after inversion.
+\end{proof}
+
+\section{Interpretation, limitations, and checks}
+Theorems~\ref{thm:main}--\ref{thm:upper} follow from Lemma~\ref{lem:gadget}, the two transfer propositions, the digit reduction, and the approximation results. The particularly strong conclusion is not merely that some pair of graph models is hard: the underlying graph is a complete graph, the two laws are individually determinantal, their weights can be exponentially close to one, and a \emph{single fixed} overlap fugacity suffices. Exact evaluation can recover a permanent from tiny signed coefficients encoded in a strictly positive rational value. This is consistent with a relative FPTAS because it does not recover the many exact digits used by that encoding.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.40\linewidth}p{0.52\linewidth}@{}}
+\toprule
+Task & Guarantee proved here\\
+\midrule
+One tree normalizer or sample & Polynomial arithmetic or expected bit time\\
+Fixed moments of the overlap & Polynomial bit time (fixed moment order)\\
+Uniform weights, entire overlap law & Polynomial bit time\\
+Fixed $\lambda\ne1$ or fixed overlap probability, exponentially near uniform & One-query \#P-hardness; conditional $N^{\Omega((\log N)^{1/3})}$ arithmetic lower bound\\
+Polynomial numerator of these hard statistics & Conditional superpolynomial border lower bound\\
+Full law, arbitrary positive weights & Exact $2^{O(N)}\poly(L)$ bit time and space\\
+Exponentially near uniform weights & Deterministic relative FPTAS\\
+Constant positive weight ratio, fixed $\lambda\ge0$ & Relative FPRAS\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Scope.} The trees share the complete graph but generally have \emph{different} weight vectors. The bit reduction fixes the second vector for each dimension and statistic; the circuit lower bound concerns the two-vector function and does not assert a lower bound for that particular frozen second vector. We do not claim hardness when $w=v$, or when one vector is exactly uniform. Both remain natural targets. The arithmetic circuits considered are nonuniform straight-line programs, not branching algorithms or arbitrary real-RAM machines. Border hardness is formal, and does not preclude the numerical algorithms established here. The deterministic FPTAS uses the exponentially small promise width; a deterministic FPTAS for fixed constant weight ratios is not proved. The manuscript has a human-readable proof but no Lean formalization or independent referee validation. The repository inputs are accepted as stipulated; the one-query reduction, gadget and upper bounds do not themselves rely on the claimed recent lower bounds.
+
+\paragraph{Reproducibility.} The accompanying \texttt{verify.py} enumerates small labelled trees via Pr\"ufer codes, tests the forced coefficient identity for several signed matrices and fugacities, checks exact rational digit decoding and the one-query gadget against an independent matrix-tree computation, checks the exterior product identity, and tests the uniform recurrence against exact tree sums. These finite checks are sanity tests, not substitutes for the proofs. \texttt{verification.json} records the actual executed results. \texttt{SOURCES.md} records paths, blob identities and the distinction between imported assumptions and deductions.
+
+\begin{thebibliography}{9}
+\bibitem{af} Anthropic, arithmetic circuit lower bounds and VP versus VNP, statements AF-V01 and AF-V02 in ProveIt, web catalog, Dec. 1, 2026 snapshot. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/statements.md}{Catalog statements}; \href{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336}{upstream snapshot}. Accepted input.
+\bibitem{common} ProveIt, \emph{Exact common bases below the exponential scale: A signed tensor compiler for determinant partition functions, regular-matroid intersections, and simultaneous graph forests}, Dec. 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/exact-and-approximate-counting/determinant_partition_research/paper.tex}{Source manuscript}. Inspiration; its imported theorem is not needed here.
+\bibitem{valiant} L. G. Valiant, The complexity of computing the permanent, \emph{Theoretical Computer Science} 8 (1979), 189--201. \href{https://doi.org/10.1016/0304-3975(79)90044-6}{DOI}.
+\bibitem{bona} M. B\'{o}na and S. Wagner, On the intersection of pairs of trees, preprint, 2025 (initial version). \href{https://arxiv.org/abs/2501.18570}{arXiv:2501.18570}. Discusses the earlier result of Moon and the forest inclusion formula.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,418 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={BranchWood: A two-scale fully persistent matrix inverse index},pdfauthor={AI-assisted research note}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\scshape BranchWood}\rhead{\small Research note $\cdot$ 3 December 2026}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathcal C}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\T}{\mathsf T}
+\newcommand{\softO}{\widetilde O}
+\title{\textbf{BranchWood: A two-scale fully persistent\\matrix inverse index}\\[5pt]\large Subquadratic branching updates, immutable low-rank blocks,\\and a $1.31$ conditional arithmetic exponent}
+\author{AI-assisted research note for the ProveIt collection}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct an online, fully persistent data structure for the inverse and determinant of a fixed-size nonsingular matrix under single-entry changes. Any historical version can be queried or updated; the future version tree need not be known. The main obstacle is persistent replay: charging a rebuild to the length of the current path is invalid when the same nearly full epoch is forked repeatedly. We solve this by marking an ancestor halfway along an overlong unmarked path, with disjoint charges across the entire tree. Two nested scales of marked ancestors store dense inverse checkpoints and immutable low-rank \emph{differences} between microcheckpoints. A persistent bordered $LDU$ factorization stores just one new row, column, and pivot per descriptor. Rebasing is memoized and each version receives at most two descriptors. Assuming the full rectangular matrix-multiplication upper bounds recorded in ProveIt's OpenAI~379 Lean catalog, the structure supports deterministic amortized updates in $O_\eps(n^{1.31+\eps})$ field operations, worst-case inverse-entry queries in $O(n^{12991/9920})$, determinant queries in $O(1)$, and total space $O(n^2+Un^{37/31})$ field elements and words after $U$ accepted updates. With only the catalogued square and dual upper bounds, a $43/32$ exponent follows instead. The construction improves the balanced one-scale checkpoint bound, including its retained-space exponent; it does not assert an optimal dynamic inverse exponent. We give complete algebraic and amortization proofs and an exact reference implementation with adversarial replay and branching tests.
+\end{abstract}
+
+\section{Problem and contribution}
+Full persistence means that no version is destroyed by an update. A version is a handle to an immutable mathematical object, not a timestamp on one mutable timeline. This distinction is standard in persistence theory \cite{dsst,dietz}, and central to the Durable7 library \cite{durable}, which explicitly emphasizes testing amortized bounds under repeated branching. We introduce an algebraic collection that is not among the collections listed in its README: a \emph{versioned inverse index} for dense matrices.
+
+Let $F$ be a fixed field, let $n\ge2$, and let $A_0\in F^{n\times n}$ be invertible. A version $v$ represents an invertible matrix $A_v$. The interface consists of
+\begin{itemize}
+\item $\mathsf{add}(v,i,j,\delta)$: create a child $w$ with $A_w=A_v+\delta e_i e_j^{\T}$, or reject if this matrix is singular;
+\item $\mathsf{inverseEntry}(v,s,t)$: return $(A_v^{-1})_{st}$;
+\item $\mathsf{determinant}(v)$: return $\det A_v$.
+\end{itemize}
+All accepted updates, including a zero increment if requested, create distinct handles. No queries are needed to amortize updates. The operation sequence, including choices of parents, may be adaptive. We do not require a bound on its length before initialization. This is full, not confluent, persistence: each new version has one parent. No reclamation or deletion is assumed.
+
+\begin{theorem}[Main theorem]\label{thm:main}
+Assume the rectangular multiplication upper bounds in Input~\ref{hyp:rect} below. For every fixed $\eps>0$ there is a deterministic fully persistent inverse index with the following guarantees, uniformly over arbitrary online version trees:
+\begin{align*}
+\text{accepted update, amortized}&\quad O_{F,\eps}(n^{131/100+\eps}),\\
+\text{inverse-entry query, worst case}&\quad O_F(n^{12991/9920}),\\
+\text{determinant query, worst case}&\quad O_F(1),\\
+\text{retained and peak space after $U$ updates}&\quad O_F(n^2+U n^{37/31}).
+\end{align*}
+A rejected update costs at most one inverse-entry query plus constant work and creates no version. Initialization can use elementary elimination in $O(n^3)$ time and $O(n^2)$ space; fast triangular factorization gives $O_{F,\eps}(n^{9/4+\eps})$ initialization \cite{bh}. Arithmetic is exact. Space counts field elements and machine words for indices and handles.
+\end{theorem}
+The exponents $131/100=1.31$, $12991/9920\approx1.3095766$, and $37/31\approx1.1935484$ are deliberately rational. We also show an independent conditional variant with exponent $43/32=1.34375$ using only square and dual multiplication upper bounds. Neither conclusion uses a lower bound on the complexity of matrix multiplication.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xccc@{}}
+\toprule
+Representation (all versions retained) & Update time & Entry query & Space after $U$ updates\\
+\midrule
+Dense inverse per version & $n^2$ & $1$ & $n^2+Un^2$\\
+Single-scale checkpoint, balanced & $n^{1.3661+\eps}$ & $n^{1.3661}$ & $n^2+Un^{1.3170}$\\
+BranchWood, square/dual input & $n^{43/32+\eps}$ & $n^{43/32}$ & $n^2+Un^{19/16}$\\
+\textbf{BranchWood, rectangular input} & $\boldsymbol{n^{1.31+\eps}}$ & $\boldsymbol{n^{1.309577}}$ & $\boldsymbol{n^2+Un^{37/31}}$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\noindent\smallskip
+The table gives big-$O$ upper bounds (rounded exponents upward where relevant); the last three rows are amortized for updates and use the respective catalogued assumptions. All rows answer determinant queries in constant time. The single-scale row is a fully persistent adaptation proved in Section~\ref{sec:one}; a linear-history version with the same balancing equation is in the ProveIt fast matrix algorithms package \cite{onelayer}. The dense row has faster queries but much more time and storage per modification.
+
+\subsection{What is new relative to the surveyed sources}
+The ProveIt catalog includes a fixed-history cross-version sparse-product compiler \cite{staticpersistent}, which is offline in the history even when final queries are adaptive. That approach cannot insert arbitrary new branches online without additional machinery. Its object is a sparse product rather than a matrix inverse. The dynamic inversion literature \cite{sankowski,vdbns} already uses low-rank corrections and multiple rebuilding scales; we do not claim those algebraic ingredients as discoveries. Our contribution is a concrete persistence-aware arrangement of the checkpoints and their factorizations, including bounds on the amount of \emph{retained} state. In particular, a microcheckpoint stores a difference between two consecutive historical inverses, not a copy of all the corrections since the last dense checkpoint. Such differences remain valid if a new dense checkpoint is placed between older ones. This is what permits the two scales to be analyzed independently.
+
+\section{Imported complexity input and model}\label{sec:input}
+\begin{definition}[Rectangular exponent]\label{def:omega}
+For positive rational $a,b,c$, let $\omega_F(a,b,c)$ denote the arithmetic exponent for multiplication of an $\lceil n^a\rceil\times\lceil n^b\rceil$ matrix by an $\lceil n^b\rceil\times\lceil n^c\rceil$ matrix, in the formal, division-free model. Equivalently we may use floors, or restrict to integer powers of a fixed base with padding. In an exponent bound we allow an arbitrarily small fixed positive slack.
+\end{definition}
+\begin{proposition}[Imported input, assumed here]\label{hyp:rect}
+For $x\ge y\ge z>0$ the full rectangular upper bound recorded in the catalog is
+\begin{equation}\label{eq:rect}
+\omega_F(x,y,z)\le \rho(x,y,z):=x+y+\frac{\max(0,(x+y)z-xy)^2}{4xyz},
+\end{equation}
+with the arguments permuted into decreasing order. In particular the square exponent is at most $9/4$ and the dual exponent is at least $1/2$.
+\end{proposition}
+This is a hypothesis of the numerical results, not a claim independently verified here. It is recorded explicitly in the \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{OpenAI 379 Lean scope} and in ProveIt Entry A04 \cite{highlights,rectscope,onelayer}. The catalog links the upstream declaration \texttt{OAI.LinearAlgebra.SpectralBooks.rectangular\_exponent} in \cite{exactlean}. The manuscript statement file \cite{square} includes the square theorem and dual lower bound; the stronger complete rectangular formula is taken from the separately recorded Lean-scope statement. We did not build the upstream formalization. This distinction matters: the earlier family 107 square upper bound alone does not imply \eqref{eq:rect}.
+
+We count field arithmetic including division by nonzero elements, and ordinary RAM operations on indices and version identifiers. Over a fixed finite field the model is a word RAM with words of sufficient size for addresses (in particular $\Omega(\log(n+U+2))$ bits), and field operations cost constant time. Over an infinite field it is an exact algebraic RAM; arbitrary rational bit lengths or floating-point error are outside our bounds. The results allow a fixed field-dependent kernel for each exponent slack. All algorithmic claims use \emph{upper} bounds only.
+
+\begin{lemma}[Space-conscious rectangular kernels]\label{lem:kernel}
+Under a formal division-free exponent upper bound $r$ for a fixed rational shape $(a,b,c)$, for each $\eps>0$ there exists a fixed exact algorithm with time $O(n^{r+\eps})$ and auxiliary plus input/output storage $O(n^{\max(a+b,b+c,c+a)})$. Fixed constant-factor padding in dimensions does not affect these bounds.
+\end{lemma}
+\begin{proof}
+For sufficiently large fixed base $h$ (take a perfect power so that all dimensions $h^a,h^b,h^c$ are integers), the assumed circuits have at most $O(h^{r+\eps/3})$ gates. Extract their bidegree $(1,1)$ components in the two matrix inputs. At a multiplication gate the new bilinear component, beyond scalar multiples of earlier bilinear components, is a sum of at most two products of linear forms in the separate inputs. Addition and subtraction create no new products. Thus a fixed exact bilinear formula of rank $R\le h^{r+2\eps/3}$ exists by taking $h$ large enough. Its constants are hardwired. The rank is at least the largest input or output dimension because each of the three tensor flattenings of matrix multiplication has full rank.
+
+Apply the fixed formula recursively to block matrices, padding the size parameter up to a power of $h$. At each level compute one recursive product at a time, accumulating its linear output combinations into the output blocks, and release its temporaries. For $d=\max(a+b,b+c,c+a)>0$ the local work and storage are $O(n^d)$ with constants depending on the fixed formula. Hence the recursive time is $O(n^{r+\eps})$ (including a possible logarithm), and the simultaneous storage is a geometric sum $O(n^d)$. The block identities are exact since scalar coefficients commute with the subblocks and the bilinear left/right order is unchanged. This argument also explains the usual fixed-kernel meaning of an arithmetic exponent; it does not give a practical small formula.
+\end{proof}
+In what follows we use square and rectangular kernels with all dimensions $O(n)$, so peak scratch space is $O(n^2)$. Fast triangular factorization for the initial inverse and determinant is a standard consequence of square multiplication \cite{bh}; elementary pivoted elimination suffices if preprocessing time is not of concern.
+
+\section{A replay-safe checkpoint rule}\label{sec:mark}
+The following purely combinatorial statement is the key to full persistence. The depth of a vertex is its distance from the root. An online update attaches one leaf to any existing vertex. A mark may be placed on an existing vertex but never removed. For a scale $L\in\mathbb N$, initially mark only the root. After insertion of leaf $v$, find its nearest marked ancestor $a$ (possibly the root). If the distance is $2L$, mark the vertex $u$ on that path at distance $L$ below $a$. Otherwise do nothing.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.8cm,y=0.75cm,>=Stealth, every node/.style={font=\small}]
+\draw[very thick,MidnightBlue] (0,0)--(3,0);\draw[very thick,ForestGreen] (3,0)--(6,0);
+\foreach \x in {1,2,4,5} {\fill[black!60] (\x,0) circle (2pt);}
+\filldraw[fill=MidnightBlue,draw=MidnightBlue] (0,0) circle (4pt);
+\filldraw[fill=white,draw=ForestGreen,very thick] (3,0) circle (4pt);
+\filldraw[fill=ForestGreen,draw=ForestGreen] (6,0) circle (3pt);
+\draw[black!50] (2,0)--(2.6,-0.7)--(3.4,-0.7);
+\draw[black!50] (4,0)--(4.6,0.7)--(5.3,0.7);
+\node[above=5pt] at (0,0) {$a$};\node[above=5pt] at (3,0) {$u$};\node[above=5pt] at (6,0) {$v$};
+\draw[<->] (0,-1.25)--node[below] {$L$ edges} (3,-1.25);
+\draw[<->,ForestGreen] (3,-1.25)--node[below] {$L$ newly charged vertices} (6,-1.25);
+\node[align=center] at (0.25,0.9) {old mark};\node[align=center,ForestGreen] at (3,0.9) {new mark};
+\end{tikzpicture}
+\caption{On a long path, mark its midpoint. Before marking, all vertices strictly after $u$ had distance greater than $L$ from their nearest mark; afterwards their distances are at most $L$. They can never be charged again at this scale. Other branches are not traversed.}
+\label{fig:mark}
+\end{figure}
+
+\begin{lemma}[Online marks and disjoint charges]\label{lem:marks}
+After each insertion: (i) every vertex is at distance at most $2L-1$ from its nearest marked ancestor; (ii) every mark lies at depth divisible by $L$ and its marked ancestors include all preceding multiples of $L$ on its path; (iii) if $U$ nonroot vertices have been inserted, the number of nonroot marks is at most $\lfloor U/L\rfloor$. Parent-pointer scans implement this rule in $O(L)$ time per insertion, without visiting any unrelated descendants.
+\end{lemma}
+\begin{proof}
+The root is marked. At a new insertion, the old nearest-mark distance of the parent was at most $2L-1$, so the new distance is at most $2L$. If it reaches $2L$, marking the midpoint brings it down to $L$. Distances of all old vertices can only decrease when a new mark is placed. This proves (i) inductively. New marks are exactly $L$ below an existing mark, proving (ii). In particular a new mark cannot be a previously unmarked ancestor of an old mark: that ancestor would already have been marked by (ii).
+
+Charge the $L$ vertices strictly below $u$ on the path from $u$ to the triggering leaf $v$, including $v$ itself. Immediately before this promotion they all have nearest-mark distance greater than $L$: otherwise there would be another mark between $a$ and $v$. Afterwards they all have distance at most $L$. Distances never increase for existing vertices. No vertex can therefore be charged twice at this scale, even if a later update forks an old version. This proves (iii). Both the scan for the nearest mark and the climb to the midpoint use at most $2L$ parent edges.
+\end{proof}
+
+\begin{lemma}[Two aligned scales]\label{lem:aligned}
+Choose integers $1\le b\mid B\le n$. Apply Lemma~\ref{lem:marks} at micro scale $b$ and macro scale $B$, processing the micro promotion first. Every macro-marked vertex is micro-marked at the time of its macro promotion. Along any marked chain consecutive marks at a given scale are separated by exactly that scale.
+\end{lemma}
+\begin{proof}
+Only the first assertion needs an argument. Suppose the macro rule marks $u$ after insertion of $v$ at distance $B$ below $u$. The depth of $u$ is a multiple of $b$. If $u$ were not micro-marked, no marked micro descendant of $u$ on the path to $v$ could exist by Lemma~\ref{lem:marks}(ii). The nearest micro mark of $v$ would then have depth at most $\operatorname{depth}(u)-b$, and its distance from $v$ would be at least $B+b\ge2b$. This contradicts the micro invariant after its promotion. The second assertion is Lemma~\ref{lem:marks}(ii).
+\end{proof}
+
+\section{The algebraic records}\label{sec:records}
+Write $C_v=A_v^{-1}$ and $d_v=\det A_v$. For a path of $k$ entry increments $(i_\ell,j_\ell,\delta_\ell)$ from version $a$ to version $v$, define the $n\times k$ matrices
+\[
+ P=[\delta_1 e_{i_1}\ \cdots\ \delta_k e_{i_k}],\qquad
+ Q=[e_{j_1}\ \cdots\ e_{j_k}],\qquad H=I_k+Q^{\T}C_aP.
+\]
+Then $A_v=A_a+PQ^{\T}$. The matrix determinant lemma and the Woodbury identity \cite{woodbury} give
+\begin{equation}\label{eq:woodbury}
+ C_v=C_a-C_aP H^{-1}Q^{\T}C_a,\qquad d_v=d_a\det H.
+\end{equation}
+For completeness, $\det(I_n+XY)=\det(I_k+YX)$ follows by taking the two Schur complements of a block matrix with identity diagonal blocks and off-diagonal blocks $X,-Y$. The inverse formula is verified by multiplying its right side by $A_a+PQ^{\T}$. All leading principal submatrices $H_\ell$ are nonsingular because each prefix of the path is an accepted version and $\det H_\ell=d_{v_\ell}/d_a\ne0$. Repeated indices and zero increments cause no problem. In particular the expression is valid over finite fields without distinctness assumptions.
+
+\subsection{Dense macro checkpoints and micro differences}
+At each macro mark $a$ store the complete matrix $C_a$ and the determinant (the latter can instead be read from its micro record). At the root do the same. Each nonroot micro mark $m$ has a previous micro-marked ancestor $p(m)$ exactly $b$ edges above it. Its immutable block consists of
+\begin{equation}\label{eq:block}
+ L_m=-C_{p(m)}P H^{-1}\in F^{n\times b},\qquad
+ R_m=Q^{\T}C_{p(m)}\in F^{b\times n},\qquad d_m=d_{p(m)}\det H,
+\end{equation}
+where the path is from $p(m)$ to $m$ and $H=I_b+Q^{\T}C_{p(m)}P$. Therefore
+\begin{equation}\label{eq:diff}
+ C_m-C_{p(m)}=L_mR_m.
+\end{equation}
+The difference is a property of the two actual inverses. It is independent of the dense checkpoint used to compute it. No future promotion can change the block or its micro predecessor. In addition, store a pointer $a(m)$ to the nearest macro ancestor of $m$ \emph{at the time its micro block was created}. It is immutable even if a new macro mark later appears on that path. This pointer always names an already computed dense matrix. The root is its own macro base with an empty list of blocks.
+
+Let $\mathcal P(m,a)$ be the micro-mark chain from $a$ (exclusive) to $m$ (inclusive). For a micro-marked $a$ that is a macro ancestor, telescoping \eqref{eq:diff} gives
+\begin{equation}\label{eq:microrep}
+ C_m=C_a+\sum_{t\in\mathcal P(m,a)}L_tR_t=C_a+\mathcal L\mathcal R,
+\end{equation}
+where $\mathcal L$ is the horizontal concatenation of the $L_t$ and $\mathcal R$ the vertical concatenation of the $R_t$. For $a=a(m)$ the total inner dimension is less than $2B$: at micro creation the version $m$ was already an existing vertex, so the macro-distance invariant held, even if a macro promotion is about to happen at the new leaf. (If $b=B$, both promotions at the same midpoint are permitted.) Equation~\eqref{eq:microrep} is available by following immutable micro-parent pointers; it need not be stored as a copied list of matrices. A single entry of $C_m$ can thus be read in $O(B)$ field and index operations, with no rebuild or memoization on query.
+
+\subsection{Local descriptors: a shared triangular factorization}
+Every ordinary version $v$ is represented relative to a micro ancestor $m$ at distance $k<2b$. Store a persistent $LDU$ factorization
+\[
+ H_k=\Lambda_k D_k\Upsilon_k
+\]
+with $\Lambda_k$ unit lower triangular, $\Upsilon_k$ unit upper triangular, and $D_k$ diagonal. Leading principal nonsingularity ensures that no pivoting is required. The matrices are not copied. A descriptor is a linked sequence of bordered extensions: its newest record stores just the last lower row $\ell$, the last upper column $u$, a nonzero pivot $p$, the corresponding original update, the length, and the product of all pivots. The parent descriptor supplies all earlier entries. The empty descriptor at $m$ has determinant factor $1$.
+
+To append an update, write
+\[
+ H_{k+1}=\begin{pmatrix}H_k&c\\ r&h\end{pmatrix},\quad
+ \Lambda_{k+1}=\begin{pmatrix}\Lambda_k&0\\\ell&1\end{pmatrix},\quad
+ D_{k+1}=\begin{pmatrix}D_k&0\\0&p\end{pmatrix},\quad
+ \Upsilon_{k+1}=\begin{pmatrix}\Upsilon_k&u\\0&1\end{pmatrix}.
+\]
+The previous updates and the new entry determine $c,r,h$ using
+\begin{equation}\label{eq:hentry}
+ (H_k)_{st}=\mathbf 1_{s=t}+\delta_t(C_m)_{j_s i_t}.
+\end{equation}
+Set $x=\Lambda_k^{-1}c$, $y=r\Upsilon_k^{-1}$, $u=D_k^{-1}x$, $\ell=yD_k^{-1}$, and $p=h-\ell x$. Multiplication of the three block factors recovers $H_{k+1}$, and $p=\det H_{k+1}/\det H_k\ne0$. Computing the new border needs $O(k+1)$ reads of $C_m$, $O((k+1)^2)$ elementary field operations for triangular solves, and $O(k+1)$ new stored coefficients and metadata. The linked descriptor can be traversed into a temporary array of record pointers; backward substitution with stored upper \emph{columns} subtracts the current solved coordinate's contribution from earlier coordinates. No dense triangular factor needs to be copied.
+
+\begin{lemma}[Descriptor cost]\label{lem:desc}
+A single bordered extension takes $O(Bb+b^2)=O(Bb)$ time and $O(b)$ additional retained space. With a fixed descriptor, an arbitrary inverse entry costs $O(Bb)$ worst-case time and a determinant query costs $O(1)$.
+\end{lemma}
+\begin{proof}
+The construction above has these bounds since $k<2b\le2B$ and micro-base entry reads cost $O(B)$. For a query $(s,t)$ use
+\begin{equation}\label{eq:entry}
+ (C_v)_{st}=(C_m)_{st}-\big((C_m)_{s,:}P\big)H_k^{-1}\big(Q^{\T}(C_m)_{:,t}\big).
+\end{equation}
+The two thin vectors require at most $2k$ reads of $C_m$; solve the factored $k\times k$ system in $O(k^2)$ and take one dot product. The determinant is $d_m$ times the cached product of pivots. Both statements hold also for $k=0$.
+\end{proof}
+
+\section{Online construction and global amortization}\label{sec:algorithm}
+\subsection{Building the two checkpoints}
+For a macro promotion from its preceding macro ancestor $a$ to midpoint $u$, Lemma~\ref{lem:aligned} gives precisely $B/b$ existing micro blocks on the chain from $a$ to $u$. Concatenate their factors to inner dimension $B$, multiply the resulting $n\times B$ and $B\times n$ matrices, and add $C_a$. By \eqref{eq:microrep}, the result is exactly $C_u$. The cost is
+\begin{equation}\label{eq:macrocost}
+ R_{\mathrm{macro}}=O(\MM_F(n,B,n)+n^2),
+\end{equation}
+where $\MM_F(s,t,u)$ is the running time of an exact chosen multiplication kernel of that shape. Retain $n^2$ elements (plus a constant-sized header).
+
+For a micro promotion from $m=p(u)$ to $u$, we must obtain the $b$ specified columns and $b$ specified rows of $C_m$. Use its recorded representation $C_m=C_{a(m)}+\mathcal L\mathcal R$. If $I,J$ denote the lists of new column and row indices (repetitions allowed), obtain
+\begin{align*}
+ C_m[:,I]&=C_{a(m)}[:,I]+\mathcal L\mathcal R[:,I],\\
+ C_m[J,:]&=C_{a(m)}[J,:]+\mathcal L[J,:]\mathcal R.
+\end{align*}
+These are two rectangular products with dimensions bounded by $(n,2B,b)$ and $(b,2B,n)$. Multiply the first selected columns by the increments to obtain $C_mP$; the selected rows give $Q^{\T}C_m$. Form $H$ by indexing those columns and adding the identity. Invert $H$ and compute its determinant by $O(b^3)$ classical elimination, and form $L_u$ by one more product of shape $(n,b,b)$, padded into $(n,2B,b)$. This establishes \eqref{eq:block}. Find $a(u)$ by a bounded parent scan and store the new micro block. No dense $n\times n$ intermediate at a micro promotion is required. The cost is
+\begin{equation}\label{eq:microcost}
+ R_{\mathrm{micro}}=O(\MM_F(n,2B,b)+\MM_F(b,2B,n)+nB+b^3).
+\end{equation}
+The $nB$ term covers gathering old factor blocks, padding, and all selected arrays. Retain only the new $n\times b$ and $b\times n$ factors and constant metadata, hence $O(nb)$ elements. For the shapes in this paper the two product exponents agree by symmetry.
+
+\subsection{Which descriptor should be used?}
+At birth give version $v$ a primary descriptor relative to its then-nearest micro mark after any promotions. Keep that pointer forever. Later queries always use this original descriptor, even if newer marks have appeared. It remains short and correct because all of its matrix records are immutable. This separates worst-case query latency from any amortization of the update process.
+
+To build a descriptor for a new child $v$ relative to its current nearest micro mark $m$, the parent's primary descriptor might have an older base. Maintain a small memo table keyed by $(w,m)$ for descriptors of ordinary versions $w$ relative to micro mark $m$. To obtain one, walk back along parent pointers from $v$ to $m$ or to the first cached descriptor for this base, whichever is encountered first. Then extend forward along the missing path, storing each new extension in the corresponding version's memo table. This traversal has length less than $2b$. An empty descriptor at $m$ is implicit. No previously constructed descriptor is ever overwritten.
+
+\begin{lemma}[At most two descriptors per version]\label{lem:twodesc}
+After $U$ accepted updates, at most $2U$ nonempty bordered descriptors have ever been constructed, including all work performed retroactively on old vertices.
+\end{lemma}
+\begin{proof}
+At the birth of a nonroot vertex $w$, its primary mark $m_0$ is less than $2b$ edges above it. Later marks on its ancestor path can only move its nearest mark towards it. All marks lie at depths divisible by $b$, so between $m_0$ (exclusive) and $w$ (inclusive) there is at most one possible further marked depth. During a memoized path construction relative to $m$, every intermediate vertex $w$ between $m$ and the requested vertex has $m$ as its nearest mark at that time: otherwise the requested vertex would have a closer mark. Thus each nonroot vertex can have nonempty descriptors for at most two distinct bases. The memoization constructs each pair once. The root never needs a nonempty descriptor.
+\end{proof}
+This is a separate amortization from the disjoint-charge lemma. The charge for a micro promotion cannot be reused as a charge for all descriptor rebuilding; Lemma~\ref{lem:twodesc} supplies the missing bound.
+
+\subsection{Complete operation order}
+\begin{center}
+\begin{minipage}{0.95\linewidth}
+\small
+\textbf{Add}$(v,i,j,\delta)$:\\
+1. Read $(C_v)_{ji}$. If $1+\delta(C_v)_{ji}=0$, reject without modifying state.\\
+2. Append a leaf $w$ to $v$, storing its entry increment and depth.\\
+3. Apply the micro rule at $w$; if a midpoint is marked, build its difference block.\\
+4. Apply the macro rule at $w$; if a midpoint is marked, build its dense inverse.\\
+5. Find the nearest micro mark of $w$. Memoize its local descriptor by the path procedure.\\
+6. Freeze the primary descriptor pointer and return the new version handle.\\[4pt]
+\textbf{InverseEntry}$(v,s,t)$: evaluate \eqref{eq:entry} using the primary descriptor.\\
+\textbf{Determinant}$(v)$: return the micro determinant times the cached pivot product.
+\end{minipage}
+\end{center}
+The determinant lemma for a rank-one update proves the rejection condition. All intermediate path matrices needed in the micro and local builds are accepted versions, hence all inverse operations in the construction are defined. No future child is assumed. The logical contents of an old version do not change when marks or caches are added; its primary descriptor is not redirected. The arena does mutate auxiliary metadata by appending marks and cache entries, an implementation distinction from a purely functional heap. The specified API is sequential and fully persistent; lock-free concurrent access is not claimed.
+
+\begin{theorem}[General two-scale bound]\label{thm:general}
+For fixed integers $1\le b\mid B\le n$, arbitrary online branching histories admit worst-case entry query time $O(Bb)$ and constant determinant query time. Apart from initialization, $U$ accepted updates take total time
+\begin{equation}\label{eq:general}
+ O\left(U\left[Bb+\frac{\MM_F(n,B,n)+n^2}{B}
+ +\frac{\MM_F(n,2B,b)+\MM_F(b,2B,n)+nB+b^3}{b}\right]\right).
+\end{equation}
+Each rejected update costs $O(Bb)$. Total retained space after $U$ accepted updates is
+\begin{equation}\label{eq:space}
+ O\left(n^2+U\left(\frac{n^2}{B}+n+b\right)\right)
+ = O\left(n^2+U\frac{n^2}{B}\right).
+\end{equation}
+With space-conscious multiplication kernels as in Lemma~\ref{lem:kernel}, the same bound holds for peak space, plus $O(n^2)$ initialization workspace.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:marks}, at most $U/B$ macro promotions and $U/b$ micro promotions occur in any operation prefix. Each costs \eqref{eq:macrocost} or \eqref{eq:microcost}. By Lemmas~\ref{lem:desc} and \ref{lem:twodesc}, at most $2U$ bordered extensions of cost $O(Bb)$ occur, including rebasing. Ordinary scans are $O(B+b)$ per update and are absorbed by $O(Bb)$; rejection testing is one query. This proves \eqref{eq:general}. The primary descriptors make every query independently bounded, without a cache miss or rebuilding charge on the query path.
+
+For space, dense checkpoints use $O((1+U/B)n^2)$ field elements; all micro blocks use $O((U/b)nb)=O(Un)$; at most $2U$ borders use $O(Ub)$; and the version tree and memo headers use $O(U)$ words. This proves \eqref{eq:space}. Temporary gathering of factors takes $O(nB)$ words; a single local solve uses at most $O(b^2)$ even if materialized; the product kernels have $O(n^2)$ peak workspace. Only one build is in progress at a time. Metadata can be allocated in an append-only RAM arena with constant-time indexed records or fixed-size linked blocks; no reallocation of the full arena is part of a single query. The conclusion counts all versions, including those that would be unreachable from a chosen current branch.
+\end{proof}
+
+\section{Choosing the scales}\label{sec:exponents}
+Let $B$ and $b$ be powers of two rounded down from $n^\mu$ and $n^\nu$, respectively, where $0<\nu\le\mu\le1$. This enforces $b\mid B$, changes dimensions by only a constant factor, and requires no advance knowledge of $U$. For fixed rational weights, Lemma~\ref{lem:kernel} justifies the use of \eqref{eq:rect} with arbitrary exponent slack. Theorem~\ref{thm:general} gives
+\begin{align}
+ t(\mu,\nu)&=\max\{\mu+\nu,\ \rho(1,1,\mu)-\mu,\ \rho(1,\mu,\nu)-\nu,\ 2\nu\},\label{eq:t}\\
+ q(\mu,\nu)&=\mu+\nu,\qquad s(\mu)=2-\mu.\label{eq:qs}
+\end{align}
+Here the update time is $O_{F,\eps}(n^{t+\eps})$, the worst-case query time is $O_F(n^q)$, and the space is $O_F(n^2+Un^s)$. The $2\nu$ term accounts for classical small-matrix inversion. The $nB$ setup term and $n^2$ dense addition term are absorbed by the corresponding multiplication terms, since the exponent of a product is at least its largest input/output size exponent. This is a tradeoff family, not an optimality claim for all persistent structures.
+
+For $1/2\le\mu\le1$ the macro expression simplifies:
+\begin{equation}\label{eq:macroexp}
+ \rho(1,1,\mu)-\mu=1+\frac{1}{4\mu}.
+\end{equation}
+The micro expression is
+\begin{equation}\label{eq:microexp}
+ \rho(1,\mu,\nu)-\nu=1+\mu-\nu+
+ \frac{\max(0,(1+\mu)\nu-\mu)^2}{4\mu\nu}.
+\end{equation}
+An easily remembered pair $(\mu,\nu)=(4/5,1/2)$ already gives macro, micro, and local exponents $21/16$, $209/160$, and $13/10$, respectively. A small adjustment improves the largest to $131/100$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take
+\[
+ \mu=\frac{25}{31},\qquad \nu=\frac{161}{320}.
+\]
+Substitution into \eqref{eq:macroexp}--\eqref{eq:microexp} gives the exact inequalities
+\begin{align*}
+ \rho(1,1,\mu)-\mu &=\frac{131}{100},\\
+ \rho(1,\mu,\nu)-\nu &=\frac{52297289}{39928000}<\frac{131}{100},\\
+ \mu+\nu &=\frac{12991}{9920}<\frac{131}{100},\qquad
+ 2\nu=\frac{161}{160}<\frac{131}{100}.
+\end{align*}
+Moreover $2-\mu=37/31$. Equations~\eqref{eq:t}--\eqref{eq:qs} and Theorem~\ref{thm:general} yield every stated bound. The inequalities are rational and are checked exactly in \texttt{verify.py}. The result uses no numerical optimization assumption.
+\end{proof}
+
+\begin{corollary}[Linear space per retained update]\label{cor:linear}
+With $B=\Theta(n)$ and $b=\Theta(n^{1/2})$ chosen as aligned powers of two, the same structure uses $O(n^2+Un)$ peak space, supports inverse-entry queries in $O(n^{3/2})$ worst-case time, determinant queries in $O(1)$, and accepts updates in $O_{F,\eps}(n^{3/2+\eps})$ amortized time.
+\end{corollary}
+\begin{proof}
+Use $(\mu,\nu)=(1,1/2)$ in \eqref{eq:t}--\eqref{eq:qs}. The macro term is $5/4$, the micro and local terms are $3/2$, and the small inversion term is $1$. The space exponent is $1$.
+\end{proof}
+
+\subsection{A weaker imported hypothesis is sufficient for a speedup}
+\begin{corollary}[Square and dual upper bounds only]\label{cor:weak}
+Suppose only that the square multiplication exponent is at most $9/4$ and that $\omega_F(1,1,1/2)\le2$, without assuming the complete rectangular formula. Then the same construction supports amortized updates in $O_{F,\eps}(n^{43/32+\eps})$, inverse-entry queries in $O(n^{43/32})$, determinant queries in $O(1)$, and peak space $O(n^2+Un^{19/16})$.
+\end{corollary}
+\begin{proof}
+The tensor product of two bilinear matrix multiplication formulas multiplies their ranks and adds their logarithmic dimension vectors. Using fixed-base recursion as in Lemma~\ref{lem:kernel} (or ordinary blocking of the two algorithms) therefore gives, for rational $1/2\le t\le1$,
+\[
+ \omega_F(1,1,t)\le (2-2t)\cdot 2+(2t-1)\cdot \tfrac94
+ =\tfrac74+\tfrac12 t.
+\]
+If the dual statement is formulated as a supremum, split the inner dimension into blocks at exponents arbitrarily close to $1/2$ and sum their products; this gives the same exponent bound with arbitrarily small slack. For $\mu/2\le\nu\le\mu$, partition the largest dimension of the $(1,\mu,\nu)$ product into $O(n^{1-\mu})$ blocks of size $n^\mu$. The preceding bound and symmetry yield
+\[
+ \omega_F(1,\mu,\nu)\le1-\mu+\mu\left(\tfrac74+\frac{\nu}{2\mu}\right)
+ =1+\tfrac34\mu+\tfrac12\nu.
+\]
+Choose $(\mu,\nu)=(13/16,17/32)$. The macro, micro, and local exponents are then all $43/32$; the small inversion exponent is $17/16$. Theorem~\ref{thm:general} and the same space argument prove the result.
+\end{proof}
+This variant requires only the square and dual \emph{upper} inputs from the 379 source and its Lean scope \cite{square,rectscope}; it is useful if the stronger full formula is not taken as an assumption. No assertion of independent verification of either imported result is made.
+
+\section{Comparisons and prior-art boundary}\label{sec:one}
+\subsection{A same-model comparison with single-scale checkpointing}
+The local ProveIt package \cite{onelayer} studies a balanced Woodbury rebuilding scheme for a line of updates using the same full rectangular assumption. Its update and query exponent is $(1+\sqrt3)/2$. We can construct a fair full-persistence version of this baseline, not merely compare our branching algorithm with an ephemeral algorithm.
+
+\begin{proposition}[Single-scale branching baseline]\label{prop:one}
+Use just the macro-scale marking rule of Lemma~\ref{lem:marks}, a dense inverse at every mark, and the shared bordered descriptor of Section~\ref{sec:records} relative to the nearest mark. With $B=\Theta(n^\mu)$, the amortized update exponent is bounded by
+\[
+ \max\{2\mu,\rho(1,1,\mu)-\mu\},
+\]
+the entry query exponent is $2\mu$, and retained space is $O(n^2+U(n^{2-\mu}+n^\mu))$. The balanced exponent over $0<\mu\le1$ is $(1+\sqrt3)/2$ at $\mu=(1+\sqrt3)/4$.
+\end{proposition}
+\begin{proof}
+A base-entry read costs $O(1)$ because every mark is dense. Each extension and query costs $O(B^2)$ from the triangular system, and an extension retains $O(B)$ coefficients. The two-descriptor lemma applies with $B$ in place of $b$. Each new mark is computed by Woodbury from its preceding dense base, gathering at most $B$ update coordinates. One may invert the small nonsingular $H$ using fast matrix inversion in $O_{F,\eps}(B^{9/4+\eps})$, or compute its full inverse from a division-free multiplication kernel and pivoted factorization \cite{bh}. Both this and the other thin products are absorbed by $O_{F,\eps}(n^{\rho(1,1,\mu)+\eps})$ by padding. The disjoint-charge bound yields the update exponent, and the retained dense and local records yield the space bound. When $\mu\le1/2$, the macro term is $2-\mu\ge3/2$. Above $1/2$, \eqref{eq:macroexp} decreases, while $2\mu$ increases. Their unique intersection gives the claimed balance.
+\end{proof}
+Thus the new two-scale design improves the balanced one-scale update exponent from approximately $1.3660254$ to $1.31$ and the query exponent from approximately $1.3660254$ to $1.3095766$. It also improves the retained-space coefficient exponent from $2-(1+\sqrt3)/4\approx1.3169873$ to $37/31\approx1.1935484$. All comparisons hold under the same rectangular input, for the same operation semantics and arbitrary online branching. If the one-scale baseline is tuned to have query exponent no larger than ours, its macro update term can only increase.
+
+The saving in retained space is not simply a consequence of the smaller running time. An alternative two-scale representation could retain the full concatenated $n\times O(B)$ and $O(B)\times n$ correction arrays separately at each micro mark. It has up to $O(UnB/b)$ retained coefficients from such copies, compared with our $O(Un)$ immutable difference blocks. Along an ordinary long line with regularly spaced dense checkpoints, a constant fraction of micro marks have distance $\Theta(B)$ from the dense base when $B/b$ grows. Thus that unshared-copy representation actually uses $\Theta(UnB/b)$ coefficients on sufficiently long lines. The telescoping blocks avoid this repeated copying even when different future branches choose different dense bases.
+
+\subsection{Dynamic inversion literature}
+The rank-one determinant identity and batch inverse corrections are established techniques \cite{woodbury,sankowski}. Van den Brand, Nanongkai and Saranurak \cite{vdbns} obtain approximately $n^{1.407}$ update and entry-query time for the balanced \emph{ephemeral} dynamic inverse problem with the multiplication bounds then available; their faster-query variant trades query time against update time. Their multiple-scale algebra is a close precursor. Plugging improved multiplication exponents into earlier algorithms can also improve their bounds. Therefore the numerical $1.31$ is not asserted to be a new record for the ordinary, nonpersistent problem under the same assumptions. Nor does our amortized update bound automatically improve a worst-case update guarantee.
+
+Generic full-persistence transformations for bounded-degree pointer structures \cite{dsst}, and persistent RAM arrays \cite{dietz}, are another route to branching algorithms. Applied to a worst-case RAM algorithm with polylogarithmic overhead, such transformations can preserve time exponents. They do not by that fact alone provide the explicit $O(n^2+Un^{37/31})$ retained-space bound proved here. A precise comparison to an optimized persistence transformation of the best multi-scale ephemeral algorithms remains open. We make no universal lower-bound claim, and the literature search was targeted rather than exhaustive. The improvement established above is to the specified single-scale architecture and to the explicitly copying representations.
+
+\subsection{Relation to Durable7 and the rest of the catalog}
+Durable7's README \cite{durable} describes immutable, structurally shared collections, branching ancestry structures, and checkpoint-differential vectors and maps. Its remediation report \cite{durableaudit} documents why replay tests are needed for amortized claims. BranchWood is a separate candidate algebraic collection for that ecosystem. Its raw field operation API is intentionally much smaller than a portable general matrix library. The appendix-like source ledger in the archive records the specific catalog files reviewed: the theoretical-CS package index, the web OpenAI and Anthropic theorem indexes and statements, the Hexagon complexity catalog, the existing persistent sparse-product and dynamic inversion packages, and the 379 matrix exponent material. We use no uninspected numerical performance claims as proof inputs. We did not survey all 387 local packages line by line, nor all 375 OpenAI families. The mathematical input is concentrated in one identified theorem family.
+
+\section{Application: persistent weighted path sums in DAGs}\label{sec:dag}
+Consider a fixed topological ordering of an $n$-vertex directed acyclic graph. Its weighted adjacency matrix $W_v$ is strictly upper triangular over $F$ at each version. Define
+\[
+ A_v=I-W_v,\qquad (I-W_v)^{-1}=I+W_v+\cdots+W_v^{n-1}.
+\]
+Because $W_v^n=0$, this is always invertible. The $(s,t)$ entry of the inverse is the sum of products of edge weights along directed paths from $s$ to $t$, including the empty path at $s=t$. An edge-weight increment is a single-entry change to $A_v$ with opposite sign. This gives the following immediate transfer.
+\begin{corollary}[Online, fully persistent DAG path-sum index]
+Under Input~\ref{hyp:rect}, an initially weighted DAG with a fixed topological ordering supports arbitrary branching updates to weights of forward edges in amortized $O_{F,\eps}(n^{1.31+\eps})$ time and historical path-sum queries in worst-case $O_F(n^{12991/9920})$ time, using $O(n^2+Un^{37/31})$ peak space. Over a fixed finite field this includes path counts modulo the characteristic for zero--one adjacency matrices. Both absent edges and edge deletions can be represented by zero weights.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:main} to $I-W_0$. All updates preserve upper triangularity with diagonal $1$, so no rejection can occur. The finite geometric series above and ordinary multiplication of adjacency matrices identify the answer. To implement assignment or deletion by a new absolute weight rather than an increment, also maintain a fully persistent balanced coordinate tree of current weights, with $O(\log n)$ update and lookup time and $O(\log n)$ additional nodes per update; these terms are absorbed by the displayed bounds.
+\end{proof}
+This is an exact weighted path-sum problem over a field, not an unconditional algorithm for integer path counts with arbitrarily many bits. Nor is a zero field sum a certificate of nonreachability: cancellations can occur even for nonnegative integer counts reduced modulo a prime. A randomized reachability reduction would require a separate error analysis. A graph whose topological ordering may change is not covered by this corollary.
+
+\section{Executable verification and limitations}
+The archive includes a pure Python prime-field reference implementation, \texttt{branchwood.py}, and the deterministic-seed test driver \texttt{verify.py}. The code implements both marking rules, immutable micro differences, the memoized bordered factorization, the singular-update rejection check, and queries that use frozen primary descriptors. Its multiplication kernel is classical and its small inverse kernel is Gaussian elimination. It does not implement the asymptotically fast rectangular circuits.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Test or invariant & Recorded outcome\\
+\midrule
+Accepted random/adversarial matrix updates & 2,477\\
+Singular update attempts correctly rejected & 173\\
+Inverse-entry comparisons to dense elimination & 88,788\\
+Historical DAG path-sum comparisons to direct DP & 3,780\\
+Fields and scales & $p\in\{2,7,13,101\}$, $1\le b\mid B\le12$\\
+Mark counts, descriptor count, descriptor lengths & All checks passed\\
+Exact rational exponent inequalities & All checks passed\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each matrix update is independently checked for nonsingularity, each accepted determinant is compared to a dense reference, and entries of both the new and old versions are sampled or exhaustively queried at intervals. The replay test creates hundreds of children at a historical threshold and checks that the number of promotions remains bounded. Additional cases use ordinary chains, mixed-depth trees, coincident scales, $b=1$, and characteristic two. Accounting tests inspect the entire tree at intervals, verify $b\#\mathrm{micro}\le U$, $B\#\mathrm{macro}\le U$, at most $2U$ descriptor extensions, and a maximum local path length below $2b$. The final verification transcript is included.
+
+These tests are evidence for the algebraic identities and implementation, not a proof of the asymptotic running time, which follows from the mathematical arguments and imported exponent assumption. The code does not claim practical speed superiority over optimized linear-algebra libraries. In particular the constants in the catalogued multiplication algorithms may be very large. We did not mechanize the new proofs in Lean, and no numerical stability, thread safety, reclamation, confluent merging, or distributed storage guarantee is claimed.
+
+\section{Further research questions}
+\begin{enumerate}
+\item Can the midpoint marking rule be deamortized without computing the same expensive promotion on many sibling branches? The current worst individual accepted update can include a full macro product and many descriptor extensions.
+\item Can the immutable difference blocks be compressed further, for instance by storing implicit generators and a shared transform, while preserving fast access to selected rows and columns? The linear-space-per-update regime retains $O(n)$ field elements per version on average.
+\item Can an additional scale or a different local factorization improve the exponent $1.31$? Equation~\eqref{eq:t} is the analyzed architecture's bound, not a general lower bound. Extending the two-descriptor argument to many overlapping scales is a promising approach.
+\item How do optimized persistent implementations of the multi-scale dynamic inverse algorithms in \cite{vdbns} compare on the same time--space--branching frontier? A lower bound separating generic simulation from application-specific sharing would clarify the precise novelty.
+\item Can the same online checkpoint mechanism maintain rank or generalized inverses through singular versions? The current proof uses invertibility of each small leading principal minor; a rank-revealing bordered factorization would need a different invariant.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\small
+\bibitem{rectscope} ProveIt, \emph{Web theorem catalog, OpenAI 379: Lean proofs and exact formalization scope}, matrix multiplication subsection, retrieved 3 Dec 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Catalog file}.
+\bibitem{exactlean} OpenAI, \emph{ExactExponent.lean}, declaration \texttt{OAI.LinearAlgebra.SpectralBooks.rectangular\_exponent}. Catalogued upstream snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{formal source link listed in catalog} (not rebuilt here).
+\bibitem{square} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 Nov 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Catalogued manuscript statements}.
+\bibitem{highlights} ProveIt, \emph{Most consequential results in the ProveIt theorem catalog}, Entry A04. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/highlights.tex}{LaTeX source}.
+\bibitem{onelayer} ProveIt, \emph{Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths under $\omega=9/4$}, 3 Dec 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/exact_rectangular_matrix_exponents}{Research package}.
+\bibitem{staticpersistent} ProveIt, \emph{The static complexity of fully persistent sparse products}, 2 Dec 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research}{Research package}.
+\bibitem{durable} Durable7, \emph{Persistent data structures and authenticated collections}, README, 2026. \url{https://github.com/VladimirReshetnikov/Durable7}.
+\bibitem{durableaudit} Durable7, \emph{Complexity-Parity Remediation --- Live Status}, August 2026. \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/reviews/complexity-parity-remediation-status-2026-08-07.md}{Review record}.
+\bibitem{sankowski} P. Sankowski, Dynamic transitive closure via dynamic matrix inverse, \emph{FOCS}, 509--517, 2004.
+\bibitem{vdbns} J. van den Brand, D. Nanongkai and T. Saranurak, Dynamic matrix inverse: improved algorithms and matching conditional lower bounds, \emph{FOCS}, 456--480, 2019. \url{https://arxiv.org/abs/1905.05067}.
+\bibitem{dsst} J. R. Driscoll, N. Sarnak, D. D. Sleator and R. E. Tarjan, Making data structures persistent, \emph{J. Comput. Syst. Sci.} 38 (1989), 86--124. \href{https://doi.org/10.1016/0022-0000(89)90034-2}{DOI}.
+\bibitem{dietz} P. F. Dietz, Fully persistent arrays, \emph{Algorithms and Data Structures}, WADS 1989, 67--74. \href{https://urresearch.rochester.edu/institutionalPublicationPublicView.action?institutionalItemVersionId=5260}{Repository copy}.
+\bibitem{bh} J. R. Bunch and J. E. Hopcroft, Triangular factorization and inversion by fast matrix multiplication, \emph{Math. Comp.} 28 (1974), 231--236. \href{https://hdl.handle.net/1813/6003}{Technical report}.
+\bibitem{woodbury} M. A. Woodbury, \emph{Inverting modified matrices}, Memorandum Report 42, Statistical Research Group, Princeton University, 1950.
+\end{thebibliography}
+\end{document}

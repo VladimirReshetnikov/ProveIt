@@ -1,0 +1,325 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.91in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\definecolor{ink}{HTML}{15374C}\hypersetup{pdftitle={BranchInverse: Real-Time Fully Persistent Matrix Inversion and Determinants},pdfsubject={Fully persistent exact dynamic linear algebra},pdfauthor={AI-assisted research manuscript}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\scshape BranchInverse}\rhead{\small Research manuscript \textbullet\ December 2026}\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parskip}{3pt}\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\M}{\mathcal M}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\depth}{\operatorname{depth}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Id}{\mathrm I}
+\newcommand{\api}[1]{\texttt{#1}}
+\title{\vspace{-1em}\textcolor{ink}{\textbf{BranchInverse: Real-Time Fully Persistent\\Matrix Inversion and Determinants}}\\[5pt]\large Replay-safe checkpointing and hereditary bordered elimination}
+\author{AI-assisted research manuscript for the ProveIt and Durable7 projects}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We design an exact fully persistent data structure for nonsingular $n\times n$ matrices over a fixed field, under arbitrary online single-entry updates from any historical version. Two ingredients address the obstacles to persistence: an incremental checkpoint scheduler on a growing version tree whose jobs are paid for by disjoint ancestor-path intervals, and a bordered $LDU$ representation whose trailing factors survive a change of checkpoint without recomputation. Assuming the balanced rectangular exponent stated in a recent ProveIt paper, the structure supports updates and inverse-entry queries in $O_\eps(n^{(1+\sqrt3)/2+\eps})$ and $O(n^{(1+\sqrt3)/2})$ worst-case time, respectively, determinant queries in constant time, and retains $m$ successful updates in $O(n^2+m n^{(7-\sqrt3)/4})$ space, including all unfinished checkpoint jobs. It does not use a future update sequence. A second, independent bound from the square and half-thin multiplication results explicitly catalogued in the \texttt{web} directory is $O_\eps(n^{7/5+\eps})$ worst-case update time, $O(n^{7/5})$ query time, and $O(n^2+m n^{13/10})$ space. A dense-factor variant gives $O_\eps(n^{3/2+\eps})$ updates and $O(n^{1/2})$ entry queries. The algebraic and scheduling reductions are proved here; the fast multiplication hypotheses are imported. An executable finite-field prototype with a resumable classical kernel validates the identities and adversarial branching, not the fast kernel or publication priority.
+\end{abstract}
+
+\section{Problem, motivation, and results}
+Ordinary matrix inverse maintenance is a fundamental dynamic primitive for linear systems, graph reachability, determinants and rank. The usual lazy-inverse construction builds a dense inverse every $B$ updates and describes intermediate inverses as low-rank corrections. This is effective for a single timeline. It is not immediately a fully persistent construction: if an adversary repeatedly branches at the end of a lazy epoch, each child can force a dense rebuild. Charging this cost to the same $B$ earlier updates is invalid. Copying an entire dynamic data structure at a fork has a different, also quadratic, cost.
+
+Durable7's documented design combines immutable versions with shared arenas and ancestry indices \cite{durable,ancestry}. Its persistent queues and connection histories motivate making the version tree a first-class object, rather than simulating it by separate mutable timelines. We show that matrix inversion, despite its dense global dependence, admits a compatible construction. All public handles are immutable, and updates create children in one append-only version tree. Checkpoint metadata is monotone and shared, but the matrix denoted by a handle never changes.
+
+\paragraph{Model.} Fix $n\ge 2$, a field $\F$, and a nonsingular initial matrix $A_0\in\F^{n\times n}$. Arithmetic, including division by nonzero elements, and indexed field-element accesses cost one unit. The number of successful updates $m$ is not known in advance. A pointer or index occupies a word of $O(\log(n+m+2))$ bits. Counts below are field elements and such words, not bit complexity over arbitrary-precision rationals. For a fixed finite field they give a standard RAM interpretation. We require sequential calls to one manager, not lock-free concurrency or physical crash durability.
+
+\begin{definition}[Versioned interface]
+The operation $\api{add}(v,i,j,\delta)$ creates a child $w$ of version $v$ with
+\[
+ A_w=A_v+\delta e_i e_j^T,
+\]
+if $A_w$ is nonsingular; otherwise it returns a singular-update error and creates no version. The inputs $i,j$ are in $[n]$ and $\delta\in\F$. Operation $\api{inverseEntry}(v,p,q)$ returns $(A_v^{-1})_{pq}$; $\api{det}(v)$ returns $\det A_v$. A fork is simply an alias to a version handle and is constant time; the first subsequent edit creates a distinct child. Even a zero increment may create a child, or may be treated as a no-op by an API wrapper. No merge of unrelated versions is required.
+\end{definition}
+
+The next theorem separates the data structure from the fast arithmetic assumption. Write $\M(n,k)$ for an available deterministic time bound for multiplying $n\times k$ by $k\times n$ matrices, with $O(n^2)$ workspace for $k\le n$, using a resumable algorithm. We take $\M(n,k)\ge n^2$ and assume that triangular inversion at order $k$ also costs $O(\M(n,k))$ time and $O(n^2)$ workspace using a resumable algorithm. This holds for the classical kernel and for both fast-kernel instantiations below. Constant-factor padding is allowed. Bounds for $k=O(n)$ follow by a constant number of products of inner dimension at most $n$. For the same reason, when $k=O(B)$ we can use $\M(n,B)$ up to a constant factor.
+
+\begin{theorem}[General fully persistent inverse index]\label{thm:general}
+For any integer $1\le B\le n$, there is a deterministic fully persistent inverse index with the following bounds after initializing the root inverse and determinant:
+\begin{align*}
+T_{\rm update}&=O\big(B^2+\M(n,B)/B\big) &&\text{worst case},\\
+T_{\rm entry}&=O(B^2) &&\text{worst case},\\
+T_{\rm det}&=O(1),\\
+S(m)&=O\big(n^2+mB+\lfloor m/B\rfloor n^2\big).
+\end{align*}
+The space bound includes all live versions, checkpoint matrices, incomplete jobs and scratch space. These bounds hold for an arbitrary online version tree, with no factor depending on its height or on the number of branches. Rejected singular updates cost $O(B^2)$ and do not start or advance jobs. The root can be initialized by ordinary pivoting elimination in $O(n^3)$ time and $O(n^2)$ space, or by standard fast elimination using the available square multiplication kernel \cite{bunch}.
+\end{theorem}
+
+\begin{theorem}[Catalogued exponent consequences]\label{thm:main}
+Assume the balanced rectangular upper bound of the local ProveIt paper \cite{rect}:
+\begin{equation}\label{eq:rect}
+ f(\mu)=\omega(1,\mu,1)\le
+ \begin{cases}2&0<\mu\le 1/2,\\
+ 1+\mu+1/(4\mu)&1/2\le\mu\le1.
+ \end{cases}
+\end{equation}
+For each $\eps>0$, one can choose a fixed kernel and set $B=\lceil n^{(1+\sqrt3)/4}\rceil$ (capped at $n$), obtaining
+\begin{align*}
+T_{\rm update}&=O_{\F,\eps}\left(n^{(1+\sqrt3)/2+\eps}\right),&
+T_{\rm entry}&=O\left(n^{(1+\sqrt3)/2}\right),\\
+T_{\rm det}&=O(1),&
+S(m)&=O_{\F,\eps}\left(n^2+m n^{(7-\sqrt3)/4}\right).
+\end{align*}
+Alternatively, assuming only the explicitly catalogued square exponent $\omega_\F\le9/4$ and half-thin exponent $\omega(1,1/2,1)=2$ \cite{nine}, the same construction with $B=\lceil n^{7/10}\rceil$ has worst-case $O_{\F,\eps}(n^{7/5+\eps})$ update, $O(n^{7/5})$ inverse-entry query, and $O_{\F,\eps}(n^2+m n^{13/10})$ total space.
+\end{theorem}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xccc@{}}
+\toprule
+Structure / kernel & Update exponent & Entry exponent & Space per edit$^*$\\
+\midrule
+Explicit inverse at every version & $2$ & $0$ & $2$\\
+Compact, square/half-thin interpolation & $1.400$ & $1.400$ & $1.300$\\
+Compact, stronger rectangular law & $1.366026$ & $1.366026$ & $1.316988$\\
+Dense-factor variant, half-thin law & $1.500$ & $0.500$ & $1.500$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\noindent\footnotesize $^*$Upper bound exponent in the cumulative extra space divided by $m$, not a maximum allocation on any individual call. Root space $O(n^2)$ is additional. Fast-kernel update bounds allow arbitrary positive exponent slack. The explicit baseline has faster inverse-entry queries; the new profiles are tradeoffs, not uniform domination.\normalsize
+
+\section{An online checkpoint theorem for branching histories}\label{sec:scheduler}
+We first solve the persistence obstacle independently of matrices. A version tree grows by attaching a leaf to any existing vertex. The root is a ready checkpoint. A \emph{mark} is a checkpoint, either ready or pending. Marks are never removed. Once ready, a checkpoint remains ready. A pending checkpoint is a resumable job to materialize a representation of the matrix at that vertex from immutable data that existed when the job was created. Assume a checkpoint job can be completed in $B$ work quanta, each of cost at most $J$, with $O(1)$ initial scheduling cost (apart from the allowed work on that call). Finishing earlier is permitted, but publication waits until its $B$th quantum. This fixed deadline simplifies the invariant.
+
+For a vertex $v$, the deepest marked ancestor includes $v$ itself if marked. The nearest ready ancestor is defined similarly. Distances count edges; the root has depth zero. The following scheduler is used \emph{after} each successful update inserts a new vertex $v$.
+
+\begin{center}
+\fbox{\begin{minipage}{0.94\linewidth}\small
+\textbf{Midpoint scheduler (one insertion).}\par
+1. Let $a$ be the deepest marked ancestor of the parent of $v$.\\
+2. If $a$ is pending, execute one quantum of its job. If this is its $B$th quantum, publish it as ready.\\
+3. If $a$ is ready and $\dist(a,v)=2B$, mark the ancestor $w$ of $v$ at distance $B$ from $a$ as pending. Start a new, not yet executed job for $w$.\\
+4. Otherwise do nothing. No other job advances on this insertion.
+\end{minipage}}
+\end{center}
+
+At the creation of $w$ the triggering path is
+\[
+ \underbrace{a\ \longrightarrow\ \cdots\ \longrightarrow\ w}_{B\text{ edges}}
+ \ \underbrace{\longrightarrow\ \cdots\ \longrightarrow\ v}_{B\text{ edges}}.
+\]
+The job is attached to the \emph{midpoint}, not to the new leaf. Every later branch through that midpoint sees the same pending or ready mark. The suffix of $B$ vertices strictly below $w$ on this triggering path is called its charge set. Charge sets are only proof devices; there is no need to store them.
+
+\begin{lemma}[Bounded ready distance and disjoint charging]\label{lem:schedule}
+After every insertion:
+\begin{enumerate}
+\item If $a$ is the deepest mark of a vertex $x$ and is ready, then $\dist(a,x)<2B$.
+\item If $w$ is the deepest mark of $x$ and is pending with $c<B$ executed quanta, then $\dist(w,x)\le B+c<2B$. At least one ready ancestor of $w$ is exactly $B$ edges above it.
+\item Every vertex has a ready ancestor at distance less than $3B$. The deepest ready and deepest marked ancestors can be found by a walk of fewer than $3B$ parent edges.
+\item At most $\lfloor m/B\rfloor$ nonroot marks have ever been created after $m$ insertions. On any one insertion at most one job quantum is executed and at most one job is created.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Initially the root is the only vertex. Induct on insertions. For existing vertices, a newly introduced mark can only replace the old deepest mark by a deeper one. Suppose first that a new vertex $v$ has deepest mark $a$ ready before the scheduler. Its parent has distance at most $2B-1$, so $\dist(a,v)\le2B$. If equality holds, step 3 introduces $w$ at distance $B$ above $v$; otherwise the first invariant remains true. At this creation, any older vertex whose deepest mark becomes $w$ previously had deepest mark $a$: it lies below $w$ and has no intervening mark below $w$, and the path from $a$ to $w$ is unmarked internally. Hence its distance from $w$ is at most $B-1$. The new vertex has distance exactly $B$. The second invariant holds with $c=0$, and $a$ is the promised ready ancestor of $w$.
+
+Suppose instead that the deepest mark is pending $w$ with $c<B$ previous quanta. The new vertex is at distance at most $B+c+1$ from $w$. Execute one quantum. If $c+1<B$, this is the new bound, including all other vertices whose deepest mark is $w$. If $c+1=B$, publish $w$ as ready. All older vertices whose deepest mark was $w$ were at distance at most $2B-1$; only the new vertex could reach $2B$. If it does, step 3 introduces a new pending midpoint, with precisely the same argument as above. Changes to marks above a deeper existing mark do not affect that vertex's deepest mark. This proves the first two invariants, including that step 3 never needs to handle a distance greater than $2B$. Combining the second invariant with the ready ancestor $B$ edges above $w$ proves the third.
+
+To prove disjointness, consider any newly created midpoint $w$ with triggering ready mark $a$ and leaf $v$. Every previously created mark on the path to $v$ is at or above $a$, since $a$ was the deepest mark before step 3. If an old charge set contained some vertex of the new charge set, its old midpoint would be an ancestor of that vertex and thus of $v$. It would lie at or above $a$. All vertices in its charge set have depth at most $\depth(a)+B$, whereas the new charge set consists entirely of vertices at depths $\depth(a)+B+1,\ldots,\depth(a)+2B$. This is impossible. Thus every new mark charges $B$ distinct nonroot vertices unused by earlier jobs. The claimed count and per-insertion scheduling bounds follow.
+\end{proof}
+
+\begin{remark}[Why a midpoint is essential]
+Marking only the new leaf at a fixed distance $B$ from an older checkpoint need not give disjoint charges: $k$ siblings can share $B-1$ update edges and all demand separate materializations. The midpoint rule moves the shared work to a common ancestor. Notice also that we do not assume that all jobs complete. A cold branch may leave a pending job forever; its memory is still paid for by the charge count.
+\end{remark}
+
+\section{Hereditary bordered elimination}\label{sec:algebra}
+Let $a$ be any ready ancestor and consider the chronological updates on the path from $a$ to $v$:
+\[
+ A_s=A_{s-1}+\delta_s e_{i_s}e_{j_s}^T,\quad s=1,\dots,t,\qquad A_0=A_a.
+\]
+In this section $A_0$ is local notation for the checkpoint, not necessarily the root. Write $C=A_a^{-1}$,
+\[
+ U=(\delta_s e_{i_s})_{s=1}^t,\qquad V=(e_{j_s})_{s=1}^t,\qquad K=\Id_t+V^TCU.
+\]
+Thus $K_{rs}=[r=s]+\delta_s C_{j_r,i_s}$. No assumption of distinct indices or nonzero $\delta_s$ is needed. The determinant lemma and Woodbury identity give
+\begin{align}\label{eq:wood}
+ A_v^{-1}&=C-CUK^{-1}V^TC,\\
+ \det A_v&=\det A_a\,\det K.\label{eq:det}
+\end{align}
+For completeness, the determinant identity follows by computing the determinant of the block matrix $\begin{psmallmatrix} A_a&U\\ -V^T&\Id\end{psmallmatrix}$ using either diagonal block; the inverse identity follows by multiplying the right-hand side of \eqref{eq:wood} by $A_a+UV^T$ and using $K=\Id+V^TCU$. Every leading principal minor of $K$ is nonzero, since it is the determinant ratio for a legal prefix of the version path. Therefore elimination without pivoting yields the unique factorization
+\[
+ K=L D R
+\]
+with $L$ unit lower triangular, $R$ unit upper triangular, and $D=\operatorname{diag}(s_1,\ldots,s_t)$ invertible diagonal. We store the row and column added to these factors when a version is created, rather than the entire factors at every version.
+
+\begin{lemma}[Trailing-factor invariance]\label{lem:hereditary}
+Cut the path at any intermediate version $b$ after $h$ updates. Let $K^{(b)}$ be the small matrix formed from $A_b^{-1}$ and the remaining $t-h$ updates. Then the Schur complement of the leading $h\times h$ block of $K$ equals $K^{(b)}$. Consequently the trailing principal blocks of $L,D,R$ are precisely the normalized factors of $K^{(b)}$.
+\end{lemma}
+\begin{proof}
+Partition the columns into prefix and suffix $U=(U_1,U_2)$, $V=(V_1,V_2)$. The Schur complement is
+\begin{align*}
+ &\Id+V_2^TCU_2-V_2^TCU_1(\Id+V_1^TCU_1)^{-1}V_1^TCU_2\\
+ &\hspace{1em}=\Id+V_2^T A_b^{-1}U_2,
+\end{align*}
+by \eqref{eq:wood} for the prefix. In block form the Schur complement of $LDR$ is $L_{22}D_{22}R_{22}$, by direct block multiplication. The leading minors of the suffix matrix are again nonzero, so its normalized factorization is unique. The case $h=0$ is immediate.
+\end{proof}
+
+An important strengthening is that every factor coefficient attached to two comparable update vertices is intrinsic to those vertices and the intervening version path, independent of the earlier checkpoint. Indeed, eliminate up to just before the earlier of the two updates. By Lemma~\ref{lem:hereditary}, the remaining matrix is expressed using the inverse at that earlier prefix, so the next pivot and the two corresponding normalized multipliers do not depend on the original base. This observation permits mixing factor rows that were generated at different times relative to different bases.
+
+\begin{lemma}[One bordered update]\label{lem:border}
+Given $K=LDR$ for $t$ updates, the factors of
+\[
+ K'=\begin{pmatrix}K&b\\ c^T&d\end{pmatrix}
+\]
+can be extended in $O(t^2+1)$ operations, storing only $2t+1$ new field elements. Moreover, a zero new pivot is exactly the condition that the new matrix is singular.
+\end{lemma}
+\begin{proof}
+For a new update $(i,j,\delta)$ use $b_r=\delta C_{j_r,i}$, $c_r=\delta_r C_{j,i_r}$ and $d=1+\delta C_{j,i}$. Solve $Ly=b$ and $R^T z=c$, where $c$ denotes the column transpose of $c^T$. Set $u=D^{-1}y$, $\ell=D^{-1}z$ and $s=d-z^T u$. Direct multiplication verifies
+\begin{equation}\label{eq:border}
+ K'=\begin{pmatrix}L&0\\\ell^T&1\end{pmatrix}
+       \begin{pmatrix}D&0\\0&s\end{pmatrix}
+       \begin{pmatrix}R&u\\0&1\end{pmatrix}.
+\end{equation}
+In particular $\det K'=s\det K$, so $s=\det A_{\rm new}/\det A_v$ by \eqref{eq:det}; this is the singularity test. Triangular solves and construction of the border cost $O(t^2+1)$, and only $\ell,u,s$ are new.\end{proof}
+
+\section{The fully persistent data structure}\label{sec:ds}
+\subsection{Immutable records and safe rebasing}
+Each nonroot version stores its parent, depth, increment $(i,j,\delta)$, a pointer to the ready base selected at its creation, its normalized border vectors $(\ell,u)$, pivot $s$, and cached determinant. Vector positions are indexed by absolute depth relative to the stored base; their entries correspond to earlier nodes of this particular ancestor path. The root has the supplied dense inverse and determinant. A marked node additionally has a shared job or ready inverse in the manager; this metadata can change from absent to pending to ready, but never changes any of the above immutable algebraic records.
+
+Let $a$ be a ready ancestor selected as the deepest ready mark of a version $v$ at the time an operation begins. Collect the path from $a$ to $v$ by walking parents. For any update vertex $x$ on this path, the ready base stored when $x$ was created lies at or above $a$. To see this, if that stored base were strictly below $a$, it would still be ready and be a deeper ready ancestor of $v$, contrary to the choice of $a$. More generally, the same fact holds if $a$ was the deepest ready mark of $v$ at its creation, because ready marks are permanent and all the nodes of the path had already been created. Thus every required factor entry between two update vertices on the selected suffix is present in the later vertex's record. Read the trailing entries at the appropriate depth offsets; do not rewrite a record. By the intrinsic-coefficient observation after Lemma~\ref{lem:hereditary}, these entries form exactly the factors of the small matrix relative to $a$.
+
+In particular, if an old version is forked after a new checkpoint was inserted in the middle of its history, rebase the new child by taking a suffix of already stored factor records. Recomputing or copying all historical $K^{-1}$ matrices is unnecessary. This is the algebraic counterpart of the replay-safe scheduler.
+
+\subsection{Operations}
+\textbf{Update.} For $\api{add}(v,i,j,\delta)$, find the deepest ready base $a$ and deepest marked ancestor of $v$ by the bounded parent walk. Extract the path suffix and its factor entries. By Lemma~\ref{lem:schedule} the length $t<3B$. Apply Lemma~\ref{lem:border}. If $s=0$, reject and leave the manager unchanged. Otherwise append a new immutable record with base $a$, determinant $s\det A_v$, and the new factors. The stored distance to its base is at most $3B$. Invoke the midpoint scheduler from Section~\ref{sec:scheduler}, with the previously found deepest mark. Return the new version handle. The ordinary update work is $O(B^2)$, regardless of the total history size.
+
+\textbf{Inverse entry.} If the requested version is ready, look up its dense inverse. Otherwise use its immutable stored base $a$ (or the deepest ready base now available). For the path of length $t\le3B$ form
+\[
+ g_r=\delta_r C_{p,i_r},\qquad h_r=C_{j_r,q}.
+\]
+Solve $LDR\,x=h$ by two triangular solves and a diagonal scaling. Return $C_{pq}-g^T x$. Equation~\eqref{eq:wood} proves correctness; work is $O(B^2)$, with no checkpoint scheduling on queries. A pending mark is never used as an inverse until publication. \textbf{Determinant.} Return the cached scalar. \textbf{Fork.} Return the existing handle.
+
+\paragraph{Optional input access and assignment.} Keep a persistent sparse binary segment trie over $[n^2]$ with absolute override values, sharing the dense initial input. The value of an unoverridden entry is its root value. This gives $\api{get}(v,i,j)$ in $O(\log n)$ time and $\api{set}(v,i,j,x)$ via the increment $x-\api{get}(v,i,j)$, with $O(\log n)$ additional update time and space per version. The trie uses path copying; no balancing or hashing assumption is needed. At the optimized $B$ this does not change the exponents. For a strictly uniform bound even for $B=1$, an alternative is to keep the input matrix at each ready checkpoint, build it by copying the base input and applying its suffix, and scan the at most $3B$ increments for a point value. This costs $O(B)$ query time and no asymptotic additional total space or build time. The reference implementation exercises the additive interface, not these optional accessors.
+
+\subsection{Checkpoint materialization}
+A checkpoint job at an existing version $w$ uses its stored ready base $a$ and its immutable factor path. Its length is $t\le3B$. Construct $P=CU$ and $Q=V^TC$ by gathering/scaling columns and gathering rows of $C$, in $O(nt)$ operations. Read the triangular factors; compute $K^{-1}=R^{-1}D^{-1}L^{-1}$ in $O(\M(n,B))$ operations with $O(n^2)$ workspace. The triangular inversion assumption can be realized for the fast kernels via the block identity
+\[
+ \begin{pmatrix}E&F\\0&G\end{pmatrix}^{-1}=
+ \begin{pmatrix}E^{-1}&-E^{-1}FG^{-1}\\0&G^{-1}\end{pmatrix}.
+\]
+The recurrence for triangular inversion is two half-size triangular inversions plus a constant number of square products. For the fast kernels in this paper, ordinary recursive square multiplication and triangular inversion at side $t=O(B)$ cost $O(t^{\omega+\eta})$, dominated by the stated rectangular product bound (choose slack consistently, as checked in Section~\ref{sec:kernel}). For the general statement, when $t\le3B$, use a constant number of blocks of side at most $B$ and block triangular inversion, with square block products padded to the rectangular shape. The root needs a separate pivoting elimination; the small $K$ never does.
+
+Alternatively, one can avoid inversion entirely at a checkpoint by solving the triangular system $KX=Q$ with a blocked recursive algorithm, using rectangular products. For the stated exponents the explicit small inverse is simplest. Compute the dense inverse
+\[
+ C_w=C-(P K^{-1})Q
+\]
+using two rectangular products (the first can be padded in its output dimension), and $O(n^2)$ extra operations for subtraction. The result is exact by \eqref{eq:wood}. The input records are never mutated, so the job is valid if further marks are created while it is suspended. The job needs $O(n^2)$ space even including temporaries. Its input may be recorded as a constant-size descriptor, with construction of all arrays included in the resumable work, not in its creation cost.
+
+Use a quantum of $\lceil c\M(n,B)/B\rceil$ elementary operations, for a large enough fixed constant $c$. The checkpoint job can be implemented by a resumable program counter/stack; allocation of an uninitialized range is constant time in the RAM model and writes to it are included in the job budget. A fixed amount of memory can be reserved at creation without eager initialization. Job resumption incurs constant overhead per primitive operation. Every job is complete by its $B$th quantum, and is published by a single pointer change.
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+The preceding construction proves correctness by induction on successful updates. The scheduler ensures that the stored path lengths are at most $3B$ even under unlimited branching, and at most one quantum is executed per update. All update work, including any job start or publication, is bounded by $O(B^2+\M(n,B)/B)$. Queries do not advance jobs, and meet the bounds given above. The root costs $O(n^2)$ words; the $m$ version records cost $O(mB)$ words. By Lemma~\ref{lem:schedule}, at most $\lfloor m/B\rfloor$ jobs/ready checkpoints ever exist, and each uses $O(n^2)$ memory, counting unfinished workspaces. Transient scratch for the current border or query uses $O(B^2)\subseteq O(n^2)$. The result follows. We retain all versions and do not claim reclamation of individual discarded branches.
+\end{proof}
+
+\section{Fast kernels, space, and exponent optimization}\label{sec:kernel}
+\subsection{From arithmetic exponents to resumable kernels}
+The local source \cite{rect} states the full rectangular law, giving \eqref{eq:rect}. The directly inspected OpenAI catalog entry 379.6 \cite{nine} states the square exponent $9/4$ and $1/2\le\alpha_\F\le2/3$, not the full rectangular formula. We deliberately do not attribute the stronger formula to that entry. Both are assumptions supplied by the requested catalog; the second route in Theorem~\ref{thm:main} uses only the square and half-thin upper bounds. In particular, no lower bound on matrix multiplication is used to prove this data structure.
+
+\begin{lemma}[Low-space fixed-kernel realization]\label{lem:kernel}
+For fixed $0<\mu\le1$, suppose the arithmetic exponent for the balanced rectangular product is at most $f(\mu)$. With arbitrary positive slack there are fixed bilinear recursive multiplication kernels for rational shape parameters, realizable in $O(n^2)$ workspace and $O_\eps(n^{f(\mu)+\eps})$ operations (for the continuous upper-bound functions used here). They can be suspended and resumed with constant overhead per elementary step. Square kernels enjoy the same property.
+\end{lemma}
+\begin{proof}
+First take rational $\mu=p/q$ and a fixed sufficiently large side $b^q$, so the inner dimension is $b^p$. A formal arithmetic circuit for this fixed multiplication has size at most $(b^q)^{f(\mu)+\eps/4}$, after increasing $b$ if necessary. It can be bilinearized at constant-factor cost in rank. For clarity, choose a point at which all rational-function denominators in the finite circuit are nonzero, over a fixed finite extension if needed. Such a point exists over an infinite field or a sufficiently large finite extension because there are finitely many nonzero denominator polynomials. Propagate the constant, $(1,0)$, $(0,1)$ and $(1,1)$ bidegree coefficients in the Taylor expansion in the two groups of input variables. Each multiplication or inversion produces only a constant number of new products of linear forms from opposite groups; all previously formed mixed terms enter linearly. The output mixed term is exactly the matrix product of the increments. This supplies a bilinear formula of rank $r$ at most a fixed constant times the circuit size. Choose $b$ so $r<(b^q)^{f(\mu)+\eps/2}$. A fixed extension has constant-degree arithmetic over $\F$ and the final outputs lie in $\F$.
+
+Apply the fixed formula recursively to blocks, padding the outer dimension to a power of $b^q$ and the inner dimension to the corresponding power of $b^p$. The linear forms have central coefficients; their ordered block products are valid bilinear identities. A depth-first evaluation holds at each level the output accumulators and only a constant number of child-size buffers, and evaluates one child product at a time. At successive levels the largest arrays shrink geometrically in area, so total space is $O(n^2)$. The recursion time is $O(n^{\log_{b^q}r}\log n)$, using $r\ge (b^q)^2$ from the output flattening rank; the extra logarithm is absorbed by the slack. Explicit loop and stack state makes the computation resumable. The same argument works for square products. For irrational shape $\mu$, choose a slightly larger rational $\mu'$ and pad the inner dimension; continuity of the given exponent upper bound preserves arbitrary prescribed slack. This padding leaves workspace $O(n^2)$.
+\end{proof}
+
+The general parameterized statement explicitly includes the small triangular-inversion cost in $\M(n,B)$. This is automatic in both instantiations below and for the classical kernel, by geometric recursive calls with the square multiplication bound. Fixed kernels may have enormous constants; the claim is asymptotic, not a practical estimate.
+
+\subsection{Compact profile under the stronger law}
+With $B=\lceil n^\mu\rceil$, $0<\mu\le1$, Theorem~\ref{thm:general} yields the exponent upper bounds
+\begin{align}\label{eq:curve}
+ u(\mu)&=\max\{2\mu,f(\mu)-\mu\},&q(\mu)&=2\mu,&s(\mu)&=2-\mu.
+\end{align}
+Here $u$ has arbitrary slack, $q$ is worst-case query, and $s$ is the exponent of average extra retained space. For $\mu\le1/2$, $f(\mu)-\mu\le2-\mu$; this expression is at least $3/2$ on that interval. For $\mu\ge1/2$, the competing bounds $2\mu$ and $1+1/(4\mu)$ are strictly increasing and decreasing respectively, so their maximum is minimized at their intersection:
+\[
+ 2\mu=1+\frac1{4\mu}\quad\Longrightarrow\quad
+ \mu_* =\frac{1+\sqrt3}{4},\qquad u(\mu_*)=q(\mu_*)=\frac{1+\sqrt3}{2}.
+\]
+Then $s(\mu_*)=(7-\sqrt3)/4$. This optimizes the displayed upper-bound family, not all possible fully persistent inverse data structures. The time saving from explicit inverse updates is a power $n^{(3-\sqrt3)/2}$, ignoring slack; the extra-space saving is a power $n^{(1+\sqrt3)/4}$. At $\mu_*$ the stored border itself has only $O(n^{0.683013})$ coefficients per version. It is the checkpoint allocation, not the borders, that dominates retained space.
+
+\subsection{Independent square/half-thin interpolation}
+Even if the stronger local rectangular assertion is not used, entry 379.6 explicitly includes the square $9/4$ and half-thin $2$ upper bounds. For $1/2\le\mu\le1$, combine the two multiplication tensors with outer scales $n_0\asymp n^{2(1-\mu)}$ and $n_1\asymp n^{2\mu-1}$. Their tensor product has outer side $n_0n_1\asymp n$ and inner side $\sqrt{n_0}n_1\asymp n^\mu$. Ranks multiply as upper bounds, yielding, with slack,
+\[
+ f(\mu)\le 2\cdot2(1-\mu)+\tfrac94(2\mu-1)=\tfrac74+\tfrac\mu2.
+\]
+The rank-to-kernel construction in Lemma~\ref{lem:kernel} applies to the resulting fixed rectangular tensors. Hence $u(\mu)\le\max(2\mu,7/4-\mu/2)$, balanced at $\mu=7/10$. The claimed second profile follows. The triangular inversion at side $B$ is absorbed in both profiles by the square bound: $(9/4)\mu\le f_{\rm upper}(\mu)$ on the stated range (and the trivial $2$ upper bound for thinner dimensions suffices there). This completes the proof of Theorem~\ref{thm:main}.
+
+\section{A faster-query variant and applications}
+\begin{theorem}[Dense-factor tradeoff]\label{thm:dense}
+Under the half-thin exponent bound alone, there is a fully persistent version of the same interface with $O_\eps(n^{3/2+\eps})$ worst-case update, $O(n^{1/2})$ worst-case inverse-entry query, constant determinant query, and $O(n^2+m n^{3/2})$ total space.
+\end{theorem}
+\begin{proof}
+For any legal edge $v\to w$, Sherman--Morrison gives
+\[
+ A_w^{-1}=A_v^{-1}+p_w q_w^T,\qquad
+ p_w=-\frac{\delta}{1+\delta (A_v^{-1})_{ji}}A_v^{-1}e_i,\quad
+ q_w^T=e_j^TA_v^{-1}.
+\]
+The pair of vectors is intrinsic to that edge, independent of checkpoints. Store both densely. Relative to any ready ancestor $a$, $A_v^{-1}=C_a+\sum_{x\in(a,v]}p_x q_x^T$ by telescoping. The scheduler again gives at most $3B$ terms. An entry costs $O(B)$; a full column and row needed for an update cost $O(nB)$, including the singularity test and determinant ratio. Materializing a checkpoint costs $O(\M(n,B))$ by a single rectangular product of the stacked vectors. Therefore updates cost $O(nB+\M(n,B)/B)$, queries $O(B)$, and space $O(n^2+mn+\lfloor m/B\rfloor n^2)$. With $B=\lceil\sqrt n\rceil$ and the half-thin exponent 2, these become the claimed bounds.\end{proof}
+
+\paragraph{Exact determinant ratios and sensitivity.} For any two stored versions $u,v$, the ratio $\det A_u/\det A_v$ is a constant-time operation because every version is nonsingular. For a speculative edit $(i,j,\delta)$ at any version, its feasibility and determinant ratio follow from $1+\delta(A_v^{-1})_{ji}$ in the time of one entry query, without creating a version. The matrix cofactor at $(i,j)$ is $\det A_v\,(A_v^{-1})_{ji}$, so exact sensitivity queries inherit the entry bound. In the compact profile, a full row can also be answered in $O(B^2+nB)$ by solving the transpose small system once and multiplying by the gathered $V^TC$; the analogous column bound holds. These are not all-pairs inverse-output bounds; writing a dense inverse takes at least $n^2$ operations.
+
+\paragraph{Application to branching weighted spanning-tree counts.} Fix a vertex root and maintain the reduced Laplacian $L$ of an undirected weighted graph over $\F$. Its determinant is the weighted spanning-tree polynomial by the matrix-tree theorem. A weight change $\delta$ on an edge $(i,j)$ gives the rank-one update $\delta(e_i-e_j)(e_i-e_j)^T$ in reduced coordinates (one coordinate may be absent at the chosen root). The entire proof extends to rank-one updates $\delta xy^T$ with $x,y$ having at most two nonzero entries: forming each $K_{rs}$ uses at most four checkpoint entries, and gathering $CU,V^TC$ uses a constant number of rows/columns per update. The two triangular and rectangular costs are unchanged. Thus if the reduced Laplacian remains nonsingular over the field, exact field-valued spanning-tree counts for every branched graph version are cached in $O(1)$ query time with the compact or dense-factor update bounds. Over the rationals with positive weights, connected graphs satisfy the nonsingularity promise; over finite fields the determinant can vanish even for a connected graph. This application maintains field-valued counts, not a bit-complexity bound for huge integer counts. General rank changes and graph disconnection over the chosen field are outside the main theorem.
+
+\section{Prior work, novelty boundary, and engineering}
+The underlying inverse identities are classical \cite{sherman,woodbury}. Lazy dynamic matrix inversion dates to the work of Sankowski and others; the FOCS 2019 paper by van den Brand, Nanongkai and Saranurak reports symmetric element-update/element-query upper bounds $O(n^{1.407})$ with its then-current multiplication estimates, and a different profile with $O(n^{1.529})$ update and $O(n^{0.529})$ entry queries \cite{vdb}. These are ephemeral bounds. Under the imported new kernels, our compact and dense profiles are numerically smaller than those particular published estimates, while providing full persistence. That is not a claim to beat the best ephemeral algorithm when it too is reanalyzed with the same new multiplication results. The local ProveIt paper \cite{rect} already obtains the balanced $1.366025\ldots$ time exponent for an ordinary amortized Woodbury scheme; our contribution is the worst-case, branching, low-space construction, not discovery of that numerical balance in the ephemeral setting.
+
+The systematic persistence techniques of Driscoll, Sarnak, Sleator and Tarjan \cite{dsst} handle linked structures in appropriate bounded-in-degree models. They do not by themselves justify the amortization of a future-dependent dense rebuild when the same old state can be repeatedly updated. Retaining complete inverse snapshots via Sherman--Morrison costs $\Theta(n^2)$ time and storage per successful edit in the explicit dense representation; in general all entries may change (for example over $\mathbb Q$, take the old inverse $\Id+\mathbf1\mathbf1^T$ and a legal nonzero entry update). In contrast, an ordinary persistent sparse representation of the input can update cheaply, but recomputing an inverse from it on each query is expensive. The new design lies between these familiar alternatives. Storing full small inverse matrices per edit, even with a correct checkpoint scheduler, would use $O(mB^2)$ small-matrix space instead of $O(mB)$; the hereditary factors eliminate that term. No lower bound for all persistent data structures is claimed.
+
+We inspected the main ProveIt theorem index \cite{catalog}, the \texttt{web} inventory and its complexity catalog \cite{webcat,hex}, the local dynamic-inverse exponent paper \cite{rect}, and the prior persistent sparse-product paper \cite{persistent}. The last of these compiles two fixed branching histories and their requests into static masked matrix multiplication; it also reports a thin-product index for fixed histories. That is a different operation model and does not provide online nonsingular inverse updates. We also inspected the catalogued Anthropic thin-product result \cite{anthropic}; its fixed matrices do not solve the online checkpoint problem, and it is not used as a hypothesis here. The Durable7 README, collection catalog and ancestral-slice proposal informed the API and arena design \cite{durable,dcatalog,ancestry}; the catalog does not list a versioned matrix inverse collection. A targeted public-literature search for persistent dynamic matrix inversion, versioned matrix inverses, and dynamic inverse algorithms located the above work, but not this combination of midpoint deadlines and hereditary normalized factors. This is a limited novelty audit, not an exhaustive priority search or a claim of a world record.
+
+\paragraph{Durable7 integration.} A possible API is a manager \api{PersistentInverseArena<F>} and immutable handle \api{InverseVersion<F>}. A field policy supplies exact add, multiply, divide and zero tests. The checkpoint scheduler lives in the arena and is serialized with updates; immutable version records can be structurally shared. A language port may use contiguous arrays for factor borders and row-major checkpoint arrays. No promise of thread-safe concurrent checkpoint publication or cross-language semantic parity is made by the prototype. A later implementation could add read-side synchronization, reference reclamation, and persistent input-value access. Work counting should instrument individual field operations and job quanta; wall-clock measurements alone cannot validate the asymptotic contract.
+
+\section{Reproducibility and further research}
+The attached Python program \api{branch\_inverse.py} implements the compact variant over prime fields using immutable version records, trailing factor extraction, singularity rejection, and the midpoint scheduler. The materializer is a resumable \emph{classical} implementation of Woodbury, using one yield per triangular solve or output cell. This validates the algebra and scheduling semantics, not the imported rectangular kernel. A finite regression suite compares every newly created version and sampled old versions with an independent pivoting Gauss--Jordan implementation, verifies all ready anchors, and checks deadlines and disjoint charge sets. Results of the included run:
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Workloads (prime fields 2, 7, 101; four branch modes) & 96\\
+Successful versions & 9,148\\
+Inverse-entry comparisons & 1,096,963\\
+Nonroot checkpoints started & 3,923\\
+Completed nonroot checkpoints & 2,983\\
+Pending at termination across runs & 940\\
+Updates using a different base than their parent stored & 3,532\\
+Rejected singular updates & 1,412\\
+\bottomrule
+\end{tabular}
+\end{center}
+The prototype uses Python lists/dictionaries and exact modular arithmetic; their real allocation behavior and dictionary costs are not offered as a proof of deterministic real-time RAM bounds. The proof above uses fields, fixed-size indexed records, and a scalar-step resumable multiplication kernel. The finite tests are not a formal verification. The code, test log, source provenance, and proof audit accompany the manuscript.
+
+\paragraph{Further research questions.}
+Can the hereditary factorization be adapted to the more sophisticated two-level lazy inverse methods so that full persistence incurs no time loss relative to the best ephemeral profile under the same rectangular law? Can checkpoint jobs be reclaimed when branches die while retaining worst-case bounds? Can singular intermediate versions be accommodated through a persistent rank-completion or rank-revealing factorization, including a bit-complexity theorem for integer determinant and graph-count queries? Can one give a cell-probe lower bound that explicitly distinguishes full persistence from ordinary dynamic inverse maintenance? Finally, can the midpoint deadline lemma be formalized in Lean and integrated into a verified manager-backed Durable7 implementation? These are open directions, not proved extensions of the present result.
+
+\begin{thebibliography}{99}\small
+\bibitem{catalog} ProveIt. \emph{Theorem collection index}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Repository directory}, inspected 3 December 2026.
+\bibitem{webcat} ProveIt. \emph{Web theorem catalog}, snapshot 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/README.md}{Catalog README}.
+\bibitem{hex} ProveIt. \emph{A Catalog of Important Asymptotic Complexity Results on Hexagon}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/hexagon_complexity_catalog.tex}{LaTeX catalog}.
+\bibitem{rect} ProveIt. \emph{Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths under $\omega=9/4$}, 3 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/exact_rectangular_matrix_exponents/exact_rectangular_matrix_exponents.tex}{Local paper, Theorem 1.1 and Proposition 1.2}. Imported stronger rectangular assertion.
+\bibitem{nine} OpenAI math. \emph{The matrix multiplication exponent is nine fourths}, 24 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Catalog entry 379.6}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{upstream snapshot}. Square theorem and rectangular corollary.
+\bibitem{persistent} ProveIt. \emph{The static complexity of fully persistent sparse products: Cross-version dot products, dynamic triangle traces, and an exponent of $18/13$}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research}{Research package}.
+\bibitem{anthropic} Anthropic formal-math. \emph{Fine-grained algorithms}, AF-F12--F16, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{catalog statements}.
+\bibitem{durable} Durable7. \emph{Persistent data structures and authenticated collections}. \href{https://github.com/VladimirReshetnikov/Durable7}{Repository README}, inspected 3 December 2026.
+\bibitem{dcatalog} Durable7. \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/reference/data-structure-catalog.md}{\emph{Data Structure Catalog}}.
+\bibitem{ancestry} Durable7. \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/proposals/ancestral-slice-queue-2026-07-25.md}{\emph{Ancestral Slice Queue: Scoped Research And C\# Reference Design}}, 25 July 2026.
+\bibitem{dsst} J. R. Driscoll, N. Sarnak, D. D. Sleator, R. E. Tarjan. Making data structures persistent. \emph{J. Comput. Syst. Sci.} 38(1), 86--124, 1989. \href{https://doi.org/10.1016/0022-0000(89)90034-2}{DOI}.
+\bibitem{sherman} J. Sherman and W. J. Morrison. Adjustment of an inverse matrix corresponding to a change in one element of a given matrix. \emph{Ann. Math. Statist.} 21, 124--127, 1950.
+\bibitem{woodbury} M. A. Woodbury. \emph{Inverting Modified Matrices}. Memorandum Report 42, Statistical Research Group, Princeton University, 1950.
+\bibitem{bunch} J. R. Bunch and J. E. Hopcroft. Triangular factorization and inversion by fast matrix multiplication. \emph{Math. Comp.} 28, 231--236, 1974.
+\bibitem{vdb} J. van den Brand, D. Nanongkai, T. Saranurak. Dynamic matrix inverse: Improved algorithms and matching conditional lower bounds. FOCS 2019, Figure 1. \href{https://arxiv.org/abs/1905.05067}{arXiv:1905.05067}.
+\end{thebibliography}
+\end{document}

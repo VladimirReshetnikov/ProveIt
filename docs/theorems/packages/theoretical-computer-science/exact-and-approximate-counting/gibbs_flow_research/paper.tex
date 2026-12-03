@@ -1,0 +1,256 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,hyperref}
+\definecolor{navy}{RGB}{18,52,87}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Gibbs partition functions of binary-capacity integer flows}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\title{\textbf{Gibbs partition functions of binary-capacity integer flows}\\[4pt]\large A polynomial-size multiplicity compiler for discrete-convex energies}
+\author{Research note}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the recently catalogued fully polynomial randomized approximation scheme (FPRAS) for cell-bounded contingency tables with binary-encoded margins and capacities, we prove an FPRAS for normalized Gibbs partition functions of bounded integral directed flows with fixed vertex balances and arbitrary separable discrete-convex rational energies, given by succinct evaluation algorithms. We also obtain worst-case polynomial-time sampling to any prescribed total-variation accuracy. Neither the total capacity nor the numerical range of the energy or inverse temperature need be polynomially bounded. The partition function is returned in factored form with an exact minimum-energy offset. The main construction realizes products of truncated affine hinge penalties as exact counts of integral flows through a series of two-vertex gadgets. Optimal residual-network potentials, local energy truncation, and convex interpolation convert a general Gibbs weight to such a product with uniformly controlled relative error on all retained flows. We thereby answer the fixed-balance case of a further question in ProveIt's optimal submodular-flow counting report. The new reduction is proved here; the unweighted FPRAS is an explicitly stipulated input. No independent publication-priority or formal-verification claim is made.
+\end{abstract}
+
+\section{Problem, result and significance}
+Let $G=(V,E)$ be a finite directed multigraph, with $m=|E|$. For an arc $e=(u,v)$ define its incidence column to be $-1$ at $u$ and $+1$ at $v$ (zero for a loop); write $D$ for this incidence matrix. All lower and upper bounds $\ell_e\le u_e$ and required imbalances $b_v$ are integers in binary. Define
+\[
+ \mathcal F=\{f\in\Z^E:Df=b,\ \ell_e\le f_e\le u_e\}.
+\]
+The energy is $C(f)=\sum_e c_e(f_e)$, where $c_e$ is rational-valued and discrete convex: its successive first differences are nondecreasing. Each $c_e$ is supplied by an exact evaluation algorithm (or evaluation oracle), with a known bound $B_0$ on the binary lengths of the numerator and denominator of every value on its interval. We measure time polynomially in the graph and binary bounds, $B_0$, the encoding of any explicit evaluation algorithm and accuracy parameters, and the number of oracle calls; if the oracle is polynomial-time, so is the resulting bit computation. This model permits quadratic and piecewise-linear rational energies on exponentially long integer intervals. A nonnegative rational inverse temperature $\beta$ is given in binary.
+
+If $\mathcal F\ne\varnothing$, let $C_*:=\min_{f\in\mathcal F} C(f)$. Define the normalized partition function and Gibbs law by
+\begin{equation}\label{eq:Z}
+ Z_\beta=\sum_{f\in\mathcal F} e^{-\beta(C(f)-C_*)},\qquad
+ \mu_\beta(f)=Z_\beta^{-1}e^{-\beta(C(f)-C_*)}.
+\end{equation}
+The conventional unnormalized partition function is $e^{-\beta C_*}Z_\beta$. On an empty family let the partition function be zero. The offset is essential in the binary model: for example, even $e^{-2^L}$ cannot in general be represented to constant relative accuracy by an ordinary rational with only polynomially many bits. A factored output avoids this obstruction without sacrificing relative accuracy.
+
+\begin{theorem}[Binary-capacity convex Gibbs FPRAS]\label{thm:main}
+Assume the cell-bounded contingency table FPRAS of OpenAI Math family 115.2. There exist uniform algorithms with the following guarantees.
+\begin{enumerate}
+\item Given rational $0<\eps,\delta<1$, the counting algorithm reports infeasibility exactly, or returns the exact $C_*$ and a nonnegative rational $\widehat Z$ such that
+\[
+ \Pr\bigl((1-\eps)Z_\beta\le\widehat Z\le(1+\eps)Z_\beta\bigr)\ge1-\delta.
+\]
+Its number of oracle calls and bit operations outside the oracles on \emph{every} execution are polynomial in the above input parameters, $\eps^{-1}$ and $\log(\delta^{-1})$.
+\item Given rational $0<\tau<1$, the sampling algorithm reports infeasibility exactly, or returns a feasible integral flow on every execution, with output law at total-variation distance at most $\tau$ from $\mu_\beta$. Its worst-case resource bounds are polynomial in the input parameters and $\tau^{-1}$.
+\end{enumerate}
+Neither algorithm expands an arc into one object per capacity unit or depends polynomially on the magnitude of $\beta$, $C_*$, or the energy oscillation.
+\end{theorem}
+
+\paragraph{Examples.} The theorem covers cell-bounded transportation tables with arbitrary rational discrete-convex entry potentials, integer-valued quadratic network energies, and arbitrary signed linear energy functions on capacitated circulations. Capacities may be $2^{1000}$ with no capacity-unit expansion. For a Gaussian-type law on an integer flow polytope, one can take $c_e(k)=a_e(k-d_e)^2$ with $a_e\ge0$ rational. No positivity of the capacities, density assumption, or interior point assumption is needed.
+
+\paragraph{Relation to the catalog.} ProveIt's December 1 report on optimal integral submodular flows proves approximate counting and sampling of minimizers with binary capacities, and asks in its further research questions whether weighted Gibbs partition functions with arbitrary discrete-convex costs admit a similar scheme \cite{flowpkg}. We solve this question for ordinary fixed-balance flows, not for arbitrary submodular imbalance sets. The web catalog's family 115.2 \cite{catalog115,source115} is the only nonclassical counting premise required. Family 114.1 \cite{catalog114} supplies an alternative unweighted backend. Related weighted-flow results with explicitly tabulated log-concave weights require polynomial total capacity and a bounded log weight ratio \cite{chenliu}; our succinct model avoids both restrictions for the stated convex energy class.
+
+\section{The sole counting input and a direct flow reduction}
+\begin{theorem}[Imported input, family 115.2]\label{thm:input}
+For a nonnegative integer table with given row margins, column margins, and arbitrary cell upper bounds (all binary encoded), the number of such tables has an FPRAS. It returns zero on every execution for an empty family. Its total bit cost on every execution is bounded by a fixed polynomial in the binary input length, inverse relative error, and logarithm of inverse failure probability.
+\end{theorem}
+This is the statement in the web catalog of the September 24, 2026 manuscript \cite{catalog115,source115}. We assume it correct, as requested, and do not independently prove or replay its formalization. The following elementary proof also gives the unweighted flow-counting reduction needed later.
+
+\begin{lemma}[Unweighted binary-capacity flow counting]\label{lem:flow}
+Under Theorem~\ref{thm:input}, the number of integral flows in $\mathcal F$ has an FPRAS with the stated worst-case polynomial guarantees. Such flows can also be sampled within arbitrary total-variation tolerance in worst-case polynomial time, with exact feasibility detection.
+\end{lemma}
+\begin{proof}
+Shift lower bounds: $f=\ell+x$, $0\le x_e\le U_e:=u_e-\ell_e$, and $Dx=b-D\ell=:b'$. A loop can be replaced by two arcs in series through a fresh vertex of balance zero; each has the original interval, so conservation forces equal values. We may therefore assume no loops.
+
+Make one table row for each arc $e=(u,v)$ and one column for each vertex. Give that row margin $U_e$ and allow nonzero entries only in columns $u,v$, each bounded by $U_e$. Set column margin
+\[
+  M_v=b'_v+\sum_{e\text{ leaves }v}U_e.
+\]
+If some $M_v<0$ or the total margins disagree, the family is empty. The correspondence is
+\[
+ X_{e,u}=U_e-x_e,\qquad X_{e,v}=x_e.
+\]
+Row equations and column equations are precisely the arc bounds and the balance equations. The inverse is unique, including for parallel arcs (different rows). The explicitly written table has polynomial binary size. Empty graph cases are trivial; zero rows and columns can be removed or kept. Applying Theorem~\ref{thm:input} proves counting. Alternatively, arc and vertex groups define two partition polymatroid rank functions, with ranks $U_e$ and $M_v$ on their respective groups; family 114.1 gives the same conclusion.
+
+Here are details of sampling from a nonempty family, since binary ranges preclude enumeration. Maintain a box on arc variables. Split a nonsingleton integer interval at its midpoint into two disjoint subboxes, and compute feasibility of each by ordinary integral capacitated flow feasibility. If both are feasible, approximate both counts with relative error $\alpha$, failure probability $\gamma$ per call, then choose a branch proportional to those estimates, rounded to a dyadic probability. If a count estimate is zero despite exact feasibility, use any feasible branch; if only one branch is feasible choose it exactly. Repeat until all intervals are singletons. At most $T=\sum_e\ceil{\log_2(U_e+1)}$ split decisions occur, a polynomial input bound. For $T=0$ return the unique feasible flow. Otherwise choose $\alpha=\tau/(32T)$, $\gamma=\tau/(16T)$, and dyadic rounding error at most $\tau/(8T)$. On successful count calls the true conditional branch probability $p$ and the estimated one $\widehat p$ differ by at most $2\alpha/(1-\alpha)$, by dividing two $(1\pm\alpha)$ estimates by their sum. Thus the one-step conditional TV error, including failure and rounding, is at most $2\alpha/(1-\alpha)+2\gamma+\tau/(8T)$. This is less than $\tau/T$. Couple successive steps with those of the exact uniform bisection procedure to sum these errors. Dyadic probabilities need only polynomially many fair bits; all estimates and feasibility tests have polynomial worst-case bounds. The maintained box is always feasible, even on count failures. This proves the sampler claim.
+\end{proof}
+
+\section{Removing the enormous energy scale}\label{sec:potentials}
+In this and subsequent sections shift all lower bounds to zero, translating the cost functions and the balance vector accordingly. We continue to write $f,c_e,b$ for the shifted variables and data; $0\le f_e\le U_e$. An empty family is detected by classical integral flow feasibility. If there are no arcs, the nonempty family has one flow. We may suppose $m\ge1$ and the family is nonempty.
+
+\begin{lemma}[An exact integer minimizer in polynomial bit time]\label{lem:opt}
+Under the stated cost-oracle model, one can find $f^*\in\mathcal F$ minimizing $C$ and compute its exact rational cost in deterministic polynomial oracle and bit complexity.
+\end{lemma}
+\begin{proof}
+For completeness, interpolate each $c_e$ linearly between consecutive integers. The resulting convex piecewise-affine $\overline c_e$ is the maximum of the affine extensions of its segments (a constant if $U_e=0$). Minimize $\sum_e t_e$ over the rational flow box with $Df=b$ and $t_e\ge\overline c_e(f_e)$. Use the exact rational ellipsoid/separation theorem for well-described rational polyhedra \cite{gls}. There is a strong separation oracle: first check the explicit box and balance equalities; then, if needed, compute the supporting line at a rational $f_e$ from $c_e(k),c_e(k+1)$ for the interval containing it (the last interval at the upper endpoint). The coefficients of every implicit inequality have polynomial encoding length, since $k$ is binary encoded and cost values have bit bound $B_0$. Bound $|t_e|\le 2^{B_0+1}$ without changing the optimum. Thus the exact rational LP can be solved with polynomial bit and oracle complexity, also in lower dimension.
+
+Let $y$ be an optimal real flow so obtained. Restrict each arc to the interval $[\lfloor y_e\rfloor,\lceil y_e\rceil]$, fixing it if $y_e$ is integral. Within this smaller box each interpolated cost is affine, and the flow constraint matrix is totally unimodular. Solve the ordinary rational linear min-cost flow on this integer-bound box; it has an integral optimum $f^*$ with objective at most the value at $y$. Since $y$ is a global optimum of the continuous relaxation, equality follows. Compute $C_*$ by exact evaluation and summation. This proves the lemma, using only classical rational optimization and integral network flow theory.
+\end{proof}
+
+\begin{lemma}[Nonnegative reduced energies]\label{lem:reduced}
+One can compute rational vertex potentials $p_v$ and nonnegative discrete-convex functions $h_e$ on $\{0,\ldots,U_e\}$, with $h_e(f^*_e)=0$, such that for every $f\in\mathcal F$,
+\begin{equation}\label{eq:reduce}
+  \sum_e h_e(f_e)=\beta(C(f)-C_*).
+\end{equation}
+Evaluation of $h_e$ has polynomial bit and oracle complexity even if the original energy differences are exponentially large.
+\end{lemma}
+\begin{proof}
+At $f^*$, form the residual graph with forward arc $(u,v)$ of length $c_e(f^*_e+1)-c_e(f^*_e)$ if $f^*_e<U_e$, and reverse arc $(v,u)$ of length $c_e(f^*_e-1)-c_e(f^*_e)$ if $f^*_e>0$. It has no negative directed cycle: a negative simple cycle augments one integer unit and strictly decreases the energy, contradicting optimality. The only possible simple cycle using both orientations of the same original arc is the two-edge return along it, of nonnegative length by convexity. A negative loop also improves the flow. Add a super-source of zero-length arcs to every vertex and use shortest-path distances $p_v$ (Bellman--Ford, with exact rationals). Then each residual arc $(i,j)$ of length $d$ satisfies $p_j-p_i\le d$.
+
+For $e=(u,v)$ set $s_e=p_v-p_u$ and
+\[
+ h_e(x)=\beta\big(c_e(x)-c_e(f^*_e)-s_e(x-f^*_e)\big).
+\]
+The two residual inequalities say exactly that the first step right and the first step left from $f^*_e$ (where available) have nonnegative reduced cost. Convexity implies $h_e\ge0$ on the entire interval. Also $s=D^\top p$, so $\sum_e s_e(f_e-f^*_e)=p^\top D(f-f^*)=0$. This gives \eqref{eq:reduce}. Each shortest path has a simple representative and only polynomially many rational arc lengths; all potentials and evaluations therefore have polynomial bit length. The case $\beta=0$ gives identically zero functions.
+\end{proof}
+
+\section{An exact multiplicity compiler}
+Write $[a]_+=\max(a,0)$. The elementary factors used below are
+\[
+ w^+_{q,t}(x)=\pos{q-\pos{x-t}},\qquad
+ w^-_{q,t}(x)=\pos{q-\pos{t-x}},
+\]
+where $q\ge1$ and $0\le t\le U$ are integers. These functions take nonnegative integer values. The following result is unconditional.
+
+\begin{lemma}[A two-arc hinge gadget]\label{lem:gadget}
+For each factor $w^{\pm}_{q,t}$ there is a two-terminal directed network of two arcs, one in each direction, such that the number of its integral internal assignments with prescribed net throughput $x\in[0,U]\cap\Z$ equals $w^{\pm}_{q,t}(x)$.
+\end{lemma}
+\begin{proof}
+Write $Q=q-1$. The reverse arc has flow $y\in[0,Q]$. The forward arc must have flow $z=x+y$. In the plus case impose $0\le z\le t+Q$. Thus $y\le\min(Q,t+Q-x)$, giving $\max(0,Q+1-[x-t]_+)$ solutions. In the minus case impose $t\le z\le U+Q$. Thus $y\ge\max(0,t-x)$ and $y\le Q$, giving $\max(0,Q+1-[t-x]_+)$ solutions. The upper bound $U+Q$ is redundant for prescribed $x\le U$. All bounds are binary encoded.
+\end{proof}
+
+\begin{theorem}[Exact integer-weight to unweighted compilation]\label{thm:compiler}
+For each arc $e$ restrict its original throughput to any integer subinterval $[L_e,H_e]\subseteq[0,U_e]$. Prescribe an explicitly listed product of hinge factors on its throughput, with repetitions $J\ge0$ allowed (the expanded size is measured in $J$). There is a directed network $G'$ with fixed balances and integer bounds, of size linear in the total number of factors including repetitions plus the original graph size, and a projection $\pi$ onto original flows in the restricted box, such that
+\[
+  |\pi^{-1}(f)|=\prod_e\prod_j w_{q_{ej},t_{ej}}^{\sigma_{ej}}(f_e)^{J_{ej}}.
+\]
+In particular its unweighted count is exactly the weighted partition sum. All bound bit lengths grow at most polynomially in the original and factor data.
+\end{theorem}
+\begin{proof}
+Replace each original arc by a private series chain: first a single selector arc with bounds $[L_e,H_e]$, then one copy of Lemma~\ref{lem:gadget} for each repeated factor. The last vertex is the original head and the first vertex the original tail. Private intermediate vertices have zero prescribed imbalance; original vertices retain their balances. If an original arc is a loop, insert a final private zero-balance vertex with an extra selector arc of bounds $[L_e,H_e]$ so that no new loop is needed. Each stage's net throughput must equal the first selector flow by conservation. The selector defines the projection and original balances follow by summing over the chain. Conversely, for a fixed feasible original flow the selectors are forced, and reverse flows in different stages and different chains may be chosen independently. Their admissible counts are exactly the hinge factors. This proves the fibre identity even when a factor vanishes. Size and bit length follow directly from the explicit bounds in Lemma~\ref{lem:gadget}.
+\end{proof}
+
+\begin{corollary}\label{cor:hinge}
+Assuming Theorem~\ref{thm:input}, all such hinge-product partition sums have an FPRAS, and their positive-weight flow laws admit polynomial-time approximate sampling, with resource bounds polynomial in the expanded factor-description size and binary capacities. Zero is detected exactly.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:flow} to $G'$. Feasibility of $G'$ is equivalent to positive partition sum. Uniform sampling in $G'$ projects to the normalized hinge-product law, and TV distance does not increase under a deterministic projection.
+\end{proof}
+
+\section{Approximating arbitrary convex Gibbs weights}\label{sec:approx}
+We now construct the compiler instance with size polynomial in the input and inverse accuracy. Let $0<\rho<1$ be a common target accuracy parameter. For counting take $\rho=\eps$, and for sampling take $\rho=\tau$. Set
+\begin{equation}\label{eq:K}
+ B=\sum_e\ceil{\log_2(U_e+1)},\qquad
+ K=B+\ceil{\log_2(16/\rho)},\qquad \eta=\frac{\rho}{32m}.
+\end{equation}
+Integer logarithm ceilings are computed by comparison with powers of two. In particular $K$ is polynomial in binary input size and $\log(\rho^{-1})$, not in the energy magnitude.
+
+\subsection{Truncation to coordinate intervals}
+For every $e$ retain precisely $I_e=\{x\in[0,U_e]\cap\Z:h_e(x)\le K\}$. By Lemma~\ref{lem:reduced}, each $I_e$ is a nonempty integer interval containing $f^*_e$. Its endpoints can be found by binary search on the two monotone sides of $f^*_e$. Write $\mathcal F_K=\mathcal F\cap\prod_e I_e$ and $Z_K=\sum_{f\in\mathcal F_K}e^{-\sum_e h_e(f_e)}$. Since every excluded flow has at least one reduced energy larger than $K$ and no negative ones, and $|\mathcal F|\le2^B$, we have
+\begin{equation}\label{eq:tail}
+  0\le Z_\beta-Z_K\le 2^B e^{-K}\le 2^{B-K}\le\rho/16.
+\end{equation}
+Also $Z_\beta,Z_K\ge1$ by the minimum-energy flow. Thus the absolute tail estimate is also a relative estimate. It is important that this reduction is performed after the potential shift, not on raw arc costs, since raw individual minima need not be jointly feasible.
+
+\subsection{A polynomial-size hinge decomposition}
+\begin{lemma}[Integer-grid interpolation]\label{lem:interpolate}
+Let $h:[L,H]\cap\Z\to[0,K]\cap\Q$ be discrete convex, with $h(z_0)=0$. For any rational $\eta>0$, using $O((1+K/\eta)\log(H-L+2))$ exact evaluations one can find a convex piecewise-linear function $\widetilde h$ on $[L,H]$ with integer breakpoints, $\widetilde h(z_0)=0$, and
+\[
+ 0\le\widetilde h(x)-h(x)\le\eta\quad(x\in[L,H]\cap\Z),\qquad
+ 0\le\widetilde h(x)\le K.
+\]
+It is a sum of $O(1+K/\eta)$ nonnegative multiples of left and right integer hinges, with rational coefficients of polynomial bit size in the oracle model.
+\end{lemma}
+\begin{proof}
+On the right of $z_0$, $h$ is nondecreasing. Include $z_0,H$, and for every positive level $j\eta\le K$ that is attained or exceeded on the side, include the first integer at or above the level and its predecessor if in range. Find them by binary search. Use the analogous procedure on the left by reflecting the coordinate. Between successive retained breakpoints either there is no intermediate integer, or the endpoint values differ by at most $\eta$: if the endpoint values differ by more than $\eta$, a multiple of $\eta$ lies strictly between them, and its first crossing and predecessor cannot both be endpoints unless the interval has length one. Interpolate linearly through the retained values. Convexity of the discrete function implies nondecreasing secant slopes, and the interpolant is an upper bound at every integer. The variation bound gives the additive estimate on each nontrivial interval. The interpolant stays between $0$ and $K$. A singleton interval is handled by the zero function.
+
+On the right, write the increasing nonnegative slopes as $s_1,s_2,\ldots$ at successive breakpoints $z_0,z_1,\ldots$. The right part is $s_1[x-z_0]_++\sum_{i\ge2}(s_i-s_{i-1})[x-z_{i-1}]_+$. Use the reflected formula on the left. These functions vanish on the other side. Combining them gives exactly the claimed decomposition; each coefficient is the difference of two rational secant slopes. Its bit length is polynomial, including the binary lengths of the breakpoints. All stated complexity bounds follow.
+\end{proof}
+Apply Lemma~\ref{lem:interpolate} to every $I_e$. Let $P$ be the total number of nonzero hinge terms after removing identically zero terms on $I_e$. Then
+\begin{equation}\label{eq:P}
+ P=O(m(1+K/\eta)),\qquad \sum_e|\widetilde h_e(f_e)-h_e(f_e)|\le m\eta=\rho/32.
+\end{equation}
+If $P=0$, no weighted gadget is needed; the interpolation error bound still holds.
+
+\subsection{Approximating a single exponential by integer fibres}
+\begin{lemma}[Exponential hinge approximation]\label{lem:exponential}
+Let $a>0$ be rational, let $h(x)$ be an integer left or right hinge on an integer interval, and suppose $0\le ah(x)\le K$ there, with $h$ not identically zero. If $J\ge2K$ is a positive integer and $q=\ceil{J/a}$, then on the interval $q>h(x)$ and
+\begin{equation}\label{eq:err}
+ \left|\log\left((1-h(x)/q)^J\right)+a h(x)\right|\le 2K^2/J.
+\end{equation}
+The integer $q$ has binary length polynomial in that of $J$ and $a$, even if $a$ is extremely small.
+\end{lemma}
+\begin{proof}
+Since the hinge is positive at some integer, $a\le K$. The ceiling gives $0\le a-J/q\le a^2/J$. Also $u=h(x)/q\le ah(x)/J\le K/J\le1/2$. For $0\le u\le1/2$, integrating $v/(1-v)\le 2v$ from $0$ to $u$ gives $0\le-\log(1-u)-u\le u^2$. Therefore
+\[
+ |J\log(1-u)+ah(x)|\le (a-J/q)h(x)+Ju^2
+ \le K^2/J+K^2/J.
+\]
+The inequality $q>h(x)$ follows from $u\le1/2$. Ceiling rational division can be done exactly. The bit-length statement follows by writing $a$ as a rational numerator divided by a positive denominator.
+\end{proof}
+Choose the common integer repetition count
+\begin{equation}\label{eq:J}
+ J=\max\{1,2K,\ceil{64\max(1,P)K^2/\rho}\}.
+\end{equation}
+For each term $a h(x)$ in the decomposition, $0\le a h(x)\le K$ because all terms are nonnegative and $\widetilde h_e\le K$. Set $q$ as in Lemma~\ref{lem:exponential} and compile $J$ copies of the corresponding hinge factor $q-h(x)$ using Theorem~\ref{thm:compiler}. The normalized fibre factor is exactly $(1-h(x)/q)^J$. Define the explicit integer normalization
+\[
+ A=\prod_{j=1}^{P}q_j^J\quad (A=1\text{ if }P=0).
+\]
+Write $W(f)=|\pi^{-1}(f)|/A$ for $f\in\mathcal F_K$. Combining \eqref{eq:P}, \eqref{eq:err} and \eqref{eq:J} gives the key uniform estimate
+\begin{equation}\label{eq:uniform}
+ e^{-\rho/16} e^{-\beta(C(f)-C_*)}\le W(f)
+ \le e^{\rho/16}e^{-\beta(C(f)-C_*)}.
+\end{equation}
+Indeed the log error from the $P$ hinge approximations is at most $2PK^2/J\le\rho/32$, and the interpolation error is at most $\rho/32$. Every retained flow has positive multiplicity, including the optimum. If $N=|\mathcal F(G')|$, then $N/A=\sum_{f\in\mathcal F_K}W(f)$ exactly.
+
+\subsection{Bit complexity}
+For clarity, let $L$ be the binary input size excluding oracle evaluation time but including a polynomial output-bit bound on the cost oracle. All interval endpoints, $B,K$, and rational evaluations and coefficients are computed with polynomial bit work. The integer $P$ is $O(m^2 K/\rho+m)$ and $J=O(1+PK^2/\rho+K)$, so the number of new arcs and vertices $O(m+PJ)$ is polynomial. Each $q_j$ has polynomial bit length. All bounds in the network are sums of $q_j$, thresholds and original bounds, so also have polynomial bit length. Moreover $\log_2 A=J\sum_j\log_2 q_j$ is polynomial; computing the exact integer $A$ by exponentiation and multiplication is polynomial. Although $A$ and the capacities may be exponentially large as integers, neither is expanded into unary. The maximum count $N$ is bounded by the product of one plus each new arc interval length, so its binary logarithm is polynomial too. The construction needs no evaluation of exponentials or logarithms of arbitrary rational numbers: only integer comparisons, exact cost queries, rational arithmetic, and the prescribed integer logarithm ceilings. All the analytic logarithms appear only in the proof.
+
+\section{Finishing the proof of Theorem~\ref{thm:main}}
+For counting, set $\rho=\eps$. Apply Lemma~\ref{lem:flow} to the constructed network with relative error $\eps/4$ and failure probability $\delta$, obtaining $\widehat N$, and return $(C_*,\widehat N/A)$. By \eqref{eq:tail} and \eqref{eq:uniform},
+\[
+ e^{-\eps/16}(1-\eps/16)Z_\beta\le N/A\le e^{\eps/16}Z_\beta.
+\]
+On the success event, the lower relative factor is at least $(1-\eps/4)(1-\eps/16)^2\ge1-\eps$, and the upper factor is at most $(1+\eps/4)(1+\eps/8)\le1+\eps$, using $e^t\le1+2t$ for $0\le t\le1/16$. The empty case was exactly decided before optimization. Every computation path has the stated polynomial bound.
+
+For sampling, take $\rho=\tau$, build the same network and sample from it to TV error at most $\tau/4$ using Lemma~\ref{lem:flow}. Project and restore the original lower bounds. Let $\mu_K$ be $\mu_\beta$ conditioned on $\mathcal F_K$. The TV distance $\tv(\mu_K,\mu_\beta)$ equals the deleted mass and is at most $\tau/16$. Let $\nu$ be the pushforward of the exact uniform law of $G'$. By \eqref{eq:uniform}, for all retained flows the density ratio $\nu(f)/\mu_K(f)$ lies in $[e^{-\tau/8},e^{\tau/8}]$. Consequently $\tv(\nu,\mu_K)\le e^{\tau/8}-1\le\tau/4$. The projection cannot increase sampling TV error, hence the total error is at most $\tau/4+\tau/4+\tau/16<\tau$. The sample always satisfies the original balance and bounds, even on internal randomized failure events, and all resources are bounded as required. This completes the proof.\qed
+
+\section{Consequences, scope and further questions}
+\begin{corollary}[Succinct convex-energy contingency tables]
+Let a cell-bounded contingency table have binary row and column margins and cell bounds. Let each cell have a rational discrete-convex energy on its integer domain, specified by a polynomial-time exact evaluation algorithm with polynomial output-bit bounds. For any binary rational inverse temperature, its normalized Gibbs partition function has an FPRAS and the associated Gibbs law has a worst-case polynomial-time approximate sampler, under Theorem~\ref{thm:input}.
+\end{corollary}
+\begin{proof}
+Use a bipartite directed network from row vertices to column vertices with one arc per allowed cell. The negative row margins and positive column margins are the fixed imbalances. The flow-table identification preserves the energy exactly. Apply Theorem~\ref{thm:main}.
+\end{proof}
+
+\paragraph{Beyond zero temperature.} The optimal-flow report \cite{flowpkg} reduces optimal counting to a face of an intersection of two polymatroids. Counting or sampling that face does not approximate a general Gibbs sum, because nonoptimal flows can carry nearly all probability mass at finite temperature. Here the entire relevant distribution is represented by multiplicity, not estimated from the probability of a rare energy event. The reduced-energy potentials prevent cancellation or a loss exponential in the raw energy scale. Our proof treats both extreme temperatures and intermediate temperatures in one bound. The exponent of the resulting polynomial is deliberately not optimized.
+
+\paragraph{Prior art and novelty.} The unweighted binary-capacity flow result is already contained in family 115.2, and binary-capacity convex-energy minimizer counting is already in ProveIt. Chen--Liu's recent result (Corollary C.22 of arXiv:2610.06724) handles bounded integer flows with log-concave entry tables in a model requiring polynomial total capacity and logarithmic weight-range control \cite{chenliu}. Family 114.1 uses an exponential-to-power approximation in a continuous volume-lifting argument \cite{catalog114,volume}; our discrete two-arc compiler uses a related elementary approximation, but exact integer multiplicities and potential normalization are the essential additional ingredients. The exact fibre compiler and the removal of both numerical restrictions for fixed balances are the proposed contributions. A targeted search did not establish worldwide priority or exclude all overlapping preprints. In particular, this is not a claim to have resolved a separate famous conjecture, and the counting conclusions remain conditional on the supplied recent input.
+
+\paragraph{Limitations.} Costs must be discrete convex and exactly evaluable with a polynomial bound on their rational output sizes. The theorem does not cover arbitrary nonconvex costs, arbitrary interacting costs, or variable submodular imbalance constraints. It is not an exact sampler, does not output an ordinary rational approximation to the potentially exponentially small unnormalized sum, and does not give a practical running-time constant. The companion code verifies finite identities and provides a reference compiler, not a production implementation of the FPRAS, the general LP optimizer, or the sampler. No Lean proof or independent specialist review is claimed.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Can the potential normalization and multiplicity compiler be extended to variable submodular imbalances, whose dual prices no longer cancel on all feasible flows? This would address the full question in \cite{flowpkg}.
+\item Can one implement a polynomial-size compiler for Gibbs weights of general common integer polymatroid bases, including nested prefix-slack energies from their dual greedy certificates?
+\item Can the polynomial dependence on inverse accuracy and the number of hinges be reduced using higher-order rational approximants with nonnegative integer-flow realizations?
+\item Can approximate uniform counting and the compiler give an exact Gibbs sampler with finite expected polynomial running time for an appropriate computable-weight model?
+\item Can the gadget identity, residual-potential proof, and error calculus be formalized in Lean, independently of the imported counting implementation?
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{catalog115} ProveIt, \emph{Web theorem catalog, OpenAI 115.2: An FPRAS for Cell-Bounded Contingency Tables}, snapshot 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/115-sampling-and-counting-contingency/115.2-an-fpras-for-cell-bounded-contingency.md}{Catalogued statement}.
+\bibitem{source115} OpenAI Math, \emph{An FPRAS for Cell-Bounded Contingency Tables}, 24 September 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/An-FPRAS-for-Cell-Bounded-Contingency-Tables-September-24-2026}{Pinned manuscript source}; Section 8 gives bounded integral flows.
+\bibitem{flowpkg} ProveIt, \emph{Approximate counting and sampling of optimal integral submodular flows}, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/exact-and-approximate-counting/submodular_flow_research/paper.tex}{Paper and further research questions}.
+\bibitem{catalog114} ProveIt, \emph{Web theorem catalog, OpenAI 114.1: An FPRAS for Common Integer Polymatroid Bases with Binary Capacities}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/114-approximate-counting-of-common-integer/114.1-an-fpras-for-common-integer-polymatroid.md}{Catalogued statement}.
+\bibitem{volume} OpenAI Math, \emph{An FPRAS for Common Integer Polymatroid Bases with Binary Capacities}, 5 October 2026. \href{https://github.com/openai/math/blob/main/preprints/An-FPRAS-for-Common-Integer-Polymatroid-Bases-with-Binary-Capacities-October-5-2026/build/sections/evaluation.tex}{Evaluation and volume-lift section}.
+\bibitem{chenliu} X. Chen and K. Liu, \emph{An FPRAS for Counting Common Bases of Two Matroids}, arXiv:2610.06724, 5 October 2026, Corollary C.22. \url{https://arxiv.org/abs/2610.06724}.
+\bibitem{gls} M. Gr\"otschel, L. Lov\'asz and A. Schrijver, \emph{Geometric Algorithms and Combinatorial Optimization}, Springer, 1988. Exact optimization with separation for well-described rational polyhedra.
+\end{thebibliography}
+\end{document}

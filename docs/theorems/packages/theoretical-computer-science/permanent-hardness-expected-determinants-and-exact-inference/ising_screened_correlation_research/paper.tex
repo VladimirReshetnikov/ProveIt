@@ -1,0 +1,245 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{enumitem,xcolor,hyperref,tikz}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Per}{\operatorname{Per}}
+\newcommand{\PM}{\operatorname{PM}}
+\newcommand{\girth}{\operatorname{girth}}
+\newcommand{\Rat}{\operatorname{Rat}}
+\newcommand{\Circ}{\operatorname{Circ}}
+\newcommand{\ord}{\operatorname{ord}}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=*,itemsep=3pt,topsep=4pt}
+\title{\textbf{One exponentially screened Ising correlation\ retains permanent complexity}\\[5pt]\large Fixed logarithmic-girth cubic graphs, arbitrary weak ferromagnetism, and subpolynomial precision cost}
+\author{Research note for the ProveIt theorem collection}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the permanent circuit lower bound in the November 24, 2026 OpenAI release, as stipulated in the research request. We construct a uniform family of connected bridgeless simple cubic graphs $H$ on $M$ vertices, of girth $\Omega(\log M)$, with one designated edge of fixed positive coupling. In the zero-field ferromagnetic Ising model, exact evaluation of the correlation of its endpoints, as a rational function of the remaining couplings, needs $\exp(\Omega((\log M)^2/(\log\log M)^2))$ arithmetic operations even with division and arbitrary real constants, on every nonempty open subset of the positive high-temperature box. Yet uniformly on that box its difference from the bare edge correlation is at most $\exp(-\Omega(\sqrt M\log M))$, and its Taylor expansion around zero nonprobe couplings has no nonconstant term below degree $\Omega(\sqrt M\log M)$. For rational input weights an additive approximation has bit complexity $\operatorname{poly}(M,B)\exp(O(L/\log(2+L)))$, where $B$ bounds the input bit lengths and $L=\log(1/\varepsilon)$ for $0<\varepsilon<1/2$. We prove these results by combining the catalog's high-girth matching projection, a complementary even-subgraph identity, a division-safe local-to-global reduction, and a ring of edge-deleted copies. The graph identities and approximation results are unconditional given the elementary graph construction; the exact arithmetic lower bound is a consequence of the stipulated permanent theorem. Historical priority is not established.
+\end{abstract}
+
+\section{Statement, model, and dependencies}
+For a simple graph $G=(V,E)$ and edge parameters $x_e\in(-1,1)$, define the zero-field spin measure
+\[
+ \mu_{G,x}(\sigma)=\frac{\prod_{uv\in E}(1+x_{uv}\sigma_u\sigma_v)}
+ {\sum_{\tau\in\{-1,1\}^V}\prod_{uv\in E}(1+x_{uv}\tau_u\tau_v)}.
+\]
+Here $x_e=\tanh J_e$ for dimensionless interaction $J_e$. Positive $x_e$ are ferromagnetic. Write $C_G(u,v;x)=\E_{G,x}[\sigma_u\sigma_v]$; for an edge $e=uv$ use $C_{G,e}$. The complexity model takes the $x_e$ themselves as inputs (not the $J_e$), and permits binary $+,-,\times,\div$ gates, real scalar constants, and free input nodes. A circuit may depend on the graph and the promised open set; all divisions must define rational functions, and equality is required wherever the circuit is asserted correct. We use $\Rat(f)$ for exact rational straight-line size and $\Circ(P)$ for exact division-free polynomial size. Lower bounds on the latter concern formal polynomials. All logs in asymptotic estimates are natural except $\log_2$.
+
+\begin{theorem}[Screened arithmetic hardness]\label{thm:main}
+Fix rational constants $0<\tau<\eta<1/3$. For every even $n\ge32$, there is a deterministic polynomial-time construction of a connected bridgeless simple cubic graph $H_n$ with a designated edge $p_n$, on
+\[
+ N=n(2n-3),\qquad m=3N/2,\qquad M=mN=3N^2/2
+\]
+vertices, with girth at least $g=\lfloor\log_2 n\rfloor-2$. Set $x_{p_n}=\tau$ and let all other weights vary in $(0,\eta)$. Let $f_n$ be the endpoint correlation of $p_n$. Then:
+\begin{enumerate}[label=(\roman*)]
+\item Assuming the cited permanent lower bound, for every nonempty open subset $U\subset(0,\eta)^{3M/2-1}$, any rational arithmetic circuit computing $f_n$ on $U$ has size at least
+\[
+ \exp\!\left(c\frac{(\log M)^2}{(\log\log M)^2}\right)
+\]
+for all sufficiently large $n$, for an absolute $c>0$. In particular, the promise may restrict every variable to an arbitrarily small open interval about $\tau$. The probe weight is not an input.
+\item For some $c_\eta>0$ and all sufficiently large $n$, uniformly on the box,
+\[
+ 0<f_n(x)-\tau\le \exp(-c_\eta\sqrt M\log M).
+\]
+Moreover, the rational function $f_n-\tau$ is analytic at the origin of the nonprobe variables and its first nonzero homogeneous term has degree at least $mg-1=\Omega(\sqrt M\log M)$.
+\item Given rational nonprobe weights in $(0,\eta)$, with at most $B$ bits per weight, and $0<\varepsilon<1/2$, there is a deterministic additive-$\varepsilon$ approximation algorithm with bit cost
+\[
+ \operatorname{poly}(M,B,\operatorname{len}(\varepsilon))
+ \exp\!\left(O_\eta\left(\frac{L}{\log(2+L)}\right)\right),
+ \qquad L=\log(1/\varepsilon).
+\]
+Here $\varepsilon$ is rational and $\operatorname{len}$ denotes encoding length. Thus the precision-dependent factor is $(1/\varepsilon)^{o(1)}$. If only a conventional fully polynomial approximation scheme is desired, this is more than enough. Relative error follows by replacing $\varepsilon$ by $\tau\varepsilon$.
+\end{enumerate}
+The constants in (ii) and (iii) may depend on the fixed upper bound $\eta$; the exact lower bound is independent of the size of the promised open set.
+\end{theorem}
+
+\paragraph{Precisely what is assumed.} The web catalog's OpenAI 379.3, Theorem \texttt{thm:main}, states that the degree-component border circuit size of the permanent of order $k$ over characteristic zero is at least
+\begin{equation}\label{eq:source}
+ \exp\!\left(c_0\frac{(\log k)^2}{(\log\log k)^2}\right)
+\end{equation}
+for an absolute $c_0>0$ and all sufficiently large $k$ \cite{openai,catalog}. This implies the same ordinary exact division-free bound, the only part used. We take the manuscript claim as true per the research request, rather than assert independent verification of that theorem. The other input is the graph construction in the local package \emph{Hard perfect matching on logarithmic-girth cubic graphs}, Theorem 1, parts (i) and (iii) \cite{cubic}. The construction is elementary; its necessary properties are recalled and justified below. We do not rely on its PSD-rank, approximation, or counting claims, or on any statement about GRH. In particular, the new reductions do not use a stronger unprovided exponential-in-$k$ circuit lower bound.
+
+\section{Even-subgraph complementation}
+For $F\subset E$, let $\partial F$ be its set of vertices of odd $F$-degree. Define
+\[
+ E_G(x)=\sum_{\partial F=\varnothing}\prod_{e\in F}x_e,
+ \qquad O_G^{uv}(x)=\sum_{\partial F=\{u,v\}}\prod_{e\in F}x_e
+ \quad(u\ne v).
+\]
+Expansion of the spin sum gives $2^{|V|}E_G(x)$ as its denominator, and $2^{|V|}O_G^{uv}(x)$ as the numerator for the correlation. Indeed, the spin sum of a monomial vanishes unless every spin exponent is even. Thus $C_G(u,v)=O_G^{uv}/E_G$, and $E_G(0)=1$. In particular it is a rational function. The physical partition function is $2^{|V|}E_G(x)\prod_e\cosh J_e$; we use the normalized polynomial to avoid transcendental operations.
+
+\begin{lemma}[Complementary lowest-degree component]\label{lem:complement}
+If $G$ is cubic on $N$ vertices with $m=3N/2$ edges, then the polynomial
+\[
+ R_G(y)=\left(\prod_{e\in E}y_e\right)E_G((1/y_e)_{e\in E})
+       =\sum_{\partial F=\varnothing}\prod_{e\notin F}y_e
+\]
+has minimum nonzero degree at least $N/2$. Its homogeneous component of degree $N/2$ is exactly the perfect-matching polynomial
+\[
+ P_G(y)=\sum_{A\in\PM(G)}\prod_{e\in A}y_e.
+\]
+\end{lemma}
+\begin{proof}
+Every vertex of an even subgraph of a cubic graph has degree zero or two. Hence $|F|\le N$, and equality holds exactly when every vertex has degree two. In that case the complement has degree one at every vertex, i.e. is a perfect matching. Conversely, deleting any perfect matching from a cubic graph leaves a spanning degree-two subgraph. The monomial identity follows by reversing every variable, with no sign or multiplicity.
+\end{proof}
+
+\begin{lemma}[Division elimination with explicit overhead]\label{lem:division}
+A polynomial $P$ of degree at most $D$ in $m$ variables with a rational circuit of size $s$ has a division-free circuit of size $O((s+1)(D+1)^2+m)$ over $\R$.
+\end{lemma}
+\begin{proof}
+Choose a real point $a$ where all circuit denominators are nonzero; the excluded sets lie in finitely many proper algebraic zero sets. Substitute $a+tX$ and compute the $t$-series through degree $D$ at each gate. The constant term is a scalar. For division $q=f/g$, use
+\[
+ q_0=f_0/g_0,\qquad q_j=g_0^{-1}\left(f_j-\sum_{i=1}^j g_iq_{j-i}\right)\quad(1\le j\le D).
+\]
+The scalar $g_0^{-1}$ is allowed, so no variable-dependent division remains. Addition and convolution of coefficients cost $O((D+1)^2)$ per gate. Since the final output is a polynomial of degree at most $D$, the sum of its $D+1$ coefficients is precisely $P(a+X)$. Substitute $X=y-a$. The construction is nonuniform, which suffices for the nonuniform lower bound.
+\end{proof}
+
+\begin{proposition}[Hard normalized Ising partition polynomial]\label{prop:partition}
+Let $G_n$ be the cubic graph of the cited matching construction, on $N=n(2n-3)$ vertices, $n$ even. Assuming \eqref{eq:source}, its $E_{G_n}$ has rational circuit size
+\[
+ \Rat(E_{G_n})\ge \exp\!\left(\Omega\left(\frac{(\log N)^2}{(\log\log N)^2}\right)\right).
+\]
+\end{proposition}
+\begin{proof}
+The input supplies a $0,1,$variable projection of $P_{G_n}$ to $\Per_{n/2}$. If $E_{G_n}$ has rational circuit size $s$, form $R_{G_n}$ by $m$ reciprocal inputs and a product, at overhead $O(m)$. Its degree is at most $m$. Apply Lemma~\ref{lem:division}. Extract the degree-$N/2$ homogeneous component by evaluating $R_{G_n}(t_j y)$ at $m+1$ distinct real $t_j$ and taking a fixed linear combination (Vandermonde interpolation). This is division-free with scalar constants. Then apply the matching projection. The resulting exact division-free permanent circuit has size $O(m^3(s+m+1))$. The polynomial factors are absorbed in \eqref{eq:source}, since $N=\Theta(n^2)$ and the bound grows faster than every polynomial. No positivity promise is used in this formal-polynomial step.
+\end{proof}
+
+\section{Recovering a polynomial from edge correlations}
+Let $e=uv$. On deleting $e$, put $A=E_{G-e}$ and $B=O_{G-e}^{uv}$. Even and odd subsets split according to whether they contain $e$. Consequently,
+\begin{equation}\label{eq:edge}
+ E_G=A+x_eB,\qquad C_{G,e}=\frac{x_e A+B}{A+x_e B},\qquad
+ \partial_e\log E_G=\frac{C_{G,e}-x_e}{1-x_e^2}.
+\end{equation}
+The last identity is interpreted as $(\partial_e E_G)/E_G$, so it is rational and requires no logarithm gate.
+
+\begin{lemma}[Positive-box telescoping]\label{lem:telescope}
+If rational circuits of sizes $s_e$ compute all $C_{G,e}$ as rational functions, then $E_G$ has a rational circuit of size $O(|E|+\sum_e s_e)$. If the circuits are known to be exact only on nonempty open positive boxes (or open subsets), the conclusion still holds.
+\end{lemma}
+\begin{proof}
+Rational functions agreeing on a nonempty real open set are identical: clear denominators and use that a polynomial vanishing on an open set is zero. Choose a basepoint $b\in(0,\eta)^m$ avoiding every denominator zero of the finitely many circuits. Let $x^{(i)}$ have its first $i$ coordinates equal to the variable inputs and the rest equal to $b$. For $e=e_i$, multiaffinity in $x_e$ gives
+\begin{align*}
+ E_G(x^{(i)})&=E_G(x^{(i-1)})\left[1+(x_e-b_e)
+ \frac{C_{G,e}(x^{(i-1)})-b_e}{1-b_e^2}\right].
+\end{align*}
+Each specialization is safe as a rational function: on assigning all its remaining variables to $b$, every denominator is nonzero. Multiply all the ratios and start at the allowed nonuniform scalar $E_G(b)>0$. This proves the cost. In contrast to zero-weight deletion self-reductions, no gate need be specialized at the boundary of the physical box.
+\end{proof}
+
+\section{One designated edge contains all edge queries}
+List the $m$ edges of a connected bridgeless cubic graph $G$ as $e_i=u_iv_i$ for $1\le i\le m$, with arbitrary fixed endpoint orientations. Take a disjoint labeled copy $K_i$ of $G-e_i$ with its corresponding terminals $a_i,b_i$. Each copy is connected and the terminals have degree two. Add links $b_i a_{i+1}$ for $1\le i<m$, and add the probe $p=b_m a_1$. Call the resulting graph $H(G)$; each link is an edge, not an identification of terminals. Set its probe weight to $\tau$.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\small}]
+\foreach \x/\s in {0/1,3/2,7/m}{
+ \draw[rounded corners=3pt,fill=blue!4,draw=blue!45!black] (\x,-.45) rectangle (\x+1.8,.45);
+ \node at (\x+.9,0) {$G-e_{\s}$};
+ \fill (\x,0) circle (1.8pt); \fill (\x+1.8,0) circle (1.8pt);
+ \node[above] at (\x,.47) {$a_{\s}$}; \node[above] at (\x+1.8,.47) {$b_{\s}$};}
+\draw[thick] (1.8,0)--(3,0); \node[below] at (2.4,-.07) {$t_1$};
+\draw[thick] (4.8,0)--(5.3,0); \node at (5.85,0) {$\cdots$}; \draw[thick] (6.4,0)--(7,0);
+\draw[thick,red!65!black] (8.8,0)--(9.05,0)--(9.05,-1.05)--(-.25,-1.05)--(-.25,0)--(0,0);
+\node[below,red!65!black] at (4.4,-1.05) {fixed probe $p$, weight $\tau$};
+\end{tikzpicture}
+\par\small The ring of edge-deleted copies. Each block has independently variable internal weights.
+\end{center}
+The host has $M=mN$ vertices and $m(m-1)+m=m^2=3M/2$ edges. It is simple, connected and cubic. Every cycle using a link or the probe must use all $m$ connecting edges: for each block the number of crossing cycle edges is even, and its boundary contains only two possible edges. Each such cycle includes a terminal-to-terminal path in every block. If $\girth(G)\ge g$, the distance $d_i=d_{K_i}(a_i,b_i)$ is at least $g-1$ (otherwise adding $e_i$ creates a shorter cycle). Thus a cycle using any link has length at least $mg$, and all internal cycles have length at least $g$. Every link lies on a cycle; any internal edge belongs to a cycle in the original $G$, which can be lifted by replacing its deleted edge with the outside route if necessary. So $H(G)$ is bridgeless. Since $M=\Theta(n^4)$ and $g=\lfloor\log_2 n\rfloor-2$, the asserted girth follows.
+
+For the edge-deleted block let $r_i=C_{K_i}(a_i,b_i)$, and let the $m-1$ link weights be $t_i$. Delete $p$ to obtain an open series chain. Its endpoint correlation is
+\begin{equation}\label{eq:series}
+ R=\left(\prod_{i=1}^{m-1}t_i\right)\prod_{i=1}^{m}r_i.
+\end{equation}
+One way to prove this is to condition on the spins at a bridge endpoint. Zero-field sign symmetry implies that every single spin is uniform, and that $\E[\sigma_v\mid\sigma_u]=C(u,v)\sigma_u$. For a single bridge of weight $t$, its endpoint spin pair has distribution $(1+t\sigma\sigma')/4$ after summing both disconnected zero-field components. Conditional on bridge endpoint spins, the two components are independent; hence their endpoint correlations multiply with $t$. Induct along the chain. Equivalently, every even subset of the open chain avoids all bridges, while every subset odd at the extreme terminals uses all bridges and is odd at the two terminals of each block; taking the ratio of the two factorizations gives \eqref{eq:series} directly.
+
+Adding the probe via \eqref{eq:edge} yields the crucial identity
+\begin{equation}\label{eq:mobius}
+ f=C_{H,p}=\frac{\tau+R}{1+\tau R},\qquad R=\frac{f-\tau}{1-\tau f}.
+\end{equation}
+This identity uses only a fixed positive probe coupling, not a zero, infinite, or variable one.
+
+\begin{proposition}[Fixed-probe compiler]\label{prop:compiler}
+For every connected bridgeless cubic $G$, the rational size of $E_G$ is at most $O(m(s+1))$ if a rational circuit of size $s$ evaluates $C_{H(G),p}$ with the probe fixed to $\tau\in(0,\eta)$ on any nonempty open subset of the remaining positive box.
+\end{proposition}
+\begin{proof}
+The circuit equals $f$ as a rational function. For each $i$, keep only the internal variables of $K_i$ free and specialize every other variable (all other blocks and the links) to positive constants in $(0,\eta)$. Choose these constants generically, so no circuit denominator becomes identically zero. Such choices exist because the nonzero denominator polynomials have at least one nonzero coefficient in the free variables, itself a nonzero polynomial in the specialized variables. A finite collection of proper real algebraic zero sets cannot cover an open box. Equivalently choose one generic point avoiding all denominators, and fix complementary variables to its coordinates in every query.
+
+The resulting $R$ is $\kappa_i r_i$ where
+\[
+ \kappa_i=\prod_{j<m}t_j\prod_{j\ne i}r_j>0
+\]
+is a nonuniform constant. Positivity follows from the odd-subgraph path monomial in each connected block and all weights positive; denominators are positive. Formula \eqref{eq:mobius} recovers $r_i$ in $s+O(1)$ gates, including multiplication by $1/\kappa_i$. Restoring the edge $e_i$ of the original graph, now with variable $x_{e_i}$, gives
+\[
+ C_{G,e_i}(x)=\frac{x_{e_i}+r_i((x_e)_{e\ne e_i})}{1+x_{e_i}r_i((x_e)_{e\ne e_i})}.
+\]
+All original edge marginal circuits have size at most $s+O(1)$; apply Lemma~\ref{lem:telescope}. Note the constants can be extremely small, but exact arithmetic with unrestricted real constants has no magnitude charge. No small-denominator numerical stability is claimed.
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{thm:main}(i).} Use $G=G_n$ of Proposition~\ref{prop:partition}. More explicitly, a probe circuit of size $s$ yields a division-free circuit for $\Per_{n/2}$ of size $O(m^4(s+1))$ by the preceding constructions. From \eqref{eq:source}, $s+1\ge m^{-O(1)}\exp(c_0(\log(n/2))^2/(\log\log(n/2))^2)$, up to absolute factors. Because $\log(n/2)=(1/4+o(1))\log M$, this implies (i) with a smaller absolute $c>0$. The input dimension is $m^2-1=3M/2-1$. The same lower bound holds for a finite-depth rational algebraic decision computation exact on an open box: choose a generic input and a path of decisions that is constant on some nonempty open neighborhood; on that path the output is a rational straight-line computation. Identically zero comparisons cause no problem, and all other rational comparisons are locally constant in sign away from zeros and poles. This observation does not extend the theorem to arbitrary bit algorithms or nonalgebraic primitives.
+
+\section{Screening and high-order invisibility}
+\begin{lemma}[Path bound]\label{lem:path}
+For a graph with nonnegative weights, $C_G(u,v)\le\sum_{\gamma:u\leadsto v}\prod_{e\in\gamma}x_e$, summing over simple paths. If $u,v$ are connected by positive-weight edges, the correlation is positive.
+\end{lemma}
+\begin{proof}
+Each odd subgraph with boundary $\{u,v\}$ contains a simple path from $u$ to $v$: parity forces the two odd vertices into the same connected component. Remove its edges; the rest is even and disjoint from the removed path. Thus $O_G^{uv}\le E_G\sum_\gamma\prod_{e\in\gamma}x_e$, by summing over every path and dropping the disjointness constraint, all terms nonnegative. A positive path alone gives a positive numerator term.
+\end{proof}
+
+In each block $K_i$, a path from $a_i$ has at most two first choices (degree two) and at most two continuation choices at each subsequent step (maximum degree three). Its length is at least $d_i\ge g-1$. With $0<x_e<\eta<1/3$, Lemma~\ref{lem:path} gives
+\[
+ 0<r_i\le \sum_{\ell\ge g-1}(2\eta)^\ell
+   =\frac{(2\eta)^{g-1}}{1-2\eta}.
+\]
+Also $r_i\le1$ as a spin expectation. Thus
+\begin{equation}\label{eq:screen}
+ 0<f-\tau=\frac{(1-\tau^2)R}{1+\tau R}\le R
+ \le \eta^{m-1}\min\left\{1,\frac{(2\eta)^{g-1}}{1-2\eta}\right\}^{m}.
+\end{equation}
+As $g\to\infty$, the logarithm of the last expression is at most $-c'_\eta m g$. Since $m=\Theta(\sqrt M)$ and $g=\Theta(\log M)$, (ii)'s uniform numerical bound follows. For example, if $\eta=1/4$, the explicit bound is $4^{-(m-1)}2^{-m(g-2)}$ for $g\ge3$.
+
+The exact order of vanishing at the origin (of all nonprobe edge variables) is
+\begin{equation}\label{eq:order}
+ D=(m-1)+\sum_{i=1}^m d_i = \text{shortest cycle length through }p\ -1.
+\end{equation}
+Indeed, $E_{K_i}(0)=1$ and the lowest-degree monomials of $O_{K_i}^{a_ib_i}$ are exactly shortest paths, of degree $d_i$. Any odd subgraph contains such a path or a longer one; equality of size forces it to consist of a shortest path. These monomials have positive coefficients. The lowest homogeneous term of $R$ is therefore the product of those path polynomials and all link variables, nonzero since the variables are independent. The denominator of \eqref{eq:mobius} is a unit at the origin; multiplication by $1-\tau^2\ne0$ leaves the degree unchanged. Thus all mixed derivatives of $f-\tau$ of total order $<D$ vanish, and at least one derivative of order $D$ does not. No analyticity over a growing complex neighborhood is needed for this local Taylor claim. This proves the remaining part of (ii).
+
+\section{An approximation algorithm with a precision threshold}
+Let $Q=\eta^{m-1}\min\{1,(2\eta)^{g-1}/(1-2\eta)\}^m$, which is rational and efficiently computable when $\eta$ is the fixed rational from the theorem. If $\varepsilon\ge Q$, output $\tau$; \eqref{eq:screen} certifies the accuracy without inspecting internal weights. Otherwise compute every $r_i$ exactly, independently, by the finite spin sum on the $N$-vertex block, and compute \eqref{eq:series}--\eqref{eq:mobius} rationally. To see the bit cost, write each edge weight as $a_e/b_e$. The unnormalized spin products may all use the common denominator $\prod b_e$ within the block; numerator products use integers $b_e\pm a_e$, each of $O(B)$ bits. Summing at most $2^N$ such terms increases bit length by at most $N$. The signed correlation numerator is handled similarly. Block numerators and denominators have $O(N(B+1))$ bits, and the product across the ring has $O(M(B+1))$ bits. Straight integer arithmetic therefore suffices at bit cost $2^N\operatorname{poly}(M,B,\operatorname{len}(\varepsilon))$. For $\varepsilon<Q$ and sufficiently large $n$, $L=\log(1/\varepsilon)>\log(1/Q)\ge c_\eta N\log N$, whence $N=O_\eta(L/\log(2+L))$. Finitely many small $n$ can be absorbed into constants. The rational comparison with $Q$ itself uses polynomially many bits ($O_\eta(mg)$ bits for $Q$). This proves (iii).
+
+This is a precision-dependent upper bound, not an exact bit-complexity lower bound. The exact arithmetic lower bound coexists with both efficient coarse approximation and an exact $2^{O(\sqrt M)}\operatorname{poly}(M,B)$ bit algorithm on rational inputs. In the weak-coupling range $3\eta<1$, the construction requires no near-critical singularities or external fields. An approximation that returns the bare local value is valid even if the other couplings vary adversarially throughout the box.
+
+\section{Reproducible graph input and source attribution}
+The needed graph construction is the elementary structural result of \cite{cubic}. For clarity we record its mechanism. For even $n\ge32$, replace each vertex $i$ of $K_n$ by an odd path with $2n-3$ vertices, $n-1$ odd-position ports, and assign a different other vertex $j$ to each port. For each $ij$, connect the two corresponding ports by an external edge. Every perfect matching selects exactly one external edge at each path: at least one by odd cardinality, and at most one because the interval between consecutive chosen ports would have odd cardinality and no external match. Each choice leaves two even paths whose matchings are unique. Consequently the matching polynomial of this degree-two/three graph projects to that of $K_n$ by putting path-edge weights to one. It is connected and bridgeless (external edges have triangle-label bypasses, and either side of any internal path-edge deletion contains ports connected by a bypass through other paths).
+
+For the logarithmic girth improvement, the source uses the following finite switch argument. A radius-$h$ ball in a maximum-degree-three graph has at most $b_h=3\cdot 2^h-2$ vertices. When a shortest cycle of length $h<g$ contains an external edge $pq$, choose another external edge $rs$ incident to the same vertex-path, with both endpoints outside the radius-$h$ balls about $p$ and $q$. This exists since $n-1>2b_h$. Switch $pq,rs$ to $ps,rq$ (exchange the port labels at that path). A new short cycle using one new edge needs an old cross-pair path of length greater than $h$. One using both either needs such paths or two old within-pair paths each of length at least $h-1$. No cycle of length $\le h$ is created, and the chosen one is removed. At each $h$ the number of short cycles is polynomially bounded by $N\cdot 3\cdot 2^{h-1}$, so lexicographic switching is polynomial time. For $g=\lfloor\log_2 n\rfloor-2$, the inequality holds for all stages $3\le h<g$.
+
+Exactly $D_0=n^2$ vertices have degree two. Complete them by a matching of new edges. Greedily pair any uncovered vertex with an uncovered vertex at distance at least $g-1$. If none exists, the uncovered set has size at most $b_{g-2}$. More than $2b_g$ new edges are already present, since $(D_0-b_{g-2})/2>2b_g$. Pick a new edge $xy$ outside the radius-$g$ balls about two uncovered vertices $u,v$. Replace it by $ux,vy$. The same short-cycle argument, now using the old $x$--$y$ distance at least $g-1$ after deletion, preserves girth, increases matching size by one, and leaves all original edges. This produces a simple connected bridgeless cubic graph without increasing $N$. Setting the completion-edge weights to zero restores the path graph; setting same-half external weights to zero leaves the complete bipartite perfect-matching polynomial $\Per_{n/2}$. This verifies the source graph properties used above. All graph operations are independent of \eqref{eq:source}. The companion Python implementation reimplements these finite steps and the probe ring. It is not a Lean formalization of the lower bound.
+
+\section{Significance, novelty audit, and further questions}
+Classical literature already establishes \#P-hardness for a variety of Ising partition polynomials and numerical evaluations \cite{kotek}; high-temperature approximation is extensively studied, including zero-free-region results \cite{galanis}. We do not claim that ordinary Ising hardness, even-subgraph expansion, or series composition is new. The proposed contribution is the simultaneous combination: an explicit fixed cubic high-girth topology, one predetermined adjacent-spin query with a fixed positive coupling, quantitative nonuniform arithmetic hardness on every open positive box, a vanishing Taylor jet of growing order, and an explicit subpolynomial inverse-precision approximation cost. The fixed-probe compiler is the part that upgrades a global matching hardness result to a single local observable. It is important that the division and specialization steps are justified; ordinary positivity alone would not justify evaluating arbitrary rational circuits at zero.
+
+We inspected the local theorem package index, the web-catalog README, its OpenAI theoretical-computer-science and probability sections, entries 107 and 379 (including the lower bound in 379.3), and the local cubic-matching paper. The local catalog contains related work on exact inference, Gaussian hardness, stochastic matching, and subexponential partition computation. A targeted public search found classical Ising polynomial hardness and bounded-degree approximation literature, not the precise combined statement above. This is not an exhaustive priority search across all catalog papers or the literature. We claim a proved consequence under the user's assumptions, not independently established historical novelty or a resolution of a named open problem.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Can a fixed-probe compiler be made linear in the base graph size rather than quadratic, while keeping cubicity, logarithmic girth, and all couplings strictly positive? Could it preserve expansion, instead of the sparse cuts between the present blocks?
+\item Can one strengthen the screening to $\exp(-\Omega(M))$ with logarithmic girth without losing the arithmetic lower bound? The present graph has a short-cycle obstruction only inside blocks, while the probe lies on cycles of length $\Omega(\sqrt M\log M)$.
+\item Is there a comparable lower bound if all but a bounded number of couplings must be identical, or under a one-dimensional parameterization with a succinct encoding? The open-box argument fundamentally uses independently variable weights and says nothing about the exactly homogeneous model.
+\item Can quantitative border or stable finite-precision complexity be transferred at accuracies below the screening scale? Our reduction divides by potentially tiny $\kappa_i$, so it cannot directly give a stable approximate lower bound. Proving one requires a separate conditioning analysis.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{openai} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, November 24, 2026, Theorem \texttt{thm:main}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/build/intro.tex\#L22-L32}{Pinned source statement}.
+\bibitem{catalog} ProveIt, \emph{Web theorem catalog}, snapshot December 1, 2026, OpenAI 379.3; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/3d8251e935790b873ef078d6cfaa5e9a8274af02/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.3-circuit-lower-bounds-for-hamiltonian.md}{catalog statement}. See also the \href{https://github.com/VladimirReshetnikov/ProveIt/tree/3d8251e935790b873ef078d6cfaa5e9a8274af02/docs/theorems/web}{web index}.
+\bibitem{cubic} ProveIt, \emph{Hard perfect matching on logarithmic-girth cubic graphs: Quadratic-size odd-cut-preserving projections, a sharp SDP relaxation threshold, and fast numerical evaluation}, December 1, 2026, Theorem 1 (structural transfer). \href{https://github.com/VladimirReshetnikov/ProveIt/blob/3d8251e935790b873ef078d6cfaa5e9a8274af02/docs/theorems/packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/cubic_matching_research/paper.tex}{Pinned package source}.
+\bibitem{kotek} T. Kotek, Complexity of Ising polynomials, \emph{Combinatorics, Probability and Computing} 21 (2012), 743--772. \href{https://doi.org/10.1017/S0963548312000259}{DOI}.
+\bibitem{galanis} A. Galanis, L. A. Goldberg, A. Herrera-Poyatos, The complexity of approximating the complex-valued Ising model on bounded degree graphs, \emph{SIAM J. Discrete Math.} 36 (2022), 2159--2204. \href{https://arxiv.org/abs/2105.00287}{arXiv:2105.00287}.
+\end{thebibliography}
+\end{document}

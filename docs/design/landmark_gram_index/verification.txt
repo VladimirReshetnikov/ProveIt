@@ -1,0 +1,60 @@
+PASS: 299,880 exact scalar comparisons (inner products and squared distances).
+Exhaustive increasing trees: 720, three landmark spacings each, 60,480 pair checks.
+PASS: disjoint charge sets, residual distances, bridge cell limits, old-version reads,
+      exact signed arithmetic, no-op writes, repeated coordinates, freeze counts, batch append.
+Backend: exact DenseOracle and ScanOracle stand-ins, not AF-F14.
+The following are counting probes, not timing benchmarks.
+{
+  "chain/3/7/DenseOracle": {
+    "updates": 180,
+    "promotions": 59,
+    "rebuilds": 8,
+    "bridge_entries": 1770,
+    "bridge_terms": 5310,
+    "frozen_queries": 2308,
+    "public_queries": 2800,
+    "query_terms": 5810,
+    "max_residual": 5,
+    "max_pending_cells": 378,
+    "marking_steps": 891
+  },
+  "star/3/7/DenseOracle": {
+    "updates": 180,
+    "promotions": 0,
+    "rebuilds": 0,
+    "bridge_entries": 0,
+    "bridge_terms": 0,
+    "frozen_queries": 0,
+    "public_queries": 2800,
+    "query_terms": 5412,
+    "max_residual": 1,
+    "max_pending_cells": 1,
+    "marking_steps": 180
+  },
+  "random/3/7/ScanOracle": {
+    "updates": 1200,
+    "promotions": 67,
+    "rebuilds": 9,
+    "bridge_entries": 2278,
+    "bridge_terms": 6834,
+    "frozen_queries": 13058,
+    "public_queries": 13000,
+    "query_terms": 63194,
+    "max_residual": 5,
+    "max_pending_cells": 427,
+    "marking_steps": 4204
+  },
+  "mixed_batches": {
+    "updates": 600,
+    "promotions": 85,
+    "rebuilds": 14,
+    "bridge_entries": 1455,
+    "bridge_terms": 4365,
+    "frozen_queries": 3557,
+    "public_queries": 2400,
+    "query_terms": 9928,
+    "max_residual": 5,
+    "max_pending_cells": 294,
+    "marking_steps": 2381
+  }
+}
