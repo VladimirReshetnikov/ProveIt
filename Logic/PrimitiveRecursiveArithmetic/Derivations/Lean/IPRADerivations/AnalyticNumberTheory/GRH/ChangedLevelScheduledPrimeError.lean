@@ -37,37 +37,39 @@ open QuadraticRightBoxGrid (centeredVertex)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def storedCost (x R : PTm n) : PTm n :=
-  num 3+num 3*R+two*GaussianNameBounds.U taylorF x
+def storedCostWithCap (U R : PTm n) : PTm n :=
+  num 3+num 3*R+two*U
+
+def storedCost (x R : PTm n) : PTm n := storedCostWithCap (GaussianNameBounds.U taylorF x) R
 
 def cost (q ordinal J S H i j : PTm n) : PTm n :=
   storedCost (data q ordinal J S H i j) ChangedLevelEulerFactorName.radius
 
 /-- Transfer any exact named product comparison to the actual stored
 Taylor values, keeping the factor's own accuracy and radius. -/
-theorem stored_error_of_cross (F : PR 2) (r q Q ordinal a J K k l z w f R : PTm n)
+theorem stored_error_of_cross_with_cap (F : PR 2) (r q Q ordinal a J K k l z w f R U : PTm n)
     (hx : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q ordinal J z)
     (hy : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source Q a K w)
     (hk : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock r) k)
     (hl : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock r) l)
     (cf : Γ ⊢[PRAAx] pointCN F f) (fBound : Γ ⊢[PRAAx] bounded (ap2 F r f) R one)
+    (xBound : Γ ⊢[PRAAx] bounded
+      (ap2 taylorF (exponent (multiplyModulus taylorF F (RetainedTaylorEvaluationName.data q ordinal J z) f) r)
+        (RetainedTaylorEvaluationName.data q ordinal J z)) U one)
     (cross : Γ ⊢[PRAAx] crossEquivalent taylorF (multiplyF taylorF F) (RetainedTaylorEvaluationName.data Q a K w)
       (multiplyData taylorF F (RetainedTaylorEvaluationName.data q ordinal J z) f)) :
     Γ ⊢[PRAAx] distanceBounded
       (entry (values Q K l w) (succ a))
       (qmul (entry (values q J k z) (succ ordinal)) (ap2 F r f))
-      (storedCost (RetainedTaylorEvaluationName.data q ordinal J z) R) (unit r) := by
+      (storedCostWithCap U R) (unit r) := by
   let x := RetainedTaylorEvaluationName.data q ordinal J z
   let y := RetainedTaylorEvaluationName.data Q a K w
   let u := exponent (multiplyModulus taylorF F x f) r
   let v := multiplyData taylorF F x f
   let A := entry (values q J k z) (succ ordinal)
   let B := entry (values Q K l w) (succ a)
-  let U := GaussianNameBounds.U taylorF x
   have hD : Γ ⊢[PRAAx] le one (unit r) := unit_positive r
   have cx := RetainedTaylorEvaluationName.name_pointCN q ordinal J z hx
-  have xBound : Γ ⊢[PRAAx] bounded (ap2 taylorF u x) U one :=
-    GaussianNameBounds.sample_bound taylorF x u cx
   have ex : Γ ⊢[PRAAx] A ≐ RetainedTaylorEvaluationName.scheduled q ordinal J k z :=
     values_succ q J k z ordinal hx.andE₂.andE₁
   have ey : Γ ⊢[PRAAx] B ≐ RetainedTaylorEvaluationName.scheduled Q a K l w :=
@@ -92,7 +94,24 @@ theorem stored_error_of_cross (F : PR 2) (r q Q ordinal a J K k l z w f R : PTm 
     (distance_triangle_same _ _ _ _ _ _ hD dstNear (cross_diagonal_at r cross))
     (distance_congr sampleProduct.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
       (distance_symmetric _ _ _ _ hD prod))
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold storedCost; ipra_ring) (.eqRefl _) compare
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold storedCostWithCap; ipra_ring) (.eqRefl _) compare
+
+/-- The original comparison with the radius read from the source name. -/
+theorem stored_error_of_cross (F : PR 2) (r q Q ordinal a J K k l z w f R : PTm n)
+    (hx : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q ordinal J z)
+    (hy : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source Q a K w)
+    (hk : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock r) k)
+    (hl : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock r) l)
+    (cf : Γ ⊢[PRAAx] pointCN F f) (fBound : Γ ⊢[PRAAx] bounded (ap2 F r f) R one)
+    (cross : Γ ⊢[PRAAx] crossEquivalent taylorF (multiplyF taylorF F) (RetainedTaylorEvaluationName.data Q a K w)
+      (multiplyData taylorF F (RetainedTaylorEvaluationName.data q ordinal J z) f)) :
+    Γ ⊢[PRAAx] distanceBounded
+      (entry (values Q K l w) (succ a))
+      (qmul (entry (values q J k z) (succ ordinal)) (ap2 F r f))
+      (storedCost (RetainedTaylorEvaluationName.data q ordinal J z) R) (unit r) :=
+  stored_error_of_cross_with_cap F r q Q ordinal a J K k l z w f R _ hx hy hk hl cf fBound
+    (GaussianNameBounds.sample_bound taylorF _ _ (RetainedTaylorEvaluationName.name_pointCN q ordinal J z hx))
+    cross
 
 /-- Compare the actual stored induced slot against the source slot times
 the regular local correction, entirely within the object theory. -/

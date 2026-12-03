@@ -20,15 +20,15 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (qnormSq squaredTolerance)
+open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalMetric (qnormSq squaredTolerance distanceBounded)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GaussianEulerCorrectionUnitSamples (unit_correction_cap)
 open RationalArgmin (rationalLE rationalLE_congr)
 open RationalIntegerNormalization (normalize subst_normalize)
 open GeneratedExponentTables (count)
-open GeneratedVertexNormSamples (samples samples_length)
+open GeneratedVertexNormSamples (values samples samples_length)
 open GeneratedVertexRatioMargin (product storedCap)
 open GeneratedChangedLevelMargin (marginDenominator marginNumerator divisor_sample_margin)
 open ChangedLevelExponentPacket (changedIndex)
@@ -62,7 +62,7 @@ def precision (q Q ordinal J S H i j B P : PTm n) : PTm n :=
 def stage (q Q ordinal J S H i j B P : PTm n) : PTm n :=
   RetainedTaylorEvaluationName.clock (precision q Q ordinal J S H i j B P)
 
-private theorem precision_pays (V W U : PTm n) (hU : Γ ⊢[PRAAx] le one U) :
+theorem precision_pays (V W U : PTm n) (hU : Γ ⊢[PRAAx] le one U) :
     let r := num 23+binaryLength (V*W*W)
     Γ ⊢[PRAAx] le (V*(W*W)) ((unit r*unit r)*U) := by
   let x := V*W*W
@@ -90,19 +90,68 @@ def strip (J K S H i j : PTm n) : Fm PTm n :=
   le one S ⋏ le S (num 8*i) ⋏ le i (num 4*S) ⋏ le j (two*(S*H)) ⋏
     le H (J+num 8) ⋏ le H (K+num 8)
 
-/-- The bound on every inflated stored factor and the margin on their
-actual product, evaluated at the computed stage. -/
-def productInput (q Q ordinal J K S H i j A B P T : PTm n) : Fm PTm n :=
-  let k := stage q Q ordinal J S H i j B P
-  let w := centeredVertex K S H i j
+/-- The stored factor caps and product margin at a chosen inflated
+Taylor stage and centered query. -/
+def productInputAt (Q K l w A B P T : PTm n) : Fm PTm n :=
   (le one A ⋏ le one B ⋏ le one P ⋏ le one T) ⋏
-    storedCap (samples Q K k w) P T ⋏
-    rationalLE (squaredTolerance (two*A) B) (qnormSq (product Q K k w))
+    storedCap (samples Q K l w) P T ⋏
+    rationalLE (squaredTolerance (two*A) B) (qnormSq (product Q K l w))
 
-/-- The explicit squared lower bound at the actual divisor sample. -/
-def conclusion (q Q ordinal J S H i j A B P T : PTm n) : Fm PTm n :=
+/-- The same inputs at the pointwise scheduled stage. -/
+def productInput (q Q ordinal J K S H i j A B P T : PTm n) : Fm PTm n :=
+  productInputAt Q K (stage q Q ordinal J S H i j B P) (centeredVertex K S H i j) A B P T
+
+/-- The explicit squared lower bound at any paid divisor stage. -/
+def conclusionAt (q Q ordinal J k v A B P T : PTm n) : Fm PTm n :=
   rationalLE (normalize (ZT.ofNat (numerator Q A T)) (denominator Q B P*(Q*Q)))
-    (entry (samples q J (stage q Q ordinal J S H i j B P) (centeredVertex J S H i j)) (succ ordinal))
+    (entry (samples q J k v) (succ ordinal))
+
+/-- The explicit squared lower bound at the pointwise scheduled stage. -/
+def conclusion (q Q ordinal J S H i j A B P T : PTm n) : Fm PTm n :=
+  conclusionAt q Q ordinal J (stage q Q ordinal J S H i j B P) (centeredVertex J S H i j) A B P T
+
+/-- Transfer the actual inflated product margin at any pair of Taylor
+stages with a paid changed-level error. -/
+theorem stored_margin_of_error (r q Q ordinal J K k l S H i j A B P T W : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hQ : Γ ⊢[PRAAx] le one Q) (hd : Γ ⊢[PRAAx] dvd q Q)
+    (ho : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hprod : Γ ⊢[PRAAx] productInputAt Q K l (centeredVertex K S H i j) A B P T)
+    (payment : Γ ⊢[PRAAx] le (denominator Q B P*(W*W)) ((unit r*unit r)*numerator Q A T))
+    (err : Γ ⊢[PRAAx] distanceBounded
+      (entry (values Q K l (centeredVertex K S H i j)) (succ (changedIndex q Q ordinal)))
+      (qmul (entry (values q J k (centeredVertex J S H i j)) (succ ordinal)) (stored r q Q ordinal S H i j))
+      W (unit r)) :
+    Γ ⊢[PRAAx] conclusionAt q Q ordinal J k (centeredVertex J S H i j) A B P T := by
+  let U := numerator Q A T
+  let V := denominator Q B P
+  let w := centeredVertex K S H i j
+  let v := centeredVertex J S H i j
+  let a := changedIndex q Q ordinal
+  let e := stored r q Q ordinal S H i j
+  let U₀ := marginNumerator Q K l w A T
+  let V₀ := marginDenominator Q K l w B P
+  have hB := hprod.andE₁.andE₂.andE₁
+  have hP := hprod.andE₁.andE₂.andE₂.andE₁
+  have hT := hprod.andE₁.andE₂.andE₂.andE₂
+  have hQp := Common.pos_of_one_le hQ
+  have ha := (changedIndex_live (Common.pos_of_one_le hq) hQp hd ho).andE₁
+  have positiveV : Γ ⊢[PRAAx] le one V :=
+    positive_product _ _ (positive_product _ _ hB hB) (pw_one_le hP _)
+  have eu : Γ ⊢[PRAAx] U₀ ≐ U := numerator_at Q K l w A T
+  have ev : Γ ⊢[PRAAx] V₀ ≐ V := denominator_at Q K l w B P
+  have pay : Γ ⊢[PRAAx] le (V₀*(W*W)) ((unit r*unit r)*U₀) :=
+    le_congr (congrMul ev.eqSymm (.eqRefl _)) (congrMul (.eqRefl _) eu.eqSymm) payment
+  have squared := GaussianChangedLevelError.squared_error_of_budget _ _ W (unit r) U₀ V₀
+    (unit_positive r) (le_congr (.eqRefl _) ev.eqSymm positiveV) err pay
+  have lower := divisor_sample_margin Q K l w q J k v (succ a) (succ ordinal)
+    A B P T (Q*Q) one e (sample_slot Q K l w a ha) (sample_slot q J k v ordinal ho)
+    hB hP hT (positive_product _ _ hQ hQ) (le_refl one) hprod.andE₂.andE₁ hprod.andE₂.andE₂
+    squared (stored_cap r q Q ordinal S H i j hQp)
+  have read : Γ ⊢[PRAAx] normalize (ZT.ofNat (U₀*one)) (V₀*(Q*Q)) ≐
+      normalize (ZT.ofNat U) (V*(Q*Q)) := by
+    ipra_congr (normalize (ZT.ofNat (var 0)) (var 1) : PTm 2)
+      with [(Common.mul_one_right _).eqTrans eu,congrMul ev (.eqRefl _)] using [subst_normalize,ZT.subst,ZT.ofNat]
+  exact rationalLE_congr read (.eqRefl _) lower
 
 /-- The scheduled pointwise margin follows from the actual inflated
 product margin and its stored factor caps. -/
@@ -112,49 +161,20 @@ theorem stored_margin (q Q ordinal J K S H i j A B P T : PTm n)
     (hs : Γ ⊢[PRAAx] strip J K S H i j)
     (hprod : Γ ⊢[PRAAx] productInput q Q ordinal J K S H i j A B P T) :
     Γ ⊢[PRAAx] conclusion q Q ordinal J S H i j A B P T := by
-  let U := numerator Q A T
-  let V := denominator Q B P
   let W := cost q Q ordinal J S H i j
   let r := precision q Q ordinal J S H i j B P
   let k := stage q Q ordinal J S H i j B P
-  let w := centeredVertex K S H i j
-  let v := centeredVertex J S H i j
-  let a := changedIndex q Q ordinal
-  let e := stored r q Q ordinal S H i j
-  let U₀ := marginNumerator Q K k w A T
-  let V₀ := marginDenominator Q K k w B P
   have hA := hprod.andE₁.andE₁
-  have hB := hprod.andE₁.andE₂.andE₁
-  have hP := hprod.andE₁.andE₂.andE₂.andE₁
   have hT := hprod.andE₁.andE₂.andE₂.andE₂
-  have hqp := Common.pos_of_one_le hq
-  have hQp := Common.pos_of_one_le hQ
-  have ha := (changedIndex_live hqp hQp hd ho).andE₁
-  have positiveU : Γ ⊢[PRAAx] le one U :=
+  have positiveU : Γ ⊢[PRAAx] le one (numerator Q A T) :=
     positive_product _ _ (positive_product _ _ hA hA) (pw_one_le hT _)
-  have positiveV : Γ ⊢[PRAAx] le one V :=
-    positive_product _ _ (positive_product _ _ hB hB) (pw_one_le hP _)
-  have eu : Γ ⊢[PRAAx] U₀ ≐ U := numerator_at Q K k w A T
-  have ev : Γ ⊢[PRAAx] V₀ ≐ V := denominator_at Q K k w B P
-  have payment : Γ ⊢[PRAAx] le (V₀*(W*W)) ((unit r*unit r)*U₀) :=
-    le_congr (congrMul ev.eqSymm (.eqRefl _)) (congrMul (.eqRefl _) eu.eqSymm)
-      (precision_pays V W U positiveU)
   have hr : Γ ⊢[PRAAx] le (num 23) r := le_add_right _ _
   have d := stored_error r q Q ordinal J K k k S H i j hq hQ hd ho
     hs.andE₁ hs.andE₂.andE₁ hs.andE₂.andE₂.andE₁ hs.andE₂.andE₂.andE₂.andE₁
     hs.andE₂.andE₂.andE₂.andE₂.andE₁ hs.andE₂.andE₂.andE₂.andE₂.andE₂ hr
     (le_refl _) (le_refl _)
-  have squared := GaussianChangedLevelError.squared_error_of_budget _ _ W (unit r) U₀ V₀
-    (unit_positive r) (le_congr (.eqRefl _) ev.eqSymm positiveV) d payment
-  have lower := divisor_sample_margin Q K k w q J k v (succ a) (succ ordinal)
-    A B P T (Q*Q) one e (sample_slot Q K k w a ha) (sample_slot q J k v ordinal ho)
-    hB hP hT (positive_product _ _ hQ hQ) (le_refl one) hprod.andE₂.andE₁ hprod.andE₂.andE₂
-    squared (stored_cap r q Q ordinal S H i j hQp)
-  have read : Γ ⊢[PRAAx] normalize (ZT.ofNat (U₀*one)) (V₀*(Q*Q)) ≐
-      normalize (ZT.ofNat U) (V*(Q*Q)) := by
-    ipra_congr (normalize (ZT.ofNat (var 0)) (var 1) : PTm 2)
-      with [(Common.mul_one_right _).eqTrans eu,congrMul ev (.eqRefl _)] using [subst_normalize,ZT.subst,ZT.ofNat]
-  exact rationalLE_congr read (.eqRefl _) lower
+  exact stored_margin_of_error r q Q ordinal J K k k S H i j A B P T W hq hQ hd ho hprod
+    (precision_pays (denominator Q B P) W (numerator Q A T) positiveU) d
 
 theorem actual_scheduled_stored_margin_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 13
     ((le one (var 0) ⋏ le one (var 1) ⋏ dvd (var 0) (var 1) ⋏ lt (var 2) (count (var 0))) ⟶
