@@ -9972,6 +9972,109 @@ Package notes: [`README.txt`](packages/theoretical-computer-science/checkerboard
 
 <sub>Also in `checkerboard.tex`, not listed: 1 lemma.</sub>
 
+### circumradius_law_2026-12-02
+
+**The circumradius law — Universal lower bounds for the asymptotic rank of tensors in every rectangular format and every odd order** — [`paper.tex`](packages/theoretical-computer-science/circumradius_law_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/circumradius_law_2026-12-02/README.md).
+
+**Theorem** (Circumradius law) · `thm:main`
+
+> Assume Inputs E, X, C and Z of Section \[sec:inputs\]. Let $`k`$ be a field, $`a,b,c\gt 0`$ and $`\varepsilon\gt 0`$. There are $`n_0`$ and a spectral point $`F`$ on three-party tensors over $`k`$ such that for every $`n\ge n_0`$ some tensor
+>
+> ```math
+> T\in k^{\lfloor n^{a}\rfloor}\otimes k^{\lfloor n^{b}\rfloor}\otimes
+> k^{\lfloor n^{c}\rfloor}
+> \quad\text{has}\quad F(T)\ \ge\ n^{G(a,b,c)-\varepsilon}.
+> ```
+>
+> Consequently, for every such $`T`$:
+>
+> **(i)** $`\widetilde{\mathrm R}(T)\ge n^{G(a,b,c)-\varepsilon}`$;
+>
+> **(ii)** $`\mathrm R(T^{\oplus N})\ge N\,n^{G(a,b,c)-\varepsilon}`$ for every $`N\ge1`$, and the same holds for border rank;
+>
+> **(iii)** if $`k`$ is infinite, the tensors of this format with $`F(T)\lt n^{G(a,b,c)-\varepsilon}`$ lie in a proper Zariski-closed subset, so (i) and (ii) hold for generic tensors.
+
+**Theorem** (Sharpness for Euclidean placements) · `thm:sharp`
+
+> Assume Input E. Let $`x=(x_1,x_2,x_3)`$ be any placement of three parties in a Hilbert space, not all at one point, and let $`T\ne0`$ have dimensions at most $`n^{a},n^{b},n^{c}`$. Then the Euclidean price satisfies
+>
+> ```math
+> H(T;x)\ \le\ G(a,b,c)\,W(x)\,\log_2 n ,
+> ```
+>
+> that is, the spectral point of the placement has value at most $`n^{G(a,b,c)}`$ at $`T`$. By Theorem \[thm:main\] the constant $`G(a,b,c)`$ cannot be lowered.
+
+**Corollary** (Where the largest flattening is not the answer) · `cor:acute`
+
+> Assume the inputs. Let $`a\le b\le c`$.
+>
+> **(a)** If $`c^{2}\lt a^{2}+b^{2}`$, there are tensors of format $`n^{a}\times n^{b}\times n^{c}`$, generic ones if $`k`$ is infinite, whose asymptotic rank is at least $`n^{G-\varepsilon}`$ with $`G\gt c`$. All their flattening ranks are at most $`n^{c}`$.
+>
+> **(b)** If $`c^{2}\ge a^{2}+b^{2}`$, no Euclidean placement certifies more than the flattening bound $`n^{\min\lbrace c,\,a+b\rbrace }`$.
+>
+> **(c)** For the format $`n\times n\times n^{c}`$ the exponent is
+>
+> ```math
+> G(1,1,c)=\frac{2}{\sqrt{4-c^{2}}}\quad(0\lt c\lt \sqrt2),\qquad
+>  G(1,1,c)=\min\lbrace c,2\rbrace \quad(c\ge\sqrt2).
+> ```
+>
+> It equals $`2/\sqrt3`$ at $`c=1`$ and is $`1+c^{2}/8+O(c^{4})`$ as $`c\to0`$.
+
+**Corollary** (Odd and even orders) · `cor:orders`
+
+> Assume the inputs. Let $`m\ge1`$.
+>
+> **(a)** There are tensors in $`(k^{n})^{\otimes(2m+1)}`$, generic ones if $`k`$ is infinite, with asymptotic rank at least $`n^{\gamma_m-\varepsilon}`$, where
+>
+> ```math
+> \gamma_m=G(m,m,1)=\frac{2m^{2}}{\sqrt{4m^{2}-1}}
+>  =m+\frac{1}{8m}+O(m^{-3}).
+> ```
+>
+> Every flattening rank of such a tensor is at most $`n^{m}`$.
+>
+> **(b)** For tensors in $`(k^{n})^{\otimes r}`$ of any order $`r`$, no Euclidean placement certifies more than $`n^{r/2}`$ when $`r`$ is even, which is the flattening bound, or more than $`n^{2m(m+1)/(2m+1)}`$ when $`r=2m+1`$.
+
+**Theorem** (Generic prices) · `thm:generic`
+
+> Assume Inputs E, X and C. Let $`x_1,\dots,x_r\in\mathcal K`$ and let $`w_1,\dots,w_r\ge0`$ be integers. For $`h\ge1`$ let $`M(h)`$ be the supremum of the Euclidean prices $`H(T;x)`$ over nonzero $`T\in\bigotimes_ik^{2^{hw_i}}`$ with the $`i`$\-th leg at $`x_i`$. Then $`M(h)\le h\,\mathrm{FW}_w(x)`$ for all $`h`$, and
+>
+> ```math
+> \lim_{h\to\infty}\frac{M(h)}{h}=\mathrm{FW}_w(x).
+> ```
+
+**Proposition** (From prices to ranks) · `prop:rank`
+
+> Assume Input E. Let $`T\ne0`$ be a tensor on $`r`$ parties placed at $`x_1,\dots,x_r\in\mathcal K`$, not all equal, and let $`S`$ be the set of these points. Then $`F(T):=2^{H(T;x)/W(S)}`$ is the value at $`T`$ of a spectral point $`F`$ on $`r`$\-party tensors over $`k`$. Hence $`\widetilde{\mathrm R}(T)\ge F(T)`$, $`\mathrm R(T^{\oplus N})\ge N\,F(T)`$ for all $`N`$, and the last bound holds also for border rank.
+
+**Theorem** (The extremal problem) · `thm:extremal`
+
+> For all $`w_1,w_2,w_3\gt 0`$,
+>
+> ```math
+> \sup\Bigl\lbrace \frac{\mathrm{FW}_w(x)}{W(x)}:\ x_1,x_2,x_3\in\mathbb R^{2}
+> \text{ not all equal}\Bigr\rbrace =G(w_1,w_2,w_3),
+> ```
+>
+> and the supremum is attained. If the triangle with side lengths $`w_i`$ is acute, it is attained by the triangle with interior angles $`\pi-2\beta_i`$ at $`x_i`$, where $`\beta_i`$ is the angle opposite $`w_i`$ in the triangle of weights; its incentre is its weighted Fermat point. Otherwise it is attained by a placement with two coincident points.
+
+**Proposition** · `prop:orders`
+
+> Let $`w\in(0,\infty)^{r}`$, $`\Omega=\sum_iw_i`$ and $`\mu=\max_{A\subseteq[r]}w(A)\,w([r]\setminus A)`$, where $`w(A)=\sum_{i\in A}w_i`$.
+>
+> **(a)** If $`A_1,A_2,A_3`$ are nonempty sets that partition $`[r]`$, then
+>
+> ```math
+> E_r(w)\ \ge\ G\bigl(w(A_1),w(A_2),w(A_3)\bigr).
+> ```
+>
+> **(b)** $`E_r(w)\le2\mu/\Omega`$.
+
+<sub>Also in `paper.tex`, not listed: 1 input c, 1 input e, 1 input x, 1 input z, 6 lemmas, 6 remarks.</sub>
+
 ### clique_extension_research
 
 **A sharp power law for clique extension — Exact rectangular multiplication, a nonlinear simplex inequality, and optimal recursive exponents** — [`paper.tex`](packages/theoretical-computer-science/clique_extension_research/paper.tex)
@@ -10915,6 +11018,96 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 1 lemma.</sub>
 
+### dense_counting_interactive_proofs_2026-12-02
+
+**Subexponential honest provers for dense model counting — Residual-scope compression, small-prime sum-check, and signed gate compilation** — [`paper.tex`](packages/theoretical-computer-science/dense_counting_interactive_proofs_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/dense_counting_interactive_proofs_2026-12-02/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (AF-E01; imported, \[af\]) `thm:af`.
+
+**Theorem** (Density-sensitive exact counting and verification) · `thm:main`
+
+> Assume AF-E01. There is a uniform public-coin interactive proof, with the integer claim fixed before any random challenges, for the exact value of \[eq:Z\]. Its properties are:
+>
+> **(i)** perfect completeness and soundness error less than $`1/4`$ against an arbitrary, computationally unbounded prover;
+>
+> **(ii)** a deterministic algorithm for the honest prover, including computing the exact initial claim, with worst-case bit time
+>
+> ```math
+> L^{O_r(1)}\,2^{O_r((a+b)^2 V h(V))};
+> ```
+>
+> **(iii)** $`N`$ sum-check rounds after selecting a prime of numerical value $`L^{O_r(1)}`$, a polynomial-time verifier, and communication $`O((D+N+1)\log L+H)`$ bits, where
+>
+> ```math
+> D=(q-1)\sum_j |I_j|,
+>  \qquad H=Na+1+\sum_{j\in\mathcal S}\lceil\log(1+\max_u|w_j(u)|)\rceil.
+> ```
+>
+> The verifier and protocol do not require AF-E01 for their soundness or completeness; the premise is used only for the honest-prover running time.
+>
+> The time is independent of the number of hard factors in its exponential parameter, apart from the input-length term $`b`$. No probability of a nonzero value or lower bound on a partition function is assumed.
+
+**Corollary** (Arbitrary dense binary constraints and growing alphabets) · `cor:binary`
+
+> For hard factors of arity at most two, and at most $`O(N)`$ soft factors of any fixed arity, $`\mathfrak f_\pi\le N`$ for every order. If $`L=N^{O(1)}`$ and $`q`$ is fixed, \[eq:main\] becomes
+>
+> ```math
+> \mathop{\mathrm{poly}}(L)\,2^{O(N(\log\log(N+16))^3/\sqrt{\log(N+16)})}.
+> ```
+>
+> If $`q`$ varies and $`L=N^{O(1)}`$, the bit time is
+>
+> ```math
+> \mathop{\mathrm{poly}}(L)\,2^{O\left(Na(a+\log\log(N+16))^2
+>                  \frac{\log\log(N+16)}{\sqrt{\log(N+16)}}\right)}.
+> ```
+>
+> In particular it is $`2^{o(N)}\mathop{\mathrm{poly}}(L)`$ if
+>
+> ```math
+> \log q=o\left(\frac{(\log N)^{1/6}}{(\log\log N)^{1/3}}\right).
+> ```
+>
+> This includes exact counting and verification of graph colorings with $`q`$ colors, arbitrary lists and pairwise restrictions, independent sets, and all satisfying assignments of arbitrary 2-CNF formulas. Dense graphs with $`\Theta(N^2)`$ edges are included. Unary integer activities of polynomial encoding length are also allowed.
+
+**Theorem** (Dense higher-arity instances with a sparse core) · `thm:core`
+
+> Let $`A,B`$ partition the $`N`$ sites. Suppose the hard factors of arity at least three all have scopes of the form $`\lbrace u\rbrace \cup J`$, with $`u\in A`$ and $`J`$ in an explicitly listed family $`\mathcal J\subseteq2^B`$ of size $`t`$, and $`|J|\le r-1`$. There may also be arbitrarily many binary or unary hard factors on all sites and $`s`$ soft factors of bounded arity. With the order $`A`$ then $`B`$, $`\mathfrak f_\pi\le N+t`$. Thus for fixed alphabet, $`L=N^{O(1)}`$ and $`s+t=O(N)`$, the honest prover has time \[eq:fixed\], even with $`\Theta(N^2)`$ distinct higher-arity constraints.
+
+**Theorem** (Signed compilation of wire-dense circuits) · `thm:circuit`
+
+> Assume AF-E01. Let a Boolean acyclic circuit have $`n`$ primary inputs, $`g`$ gates of arbitrary fan-in AND/OR (negated wires allowed), and optionally gates of a fixed bounded fan-in with arbitrary Boolean truth tables. Require any specified pattern of gate outputs, and optionally impose an arbitrary explicit 2-CNF on the primary inputs and gate outputs. The exact number of accepted primary-input assignments has a public-coin interactive proof with perfect completeness, soundness error below $`1/4`$, and an honest prover (including computation of the claim) of time
+>
+> ```math
+> L^{O(1)}2^{O\left((n+g+16)\frac{(\log\log(L+16))^2\log\log(n+g+16)}{\sqrt{\log(n+g+16)}}\right)}.
+> ```
+>
+> Here $`L`$ is the explicit circuit and hard-constraint encoding length, enlarged polynomially to include its local tables; the constant depends on the fixed fan-in bound of the other gates. There are at most $`n+2g`$ sum-check rounds, polynomial verification, and communication polynomial in $`L`$. For $`g=O(n)`$ and $`L=n^{O(1)}`$ this is $`2^{o(n)}\mathop{\mathrm{poly}}(L)`$, regardless of wire density.
+
+**Corollary** (Arbitrary-width CNF and shared clause cores) · `cor:cnf`
+
+> An arbitrary-width CNF on $`n`$ variables with $`m`$ explicitly given clauses has an exact-count interactive proof with $`n+O(m)`$ sum-check rounds and prover bound \[eq:circuit\] with $`g=m+1`$. In particular any linear-clause CNF has a subexponential honest prover, without a bound on incidence density or clause width.
+>
+> More generally suppose a CNF is supplied with a dictionary of $`g`$ disjunctions of original literals (arbitrary length), such that every original clause is the disjunction of at most two dictionary outputs or original literals. The same bound with $`g`$ in place of $`m`$ holds, irrespective of the number of original clauses. For example, every ternary clause containing a signed pair from a given dictionary of $`O(n)`$ signed literal pairs is covered, even with $`\Theta(n^2)`$ distinct clauses.
+
+Stated in the paper but not proved there:
+
+**Theorem** (AF-E01; imported, \[af\]) · `thm:af`
+
+> There is a single deterministic finite-stack Turing machine and an absolute constant $`C`$ such that, for every width $`k\ge1`$, a CNF on $`v\ge4`$ occurring Boolean variables with $`m\ge2`$ distinct clauses of width at most $`k`$, in the source encoding, is counted exactly within
+>
+> ```math
+> 2^{C\min\lbrace km/\sqrt{\log m},\ k^2v\log\log v/\sqrt{\log v}\rbrace }
+> ```
+>
+> steps. Both the machine and $`C`$ are independent of $`k,m,v`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 4 lemmas.</sub>
+
 ### dense_mixed_circuit_research
 
 **Exact counting and superlinear lower bounds for dense mixed-basis Boolean circuits** — [`main.tex`](packages/theoretical-computer-science/dense_mixed_circuit_research/main.tex)
@@ -11622,6 +11815,72 @@ Package notes: [`README.md`](packages/theoretical-computer-science/expander_cut_
 > For fixed maximum degree $`\Delta`$, fixed $`D\ge1`$, and fixed integer bound $`W\ge1`$, $`Z_{G,D}(w)`$ on $`0\le w_e\le W`$ has a uniform exact deterministic bit algorithm in time $`2^{O(N/\sqrt{\log N})}`$, accepting the clause-count theorem of Anthropic \[antheth\]. Thus for $`D=1`$ it applies over the integers to the very same zero-field cut polynomial with the all-characteristic arithmetic lower bound (over characteristic zero). This statement is for fixed $`D,W`$ only, not for the growing exponent $`D_N`$.
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
+
+### finite_characteristic_complexity_2026-12-02
+
+**Derandomization in Small Characteristic and Ordered Nonabelian Constraints — From Hamiltonian-cycle circuit lower bounds to general Pfaffian networks** — [`paper.tex`](packages/theoretical-computer-science/finite_characteristic_complexity_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/finite_characteristic_complexity_2026-12-02/README.md).
+
+**Theorem** (Output-degree derandomization) · `thm:pit`
+
+> Fix a prime $`p`$ and assume H. For every finite field $`K`$ of characteristic $`p`$, and every integer $`N\ge2`$, there is a deterministic, explicitly enumerable hitting set in $`K'^N`$, where $`K'/K`$ is an extension of degree at most $`\lceil\log_2(N+1)\rceil`$, for the following class of nonzero formal polynomials over $`K`$:
+>
+> ```math
+> \deg f\le N,\quad \deg_{x_i}f\lt p\ (1\le i\le N),\quad
+>  \underline L_K(f)\le N.
+> ```
+>
+> Here $`\underline L`$ is ordinary Laurent-series approximative size. In particular this includes every size-$`N`$ circuit whose output is multiaffine, without any restriction on its intermediate degrees or depth. The number of points and generation time in field operations are at most $`\mathcal B(\log(N+2))`$. The points can be streamed in space polynomial in $`N`$ and the finite-field encoding length; deterministic bit time is the same bound times a polynomial in that encoding length. Under A alone, replace $`\mathcal B`$ by $`\mathcal E`$. The corresponding existence statement over characteristic-zero fields holds for all polynomials of total degree at most $`N`$ (using a grid of $`N+1`$ distinct field elements).
+
+**Theorem** (Ordered group-constrained feasibility) · `thm:headline`
+
+> Assume H. Let $`p`$ be fixed, $`K`$ a fixed finite field of characteristic $`p`$, and $`G`$ a fixed finite group with a normal Sylow $`p`$\-subgroup and abelian quotient. In a Pfaffian network over $`K`$ (Definition \[def:network\]), add a global ordered product of instructions, each selecting one of two specified elements of $`G`$ according to any assignment bit. Bits may be read repeatedly. For an explicitly given accepting set $`T\subseteq G`$, one can decide existence, find a witness, find all attainable group values, and enumerate accepted assignments without repetitions with worst-case delay
+>
+> ```math
+> \mathcal B(\log(L+2))=2^{L^{o(1)}}
+> ```
+>
+> where $`L`$ is the complete input length. The algorithm uses polynomial working space. Under A alone the bound is $`\mathcal E(\log(L+2))`$. This includes exact ordered group-labeled perfect matching on arbitrary finite graphs for every such fixed group, including all finite $`p`$\-groups. The same bounds hold for deciding whether all feasible assignments satisfy the group condition.
+
+**Corollary** (Growing matrix groups) · `cor:grow`
+
+> For a fixed prime $`p`$, allow instructions in the unitriangular group $`\mathrm{UT}_a(\mathbb F_p)`$, supplied as matrices, and a target matrix. Put
+>
+> ```math
+> D=(p-1)a(a^2-1)/6,\qquad d=\min(n,D),\qquad
+>  R=\log(L+2)+d\log(2+n/\max(1,d)).
+> ```
+>
+> Under H the decision, search, and enumeration-delay bounds are $`\mathcal B(R)`$; under A they are $`\mathcal E(R)`$. No enumeration of the group is required. In particular $`a=o((\log L/(\log\log L)^2)^{1/3})`$ suffices for $`2^{L^{o(1)}}`$ time under H. Under A, $`a=o((\log L)^{1/9})`$ suffices. For growing $`a`$, polynomial space in $`L`$ is not asserted.
+
+**Corollary** (Generic low-degree predicates) · `cor:generic`
+
+> Suppose $`P`$ has a circuit of size polynomial in $`L`$, $`n\le L`$, and $`\chi`$ is polynomial-time evaluable with Boolean polynomial degree at most $`d`$. Under H, existence of a monomial with $`a_b\ne0`$ and $`\chi(b)\ne0`$ is decidable in time
+>
+> ```math
+> \mathcal B\bigl(\log(L+2)+d\log(2+n/\max(1,d))\bigr).
+> ```
+>
+> Under A use $`\mathcal E`$. The convention $`d=0`$ contributes zero to the second summand. For constant $`d`$, the time is $`2^{L^{o(1)}}`$ and the working space is polynomial in $`L`$.
+
+**Theorem** (Commutative monoids over finite fields) · `thm:monoid`
+
+> For a network as above with a finite commutative monoid $`C`$ of order $`q`$, given by its table, attach two monoid labels per bit and prescribe an accepting subset of monoid values. For each fixed characteristic, under H all attainable values, accepted feasibility, witness recovery, and enumeration with worst-case delay have deterministic bit time $`\mathcal B(\log(L+q+2))`$ and space polynomial in $`L+q`$ (the expanded encoding). Under A use $`\mathcal E`$. Here the field presentation is included in $`L`$, and the table is explicit or constructible in polynomial time and space in $`L+q`$.
+
+**Proposition** (Boolean degree of a group program) · `prop:groupdeg`
+
+> If $`I^t=0`$, every predicate $`\chi(b)=1_{g(b)\in T}`$ for $`T\subseteq G`$ has Boolean polynomial degree at most $`t-1`$ over $`K`$, regardless of the program length and repeated reads.
+
+**Corollary** (Ordered exact matching) · `cor:match`
+
+> Let $`G`$ be a fixed group with a normal Sylow $`p`$\-subgroup and abelian quotient for some prime $`p`$. Given any finite undirected graph with a fixed total order of its edges, label each edge by an element of $`G`$. For any target $`g_*`$, deciding if there is a perfect matching whose selected labels multiply to $`g_*`$ in that order, and finding one if so, have deterministic bit time $`2^{L^{o(1)}}`$ and polynomial space under H or A, with the quantitative bounds of Theorem \[thm:headline\]. No treewidth, genus, or maximum-degree bound is needed. The same is true of deciding whether all perfect matchings attain the target.
+
+**Corollary** (Matroid and delta-matroid constraints)
+
+> The same feasibility, witness, and enumeration bounds hold for networks of explicitly represented linear delta-matroids with sign twists and mandatory indices over a fixed finite field. They include common bases of two linear matroids with the same ground set and global ordered group conditions, and perfect matchings or common bases with dense bounded-degree modular polynomial side constraints. If the matroid representations are integer totally unimodular, the same statement holds for the corresponding regular matroids by reduction modulo the chosen prime.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 8 lemmas.</sub>
 
 ### finite_fields_deterministic_2026-12-02
 
@@ -14354,6 +14613,47 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 6 lemmas, 2 remarks.</sub>
 
+### projected_flow_complexity
+
+**Counting Distinct Observations of Optimal Submodular Flows — An exact elimination law, polynomial-time approximate counting, and a three-family hardness boundary** — [`paper.tex`](packages/theoretical-computer-science/projected_flow_complexity/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/projected_flow_complexity/README.md).
+
+**Theorem** (Exact projection and counting) · `thm:projection`
+
+> Partition $`A=P\sqcup H`$ into visible and hidden arcs. Set
+>
+> ```math
+> \begin{aligned}
+> q_H(S)&=(D_Hl_H)(S)+\sum_{\substack{e\in H:\ h(e)\in S,\ t(e)\notin S}}(u_e-l_e),\\
+>  g_P(S)&=g(S)+q_H(V\setminus S).
+> \end{aligned}
+> ```
+>
+> Then $`g_P`$ is normalized integral fully submodular, $`g_P(V)=0`$, and
+>
+> ```math
+> \lbrace f_P:f\in\mathcal F(g,l,u)\rbrace =\mathcal F_P(g_P,l_P,u_P).
+> ```
+>
+> Here $`\mathcal F_P`$ is the flow family on the original vertex set and only the visible arc set. The formula holds over the reals as well, and every integral point on the right has an integral hidden completion. One evaluation of $`g_P`$ needs one evaluation of $`g`$ and $`O(|H|+|V|)`$ elementary operations on polynomial-bit integers.
+>
+> Assuming the recent common-integer-polymatroid-base FPRAS, the number of distinct vectors on the left admits an FPRAS of worst-case bit and oracle complexity $`\mathop{\mathrm{poly}}(L,\epsilon^{-1},\log(1/\delta))`$. There is an exact deterministic polynomial-time extension test and witness construction. When the set is nonempty, an $`\eta`$\-almost-uniform sampler has worst-case cost $`\mathop{\mathrm{poly}}(L,\eta^{-1})`$ and returns an extendable vector on every execution. The same statements hold for restrictions of *globally optimal* flows of any separable discrete-convex cost as specified above, with a polynomial-time preprocessing of the capacities and rank oracle.
+
+**Theorem** (Joint observables and optimal signatures) · `thm:observables`
+
+> In addition to arbitrary selected arc coordinates and selected nodal imbalances, allow observations of sums $`\sum_{e\in S}f_e`$, where for each vertex the designated subsets of its outgoing arcs form a laminar family, and independently the designated subsets of its incoming arcs form a laminar family. Each family is explicitly listed; laminar means any two sets are disjoint or nested. Allow arbitrary integer interval restrictions on any of these quantities and separable discrete-convex costs on them or the original arc flows. Then the number of distinct feasible joint observation vectors, and the number of distinct joint observation vectors of globally optimal solutions, have all the counting, testing, lifting and sampling guarantees of Theorem \[thm:projection\]. The observation vector can include any subcollection of the listed quantities, and coordinates are not required to be independent.
+
+**Theorem** (Two laminar families versus three partitions) · `thm:boundary`
+
+> On a collection of parallel arcs, two arbitrary laminar families of subset sums, with binary interval restrictions and separable convex costs, fall within Theorem \[thm:observables\]. Allowing three independent partition families with prescribed sums already makes feasibility NP-complete, even when all arcs have bounds $`[0,1]`$, all prescribed sums are $`1`$, and every pair of the three partition families is jointly feasible (with the same total-flow requirement). The count of feasible original arc vectors is the number of perfect three-dimensional matchings under a parsimonious reduction. An FPRAS for this three-family class, including the promise, would imply $`\mathsf{RP}=\mathsf{NP}`$.
+
+**Corollary** (Binary-size interface networks) · `cor:interfaces`
+
+> For a system of directed flow modules on disjoint vertex sets, let each interface coordinate occur at exactly two module terminals with opposite signs in their prescribed net-inflow equations. Internal arc bounds, interface bounds and all prescribed offsets are finite binary integers. Then there is an FPRAS for the number of distinct feasible interface vectors, or the distinct interface vectors of globally optimal plans under separable discrete-convex internal and interface costs. Testing and lifting are deterministic polynomial-time, and almost-uniform sampling has the above guarantees. The module coupling graph may have arbitrary cycles and size.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
 ### proveit_asymptotic_complexity_2026-12-01_2
 
 **Exact arithmetic complexity of low-rank Gaussian normalization — A curved rank law, a square-root threshold for full inversion, and lower bounds arbitrarily close to the identity** — [`lowrank_gaussian/paper.tex`](packages/theoretical-computer-science/proveit_asymptotic_complexity_2026-12-01_2/lowrank_gaussian/paper.tex)
@@ -15867,6 +16167,50 @@ Package notes: [`README.md`](packages/theoretical-computer-science/random_access
 
 <sub>Also in `paper.tex`, not listed: 7 definitions, 1 input w, 7 lemmas, 3 remarks.</sub>
 
+### rank_error_verification
+
+**Deterministic matrix-product verification with low-rank errors — A quadratic rank-exponent law and an optimal arithmetic exponent for folded syndromes** — [`paper.tex`](packages/theoretical-computer-science/rank_error_verification/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/rank_error_verification/README.md).
+
+**Theorem** (Main complexity law) · `thm:main`
+
+> Under Inputs R and S in Section \[sec:input\], the exact arithmetic exponent of computing $`S_r(AB-C)`$, or the full coefficient lists of all $`F_k`$, equals
+>
+> ```math
+> e(\kappa,\rho)=\max\lbrace 2,\ 1-\rho+\Omega(\rho,\kappa,\rho)\rbrace .
+> ```
+>
+> The same exponent holds for computing $`Q_r`$ over $`\mathbb R`$, even in finite arithmetic computation trees with comparisons and divisions. In closed form,
+>
+> ```math
+> e(\kappa,\rho)=
+>  \begin{cases}
+>  2,&\kappa=0\ \text{or}\ \rho\ge2\kappa,\\
+>  \max\lbrace 2,1+\kappa+\rho^2/(4\kappa)\rbrace ,&\kappa\gt 0,\ \rho\lt 2\kappa.
+>  \end{cases}
+> ```
+>
+> A deterministic verifier with the same upper bound accepts exactly when $`E=0`$ on the promised input set. It always rejects if the syndrome is nonzero, even outside that set. In general we do not claim the lower bound $`e(\kappa,\rho)`$ for arbitrary Boolean-output verifiers.
+
+**Corollary** (Square case) · `cor:square`
+
+> For $`p=n`$, the syndrome and scalar exponent is exactly $`2+\rho^2/4`$. Consequently, the verifier takes $`O_\varepsilon(n^{2+\rho^2/4+\varepsilon})`$. For $`r=n^{o(1)}`$ the upper bound is $`n^{2+o(1)}`$ in the exponent sense (see Section \[sec:uniform\]).
+
+*Proof uses an imported input. Specialization of the main complexity law, which uses the catalogued rectangular exponent R and asymptotic sum formula S.*
+
+**Corollary** (Quadratic region) · `cor:quadratic`
+
+> For $`\kappa\le1/2`$, the syndrome, scalar, and verifier exponents are all two for every $`\rho\le1`$. For $`1/2\lt \kappa\lt 1`$, all three exponents equal two when $`\rho\le 2\sqrt{\kappa(1-\kappa)}`$. Beyond this curve only the syndrome and scalar lower bound is proved. For $`\kappa\ge1`$, the formula reduces to $`1+\kappa+\rho^2/(4\kappa)`$.
+
+*Proof uses an imported input. Specialization of the main complexity law, which uses the catalogued rectangular exponent R and asymptotic sum formula S.*
+
+**Corollary** (Measurement optimality over the complex field) · `cor:measure`
+
+> No complex-linear map from $`\mathbb C^{n\times n}`$ to $`\mathbb C^m`$ that detects every nonzero matrix of rank at most $`r`$ can have $`m\lt 2nr-r^2`$. Hence $`S_r`$ has the smallest possible complex-linear output dimension.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
 ### rank_interaction_counting
 
 **Subexponential exact partition functions for low-rank interaction systems** — [`main.tex`](packages/theoretical-computer-science/rank_interaction_counting/main.tex)
@@ -16326,6 +16670,48 @@ Package notes: [`README.md`](packages/theoretical-computer-science/scalar_matrix
 > On any neighborhood of $`I`$ where the target is defined, the packing lower bounds also hold for $`F(A)=\psi(\det A)`$ when $`\psi`$ is $`C^3`$ near one and $`\psi'(1)\ne0`$, and for $`F(A)=\mathop{\mathrm{tr}} f(A)`$ when $`f`$ is real analytic near one and $`f'''(1)\ne0`$. No general matching upper bound for an arbitrary such $`f`$ or $`\psi`$ is asserted.
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas, 1 remark.</sub>
+
+### sharp_matrix_powering_laws
+
+**Sharp Rank–Exponent Tradeoffs for Matrix Powering — Dense and canonical factored outputs, even for positive-definite matrices** — [`paper.tex`](packages/theoretical-computer-science/sharp_matrix_powering_laws/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/sharp_matrix_powering_laws/README.md).
+
+**Theorem** (Rank–power complexity law) · `thm:main`
+
+> Fix $`\lambda\ge0`$, $`0\le\alpha\le1`$, and $`\beta\ge0`$. Suppose $`r=\Theta(n^\alpha)`$ with $`1\le r\le n`$ and $`k\ge2`$ with $`L=n^{\beta+o(1)}`$. Let $`T_D,T_C`$ be the optimal worst-case exact arithmetic costs for the dense and canonical factored output problems. In the exponent sense,
+>
+> ```math
+> \begin{aligned}
+> T_D&=n^{\max\lbrace D(\alpha),\alpha+\beta\rbrace +o(1)},\\
+>  T_C&=n^{\max\lbrace C(\alpha),\alpha+\beta\rbrace +o(1)}.
+> \end{aligned}
+> ```
+>
+> Both statements remain true in the Gram variant. In particular when $`\lambda\gt 0`$, the Gram input always represents a symmetric positive-definite matrix. For every fixed slack $`\varepsilon\gt 0`$, upper bounds can be taken as
+>
+> ```math
+> \begin{aligned}
+> O_{\alpha,\varepsilon}\big(n^{D(\alpha)+\varepsilon}+r^{1+\varepsilon}L\big),\\
+>  O_{\alpha,\varepsilon}\big(n^{C(\alpha)+\varepsilon}+r^{1+\varepsilon}L\big),
+> \end{aligned}
+> ```
+>
+> respectively; the lower bounds are $`\Omega(n^{D(\alpha)}+rL)`$ and $`\Omega(n^{C(\alpha)}+rL)`$, respectively, with constants allowed to depend on the fixed scaling of $`r`$. For $`\lambda=1`$ the Gram conclusions hold even if the algorithm is promised $`\|UU^\top\|_2\lt \delta`$ for any fixed $`\delta\gt 0`$.
+
+*Proof uses an imported input. Sections on upper bounds and rectangular lower bounds; uses the accepted exact rectangular matrix multiplication exponent.*
+
+**Theorem** (Ordinary dense powering) · `thm:dense`
+
+> Given a dense $`n\times n`$ real matrix $`M`$, the optimal exponent for computing $`M^k`$, with $`k\ge2`$ and $`L=n^{\beta+o(1)}`$, is
+>
+> ```math
+> \max\lbrace 9/4,1+\beta\rbrace .
+> ```
+>
+> The same exponent holds if $`M`$ is promised symmetric positive-definite and $`\|M-I\|_2\lt \delta`$ for any fixed $`0\lt \delta\lt 1`$. In particular the transition occurs at $`L=n^{5/4+o(1)}`$.
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
 
 ### sharp_tensor_simulation_research
 
@@ -17052,6 +17438,34 @@ Package notes: [`README.md`](packages/theoretical-computer-science/spin_hierarch
 > For every fixed rational $`0\lt \gamma\lt 1`$, the fully variable witnesses of Theorem \[thm:main\] can additionally be chosen with girth $`\Omega_\gamma(N^\gamma)`$ (forests have infinite girth), without changing the displayed asymptotic lower-bound forms or upper-class memberships. This claim does not impose the same girth exponent on the pinned witnesses.
 
 <sub>Also in `paper.tex`, not listed: 7 lemmas.</sub>
+
+### stationary_variance_complexity_2026-12-02
+
+**One Stationary Variance Is as Hard as Matrix Multiplication — Rank-one forcing, a fixed observed coordinate, and exact complexity arbitrarily close to a scalar matrix** — [`paper.tex`](packages/theoretical-computer-science/stationary_variance_complexity_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/stationary_variance_complexity_2026-12-02/README.md).
+
+**Theorem** (Exact complexity of one stationary variance) · `thm:main`
+
+> Assume (M). Fix $`N\ge12`$ and set $`n`$ to the largest power of four not exceeding $`N/3`$. In each of the following settings, any formal rational circuit computing the indicated scalar on a nonempty relatively open subset of the promised domain has at least $`n^{9/4}/276`$ nonlinear gates:
+>
+> **1\.** $`F(A)`$ with $`A\succ0`$, $`A=A^T`$, $`A_{ii}=1`$;
+>
+> **2\.** $`G(A)`$ with $`\|A\|_2\lt 1`$, $`A=A^T`$, $`A_{ii}=\rho`$, for any $`|\rho|\lt 1`$.
+>
+> A bounded-arity $`C^3`$ computation tree correct on such an open subset requires $`\Omega_b(n^{9/4})`$ worst-case cost. For every fixed $`\varepsilon\gt 0`$, there is an exact arithmetic algorithm, with tests, for all inputs of the indicated domains using $`O_\varepsilon(N^{9/4+\varepsilon})`$ operations. There is also a formal rational circuit of this size (as a rational identity, not necessarily defined at every point).
+>
+> In particular the exponent of exact computation is $`9/4`$. The constant in the lower bound does not depend on the radius of a ball centered at $`I_N`$ or $`\rho I_N`$; it also applies to any nonempty open region imposing strict signs on the off-diagonal entries. The matrix dimension may be arbitrary, since $`N/12\lt n\le N/3`$.
+
+*Proof uses an imported input. Sections on the hidden matrix product and the matching algorithm; assumes input M, omega equal to 9/4 with its border-rank lower bound.*
+
+**Corollary** (A sharp exact–approximate separation) · `cor:approx`
+
+> For a unit vector $`u`$, a fixed $`0\lt r\lt 1`$, and a prescribed tolerance $`0\lt \eta\lt 1`$, the continuous scalar is computable to absolute error $`\eta`$ on $`\|A-I\|_2\le r`$ using $`O_r(N^2(1+\log(1/\eta))+(1+\log(1/\eta))^2)`$ real operations. The discrete scalar admits the analogous bound without the quadratic logarithmic term on $`\|A\|_2\le r`$. In particular fixed accuracy or accuracy $`N^{-b}`$ for fixed $`b`$ has exponent at most two, versus the exact exponent $`9/4`$ under (M). This is an arithmetic approximation upper bound, not a finite-precision lower bound.
+
+*Proof uses an imported input. Contrasts the main lower bound, which assumes input M, with the paper's approximation algorithm.*
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 6 lemmas.</sub>
 
 ### subcubic_tensor_complexity_2026-12-02
 
