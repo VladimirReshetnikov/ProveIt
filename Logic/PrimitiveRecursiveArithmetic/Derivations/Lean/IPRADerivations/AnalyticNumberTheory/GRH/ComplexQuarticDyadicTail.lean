@@ -22,7 +22,7 @@ open ComplexQuarticEvaluator (finiteValue)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
-private def dyadic (t : PTm k) : PTm k := unit (two*t)
+def dyadic (t : PTm k) : PTm k := unit (two*t)
 private def clipped (M t : PTm k) : PTm k := monus M (monus M (dyadic t))
 
 ipra_subst dyadic [GaussianCoefficientNameBounds.subst_unit]
@@ -45,10 +45,10 @@ private theorem clipped_upper (M t : PTm k) : Γ ⊢[PRAAx] le (clipped M t) (dy
   · exact le_congr (clipped_terminal M t Prf.hyp0).eqSymm (.eqRefl _) Prf.hyp0
   · exact le_congr (clipped_clock M t Prf.hyp0).eqSymm (.eqRefl _) (le_refl _)
 
-private theorem dyadic_monotone {s t : PTm k} (h : Γ ⊢[PRAAx] le s t) : Γ ⊢[PRAAx] le (dyadic s) (dyadic t) :=
+theorem dyadic_monotone {s t : PTm k} (h : Γ ⊢[PRAAx] le s t) : Γ ⊢[PRAAx] le (dyadic s) (dyadic t) :=
   GaussianExponentialReference.unit_monotone (mul_le_mul_left two h)
 
-private theorem dyadic_succ (t : PTm k) : Γ ⊢[PRAAx] dyadic (succ t) ≐ dyadic t+num 3*dyadic t := by
+theorem dyadic_succ (t : PTm k) : Γ ⊢[PRAAx] dyadic (succ t) ≐ dyadic t+num 3*dyadic t := by
   have e : Γ ⊢[PRAAx] two*succ t ≐ two*t+two := by ipra_ring
   have power : Γ ⊢[PRAAx] pw two two ≐ num 4 :=
     (pw_succ two one).eqTrans ((congrMul (pw_one two) (.eqRefl _)).eqTrans (by ipra_ring))
@@ -65,7 +65,7 @@ private theorem pred_unit_succ (j : PTm k) : Γ ⊢[PRAAx] pred (unit (succ j)) 
 private theorem twice_unit (t j : PTm k) : Γ ⊢[PRAAx] unit (t+succ j) ≐ two*unit (t+j) :=
   (congrAp2 powF (add_succ t j) (.eqRefl _)).eqTrans ((pw_succ two (t+j)).eqTrans (mul_comm _ _))
 
-private theorem geometric_step (z y x C t j : PTm k)
+theorem geometric_step (z y x C t j : PTm k)
     (recent : Γ ⊢[PRAAx] distanceBounded z y C (unit (t+j)))
     (prior : Γ ⊢[PRAAx] distanceBounded y x (two*C*pred (unit j)) (unit (t+j))) :
     Γ ⊢[PRAAx] distanceBounded z x (two*C*pred (unit (succ j))) (unit (t+succ j)) := by

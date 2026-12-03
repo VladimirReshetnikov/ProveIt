@@ -32,6 +32,17 @@ private def cycleNumerator (q : PTm n) : PTm n :=
 def cyclePrecision (q u : PTm n) : PTm n :=
   separationPrecision (totientT q)+GaussianRootSchedule.binaryLength (cycleNumerator q)+u
 
+ipra_subst cycleNumerator [cyclicProductBudget, CharacterRootWrappedProduct.wrapBudget,
+  CharacterRootPhaseCutoffs.productBudget, separationDenominator, CharacterRootQuarterSeparation.halfTurnDenominator,
+  CharacterRootQuarterFactors.separationFactor, RawExponentTableProgram.subst_totientT, pw, subst_ap2,
+  two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+
+ipra_subst cyclePrecision [separationPrecision, GaussianRootSchedule.subst_binaryLength,
+  CharacterRootQuarterProduct.fourthPowerBudget, CharacterRootComplement.complementProductBudget,
+  CharacterRootPhaseCutoffs.productBudget, CharacterRootQuarterSeparation.halfTurnDenominator,
+  CharacterRootQuarterFactors.separationFactor, RawExponentTableProgram.subst_totientT, pw, subst_ap2,
+  two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+
 private theorem cycle_budget (q u : PTm n) :
     Γ ⊢[PRAAx] le (cycleNumerator q*pw two u) (one*pw two (cyclePrecision q u)) := by
   let l := GaussianRootSchedule.binaryLength (cycleNumerator q)
@@ -91,6 +102,8 @@ theorem scheduled_cycle_dyadic (q a J s j u : PTm n)
 
 /-- A literal root sampling clock independent of the weight and phase clocks. -/
 def cycleSamplePrecision (q u : PTm n) : PTm n := phasePrecisionFloor (cyclePrecision q u)
+
+ipra_subst cycleSamplePrecision [CharacterRootPhaseCutoffs.subst_phasePrecisionFloor]
 
 theorem cycle_dyadic_at_sample (q a u : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ha : Γ ⊢[PRAAx] lt a (count q)) :
