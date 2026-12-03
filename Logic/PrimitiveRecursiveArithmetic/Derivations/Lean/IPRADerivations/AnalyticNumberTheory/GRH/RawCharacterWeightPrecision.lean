@@ -136,4 +136,44 @@ theorem growing_weight_cauchy (t s q ordinal a b tpos tneg den R : PTm n)
     (GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _
       (unit_positive K) (unit_positive t) pay early)
 
+/-- Error of the original raw sample at stride-spaced stages, including
+the growing integer root-weight precision. -/
+def stridedWeightCost (q R stride : PTm n) : PTm n :=
+  (two*RawCharacterCofinalTail.geometricCost q R (two*stride)+RawCharacterPrecision.rowCost)+rowWeightCost
+
+ipra_subst stridedWeightCost [RawCharacterCofinalTail.subst_geometricCost,
+  RawCharacterPrecision.subst_rowCost,two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]
+
+theorem growing_weight_cauchy_strided (t s q ordinal a b tpos tneg den R stride : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b ((two*stride)*a)) (hd : Γ ⊢[PRAAx] le one den)
+    (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
+    (hs : Γ ⊢[PRAAx] le one stride) (hStart : Γ ⊢[PRAAx] le R (q*dyadic (stride*t))) :
+    Γ ⊢[PRAAx] distanceBounded
+      (cofinalWeightSample (stride*(t+s)) q ordinal a b tpos tneg den)
+      (cofinalWeightSample (stride*t) q ordinal a b tpos tneg den) (stridedWeightCost q R stride) (unit t) := by
+  let m := stride*t
+  let m' := stride*(t+s)
+  let K := weightClock q m
+  let K' := weightClock q m'
+  let p := cutoffClock q m
+  let c := RetainedCharacterDyadicCycle.cycleSamplePrecision q p
+  let N := q*dyadic m
+  have hm : Γ ⊢[PRAAx] le m m' := mul_le_mul_left stride (le_add_right t s)
+  have hK : Γ ⊢[PRAAx] le K K' := add_le_add₂ (RawCharacterPrecision.cutoff_clock_mono q hm) hm
+  have early := same_cutoff_weight N q ordinal c K K' p a b tpos tneg den hq hi hb hd hK
+  have ht : Γ ⊢[PRAAx] le t m := le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right t hs)
+  have rowBudget : Γ ⊢[PRAAx] le (N*unit t) (unit p) :=
+    le_trans (mul_le_mul_left N (GaussianExponentialReference.unit_monotone ht)) (cutoff_work q m)
+  have work : Γ ⊢[PRAAx] le (N*unit t) (unit K) :=
+    le_trans rowBudget (GaussianExponentialReference.unit_monotone (le_add_right p m))
+  have pay : Γ ⊢[PRAAx] le ((N*rowWeightCost)*unit t) (rowWeightCost*unit K) :=
+    le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left rowWeightCost work)
+  exact GaussianRationalDistanceOrder.distance_triangle_same _ _ _ _ _ _
+    (unit_positive t)
+    (RawCharacterPrecision.cofinal_sample_cauchy_strided t s q ordinal K' a b tpos tneg den R stride
+      hq hi hb hab hd hR hs hStart)
+    (GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _
+      (unit_positive K) (unit_positive t) pay early)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterWeightPrecision

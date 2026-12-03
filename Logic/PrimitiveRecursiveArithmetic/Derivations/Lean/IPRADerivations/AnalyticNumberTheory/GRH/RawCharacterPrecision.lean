@@ -187,4 +187,54 @@ theorem cofinal_sample_cauchy (t s q ordinal K a b tpos tneg den R : PTm n)
     hq hi hb hab hd hR hStart hPt hCt
   exact GaussianRationalDistanceOrder.distance_triangle_same _ _ _ _ _ _ hU late early
 
+/-- The original raw sample at geometric stage `stride*t` has the
+dyadic rate indexed by `t` when `b ≤ (2*stride)*a`. The literal
+cutoff, root, and phase clocks of each original stage are used. -/
+theorem cofinal_sample_cauchy_strided (t s q ordinal K a b tpos tneg den R stride : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b ((two*stride)*a)) (hd : Γ ⊢[PRAAx] le one den)
+    (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
+    (hs : Γ ⊢[PRAAx] le one stride)
+    (hStart : Γ ⊢[PRAAx] le R (q*ComplexQuarticDyadicTail.dyadic (stride*t))) :
+    Γ ⊢[PRAAx] distanceBounded
+      (cofinalSample (stride*(t+s)) q ordinal K a b tpos tneg den)
+      (cofinalSample (stride*t) q ordinal K a b tpos tneg den)
+      (two*RawCharacterCofinalTail.geometricCost q R (two*stride)+rowCost) (unit t) := by
+  let m := stride*t
+  let r := t+s
+  let m' := stride*r
+  let d := two*stride
+  let p := cutoffClock q m
+  let p' := cutoffClock q m'
+  let c := RetainedCharacterDyadicCycle.cycleSamplePrecision q p
+  let c' := RetainedCharacterDyadicCycle.cycleSamplePrecision q p'
+  let N := q*ComplexQuarticDyadicTail.dyadic m
+  have hp : Γ ⊢[PRAAx] le p p' := cutoff_clock_mono q (mul_le_mul_left stride (le_add_right t s))
+  have refined := same_cutoff N q ordinal c c' K p p' a b tpos tneg den p hq hi hd
+    (cycle_sample_floor q p) (cycle_sample_mono q hp) (le_refl _) hp
+  have ht : Γ ⊢[PRAAx] le t m := le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right t hs)
+  have budget : Γ ⊢[PRAAx] le (N*unit t) (unit p) :=
+    le_trans (mul_le_mul_left N (GaussianExponentialReference.unit_monotone ht)) (cutoff_work q m)
+  have hU := unit_positive (Γ := Γ) t
+  have pay : Γ ⊢[PRAAx] le ((N*rowCost)*unit t) (rowCost*unit p) :=
+    le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left rowCost budget)
+  have early := GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _
+    (unit_positive p) hU pay refined
+  have hn : Γ ⊢[PRAAx] le r m' := le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right r hs)
+  have e (x : PTm n) : Γ ⊢[PRAAx] two*(stride*x) ≐ d*x := by dsimp only [d]; ipra_ring
+  have cut (x : PTm n) : Γ ⊢[PRAAx] q*ComplexQuarticDyadicTail.dyadic (stride*x) ≐ q*unit (d*x) :=
+    congrMul (.eqRefl q) (congrAp2 powF (e x) (.eqRefl two))
+  have hPt : Γ ⊢[PRAAx] le (d*r) p' :=
+    le_congr (e r) (.eqRefl _) (le_trans (mul_le_mul_right m' (le_succ_self two)) (le_add_left (num 3*m') q))
+  have hCt : Γ ⊢[PRAAx] le ((d+one)*r) p' :=
+    le_trans (le_congr (by dsimp only [m',d]; ipra_ring) (by ipra_ring)
+      (add_le_add₂ (le_refl (two*m')) hn)) (le_add_left (num 3*m') q)
+  have late := RawCharacterCofinalTail.literal_raw_geometric_cofinal t s q ordinal p' K p' a b tpos tneg den R d
+    hq hi hb hab hd hR (le_congr (.eqRefl _) (cut t) hStart) hPt hCt
+  let packet := entry (block q) ordinal
+  let x := tableData (valueTable (sndT packet) q (fstT packet) c') q K p' a b tpos tneg den
+  have seek (u : PTm n) := GaussianRationalFiniteSum.sum_index_congr body (cut u).eqSymm (.eqRefl x)
+  exact GaussianRationalDistanceOrder.distance_triangle_same _ _ _ _ _ _ hU
+    (distance_congr (seek r) (seek t) (.eqRefl _) (.eqRefl _) late) early
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterPrecision
