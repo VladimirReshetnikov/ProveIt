@@ -78,6 +78,8 @@ The source table here is the original literal sampled character table. -/
 def rawFiniteValue (N C q h c K p a b tpos tneg den : PTm n) : PTm n :=
   sum body N (tableData (valueTable C q h c) q K p a b tpos tneg den)
 
+ipra_subst rawFiniteValue [subst_valueTable]
+
 theorem body_at (T q K p a b tpos tneg den i : PTm n) : Γ ⊢[PRAAx]
     inst2 body i (tableData T q K p a b tpos tneg den) ≐
       qmul (entry T (rem (succ i) q)) (weightedPhase K p a b tpos tneg den (succ i)) := by

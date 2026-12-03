@@ -151,6 +151,11 @@ def cofinalSample (t q ordinal K a b tpos tneg den : PTm n) : PTm n :=
 
 def cofinalCost (q R : PTm n) : PTm n := two*RawCharacterCofinalTail.cost q R+rowCost
 
+ipra_subst cofinalSample [CorrectedCharacterScheduledTail.subst_rawFiniteValue, subst_block, subst_entry,
+  ComplexQuarticDyadicTail.subst_dyadic, RetainedCharacterDyadicCycle.subst_cycleSamplePrecision]
+ipra_subst cofinalCost [RawCharacterCofinalTail.subst_cost, two, one, ConciseIPRA.PTm.subst_succ,
+  ConciseIPRA.PTm.subst_zero]
+
 /-- The later endpoint retains its own original clocks. Only the
 comparison at the earlier, fixed cutoff uses a common later clock. -/
 theorem cofinal_sample_cauchy (t s q ordinal K a b tpos tneg den R : PTm n)
