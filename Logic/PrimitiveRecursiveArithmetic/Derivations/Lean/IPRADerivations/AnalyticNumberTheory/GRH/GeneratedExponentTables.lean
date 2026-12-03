@@ -49,7 +49,8 @@ private def packet (q raw : PTm n) : PTm n := pairT (totientT q) (rawTable raw q
 private def packetBody : PTm 2 :=
   packet (fstT (var 1)) (entry (sndT (var 1)) (var 0))
 
-private def block (q : PTm n) : PTm n := sequence packetBody (count q) (pairT q (labels q))
+/-- The packed nonprincipal exponent tables at a single modulus. -/
+def block (q : PTm n) : PTm n := sequence packetBody (count q) (pairT q (labels q))
 
 /-- Produce every packet block through the given upper modulus, independently
 of the modulus whose divisors the report checker will scan. -/
@@ -74,7 +75,8 @@ private theorem packetBody_at (q i : PTm n) :
   ipra_congr (packet (var 0) (var 1) : PTm 2)
     with [fst_pair _ _,entry_congr (snd_pair _ _) (.eqRefl _)]
 
-private theorem block_entry (q i : PTm n) (hi : Γ ⊢[PRAAx] lt i (count q)) :
+/-- The packet at a live index uses the corresponding retained raw code. -/
+theorem block_entry (q i : PTm n) (hi : Γ ⊢[PRAAx] lt i (count q)) :
     Γ ⊢[PRAAx] entry (block q) i ≐ packet q (rawAt q i) :=
   (sequence_decode packetBody hi).eqTrans (packetBody_at q i)
 
