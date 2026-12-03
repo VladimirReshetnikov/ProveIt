@@ -109,7 +109,8 @@ private theorem model_center (t m a b j y S H D : ℕ) (h : centerGuard t m a b 
     (var 4) (var 5) (var 6) (var 7) (var 8)
   exact naturalTerms_sound (hp.iffMpr Prf.hyp0) _ (fun φ hφ => (List.mem_singleton.mp hφ) ▸ h)
 
-private theorem model_grid (m L H D : ℕ)
+/-- Read the scheduled grid as the original bounded compiler formula. -/
+theorem holds_grid_of_certificate (m L H D : ℕ)
     (h : GridCertified m L H D (fun _ _ => centerStage m H D) (fun _ _ => H)) :
     naturalTerms.Holds (formula originalGrid) (gridData m L H D) := by
   let e := gridData m L H D
@@ -145,7 +146,7 @@ of every compiled guard at the selected numeral inputs. -/
 theorem prove_grid_at_numerals (m L H D : ℕ) (hm : Nat.Prime (4*m+1)) (hL : 0 < L) (hD : 0 < D)
     (h : ∀ z, InBox L H z → (3 : ℝ)/D ≤ ‖(character m hm).LFunction z‖) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] (formula originalGrid).subst (fun i => num (gridData m L H D i)) :=
-  prove_bounded_at_numerals _ _ (model_grid m L H D (certified_grid_of_margin m L H D hm hL hD h))
+  prove_bounded_at_numerals _ _ (holds_grid_of_certificate m L H D (certified_grid_of_margin m L H D hm hL hD h))
 
 /-- The six-argument primitive-recursive program for the checked grid. -/
 def originalGridF : PR 6 := PTm.toPR (bit originalGrid var)
@@ -164,6 +165,6 @@ theorem exists_grid_proof_of_zero_free (m L H : ℕ) (hm : Nat.Prime (4*m+1)) (h
       (([] : List (Fm PTm 0)) ⊢[PRAAx] bit originalGrid (fun i => num (gridData m L H D i)) ≐ one) := by
   obtain ⟨D, hD, certified⟩ := (ComplexQuarticGridCertificate.exists_certified_grid_iff_zero_free m L H hm hL).2 h
   exact ⟨D, hD, (bounded_reflection originalGrid _).iffMpr
-    (prove_bounded_at_numerals _ _ (model_grid m L H D certified))⟩
+    (prove_bounded_at_numerals _ _ (holds_grid_of_certificate m L H D certified))⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexQuarticGridProgram
