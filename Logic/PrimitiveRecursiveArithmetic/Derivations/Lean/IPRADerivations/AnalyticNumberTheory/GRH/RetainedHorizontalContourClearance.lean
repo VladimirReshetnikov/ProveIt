@@ -124,46 +124,43 @@ open RetainedHorizontalContourGeometry (rowCount subst_rowCount subst_centered)
 open RetainedHorizontalContourFold (queryRows weightRows subst_queryRows query_lookup denominatorGuard horizontal_fold_eq)
 open RetainedRightContourRootSum (quotientFold perRootFold)
 
-private theorem product_numerator_guard (R J x S tpos tneg A B : PTm n)
-    (hS : Γ ⊢[PRAAx] le one S) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B)
-    (hg : Γ ⊢[PRAAx] heightGuard R S tpos tneg A B) :
-    let z := centered J x S tpos tneg
+/-- Every factor at one exact query has positive squared numerator. -/
+def rootNormGuard (R z : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (length (Syn.shift R)) ⟶
+    le one (normNumerator (qsub (Syn.shift z) (entry (Syn.shift R) (var 0)))))
+
+ipra_subst rootNormGuard [Syn.subst_shift,Syn.shift_subst]
+
+private theorem product_numerator_guard (R z : PTm n)
+    (hg : Γ ⊢[PRAAx] rootNormGuard R z) :
     Γ ⊢[PRAAx] RationalProductWitness.denominatorGuard numeratorBody (length R)
       (GaussianRationalProductWitness.data R (length R) z) := by
   refine .allI (.impI ?_)
   let s (p : PTm n) := Syn.shift p
   let j : PTm (n+1) := var 0
   let N := length (s R)
-  let z := centered (s J) (s x) (s S) (s tpos) (s tneg)
   let Δ := lt j N :: Γ.map Fm.shift
   let i := monus N (succ j)
-  let r := entry (s R) i
   have hi : Δ ⊢[PRAAx] lt i N := Common.monus_succ_lt _ _ Prf.hyp0
-  have hs : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le hS).wk
-  have ha : Δ ⊢[PRAAx] le one (s A) := (Order.shift_one_le hA).wk
-  have hb : Δ ⊢[PRAAx] le one (s B) := (Order.shift_one_le hB).wk
-  have hh : Δ ⊢[PRAAx] heightGuard (s R) (s S) (s tpos) (s tneg) (s A) (s B) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_heightGuard] using hg.shift.wk
-  have fl := factor_lower (s J) (s x) (s S) (s tpos) (s tneg) r (s A) (s B) hs hb
-      (height_guard_at _ _ _ _ _ _ i hh hi)
-  have hp := norm_positive _ _ _ ha hb fl
-  have eq := numerator_at (Γ := Δ) (s R) N z j
-  simpa only [Δ,s,j,N,z,Syn.shift,subst_length,GaussianRationalProductWitness.subst_data,subst_centered]
-    using le_congr (.eqRefl one) eq.eqSymm hp
+  have hg' : Δ ⊢[PRAAx] rootNormGuard (s R) (s z) := by
+    simpa only [Δ,s,Syn.shift,Fm.shift,subst_rootNormGuard] using hg.shift.wk
+  have rule : Δ ⊢[PRAAx] lt i N ⟶ le one (normNumerator (qsub (s z) (entry (s R) i))) := by
+    simpa only [Δ,N,rootNormGuard,Fm.subst_imp,subst_lt,subst_length,subst_le,
+      GaussianRationalReciprocal.subst_normNumerator,GaussianRationalMetric.subst_qsub,subst_entry,
+      Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero,one,ConciseIPRA.PTm.subst_succ,
+      ConciseIPRA.PTm.subst_zero] using hg'.allE i
+  have eq := numerator_at (Γ := Δ) (s R) N (s z) j
+  simpa only [Δ,s,j,N,Syn.shift,subst_length,GaussianRationalProductWitness.subst_data]
+    using le_congr (.eqRefl one) eq.eqSymm (Prf.impE rule hi)
 
-private theorem root_product_lower (R J x S tpos tneg A B : PTm n)
-    (hS : Γ ⊢[PRAAx] le one S) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B)
-    (hg : Γ ⊢[PRAAx] heightGuard R S tpos tneg A B) :
-    let z := centered J x S tpos tneg
+private theorem root_product_lower (R z : PTm n) (hg : Γ ⊢[PRAAx] rootNormGuard R z) :
     let N := length R
     Γ ⊢[PRAAx] lower (product R N z) one (denominatorProduct R N z N) := by
-  let z := centered J x S tpos tneg
   let N := length R
   let X := numeratorProduct R N z N
   let D := denominatorProduct R N z N
   have hx : Γ ⊢[PRAAx] le one X :=
-    RationalProductWitness.denominator_product_positive _ _ _
-      (product_numerator_guard R J x S tpos tneg A B hS hA hB hg)
+    RationalProductWitness.denominator_product_positive _ _ _ (product_numerator_guard R z hg)
   have hd : Γ ⊢[PRAAx] le one D := denominator_positive _ _ _ _
   have clear : Γ ⊢[PRAAx] le (D*(one*one)) (X*(D*D)) := by
     have base := mul_le_mul_left D hd
@@ -180,6 +177,38 @@ private theorem lower_of_raw_norm (q : PTm n) (hq : Γ ⊢[PRAAx] le one (normNu
   exact lower_from_representation _ _ _ _ _ hd hd (raw_represents q)
     (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (D*D) hq))
 
+/-- A successful split transfers nonzero factors at one query to the
+norm numerator of the actual stored Horner value. -/
+theorem value_nonzero_of_root_norms (q ordinal J k z : PTm n)
+    (hs : let T := entry (block q) ordinal
+      Γ ⊢[PRAAx] status (sndT T) q (fstT T) J k ≐ one)
+    (hg : let T := entry (block q) ordinal
+      Γ ⊢[PRAAx] rootNormGuard (roots (sndT T) q (fstT T) J k) z) :
+    Γ ⊢[PRAAx] le one (normNumerator (evaluate (buffer q ordinal J k) z)) := by
+  let T := entry (block q) ordinal
+  let C := source (sndT T) q (fstT T) J (succ k)
+  let H := horizon q J (succ k)
+  let τ := splitStage q J k
+  let R := roots (sndT T) q (fstT T) J k
+  let l := leading (sndT T) q (fstT T) J k
+  let N := length R
+  let D := denominatorProduct R N z N
+  let p := product R N z
+  have htag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status C H ≐ one :=
+    (GaussianTaylorSplitCore.returned_status C H τ).eqSymm.eqTrans hs
+  have e : Γ ⊢[PRAAx] l ≐ GaussianTaylorSplitCore.lead C H :=
+    GaussianTaylorSplitCore.success_lead C H τ htag
+  have hl : Γ ⊢[PRAAx] le one (normNumerator l) :=
+    le_congr (.eqRefl _) (normNumerator_congr e).eqSymm (GaussianTaylorSplitCore.lead_positive C H htag)
+  have hn := root_product_lower R z hg
+  have hDl := raw_den_positive (Γ := Γ) l
+  have hDr : Γ ⊢[PRAAx] le one D := denominator_positive _ _ _ _
+  have out : Γ ⊢[PRAAx] lower (qmul l p) (one*one) (rawDen l*D) :=
+    GaussianRationalLowerBounds.product_lower _ _ _ _ _ _ hDl hDr (lower_of_raw_norm l hl) hn
+  have hp := norm_positive (qmul l p) (one*one) (rawDen l*D)
+    (positive_product _ _ (le_refl _) (le_refl _)) (positive_product _ _ hDl hDr) out
+  exact le_congr (.eqRefl _) (normNumerator_congr (root_product_at q ordinal J k z hs)).eqSymm hp
+
 /-- Positive height clearance of all literal returned roots forces the
 actual horizontal Horner denominator to be nonzero. The successful split
 supplies the additional leading-factor guard. -/
@@ -191,30 +220,21 @@ theorem horizontal_value_nonzero (q ordinal J k x S tpos tneg A B : PTm n)
       Γ ⊢[PRAAx] heightGuard (roots (sndT T) q (fstT T) J k) S tpos tneg A B) :
     Γ ⊢[PRAAx] le one
       (normNumerator (evaluate (buffer q ordinal J k) (centered J x S tpos tneg))) := by
+  refine value_nonzero_of_root_norms q ordinal J k (centered J x S tpos tneg) hs ?_
+  refine .allI (.impI ?_)
+  let s (p : PTm n) := Syn.shift p
+  let j : PTm (n+1) := var 0
   let T := entry (block q) ordinal
-  let C := source (sndT T) q (fstT T) J (succ k)
-  let H := horizon q J (succ k)
-  let τ := splitStage q J k
   let R := roots (sndT T) q (fstT T) J k
-  let l := leading (sndT T) q (fstT T) J k
-  let N := length R
-  let z := centered J x S tpos tneg
-  let D := denominatorProduct R N z N
-  let p := product R N z
-  have htag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status C H ≐ one :=
-    (GaussianTaylorSplitCore.returned_status C H τ).eqSymm.eqTrans hs
-  have e : Γ ⊢[PRAAx] l ≐ GaussianTaylorSplitCore.lead C H :=
-    GaussianTaylorSplitCore.success_lead C H τ htag
-  have hl : Γ ⊢[PRAAx] le one (normNumerator l) :=
-    le_congr (.eqRefl _) (normNumerator_congr e).eqSymm (GaussianTaylorSplitCore.lead_positive C H htag)
-  have hn := root_product_lower R J x S tpos tneg A B hS hA hB hg
-  have hDl := raw_den_positive (Γ := Γ) l
-  have hDr : Γ ⊢[PRAAx] le one D := denominator_positive _ _ _ _
-  have out : Γ ⊢[PRAAx] lower (qmul l p) (one*one) (rawDen l*D) :=
-    GaussianRationalLowerBounds.product_lower _ _ _ _ _ _ hDl hDr (lower_of_raw_norm l hl) hn
-  have hp := norm_positive (qmul l p) (one*one) (rawDen l*D)
-    (positive_product _ _ (le_refl _) (le_refl _)) (positive_product _ _ hDl hDr) out
-  exact le_congr (.eqRefl _) (normNumerator_congr (root_product_at q ordinal J k z hs)).eqSymm hp
+  let Δ := lt j (length (s R)) :: Γ.map Fm.shift
+  have hh : Δ ⊢[PRAAx] heightGuard (s R) (s S) (s tpos) (s tneg) (s A) (s B) := by
+    simpa only [Δ,R,T,s,Fm.shift,Syn.shift,subst_heightGuard,NonprincipalExponentTaylorSplit.subst_roots,
+      GeneratedExponentTables.subst_block,subst_fstT,subst_sndT,subst_entry] using hg.shift.wk
+  have ha : Δ ⊢[PRAAx] le one (s A) := (Order.shift_one_le hA).wk
+  have hb : Δ ⊢[PRAAx] le one (s B) := (Order.shift_one_le hB).wk
+  have fl := factor_lower (s J) (s x) (s S) (s tpos) (s tneg) (entry (s R) j) (s A) (s B)
+    (Order.shift_one_le hS).wk hb (height_guard_at _ _ _ _ _ _ j hh Prf.hyp0)
+  simpa only [R,T,s,j,Δ,Syn.shift,subst_centered] using norm_positive _ _ _ ha hb fl
 
 /-- A single clearance test for an edge pays all exact coded quotient
 denominators on that edge, with no test at individual real coordinates. -/
