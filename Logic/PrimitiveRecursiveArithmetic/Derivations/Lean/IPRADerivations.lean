@@ -714,6 +714,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.TwistCertifiedLower
 import IPRADerivations.AnalyticNumberTheory.GRH.GaussianEval
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticOrthogonality
+import IPRADerivations.AnalyticNumberTheory.GRH.ComplexQuarticOrdinate
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingValueRows
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalRowMinorDenominator
 import IPRADerivations.AnalyticNumberTheory.GRH.ComplexQuarticCauchyReading
