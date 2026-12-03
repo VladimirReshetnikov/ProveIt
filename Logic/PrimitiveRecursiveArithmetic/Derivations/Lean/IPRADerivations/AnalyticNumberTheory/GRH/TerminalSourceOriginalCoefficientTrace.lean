@@ -21,12 +21,9 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open TerminalBorderingColumns (columnCount exponentRadix subst_columnCount subst_exponentRadix)
 open TerminalBorderingProjectedExponent (subst_topChoices subst_upperRowCode)
 open TerminalDiagramRadix (diagramRadix subst_diagramRadix subst_diagramLabelCount)
-open TerminalFillingDiagramGrid (increasingPolynomials)
 open TerminalFillingDiagramRows (diagramPolynomials subst_diagramPolynomials)
 open TerminalFillingKronecker (subst_weightedCounts)
 open TerminalFillingPolynomialProduct (subst_fillingPolynomial subst_fillingHorizon)
-open TerminalFillingPolynomialRows (commonHorizon)
-open TerminalFillingProductAction (retainedFillingCount)
 open TerminalFillingRowProjection (degreeRowProjection)
 open TerminalFillingSourceRowProjection (subst_traceOrdinals)
 open TerminalFillingSupportTrace (subst_coefficientSupported)
@@ -41,7 +38,8 @@ open TerminalSourceFamilyRowBounds (subst_familyAt)
 open TerminalSourceOriginalRawTrace (originalRawTrace original_prefix_diagram_raw_trace)
 open TerminalSourceRawBranchLayout (subst_rawBranchWord)
 open TerminalSourceRawBranchTrace (rawBranchTraceLawsAt)
-open TerminalSourceRawCoefficientTrace (rawCoefficientTraceAt raw_coefficient_trace_at)
+open TerminalSourceRawCoefficientTrace (rawCoefficientTraceAt raw_coefficient_trace_at rawCoefficientHorizon
+  subst_rawCoefficientHorizon rawGridCoefficientAgreement raw_grid_coefficient_at)
 open TerminalSourceRawFibreMarking (rawFibreMarking subst_rawFibreMarking)
 
 open scoped Fm
@@ -125,14 +123,8 @@ private theorem original_raw_trace_at (B : CertifiedProfile A)
 /-- The literal common horizon of the increasing and raw-marked
 coefficient tables of the original source diagram. -/
 def originalRawCoefficientHorizon (B : CertifiedProfile A) : PTm 0 :=
-  let D := sourceDiagramCode A
-  let U := sourceFibreRows A
-  let p := profile (packedShape B.shape) (num n) (packedHeight B.shape B.heights)
-  let d := columnCount p
-  let F := computedFamily B
-  let P := rawFibreMarking D U F d
-  let G := diagramPolynomials D P d (length F)
-  commonHorizon (increasingPolynomials D d) G (diagramRadix D d) d (retainedFillingCount D d) (length F)
+  rawCoefficientHorizon (sourceDiagramCode A) (sourceFibreRows A) (packedShape B.shape)
+    (num n) (packedHeight B.shape B.heights)
 
 /-- At every selected raw table index and coefficient degree in the
 common horizon, the actual marked coefficient and all its Kronecker
@@ -172,5 +164,55 @@ for its actual shared marked coefficient table. -/
 theorem original_prefix_diagram_raw_coefficient_trace (A : PrefixDiagram Row Colour (n+1) m colour colourAt) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] originalRawCoefficientTrace (originalCertifiedProfile A) :=
   original_raw_coefficient_trace (originalCertifiedProfile A) (original_prefix_diagram_raw_trace A)
+
+/-- The original trace laws and the determinant-grid comparison hold
+at the same selected index and degree in the literal common horizon. -/
+def originalRawGridCoefficientTrace (B : CertifiedProfile A) : Fm PTm 0 :=
+  let D := liftClosed (k := 2) (sourceDiagramCode A)
+  let U := liftClosed (k := 2) (sourceFibreRows A)
+  let S := liftClosed (k := 2) (packedShape B.shape)
+  let c := liftClosed (k := 2) (packedHeight B.shape B.heights)
+  let H := liftClosed (k := 2) (originalRawCoefficientHorizon B)
+  .all (lt (var 0) (Syn.shift (length (computedFamily B))) ⟶
+    .all (le (var 0) H ⟶
+      (rawCoefficientTraceAt D U S (num n) c H (var 1) (var 0) ⋏
+        rawGridCoefficientAgreement D U S (num n) c H (var 1) (var 0))))
+
+theorem original_raw_grid_coefficient_trace (B : CertifiedProfile A)
+    (certificate : ([] : List (Fm PTm 0)) ⊢[PRAAx] originalRawCoefficientTrace B) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] originalRawGridCoefficientTrace B := by
+  unfold originalRawGridCoefficientTrace
+  unfold originalRawCoefficientTrace at certificate
+  refine .allI (.impI (.allI (.impI ?_)))
+  let D := liftClosed (k := 2) (sourceDiagramCode A)
+  let U := liftClosed (k := 2) (sourceFibreRows A)
+  let S := liftClosed (k := 2) (packedShape B.shape)
+  let c := liftClosed (k := 2) (packedHeight B.shape B.heights)
+  let H := liftClosed (k := 2) (originalRawCoefficientHorizon B)
+  let index := lt (var 0) (Syn.shift (length (computedFamily B)))
+  let Δ : List (Fm PTm 2) := [le (var 0) H, index.shift]
+  have across : [index] ⊢[PRAAx] .all
+      (le (var 0) H ⟶ rawCoefficientTraceAt D U S (num n) c H (var 1) (var 0)) :=
+    .impE certificate.allOpen.wk Prf.hyp0
+  have coefficient : Δ ⊢[PRAAx] rawCoefficientTraceAt D U S (num n) c H (var 1) (var 0) :=
+    .impE across.allOpen.wk Prf.hyp0
+  refine coefficient.andI ?_
+  have hi : Δ ⊢[PRAAx] lt (var 1) (length (familyAt S (succ (num n)) c)) := by
+    have h : Δ ⊢[PRAAx] index.shift := Prf.hyp1
+    simp only [index, S, c, lift_closed_shift, Fm.shift, subst_lt, Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one,
+      computedFamily, subst_length, subst_familyAt, PTm.subst_num] at h ⊢
+    exact h
+  have horizon : H = rawCoefficientHorizon D U S (num n) c := by
+    simp only [D, U, S, c, H, originalRawCoefficientHorizon, liftClosed, subst_rawCoefficientHorizon, PTm.subst_num]
+  have he : Δ ⊢[PRAAx] le (var 0) H := Prf.hyp0
+  change Δ ⊢[PRAAx] rawGridCoefficientAgreement D U S (num n) c H (var 1) (var 0)
+  rw [horizon] at he ⊢
+  exact raw_grid_coefficient_at D U S (num n) c (var 1) (var 0) hi he
+
+/-- Interpolate the original marked determinant grid at the same
+live raw index and degree as the original coefficient trace. -/
+theorem original_prefix_diagram_raw_grid_coefficient_trace (A : PrefixDiagram Row Colour (n+1) m colour colourAt) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] originalRawGridCoefficientTrace (originalCertifiedProfile A) :=
+  original_raw_grid_coefficient_trace (originalCertifiedProfile A) (original_prefix_diagram_raw_coefficient_trace A)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceOriginalCoefficientTrace

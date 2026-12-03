@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalSourceRawBranchTrace
-import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingPolynomialRows
+import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingPaddedCoefficients
 
 /-!
 # Receive the raw branch laws at actual marked coefficient cells
@@ -17,22 +17,28 @@ open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient)
+open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap)
+open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
-open TerminalBorderingColumns (columnCount exponentRadix)
+open TerminalBorderingColumns (columnCount exponentRadix subst_columnCount)
 open TerminalBorderingProjectedExponent (upperRowCode topChoices)
 open TerminalDiagramRadix (diagramDegree diagramRadix diagramLabelCount subst_diagramRadix)
+open TerminalFillingDiagramGrid (increasingPolynomials subst_increasingPolynomials)
 open TerminalFillingDiagramRows (diagramPolynomials subst_diagramPolynomials)
 open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon)
-open TerminalFillingPolynomialRows (coefficientTable coefficient_table_at)
+open TerminalFillingPaddedCoefficients (fillingGrid interpolationMatrix coefficients_from_grid_at)
+open TerminalFillingPolynomialRows (coefficientTable coefficient_table_at commonHorizon subst_commonHorizon degree_le_common_right)
+open TerminalFillingProductAction (retainedFillingCount subst_retainedFillingCount)
 open TerminalFillingRowProjection (degreeRowProjection)
 open TerminalFillingSourceRowProjection (traceOrdinals)
 open TerminalFillingSupportTrace (coefficientSupported subst_coefficientSupported)
 open TerminalFillingTraceDiagram (marking_trace_labels_bound marking_trace_radix_bound)
 open TerminalFillingTraceLabelCounts (traceCounts trace_digit_of_supported_degree)
-open TerminalSourceFamilyTable (profile familyAt)
-open TerminalSourceRawFibreMarking (rawFibreMarking)
+open TerminalSourceFamilyTable (profile familyAt subst_profile)
+open TerminalSourceFamilyRowBounds (subst_familyAt)
+open TerminalSourceRawFibreMarking (rawFibreMarking subst_rawFibreMarking)
 open TerminalSourceRawBranchLayout (rawBranchWord)
 open TerminalSourceRawBranchTrace (rawBranchTraceLawsAt)
 
@@ -131,5 +137,41 @@ theorem raw_coefficient_trace_at (D U S r c H i e : PTm n)
   · exact .impE trace.andE₁.wk (.impE supported.wk Prf.hyp0)
   · exact read.wk.eqTrans (.impE trace.andE₂.wk Prf.hyp0)
   · exact marked_digits_at_supported_degree D P d (length F) i e hi.wk (.impE supported.wk Prf.hyp0)
+
+/-- The common coefficient horizon of the actual increasing and
+raw-marked tables for the source cell. -/
+def rawCoefficientHorizon (D U S r c : PTm n) : PTm n :=
+  let d := columnCount (profile S r c)
+  let F := familyAt S (succ r) c
+  let G := diagramPolynomials D (rawFibreMarking D U F d) d (length F)
+  commonHorizon (increasingPolynomials D d) G (diagramRadix D d) d (retainedFillingCount D d) (length F)
+
+ipra_subst rawCoefficientHorizon [subst_profile, subst_columnCount, subst_familyAt, ConciseIPRA.PTm.subst_succ,
+  subst_diagramPolynomials, subst_rawFibreMarking, subst_length, subst_commonHorizon, subst_increasingPolynomials,
+  subst_diagramRadix, subst_retainedFillingCount]
+
+/-- The recoded coefficient at the selected raw index and degree
+equals the corresponding interpolation cell of the actual marked grid. -/
+def rawGridCoefficientAgreement (D U S r c H i e : PTm n) : Fm PTm n :=
+  let d := columnCount (profile S r c)
+  let F := familyAt S (succ r) c
+  let G := diagramPolynomials D (rawFibreMarking D U F d) d (length F)
+  let b := diagramRadix D d
+  let N := length F
+  recode (cell (coefficientTable G b d N H) i e) ≐
+    cell (rightMap (fillingGrid G b d N H) (interpolationMatrix H) N (succ H) (succ H)) i e
+
+/-- The exact shared horizon covers the actual marked buffer.
+Interpolation recovers the same selected coefficient cell. -/
+theorem raw_grid_coefficient_at (D U S r c i e : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i (length (familyAt S (succ r) c))) (he : Γ ⊢[PRAAx] le e (rawCoefficientHorizon D U S r c)) :
+    Γ ⊢[PRAAx] rawGridCoefficientAgreement D U S r c (rawCoefficientHorizon D U S r c) i e := by
+  let d := columnCount (profile S r c)
+  let F := familyAt S (succ r) c
+  let G := diagramPolynomials D (rawFibreMarking D U F d) d (length F)
+  let b := diagramRadix D d
+  let H := rawCoefficientHorizon D U S r c
+  have bound := degree_le_common_right (increasingPolynomials D d) G b d (retainedFillingCount D d) (length F) i hi
+  exact coefficients_from_grid_at G b d (length F) H i e hi he bound
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceRawCoefficientTrace
