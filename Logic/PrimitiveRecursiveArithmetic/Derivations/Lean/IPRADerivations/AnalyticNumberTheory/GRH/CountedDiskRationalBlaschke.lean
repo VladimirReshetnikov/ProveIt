@@ -17,13 +17,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskRationalBlaschke
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qmul qmul_canonical)
-open GaussianRationalMetric (qsub bounded distanceBounded bounded_to_cleared bounded_of_cleared)
+open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalReciprocal
-  (qone reciprocal normNumerator norm_conjugate bounded_product bounded_difference bound_congr qone_bounded)
+  (qone reciprocal normNumerator bounded_product bounded_difference bound_congr qone_bounded)
 open GaussianRationalLowerBounds (lower lower_congr norm_positive)
 open GaussianRationalReciprocalLower (quotient_lower)
-open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
-open GaussianRationalConjugation (point point_represents)
+open GaussianRationalConjugation (point point_bound)
 open GaussianRationalSyntheticDivision (qsub_congr qadd_sub_cancel qone_canonical)
 open GaussianRationalLinearProduct (qadd_commutative add_sub_right)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
@@ -37,15 +36,17 @@ def factor (a z : PTm n) : PTm n := qmul (qsub z a) (reciprocal (denominator a z
 ipra_subst denominator
 ipra_subst factor
 
-private theorem conjugate_bounded (a A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
-    (h : Γ ⊢[PRAAx] bounded a A B) : Γ ⊢[PRAAx] bounded (point a) A B := by
-  let E := rawDen a
-  let x := rawGaussian a
-  have hd := raw_den_positive (Γ := Γ) a
-  have hrep := raw_represents (Γ := Γ) a
-  exact bounded_of_cleared _ _ E A B hd hB (point_represents a x E hd hrep)
-    (le_congr (congrMul (.eqRefl _) (norm_conjugate x).eqSymm) (.eqRefl _)
-      (bounded_to_cleared _ x E A B hd hB hrep h))
+/-- The denominator differs from one by the actual conjugate product. -/
+theorem denominator_distance (a z A B : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B) (h : Γ ⊢[PRAAx] bounded (qmul (point a) z) A B) :
+    Γ ⊢[PRAAx] distanceBounded (denominator a z) qone A B := by
+  let p := qmul (point a) z
+  let d := denominator a z
+  have cancel : Γ ⊢[PRAAx] qsub qone d ≐ p := by
+    have sum := (qadd_commutative (Γ := Γ) d p).eqTrans (add_sub_right p qone qone_canonical)
+    exact (qsub_congr sum.eqSymm (.eqRefl _)).eqTrans (qadd_sub_cancel d p (qmul_canonical _ _))
+  exact GaussianRationalDistanceOrder.distance_symmetric qone d A B hB
+    (bound_congr cancel.eqSymm (.eqRefl _) (.eqRefl _) h)
 
 /-- For the original counted-disk radii, the normalized denominator is
 within three quarters of one and hence has norm at least one quarter. -/
@@ -59,17 +60,12 @@ theorem denominator_bounds (a z : PTm n)
   have h5 : Γ ⊢[PRAAx] le one (num 5) := Common.one_le_succ (num 4)
   have h4 : Γ ⊢[PRAAx] le one (num 4) := Common.one_le_succ (num 3)
   have hp := bounded_product (point a) z (num 14) (num 15) (num 4) (num 5)
-    h15 h5 (conjugate_bounded a _ _ h15 ha) hz
+    h15 h5 (point_bound a _ _ h15 ha) hz
   have h3 : Γ ⊢[PRAAx] bounded p (num 3) (num 4) :=
     bounded_radius_mono _ _ _ _ _ (Common.one_le_mul _ _ h15 h5) h4
       (le_of_eq_add (d := one) (by ipra_ring)) hp
-  have cancel : Γ ⊢[PRAAx] qsub qone d ≐ p := by
-    have sum := (qadd_commutative (Γ := Γ) d p).eqTrans (add_sub_right p qone qone_canonical)
-    exact (qsub_congr sum.eqSymm (.eqRefl _)).eqTrans (qadd_sub_cancel d p (qmul_canonical _ _))
-  have near : Γ ⊢[PRAAx] distanceBounded qone d (num 3) (num 4) :=
-    bound_congr cancel.eqSymm (.eqRefl _) (.eqRefl _) h3
   have positive := RetainedTaylorRightEdgeMargin.lower_of_near_unit d
-    (GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ h4 near)
+    (denominator_distance a z (num 3) (num 4) h4 h3)
   have cap : Γ ⊢[PRAAx] bounded d two one :=
     bounded_radius_mono _ _ _ _ _ (Common.one_le_mul _ _ (le_refl one) h4) (le_refl one)
       (le_of_eq_add (d := one) (by ipra_ring))
