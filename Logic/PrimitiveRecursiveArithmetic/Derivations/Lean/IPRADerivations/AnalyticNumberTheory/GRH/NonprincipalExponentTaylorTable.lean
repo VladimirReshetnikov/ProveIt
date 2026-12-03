@@ -43,6 +43,7 @@ def packedCoefficient (A J s j : PTm n) : PTm n :=
 
 def packedCoefficientF : PR 4 := PTm.toPR (packedCoefficient (var 0) (var 1) (var 2) (var 3) : PTm 4)
 
+ipra_subst pack
 ipra_subst packedCoefficient [NonprincipalExponentCoefficient.subst_scheduledExponentCoefficient]
 
 theorem packed_at (A J s j : PTm n) : Γ ⊢[PRAAx]
