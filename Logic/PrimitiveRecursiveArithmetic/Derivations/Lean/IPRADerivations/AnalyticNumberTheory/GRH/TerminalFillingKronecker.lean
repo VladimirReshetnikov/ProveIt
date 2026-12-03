@@ -446,4 +446,111 @@ theorem zero_counts_exponent (b N : PTm n) : Γ ⊢[PRAAx] substitutedExponent (
   simpa only [Δ, A, i, Syn.shift, subst_zeroCounts, subst_pairT] using
     atZero.eqTrans ((congrMul hz (.eqRefl _)).eqTrans (zero_mul _))
 
+private def weightedCountsBody (g : PTm 2) : PTm 2 :=
+  entry (fstT (var 1)) (var 0) * rightParams g
+
+/-- A finite weighted sum of the label multiplicities. -/
+def weightedCounts (g : PTm 2) (A x N : PTm n) : PTm n := ap2 (sumF (weightedCountsBody g)) N (pairT A x)
+
+ipra_subst weightedCounts [subst_ap2, subst_pairT]
+
+private theorem weighted_counts_body_at (g : PTm 2) (A x i : PTm n) :
+    Γ ⊢[PRAAx] inst2 (weightedCountsBody g) i (pairT A x) ≐ entry A i * inst2 g i x := by
+  unfold weightedCountsBody
+  rw [inst2_mul']
+  refine congrMul ?_ (right_params_at g A x i)
+  simp only [inst2, subst_entry, subst_fstT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact entry_congr (fst_pair A x) (.eqRefl i)
+
+/-- Adding multiplicities adds their weighted sums. -/
+theorem weighted_counts_merge (g : PTm 2) (A B x N : PTm n) : Γ ⊢[PRAAx]
+    weightedCounts g (mergeCounts A B N) x N ≐ weightedCounts g A x N + weightedCounts g B x N := by
+  let w := weightedCountsBody g
+  refine (sum_congr_bounded w _ _ _ _ (.allI (.impI ?_))).eqTrans
+    (sum_pair_params w (pairT A x) (pairT B x) N)
+  let A' := Syn.shift A
+  let B' := Syn.shift B
+  let x' := Syn.shift x
+  let N' := Syn.shift N
+  let i : PTm (n+1) := var 0
+  let Δ := lt i N' :: Γ.map Fm.shift
+  have atMerge := weighted_counts_body_at (Γ := Δ) g (mergeCounts A' B' N') x' i
+  have atA := (left_params_at (Γ := Δ) w (pairT A' x') (pairT B' x') i).eqTrans
+    (weighted_counts_body_at g A' x' i)
+  have atB := (right_params_at (Γ := Δ) w (pairT A' x') (pairT B' x') i).eqTrans
+    (weighted_counts_body_at g B' x' i)
+  have distrib : Δ ⊢[PRAAx] (entry A' i + entry B' i) * inst2 g i x' ≐
+      entry A' i * inst2 g i x' + entry B' i * inst2 g i x' := by ipra_ring
+  simpa only [Δ, A', B', x', N', i, Syn.shift, subst_pairT, subst_mergeCounts, inst2_addBody] using
+    atMerge.eqTrans ((congrMul (merged_counts_at A' B' N' i Prf.hyp0) (.eqRefl _)).eqTrans
+      (distrib.eqTrans (congrAdd atA.eqSymm atB.eqSymm)))
+
+theorem weighted_counts_zero (g : PTm 2) (x N : PTm n) : Γ ⊢[PRAAx] weightedCounts g (zeroCounts N) x N ≐ zero := by
+  refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+  let i : PTm (n+1) := var 0
+  have atZero := weighted_counts_body_at (Γ := Δ) g (zeroCounts (Syn.shift N)) (Syn.shift x) i
+  have hz := zero_counts_at (Γ := Δ) (Syn.shift N) i Prf.hyp0
+  simpa only [Δ, i, Syn.shift, subst_zeroCounts, subst_pairT] using
+    atZero.eqTrans ((congrMul hz (.eqRefl _)).eqTrans (zero_mul _))
+
+private theorem label_count_params_irrelevant (S x y q N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] entry (labelCounts S x q N) i ≐ entry (labelCounts S y q N) i := by
+  refine (label_count_at S x q N i hi).eqTrans (Prf.eqTrans ?_ (label_count_at S y q N i hi).eqSymm)
+  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift q) :: Γ.map Fm.shift
+  simpa only [Δ, Syn.shift, subst_pairT] using
+    (count_term_at (Γ := Δ) (Syn.shift S) (Syn.shift x) (Syn.shift i) (var 0)).eqTrans
+      (count_term_at (Syn.shift S) (Syn.shift y) (Syn.shift i) (var 0)).eqSymm
+
+def weightOfLabel (g : PTm 2) : PTm 2 := gσ choiceBody (rightParams g)
+
+/-- The sum of a weight over the selected labels, in their original
+list order. -/
+def weightedLabels (g : PTm 2) (S x q : PTm n) : PTm n :=
+  ap2 (sumF (weightOfLabel g)) q (pairT S x)
+
+ipra_subst weightedLabels [subst_ap2, subst_pairT]
+
+theorem weighted_labels_body_at (g : PTm 2) (S x i : PTm n) :
+    Γ ⊢[PRAAx] inst2 (weightOfLabel g) i (pairT S x) ≐ inst2 g (entry S i) x := by
+  unfold weightOfLabel
+  rw [inst2_gσ]
+  exact (right_params_at g S x _).eqTrans (congrInst2 g (choice_body_at S x i) (.eqRefl x))
+
+/-- Group a weight sum by label. This is the bounded arithmetic
+change-of-index law used for the projection onto one source row. -/
+theorem weighted_label_counts (g : PTm 2) (S b x q N : PTm n) (range : Γ ⊢[PRAAx] labelRange S q N) :
+    Γ ⊢[PRAAx] weightedCounts g (labelCounts S b q N) x N ≐ weightedLabels g S x q := by
+  refine (Prf.eqTrans ?_ (weighted_choice_histogram (rightParams g) S x q N range).eqSymm)
+  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  let S' := Syn.shift S
+  let b' := Syn.shift b
+  let x' := Syn.shift x
+  let q' := Syn.shift q
+  let N' := Syn.shift N
+  let i : PTm (n+1) := var 0
+  let Δ := lt i N' :: Γ.map Fm.shift
+  have hz := weighted_counts_body_at (Γ := Δ) g (labelCounts S' b' q' N') x' i
+  have count := (label_count_params_irrelevant (Γ := Δ) S' b' x' q' N' i Prf.hyp0).eqTrans
+    (label_count_at S' x' q' N' i Prf.hyp0)
+  have select := right_params_at (Γ := Δ) g S' x' i
+  have grouped := bucket_at (Γ := Δ) (rightParams g) (pairT S' x') q' i
+  simpa only [Δ, S', b', x', q', N', i, Syn.shift, subst_pairT, subst_labelCounts] using
+    hz.eqTrans ((congrMul count (.eqRefl _)).eqTrans
+      ((mul_comm _ _).eqTrans ((congrMul select.eqSymm (.eqRefl _)).eqTrans grouped.eqSymm)))
+
+theorem weighted_counts_congr (g : PTm 2) (A B x N : PTm n)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      entry (Syn.shift A) (var 0) ≐ entry (Syn.shift B) (var 0))) :
+    Γ ⊢[PRAAx] weightedCounts g A x N ≐ weightedCounts g B x N := by
+  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+  let i : PTm (n+1) := var 0
+  have equal : Δ ⊢[PRAAx] entry (Syn.shift A) i ≐ entry (Syn.shift B) i :=
+    .impE h.allOpen.wk Prf.hyp0
+  simpa only [Δ, i, Syn.shift, subst_pairT] using
+    (weighted_counts_body_at g (Syn.shift A) (Syn.shift x) i).eqTrans
+      ((congrMul equal (.eqRefl _)).eqTrans (weighted_counts_body_at g (Syn.shift B) (Syn.shift x) i).eqSymm)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingKronecker

@@ -13,16 +13,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingTraceLabelCoun
 open_ipra exports
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode subst_wordCode)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
 open TerminalFillingPolynomialMinor (selectedLabelWord subst_selectedLabelWord term_address_as_label_power_sum)
 open TerminalFillingKronecker (labelRange subst_labelRange labelCounts subst_labelCounts zeroCounts subst_zeroCounts
   mergeCounts subst_mergeCounts merged_counts_at substitutedExponent totalDegree zero_counts_exponent
   zero_counts_total_degree merge_counts_exponent merge_counts_total_degree label_power_sum_as_substitution
-  label_counts_total_degree substituted_exponent_digit)
+  label_counts_total_degree substituted_exponent_digit weightedLabels subst_weightedLabels weightedCounts
+  subst_weightedCounts weighted_counts_zero weighted_counts_merge weighted_label_counts weighted_counts_congr)
 open TerminalFillingSupportTrace (traceWord subst_traceWord traceAddress traceAddressSum subst_traceAddressSum
-  trace_address_sum_zero trace_address_sum_succ coefficientSupported trace_addresses_recover_degree)
+  trace_address_sum_zero trace_address_sum_succ coefficientSupported subst_coefficientSupported trace_addresses_recover_degree)
 
 open scoped Fm
 
@@ -210,5 +211,128 @@ theorem trace_digit_of_supported_degree (F d e N T i : PTm n)
   have total : Γ ⊢[PRAAx] le (totalDegree A N) T := le_congr result.andE₂.eqSymm (.eqRefl _) radix
   exact (congrAp2 remF (congrAp2 quoF input.eqSymm (.eqRefl _)) (.eqRefl _)).eqTrans
     (substituted_exponent_digit A T N i total hi)
+
+private def weightData (F b d e x : PTm n) : PTm n := pairT F (pairT b (pairT d (pairT e x)))
+
+private def weightBody (g : PTm 2) : PTm 2 :=
+  let z := var 1
+  let F := fstT z
+  let b := fstT (sndT z)
+  let d := fstT (sndT (sndT z))
+  let e := fstT (sndT (sndT (sndT z)))
+  let x := sndT (sndT (sndT (sndT z)))
+  weightedLabels g (factorLabels F b d e (var 0)) x (factorHeight F d (var 0))
+
+/-- The sum over trace steps of the weights of each factor's original
+variable labels. -/
+def traceLabelWeightSum (g : PTm 2) (F b d e x k : PTm n) : PTm n :=
+  ap2 (sumF (weightBody g)) k (weightData F b d e x)
+
+ipra_subst weightData [subst_pairT]
+ipra_subst traceLabelWeightSum [subst_ap2, subst_weightData]
+
+private theorem label_weight_sum_zero (g : PTm 2) (F b d e x : PTm n) : Γ ⊢[PRAAx]
+    traceLabelWeightSum g F b d e x zero ≐ zero :=
+  sum_zero _ _
+
+private theorem label_weight_sum_succ (g : PTm 2) (F b d e x k : PTm n) : Γ ⊢[PRAAx]
+    traceLabelWeightSum g F b d e x (succ k) ≐ traceLabelWeightSum g F b d e x k +
+      weightedLabels g (factorLabels F b d e k) x (factorHeight F d k) := by
+  refine (sum_succ (weightBody g) k (weightData F b d e x)).eqTrans (congrAdd (.eqRefl _) ?_)
+  simp only [weightBody, weightData, subst_weightedLabels, subst_factorLabels, subst_factorHeight, subst_fstT,
+    subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  have tail := snd_pair (Γ := Γ) F (pairT b (pairT d (pairT e x)))
+  have rest := tail.sndE
+  have last := rest.sndE
+  ipra_congr (weightedLabels g (factorLabels (var 0) (var 1) (var 2) (var 3) (var 5))
+    (var 4) (factorHeight (var 0) (var 2) (var 5)) : PTm 6)
+    with [fst_pair _ _, tail.fstE, rest.fstE, last.fstE, last.sndE, .eqRefl k]
+
+private def traceWeightLaw (g : PTm 2) (F b d e N x k : PTm n) : Fm PTm n :=
+  le k d ⟶ weightedCounts g (traceCounts F b d e N k) x N ≐ traceLabelWeightSum g F b d e x k
+
+ipra_subst traceWeightLaw [subst_le, subst_weightedCounts, subst_traceCounts, subst_traceLabelWeightSum]
+
+private theorem trace_weight_zero (g : PTm 2) (F b d e N x : PTm n) :
+    Γ ⊢[PRAAx] traceWeightLaw g F b d e N x zero := by
+  refine .impI (Prf.eqTrans ?_ ((weighted_counts_zero g x N).eqTrans (label_weight_sum_zero g F b d e x).eqSymm))
+  ipra_congr (weightedCounts g (var 0) (var 1) (var 2) : PTm 3)
+    with [trace_counts_zero (Γ := le zero d :: Γ) F b d e N, .eqRefl x, .eqRefl N]
+
+private theorem trace_weight_step (g : PTm 2) (F b d e N x k : PTm n)
+    (range : Γ ⊢[PRAAx] traceLabelsBound F b d e N)
+    (hk : Γ ⊢[PRAAx] lt k d) (h : Γ ⊢[PRAAx] traceWeightLaw g F b d e N x k) :
+    Γ ⊢[PRAAx] weightedCounts g (traceCounts F b d e N (succ k)) x N ≐
+      traceLabelWeightSum g F b d e x (succ k) := by
+  let A := traceCounts F b d e N k
+  let B := factorCounts F b d e N k
+  have add := weighted_counts_merge (Γ := Γ) g A B x N
+  have old := Prf.impE h (le_trans (le_succ_self _) hk)
+  have weight := weighted_label_counts g (factorLabels F b d e k) b x (factorHeight F d k) N
+    (label_range_at F b d e N k range hk)
+  refine Prf.eqTrans ?_ (add.eqTrans ((congrAdd old weight).eqTrans (label_weight_sum_succ g F b d e x k).eqSymm))
+  ipra_congr (weightedCounts g (var 0) (var 1) (var 2) : PTm 3)
+    with [trace_counts_succ F b d e N k, .eqRefl x, .eqRefl N]
+
+/-- The weight of the merged multiplicities is the sum of the weights
+of the actual factor words. -/
+theorem trace_weighted_counts (g : PTm 2) (F b d e N x k : PTm n)
+    (range : Γ ⊢[PRAAx] traceLabelsBound F b d e N) (hk : Γ ⊢[PRAAx] le k d) :
+    Γ ⊢[PRAAx] weightedCounts g (traceCounts F b d e N k) x N ≐ traceLabelWeightSum g F b d e x k := by
+  have shifted : Γ.map Fm.shift ⊢[PRAAx] traceLabelsBound (Syn.shift F) (Syn.shift b) (Syn.shift d)
+      (Syn.shift e) (Syn.shift N) := by
+    simpa only [Fm.shift, Syn.shift, subst_traceLabelsBound] using range.shift
+  have all : Γ ⊢[PRAAx] .all (traceWeightLaw g (Syn.shift F) (Syn.shift b) (Syn.shift d)
+      (Syn.shift e) (Syn.shift N) (Syn.shift x) (var 0)) := by
+    ipra_qfind (⟨le_QF _ _, trivial⟩) [subst_traceWeightLaw]
+    · exact trace_weight_zero _ _ _ _ _ _ _
+    · exact .impI (trace_weight_step _ _ _ _ _ _ _ _ shifted.wk.wk Prf.hyp0 Prf.hyp1)
+  have gate : Γ ⊢[PRAAx] traceWeightLaw g F b d e N x k := by
+    simpa only [subst_traceWeightLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE k
+  exact .impE gate hk
+
+private def digitBody : PTm 2 := dg (fstT (var 1)) (var 0) (sndT (var 1))
+
+/-- Read the first (N) multiplicity digits of a numerical degree. -/
+def degreeCounts (b e N : PTm n) : PTm n := sequence digitBody N (pairT b e)
+
+ipra_subst degreeCounts [subst_sequence, subst_pairT]
+
+private theorem degree_counts_at (b e N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] entry (degreeCounts b e N) i ≐ dg b i e := by
+  refine (sequence_decode digitBody hi).eqTrans ?_
+  simp only [digitBody, inst2, dg, pw, subst_ap2, subst_fstT, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  ipra_congr (dg (var 0) (var 1) (var 2) : PTm 3)
+    with [fst_pair b e, .eqRefl i, snd_pair b e] using [dg, pw, subst_ap2, subst_pairT]
+
+/-- A weight read from a supported product degree equals the sum of
+that weight over all labels of the actual retained factor words. -/
+theorem weighted_degree_of_supported_filling (g : PTm 2) (F d e N T x : PTm n)
+    (h : Γ ⊢[PRAAx] coefficientSupported F (succ T) d e)
+    (range : Γ ⊢[PRAAx] traceLabelsBound F (succ T) d e N)
+    (radix : Γ ⊢[PRAAx] le (traceHeightSum F d d) T) :
+    Γ ⊢[PRAAx] weightedCounts g (degreeCounts (succ T) e N) x N ≐
+      traceLabelWeightSum g F (succ T) d e x d := by
+  refine (weighted_counts_congr g _ _ x N (.allI (.impI ?_))).eqTrans
+    (trace_weighted_counts g F (succ T) d e N x d range (le_refl _))
+  let F' := Syn.shift F
+  let d' := Syn.shift d
+  let e' := Syn.shift e
+  let N' := Syn.shift N
+  let T' := Syn.shift T
+  let i : PTm (n+1) := var 0
+  let Δ := lt i N' :: Γ.map Fm.shift
+  have hs : Δ ⊢[PRAAx] coefficientSupported F' (succ T') d' e' := by
+    simpa only [Δ, F', T', d', e', Syn.shift, Fm.shift, subst_coefficientSupported,
+      ConciseIPRA.PTm.subst_succ] using h.shift.wk
+  have hr : Δ ⊢[PRAAx] traceLabelsBound F' (succ T') d' e' N' := by
+    simpa only [Δ, F', T', d', e', N', Syn.shift, Fm.shift, subst_traceLabelsBound,
+      ConciseIPRA.PTm.subst_succ] using range.shift.wk
+  have hb : Δ ⊢[PRAAx] le (traceHeightSum F' d' d') T' := by
+    simpa only [Δ, F', d', T', Syn.shift, subst_traceHeightSum] using (Order.shift_le radix).wk
+  simpa only [Δ, F', d', e', N', T', i, Syn.shift, subst_degreeCounts, subst_traceCounts,
+    ConciseIPRA.PTm.subst_succ] using (degree_counts_at (Γ := Δ) (succ T') e' N' i Prf.hyp0).eqTrans
+      (trace_digit_of_supported_degree F' d' e' N' T' i hs hr hb Prf.hyp0)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingTraceLabelCounts

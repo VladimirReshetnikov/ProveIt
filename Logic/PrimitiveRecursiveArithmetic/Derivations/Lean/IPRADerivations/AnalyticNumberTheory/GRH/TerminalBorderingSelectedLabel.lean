@@ -77,7 +77,7 @@ private theorem column_layout (E R m W : PTm n) (h : Γ ⊢[PRAAx] pairedPrefix 
   simpa only [Δ, E', m', W', c, Syn.shift, subst_selectedLabelWord] using
     (congrSnd (label.eqTrans pair)).eqTrans (snd_pair (entry R' (digit m' W' c)) c)
 
-private theorem source_row_injective (R m i j : PTm n) (h : Γ ⊢[PRAAx] distinct R m)
+theorem source_row_injective (R m i j : PTm n) (h : Γ ⊢[PRAAx] distinct R m)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m)
     (same : Γ ⊢[PRAAx] entry R i ≐ entry R j) : Γ ⊢[PRAAx] i ≐ j := by
   refine .orE (lt_or_le i j) ?_ ?_
