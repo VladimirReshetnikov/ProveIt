@@ -1,6 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.RightGridAcceptance
-import IPRADerivations.AnalyticNumberTheory.GRH.GaussianSampleMarginComparison
-import IPRADerivations.Analysis.Polynomials.Coefficients.NamedCoefficients.GaussianGeneralCoefficientNames
+import IPRADerivations.AnalyticNumberTheory.GRH.GaussianEulerFactorMargin
 
 /-!
 # The vertex guard from a cleared reference margin and Taylor error
@@ -16,12 +15,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RightGridVertexMargin
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (normSq scale)
-open GaussianRootAlgebra (sub)
-open GaussianRationalHorner (represents positive_product evaluate)
-open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
-open GaussianRationalMetric (qnormSq squaredTolerance distanceBounded squared_tolerance_represents
-  qnormSq_represents comparison_to_cleared comparison_of_cleared bounded_difference_iff)
+open GaussianRationalHorner (positive_product evaluate)
+open GaussianRationalMetric (qnormSq squaredTolerance distanceBounded)
 open GaussianRationalProductWitness (normNumerator normDenominator)
 open GaussianSampleMarginComparison (norm_lower_iff)
 open RationalArgmin (rationalLE rationalLE_congr)
@@ -43,31 +38,28 @@ theorem sampling_precision_payment (D : PTm n) :
       (congrMul (Common.pw_two two) (.eqRefl _))
   exact le_congr (.eqRefl _) hp.eqSymm (mul_le_mul_left (two * two) h)
 
+private theorem unit_squared_tolerance (D : PTm n) :
+    Γ ⊢[PRAAx] squaredTolerance one D ≐ normalize (ZT.ofNat one) (D * D) := by
+  unfold squaredTolerance
+  ipra_congr (normalize (ZT.ofNat (var 0)) (var 1) : PTm 2) with [one_mul one, .eqRefl (D * D)]
+    using [subst_normalize, ZT.subst, ZT.ofNat]
+
 /-- The squared lower bound for a reference value persists with half
 the radius when the sample differs from it by at most (1/D). -/
 theorem lower_of_distance (r t D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (href : Γ ⊢[PRAAx] rationalLE (squaredTolerance two D) (qnormSq r))
     (herr : Γ ⊢[PRAAx] distanceBounded r t one D) :
     Γ ⊢[PRAAx] rationalLE (squaredTolerance one D) (qnormSq t) := by
-  let E := rawDen r * rawDen t
-  let R := scale (rawDen t) (rawGaussian r)
-  let T := scale (rawDen r) (rawGaussian t)
-  have hE : Γ ⊢[PRAAx] le one E := positive_product _ _ (raw_den_positive r) (raw_den_positive t)
-  have hr : Γ ⊢[PRAAx] represents r R E :=
-    GaussianRationalHorner.represents_rescale r (rawGaussian r) (rawDen r) (rawDen t) (raw_represents r)
-  have ht : Γ ⊢[PRAAx] represents t T E :=
-    GaussianRationalSyntheticDivision.rescale_to t (rawGaussian t) (rawDen t) (rawDen r) E
-      (raw_represents t) (mul_comm _ _)
-  have hr' : Γ ⊢[PRAAx] le (two * two * (E * E)) (D * D * normSq R) :=
-    le_congr (mul_comm _ _) (mul_comm _ _) (comparison_to_cleared _ _ _ _ _ _
-      (squared_tolerance_represents two D hD) (qnormSq_represents r R E hE hr) href)
-  have ht' : Γ ⊢[PRAAx] le (D * D * normSq (sub R T)) (E * E) :=
-    le_congr (.eqRefl _) (by ipra_ring) ((bounded_difference_iff r t R T E one D hE hD hr ht).iffMp herr)
-  apply comparison_of_cleared _ _ _ _ _ _
-    (positive_product _ _ hD hD) (positive_product _ _ hE hE)
-    (squared_tolerance_represents one D hD) (qnormSq_represents t T E hE ht)
-  exact le_congr (by ipra_ring) (mul_comm _ _)
-    (GaussianGeneralCoefficientNames.native_apart_tail R T E D hr' ht')
+  have threshold := unit_squared_tolerance (Γ := Γ) D
+  have twice : Γ ⊢[PRAAx] squaredTolerance two D ≐
+      normalize (ZT.ofNat (two * two * one)) (D * D) := by
+    unfold squaredTolerance
+    ipra_congr (normalize (ZT.ofNat (var 0)) (var 1) : PTm 2)
+      with [(show Γ ⊢[PRAAx] two * two ≐ two * two * one by ipra_ring), .eqRefl (D * D)]
+      using [subst_normalize, ZT.subst, ZT.ofNat]
+  exact rationalLE_congr threshold.eqSymm (.eqRefl _)
+    (GaussianEulerFactorMargin.margin_after_error r t one (D * D) (positive_product _ _ hD hD)
+      (rationalLE_congr twice (.eqRefl _) href) (rationalLE_congr (.eqRefl _) threshold herr))
 
 /-- The selected rational squared margin (U/V) pays the reference
 threshold (4/D^2) under the indicated cleared budget. -/
@@ -90,10 +82,7 @@ theorem vertex_guard_of_margin_error (r t D : PTm n) (hD : Γ ⊢[PRAAx] le one 
   have payment : Γ ⊢[PRAAx] le D (pw two (samplingPrecisionT D)) :=
     le_trans (le_congr (one_mul D) (.eqRefl _)
       (mul_le_mul_right D (positive_product _ _ le_one_two le_one_two))) (sampling_precision_payment D)
-  have threshold : Γ ⊢[PRAAx] squaredTolerance one D ≐ normalize (ZT.ofNat one) (D * D) := by
-    unfold squaredTolerance
-    ipra_congr (normalize (ZT.ofNat (var 0)) (var 1) : PTm 2) with [one_mul one, .eqRefl (D * D)]
-      using [subst_normalize, ZT.subst, ZT.ofNat]
+  have threshold := unit_squared_tolerance (Γ := Γ) D
   exact rationalLE_congr threshold (.eqRefl _) (lower_of_distance r t D hD reference
     (GaussianCoefficientNameBounds.bounded_radius_mono_den hD payment herr))
 
@@ -134,7 +123,7 @@ abbrev activeVertexContext (q L H D : PTm n) (Γ : List (Fm PTm n)) : List (Fm P
     lt (var 0) (liftGrid (succ (two * H * S))) ::
       lt (var 1) (liftGrid (succ (num 4 * S))) :: (Γ.map Fm.shift).map Fm.shift
 
-private theorem lift_sampling_precision (D : PTm n) :
+theorem lift_sampling_precision (D : PTm n) :
     liftGrid (samplingPrecisionT D) = samplingPrecisionT (liftGrid D) := by
   simp [liftGrid, samplingPrecisionT, Syn.shift, QuarticTaylorBudgets.subst_strictBinaryLength]
 
