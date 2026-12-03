@@ -24,7 +24,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
-open GaussianRationalHorner (qmul qzero qmul_canonical canonical positive_product)
+open GaussianRationalHorner (qmul qzero qmul_canonical canonical canonical_congr positive_product)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (qone)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same distance_radius_mono
@@ -34,7 +34,7 @@ open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus multiply_at product_distance)
 open GaussianFastValueCut (exponent distance_difference_same)
 open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
-open GaussianNameEquivalence (crossEquivalent point_at_later)
+open GaussianNameEquivalence (crossEquivalent cross_diagonal_at point_at_later)
 open GeneratedExponentTables (count)
 open ChangedLevelExponentPacket (changedIndex)
 open ChangedLevelExponentPacketValidity (changedIndex_live)
@@ -252,5 +252,47 @@ theorem prime_step_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 10
         (targetData (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) (var 9))
         (productData (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) (var 9))) :=
   closeUniv 10 (.impI (cross_agreement _ _ _ _ _ _ _ _ _ _ Prf.hyp0.andE₁ Prf.hyp0.andE₂))
+
+theorem source_sample_canonical (s q ordinal a b tpos tneg den R stride : PTm n) :
+    Γ ⊢[PRAAx] canonical (ap2 rawF s (sourceData q ordinal a b tpos tneg den R stride)) := by
+  apply canonical_congr (RawCharacterStridedName.sample_at s q ordinal a b tpos tneg den R stride)
+  unfold RawCharacterStridedName.sample RawCharacterWeightPrecision.cofinalWeightSample
+    RawCharacterPrecision.cofinalSample CorrectedCharacterScheduledTail.rawFiniteValue
+  exact GaussianRationalFiniteSum.sum_canonical _ _ _
+
+def singleClockCost (q ordinal a b tpos tneg den R stride : PTm n) : PTm n :=
+  two+two*ChangedLevelEulerFactorName.radius+GaussianNameBounds.U rawF (sourceData q ordinal a b tpos tneg den R stride)*two
+
+/-- The prime-step identity at one common numerical clock, using the
+literal rational product rather than the normalized product program. -/
+theorem single_clock_error (s q d ordinal a b tpos tneg den R stride : PTm n)
+    (h : Γ ⊢[PRAAx] RawCharacterStridedName.source q ordinal a b tpos tneg den R stride)
+    (hd : Γ ⊢[PRAAx] prime d) :
+    Γ ⊢[PRAAx] distanceBounded
+      (ap2 rawF s (targetData q d ordinal a b tpos tneg den R stride))
+      (qmul (ap2 rawF s (sourceData q ordinal a b tpos tneg den R stride))
+        (ap2 factorF s (ChangedLevelEulerFactorName.data q ordinal d a b tpos tneg den)))
+      (singleClockCost q ordinal a b tpos tneg den R stride) (unit s) := by
+  let x := sourceData q ordinal a b tpos tneg den R stride
+  let f := ChangedLevelEulerFactorName.data q ordinal d a b tpos tneg den
+  let z := productData q d ordinal a b tpos tneg den R stride
+  let u := exponent (multiplyModulus rawF factorF x f) s
+  let U := GaussianNameBounds.U rawF x
+  let W : PTm n := ChangedLevelEulerFactorName.radius
+  have hs : Γ ⊢[PRAAx] le s u := le_add_right _ _
+  have hf := factor_source q d ordinal a b tpos tneg den R stride h (Common.one_le_of_pos (prime_eq_succ_pred hd))
+  have cx := RawCharacterStridedName.name_pointCN q ordinal a b tpos tneg den R stride h
+  have cf := ChangedLevelEulerFactorName.name_pointCN q ordinal d a b tpos tneg den hf
+  have sourceBound := GaussianNameBounds.sample_bound rawF x s cx
+  have factorBound := ChangedLevelEulerFactorName.name_bound u q ordinal d a b tpos tneg den hf
+  have approx := product_distance (ap2 rawF u x) (ap2 rawF s x) (ap2 factorF u f) (ap2 factorF s f)
+    two two (unit s) W U (unit_positive s)
+    (point_at_later rawF x s u cx hs) (point_at_later factorF f s u cf hs) factorBound sourceBound
+  have read := (multiply_at (Γ := Γ) rawF factorF x f s).eqTrans
+    (GaussianExponentialReference.recode_fixed _ (qmul_canonical _ _))
+  have near := distance_congr read.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) approx
+  have primeStep := cross_diagonal_at s (cross_agreement q d ordinal a b tpos tneg den R stride h hd)
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold singleClockCost; ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ (ap2 productF s z) _ _ _ _ (unit_positive s) primeStep near)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelNamedEulerStep

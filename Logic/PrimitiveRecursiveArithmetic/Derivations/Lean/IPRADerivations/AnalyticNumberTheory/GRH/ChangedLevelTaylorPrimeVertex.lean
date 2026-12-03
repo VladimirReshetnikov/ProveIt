@@ -18,7 +18,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameEquivalence (crossEquivalent cross_to_diagonal cross_symm diagonal_refl cross_trans)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_equivalent)
 open GaussianRationalHorner (canonical canonical_pair positive_product)
@@ -47,19 +46,18 @@ def productF : PR 2 := multiplyF taylorF factorF
 def productData (q ordinal d J S H i j : PTm n) : PTm n :=
   multiplyData taylorF factorF (data q ordinal J S H i j) (factorData q ordinal d S H i j)
 
-private theorem taylor_regular (q ordinal J S H i j : PTm n)
+theorem taylor_source_at_vertex (q ordinal J S H i j : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
     (hS : Γ ⊢[PRAAx] le one S) (hl : Γ ⊢[PRAAx] le S (num 32*i))
     (hr : Γ ⊢[PRAAx] le i (num 4*S)) (hj : Γ ⊢[PRAAx] le j (two*(S*H)))
     (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
-    Γ ⊢[PRAAx] pointCN taylorF (data q ordinal J S H i j) := by
+    Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q ordinal J (centeredVertex J S H i j) := by
   let w := centeredVertex J S H i j
   have hcan : Γ ⊢[PRAAx] canonical w :=
     canonical_pair _ _ (normalize_well_formed _ _ hS) (normalize_well_formed _ _ hS)
   have hOrd := le_congr (.eqRefl _) (congrMul (.eqRefl two) (mul_comm S H)) hj
   have hx := equivalent_inner_radius J w (centered_vertex_inner_disk J S H i j hS hl hr hOrd hH)
-  exact RetainedTaylorEvaluationName.name_pointCN q ordinal J w
-    (.andI (Common.pos_of_one_le hq) (.andI ho (.andI hcan hx)))
+  exact .andI (Common.pos_of_one_le hq) (.andI ho (.andI hcan hx))
 
 /-- The original larger-level Taylor name is the original source Taylor
 name multiplied by the regular local Euler correction at the same vertex. -/
@@ -90,7 +88,8 @@ theorem prime_step_at_vertex (q ordinal d J K S H i j : PTm n)
   have rawSource := RawCharacterStridedName.name_pointCN q ordinal i S j (S*H) S H stride src
   have factorPoint := ChangedLevelEulerFactorName.name_pointCN q ordinal d i S j (S*H) S
     (.andI hq (.andI ho (.andI hd₁ (.andI hS hS))))
-  have srcTaylor := taylor_regular q ordinal J S H i j hq ho hS hl hr hj hJ
+  have srcTaylor := RetainedTaylorEvaluationName.name_pointCN q ordinal J _
+    (taylor_source_at_vertex q ordinal J S H i j hq ho hS hl hr hj hJ)
   have srcEq : Γ ⊢[PRAAx] crossEquivalent taylorF rawF v x :=
     RetainedFullReportEvaluatorAgreement.cross_agreement_at_vertex q ordinal J S H i j hq ho hS hl hr hj hJ
   have dstEq : Γ ⊢[PRAAx] crossEquivalent taylorF rawF w y :=

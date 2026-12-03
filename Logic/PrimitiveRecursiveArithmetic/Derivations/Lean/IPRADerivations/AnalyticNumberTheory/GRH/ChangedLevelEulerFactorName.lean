@@ -236,4 +236,16 @@ theorem factor_against_name (r q ordinal d a b tpos tneg den c K p : PTm n)
     (factor_distance r q ordinal d a b tpos tneg den c K p (phasePrecisionFloor u) (rawClock u b) u
       h hc (add_le_add_right (num 526) hu) hp hu hK (le_refl _))
 
+theorem name_bound (r q ordinal d a b tpos tneg den : PTm n)
+    (h : Γ ⊢[PRAAx] source q ordinal d b den) :
+    Γ ⊢[PRAAx] bounded (ap2 nameF r (data q ordinal d a b tpos tneg den)) radius one :=
+  GaussianRationalReciprocal.bound_congr (name_at r q ordinal d a b tpos tneg den).eqSymm (.eqRefl _) (.eqRefl _)
+    (factor_radius q ordinal _ _ _ d a b tpos tneg den h)
+/-- Read the regular name at explicit original sampled clocks. -/
+theorem name_at_literal_factor (r q ordinal d a b tpos tneg den : PTm n) :
+    let u := GaussianFastValueCut.exponent cost r
+    Γ ⊢[PRAAx] ap2 nameF r (data q ordinal d a b tpos tneg den) ≐
+      factor q ordinal (phasePrecisionFloor u) (rawClock u b) u d a b tpos tneg den :=
+  name_at r q ordinal d a b tpos tneg den
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelEulerFactorName
