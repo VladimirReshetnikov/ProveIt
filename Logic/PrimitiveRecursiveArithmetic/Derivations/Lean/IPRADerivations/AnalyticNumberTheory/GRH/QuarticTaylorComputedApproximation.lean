@@ -17,6 +17,7 @@ open FiniteCauchyApproximation
 open QuarticTaylorApproximation
 open QuarticTaylorCoefficientError (computedCoefficient computedCoefficient_error)
 open QuarticCharacterReading (character)
+open ComplexQuarticTableReading (character_ne_principal)
 open scoped BigOperators
 
 /-- One coefficient precision pays for the entire finite polynomial. -/
@@ -60,33 +61,46 @@ theorem computedApproximant_degree_le (m J k : ℕ) :
 
 /-- The degree-capped polynomial built from computed coefficients pays
 the actual value error on the report's full inner disk. -/
-theorem computedApproximant_error (m J k : ℕ) (hm : Nat.Prime (4*m+1)) {z : ℂ}
+theorem approximant_error_of_coefficients {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (J k : ℕ) (f : ℕ → ℂ)
+    (hcoeff : ∀ j, ‖f j - coefficient χ.LFunction (anchor J : ℂ) (outerRadius J) j‖ ≤
+      1/(2 : ℝ)^(coefficientPrecision q J k)) {z : ℂ}
     (hz : ‖z-(anchor J : ℂ)‖ ≤ innerRadius J) :
-    ‖(computedApproximant m J k).eval z-(character m hm).LFunction z‖ ≤ (1/2 : ℝ)^k := by
-  let q := 4*m+1
+    ‖(shifted f (anchor J : ℂ) (terms q J k)).eval z-χ.LFunction z‖ ≤ (1/2 : ℝ)^k := by
   let N := terms q J k
   let B : ℝ := (anchor J : ℝ)+1
   let s := coefficientPrecision q J k
-  let co := coefficient (character m hm).LFunction (anchor J : ℂ) (outerRadius J)
+  let co := coefficient χ.LFunction (anchor J : ℂ) (outerRadius J)
   let P := shifted co (anchor J : ℂ) N
   have hB : 1 ≤ B := by dsimp [B]; linarith [Nat.cast_nonneg (α := ℝ) (anchor J)]
   have hzB : ‖z-(anchor J : ℂ)‖ ≤ B := hz.trans (by unfold innerRadius B; linarith only)
-  have hcoef : ‖(computedApproximant m J k).eval z-P.eval z‖ ≤ (1/2 : ℝ)^k/2 := by
+  have hcoef : ‖(shifted f (anchor J : ℂ) N).eval z-P.eval z‖ ≤ (1/2 : ℝ)^k/2 := by
     refine LE.le.trans ?_ (coefficient_payment q J k)
-    change ‖(shifted (computedCoefficient m J s) (anchor J : ℂ) N).eval z-P.eval z‖ ≤ _
+    change ‖(shifted f (anchor J : ℂ) N).eval z-P.eval z‖ ≤ _
     rw [eval_shifted,show P = shifted co (anchor J : ℂ) N from rfl,eval_shifted,← Finset.sum_sub_distrib]
     refine (norm_sum_le _ _).trans ?_
     calc
       _ ≤ ∑ j ∈ Finset.range N, (1/(2 : ℝ)^s)*B^N := by
         refine Finset.sum_le_sum fun j hj => ?_
         rw [← sub_mul,norm_mul,norm_pow]
-        exact mul_le_mul (computedCoefficient_error m J s j hm)
+        exact mul_le_mul (hcoeff j)
           ((pow_le_pow_left₀ (norm_nonneg _) hzB _).trans
             (pow_le_pow_right₀ hB (Finset.mem_range.1 hj).le)) (by positivity) (by positivity)
       _ = _ := by simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul]; ring
-  have htail : ‖P.eval z-(character m hm).LFunction z‖ ≤ (1/2 : ℝ)^k/2 := by
+  have htail : ‖P.eval z-χ.LFunction z‖ ≤ (1/2 : ℝ)^k/2 := by
     rw [norm_sub_rev]
-    exact unrounded_approximant_error m J k hm hz
+    exact nonprincipal_unrounded_approximant_error χ hχ J k hz
   exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans ((_root_.add_le_add hcoef htail).trans_eq (add_halves _))
+
+
+/-- The published quartic approximation uses exactly the original
+computed coefficient table and degree budget. -/
+theorem computedApproximant_error (m J k : ℕ) (hm : Nat.Prime (4*m+1)) {z : ℂ}
+    (hz : ‖z-(anchor J : ℂ)‖ ≤ innerRadius J) :
+    ‖(computedApproximant m J k).eval z-(character m hm).LFunction z‖ ≤ (1/2 : ℝ)^k := by
+  letI : NeZero (4*m+1) := ⟨hm.ne_zero⟩
+  exact approximant_error_of_coefficients (character m hm) (character_ne_principal m hm) J k
+    (computedCoefficient m J (coefficientPrecision (4*m+1) J k))
+    (fun j => computedCoefficient_error m J _ j hm) hz
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTaylorComputedApproximation

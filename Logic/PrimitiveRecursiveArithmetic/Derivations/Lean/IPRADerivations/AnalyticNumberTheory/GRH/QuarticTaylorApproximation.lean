@@ -73,13 +73,13 @@ private theorem relative_gap (J : ℕ) :
         ring
       rw [← hdiff, sub_div,div_self hR.ne']
 
-private theorem norm_on_outer_disk {m : ℕ} (hm : Nat.Prime (4*m+1)) (J : ℕ)
+private theorem norm_on_outer_disk {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (J : ℕ)
     {z : ℂ} (hz : z ∈ closedBall (anchor J : ℂ) (outerRadius J)) :
-    ‖(character m hm).LFunction z‖ ≤ (magnitude (4*m+1) J : ℝ) := by
+    ‖χ.LFunction z‖ ≤ (magnitude q J : ℝ) := by
   let a : ℝ := anchor J
-  let q : ℝ := 4*(m : ℝ)+1
   have ha : 0 ≤ a := by positivity
-  have hq : 0 ≤ q := by positivity
+  have hq : 0 ≤ (q : ℝ) := by positivity
   have hdist : ‖z-(a : ℂ)‖ ≤ a-1/128 := by
     simpa [outerRadius,a,dist_eq_norm] using hz
   have hre := (Complex.abs_re_le_norm (z-(a : ℂ))).trans hdist
@@ -89,12 +89,10 @@ private theorem norm_on_outer_disk {m : ℕ} (hm : Nat.Prime (4*m+1)) (J : ℕ)
     refine (norm_le_norm_sub_add z (a : ℂ)).trans ?_
     rw [Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg ha]
     linarith only [hdist]
-  have hbound := QuarticApproximantDiskBounds.norm_on_positive_half_plane hm
+  have hbound := NonprincipalApproximantDiskBounds.norm_on_positive_half_plane χ hχ
     (by norm_num : (0 : ℝ) < 1/128) hzre hzn
-  have hbound' : ‖(character m hm).LFunction z‖ ≤ q*(1+2*a/(1/128)) := by
-    simpa [q] using hbound
-  refine hbound'.trans ?_
-  change _ ≤ (↑(2048*((4*m+1)+1)*(anchor J+1)^2 : ℕ) : ℝ)
+  refine hbound.trans ?_
+  change _ ≤ (↑(2048*(q+1)*(anchor J+1)^2 : ℕ) : ℝ)
   push_cast
   change _ ≤ 2048*(q+1)*(a+1)^2
   have hscalar : 1+2*a/(1/128) ≤ 2048*(a+1)^2 := by
@@ -105,18 +103,27 @@ private theorem norm_on_outer_disk {m : ℕ} (hm : Nat.Prime (4*m+1)) (J : ℕ)
     _ ≤ (q+1)*(2048*(a+1)^2) := mul_le_mul_of_nonneg_right (by linarith only) (by positivity)
     _ = _ := by ring
 
-theorem cauchy_coefficient_norm_le (m J : ℕ) (hm : Nat.Prime (4*m+1)) (j : ℕ) :
-    ‖coefficient (character m hm).LFunction (anchor J : ℂ) (outerRadius J) j‖ ≤
-      (magnitude (4*m+1) J : ℝ) := by
+theorem nonprincipal_cauchy_coefficient_norm_le {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (J j : ℕ) :
+    ‖coefficient χ.LFunction (anchor J : ℂ) (outerRadius J) j‖ ≤
+      (magnitude q J : ℝ) := by
   have hR : 1 ≤ outerRadius J := by
     unfold outerRadius
     linarith only [anchor_ge J]
   have hM : ∀ z ∈ sphere (anchor J : ℂ) (outerRadius J),
-      ‖(character m hm).LFunction z‖ ≤ (magnitude (4*m+1) J : ℝ) :=
-    fun z hz => norm_on_outer_disk hm J (mem_closedBall.2 (mem_sphere.1 hz).le)
+      ‖χ.LFunction z‖ ≤ (magnitude q J : ℝ) :=
+    fun z hz => norm_on_outer_disk χ hχ J (mem_closedBall.2 (mem_sphere.1 hz).le)
   refine (norm_coefficient_le _ _ (zero_lt_one.trans_le hR) hM j).trans ?_
   exact mul_le_of_le_one_right (by positivity)
     (pow_le_one₀ (by positivity) ((inv_le_one₀ (zero_lt_one.trans_le hR)).2 hR))
+
+/-- The original quartic bound is the nonprincipal coefficient bound
+at the quartic character. -/
+theorem cauchy_coefficient_norm_le (m J : ℕ) (hm : Nat.Prime (4*m+1)) (j : ℕ) :
+    ‖coefficient (character m hm).LFunction (anchor J : ℂ) (outerRadius J) j‖ ≤
+      (magnitude (4*m+1) J : ℝ) := by
+  letI : NeZero (4*m+1) := ⟨hm.ne_zero⟩
+  exact nonprincipal_cauchy_coefficient_norm_le (character m hm) (character_ne_principal m hm) J j
 
 /-- The report's rectangle leaves radius 1/256 for a Cauchy derivative estimate. -/
 theorem mem_inner_disk_margin_of_rectangle (J : ℕ) {z : ℂ}
@@ -169,23 +176,32 @@ private theorem grid_payment (q J k : ℕ) :
   exact mul_le_of_le_one_left (by positivity) ((div_le_one hn).2 (by linarith only))
 
 /-- Uniform truncation error before rounding or evaluating the coefficients. -/
-theorem unrounded_approximant_error (m J k : ℕ) (hm : Nat.Prime (4*m+1)) {z : ℂ}
+theorem nonprincipal_unrounded_approximant_error {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (J k : ℕ) {z : ℂ}
     (hz : ‖z-(anchor J : ℂ)‖ ≤ innerRadius J) :
-    ‖(character m hm).LFunction z-
-      (shifted (coefficient (character m hm).LFunction (anchor J : ℂ) (outerRadius J))
-        (anchor J : ℂ) (terms (4*m+1) J k)).eval z‖ ≤ (1/2 : ℝ)^k/2 := by
-  let q := 4*m+1
+    ‖χ.LFunction z-
+      (shifted (coefficient χ.LFunction (anchor J : ℂ) (outerRadius J))
+        (anchor J : ℂ) (terms q J k)).eval z‖ ≤ (1/2 : ℝ)^k/2 := by
   let n := terms q J k
-  let L := (character m hm).LFunction
+  let L := χ.LFunction
   have hd : DifferentiableOn ℂ L (closedBall (anchor J : ℂ) (outerRadius J)) :=
-    (DirichletCharacter.differentiable_LFunction (character_ne_principal m hm)).differentiableOn
+    (DirichletCharacter.differentiable_LFunction hχ).differentiableOn
   have hM : ∀ x ∈ sphere (anchor J : ℂ) (outerRadius J), ‖L x‖ ≤ (magnitude q J : ℝ) :=
-    fun x hx => norm_on_outer_disk hm J (mem_closedBall.2 (mem_sphere.1 hx).le)
+    fun x hx => norm_on_outer_disk χ hχ J (mem_closedBall.2 (mem_sphere.1 hx).le)
   have hr := radius_facts J
   have htail := shifted_cauchy_error L (anchor J : ℂ) hr.1 hr.2.1 hd hM n hz
   have hbudget := CauchyDegreeBudget.tail_le_half_precision (magnitude q J) (128*anchor J) k
     (by unfold anchor; positivity) (div_nonneg hr.1 (hr.1.trans_lt hr.2.1).le) (relative_gap J)
   exact htail.trans hbudget
+
+/-- The original quartic truncation estimate. -/
+theorem unrounded_approximant_error (m J k : ℕ) (hm : Nat.Prime (4*m+1)) {z : ℂ}
+    (hz : ‖z-(anchor J : ℂ)‖ ≤ innerRadius J) :
+    ‖(character m hm).LFunction z-
+      (shifted (coefficient (character m hm).LFunction (anchor J : ℂ) (outerRadius J))
+        (anchor J : ℂ) (terms (4*m+1) J k)).eval z‖ ≤ (1/2 : ℝ)^k/2 := by
+  letI : NeZero (4*m+1) := ⟨hm.ne_zero⟩
+  exact nonprincipal_unrounded_approximant_error (character m hm) (character_ne_principal m hm) J k hz
 
 /-- Uniform value approximation on the entire inner disk at precision (2^{-k}). -/
 theorem approximant_error (m J k : ℕ) (hm : Nat.Prime (4*m+1)) {z : ℂ}
