@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Cayley.FiniteTelescopes.GaussianArctangentCayleyExponentialStep
-import IPRADerivations.Analysis.Trigonometry.Arctangent.PartialSums.GaussianArctangentExponentialPrefix
+import IPRADerivations.Analysis.Trigonometry.Arctangent.PartialSums.GaussianArctangentFinitePrefix
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameConjugation
 import IPRADerivations.Analysis.Series.Telescoping.GaussianRationalParameterTelescope
 

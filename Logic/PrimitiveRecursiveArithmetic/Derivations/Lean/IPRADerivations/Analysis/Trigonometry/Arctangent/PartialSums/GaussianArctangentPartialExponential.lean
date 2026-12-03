@@ -1,6 +1,9 @@
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Cayley.FiniteTelescopes.GaussianArctangentCayleyRefinement
 import IPRADerivations.Analysis.Trigonometry.Arctangent.PartialSums.GaussianArctangentPartialQuadrature
-import IPRADerivations.Analysis.Trigonometry.Arctangent.Turns.GaussianArctangentOriginalExponential
+import IPRADerivations.Analysis.Exponential.Names.Evaluators.GaussianExponentialReference
+import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameConjugation
+import IPRADerivations.Analysis.Names.Rates.GaussianNamedDiagonalRate
 
 /-!
 # The exact arctangent exponential at rational arguments
