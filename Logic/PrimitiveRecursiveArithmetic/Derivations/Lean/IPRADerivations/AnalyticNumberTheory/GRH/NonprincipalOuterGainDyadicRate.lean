@@ -38,6 +38,7 @@ private theorem mesh_append (Q N L : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
 private def blockBase (f : ℕ) : PTm n := two*succ (num f)
 
 def blockWidth (f : ℕ) : PTm n := succ (blockBase f)
+ipra_subst blockWidth [blockBase, PTm.subst_num, two]
 
 private theorem block_base_positive (f : ℕ) : Γ ⊢[PRAAx] le one (blockBase f) :=
   Common.one_le_mul _ _ Common.one_le_two (Common.one_le_succ (num f))
@@ -230,41 +231,63 @@ theorem gain_at_dyadic_precision (Q s : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) :
     Γ ⊢[PRAAx] le (unit s*numerator Q N) (denominator Q N) :=
   gain_bound Q s _ hQ (le_refl _)
 
-theorem value_bound (Q s N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
-    (hN : Γ ⊢[PRAAx] le (unit (num 257*s)) N) :
-    Γ ⊢[PRAAx] bounded (value Q N) one (unit s) := by
-  have hd := denominator_positive (Γ := Γ) Q N
+theorem value_bound_at (f : ℕ) (Q s N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
+    (hN : Γ ⊢[PRAAx] le (unit (blockWidth f*s)) N) :
+    Γ ⊢[PRAAx] bounded (NonprincipalOuterGainDrop.valueAt f Q N) one (unit s) := by
+  have hd := denominator_positive_at (Γ := Γ) f Q N
   exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hd (unit_positive s)
-    (le_congr (mul_comm _ _) (one_mul _).eqSymm (gain_bound Q s N hQ hN))
+    (le_congr (mul_comm _ _) (one_mul _).eqSymm (gain_bound_at f Q s N hQ hN))
     (GaussianDominantPairAlgebra.radius_bounded _ _ hd)
 
 /-- The total positive drop of a shifted window is bounded by the
 residual at its initial row. -/
-theorem sum_drop_bound (Q N L A D : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
+theorem sum_drop_bound_at (f : ℕ) (Q N L A D : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
     (hN : Γ ⊢[PRAAx] le one N) (hD : Γ ⊢[PRAAx] le one D)
-    (h : Γ ⊢[PRAAx] bounded (value Q N) A D) :
-    Γ ⊢[PRAAx] bounded (NonprincipalOuterGainDrop.sumDrop Q N L) A D := by
-  let x := NonprincipalOuterGainDrop.sumDrop Q N L
-  let y := value Q (N+L)
-  let z := value Q N
-  have hx := GaussianRationalFiniteSum.sum_canonical (Γ := Γ) NonprincipalOuterGainDrop.dropBody L (pairT Q N)
-  have px := NonprincipalOuterGainDrop.sumDrop_positive (Γ := Γ) Q N L
-  have py := NonprincipalOuterGainDrop.value_positive (Γ := Γ) Q (N+L)
-  have pz := NonprincipalOuterGainDrop.value_positive (Γ := Γ) Q N
+    (h : Γ ⊢[PRAAx] bounded (NonprincipalOuterGainDrop.valueAt f Q N) A D) :
+    Γ ⊢[PRAAx] bounded (NonprincipalOuterGainDrop.sumDropAt f Q N L) A D := by
+  let x := NonprincipalOuterGainDrop.sumDropAt f Q N L
+  let y := NonprincipalOuterGainDrop.valueAt f Q (N+L)
+  let z := NonprincipalOuterGainDrop.valueAt f Q N
+  have hx := GaussianRationalFiniteSum.sum_canonical (Γ := Γ) (NonprincipalOuterGainDrop.dropBodyAt f) L (pairT Q N)
+  have px := NonprincipalOuterGainDrop.sumDrop_positive_at (Γ := Γ) f Q N L
+  have py := NonprincipalOuterGainDrop.value_positive_at (Γ := Γ) f Q (N+L)
+  have pz := NonprincipalOuterGainDrop.value_positive_at (Γ := Γ) f Q N
   have cz : Γ ⊢[PRAAx] GaussianRationalHorner.canonical z :=
-    GaussianRationalHorner.ofGaussian_canonical _ _ (denominator_positive Q N)
+    GaussianRationalHorner.ofGaussian_canonical _ _ (denominator_positive_at f Q N)
   have e := (RationalGaussianRealPart.real_add (Γ := Γ) x y).eqSymm.eqTrans
-    (congrFst (NonprincipalOuterGainDrop.sum_telescope Q N L hQ hN))
+    (congrFst (NonprincipalOuterGainDrop.sum_telescope_at f Q N L hQ hN))
   have smaller := RationalArgmin.rationalLE_congr (.eqRefl _) e
     (GaussianPositiveExponentialProduct.scalar_le_add (fstT x) (fstT y) hx.andE₂.andE₁ py.andE₂)
   have cap := (GaussianPositiveAxisBound.bounded_iff_scalar_le z A D cz pz hD).iffMp h
   exact (GaussianPositiveAxisBound.bounded_iff_scalar_le x A D hx px hD).iffMpr
     (RationalArgmin.transitive smaller cap)
 
+theorem sum_drop_dyadic_bound_at (f : ℕ) (Q s N L : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
+    (hN : Γ ⊢[PRAAx] le (unit (blockWidth f*s)) N) :
+    Γ ⊢[PRAAx] bounded (NonprincipalOuterGainDrop.sumDropAt f Q N L) one (unit s) :=
+  sum_drop_bound_at f Q N L one (unit s) hQ (le_trans (unit_positive _) hN) (unit_positive s)
+    (value_bound_at f Q s N hQ hN)
+
+theorem value_bound (Q s N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
+    (hN : Γ ⊢[PRAAx] le (unit (num 257*s)) N) :
+    Γ ⊢[PRAAx] bounded (value Q N) one (unit s) :=
+by
+  have hN' : Γ ⊢[PRAAx] le (unit (blockWidth 127*s)) N :=
+    le_congr (congrAp2 powF (by unfold blockWidth blockBase; ipra_ring) (.eqRefl two)) (.eqRefl _) hN
+  exact value_bound_at 127 Q s N hQ hN'
+
+theorem sum_drop_bound (Q N L A D : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
+    (hN : Γ ⊢[PRAAx] le one N) (hD : Γ ⊢[PRAAx] le one D)
+    (h : Γ ⊢[PRAAx] bounded (value Q N) A D) :
+    Γ ⊢[PRAAx] bounded (NonprincipalOuterGainDrop.sumDrop Q N L) A D :=
+  sum_drop_bound_at 127 Q N L A D hQ hN hD h
+
 theorem sum_drop_dyadic_bound (Q s N L : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
     (hN : Γ ⊢[PRAAx] le (unit (num 257*s)) N) :
     Γ ⊢[PRAAx] bounded (NonprincipalOuterGainDrop.sumDrop Q N L) one (unit s) :=
-  sum_drop_bound Q N L one (unit s) hQ (le_trans (unit_positive _) hN) (unit_positive s)
-    (value_bound Q s N hQ hN)
+by
+  have hN' : Γ ⊢[PRAAx] le (unit (blockWidth 127*s)) N :=
+    le_congr (congrAp2 powF (by unfold blockWidth blockBase; ipra_ring) (.eqRefl two)) (.eqRefl _) hN
+  exact sum_drop_dyadic_bound_at 127 Q s N L hQ hN'
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalOuterGainDyadicRate

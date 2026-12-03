@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.PrincipalTaylorBoundaryWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.PrincipalTaylorHarmonicIncrement
+import IPRADerivations.AnalyticNumberTheory.GRH.NonprincipalOuterGainDyadicRate
 
 /-! The harmonic linear term in the pole correction pays an extra
 factor of the row index after restoring its anchor reciprocal. -/
@@ -28,9 +29,10 @@ open PrincipalTaylorHarmonicIncrement (input)
 open PrincipalTaylorBoundaryWeight (bareBoundary anchor_boundary)
 open NonprincipalOuterLogIncrement (increment increment_against_inverse)
 open NonprincipalOuterTaylorVariation (inverse_anchor_distance)
-open NonprincipalTaylorWideWeight (radiusNumerator contract_scaled_distance)
+open NonprincipalTaylorWideWeight (radiusNumerator radiusNumeratorAt contract_scaled_distance_at)
 open NonprincipalOuterGainDrop (numerator denominator denominator_positive drop_payment dropNumerator dropDenominator drop_den_positive)
-open NonprincipalOuterExponentialStep (outerScale)
+open NonprincipalOuterExponentialStep (outerScaleAt)
+open NonprincipalOuterGainDyadicRate (blockWidth)
 open NonprincipalTaylorWeightBounds (weight)
 open QuarticTaylorCoefficientProgram (negativeLog)
 open Products (fact)
@@ -56,50 +58,70 @@ theorem weighted_coefficient_at (p A z N j : PTm n) (hN : Γ ⊢[PRAAx] le one N
     ((qmul_associative _ _ _).eqSymm.eqTrans ((qmul_congr (qmul_commutative _ _) (.eqRefl _)).eqTrans
       (qmul_associative _ _ _))))
 
-theorem coefficient_gain (p a z N j : PTm n)
-    (hc : Γ ⊢[PRAAx] GaussianRationalHorner.canonical z)
-    (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator a) (num 128))
+open NonprincipalOuterGainDrop (numeratorAt denominatorAt denominator_positive_at drop_payment_at dropNumeratorAt dropDenominatorAt drop_den_positive_at)
+
+theorem coefficient_gain_at (f : ℕ) (p a z N j : PTm n)
+    (hf : Γ ⊢[PRAAx] le one (num f)) (hc : Γ ⊢[PRAAx] GaussianRationalHorner.canonical z)
+    (hz : Γ ⊢[PRAAx] bounded z (radiusNumeratorAt f a) (succ (num f)))
     (hN : Γ ⊢[PRAAx] le one N) :
     let Q := GammaEulerConstantName.mesh p
-    Γ ⊢[PRAAx] bounded (weightedCoefficient p (succ a) z N j) (numerator Q N) (denominator Q N) := by
+    Γ ⊢[PRAAx] bounded (weightedCoefficient p (succ a) z N j) (numeratorAt f Q N) (denominatorAt f Q N) := by
   let Q := GammaEulerConstantName.mesh p
-  let O := outerScale a
+  let O := outerScaleAt (num f) a
   let W := weight p (succ a) j N
   let X := qmul (power z j) W
-  let G := numerator Q N
-  let D := denominator Q N
-  have hd : Γ ⊢[PRAAx] le one D := denominator_positive Q N
+  let G := numeratorAt f Q N
+  let D := denominatorAt f Q N
+  have hd : Γ ⊢[PRAAx] le one D := denominator_positive_at f Q N
   have cap : Γ ⊢[PRAAx] bounded (qmul (power O j) W) G D :=
-    NonprincipalOuterTaylorWeight.literal_scaled_weight_bound p a j N hN
+    NonprincipalOuterTaylorWeight.literal_scaled_weight_bound_at f p a j N hN
   have native := (GaussianReconstructionRoots.distance_zero_iff _ _ _ hd).iffMpr cap
   have original : Γ ⊢[PRAAx] distanceBounded (qmul (power O j) W) (qmul (power O j) qzero) G D :=
     distance_congr (.eqRefl _) (qmul_zero_right _).eqSymm (.eqRefl _) (.eqRefl _) native
-  have small := contract_scaled_distance a j z W qzero G D hc hz hd original
+  have small := contract_scaled_distance_at f a j z W qzero G D hf hc hz hd original
   exact (GaussianReconstructionRoots.distance_zero_iff _ _ _ hd).iffMp
     (distance_congr (weighted_coefficient_at p (succ a) z N j hN).eqSymm
       (qmul_zero_right _) (.eqRefl _) (.eqRefl _) small)
 
 /-- The exact positive numerical residual converts any weighted row
 error with one extra factor of the index into a telescoping drop. -/
-theorem gain_paid_by_drop (Q N C x : PTm n)
+theorem gain_paid_by_drop_at (f : ℕ) (Q N C x : PTm n)
     (hQ : Γ ⊢[PRAAx] le one Q) (hN : Γ ⊢[PRAAx] le one N)
-    (hx : Γ ⊢[PRAAx] bounded x (C*numerator Q N) (succ N*denominator Q N)) :
-    Γ ⊢[PRAAx] bounded x (num 257*C*dropNumerator Q N) (dropDenominator Q N) := by
-  let D := denominator Q N
-  let E := denominator Q (succ N)
-  let G := numerator Q N
-  let R := dropNumerator Q N
-  let F := dropDenominator Q N
-  have hd : Γ ⊢[PRAAx] le one D := denominator_positive Q N
+    (hx : Γ ⊢[PRAAx] bounded x (C*numeratorAt f Q N) (succ N*denominatorAt f Q N)) :
+    Γ ⊢[PRAAx] bounded x (blockWidth f*C*dropNumeratorAt f Q N) (dropDenominatorAt f Q N) := by
+  let D := denominatorAt f Q N
+  let E := denominatorAt f Q (succ N)
+  let G := numeratorAt f Q N
+  let R := dropNumeratorAt f Q N
+  let F := dropDenominatorAt f Q N
+  have hd : Γ ⊢[PRAAx] le one D := denominator_positive_at f Q N
   have split : Γ ⊢[PRAAx] F ≐ D*E := .eqRefl _
-  have drop : Γ ⊢[PRAAx] le (G*E) (num 257*succ N*R) :=
-    le_trans (drop_payment Q N hQ hN) (mul_le_mul_right R (mul_le_mul_left (num 257) (le_succ_self N)))
-  have pay : Γ ⊢[PRAAx] le ((C*G)*F) ((num 257*C*R)*(succ N*D)) :=
+  have drop : Γ ⊢[PRAAx] le (G*E) (blockWidth f*succ N*R) :=
+    le_trans (drop_payment_at f Q N hQ hN) (mul_le_mul_right R (mul_le_mul_left (blockWidth f) (le_succ_self N)))
+  have pay : Γ ⊢[PRAAx] le ((C*G)*F) ((blockWidth f*C*R)*(succ N*D)) :=
     le_congr ((by ipra_ring : Γ ⊢[PRAAx] (C*D)*(G*E) ≐ (C*G)*(D*E)).eqTrans
         (congrMul (.eqRefl _) split.eqSymm))
       (by ipra_ring) (mul_le_mul_left (C*D) drop)
   exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _
-    (positive_product _ _ (Common.one_le_succ N) hd) (drop_den_positive Q N) pay hx
+    (positive_product _ _ (Common.one_le_succ N) hd) (drop_den_positive_at f Q N) pay hx
+
+theorem coefficient_gain (p a z N j : PTm n)
+    (hc : Γ ⊢[PRAAx] GaussianRationalHorner.canonical z)
+    (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator a) (num 128))
+    (hN : Γ ⊢[PRAAx] le one N) :
+    let Q := GammaEulerConstantName.mesh p
+    Γ ⊢[PRAAx] bounded (weightedCoefficient p (succ a) z N j) (numerator Q N) (denominator Q N) :=
+  coefficient_gain_at 127 p a z N j (Common.one_le_succ (num 126)) hc hz hN
+
+theorem gain_paid_by_drop (Q N C x : PTm n)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hN : Γ ⊢[PRAAx] le one N)
+    (hx : Γ ⊢[PRAAx] bounded x (C*numerator Q N) (succ N*denominator Q N)) :
+    Γ ⊢[PRAAx] bounded x (num 257*C*dropNumerator Q N) (dropDenominator Q N) := by
+  have factor : Γ ⊢[PRAAx] blockWidth 127 ≐ (num 257 : PTm n) := by
+    change Γ ⊢[PRAAx] succ (two*succ (num 127)) ≐ num 257
+    ipra_ring
+  exact bound_congr (.eqRefl _) (congrMul (congrMul factor (.eqRefl C)) (.eqRefl _)) (.eqRefl _)
+    (gain_paid_by_drop_at 127 Q N C x hQ hN hx)
 
 /-- Moving the reciprocal anchor and replacing the harmonic rectangle
 by its first-order value share one extra inverse factor of the row. -/

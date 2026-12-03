@@ -24,13 +24,15 @@ open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalRowElimination (distribute_right)
 open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianScalarExponentialDiagonal (coefficient coefficient_canonical)
-open PrincipalTaylorHarmonicIncrement (input jump signPoint literal_increment_split weighted_quadratic_drop)
+open PrincipalTaylorHarmonicIncrement (input jump signPoint literal_increment_split weighted_quadratic_drop_at)
 open PrincipalTaylorIncrementDiagonal (highPart)
-open PrincipalTaylorPoleLinear (weightedCoefficient coefficient_gain gain_paid_by_drop harmonic_linear_error)
+open PrincipalTaylorPoleLinear (weightedCoefficient coefficient_gain_at gain_paid_by_drop_at harmonic_linear_error)
 open PrincipalTaylorBoundaryWeight (bareBoundary boundary_weight_error)
 open NonprincipalOuterLogIncrement (increment)
-open NonprincipalOuterGainDrop (numerator denominator denominator_positive dropNumerator dropDenominator drop_den_positive)
-open NonprincipalTaylorWideWeight (radiusNumerator)
+open NonprincipalOuterGainDrop (numerator denominator denominator_positive dropNumerator dropDenominator drop_den_positive numeratorAt denominatorAt denominator_positive_at
+    dropNumeratorAt dropDenominatorAt drop_den_positive_at)
+open NonprincipalTaylorWideWeight (radiusNumerator radiusNumeratorAt)
+open NonprincipalOuterGainDyadicRate (blockWidth)
 open GammaEulerConstantName (mesh mesh_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -47,53 +49,53 @@ def defect (p a z N j : PTm n) : PTm n :=
   qsub (qadd (boundary p A z (succ N) (succ j)) (slope p a z N j))
     (boundary p A z N (succ j))
 
-private theorem coefficient_raw (p a z N j : PTm n) (hc : Γ ⊢[PRAAx] canonical z)
-    (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator a) (num 128))
+private theorem coefficient_raw_at (f : ℕ) (p a z N j : PTm n) (hf : Γ ⊢[PRAAx] le one (num f)) (hc : Γ ⊢[PRAAx] canonical z)
+    (hz : Γ ⊢[PRAAx] bounded z (radiusNumeratorAt f a) (succ (num f)))
     (hN : Γ ⊢[PRAAx] le one N) :
     let Q := mesh p
     Γ ⊢[PRAAx] bounded (coefficient (input p z N) j)
-      (pw N (succ a)*numerator Q N) (denominator Q N) := by
+      (pw N (succ a)*numeratorAt f Q N) (denominatorAt f Q N) := by
   let Q := mesh p
-  let D := denominator Q N
+  let D := denominatorAt f Q N
   let E := pw N (succ a)
   let x := coefficient (input p z N) j
   let t := radiusPoint E one
-  let f := radiusPoint one E
   have he : Γ ⊢[PRAAx] le one E := pw_one_le hN _
-  have hd : Γ ⊢[PRAAx] le one D := denominator_positive Q N
+  have hd : Γ ⊢[PRAAx] le one D := denominator_positive_at f Q N
   have inv := GaussianRationalTravelScaling.inverse_radius E one he (le_refl _)
   have back : Γ ⊢[PRAAx] qmul t (weightedCoefficient p (succ a) z N j) ≐ x :=
     (qmul_associative _ _ _).eqSymm.eqTrans ((qmul_congr ((qmul_commutative _ _).eqTrans inv) (.eqRefl _)).eqTrans
       ((qmul_commutative _ _).eqTrans (qmul_one_right _ (coefficient_canonical _ _))))
   exact bound_congr back (.eqRefl _) (one_mul D)
     (bounded_product _ _ _ _ _ _ (le_refl one) hd (radius_bounded E one (le_refl one))
-      (coefficient_gain p a z N j hc hz hN))
+      (coefficient_gain_at f p a z N j hf hc hz hN))
 
-private theorem one_drop (p a z N j X C : PTm n)
+private theorem one_drop_at (f : ℕ) (p a z N j X C : PTm n)
+    (hf : Γ ⊢[PRAAx] le one (num f))
     (hc : Γ ⊢[PRAAx] canonical z)
-    (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator a) (num 128))
+    (hz : Γ ⊢[PRAAx] bounded z (radiusNumeratorAt f a) (succ (num f)))
     (hN : Γ ⊢[PRAAx] le one N)
     (hX : Γ ⊢[PRAAx] bounded X C (succ N*pw N (succ a))) :
     let Q := mesh p
     Γ ⊢[PRAAx] bounded (qmul X (coefficient (input p z N) j))
-      (num 257*C*dropNumerator Q N) (dropDenominator Q N) := by
+      (blockWidth f*C*dropNumeratorAt f Q N) (dropDenominatorAt f Q N) := by
   let Q := mesh p
   let E := pw N (succ a)
-  let D := denominator Q N
-  let G := numerator Q N
+  let D := denominatorAt f Q N
+  let G := numeratorAt f Q N
   let Y := succ N
   let R := qmul X (coefficient (input p z N) j)
   have hY : Γ ⊢[PRAAx] le one Y := Common.one_le_succ N
   have hE : Γ ⊢[PRAAx] le one E := pw_one_le hN _
-  have hD : Γ ⊢[PRAAx] le one D := denominator_positive Q N
+  have hD : Γ ⊢[PRAAx] le one D := denominator_positive_at f Q N
   have old := positive_product (Y*E) D (positive_product _ _ hY hE) hD
   have wider := bounded_product _ _ _ _ _ _ (positive_product _ _ hY hE) hD hX
-    (coefficient_raw p a z N j hc hz hN)
+    (coefficient_raw_at f p a z N j hf hc hz hN)
   have close : Γ ⊢[PRAAx] bounded R (C*G) (Y*D) :=
     GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ old (positive_product _ _ hY hD)
       (le_congr (by ipra_ring : Γ ⊢[PRAAx] (C*G)*(Y*E*D) ≐ (C*(E*G))*(Y*D))
         (.eqRefl _) (le_refl ((C*G)*(Y*E*D)))) wider
-  exact gain_paid_by_drop Q N C R (mesh_positive p) hN close
+  exact gain_paid_by_drop_at f Q N C R (mesh_positive p) hN close
 
 private theorem bare_slope (N a : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] qmul (radiusPoint a one) (radiusPoint one (pw N (succ a))) ≐
@@ -186,13 +188,14 @@ private theorem high_part_congr (x y : PTm n) {i j : PTm n} (e : Γ ⊢[PRAAx] i
   exact GaussianRationalFiniteSum.sum_index_congr (offB GaussianScalarExponentialDiagonal.termBody) e
     (congrPairT (.eqRefl two) (congrPairT (.eqRefl x) (congrPairT (.eqRefl y) h)))
 
-private theorem quadratic_any (p a z N j : PTm n)
+private theorem quadratic_any_at (f : ℕ) (p a z N j : PTm n)
+    (hf : Γ ⊢[PRAAx] le one (num f))
     (hN : Γ ⊢[PRAAx] le one N)
-    (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator a) (num 128)) :
+    (hz : Γ ⊢[PRAAx] bounded z (radiusNumeratorAt f a) (succ (num f))) :
     let Q := mesh p
     let V := succ a
     Γ ⊢[PRAAx] bounded (qmul (bareBoundary V (succ N)) (highPart (jump p z N) (input p z N) j))
-      (num 514*V*V*dropNumerator Q N) (dropDenominator Q N) := by
+      ((two*blockWidth f)*V*V*dropNumeratorAt f Q N) (dropDenominatorAt f Q N) := by
   let Q := mesh p
   let V := succ a
   let h := jump p z N
@@ -206,15 +209,66 @@ private theorem quadratic_any (p a z N j : PTm n)
       GaussianRationalFiniteSum.sum_zero _ _
     have read := (qmul_congr (.eqRefl b) (e.eqTrans zeroValue)).eqTrans (qmul_zero_right b)
     exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _)
-      (GaussianMonicResidualRadius.zero_bounded _ _ (drop_den_positive Q N))
+      (GaussianMonicResidualRadius.zero_bounded _ _ (drop_den_positive_at f Q N))
   · let Δ := (j ≐ succ (pred j)) :: Γ
     have e : Δ ⊢[PRAAx] highPart h x j ≐ highPart h x (succ (pred j)) :=
       high_part_congr h x Prf.hyp0
     exact bound_congr (qmul_congr (.eqRefl b) e.eqSymm) (.eqRefl _) (.eqRefl _)
-      (weighted_quadratic_drop p z N a (pred j) hN.wk hz.wk)
+      (weighted_quadratic_drop_at f p z N a (pred j) hf.wk hN.wk hz.wk)
 
 /-- Every genuine positive-degree pole-correction row has a uniform
 finite bound by a single positive drop from the same harmonic mesh. -/
+theorem defect_drop_at (f : ℕ) (p a z N j : PTm n)
+    (hf : Γ ⊢[PRAAx] le one (num f))
+    (hN : Γ ⊢[PRAAx] le one N) (hc : Γ ⊢[PRAAx] canonical z)
+    (hz : Γ ⊢[PRAAx] bounded z (radiusNumeratorAt f (succ a)) (succ (num f))) :
+    let Q := mesh p
+    let A := succ (succ a)
+    Γ ⊢[PRAAx] bounded (defect p a z N j)
+      ((num 4*blockWidth f)*A*A*dropNumeratorAt f Q N) (dropDenominatorAt f Q N) := by
+  let Q := mesh p
+  let A := succ (succ a)
+  let m := succ a
+  let Y := succ N
+  let b := bareBoundary A Y
+  let inv := radiusPoint one (pw N A)
+  let F := radiusPoint m (pw N A)
+  let L := qmul b (increment N Q)
+  let R := qsub (qadd b F) (bareBoundary A N)
+  let C := coefficient (input p z N) (succ j)
+  let D := coefficient (input p z N) j
+  let H := highPart (jump p z N) (input p z N) j
+  let G := dropNumeratorAt f Q N
+  let K := dropDenominatorAt f Q N
+  have hK : Γ ⊢[PRAAx] le one K := drop_den_positive_at f Q N
+  have hY : Γ ⊢[PRAAx] le one Y := Common.one_le_succ N
+  have hF := positive_product Y (pw N A) hY (pw_one_le hN A)
+  have h128 : Γ ⊢[PRAAx] le one (succ (num f) : PTm n) := Common.one_le_succ (num f)
+  have narrow : Γ ⊢[PRAAx] le (radiusNumeratorAt f m*one) (A*succ (num f)) :=
+    le_of_eq_add (d := one) (by unfold radiusNumeratorAt A m; ipra_ring)
+  have hzA : Γ ⊢[PRAAx] bounded z A one :=
+    GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ h128 (le_refl _) narrow hz
+  have e₁ : Γ ⊢[PRAAx] bounded (qmul R C) (blockWidth f*(m*m)*G) K :=
+    one_drop_at f p m z N (succ j) R (m*m) hf hc hz hN (boundary_weight_error N a hN)
+  have h₂ : Γ ⊢[PRAAx] bounded (qmul (qsub inv L) z) (A*A) (Y*pw N A) :=
+    bound_congr (.eqRefl _) (.eqRefl _) (Common.mul_one_right _)
+      (bounded_product _ _ _ _ _ _ hF (le_refl one) (harmonic_linear_error N Q a hN (mesh_positive p)) hzA)
+  have e₂ : Γ ⊢[PRAAx] bounded (qmul (qsub inv L) (qmul z D)) (blockWidth f*(A*A)*G) K :=
+    bound_congr (qmul_associative _ _ _) (.eqRefl _) (.eqRefl _)
+      (one_drop_at f p m z N j (qmul (qsub inv L) z) (A*A) hf hc hz hN h₂)
+  have e₃ : Γ ⊢[PRAAx] bounded (qmul b H) ((two*blockWidth f)*A*A*G) K :=
+    quadratic_any_at f p m z N j hf hN hz
+  have raw := GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ _ hK
+    (GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ _ hK e₁ e₂) e₃
+  have aBound : Γ ⊢[PRAAx] le (m*m) (A*A) := sq_le_sq (le_succ_self m)
+  have enlargement : Γ ⊢[PRAAx] le (blockWidth f*(m*m)*G+blockWidth f*(A*A)*G+(two*blockWidth f)*A*A*G)
+      ((num 4*blockWidth f)*A*A*G) :=
+    le_congr (.eqRefl _) (by ipra_ring)
+      (add_le_add_right ((two*blockWidth f)*A*A*G)
+        (add_le_add_right (blockWidth f*(A*A)*G) (mul_le_mul_right G (mul_le_mul_left (blockWidth f) aBound))))
+  exact bound_congr (exact_defect p a z N j hN).eqSymm (.eqRefl _) (.eqRefl _)
+    (GaussianCoefficientNameBounds.bounded_radius_mono_same hK enlargement raw)
+
 theorem defect_drop (p a z N j : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hc : Γ ⊢[PRAAx] canonical z)
     (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator (succ a)) (num 128)) :
@@ -224,45 +278,11 @@ theorem defect_drop (p a z N j : PTm n)
       (num 1028*A*A*dropNumerator Q N) (dropDenominator Q N) := by
   let Q := mesh p
   let A := succ (succ a)
-  let m := succ a
-  let Y := succ N
-  let b := bareBoundary A Y
-  let f := radiusPoint one (pw N A)
-  let F := radiusPoint m (pw N A)
-  let L := qmul b (increment N Q)
-  let R := qsub (qadd b F) (bareBoundary A N)
-  let C := coefficient (input p z N) (succ j)
-  let D := coefficient (input p z N) j
-  let H := highPart (jump p z N) (input p z N) j
-  let G := dropNumerator Q N
-  let K := dropDenominator Q N
-  have hK : Γ ⊢[PRAAx] le one K := drop_den_positive Q N
-  have hY : Γ ⊢[PRAAx] le one Y := Common.one_le_succ N
-  have hF := positive_product Y (pw N A) hY (pw_one_le hN A)
-  have h128 : Γ ⊢[PRAAx] le one (num 128 : PTm n) := Common.one_le_succ (num 127)
-  have narrow : Γ ⊢[PRAAx] le (radiusNumerator m*one) (A*num 128) :=
-    le_of_eq_add (d := one) (by unfold radiusNumerator A m; ipra_ring)
-  have hzA : Γ ⊢[PRAAx] bounded z A one :=
-    GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ h128 (le_refl _) narrow hz
-  have e₁ : Γ ⊢[PRAAx] bounded (qmul R C) (num 257*(m*m)*G) K :=
-    one_drop p m z N (succ j) R (m*m) hc hz hN (boundary_weight_error N a hN)
-  have h₂ : Γ ⊢[PRAAx] bounded (qmul (qsub f L) z) (A*A) (Y*pw N A) :=
-    bound_congr (.eqRefl _) (.eqRefl _) (Common.mul_one_right _)
-      (bounded_product _ _ _ _ _ _ hF (le_refl one) (harmonic_linear_error N Q a hN (mesh_positive p)) hzA)
-  have e₂ : Γ ⊢[PRAAx] bounded (qmul (qsub f L) (qmul z D)) (num 257*(A*A)*G) K :=
-    bound_congr (qmul_associative _ _ _) (.eqRefl _) (.eqRefl _)
-      (one_drop p m z N j (qmul (qsub f L) z) (A*A) hc hz hN h₂)
-  have e₃ : Γ ⊢[PRAAx] bounded (qmul b H) (num 514*A*A*G) K :=
-    quadratic_any p m z N j hN hz
-  have raw := GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ _ hK
-    (GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ _ hK e₁ e₂) e₃
-  have aBound : Γ ⊢[PRAAx] le (m*m) (A*A) := sq_le_sq (le_succ_self m)
-  have enlargement : Γ ⊢[PRAAx] le (num 257*(m*m)*G+num 257*(A*A)*G+num 514*A*A*G)
-      (num 1028*A*A*G) :=
-    le_congr (.eqRefl _) (by ipra_ring)
-      (add_le_add_right (num 514*A*A*G)
-        (add_le_add_right (num 257*(A*A)*G) (mul_le_mul_right G (mul_le_mul_left (num 257) aBound))))
-  exact bound_congr (exact_defect p a z N j hN).eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianCoefficientNameBounds.bounded_radius_mono_same hK enlargement raw)
+  have factor : Γ ⊢[PRAAx] num 4*blockWidth 127 ≐ (num 1028 : PTm n) := by
+    change Γ ⊢[PRAAx] num 4*succ (two*succ (num 127)) ≐ num 1028
+    ipra_ring
+  exact bound_congr (.eqRefl _) (congrMul (congrMul (congrMul factor (.eqRefl A)) (.eqRefl A))
+    (.eqRefl (dropNumerator Q N))) (.eqRefl _) (defect_drop_at 127 p a z N j
+    (Common.one_le_succ (num 126)) hN hc hz)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorPoleDefect

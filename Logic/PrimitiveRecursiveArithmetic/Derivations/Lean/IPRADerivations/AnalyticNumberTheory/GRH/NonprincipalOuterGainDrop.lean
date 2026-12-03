@@ -20,9 +20,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalOuterGainDrop
 open_ipra
 open LeanProofs.IPRA.Analysis
 open NonprincipalOuterExponentialTelescope
-  (strideProduct stride_zero stride_positive subst_strideProduct gainNumerator gainDenominator)
+  (strideProduct strideProductAt stride_zero_at stride_positive_at gainNumerator gainDenominator gainNumeratorAt gainDenominatorAt)
 open NonprincipalOuterMeshExponential (meshLength)
-open NonprincipalOuterGainBlocks (stride_split block_gain_bound)
+open NonprincipalOuterGainBlocks (stride_split_at block_gain_bound_at)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents)
 open GaussianRationalHorner (qadd positive_product qadd_represents canonical_unique qadd_canonical
   ofGaussian_canonical represents_congr)
@@ -33,21 +33,21 @@ open GaussianRootAlgebra (equal equal_of_values re_add im_add re_scale im_scale)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" x:max => Groth.ι (IPRA.Q.mk Γ x)
 
-def numerator (Q N : PTm n) : PTm n := gainNumerator Q (meshLength N Q)
-def denominator (Q N : PTm n) : PTm n := gainDenominator Q (meshLength N Q)
+def numeratorAt (f : ℕ) (Q N : PTm n) : PTm n := gainNumeratorAt f Q (meshLength N Q)
+def denominatorAt (f : ℕ) (Q N : PTm n) : PTm n := gainDenominatorAt f Q (meshLength N Q)
 
-def dropNumerator (Q N : PTm n) : PTm n :=
-  monus (numerator Q N*denominator Q (succ N)) (numerator Q (succ N)*denominator Q N)
+def dropNumeratorAt (f : ℕ) (Q N : PTm n) : PTm n :=
+  monus (numeratorAt f Q N*denominatorAt f Q (succ N)) (numeratorAt f Q (succ N)*denominatorAt f Q N)
 
-def dropDenominator (Q N : PTm n) : PTm n := denominator Q N*denominator Q (succ N)
+def dropDenominatorAt (f : ℕ) (Q N : PTm n) : PTm n := denominatorAt f Q N*denominatorAt f Q (succ N)
 
-ipra_subst numerator [NonprincipalOuterExponentialTelescope.subst_gainNumerator,meshLength]
-ipra_subst denominator [NonprincipalOuterExponentialTelescope.subst_gainDenominator,meshLength]
-ipra_subst dropNumerator
-ipra_subst dropDenominator
+ipra_subst numeratorAt [NonprincipalOuterExponentialTelescope.subst_gainNumeratorAt,meshLength]
+ipra_subst denominatorAt [NonprincipalOuterExponentialTelescope.subst_gainDenominatorAt,meshLength]
+ipra_subst dropNumeratorAt
+ipra_subst dropDenominatorAt
 
-theorem denominator_positive (Q N : PTm n) : Γ ⊢[PRAAx] le one (denominator Q N) :=
-  stride_positive (num 128*Q+one) (meshLength N Q) (le_add_left one _)
+theorem denominator_positive_at (f : ℕ) (Q N : PTm n) : Γ ⊢[PRAAx] le one (denominatorAt f Q N) :=
+  stride_positive_at f (succ (num f)*Q+one) (meshLength N Q) (le_add_left one _)
 
 private theorem mesh_index (Q N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] Q+meshLength N Q ≐ Q*N := by
@@ -61,50 +61,50 @@ private theorem mesh_succ (Q N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
   exact ((congrMonus (mul_succ Q N) (.eqRefl Q)).eqTrans (add_monus _ _)).eqTrans
     ((mesh_index Q N hN).eqSymm.eqTrans (add_comm _ _))
 
-theorem numerator_succ (Q N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] numerator Q (succ N) ≐ numerator Q N*gainNumerator (Q*N) Q := by
+theorem numerator_succ_at (f : ℕ) (Q N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] numeratorAt f Q (succ N) ≐ numeratorAt f Q N*gainNumeratorAt f (Q*N) Q := by
   let k := meshLength N Q
-  let A := num 128*Q
-  have shift : Γ ⊢[PRAAx] A+num 128*k ≐ num 128*(Q*N) :=
-    (by dsimp only [A]; ipra_ring : Γ ⊢[PRAAx] A+num 128*k ≐ num 128*(Q+k)).eqTrans
+  let A := succ (num f)*Q
+  have shift : Γ ⊢[PRAAx] A+succ (num f)*k ≐ succ (num f)*(Q*N) :=
+    (by dsimp only [A]; ipra_ring : Γ ⊢[PRAAx] A+succ (num f)*k ≐ succ (num f)*(Q+k)).eqTrans
       (congrMul (.eqRefl _) (mesh_index Q N hN))
-  have first : Γ ⊢[PRAAx] strideProduct A (meshLength (succ N) Q) ≐ strideProduct A (k+Q) := by
-    ipra_congr (strideProduct (var 0) (var 1) : PTm 2) with [.eqRefl A,mesh_succ Q N hN]
-  have last : Γ ⊢[PRAAx] strideProduct (A+num 128*k) Q ≐ strideProduct (num 128*(Q*N)) Q := by
-    ipra_congr (strideProduct (var 0) (var 1) : PTm 2) with [shift,.eqRefl Q]
-  exact first.eqTrans ((stride_split A k Q).eqTrans (congrMul (.eqRefl _) last))
+  have first : Γ ⊢[PRAAx] strideProductAt f A (meshLength (succ N) Q) ≐ strideProductAt f A (k+Q) := by
+    ipra_congr (strideProductAt f (var 0) (var 1) : PTm 2) with [.eqRefl A,mesh_succ Q N hN]
+  have last : Γ ⊢[PRAAx] strideProductAt f (A+succ (num f)*k) Q ≐ strideProductAt f (succ (num f)*(Q*N)) Q := by
+    ipra_congr (strideProductAt f (var 0) (var 1) : PTm 2) with [shift,.eqRefl Q]
+  exact first.eqTrans ((stride_split_at f A k Q).eqTrans (congrMul (.eqRefl _) last))
 
-theorem denominator_succ (Q N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] denominator Q (succ N) ≐ denominator Q N*gainDenominator (Q*N) Q := by
+theorem denominator_succ_at (f : ℕ) (Q N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] denominatorAt f Q (succ N) ≐ denominatorAt f Q N*gainDenominatorAt f (Q*N) Q := by
   let k := meshLength N Q
-  let A := num 128*Q+one
-  have shift : Γ ⊢[PRAAx] A+num 128*k ≐ num 128*(Q*N)+one :=
-    (by dsimp only [A]; ipra_ring : Γ ⊢[PRAAx] A+num 128*k ≐ num 128*(Q+k)+one).eqTrans
+  let A := succ (num f)*Q+one
+  have shift : Γ ⊢[PRAAx] A+succ (num f)*k ≐ succ (num f)*(Q*N)+one :=
+    (by dsimp only [A]; ipra_ring : Γ ⊢[PRAAx] A+succ (num f)*k ≐ succ (num f)*(Q+k)+one).eqTrans
       (congrAdd (congrMul (.eqRefl _) (mesh_index Q N hN)) (.eqRefl _))
-  have first : Γ ⊢[PRAAx] strideProduct A (meshLength (succ N) Q) ≐ strideProduct A (k+Q) := by
-    ipra_congr (strideProduct (var 0) (var 1) : PTm 2) with [.eqRefl A,mesh_succ Q N hN]
-  have last : Γ ⊢[PRAAx] strideProduct (A+num 128*k) Q ≐ strideProduct (num 128*(Q*N)+one) Q := by
-    ipra_congr (strideProduct (var 0) (var 1) : PTm 2) with [shift,.eqRefl Q]
-  exact first.eqTrans ((stride_split A k Q).eqTrans (congrMul (.eqRefl _) last))
+  have first : Γ ⊢[PRAAx] strideProductAt f A (meshLength (succ N) Q) ≐ strideProductAt f A (k+Q) := by
+    ipra_congr (strideProductAt f (var 0) (var 1) : PTm 2) with [.eqRefl A,mesh_succ Q N hN]
+  have last : Γ ⊢[PRAAx] strideProductAt f (A+succ (num f)*k) Q ≐ strideProductAt f (succ (num f)*(Q*N)+one) Q := by
+    ipra_congr (strideProductAt f (var 0) (var 1) : PTm 2) with [shift,.eqRefl Q]
+  exact first.eqTrans ((stride_split_at f A k Q).eqTrans (congrMul (.eqRefl _) last))
 
-private theorem successive_order (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
+private theorem successive_order_at (f : ℕ) (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
     (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] le ((num 128*succ N+one)*(numerator Q (succ N)*denominator Q N))
-      ((num 128*succ N)*(numerator Q N*denominator Q (succ N))) := by
+    Γ ⊢[PRAAx] le ((succ (num f)*succ N+one)*(numeratorAt f Q (succ N)*denominatorAt f Q N))
+      ((succ (num f)*succ N)*(numeratorAt f Q N*denominatorAt f Q (succ N))) := by
   let A := Q*N
-  let C := num 128*succ N
-  let P := numerator Q N
-  let B := denominator Q N
-  let P' := gainNumerator A Q
-  let B' := gainDenominator A Q
+  let C := succ (num f)*succ N
+  let P := numeratorAt f Q N
+  let B := denominatorAt f Q N
+  let P' := gainNumeratorAt f A Q
+  let B' := gainDenominatorAt f A Q
   have step : Γ ⊢[PRAAx] le (A+Q) (Q*succ N) :=
     le_congr (.eqRefl _) (mul_succ Q N).eqSymm (le_refl _)
   have segment : Γ ⊢[PRAAx] le ((C+one)*P') (C*B') :=
     Common.mul_cancel_le hQ
       (le_congr (by dsimp only [C,P']; ipra_ring) (by dsimp only [C,B']; ipra_ring)
-        (block_gain_bound A (Q*succ N) Q step))
-  have pe := numerator_succ Q N hN
-  have be := denominator_succ Q N hN
+        (block_gain_bound_at f A (Q*succ N) Q step))
+  have pe := numerator_succ_at f Q N hN
+  have be := denominator_succ_at f Q N hN
   exact le_congr
     ((by ipra_ring : Γ ⊢[PRAAx] P*B*((C+one)*P') ≐ (C+one)*((P*P')*B)).eqTrans
       (congrMul (.eqRefl _) (congrMul pe.eqSymm (.eqRefl _))))
@@ -112,66 +112,66 @@ private theorem successive_order (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
       (congrMul (.eqRefl _) (congrMul (.eqRefl _) be.eqSymm)))
     (mul_le_mul_left (P*B) segment)
 
-theorem cross_decreases (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
+theorem cross_decreases_at (f : ℕ) (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
     (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] le (numerator Q (succ N)*denominator Q N)
-      (numerator Q N*denominator Q (succ N)) := by
-  let C := num 128*succ N
-  let x := numerator Q (succ N)*denominator Q N
+    Γ ⊢[PRAAx] le (numeratorAt f Q (succ N)*denominatorAt f Q N)
+      (numeratorAt f Q N*denominatorAt f Q (succ N)) := by
+  let C := succ (num f)*succ N
+  let x := numeratorAt f Q (succ N)*denominatorAt f Q N
   have hC : Γ ⊢[PRAAx] le one C :=
-    Common.one_le_mul _ _ (Common.one_le_succ (num 127)) (Common.one_le_succ _)
+    Common.one_le_mul _ _ (Common.one_le_succ (num f)) (Common.one_le_succ _)
   have weak : Γ ⊢[PRAAx] le (C*x) ((C+one)*x) :=
     mul_le_mul_right x (le_add_right C one)
-  exact Common.mul_cancel_le hC (le_trans weak (successive_order Q N hQ hN))
+  exact Common.mul_cancel_le hC (le_trans weak (successive_order_at f Q N hQ hN))
 
-/-- On the common denominator of the old and new products, the decrease
-pays the old product with the single factor 257 times the argument. -/
-theorem drop_payment (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
+/-- On the common denominatorAt f of the old and new products, the decrease
+pays the old product with the stride-dependent factor times the argument. -/
+theorem drop_payment_at (f : ℕ) (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
     (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] le (numerator Q N*denominator Q (succ N)) (num 257*N*dropNumerator Q N) := by
-  let C := num 128*succ N
-  let x := numerator Q (succ N)*denominator Q N
-  let y := numerator Q N*denominator Q (succ N)
-  let g := dropNumerator Q N
-  have sh : Γ ⊢[PRAAx] y ≐ x+g := eq_add_of_le (cross_decreases Q N hQ hN)
-  have hs : Γ ⊢[PRAAx] le ((C+one)*x) (C*y) := successive_order Q N hQ hN
+    Γ ⊢[PRAAx] le (numeratorAt f Q N*denominatorAt f Q (succ N)) (succ (two*succ (num f))*N*dropNumeratorAt f Q N) := by
+  let C := succ (num f)*succ N
+  let x := numeratorAt f Q (succ N)*denominatorAt f Q N
+  let y := numeratorAt f Q N*denominatorAt f Q (succ N)
+  let g := dropNumeratorAt f Q N
+  have sh : Γ ⊢[PRAAx] y ≐ x+g := eq_add_of_le (cross_decreases_at f Q N hQ hN)
+  have hs : Γ ⊢[PRAAx] le ((C+one)*x) (C*y) := successive_order_at f Q N hQ hN
   have mid : Γ ⊢[PRAAx] le y ((C+one)*g) := by
     have e := natEq sh
     ipra_le sl hs using
       linear_combination -(𝔞 C+1)*e
-  have fac : Γ ⊢[PRAAx] le (C+one) (num 257*N) := by
+  have fac : Γ ⊢[PRAAx] le (C+one) (succ (two*succ (num f))*N) := by
     dsimp only [C]
-    ipra_le 129*sl hN
+    ipra_le 𝔞(succ (num f)+one)*sl hN
   exact le_trans mid (mul_le_mul_right g fac)
 
 /-- The residual product as an exact positive-axis Gaussian rational. -/
-def value (Q N : PTm n) : PTm n := radiusPoint (numerator Q N) (denominator Q N)
+def valueAt (f : ℕ) (Q N : PTm n) : PTm n := radiusPoint (numeratorAt f Q N) (denominatorAt f Q N)
 
-def dropValue (Q N : PTm n) : PTm n := radiusPoint (dropNumerator Q N) (dropDenominator Q N)
+def dropValueAt (f : ℕ) (Q N : PTm n) : PTm n := radiusPoint (dropNumeratorAt f Q N) (dropDenominatorAt f Q N)
 
-ipra_subst value [GaussianDominantPairAlgebra.subst_radiusPoint]
-ipra_subst dropValue [GaussianDominantPairAlgebra.subst_radiusPoint]
+ipra_subst valueAt [GaussianDominantPairAlgebra.subst_radiusPoint]
+ipra_subst dropValueAt [GaussianDominantPairAlgebra.subst_radiusPoint]
 
-theorem drop_den_positive (Q N : PTm n) : Γ ⊢[PRAAx] le one (dropDenominator Q N) :=
-  positive_product _ _ (denominator_positive Q N) (denominator_positive Q (succ N))
+theorem drop_den_positive_at (f : ℕ) (Q N : PTm n) : Γ ⊢[PRAAx] le one (dropDenominatorAt f Q N) :=
+  positive_product _ _ (denominator_positive_at f Q N) (denominator_positive_at f Q (succ N))
 
 /-- The cleared decrease is the exact gap between the successive
 positive-axis values in the original rational arithmetic. -/
-theorem value_succ_add_drop (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] qadd (value Q (succ N)) (dropValue Q N) ≐ value Q N := by
-  let P := numerator Q N
-  let B := denominator Q N
-  let U := numerator Q (succ N)
-  let C := denominator Q (succ N)
-  let G := dropNumerator Q N
-  let E := dropDenominator Q N
-  have hB := denominator_positive (Γ := Γ) Q N
-  have hC := denominator_positive (Γ := Γ) Q (succ N)
-  have hE := drop_den_positive (Γ := Γ) Q N
-  have repOld := rescale_to (value Q N) (radiusNumerator P) B C E (radius_represents P B hB) (.eqRefl E)
-  have repNew := rescale_to (value Q (succ N)) (radiusNumerator U) C B E (radius_represents U C hC) (mul_comm _ _)
+theorem value_succ_add_drop_at (f : ℕ) (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] qadd (valueAt f Q (succ N)) (dropValueAt f Q N) ≐ valueAt f Q N := by
+  let P := numeratorAt f Q N
+  let B := denominatorAt f Q N
+  let U := numeratorAt f Q (succ N)
+  let C := denominatorAt f Q (succ N)
+  let G := dropNumeratorAt f Q N
+  let E := dropDenominatorAt f Q N
+  have hB := denominator_positive_at (Γ := Γ) f Q N
+  have hC := denominator_positive_at (Γ := Γ) f Q (succ N)
+  have hE := drop_den_positive_at (Γ := Γ) f Q N
+  have repOld := rescale_to (valueAt f Q N) (radiusNumerator P) B C E (radius_represents P B hB) (.eqRefl E)
+  have repNew := rescale_to (valueAt f Q (succ N)) (radiusNumerator U) C B E (radius_represents U C hC) (mul_comm _ _)
   have rep := qadd_represents _ _ _ _ E hE repNew (radius_represents G E hE)
-  have sh : Γ ⊢[PRAAx] P*C ≐ U*B+G := eq_add_of_le (cross_decreases Q N hQ hN)
+  have sh : Γ ⊢[PRAAx] P*C ≐ U*B+G := eq_add_of_le (cross_decreases_at f Q N hQ hN)
   have eq : Γ ⊢[PRAAx] equal (add (scale B (radiusNumerator U)) (radiusNumerator G))
       (scale C (radiusNumerator P)) := by
     apply equal_of_values
@@ -191,95 +191,95 @@ open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianReciprocalHorner (qadd_commutative qadd_zero_right)
 open GaussianPositiveRealArithmetic (positive positiveTerms positive_from_representation positive_sum)
 
-theorem value_positive (Q N : PTm n) : Γ ⊢[PRAAx] positive (value Q N) :=
-  positive_from_representation _ _ _ (ofGaussian_canonical _ _ (denominator_positive Q N))
-    (denominator_positive Q N) (radius_represents _ _ (denominator_positive Q N))
+theorem value_positive_at (f : ℕ) (Q N : PTm n) : Γ ⊢[PRAAx] positive (valueAt f Q N) :=
+  positive_from_representation _ _ _ (ofGaussian_canonical _ _ (denominator_positive_at f Q N))
+    (denominator_positive_at f Q N) (radius_represents _ _ (denominator_positive_at f Q N))
 
-theorem drop_positive (Q N : PTm n) : Γ ⊢[PRAAx] positive (dropValue Q N) :=
-  positive_from_representation _ _ _ (ofGaussian_canonical _ _ (drop_den_positive Q N))
-    (drop_den_positive Q N) (radius_represents _ _ (drop_den_positive Q N))
+theorem drop_positive_at (f : ℕ) (Q N : PTm n) : Γ ⊢[PRAAx] positive (dropValueAt f Q N) :=
+  positive_from_representation _ _ _ (ofGaussian_canonical _ _ (drop_den_positive_at f Q N))
+    (drop_den_positive_at f Q N) (radius_represents _ _ (drop_den_positive_at f Q N))
 
-theorem value_one (Q : PTm n) : Γ ⊢[PRAAx] value Q one ≐ qone := by
+theorem value_one_at (f : ℕ) (Q : PTm n) : Γ ⊢[PRAAx] valueAt f Q one ≐ qone := by
   have hz : Γ ⊢[PRAAx] meshLength one Q ≐ zero :=
     (congrMonus (Common.mul_one_right Q) (.eqRefl Q)).eqTrans (monus_self Q)
-  have pz : Γ ⊢[PRAAx] numerator Q one ≐ one := by
-    have e : Γ ⊢[PRAAx] strideProduct (num 128*Q) (meshLength one Q) ≐ strideProduct (num 128*Q) zero := by
-      ipra_congr (strideProduct (var 0) (var 1) : PTm 2) with [.eqRefl _,hz]
-    exact e.eqTrans (stride_zero _)
-  have dz : Γ ⊢[PRAAx] denominator Q one ≐ one := by
-    have e : Γ ⊢[PRAAx] strideProduct (num 128*Q+one) (meshLength one Q) ≐ strideProduct (num 128*Q+one) zero := by
-      ipra_congr (strideProduct (var 0) (var 1) : PTm 2) with [.eqRefl _,hz]
-    exact e.eqTrans (stride_zero _)
+  have pz : Γ ⊢[PRAAx] numeratorAt f Q one ≐ one := by
+    have e : Γ ⊢[PRAAx] strideProductAt f (succ (num f)*Q) (meshLength one Q) ≐ strideProductAt f (succ (num f)*Q) zero := by
+      ipra_congr (strideProductAt f (var 0) (var 1) : PTm 2) with [.eqRefl _,hz]
+    exact e.eqTrans (stride_zero_at f _)
+  have dz : Γ ⊢[PRAAx] denominatorAt f Q one ≐ one := by
+    have e : Γ ⊢[PRAAx] strideProductAt f (succ (num f)*Q+one) (meshLength one Q) ≐ strideProductAt f (succ (num f)*Q+one) zero := by
+      ipra_congr (strideProductAt f (var 0) (var 1) : PTm 2) with [.eqRefl _,hz]
+    exact e.eqTrans (stride_zero_at f _)
   exact (GaussianDominantPairAlgebra.radius_congr pz dz).eqTrans GaussianDominantPairAlgebra.radius_one
 
-def dropBody : PTm 2 := dropValue (fstT (var 1)) (sndT (var 1)+var 0)
+def dropBodyAt (f : ℕ) : PTm 2 := dropValueAt f (fstT (var 1)) (sndT (var 1)+var 0)
 
-def sumDrop (Q N L : PTm n) : PTm n := sum dropBody L (pairT Q N)
+def sumDropAt (f : ℕ) (Q N L : PTm n) : PTm n := sum (dropBodyAt f) L (pairT Q N)
 
-ipra_subst sumDrop
+ipra_subst sumDropAt
 
-theorem drop_at (Q N i : PTm n) :
-    Γ ⊢[PRAAx] inst2 dropBody i (pairT Q N) ≐ dropValue Q (N+i) := by
-  simp only [dropBody,inst2,subst_dropValue,subst_fstT,subst_sndT,PTm.subst_add,
+theorem drop_at_at (f : ℕ) (Q N i : PTm n) :
+    Γ ⊢[PRAAx] inst2 (dropBodyAt f) i (pairT Q N) ≐ dropValueAt f Q (N+i) := by
+  simp only [dropBodyAt,inst2,subst_dropValueAt,subst_fstT,subst_sndT,PTm.subst_add,
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  ipra_congr (dropValue (var 0) (var 1) : PTm 2) with
+  ipra_congr (dropValueAt f (var 0) (var 1) : PTm 2) with
     [fst_pair Q N,congrAdd (snd_pair Q N) (.eqRefl i)]
 
-private theorem sum_step (Q N i : PTm n) :
-    Γ ⊢[PRAAx] sumDrop Q N (succ i) ≐ qadd (sumDrop Q N i) (dropValue Q (N+i)) := by
-  unfold sumDrop
-  exact (GaussianRationalFiniteSum.sum_succ dropBody i (pairT Q N)).eqTrans
-    (qadd_congr (Prf.eqRefl (sum dropBody i (pairT Q N))) (drop_at Q N i))
+private theorem sum_step_at (f : ℕ) (Q N i : PTm n) :
+    Γ ⊢[PRAAx] sumDropAt f Q N (succ i) ≐ qadd (sumDropAt f Q N i) (dropValueAt f Q (N+i)) := by
+  unfold sumDropAt
+  exact (GaussianRationalFiniteSum.sum_succ (dropBodyAt f) i (pairT Q N)).eqTrans
+    (qadd_congr (Prf.eqRefl (sum (dropBodyAt f) i (pairT Q N))) (drop_at_at f Q N i))
 
-def sumLaw (Q N L : PTm n) : Fm PTm n :=
-  qadd (sumDrop Q N L) (value Q (N+L)) ≐ value Q N
+def sumLawAt (f : ℕ) (Q N L : PTm n) : Fm PTm n :=
+  qadd (sumDropAt f Q N L) (valueAt f Q (N+L)) ≐ valueAt f Q N
 
-ipra_subst sumLaw
+ipra_subst sumLawAt
 
 /-- Exact telescoping of the positive residual drops on any finite
 window of the literal harmonic mesh. -/
-theorem sum_telescope (Q N L : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] sumLaw Q N L := by
+theorem sum_telescope_at (f : ℕ) (Q N L : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] sumLawAt f Q N L := by
   have hn : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift N) := Order.shift_one_le hN
   have hq : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift Q) := Order.shift_one_le hQ
-  have all : Γ ⊢[PRAAx] .all (sumLaw (Syn.shift Q) (Syn.shift N) (var 0)) := by
-    ipra_qfind [subst_sumLaw]
-    · unfold sumLaw
-      have last : Γ ⊢[PRAAx] value Q (N+zero) ≐ value Q N := by
-        ipra_congr (value (var 0) (var 1) : PTm 2) with [.eqRefl Q,add_zero N]
-      have zeroEq : Γ ⊢[PRAAx] sumDrop Q N zero ≐ GaussianRationalHorner.qzero :=
-        GaussianRationalFiniteSum.sum_zero dropBody (pairT Q N)
-      have can : Γ ⊢[PRAAx] GaussianRationalHorner.canonical (value Q N) :=
-        ofGaussian_canonical _ _ (denominator_positive Q N)
+  have all : Γ ⊢[PRAAx] .all (sumLawAt f (Syn.shift Q) (Syn.shift N) (var 0)) := by
+    ipra_qfind [subst_sumLawAt]
+    · unfold sumLawAt
+      have last : Γ ⊢[PRAAx] valueAt f Q (N+zero) ≐ valueAt f Q N := by
+        ipra_congr (valueAt f (var 0) (var 1) : PTm 2) with [.eqRefl Q,add_zero N]
+      have zeroEq : Γ ⊢[PRAAx] sumDropAt f Q N zero ≐ GaussianRationalHorner.qzero :=
+        GaussianRationalFiniteSum.sum_zero (dropBodyAt f) (pairT Q N)
+      have can : Γ ⊢[PRAAx] GaussianRationalHorner.canonical (valueAt f Q N) :=
+        ofGaussian_canonical _ _ (denominator_positive_at f Q N)
       exact (qadd_congr zeroEq last).eqTrans (GaussianRationalSyntheticDivision.qzero_add _ can)
-    · unfold sumLaw
+    · unfold sumLawAt
       let q := Syn.shift Q
       let k := Syn.shift N
       let i : PTm (n+1) := var 0
-      have h : (sumLaw q k i :: Γ.map Fm.shift) ⊢[PRAAx] le one (k+i) :=
+      have h : (sumLawAt f q k i :: Γ.map Fm.shift) ⊢[PRAAx] le one (k+i) :=
         le_trans hn.wk (le_add_right k i)
-      let Δ := sumLaw q k i :: Γ.map Fm.shift
-      have endpoint : Δ ⊢[PRAAx] value q (k+succ i) ≐ value q (succ (k+i)) := by
-        ipra_congr (value (var 0) (var 1) : PTm 2) with [.eqRefl q,add_succ k i]
-      let t := sumDrop q k i
-      let a := dropValue q (k+i)
-      let b := value q (succ (k+i))
-      have expand : Δ ⊢[PRAAx] qadd (sumDrop q k (succ i)) (value q (k+succ i)) ≐ qadd (qadd t a) b :=
-        qadd_congr (sum_step q k i) endpoint
+      let Δ := sumLawAt f q k i :: Γ.map Fm.shift
+      have endpoint : Δ ⊢[PRAAx] valueAt f q (k+succ i) ≐ valueAt f q (succ (k+i)) := by
+        ipra_congr (valueAt f (var 0) (var 1) : PTm 2) with [.eqRefl q,add_succ k i]
+      let t := sumDropAt f q k i
+      let a := dropValueAt f q (k+i)
+      let b := valueAt f q (succ (k+i))
+      have expand : Δ ⊢[PRAAx] qadd (sumDropAt f q k (succ i)) (valueAt f q (k+succ i)) ≐ qadd (qadd t a) b :=
+        qadd_congr (sum_step_at f q k i) endpoint
       have swap : Δ ⊢[PRAAx] qadd a b ≐ qadd b a := qadd_commutative a b
-      have reduce : Δ ⊢[PRAAx] qadd b a ≐ value q (k+i) := value_succ_add_drop q (k+i) hq.wk h
-      have ih : Δ ⊢[PRAAx] qadd t (value q (k+i)) ≐ value q k := Prf.hyp0
+      have reduce : Δ ⊢[PRAAx] qadd b a ≐ valueAt f q (k+i) := value_succ_add_drop_at f q (k+i) hq.wk h
+      have ih : Δ ⊢[PRAAx] qadd t (valueAt f q (k+i)) ≐ valueAt f q k := Prf.hyp0
       exact expand.eqTrans ((qadd_associative t a b).eqTrans
         ((qadd_congr (.eqRefl t) (swap.eqTrans reduce)).eqTrans ih))
-  simpa only [subst_sumLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE L
+  simpa only [subst_sumLawAt,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE L
 
-theorem sumDrop_positive (Q N L : PTm n) : Γ ⊢[PRAAx] positive (sumDrop Q N L) := by
+theorem sumDrop_positive_at (f : ℕ) (Q N L : PTm n) : Γ ⊢[PRAAx] positive (sumDropAt f Q N L) := by
   apply positive_sum
   refine .allI (.impI ?_)
-  have e := drop_at (Γ := lt (var 0) (Syn.shift L) :: Γ.map Fm.shift)
+  have e := drop_at_at f (Γ := lt (var 0) (Syn.shift L) :: Γ.map Fm.shift)
     (Syn.shift Q) (Syn.shift N) (var 0)
   simpa only [Syn.shift,subst_pairT] using
-    GaussianPositiveRealArithmetic.positive_congr e.eqSymm (drop_positive _ _)
+    GaussianPositiveRealArithmetic.positive_congr e.eqSymm (drop_positive_at f _ _)
 
 open RationalCubeMidpoint (fraction fraction_represents)
 open RationalArgmin (rationalLE left rationalLE_congr)
@@ -315,39 +315,123 @@ private theorem bounded_complement (x y : PTm n)
     (rationalLE_congr ez top compare)
 
 /-- The sum of all residual drops starting at one is at most one. -/
-theorem sumDrop_bounded_one (Q L : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) :
-    Γ ⊢[PRAAx] bounded (sumDrop Q one L) one one :=
-  bounded_complement _ _ (GaussianRationalFiniteSum.sum_canonical dropBody L (pairT Q one))
-    (sumDrop_positive Q one L) (value_positive Q (one+L))
-    ((sum_telescope Q one L hQ (le_refl one)).eqTrans (value_one Q))
+theorem sumDrop_bounded_one_at (f : ℕ) (Q L : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) :
+    Γ ⊢[PRAAx] bounded (sumDropAt f Q one L) one one :=
+  bounded_complement _ _ (GaussianRationalFiniteSum.sum_canonical (dropBodyAt f) L (pairT Q one))
+    (sumDrop_positive_at f Q one L) (value_positive_at f Q (one+L))
+    ((sum_telescope_at f Q one L hQ (le_refl one)).eqTrans (value_one_at f Q))
 
-theorem value_bounded_one (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] bounded (value Q N) one one := by
+theorem value_bounded_one_at (f : ℕ) (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] bounded (valueAt f Q N) one one := by
   let L := pred N
   have eN : Γ ⊢[PRAAx] one+L ≐ N :=
     (add_comm _ _).eqTrans ((succ_eq_add_one L).eqSymm.eqTrans (Common.pos_of_one_le hN).eqSymm)
-  have e : Γ ⊢[PRAAx] value Q (one+L) ≐ value Q N := by
-    ipra_congr (value (var 0) (var 1) : PTm 2) with [.eqRefl Q,eN]
-  have join : Γ ⊢[PRAAx] qadd (value Q N) (sumDrop Q one L) ≐ qone :=
+  have e : Γ ⊢[PRAAx] valueAt f Q (one+L) ≐ valueAt f Q N := by
+    ipra_congr (valueAt f (var 0) (var 1) : PTm 2) with [.eqRefl Q,eN]
+  have join : Γ ⊢[PRAAx] qadd (valueAt f Q N) (sumDropAt f Q one L) ≐ qone :=
     (qadd_commutative _ _).eqTrans ((qadd_congr (.eqRefl _) e.eqSymm).eqTrans
-      ((sum_telescope Q one L hQ (le_refl one)).eqTrans (value_one Q)))
-  exact bounded_complement _ _ (ofGaussian_canonical _ _ (denominator_positive Q N))
-    (value_positive Q N) (sumDrop_positive Q one L) join
+      ((sum_telescope_at f Q one L hQ (le_refl one)).eqTrans (value_one_at f Q)))
+  exact bounded_complement _ _ (ofGaussian_canonical _ _ (denominator_positive_at f Q N))
+    (value_positive_at f Q N) (sumDrop_positive_at f Q one L) join
 
-theorem numerator_le_denominator (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] le (numerator Q N) (denominator Q N) := by
-  let P := numerator Q N
-  let B := denominator Q N
-  have hp := denominator_positive (Γ := Γ) Q N
+theorem numerator_le_denominator_at (f : ℕ) (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] le (numeratorAt f Q N) (denominatorAt f Q N) := by
+  let P := numeratorAt f Q N
+  let B := denominatorAt f Q N
+  have hp := denominator_positive_at (Γ := Γ) f Q N
   have hc : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq (radiusNumerator P) ≐ P*P := by
     apply deriveNat
     simp only [radiusNumerator,ComplexLogarithmRemainder.normSq_code,ZT.toZ_ofNat]
     ipra_simps
     ring
-  have h := GaussianRationalMetric.bounded_to_cleared (value Q N) (radiusNumerator P) B one one
-    hp (le_refl one) (radius_represents P B hp) (value_bounded_one Q N hQ hN)
+  have h := GaussianRationalMetric.bounded_to_cleared (valueAt f Q N) (radiusNumerator P) B one one
+    hp (le_refl one) (radius_represents P B hp) (value_bounded_one_at f Q N hQ hN)
   exact Common.le_of_sq_le (le_congr ((by ipra_ring : Γ ⊢[PRAAx]
     (one*one)*ComplexLogarithmRemainder.normSq (radiusNumerator P) ≐
     ComplexLogarithmRemainder.normSq (radiusNumerator P)).eqTrans hc) (by ipra_ring) h)
+
+def numerator (Q N : PTm n) : PTm n := gainNumerator Q (meshLength N Q)
+def denominator (Q N : PTm n) : PTm n := gainDenominator Q (meshLength N Q)
+def dropNumerator (Q N : PTm n) : PTm n :=
+  monus (numerator Q N*denominator Q (succ N)) (numerator Q (succ N)*denominator Q N)
+def dropDenominator (Q N : PTm n) : PTm n := denominator Q N*denominator Q (succ N)
+def value (Q N : PTm n) : PTm n := radiusPoint (numerator Q N) (denominator Q N)
+def dropValue (Q N : PTm n) : PTm n := radiusPoint (dropNumerator Q N) (dropDenominator Q N)
+def dropBody : PTm 2 := dropValue (fstT (var 1)) (sndT (var 1)+var 0)
+def sumDrop (Q N L : PTm n) : PTm n := sum dropBody L (pairT Q N)
+def sumLaw (Q N L : PTm n) : Fm PTm n := qadd (sumDrop Q N L) (value Q (N+L)) ≐ value Q N
+
+ipra_subst numerator [NonprincipalOuterExponentialTelescope.subst_gainNumerator,meshLength]
+ipra_subst denominator [NonprincipalOuterExponentialTelescope.subst_gainDenominator,meshLength]
+ipra_subst dropNumerator
+ipra_subst dropDenominator
+ipra_subst value [GaussianDominantPairAlgebra.subst_radiusPoint]
+ipra_subst dropValue [GaussianDominantPairAlgebra.subst_radiusPoint]
+ipra_subst sumDrop
+ipra_subst sumLaw
+
+theorem denominator_positive (Q N : PTm n) : Γ ⊢[PRAAx] le one (denominator Q N) :=
+  denominator_positive_at 127 Q N
+
+theorem numerator_succ (Q N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] numerator Q (succ N) ≐ numerator Q N*gainNumerator (Q*N) Q :=
+  numerator_succ_at 127 Q N hN
+
+theorem denominator_succ (Q N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] denominator Q (succ N) ≐ denominator Q N*gainDenominator (Q*N) Q :=
+  denominator_succ_at 127 Q N hN
+
+theorem cross_decreases (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
+    (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] le (numerator Q (succ N)*denominator Q N)
+      (numerator Q N*denominator Q (succ N)) :=
+  cross_decreases_at 127 Q N hQ hN
+
+theorem drop_payment (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
+    (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] le (numerator Q N*denominator Q (succ N)) (num 257*N*dropNumerator Q N) :=
+  by
+  have h := drop_payment_at 127 Q N hQ hN
+  exact le_congr (.eqRefl _)
+    (congrMul (congrMul (by ipra_ring) (.eqRefl N)) (.eqRefl (dropNumerator Q N))) h
+
+theorem drop_den_positive (Q N : PTm n) : Γ ⊢[PRAAx] le one (dropDenominator Q N) :=
+  drop_den_positive_at 127 Q N
+
+theorem value_succ_add_drop (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] qadd (value Q (succ N)) (dropValue Q N) ≐ value Q N :=
+  value_succ_add_drop_at 127 Q N hQ hN
+
+theorem value_positive (Q N : PTm n) : Γ ⊢[PRAAx] positive (value Q N) :=
+  value_positive_at 127 Q N
+
+theorem drop_positive (Q N : PTm n) : Γ ⊢[PRAAx] positive (dropValue Q N) :=
+  drop_positive_at 127 Q N
+
+theorem value_one (Q : PTm n) : Γ ⊢[PRAAx] value Q one ≐ qone :=
+  value_one_at 127 Q
+
+theorem drop_at (Q N i : PTm n) :
+    Γ ⊢[PRAAx] inst2 dropBody i (pairT Q N) ≐ dropValue Q (N+i) :=
+  drop_at_at 127 Q N i
+
+theorem sum_telescope (Q N L : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] sumLaw Q N L :=
+  sum_telescope_at 127 Q N L hQ hN
+
+theorem sumDrop_positive (Q N L : PTm n) : Γ ⊢[PRAAx] positive (sumDrop Q N L) :=
+  sumDrop_positive_at 127 Q N L
+
+theorem sumDrop_bounded_one (Q L : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) :
+    Γ ⊢[PRAAx] bounded (sumDrop Q one L) one one :=
+  sumDrop_bounded_one_at 127 Q L hQ
+
+theorem value_bounded_one (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] bounded (value Q N) one one :=
+  value_bounded_one_at 127 Q N hQ hN
+
+theorem numerator_le_denominator (Q N : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] le (numerator Q N) (denominator Q N) :=
+  numerator_le_denominator_at 127 Q N hQ hN
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalOuterGainDrop

@@ -31,11 +31,11 @@ open GaussianRationalMetric (bounded bounded_of_same_denominator distanceBounded
 open GaussianRationalPowerDifference (distance_refl_zero product_difference)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_sum power qone)
 open GaussianScalarExponentialDiagonal (coefficient coefficient_canonical coefficient_congr coefficient_zero)
-open NonprincipalOuterExponentialStep (outerScale)
-open NonprincipalOuterExponentialTelescope (gainNumerator gainDenominator stride_positive)
-open NonprincipalOuterLogIncrement (commonBase commonDenominator commonJump common_denominator_positive
-  scaled_log_common_representations scaled_log_increment_bound)
-open NonprincipalOuterMeshExponential (meshLength scaledLog scaled_log_positive scaled_mesh_scalar_sum_order)
+open NonprincipalOuterExponentialStep (outerScale outerScaleAt)
+open NonprincipalOuterExponentialTelescope (gainNumerator gainDenominator gainNumeratorAt gainDenominatorAt stride_positive_at)
+open NonprincipalOuterLogIncrement (commonDenominatorAt commonJumpAt common_denominator_positive_at
+  scaled_log_common_representations_at scaled_log_increment_bound_at)
+open NonprincipalOuterMeshExponential (meshLength scaledLogAt scaled_log_positive_at scaled_mesh_scalar_sum_order_at)
 open NonprincipalPositiveCoefficientIncrement (coefficient_distance_of_order)
 open NonprincipalTaylorUnitWeight (scaled_weight_distance unsignedScaledWeight)
 open NonprincipalTaylorWeightBounds (weight)
@@ -44,58 +44,58 @@ open RationalCubeMidpoint (fraction)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def gainNum (N Q : PTm n) : PTm n := gainNumerator Q (meshLength N Q)
-def gainDen (N Q : PTm n) : PTm n := gainDenominator Q (meshLength N Q)
+def gainNumAt (f : ℕ) (N Q : PTm n) : PTm n := gainNumeratorAt f Q (meshLength N Q)
+def gainDenAt (f : ℕ) (N Q : PTm n) : PTm n := gainDenominatorAt f Q (meshLength N Q)
 
-private theorem gain_positive (N Q : PTm n) : Γ ⊢[PRAAx] le one (gainDen N Q) :=
-  stride_positive _ _ (le_add_left one _)
+private theorem gain_positive_at (f : ℕ) (N Q : PTm n) : Γ ⊢[PRAAx] le one (gainDenAt f N Q) :=
+  stride_positive_at f _ _ (le_add_left one _)
 
-private theorem factorial_order (N Q a j : PTm n) (hN : Γ ⊢[PRAAx] le one N)
+private theorem factorial_order_at (f : ℕ) (N Q a j : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hQ : Γ ⊢[PRAAx] le one Q) : Γ ⊢[PRAAx]
-    rationalLE (fstT (coefficient (scaledLog N Q a) j))
-      (fraction (pw N (succ a)*gainNum N Q) (gainDen N Q)) :=
+    rationalLE (fstT (coefficient (scaledLogAt f N Q a) j))
+      (fraction (pw N (succ a)*gainNumAt f N Q) (gainDenAt f N Q)) :=
   transitive (GaussianPositiveExponentialTermBound.original_term_le _ j j
-    (scaled_log_positive N Q a hN) (le_refl _)) (scaled_mesh_scalar_sum_order N Q a j hN hQ)
+    (scaled_log_positive_at f N Q a hN) (le_refl _)) (scaled_mesh_scalar_sum_order_at f N Q a j hN hQ)
 
-private theorem factorial_bound (N Q a j : PTm n) (hN : Γ ⊢[PRAAx] le one N)
+private theorem factorial_bound_at (f : ℕ) (N Q a j : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hQ : Γ ⊢[PRAAx] le one Q) : Γ ⊢[PRAAx]
-    bounded (coefficient (scaledLog N Q a) j) (pw N (succ a)*gainNum N Q) (gainDen N Q) :=
+    bounded (coefficient (scaledLogAt f N Q a) j) (pw N (succ a)*gainNumAt f N Q) (gainDenAt f N Q) :=
   (GaussianPositiveAxisBound.bounded_iff_scalar_le _ _ _ (coefficient_canonical _ _)
-    (positive_coefficient _ _ (scaled_log_positive N Q a hN)) (gain_positive N Q)).iffMpr
-    (factorial_order N Q a j hN hQ)
+    (positive_coefficient _ _ (scaled_log_positive_at f N Q a hN)) (gain_positive_at f N Q)).iffMpr
+    (factorial_order_at f N Q a j hN hQ)
 
-private theorem factorial_distance_succ (N Q a j : PTm n) (hN : Γ ⊢[PRAAx] le one N)
+private theorem factorial_distance_succ_at (f : ℕ) (N Q a j : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hQ : Γ ⊢[PRAAx] le one Q) : Γ ⊢[PRAAx]
-    distanceBounded (coefficient (scaledLog (succ N) Q a) (succ j)) (coefficient (scaledLog N Q a) (succ j))
-      (succ a*(pw (succ N) (succ a)*gainNum (succ N) Q)) (N*gainDen (succ N) Q) := by
-  let H := commonJump N Q a
-  let D := commonDenominator N Q
-  let P := pw (succ N) (succ a)*gainNum (succ N) Q
-  let E := gainDen (succ N) Q
-  have hD := common_denominator_positive (Γ := Γ) N Q
-  have hE : Γ ⊢[PRAAx] le one E := gain_positive _ _
-  have rep := scaled_log_common_representations N Q a hN
+    distanceBounded (coefficient (scaledLogAt f (succ N) Q a) (succ j)) (coefficient (scaledLogAt f N Q a) (succ j))
+      (succ a*(pw (succ N) (succ a)*gainNumAt f (succ N) Q)) (N*gainDenAt f (succ N) Q) := by
+  let H := commonJumpAt f N Q a
+  let D := commonDenominatorAt f N Q
+  let P := pw (succ N) (succ a)*gainNumAt f (succ N) Q
+  let E := gainDenAt f (succ N) Q
+  have hD := common_denominator_positive_at (Γ := Γ) f N Q
+  have hE : Γ ⊢[PRAAx] le one E := gain_positive_at f _ _
+  have rep := scaled_log_common_representations_at f N Q a hN
   have hd := coefficient_distance_of_order _ _ _ H D j P E (qmul_canonical _ _) (qmul_canonical _ _)
     hD hE rep.andE₁ rep.andE₂
-    (factorial_order (succ N) Q a j (Common.one_le_succ N) hQ)
+    (factorial_order_at f (succ N) Q a j (Common.one_le_succ N) hQ)
   have pay : Γ ⊢[PRAAx] le ((H*P)*(N*E)) ((succ a*P)*(D*E)) :=
-    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (P*E) (scaled_log_increment_bound N Q a hQ))
+    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (P*E) (scaled_log_increment_bound_at f N Q a hQ))
   exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ hD hE) (positive_product _ _ hN hE) pay hd
 
-private theorem factorial_distance (N Q a j : PTm n) (hN : Γ ⊢[PRAAx] le one N)
+private theorem factorial_distance_at (f : ℕ) (N Q a j : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hQ : Γ ⊢[PRAAx] le one Q) : Γ ⊢[PRAAx]
-    distanceBounded (coefficient (scaledLog (succ N) Q a) j) (coefficient (scaledLog N Q a) j)
-      (succ a*(pw (succ N) (succ a)*gainNum (succ N) Q)) (N*gainDen (succ N) Q) := by
+    distanceBounded (coefficient (scaledLogAt f (succ N) Q a) j) (coefficient (scaledLogAt f N Q a) j)
+      (succ a*(pw (succ N) (succ a)*gainNumAt f (succ N) Q)) (N*gainDenAt f (succ N) Q) := by
   refine .orE (lt_or_eq_of_le (zero_le j)) ?_ ?_
   · have e : lt zero j :: Γ ⊢[PRAAx] j ≐ succ (pred j) := Common.pos_of_one_le Prf.hyp0
     exact distance_congr (coefficient_congr (.eqRefl _) e.eqSymm)
       (coefficient_congr (.eqRefl _) e.eqSymm) (.eqRefl _) (.eqRefl _)
-      (factorial_distance_succ N Q a (pred j) hN.wk hQ.wk)
+      (factorial_distance_succ_at f N Q a (pred j) hN.wk hQ.wk)
   · exact distance_radius_mono_same
-      (positive_product _ _ hN.wk (gain_positive _ _)) (zero_le _)
+      (positive_product _ _ hN.wk (gain_positive_at f _ _)) (zero_le _)
       (distance_congr ((coefficient_zero _).eqSymm.eqTrans (coefficient_congr (.eqRefl _) Prf.hyp0))
         ((coefficient_zero _).eqSymm.eqTrans (coefficient_congr (.eqRefl _) Prf.hyp0)) (.eqRefl _) (.eqRefl _)
-        (distance_refl_zero qone _ (positive_product _ _ hN.wk (gain_positive _ _))))
+        (distance_refl_zero qone _ (positive_product _ _ hN.wk (gain_positive_at f _ _))))
 
 private def inverseAnchor (N a : PTm n) : PTm n := ofGaussian oneCode (pw N (succ a))
 
@@ -144,35 +144,35 @@ private theorem inverse_anchor_bound (N a : PTm n) (hN : Γ ⊢[PRAAx] le one N)
 
 /-- Both contributions to the unsigned weight variation retain their
 respective mesh residual factors. -/
-theorem radial_weight_distance (N Q a j : PTm n) (hN : Γ ⊢[PRAAx] le one N)
+theorem radial_weight_distance_at (f : ℕ) (N Q a j : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hQ : Γ ⊢[PRAAx] le one Q) : Γ ⊢[PRAAx]
-    distanceBounded (NonprincipalOuterMeshExponential.radialWeight N Q a j)
-      (NonprincipalOuterMeshExponential.radialWeight (succ N) Q a j)
-      (succ a*(gainNum N Q*gainDen (succ N) Q+gainNum (succ N) Q*gainDen N Q))
-      (N*gainDen N Q*gainDen (succ N) Q) := by
+    distanceBounded (NonprincipalOuterMeshExponential.radialWeightAt f N Q a j)
+      (NonprincipalOuterMeshExponential.radialWeightAt f (succ N) Q a j)
+      (succ a*(gainNumAt f N Q*gainDenAt f (succ N) Q+gainNumAt f (succ N) Q*gainDenAt f N Q))
+      (N*gainDenAt f N Q*gainDenAt f (succ N) Q) := by
   let U := pw N (succ a)
   let V := pw (succ N) (succ a)
-  let P := gainNum N Q
-  let D := gainDen N Q
-  let P' := gainNum (succ N) Q
-  let D' := gainDen (succ N) Q
-  let x := coefficient (scaledLog N Q a) j
-  let y := coefficient (scaledLog (succ N) Q a) j
+  let P := gainNumAt f N Q
+  let D := gainDenAt f N Q
+  let P' := gainNumAt f (succ N) Q
+  let D' := gainDenAt f (succ N) Q
+  let x := coefficient (scaledLogAt f N Q a) j
+  let y := coefficient (scaledLogAt f (succ N) Q a) j
   let r := inverseAnchor N a
   let s := inverseAnchor (succ N) a
-  have hd : Γ ⊢[PRAAx] le one D := gain_positive _ _
-  have hd' : Γ ⊢[PRAAx] le one D' := gain_positive _ _
+  have hd : Γ ⊢[PRAAx] le one D := gain_positive_at f _ _
+  have hd' : Γ ⊢[PRAAx] le one D' := gain_positive_at f _ _
   have hNd := positive_product _ _ hN hd
   have hNd' := positive_product _ _ hN hd'
   have hU := power_positive N (succ a) hN
   have hV := power_positive (Γ := Γ) (succ N) (succ a) (Common.one_le_succ N)
   have raw1 := bounded_product _ _ _ _ _ _ (positive_product _ _ hU (Common.one_le_succ N)) hd
-    (inverse_anchor_distance N a hN) (factorial_bound N Q a j hN hQ)
+    (inverse_anchor_distance N a hN) (factorial_bound_at f N Q a j hN hQ)
   have term1 : Γ ⊢[PRAAx] bounded (qmul (qsub r s) x) (succ a*P) (N*D) :=
     bounded_radius_mono _ _ _ _ _ (positive_product _ _ (positive_product _ _ hU (Common.one_le_succ N)) hd) hNd
       (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (succ a*P*U*D) (le_succ_self N))) raw1
-  have f := distance_symmetric _ _ _ _ hNd' (factorial_distance N Q a j hN hQ)
-  have raw2 := bounded_product _ _ _ _ _ _ hV hNd' (inverse_anchor_bound (succ N) a (Common.one_le_succ N)) f
+  have reverse := distance_symmetric _ _ _ _ hNd' (factorial_distance_at f N Q a j hN hQ)
+  have raw2 := bounded_product _ _ _ _ _ _ hV hNd' (inverse_anchor_bound (succ N) a (Common.one_le_succ N)) reverse
   have term2 : Γ ⊢[PRAAx] bounded (qmul s (qsub x y)) (succ a*P') (N*D') :=
     bounded_radius_mono _ _ _ _ _ (positive_product _ _ hV hNd') hNd'
       (le_congr (by ipra_ring) (by ipra_ring) (le_refl (succ a*P'*(N*D')*V))) raw2
@@ -185,16 +185,36 @@ theorem radial_weight_distance (N Q a j : PTm n) (hN : Γ ⊢[PRAAx] le one N)
 
 /-- Consecutive original signed weights at the report outer scale,
 with the degree open and a contribution from each residual factor. -/
+theorem literal_scaled_weight_distance_at (f : ℕ) (p N a j : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+    let Q := GammaEulerConstantName.mesh p
+    let z := outerScaleAt (num f) a
+    Γ ⊢[PRAAx] distanceBounded
+      (qmul (power z j) (weight p (succ a) j N)) (qmul (power z j) (weight p (succ a) j (succ N)))
+      (succ a*(gainNumAt f N Q*gainDenAt f (succ N) Q+gainNumAt f (succ N) Q*gainDenAt f N Q))
+      (N*gainDenAt f N Q*gainDenAt f (succ N) Q) := by
+  let Q := GammaEulerConstantName.mesh p
+  exact scaled_weight_distance p (succ a) j N (succ N) (outerScaleAt (num f) a) _ _ hN (Common.one_le_succ N)
+    (positive_product _ _ (positive_product _ _ hN (gain_positive_at f N Q)) (gain_positive_at f (succ N) Q))
+    (radial_weight_distance_at f N Q a j hN (GammaEulerConstantName.mesh_positive p))
+
+def gainNum (N Q : PTm n) : PTm n := gainNumerator Q (meshLength N Q)
+def gainDen (N Q : PTm n) : PTm n := gainDenominator Q (meshLength N Q)
+
+theorem radial_weight_distance (N Q a j : PTm n) (hN : Γ ⊢[PRAAx] le one N)
+    (hQ : Γ ⊢[PRAAx] le one Q) : Γ ⊢[PRAAx]
+    distanceBounded (NonprincipalOuterMeshExponential.radialWeight N Q a j)
+      (NonprincipalOuterMeshExponential.radialWeight (succ N) Q a j)
+      (succ a*(gainNum N Q*gainDen (succ N) Q+gainNum (succ N) Q*gainDen N Q))
+      (N*gainDen N Q*gainDen (succ N) Q) :=
+  radial_weight_distance_at 127 N Q a j hN hQ
+
 theorem literal_scaled_weight_distance (p N a j : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     let Q := GammaEulerConstantName.mesh p
     let z := outerScale a
     Γ ⊢[PRAAx] distanceBounded
       (qmul (power z j) (weight p (succ a) j N)) (qmul (power z j) (weight p (succ a) j (succ N)))
       (succ a*(gainNum N Q*gainDen (succ N) Q+gainNum (succ N) Q*gainDen N Q))
-      (N*gainDen N Q*gainDen (succ N) Q) := by
-  let Q := GammaEulerConstantName.mesh p
-  exact scaled_weight_distance p (succ a) j N (succ N) (outerScale a) _ _ hN (Common.one_le_succ N)
-    (positive_product _ _ (positive_product _ _ hN (gain_positive N Q)) (gain_positive (succ N) Q))
-    (radial_weight_distance N Q a j hN (GammaEulerConstantName.mesh_positive p))
+      (N*gainDen N Q*gainDen (succ N) Q) :=
+  literal_scaled_weight_distance_at 127 p N a j hN
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalOuterTaylorVariation

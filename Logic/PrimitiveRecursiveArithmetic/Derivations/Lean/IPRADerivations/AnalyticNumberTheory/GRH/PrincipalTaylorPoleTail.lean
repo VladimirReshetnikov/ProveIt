@@ -26,11 +26,11 @@ open GaussianRationalFiniteSum (multiplyBody sum_multiply)
 open GaussianRationalParameterTelescope (forward forward_at forward_sum)
 open GaussianPositiveRadiusFiniteSum (rowBounds boundBy)
 open NonprincipalOuterGainDrop
-  (numerator denominator denominator_positive dropBody dropValue dropNumerator dropDenominator drop_den_positive sumDrop)
-open NonprincipalOuterGainDyadicRate (gain_bound sum_drop_dyadic_bound)
-open NonprincipalTaylorWideWeight (radiusNumerator)
-open PrincipalTaylorPoleDefect (boundary slope defect defect_drop)
-open PrincipalTaylorPoleLinear (weightedCoefficient coefficient_gain)
+  (numeratorAt denominatorAt denominator_positive_at dropBodyAt dropValueAt dropNumeratorAt dropDenominatorAt drop_den_positive_at sumDropAt)
+open NonprincipalOuterGainDyadicRate (gain_bound_at sum_drop_dyadic_bound_at blockWidth subst_blockWidth)
+open NonprincipalTaylorWideWeight (radiusNumerator radiusNumeratorAt)
+open PrincipalTaylorPoleDefect (boundary slope defect defect_drop_at)
+open PrincipalTaylorPoleLinear (weightedCoefficient coefficient_gain_at)
 open PrincipalTaylorBoundaryWeight (bareBoundary)
 open PrincipalTaylorHarmonicIncrement (input)
 open GammaEulerConstantName (mesh mesh_positive)
@@ -146,23 +146,24 @@ private theorem defect_sum (p a z H L j : PTm n) :
 
 /-- At the explicit cutoff 2^(257 s), the full literal positive-degree
 pole suffix and its boundary change cost at most 1028 A² / 2^s. -/
-theorem pole_suffix_bound (p a z H L j s : PTm n)
+theorem pole_suffix_bound_at (f : ℕ) (p a z H L j s : PTm n)
+    (hf : Γ ⊢[PRAAx] le one (num f))
     (hc : Γ ⊢[PRAAx] canonical z)
-    (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator (succ a)) (num 128))
-    (hH : Γ ⊢[PRAAx] le (unit (num 257*s)) H) :
+    (hz : Γ ⊢[PRAAx] bounded z (radiusNumeratorAt f (succ a)) (succ (num f)))
+    (hH : Γ ⊢[PRAAx] le (unit (blockWidth f*s)) H) :
     let A := succ (succ a)
     Γ ⊢[PRAAx] bounded
       (qadd (qsub (boundary p A z (H+L) (succ j)) (boundary p A z H (succ j))) (suffix p a z H L j))
-      (num 1028*A*A) (unit s) := by
+      ((num 4*blockWidth f)*A*A) (unit s) := by
   let A := succ (succ a)
   let Q := mesh p
-  let C := num 1028*A*A
+  let C := (num 4*blockWidth f)*A*A
   let x := data p a z H j
   let y := pairT Q H
   let r := radiusPoint C one
-  let R := qmul r (sumDrop Q H L)
+  let R := qmul r (sumDropAt f Q H L)
   have posH : Γ ⊢[PRAAx] le one H := le_trans (unit_positive _) hH
-  have rows : Γ ⊢[PRAAx] rowBounds defectBody (multiplyBody dropBody) L x (pairT r y) := by
+  have rows : Γ ⊢[PRAAx] rowBounds defectBody (multiplyBody (dropBodyAt f)) L x (pairT r y) := by
     refine .allI (.impI ?_)
     let t (v : PTm n) : PTm (n+1) := Syn.shift v
     let i : PTm (n+1) := var 0
@@ -170,19 +171,22 @@ theorem pole_suffix_bound (p a z H L j s : PTm n)
     let m := t H+i
     let q := mesh (t p)
     let u := succ (succ (t a))
-    let c := num 1028*u*u
-    let Y := dropDenominator q m
-    let G := dropNumerator q m
+    let c := (num 4*blockWidth f)*u*u
+    let Y := dropDenominatorAt f q m
+    let G := dropNumeratorAt f q m
     have hm : Δ ⊢[PRAAx] le one m := le_trans (Order.shift_one_le posH).wk (le_add_right _ _)
-    have hz' : Δ ⊢[PRAAx] bounded (t z) (radiusNumerator (succ (t a))) (num 128) := by
+    have hz' : Δ ⊢[PRAAx] bounded (t z) (radiusNumeratorAt f (succ (t a))) (succ (num f)) := by
       simpa only [Δ,t,Syn.shift,Fm.shift,GaussianRationalMetric.subst_bounded,
-        NonprincipalTaylorWideWeight.subst_radiusNumerator,ConciseIPRA.PTm.subst_succ,PTm.subst_num] using hz.shift.wk
+        NonprincipalTaylorWideWeight.subst_radiusNumeratorAt,ConciseIPRA.PTm.subst_succ,PTm.subst_num] using hz.shift.wk
     have hc' : Δ ⊢[PRAAx] canonical (t z) := by
       simpa only [Δ,t,Syn.shift,Fm.shift,GaussianRationalHorner.subst_canonical] using hc.shift.wk
-    have value := defect_drop (t p) (t a) (t z) m (t j) hm hc' hz'
+    have hf' : Δ ⊢[PRAAx] le one (num f) := by
+      simpa only [Δ,Syn.shift,Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,
+        PTm.subst_num] using hf.shift.wk
+    have value := defect_drop_at f (t p) (t a) (t z) m (t j) hf' hm hc' hz'
     let lhs := defect (t p) (t a) (t z) m (t j)
-    let rhs := qmul (radiusPoint c one) (dropValue q m)
-    have denom := drop_den_positive (Γ := Δ) q m
+    let rhs := qmul (radiusPoint c one) (dropValueAt f q m)
+    have denom := drop_den_positive_at (Γ := Δ) f q m
     have read : Δ ⊢[PRAAx] rhs ≐ radiusPoint (c*G) Y :=
       (GaussianDominantPairAlgebra.radius_multiply c one G Y (le_refl _) denom).eqTrans
         (GaussianDominantPairAlgebra.radius_congr (.eqRefl _) (one_mul _))
@@ -193,21 +197,21 @@ theorem pole_suffix_bound (p a z H L j s : PTm n)
       simp only [GaussianDominantPairAlgebra.radiusNumerator,ComplexLogarithmRemainder.eval_re_code]
     have major := GaussianPositiveRadiusFiniteSum.from_representation lhs _ _ _ denom
       (GaussianPositiveExponentialTermBound.actual_positive_fraction _ _ denom) rep value
-    have right := (GaussianRationalFiniteSum.multiply_body_at (Γ := Δ) dropBody (radiusPoint c one) i (pairT q (t H))).eqTrans
-      (qmul_congr (.eqRefl _) (NonprincipalOuterGainDrop.drop_at q (t H) i))
+    have right := (GaussianRationalFiniteSum.multiply_body_at (Γ := Δ) (dropBodyAt f) (radiusPoint c one) i (pairT q (t H))).eqTrans
+      (qmul_congr (.eqRefl _) (NonprincipalOuterGainDrop.drop_at_at f q (t H) i))
     have left := defect_at (Γ := Δ) (t p) (t a) (t z) (t H) (t j) i
     simpa only [Δ,t,Syn.shift,x,y,r,C,A,Q,i,c,q,u,subst_data,subst_pairT,subst_radiusPoint,GammaEulerConstantName.subst_mesh,
-      ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,PTm.subst_mul,PTm.subst_num,one] using
+      ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,PTm.subst_mul,PTm.subst_num,subst_blockWidth,one] using
       GaussianPositiveRadiusFiniteSum.bound_congr left.eqSymm (right.eqTrans read).eqSymm major
   have bound := GaussianPositiveRadiusFiniteSum.sum_bound _ _ _ _ _ rows
-  have rhs : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (multiplyBody dropBody) L (pairT r y) ≐ R :=
-    sum_multiply dropBody r L y
+  have rhs : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (multiplyBody (dropBodyAt f)) L (pairT r y) ≐ R :=
+    sum_multiply (dropBodyAt f) r L y
   have actual : Γ ⊢[PRAAx] boundBy (GaussianRationalFiniteSum.sum defectBody L x) R :=
     GaussianPositiveRadiusFiniteSum.bound_congr (.eqRefl _) rhs bound
   have total : Γ ⊢[PRAAx] bounded R C (unit s) :=
     bound_congr (.eqRefl _) (Common.mul_one_right C) (.eqRefl _)
       (bounded_product_one_left (unit_positive s) (radius_bounded C one (le_refl _))
-        (sum_drop_dyadic_bound Q s H L (mesh_positive p) hH))
+        (sum_drop_dyadic_bound_at f Q s H L (mesh_positive p) hH))
   have order := (GaussianPositiveAxisBound.bounded_iff_scalar_le R C (unit s)
     (GaussianRationalHorner.qmul_canonical _ _) actual.andE₁ (unit_positive s)).iffMp total
   have pay := GaussianPositiveRadiusFiniteSum.enlarge_radius _ _ _ C (unit s) zero one actual (unit_positive s)
@@ -256,29 +260,30 @@ theorem suffix_shift (p a z H L j : PTm n) :
   exact (qadd_sub_cancel U T (GaussianRationalFiniteSum.sum_canonical _ _ _)).eqSymm.eqTrans
     ((qsub_congr (first.eqSymm.eqTrans last) (.eqRefl _)).eqTrans (qadd_associative _ _ _))
 
-private theorem endpoint_cap (p a z N j s : PTm n)
+private theorem endpoint_cap_at (f : ℕ) (p a z N j s : PTm n)
+    (hf : Γ ⊢[PRAAx] le one (num f))
     (hc : Γ ⊢[PRAAx] canonical z)
-    (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator (succ a)) (num 128))
-    (hN : Γ ⊢[PRAAx] le (unit (num 257*s)) N) :
+    (hz : Γ ⊢[PRAAx] bounded z (radiusNumeratorAt f (succ a)) (succ (num f)))
+    (hN : Γ ⊢[PRAAx] le (unit (blockWidth f*s)) N) :
     let A := succ (succ a)
     Γ ⊢[PRAAx] bounded (slope p a z N j) (two*A) (unit s) := by
   let A := succ (succ a)
   let m := succ a
   let Q := mesh p
-  let G := numerator Q N
-  let D := denominator Q N
-  have hD : Γ ⊢[PRAAx] le one D := denominator_positive Q N
+  let G := numeratorAt f Q N
+  let D := denominatorAt f Q N
+  have hD : Γ ⊢[PRAAx] le one D := denominator_positive_at f Q N
   have hU := unit_positive (Γ := Γ) s
   have hpos := le_trans (unit_positive (Γ := Γ) _) hN
-  have h128 : Γ ⊢[PRAAx] le one (num 128 : PTm n) := Common.one_le_succ (num 127)
-  have narrow : Γ ⊢[PRAAx] le (radiusNumerator m*one) (A*num 128) :=
-    le_of_eq_add (d := one) (by unfold radiusNumerator A m; ipra_ring)
+  have h128 : Γ ⊢[PRAAx] le one (succ (num f) : PTm n) := Common.one_le_succ (num f)
+  have narrow : Γ ⊢[PRAAx] le (radiusNumeratorAt f m*one) (A*succ (num f)) :=
+    le_of_eq_add (d := one) (by unfold radiusNumeratorAt A m; ipra_ring)
   have hzA : Γ ⊢[PRAAx] bounded z A one :=
     GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ h128 (le_refl _) narrow hz
   have cap (k : PTm n) : Γ ⊢[PRAAx] bounded (weightedCoefficient p A z N k) one (unit s) :=
     GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hD hU
-      (le_congr (mul_comm _ _) (one_mul _).eqSymm (gain_bound Q s N (mesh_positive p) hN))
-      (coefficient_gain p m z N k hc hz hpos)
+      (le_congr (mul_comm _ _) (one_mul _).eqSymm (gain_bound_at f Q s N (mesh_positive p) hN))
+      (coefficient_gain_at f p m z N k hf hc hz hpos)
   have e₁ := bound_congr (.eqRefl _) (Common.mul_one_right m) (.eqRefl _)
     (bounded_product_one_left hU (radius_bounded m one (le_refl _)) (cap (succ j)))
   have e₂ := bound_congr (.eqRefl _) (Common.mul_one_right A) (.eqRefl _)
@@ -290,6 +295,52 @@ private theorem endpoint_cap (p a z N j s : PTm n)
 
 /-- The pole cutoff bound for the original positive-index Taylor
 suffix, with its boundary terms at H and H+L. -/
+theorem original_pole_suffix_bound_at (f : ℕ) (p a z H L j s : PTm n)
+    (hf : Γ ⊢[PRAAx] le one (num f))
+    (hc : Γ ⊢[PRAAx] canonical z)
+    (hz : Γ ⊢[PRAAx] bounded z (radiusNumeratorAt f (succ a)) (succ (num f)))
+    (hH : Γ ⊢[PRAAx] le (unit (blockWidth f*s)) H) :
+    let A := succ (succ a)
+    Γ ⊢[PRAAx] bounded
+      (qadd (qsub (boundary p A z (H+L) (succ j)) (boundary p A z H (succ j))) (suffix p a z (succ H) L j))
+      ((num 4*blockWidth f)*A*A+num 4*A) (unit s) := by
+  let A := succ (succ a)
+  let U := unit s
+  let C := (num 4*blockWidth f)*A*A
+  let F := qsub (boundary p A z (H+L) (succ j)) (boundary p A z H (succ j))
+  let E := qsub (slope p a z (H+L) j) (slope p a z H j)
+  let S := suffix p a z H L j
+  have hU : Γ ⊢[PRAAx] le one U := unit_positive s
+  have hL := le_trans hH (le_add_right H L)
+  have first : Γ ⊢[PRAAx] bounded (qadd F S) C U := pole_suffix_bound_at f p a z H L j s hf hc hz hH
+  have last : Γ ⊢[PRAAx] bounded E (two*A+two*A) U :=
+    GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ _ hU
+      (endpoint_cap_at f p a z (H+L) j s hf hc hz hL)
+      (GaussianRationalReciprocal.bounded_negative _ _ _ hU (endpoint_cap_at f p a z H j s hf hc hz hH))
+  have read : Γ ⊢[PRAAx] qadd F (suffix p a z (succ H) L j) ≐ qadd (qadd F S) E :=
+    (qadd_congr (.eqRefl _) (suffix_shift p a z H L j)).eqTrans (qadd_associative _ _ _).eqSymm
+  change Γ ⊢[PRAAx] bounded (qadd F (suffix p a z (succ H) L j)) (C+num 4*A) U
+  exact bound_congr read.eqSymm (by ipra_ring) (.eqRefl _)
+    (GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ _ hU first last)
+
+theorem pole_suffix_bound (p a z H L j s : PTm n)
+    (hc : Γ ⊢[PRAAx] canonical z)
+    (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator (succ a)) (num 128))
+    (hH : Γ ⊢[PRAAx] le (unit (num 257*s)) H) :
+    let A := succ (succ a)
+    Γ ⊢[PRAAx] bounded
+      (qadd (qsub (boundary p A z (H+L) (succ j)) (boundary p A z H (succ j))) (suffix p a z H L j))
+      (num 1028*A*A) (unit s) := by
+  let A := succ (succ a)
+  have h : Γ ⊢[PRAAx] le (unit (blockWidth 127*s)) H :=
+    le_congr (congrAp2 powF (by change Γ ⊢[PRAAx] num 257*s ≐ succ (two*succ (num 127))*s; ipra_ring)
+      (.eqRefl two)) (.eqRefl _) hH
+  have factor : Γ ⊢[PRAAx] num 4*blockWidth 127 ≐ (num 1028 : PTm n) := by
+    change Γ ⊢[PRAAx] num 4*succ (two*succ (num 127)) ≐ num 1028
+    ipra_ring
+  exact bound_congr (.eqRefl _) (congrMul (congrMul factor (.eqRefl A)) (.eqRefl A)) (.eqRefl _)
+    (pole_suffix_bound_at 127 p a z H L j s (Common.one_le_succ (num 126)) hc hz h)
+
 theorem original_pole_suffix_bound (p a z H L j s : PTm n)
     (hc : Γ ⊢[PRAAx] canonical z)
     (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator (succ a)) (num 128))
@@ -299,22 +350,13 @@ theorem original_pole_suffix_bound (p a z H L j s : PTm n)
       (qadd (qsub (boundary p A z (H+L) (succ j)) (boundary p A z H (succ j))) (suffix p a z (succ H) L j))
       (num 1028*A*A+num 4*A) (unit s) := by
   let A := succ (succ a)
-  let U := unit s
-  let C := num 1028*A*A
-  let F := qsub (boundary p A z (H+L) (succ j)) (boundary p A z H (succ j))
-  let E := qsub (slope p a z (H+L) j) (slope p a z H j)
-  let S := suffix p a z H L j
-  have hU : Γ ⊢[PRAAx] le one U := unit_positive s
-  have hL := le_trans hH (le_add_right H L)
-  have first : Γ ⊢[PRAAx] bounded (qadd F S) C U := pole_suffix_bound p a z H L j s hc hz hH
-  have last : Γ ⊢[PRAAx] bounded E (two*A+two*A) U :=
-    GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ _ hU
-      (endpoint_cap p a z (H+L) j s hc hz hL)
-      (GaussianRationalReciprocal.bounded_negative _ _ _ hU (endpoint_cap p a z H j s hc hz hH))
-  have read : Γ ⊢[PRAAx] qadd F (suffix p a z (succ H) L j) ≐ qadd (qadd F S) E :=
-    (qadd_congr (.eqRefl _) (suffix_shift p a z H L j)).eqTrans (qadd_associative _ _ _).eqSymm
-  change Γ ⊢[PRAAx] bounded (qadd F (suffix p a z (succ H) L j)) (C+num 4*A) U
-  exact bound_congr read.eqSymm (by ipra_ring) (.eqRefl _)
-    (GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ _ hU first last)
+  have h : Γ ⊢[PRAAx] le (unit (blockWidth 127*s)) H :=
+    le_congr (congrAp2 powF (by change Γ ⊢[PRAAx] num 257*s ≐ succ (two*succ (num 127))*s; ipra_ring)
+      (.eqRefl two)) (.eqRefl _) hH
+  have factor : Γ ⊢[PRAAx] num 4*blockWidth 127 ≐ (num 1028 : PTm n) := by
+    change Γ ⊢[PRAAx] num 4*succ (two*succ (num 127)) ≐ num 1028
+    ipra_ring
+  exact bound_congr (.eqRefl _) (congrAdd (congrMul (congrMul factor (.eqRefl A)) (.eqRefl A)) (.eqRefl (num 4*A))) (.eqRefl _)
+    (original_pole_suffix_bound_at 127 p a z H L j s (Common.one_le_succ (num 126)) hc hz h)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorPoleTail

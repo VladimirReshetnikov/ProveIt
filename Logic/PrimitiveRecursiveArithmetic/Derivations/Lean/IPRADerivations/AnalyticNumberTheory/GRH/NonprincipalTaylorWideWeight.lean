@@ -26,7 +26,7 @@ open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle power_product)
 open GaussianRationalReciprocal (power powerF bounded_power bound_congr bounded_product_one_left)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
-open NonprincipalOuterExponentialStep (outerScale)
+open NonprincipalOuterExponentialStep (outerScale outerScaleAt)
 open NonprincipalOuterGainDrop (numerator denominator denominator_positive numerator_le_denominator)
 open NonprincipalTaylorWeightBounds (weight)
 open Products (fact)
@@ -40,28 +40,33 @@ def scaledWeight (p A j N z : PTm n) : PTm n := qmul (power z j) (weight p A j N
 ipra_subst radiusNumerator
 ipra_subst scaledWeight
 
-private theorem outer_point (a : PTm n) :
-    Γ ⊢[PRAAx] radiusPoint (radiusNumerator a) (num 128) ≐ outerScale a := by
-  let p := radiusNumerator a
-  let d : PTm n := num 128
+def radiusNumeratorAt (f : ℕ) (a : PTm n) : PTm n := succ (num f)*a+num f
+
+ipra_subst radiusNumeratorAt [PTm.subst_num,ConciseIPRA.PTm.subst_succ]
+
+private theorem outer_point_at (f : ℕ) (a : PTm n) :
+    Γ ⊢[PRAAx] radiusPoint (radiusNumeratorAt f a) (succ (num f)) ≐ outerScaleAt (num f) a := by
+  let p := radiusNumeratorAt f a
+  let d : PTm n := succ (num f)
   let r := RationalCubeMidpoint.fraction p d
-  have hd : Γ ⊢[PRAAx] le one d := Common.one_le_succ (num 127)
+  have hd : Γ ⊢[PRAAx] le one d := Common.one_le_succ (num f)
   exact canonical_unique _ _ _ _ (ofGaussian_canonical _ _ hd) (RationalGaussianEmbedding.embed_canonical r) hd
     (radius_represents p d hd)
     (RationalGaussianEmbedding.embed_from_representation r _ _ (RationalCubeMidpoint.fraction_represents p d hd))
 
-theorem rescale_point (a z : PTm n) (hc : Γ ⊢[PRAAx] canonical z)
-    (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator a) (num 128)) :
-    let u := GaussianRationalTravelScaling.ratio (radiusNumerator a) (num 128) z
-    Γ ⊢[PRAAx] (qmul u (outerScale a) ≐ z) ⋏ bounded u one one := by
-  let p := radiusNumerator a
-  let d : PTm n := num 128
+theorem rescale_point_at (f : ℕ) (a z : PTm n) (hf : Γ ⊢[PRAAx] le one (num f))
+    (hc : Γ ⊢[PRAAx] canonical z)
+    (hz : Γ ⊢[PRAAx] bounded z (radiusNumeratorAt f a) (succ (num f))) :
+    let u := GaussianRationalTravelScaling.ratio (radiusNumeratorAt f a) (succ (num f)) z
+    Γ ⊢[PRAAx] (qmul u (outerScaleAt (num f) a) ≐ z) ⋏ bounded u one one := by
+  let p := radiusNumeratorAt f a
+  let d : PTm n := succ (num f)
   let r := GaussianRationalTravelScaling.radius p d
   let i := GaussianRationalTravelScaling.inverse p d
   let u := qmul i z
   have hp : Γ ⊢[PRAAx] le one p :=
-    le_trans (Common.one_le_succ (num 126)) (le_add_left (num 127) (num 128*a))
-  have hd : Γ ⊢[PRAAx] le one d := Common.one_le_succ (num 127)
+    le_trans hf (le_add_left (num f) (succ (num f)*a))
+  have hd : Γ ⊢[PRAAx] le one d := Common.one_le_succ (num f)
   have hpd := positive_product p d hp hd
   have hi := GaussianRationalTravelScaling.inverse_radius p d hp hd
   have er := (qmul_commutative i r).eqSymm.eqTrans hi
@@ -70,8 +75,14 @@ theorem rescale_point (a z : PTm n) (hc : Γ ⊢[PRAAx] canonical z)
   have unit : Γ ⊢[PRAAx] bounded u one one :=
     bounded_radius_mono _ _ _ _ _ hpd (le_refl one)
       (le_congr (by ipra_ring) (by ipra_ring) (le_refl (p*d))) prod
-  exact .andI ((qmul_congr (.eqRefl u) (outer_point a).eqSymm).eqTrans
+  exact .andI ((qmul_congr (.eqRefl u) (outer_point_at f a).eqSymm).eqTrans
     ((qmul_commutative u r).eqTrans back)) unit
+
+theorem rescale_point (a z : PTm n) (hc : Γ ⊢[PRAAx] canonical z)
+    (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator a) (num 128)) :
+    let u := GaussianRationalTravelScaling.ratio (radiusNumerator a) (num 128) z
+    Γ ⊢[PRAAx] (qmul u (outerScale a) ≐ z) ⋏ bounded u one one :=
+  rescale_point_at 127 a z (Common.one_le_succ (num 126)) hc hz
 
 private theorem weight_split (p a e j N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] weight p (succ a+e) j N ≐ qmul (radiusPoint one (pw N e)) (weight p (succ a) j N) := by
@@ -122,23 +133,31 @@ theorem scaled_weight_inverse_square (p a j N z : PTm n) (hN : Γ ⊢[PRAAx] le 
 
 /-- Restrict a scaled coefficient comparison to any canonical query
 inside the same radial disk. -/
+theorem contract_scaled_distance_at (f : ℕ) (a j z x y R D : PTm n)
+    (hf : Γ ⊢[PRAAx] le one (num f)) (hc : Γ ⊢[PRAAx] canonical z) (hz : Γ ⊢[PRAAx] bounded z (radiusNumeratorAt f a) (succ (num f)))
+    (hD : Γ ⊢[PRAAx] le one D)
+    (h : Γ ⊢[PRAAx] distanceBounded (qmul (power (outerScaleAt (num f) a) j) x)
+      (qmul (power (outerScaleAt (num f) a) j) y) R D) :
+    Γ ⊢[PRAAx] distanceBounded (qmul (power z j) x) (qmul (power z j) y) R D := by
+  let u := GaussianRationalTravelScaling.ratio (radiusNumeratorAt f a) (succ (num f)) z
+  let v := power u j
+  let w := power (outerScaleAt (num f) a) j
+  have scale := rescale_point_at f a z hf hc hz
+  have unit : Γ ⊢[PRAAx] bounded v one one :=
+    bound_congr (.eqRefl _) (pw_base_one j) (pw_base_one j) (bounded_power _ _ _ _ (le_refl one) scale.andE₂)
+  have powerEq : Γ ⊢[PRAAx] power z j ≐ qmul v w :=
+    (congrAp2 powerF (.eqRefl j) scale.andE₁.eqSymm).eqTrans (power_product u (outerScaleAt (num f) a) j)
+  have read (t : PTm n) : Γ ⊢[PRAAx] qmul v (qmul w t) ≐ qmul (power z j) t :=
+    (qmul_associative _ _ _).eqSymm.eqTrans (qmul_congr powerEq.eqSymm (.eqRefl _))
+  exact GaussianRationalDistanceOrder.distance_congr (read x) (read y) (.eqRefl _) (.eqRefl _)
+    (GaussianRationalRoundedPower.multiply_distance_bound _ _ _ _ _ hD unit h)
+
 theorem contract_scaled_distance (a j z x y R D : PTm n)
     (hc : Γ ⊢[PRAAx] canonical z) (hz : Γ ⊢[PRAAx] bounded z (radiusNumerator a) (num 128))
     (hD : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] distanceBounded (qmul (power (outerScale a) j) x)
       (qmul (power (outerScale a) j) y) R D) :
-    Γ ⊢[PRAAx] distanceBounded (qmul (power z j) x) (qmul (power z j) y) R D := by
-  let u := GaussianRationalTravelScaling.ratio (radiusNumerator a) (num 128) z
-  let v := power u j
-  let w := power (outerScale a) j
-  have scale := rescale_point a z hc hz
-  have unit : Γ ⊢[PRAAx] bounded v one one :=
-    bound_congr (.eqRefl _) (pw_base_one j) (pw_base_one j) (bounded_power _ _ _ _ (le_refl one) scale.andE₂)
-  have powerEq : Γ ⊢[PRAAx] power z j ≐ qmul v w :=
-    (congrAp2 powerF (.eqRefl j) scale.andE₁.eqSymm).eqTrans (power_product u (outerScale a) j)
-  have read (t : PTm n) : Γ ⊢[PRAAx] qmul v (qmul w t) ≐ qmul (power z j) t :=
-    (qmul_associative _ _ _).eqSymm.eqTrans (qmul_congr powerEq.eqSymm (.eqRefl _))
-  exact GaussianRationalDistanceOrder.distance_congr (read x) (read y) (.eqRefl _) (.eqRefl _)
-    (GaussianRationalRoundedPower.multiply_distance_bound _ _ _ _ _ hD unit h)
+    Γ ⊢[PRAAx] distanceBounded (qmul (power z j) x) (qmul (power z j) y) R D :=
+  contract_scaled_distance_at 127 a j z x y R D (Common.one_le_succ (num 126)) hc hz hD h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalTaylorWideWeight
