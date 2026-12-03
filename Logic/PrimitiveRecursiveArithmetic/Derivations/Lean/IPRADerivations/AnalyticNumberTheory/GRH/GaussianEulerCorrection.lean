@@ -100,13 +100,39 @@ private abbrev radiusBody : PTm 2 :=
 private theorem radius_at (Q p : PTm n) : inst2 radiusBody p Q = pw p (inst2 eB p Q) :=
   (LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct.inst2_pB _ p Q).trans (congrArg (fun b => pw b (inst2 eB p Q)) (inst2_F₁ p Q))
 
-private theorem active_prime (Q p : PTm n) (h : Γ ⊢[PRAAx] inst2 eB p Q ≐ one) :
+/-- An active correction slot has prime index at least two. -/
+theorem active_prime (Q p : PTm n) (h : Γ ⊢[PRAAx] inst2 eB p Q ≐ one) :
     Γ ⊢[PRAAx] le two p := by
   refine .orE (isP_01 p) ?_ (prime_of_isP Prf.hyp0).andE₁
   have absent : ((isP p ≐ zero) :: Γ) ⊢[PRAAx] inst2 eB p Q ≐ zero := by
     rw [inst2_e]
     exact mul_eq_zero_of_left Prf.hyp0
   exact succ_ne_zero' _ (h.wk.eqSymm.eqTrans absent)
+
+/-- The correction fold depends only on the supplied values at its
+active slots. -/
+theorem correction_congr_active (Q X Y : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (succ Q)) ⟶
+      inst2 eB (var 0) (Syn.shift Q) ≐ one ⟶
+      entry (Syn.shift X) (var 0) ≐ entry (Syn.shift Y) (var 0))) :
+    Γ ⊢[PRAAx] correction Q X ≐ correction Q Y := by
+  unfold correction
+  apply GaussianRationalFiniteProduct.product_congr_bounded
+  refine .allI (.impI ?_)
+  let q := Syn.shift Q
+  let x := Syn.shift X
+  let y := Syn.shift Y
+  let p : PTm (n+1) := var 0
+  rw [show Syn.shift (pairT Q X) = pairT q x by simp [q,x,Syn.shift,subst_pairT],
+    show Syn.shift (pairT Q Y) = pairT q y by simp [q,y,Syn.shift,subst_pairT]]
+  refine ((factor_at q x p).eqTrans (?_ : _ ⊢[PRAAx] factor q p (entry x p) ≐
+    factor q p (entry y p))).eqTrans (factor_at q y p).eqSymm
+  refine .orE (mask_cases q p) ?_ ?_
+  · exact (factor_inactive _ _ _ Prf.hyp0).eqTrans (factor_inactive _ _ _ Prf.hyp0).eqSymm
+  · have entries := Prf.impE (Prf.impE h.allOpen.wk.wk Prf.hyp1) Prf.hyp0
+    exact (factor_active _ _ _ Prf.hyp0).eqTrans
+      ((GaussianRationalSyntheticDivision.qsub_congr (.eqRefl _) entries).eqTrans
+        (factor_active _ _ _ Prf.hyp0).eqSymm)
 
 private theorem factor_radius (Q p z : PTm n)
     (on : Γ ⊢[PRAAx] inst2 eB p Q ≐ one ⟶ bounded z one one) :
