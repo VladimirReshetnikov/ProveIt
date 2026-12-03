@@ -53,6 +53,17 @@ private theorem scorer_lower (r t D U : PTm n) (hD : Γ ⊢[PRAAx] le one D) (hU
   exact lower_from_representation t T E one D (raw_den_positive t) hD (raw_represents t)
     (Common.mul_cancel_le hUU scaled)
 
+/-- A lower bound on the literal principal sample pays the squared
+norm threshold of the original rational grid guard. -/
+theorem vertex_of_lower (q J D S H i j : PTm n)
+    (h : Γ ⊢[PRAAx] lower (principalValue q J (samplingPrecisionT D) (centeredVertex J S H i j)) one D) :
+    Γ ⊢[PRAAx] PrincipalRightRationalGrid.vertexGuard q J (samplingPrecisionT D) D S H i j := by
+  have eq : Γ ⊢[PRAAx] squaredTolerance one D ≐ normalize (ZT.ofNat one) (D*D) := by
+    unfold squaredTolerance
+    ipra_congr (normalize (ZT.ofNat (var 0)) (var 1) : PTm 2) with [one_mul one,.eqRefl _]
+      using [subst_normalize, ZT.subst, ZT.ofNat]
+  exact RationalArgmin.rationalLE_congr eq (.eqRefl _) h
+
 /-- This accepts the actual rational score at the original Taylor
 stage. The certified raw value supplies the extra margin. -/
 theorem principal_vertex (r q J D S H i j U : PTm n)
@@ -63,11 +74,7 @@ theorem principal_vertex (r q J D S H i j U : PTm n)
     Γ ⊢[PRAAx] PrincipalRightRationalGrid.vertexGuard q J (samplingPrecisionT D) D S H i j := by
   let t := principalValue q J (samplingPrecisionT D) (centeredVertex J S H i j)
   have h := scorer_lower r t D U hD hU href herr
-  have eq : Γ ⊢[PRAAx] squaredTolerance one D ≐ normalize (ZT.ofNat one) (D*D) := by
-    unfold squaredTolerance
-    ipra_congr (normalize (ZT.ofNat (var 0)) (var 1) : PTm 2) with [one_mul one,.eqRefl _]
-      using [subst_normalize, ZT.subst, ZT.ofNat]
-  exact RationalArgmin.rationalLE_congr eq (.eqRefl _) h
+  exact vertex_of_lower q J D S H i j h
 
 ipra_subst majorantT [pw,subst_ap2,PTm.subst_num]
 ipra_subst precisionExponentT [subst_binaryLength,subst_majorantT,PTm.subst_num,two]
@@ -92,8 +99,28 @@ def prescribedMargins (q J L s : PTm n) (Γ : List (Fm PTm n)) : Prop :=
   let z := centeredVertex J' S H' i j
   Δ ⊢[PRAAx] rawMargin (sample q' J' L' s' i S j (S*H') S z) D' (unit s')
 
-theorem principal_accepts (q J L s : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
-    (hs : Γ ⊢[PRAAx] le s (num 3*majorantBits q J)) (href : prescribedMargins q J L s Γ) :
+/-- Reduce the principal grid bit to a proof for one active vertex in
+the exact lifted report context. -/
+theorem principal_accepts_of_vertices (q J L : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hrow :
+      let H := J+num 8
+      let D := resolutionT q L H
+      let Δ := activeVertexContext q L H D Γ
+      let q' := liftGrid q
+      let J' := liftGrid J
+      let L' := liftGrid L
+      let H' := J'+num 8
+      let D' := resolutionT q' L' H'
+      let S := denominatorT q' L' H' D'
+      let i : PTm (n+2) := var 1
+      let j : PTm (n+2) := var 0
+      (Δ ⊢[PRAAx] le one q') →
+      (Δ ⊢[PRAAx] le (num 8) L') →
+      (Δ ⊢[PRAAx] le (firstT q' L' H' D') i) →
+      (Δ ⊢[PRAAx] le i (num 4*S)) →
+      (Δ ⊢[PRAAx] le j (two*H'*S)) →
+      (Δ ⊢[PRAAx] PrincipalRightRationalGrid.vertexGuard q' J' (samplingPrecisionT D') D' S H' i j)) :
     let H := J+num 8
     Γ ⊢[PRAAx] RightGridAcceptance.principalBit q J L H (resolutionT q L H) ≐ one := by
   let H := J+num 8
@@ -102,14 +129,11 @@ theorem principal_accepts (q J L s : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL : 
   let q' := liftGrid q
   let J' := liftGrid J
   let L' := liftGrid L
-  let s' := liftGrid s
   let H' := J'+num 8
   let D' := resolutionT q' L' H'
   let S := denominatorT q' L' H' D'
   let i : PTm (n+2) := var 1
   let j : PTm (n+2) := var 0
-  let z := centeredVertex J' S H' i j
-  let r := sample q' J' L' s' i S j (S*H') S z
   have height : liftGrid H = H' := by simp only [liftGrid,H,H',J',Syn.shift,PTm.subst_add,PTm.subst_num]
   have res : liftGrid D = D' := by
     simp only [liftGrid,D,H,H',D',q',J',L',Syn.shift,subst_resolutionT,PTm.subst_add,PTm.subst_num]
@@ -122,9 +146,6 @@ theorem principal_accepts (q J L s : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL : 
   have qpos : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le (Order.shift_one_le hq)).wk.wk.wk
   have Lbig : Δ ⊢[PRAAx] le (num 8) L' := by
     simpa only [Δ,L',activeVertexContext,liftGrid,Fm.shift,Syn.shift,subst_le,PTm.subst_num] using hL.shift.shift.wk.wk.wk
-  have work : Δ ⊢[PRAAx] le s' (num 3*majorantBits q' J') := by
-    simpa only [Δ,s',q',J',activeVertexContext,liftGrid,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,
-      PTm.subst_num,subst_majorantBits] using hs.shift.shift.wk.wk.wk
   have left : Δ ⊢[PRAAx] le (firstT q' L' H' D') i := first ▸ (Prf.hyp0 : Δ ⊢[PRAAx] le (liftGrid (firstT q L H D)) i)
   have right : Δ ⊢[PRAAx] le i (num 4*S) := by
     have hx : Δ ⊢[PRAAx] lt i (liftGrid (succ (num 4*denominatorT q L H D))) := hyp2
@@ -140,14 +161,26 @@ theorem principal_accepts (q J L s : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL : 
       change succ (two*liftGrid H*liftGrid (denominatorT q L H D)) = _
       rw [height,den]
     exact Order.le_of_lt_succ (he ▸ hx)
-  have comparison := scorer_vertex q' J' L' s' i j qpos Lbig work left right top
-  have hD' : Δ ⊢[PRAAx] le one D' := unit_positive _
-  have checked := principal_vertex r q' J' D' S H' i j (unit s') hD' (unit_positive s') href comparison
+  have checked := hrow qpos Lbig left right top
   refine (RightGridAcceptance.principal_verify q J L H D).iffMpr
     (.allI (.allI (.impI (.impI (.impI ?_)))))
   change Δ ⊢[PRAAx] PrincipalRightRationalGrid.vertexGuard q' J' (liftGrid (samplingPrecisionT D))
     (liftGrid D) (liftGrid (denominatorT q L H D)) (liftGrid H) i j
   rw [lift_sampling_precision,res,den,height]
   exact checked
+
+theorem principal_accepts (q J L s : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hs : Γ ⊢[PRAAx] le s (num 3*majorantBits q J)) (href : prescribedMargins q J L s Γ) :
+    let H := J+num 8
+    Γ ⊢[PRAAx] RightGridAcceptance.principalBit q J L H (resolutionT q L H) ≐ one := by
+  refine principal_accepts_of_vertices q J L hq hL ?_
+  intro H D Δ q' J' L' H' D' S i j qpos Lbig left right top
+  let s' := liftGrid s
+  have work : Δ ⊢[PRAAx] le s' (num 3*majorantBits q' J') := by
+    simpa only [Δ,s',q',J',H,D,activeVertexContext,liftGrid,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,
+      PTm.subst_num,subst_majorantBits] using hs.shift.shift.wk.wk.wk
+  have comparison := scorer_vertex q' J' L' s' i j qpos Lbig work left right top
+  have hD' : Δ ⊢[PRAAx] le one D' := unit_positive _
+  exact principal_vertex _ q' J' D' S H' i j (unit s') hD' (unit_positive s') href comparison
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorPrescribedAcceptance
