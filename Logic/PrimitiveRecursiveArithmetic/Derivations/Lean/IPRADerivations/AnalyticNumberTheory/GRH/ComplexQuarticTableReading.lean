@@ -126,6 +126,11 @@ private theorem read_class (m n : PTm k) (e : Fin k → Nat) (hm : Nat.Prime (4*
     simp only [readInteger, eval_inst2, c, eval_rem _ _ _ hp, eval_qchP] at h
     simpa only [readGaussianInteger, classCode, residueValue, readInteger, coefficient] using h
 
+/-- Read the original quartic class code without its rational weight or phase. -/
+theorem read_classCode (m n : PTm k) (e : Fin k → Nat) (hm : Nat.Prime (4*termValue m e+1)) :
+    readGaussianInteger (classCode m n) e = character (termValue m e) hm (termValue n e : ℕ) :=
+  read_class m n e hm
+
 private theorem eval_weight (K a b n : PTm k) (e : Fin k → Nat) :
     termValue (rootWeight K a b n) e =
       RootWeightReading.weight (termValue K e) (termValue a e) (termValue b e) (termValue n e) := by

@@ -168,6 +168,25 @@ private theorem grid_payment (q J k : ℕ) :
   rw [heq]
   exact mul_le_of_le_one_left (by positivity) ((div_le_one hn).2 (by linarith only))
 
+/-- Uniform truncation error before rounding or evaluating the coefficients. -/
+theorem unrounded_approximant_error (m J k : ℕ) (hm : Nat.Prime (4*m+1)) {z : ℂ}
+    (hz : ‖z-(anchor J : ℂ)‖ ≤ innerRadius J) :
+    ‖(character m hm).LFunction z-
+      (shifted (coefficient (character m hm).LFunction (anchor J : ℂ) (outerRadius J))
+        (anchor J : ℂ) (terms (4*m+1) J k)).eval z‖ ≤ (1/2 : ℝ)^k/2 := by
+  let q := 4*m+1
+  let n := terms q J k
+  let L := (character m hm).LFunction
+  have hd : DifferentiableOn ℂ L (closedBall (anchor J : ℂ) (outerRadius J)) :=
+    (DirichletCharacter.differentiable_LFunction (character_ne_principal m hm)).differentiableOn
+  have hM : ∀ x ∈ sphere (anchor J : ℂ) (outerRadius J), ‖L x‖ ≤ (magnitude q J : ℝ) :=
+    fun x hx => norm_on_outer_disk hm J (mem_closedBall.2 (mem_sphere.1 hx).le)
+  have hr := radius_facts J
+  have htail := shifted_cauchy_error L (anchor J : ℂ) hr.1 hr.2.1 hd hM n hz
+  have hbudget := CauchyDegreeBudget.tail_le_half_precision (magnitude q J) (128*anchor J) k
+    (by unfold anchor; positivity) (div_nonneg hr.1 (hr.1.trans_lt hr.2.1).le) (relative_gap J)
+  exact htail.trans hbudget
+
 /-- Uniform value approximation on the entire inner disk at precision (2^{-k}). -/
 theorem approximant_error (m J k : ℕ) (hm : Nat.Prime (4*m+1)) {z : ℂ}
     (hz : ‖z-(anchor J : ℂ)‖ ≤ innerRadius J) :
@@ -178,17 +197,9 @@ theorem approximant_error (m J k : ℕ) (hm : Nat.Prime (4*m+1)) {z : ℂ}
   let co := coefficient L (anchor J : ℂ) (outerRadius J)
   let P := shifted co (anchor J : ℂ) n
   let Q := approximant m hm J k
-  have hd : DifferentiableOn ℂ L (closedBall (anchor J : ℂ) (outerRadius J)) :=
-    (DirichletCharacter.differentiable_LFunction (character_ne_principal m hm)).differentiableOn
-  have hM : ∀ x ∈ sphere (anchor J : ℂ) (outerRadius J), ‖L x‖ ≤ (magnitude q J : ℝ) :=
-    fun x hx => norm_on_outer_disk hm J (mem_closedBall.2 (mem_sphere.1 hx).le)
-  have hr := radius_facts J
-  have htail := shifted_cauchy_error L (anchor J : ℂ) hr.1 hr.2.1 hd hM n hz
-  have hbudget := CauchyDegreeBudget.tail_le_half_precision (magnitude q J) (128*anchor J) k
-    (by unfold anchor; positivity) (div_nonneg hr.1 (hr.1.trans_lt hr.2.1).le) (relative_gap J)
   have hP : ‖P.eval z-L z‖ ≤ (1/2 : ℝ)^k/2 := by
     rw [norm_sub_rev]
-    exact htail.trans hbudget
+    exact unrounded_approximant_error m J k hm hz
   have hgrid := GaussianTaylorGrid.shifted_error co (anchor J : ℂ) z n (denominator q J k)
     (by unfold denominator; positivity) (show 1 ≤ (anchor J : ℝ)+1 by linarith only [anchor_ge J])
     (hz.trans (by unfold innerRadius; linarith only))
