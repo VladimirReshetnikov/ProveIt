@@ -71,10 +71,10 @@ theorem piSample_eq_machin (p : PTm n) :
   .eqRefl _
 
 /-- A shared positive radius factor is preserved by the literal Machin weights. -/
-theorem machin_bounded (x y E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
+theorem machin_bounded_tight (x y E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
     (hx : Γ ⊢[PRAAx] bounded x (num 8) (num 7*(num 5*E)))
     (hy : Γ ⊢[PRAAx] bounded y (num 8) (num 7*(num 239*E))) :
-    Γ ⊢[PRAAx] bounded (machin x y) (num 4) E := by
+    Γ ⊢[PRAAx] bounded (machin x y) (num 15) (num 4*E) := by
   let x' := qmul (naturalPoint (num 16)) x
   let y' := qmul negativeFour y
   let L : PTm n := num 7*(num 5*E)
@@ -98,19 +98,31 @@ theorem machin_bounded (x y E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
     bounded_radius_mono _ _ _ _ _ hR hD
       (le_of_eq_add (d := zero) (by dsimp only [R,D]; ipra_ring)) hy₁
   have hsum := bounded_sum_same x' y' (A*num 239) (B*num 5) D hD hx₂ hy₂
-  have hslack : Γ ⊢[PRAAx] le ((A*num 239+B*num 5)*E) (num 4*D) :=
-    le_of_eq_add (d := (num 12*num 225+num 8)*E) (by dsimp only [A,B,D]; ipra_ring)
-  exact bounded_radius_mono _ _ _ _ _ hD hE hslack hsum
+  have hslack : Γ ⊢[PRAAx] le ((A*num 239+B*num 5)*(num 4*E)) (num 15*D) :=
+    le_of_eq_add (d := num 2467*E) (by dsimp only [A,B,D]; ipra_ring)
+  exact bounded_radius_mono _ _ _ _ _ hD (positive_product _ _ (Common.one_le_succ (num 3)) hE) hslack hsum
 
-/-- The actual Machin sample has radius at most four for every open precision term. -/
-theorem piSample_bounded (p : PTm n) :
-    Γ ⊢[PRAAx] bounded (piSample p) (num 4) one := by
+theorem machin_bounded (x y E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
+    (hx : Γ ⊢[PRAAx] bounded x (num 8) (num 7*(num 5*E)))
+    (hy : Γ ⊢[PRAAx] bounded y (num 8) (num 7*(num 239*E))) :
+    Γ ⊢[PRAAx] bounded (machin x y) (num 4) E :=
+  bounded_radius_mono _ _ _ _ _ (positive_product _ _ (Common.one_le_succ (num 3)) hE) hE
+    (le_of_eq_add (d := E) (by ipra_ring)) (machin_bounded_tight x y E hE hx hy)
+
+/-- The original finite Machin sample has uniform radius 15/4. -/
+theorem piSample_bounded_tight (p : PTm n) :
+    Γ ⊢[PRAAx] bounded (piSample p) (num 15) (num 4) := by
   let t := p+num 5
   have hx := arctan_sample_bounded (Γ := Γ) (num 5) t (le_refl _)
   have hy := arctan_sample_bounded (Γ := Γ) (num 239) t (le_of_eq_add (d := num 234) (by ipra_ring))
-  exact bound_congr (piSample_eq_machin p).eqSymm (.eqRefl _) (.eqRefl _)
-    (machin_bounded _ _ one (le_refl one)
+  exact bound_congr (piSample_eq_machin p).eqSymm (.eqRefl _) (Common.mul_one_right _)
+    (machin_bounded_tight _ _ one (le_refl one)
       (bound_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) hx)
       (bound_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) hy))
+
+/-- The integral radius used by the scalar exponential bound. -/
+theorem piSample_bounded (p : PTm n) : Γ ⊢[PRAAx] bounded (piSample p) (num 4) one :=
+  bounded_radius_mono _ _ _ _ _ (Common.one_le_succ (num 3)) (le_refl one)
+    (le_of_eq_add (d := one) (by ipra_ring)) (piSample_bounded_tight p)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterPiRadius
