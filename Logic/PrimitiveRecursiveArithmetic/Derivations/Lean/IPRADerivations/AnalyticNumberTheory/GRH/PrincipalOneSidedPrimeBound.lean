@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.PrincipalSelectedAverage
+import IPRADerivations.AnalyticNumberTheory.GRH.PrincipalRightGridFormula
 import IPRADerivations.AnalyticNumberTheory.GRH.PrincipalTaylorDiskError
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticTaylorResidueBound
 import IPRADerivations.AnalyticNumberTheory.GRH.OneSidedReportScale
@@ -18,7 +19,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalOneSidedPrimeBound
 
 open_ipra
 open Set DirichletCharacter
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open StandardGaussian (readGaussian)
@@ -257,5 +258,26 @@ theorem principal_primePower_bound
   have h := report_primePower_bound qT JT LT RT DT YT e n₀ y hn hy hq' hq₀'
     hJ' hLR hR' hD' hY' hc'
   exact transport_primePower_bound hqR hLR h
+
+/-- The exact bounded principal certificate at the report numerals. -/
+noncomputable def principalReportGrid (q n₀ y D : ℕ) : Fm PTm 0 :=
+  PrincipalRightGridFormula.gridFormula (num q) (num (reportJ q y)) (num (reportL n₀))
+    (num (reportJ q y+8)) (num D)
+
+/-- A closed object proof of the report grid supplies the Lean principal bound. -/
+theorem principal_primePower_bound_of_gridProof
+    (q n₀ y D : ℕ) (hn : 100 ≤ n₀) (hy : y = n₀ ∨ y = 2*n₀)
+    (hq : 0 < q) (hq₀ : q ≤ n₀) (hD : 0 < D)
+    (hc : ([] : List (Fm PTm 0)) ⊢[PRAAx] principalReportGrid q n₀ y D) :
+    ‖(∑ r ∈ Finset.range (y+1), (1 : DirichletCharacter ℂ q) r *
+      (ArithmeticFunction.vonMangoldt r : ℝ))-(y : ℂ)‖ ≤
+      6500*Real.sqrt y*(reportL n₀ : ℝ)^2 := by
+  let e : Fin 0 → ℕ := Fin.elim0
+  have hread := PrincipalRightGridFormula.holds_gridFormula_iff (num q) (num (reportJ q y))
+    (num (reportL n₀)) (num (reportJ q y+8)) (num D) e
+    (by rwa [eval_numeral]) (by rw [eval_numeral]; exact Nat.succ_pos _) (by rwa [eval_numeral])
+  have hcert := hread.1 (naturalTerms_sound hc e (by simp))
+  simp only [eval_numeral] at hcert
+  exact principal_primePower_bound q n₀ y D hn hy hq hq₀ hD hcert
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalOneSidedPrimeBound

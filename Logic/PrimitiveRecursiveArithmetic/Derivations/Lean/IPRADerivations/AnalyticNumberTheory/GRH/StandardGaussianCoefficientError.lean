@@ -98,6 +98,21 @@ theorem read_rationalLE (a b : PTm n) (e : Fin n → ℕ)
   simp only [readInteger,sub_mul]
   linarith only [hv']
 
+/-- Exact standard reading of the rational comparison in both directions. -/
+theorem read_rationalLE_iff (a b : PTm n) (e : Fin n → ℕ) :
+    naturalTerms.Holds (RationalArgmin.rationalLE a b) e ↔ readRational a e ≤ readRational b e := by
+  refine ⟨read_rationalLE a b e,fun h => ?_⟩
+  have ha : (0 : ℝ) < termValue (denominatorOf a) e := by exact_mod_cast denominator_pos a e
+  have hb : (0 : ℝ) < termValue (denominatorOf b) e := by exact_mod_cast denominator_pos b e
+  unfold readRational at h
+  have hc := (div_le_div_iff₀ ha hb).1 h
+  simp only [readInteger,sub_mul] at hc
+  apply (holds_le _ _ e).2
+  simp only [RationalArgmin.left,eval_mul,eval_add]
+  apply (Nat.cast_le (α := ℝ)).1
+  push_cast
+  linarith only [hc]
+
 theorem read_eta (p q : PTm n) (e : Fin n → ℕ)
     (h : ([] : List (Fm PTm n)) ⊢[PRAAx] le one q) :
     readRational (GaussianFactorBudget.eta p q) e = (termValue p e : ℝ)/termValue q e := by
