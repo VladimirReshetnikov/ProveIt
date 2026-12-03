@@ -11638,6 +11638,128 @@ Package notes: [`README.md`](packages/theoretical-computer-science/cycle_profile
 
 <sub>Also in `paper.tex`, not listed: 1 accepted input, 7 lemmas.</sub>
 
+### cycle_rank_path_statistics
+
+**The Cycle-Rank Law for Batched Path Matrix Statistics — Fractional matroid density, sharp tensor-rank loss, and a planar obstruction** — [`paper.tex`](packages/theoretical-computer-science/cycle_rank_path_statistics/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/cycle_rank_path_statistics/README.md).
+
+**Theorem** (Fractional tensor comparison) · `th:fractional`
+
+> For any two nonempty vector configurations $`\mathcal S,\mathcal U`$ over any field,
+>
+> ```math
+> \delta_F(\mathcal S\otimes\mathcal U)=\delta_F(\mathcal S)\delta_F(\mathcal U),
+> ```
+>
+> where the product configuration is indexed by pairs. For the path workload, and more generally for arbitrary nonzero mixing vectors $`s`$ with disjoint input blocks, one has
+>
+> ```math
+> \begin{aligned}
+> \mathop{\mathrm{R}}_F(D)/\lceil\delta_F(\Sigma)\rceil&\le\mathop{\mathrm{R}}_F(T)\le\mathop{\mathrm{R}}_F(D),\\
+>  \widetilde{\mathop{\mathrm{R}}}_F(D)/\delta_F(\Sigma)&\le\widetilde{\mathop{\mathrm{R}}}_F(T)\le\widetilde{\mathop{\mathrm{R}}}_F(D).
+> \end{aligned}
+> ```
+>
+> These bounds hold unconditionally, also in positive characteristic.
+
+**Theorem** (Hereditary cycle-rank bound) · `th:hered`
+
+> For every nonempty $`A\subseteq\Sigma`$ with $`r=\mathop{\mathrm{rk}}_F(A)`$, if $`g=g(G)`$, then
+>
+> ```math
+> |A|\le\begin{cases}
+>  1,&r=1,\\
+>  \min\lbrace 2^r-1,\;3r+3g-3\rbrace ,&r\ge2.
+>  \end{cases}
+> ```
+>
+> More precisely, the $`g`$ on the right can be the cycle rank of the union of any $`r`$ paths whose rows give a basis of the incidence submatrix on $`A`$. In particular, with $`k_g=\max(1,\lfloor\log_2(g+1)\rfloor)`$,
+>
+> ```math
+> \delta_F(\Sigma)\le 3+3g/k_g.
+> ```
+>
+> If $`g=0`$ and $`r_*\ge2`$, the sharper bound $`3-3/r_*`$ holds. If $`r_*=1`$ the density is one.
+
+**Theorem** (Sharp order; planar common-terminal examples) · `th:sharp`
+
+> For every integer $`g\ge1`$, put $`r_g=1+\lceil\log_2(g+1)\rceil`$. There exists a planar, subcubic, two-terminal series-parallel graph with $`5g+1`$ edges and cycle rank exactly $`g`$, and $`r_g`$ simple paths with the same terminals, having $`2g+1`$ distinct signatures of rank $`r_g`$ over every field. Consequently
+>
+> ```math
+> \frac{2g+1}{r_g}\le\Delta_F(g)\le 3+3g/k_g
+> ```
+>
+> unconditionally. Assuming the rectangular multiplication input R in Section \[sec:input\], this same example with $`p=d=(5g+1)^2`$ satisfies
+>
+> ```math
+> \frac{\widetilde{\mathop{\mathrm{R}}}_F(D)}{\widetilde{\mathop{\mathrm{R}}}_F(T)}=\frac{2g+1}{r_g}.
+> ```
+>
+> In particular, under R,
+>
+> ```math
+> \boxed{\Lambda_F(g)=\Theta\left(1+\frac{g}{\log_2(g+2)}\right).}
+> ```
+>
+> The explicit lower and upper leading constants for large $`g`$ are $`2`$ and $`3`$ when normalized by $`g/\log_2 g`$; equality of those constants is not asserted.
+
+**Theorem** (Exact rank in the flat rectangular region) · `th:wide`
+
+> Consider any nonzero mixing configuration $`\Sigma`$ and arbitrary multiplicities as in \[eq:mix\], and write $`N_+=\sum_s m_s`$. If $`\rho(p,N_+,d)=pd`$ then
+>
+> ```math
+> \widetilde{\mathop{\mathrm{R}}}_F(T)=r_*pd,\qquad \widetilde{\mathop{\mathrm{R}}}_F(D)=Spd.
+> ```
+>
+> In particular, under R this holds for $`p=d=P\ge N_+^2`$.
+
+**Corollary** (Exact optimal obstruction under block restrictions) · `cor:exact`
+
+> Under R, fix any nonzero mixing vectors with any positive block multiplicities. For each nonempty subfamily $`A\subseteq\Sigma`$, form $`T_A,D_A`$ by retaining only those blocks, and allow arbitrary feature dimensions. Then
+>
+> ```math
+> \max_{A,p,d}\frac{\widetilde{\mathop{\mathrm{R}}}_F(D_A)}{\widetilde{\mathop{\mathrm{R}}}_F(T_A)}=\delta_F(\Sigma).
+> ```
+
+**Corollary** (Exact finite-rank refinement on trees) · `cor:tree`
+
+> Fix a rank $`r\ge2`$ for the signature configuration. Among tree workloads of rank $`r`$, the maximum fractional density is $`3-3/r`$ over every field. Under R the maximum asymptotic-rank loss is also exactly $`3-3/r`$. For rank one both maxima are one.
+
+**Theorem** (Cycle-parameterized algorithms) · `th:alg`
+
+> Under R, the workload \[eq:path\] and scalar $`\Phi`$ have arithmetic upper bound
+>
+> ```math
+> O_{F,\epsilon}\big(H^\epsilon\mathcal B+(q+J)pd\big)
+> ```
+>
+> for any fixed $`\epsilon\gt 0`$, with $`O((N+q+J)\mathop{\mathrm{polylog}} H)`$ additional discrete operations on the compressed path representation. For all fields, unconditionally, their formal arithmetic lower bound is
+>
+> ```math
+> \Omega\big(\mathcal D/\delta_F(\Sigma)+qpd\big).
+> ```
+>
+> The same lower bound holds over $`\mathbb R`$ on every nonempty open input domain in the bounded-arity smooth model described above (for vector outputs $`C^2`$ suffices). Under R and S, for every family with $`g=H^{o(1)}`$, the sharp arithmetic exponent is that of $`\mathcal B+qpd`$, equivalently $`\mathcal D+qpd`$, in the sense of arbitrary fixed subpower slack. The upper bound in \[eq:upperwork\] need not be optimal for large $`g`$.
+
+**Corollary** (Worst-case phase law with cycles) · `cor:worst`
+
+> Assume R and S. Fix $`N,q,p,d`$, a cycle-rank budget $`g`$, and maximum path length $`1\le L\le N`$. Set $`h=\min\lbrace L,\max(1,\lceil N/q\rceil)\rbrace`$. Over graphs with at most $`N`$ edges and cycle rank at most $`g`$, the worst-case arithmetic cost of either workload is at least $`c q\rho(p,h,d)`$ and at most
+>
+> ```math
+> O_{F,\epsilon}\big((1+g)H^\epsilon q\rho(p,h,d)\big).
+> ```
+>
+> In particular, for $`g=H^{o(1)}`$ the exact exponent is the tree case
+>
+> ```math
+> \beta+\Omega(u,\gamma,v),\qquad\gamma=\min\lbrace \lambda,(\nu-\beta)_+\rbrace ,
+> ```
+>
+> when $`N,q,L,p,d`$ scale as $`n^{\nu+o(1)},n^{\beta+o(1)},n^{\lambda+o(1)},n^{u+o(1)},n^{v+o(1)}`$, respectively. As usual the displayed expression concerns fixed polynomial scales and positive integer dimensions.
+
+<sub>Also in `paper.tex`, not listed: 1 lemma.</sub>
+
 ### degree_constrained_forests
 
 **Rank-compressed signed tensor networks for exact degree-constrained forest counting** — [`forest.tex`](packages/theoretical-computer-science/degree_constrained_forests/forest.tex)
@@ -13107,6 +13229,47 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 6 lemmas, 2 remarks.</sub>
 
+### folded_rank_correction
+
+**From low-rank matrix-product verification to exact error correction — Online convolution decoding of optimal folded syndromes** — [`paper.tex`](packages/theoretical-computer-science/folded_rank_correction/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/folded_rank_correction/README.md).
+
+**Theorem** (Backend-independent correction) · `thm:general`
+
+> For $`n,p,r`$ as above, deterministic exact rank factorization of $`AB-C`$ is possible with arithmetic cost
+>
+> ```math
+> \widetilde O(n^2+np+nr^2)+O\left(\left\lceil\frac{n}{r}\right\rceil\mathop{\mathrm{MM}}(r,p,r)\right),
+> ```
+>
+> where $`\mathop{\mathrm{MM}}(a,b,c)`$ is any exact multiplication cost for $`(a\times b)(b\times c)`$, including input/output. The rank factorization has exactly $`\mathop{\mathrm{rank}}(AB-C)`$ terms. Recovering the full matrix adds at most $`O(\mathop{\mathrm{MM}}(n,r,n)+n^2)`$ operations, by zero padding the factorization.
+
+**Theorem** (Conditional exponent) · `thm:exp`
+
+> For $`p=\lceil n^\kappa\rceil`$, $`r=\lceil n^\rho\rceil`$, $`\kappa\ge0`$, $`0\le\rho\le1`$, under Input R the exponent of the promised exact correction problem is at most
+>
+> ```math
+> \min\left\lbrace \Omega(1,\kappa,1),\ \max\lbrace e(\kappa,\rho),1+2\rho\rbrace \right\rbrace ,
+> \quad e(\kappa,\rho)=\max\lbrace 2,1-\rho+\Omega(\rho,\kappa,\rho)\rbrace .
+> ```
+>
+> The first alternative simply computes $`AB`$ and subtracts $`C`$. In the square case this becomes
+>
+> ```math
+> \boxed{\ c(\rho)\le\min\lbrace 9/4,\ \max\lbrace 2+\rho^2/4,1+2\rho\rbrace \rbrace .\ }
+> ```
+>
+> In particular, the verification upper exponent from \[local\] is also an upper exponent for full correction whenever $`0\le\rho\le 4-2\sqrt3`$; the new upper exponent is strictly below $`9/4`$ for $`0\le\rho\lt 5/8`$.
+
+*Proof uses an imported input. Sec 7 derives the exponents from Thm general plus Input R (exact rectangular exponent Omega); the 9/4 baseline comparison also cites catalog 379.6 omega=9/4; arithmetic (4-2sqrt3, 5/8, e(1,rho)=2+rho^2/4) checks.*
+
+**Theorem** (Faster folded rank-metric decoding) · `thm:decoder`
+
+> Given the first $`2r`$ folded polynomials of an arbitrary rank-at-most-$`r`$ matrix over $`\mathbb R`$ or $`\mathbb C`$, a deterministic decoder returns a minimal rank-one decomposition in $`\widetilde O(n^2+nr^2)`$ arithmetic operations. The same holds for the compact optimal-dimensional syndrome of Lemma \[lem:dim\]. A dense error matrix is obtained with additional cost $`O(\mathop{\mathrm{MM}}(n,r,n))`$.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
 ### four_cycle_research
 
 **Sparse Four-Cycle Counting and All-Edge Sensitivity — A deterministic exponent of $`(13-\sqrt{19})/6`$** — [`paper.tex`](packages/theoretical-computer-science/four_cycle_research/paper.tex)
@@ -14262,6 +14425,65 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `paper.tex`, not listed: 2 definitions, 5 lemmas, 1 remark.</sub>
+
+### limited_independence_determinants
+
+**Exact Determinant Expectations under Nearly Maximal Limited Independence — Fixed rank-one updates, sparse parity blocks, and an exact–approximate separation** — [`paper.tex`](packages/theoretical-computer-science/limited_independence_determinants/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/limited_independence_determinants/README.md).
+
+**Theorem** (Limited-independence determinant law) · `thm:main`
+
+> Let $`G=(L,R,E)`$ be any simple bipartite graph with $`|L|=|R|=n`$, maximum degree at most three, and let $`r\ge2`$ be an integer. Set $`N=rn`$, $`k=r-1`$, and fix $`0\lt \alpha\le1/12`$. For every $`p=(p_e)_{e\in E}\in[0,1]^E`$ there is an explicitly described random diagonal $`N\times N`$ matrix $`M(p)`$ with the following properties.
+>
+> **1\.** The matrix is generated by $`3N`$ fair signs in fixed rank-one PSD directions, with nonnegative scalar updates $`0`$ or $`2\alpha`$ from a fixed positive definite base. The directions, base and all single-sign laws are independent of $`p`$. The signs are $`k`$\-wise independent. All outcomes obey
+>
+> ```math
+> \mathbb E M=I_N,\qquad (1-3\alpha)I_N\preceq M\preceq(1+3\alpha)I_N.
+> ```
+>
+> **2\.** Any at most $`k`$ diagonal entries have the same joint distribution as independent copies of $`1+\alpha(\epsilon_1+\epsilon_2+\epsilon_3)`$, with the $`\epsilon_i`$ independent fair signs. This distribution is independent of $`p`$ and agrees with the reference $`p=0`$ ensemble. For $`p\in[0,1)^E`$ the sign distribution has full support.
+>
+> **3\.** The expected determinant is exactly the matching polynomial with positive activities $`w_e=\alpha^r p_e`$:
+>
+> ```math
+> F_{G,r}(p)=\mathbb E\det M(p)=\sum_{S\text{ matching in }G}\alpha^{r|S|}\prod_{e\in S}p_e.
+> ```
+>
+> The degree-$`n`$ component equals $`\alpha^{rn}P_G(p)`$. Every principal minor of order at most $`k`$ has expectation 1.
+>
+> **4\.** For $`G=G_n`$ from (H), every exact division-free or rational arithmetic circuit computing $`F_{G,r}`$ on any nonempty open box in $`(0,1)^E`$ has size $`\exp(\Omega(\frac{(\log n)^2}{(\log\log n)^2}))`$, uniformly in $`r`$ and $`\alpha\gt 0`$ in the nonuniform arithmetic model. The degree-$`n`$ component border lower bound also holds up to one gate.
+>
+> **5\.** The constant approximation $`\widehat F=1`$ has relative error at most $`3n\alpha^r`$ for every $`p\in[0,1]^E`$.
+
+*Proof uses an imported input. Parts 1-3 and 5 are proved unconditionally (Lemmas ind and minor, Sec 3 and the bound eq:bound in Sec 5); part 4 (circuit lower bound) is proved in Sec 4 but rests on imported theorem (H), catalog 379.3 permanent border lower bound.*
+
+**Proposition** (Universal sufficiency and sharpness) · `prop:threshold`
+
+> Let $`X_1,\ldots,X_m`$ be $`N`$\-wise independent integrable real random variables, and let $`U_i`$ be fixed real matrices of rank at most one, all of order $`N`$. Then for any deterministic $`A`$,
+>
+> ```math
+> \mathbb E\det(A+\textstyle\sum_i X_iU_i)=\det(A+\textstyle\sum_i (\mathbb E X_i)U_i).
+> ```
+>
+> For every $`N\ge2`$, $`(N-1)`$\-wise independence does not suffice, even for diagonal SPD matrices, equal-amplitude rank-one updates, fair sign marginals, and full-support joint distributions.
+
+**Corollary** (Nearly maximal independence with superpolynomial complexity) · `cor:near`
+
+> Conditional on (H), along an explicit choice of dimensions $`N=rn`$ there are families from Theorem \[thm:main\] for which
+>
+> ```math
+> k=N^{1-o(1)},\qquad
+> s\ge\exp\left(\Omega\left(\frac{(\log N)^2}{(\log\log N)^4}\right)\right).
+> ```
+>
+> The lower bound is superpolynomial even in the full expanded incidence representation size $`O(N\log N)`$ (ignoring arbitrary-real bit encodings). For every fixed $`0\lt \beta\lt 1`$, there are also families with $`k=\Theta(N^\beta)`$ and $`s\ge\exp(\Omega_\beta((\log N)^2/(\log\log N)^2))`$.
+
+**Theorem** (Full-support, bounded-degree, single-call bit hardness) · `thm:bit`
+
+> Exact evaluation of the expectation in Theorem \[thm:main\], given a succinct rational parity-block description, is #P-hard under polynomial-time single-query metric reductions, even with $`\alpha=1/12`$, every bias in $`\lbrace 0,1/2\rbrace`$, and $`r=n`$ where $`n`$ is the side size of the lifted base graph. The underlying bounded-degree graph can be fixed for each original input size; only the parity biases vary. The sign law has full support and is samplable from independent fair bits in linear work in the expanded incidence count. Relative approximation to $`O(n^2)`$ prescribed accuracy bits is already #P-hard under a single-query reduction.
+
+<sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
 
 ### local_inference_hardness_2026-11-30
 
@@ -19104,6 +19326,98 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
 
+### signrank_extension_fields_2026-12-02
+
+**Closing the sign-rank exponent gap over finite extension fields — Polynomial remainder tests, optimal exponents in growing extension degree, and a small-height transfer** — [`paper.tex`](packages/theoretical-computer-science/signrank_extension_fields_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/signrank_extension_fields_2026-12-02/README.md).
+
+**Theorem** (Uniform remainder bound) · `thm:main`
+
+> For every prime $`p`$ and $`e,k\ge1`$,
+>
+> ```math
+> \begin{aligned}
+> q^{k-1/2}&\le\mathop{\mathrm{sr}}(T_{2k,q})\le\mathop{\mathrm{sr}}(S_{2k,q})\\
+>  &\le (1+2\nu_p(e))\left(G\bigl(p^{\lfloor e/2\rfloor}+p^{\lfloor(e-1)/2\rfloor}\bigr)-1\right).
+> \end{aligned}
+> ```
+>
+> In particular, let $`m=\max(1,\lceil\log_p(2e)\rceil)`$. Then
+>
+> ```math
+> \nu_p(e)\le\lceil e/m\rceil p^m.
+> ```
+>
+> For $`e\ge2`$ there is an absolute constant $`C`$ such that
+>
+> ```math
+> \mathop{\mathrm{sr}}(S_{2k,p^e})\le C\frac{p e^2}{m}\,q^{k-1/2}.
+> ```
+>
+> All constants in these statements are independent of the projective dimension. The same upper bounds hold for affine incidence.
+
+**Corollary** (Optimal polynomial exponent) · `cor:exp`
+
+> For fixed $`p`$ and all $`k\ge1`$,
+>
+> ```math
+> q^{k-1/2}\le\mathop{\mathrm{sr}}(S_{2k,q})\le O_p\!\left(q^{k-1/2}\frac{e^2}{\log(e+1)}\right),
+>  \qquad q=p^e.
+> ```
+>
+> For any sequence with $`e\to\infty`$ (even if $`p`$ and $`k`$ vary),
+>
+> ```math
+> \log_q\mathop{\mathrm{sr}}(S_{2k,q})=k-\tfrac12+o(1).
+> ```
+>
+> In fixed projective dimension $`d=2k`$ and fixed characteristic, with $`N=P(q,d+1)`$, this says $`\mathop{\mathrm{sr}}(S_{d,q})=N^{1/2-1/(2d)+o(1)}`$. All statements also hold for $`T_{2k,q}`$, except that $`N`$ in the last formula is the projective matrix order.
+
+**Proposition** (Cost sharpness for this modulus strategy) · `prop:cost`
+
+> For each fixed prime $`p`$, $`\nu_p(e)=\Theta_p(e^2/\log(e+1))`$ as $`e\to\infty`$.
+
+**Theorem** (Multiplication-table transfer) · `thm:height`
+
+> Suppose $`\mathbb F_{p^e}`$ has an $`\mathbb F_p`$\-basis $`b_1,\ldots,b_e`$ such that its multiplication structure constants in that basis admit integer lifts $`c_{ij\ell}`$ with $`|c_{ij\ell}|\le H_0`$, $`H_0\ge1`$. Let
+>
+> ```math
+> L=\left\lceil\sqrt{p/(e^2H_0)}\right\rceil,\qquad B=\lceil p/L\rceil.
+> ```
+>
+> Then for every $`k\ge1`$,
+>
+> ```math
+> \mathop{\mathrm{sr}}(S_{2k,p^e})\le\left(1+e\binom{e+7}{6}\right)(2GB^e-1)
+>        =O_e\!\left(H_0^{e/2}q^{k-1/2}\right).
+> ```
+>
+> The same applies to affine incidence. In particular any family of fixed degree $`e`$ with multiplication height $`p^{o(1)}`$ has the optimal polynomial sign-rank exponent.
+
+**Theorem** (Quadratic extensions, refined height) · `thm:quadratic`
+
+> Let $`p`$ be an odd prime and $`a`$ an integer with $`1\le |a|\le p-1`$ whose class modulo $`p`$ is a nonsquare. Set $`q=p^2`$. Then, with an absolute constant,
+>
+> ```math
+> q^{k-1/2}\le\mathop{\mathrm{sr}}(T_{2k,q})\le\mathop{\mathrm{sr}}(S_{2k,q})\le O\!\left(q^{k-1/2}\sqrt{|a|}\right).
+> ```
+>
+> In particular, for all $`p\equiv3\pmod4`$ the exponent and order are sharp: both ranks are $`\Theta(q^{k-1/2})`$ with absolute constants.
+
+**Corollary** (Quadratic extensions under the catalogued GRH) · `cor:grh`
+
+> Assume the ProveIt web catalog AxiomMath entry AX-1. Then for every odd prime $`p`$ and $`k\ge1`$,
+>
+> ```math
+> \mathop{\mathrm{sr}}(S_{2k,p^2})=O(p^{2k-1}\log(p+1)),
+>  \qquad\mathop{\mathrm{sr}}(T_{2k,p^2})=O(p^{2k-1}\log(p+1)).
+> ```
+>
+> Thus the exact polynomial exponent is obtained for all quadratic extensions, including $`p\to\infty`$.
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
+
 ### sparse_chain_complexity
 
 **The Exact Complexity of Output-Sparse Matrix Chains — A sharp two-factor/three-factor transition and a five-profile law for heterogeneous dimensions** — [`paper.tex`](packages/theoretical-computer-science/sparse_chain_complexity/paper.tex)
@@ -19590,6 +19904,87 @@ Package notes: [`README.md`](packages/theoretical-computer-science/spectral_perm
 > Fix any rational $`r\gt 0`$. Exact permanent evaluation on rational inputs in $`\mathcal S_{m,r}`$ is #P-hard under polynomial-time Turing reductions. More precisely, one oracle evaluation at order $`8n`$, followed by polynomial-time rational arithmetic and integer square root, recovers the permanent of any $`n\times n`$ zero–one matrix, for all sufficiently large $`n`$. The rational oracle inputs have polynomial bit length.
 
 <sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
+
+### spectral_population_recovery_2026-12-02
+
+**The spectral-trace law for noisy population recovery — Closing an exponential minimax gap for product binary experiments** — [`paper.tex`](packages/theoretical-computer-science/spectral_population_recovery_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/spectral_population_recovery_2026-12-02/README.md).
+
+**Theorem** (Heterogeneous spectral-trace law) · `thm:main`
+
+> There exist absolute constants $`c,C\gt 0`$ such that for every choice of the channels in \[eq:def\], every $`k\ge1`$, and every $`0\lt \varepsilon\le(100\sqrt k)^{-1}`$,
+>
+> ```math
+> \frac{c\mathcal T}{(k+1)\varepsilon^2}\le m(\mathcal P_0,\varepsilon)
+>      \le \left\lceil\frac{C\mathcal T}{\varepsilon^2}\right\rceil.
+> ```
+>
+> The same lower bound holds for $`\mathcal P`$. If $`T_i=0`$ for every $`i`$, the same upper bound holds for $`\mathcal P`$ as well. Without any symmetry assumption an upper bound for $`\mathcal P`$ is
+>
+> ```math
+> m(\mathcal P,\varepsilon)\le\left\lceil\frac{3}{\varepsilon^2}
+>   \left[\prod_i\left(1+\frac{J_i+|T_i|}{J_i^2}\right)-1\right]\right\rceil.
+> ```
+
+**Theorem** (Homogeneous law) · `thm:hom`
+
+> If $`J_i=J`$ for all $`i`$, then the factor $`k+1`$ in the lower bound of Theorem \[thm:main\] can be replaced by $`\sqrt k`$ (with a new absolute $`c`$). In particular, if also $`T_i=0`$ for every $`i`$, uniformly for $`0\lt \varepsilon\le(100\sqrt k)^{-1}`$,
+>
+> ```math
+> \log m(\mathcal P,\varepsilon)=k\log(1+J^{-1})+2\log(1/\varepsilon)+O(\log(k+1)).
+> ```
+>
+> The same logarithmic formula holds for $`\mathcal P_0`$ with no condition on $`T_i`$. The constant in $`O(\cdot)`$ is independent of $`J`$, including $`J`$ varying with $`k`$.
+
+**Theorem** (Fixed-accuracy lower bound) · `thm:fixed`
+
+> There is an absolute $`c'\gt 0`$ such that, for all $`0\lt \varepsilon\le1/32`$,
+>
+> ```math
+> m(\mathcal P,\varepsilon)\ge m(\mathcal P_0,\varepsilon)\ge
+>  c'\varepsilon^{-2}\prod_{i=1}^k\max\left\lbrace J_i^{-1},\frac4{1+J_i}\right\rbrace .
+> ```
+>
+> No symmetry condition is required. Moreover the lower bound survives arbitrary common stochastic postprocessing of the observations.
+
+**Corollary** (Strong-noise regime, all small accuracies) · `cor:strong`
+
+> For $`T_i=0`$ for all $`i`$ and $`\sum_i J_i\le A`$ with $`A`$ bounded, uniformly for $`0\lt \varepsilon\le1/32`$,
+>
+> ```math
+> m(\mathcal P,\varepsilon)\asymp_A \varepsilon^{-2}\prod_i J_i^{-1}.
+> ```
+>
+> The same result holds locally on $`\mathcal P_0`$ without symmetry. Here the implicit constants depend only on $`A`$.
+
+**Proposition** (Swapped-pair symmetrization) · `prop:sym`
+
+> For distinct $`u,v`$ of length $`L`$, take seed alternatives $`uv`$ and $`vu`$ of length $`2L`$. Reveal the two $`L`$\-subblock traces of each of the $`b`$ traces of a superblock, with order preserved. Put $`P=\mathcal D_q(u)^{\otimes b}`$ and $`Q=\mathcal D_q(v)^{\otimes b}`$. The two effective channels are $`P\otimes Q`$ and $`Q\otimes P`$. They satisfy $`T'=0`$ and their discrimination $`J'`$ obeys
+>
+> ```math
+> 1-(1-d_0)^{2b}\le J'\le 2[1-(1-d_0)^{2b}]\le4bd_0,
+>  \qquad d_0=d(\mathcal D_q(u),\mathcal D_q(v)).
+> ```
+
+**Corollary** (Sharp strong-noise learning for hard symmetric seeds) · `cor:hard`
+
+> Assume \[eq:hard\]. Fix $`q\in(0,1)`$ and $`A\gt 0`$. For all sufficiently large $`N`$, set
+>
+> ```math
+> L=\left\lceil\exp\left(D\frac{\log N}{\log\log N}\right)\right\rceil,
+>  \qquad k=\lfloor N/(2L)\rfloor,
+> ```
+>
+> where $`D`$ is any fixed constant with $`c_0 D\gt A+3`$. There are two seeds of length $`2L`$ such that for every $`1\le b\le N^A`$ and every $`0\lt \varepsilon\le1/32`$, the minimax number of segmented groups for learning any distribution on the $`2^k`$ seed-choice words satisfies
+>
+> ```math
+> m(\mathcal P,\varepsilon)\asymp \varepsilon^{-2}(J')^{-k}.
+> ```
+>
+> The lower bound also holds with hidden boundaries. In particular the required number of groups is $`\exp(N^{1-o(1)})`$ or larger at fixed accuracy.
+
+<sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
 
 ### spin_hierarchy_research_2026-12-02
 
@@ -21447,6 +21842,70 @@ Package notes: [`README.md`](packages/theoretical-computer-science/tree_tensor_a
 > Consequently the coordinatewise minimal elements of $`\mathcal E_T`$ are exactly the full edge simplex $`\lbrace \lambda\ge0:\sum_e\lambda_e=1\rbrace`$.
 
 <sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
+
+### treewidth_inverse_research_2026-12-02
+
+**The square-root treewidth transition for full Laplacian inversion — Sharp rectangular complexity, all-pairs resistances, and logarithm-free selected inversion** — [`paper.tex`](packages/theoretical-computer-science/treewidth_inverse_research_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/treewidth_inverse_research_2026-12-02/README.md).
+
+**Theorem** (Uniform full-output law) · `thm:main`
+
+> Assume Input R in Section \[sec:input\]. For every $`\varepsilon\gt 0`$ and all sufficiently large $`n`$, uniformly in $`k`$,
+>
+> ```math
+> \begin{aligned}
+> c H(n,k)&\le \mathcal C_A(n,k),\ \mathcal C_R(n,k)\le C_\varepsilon n^\varepsilon H(n,k),\\
+>  c H(n,k)&\le \mathcal C_B(n,k)\le C_\varepsilon n^\varepsilon H(n,k)\qquad(2\le k\le n-1).
+> \end{aligned}
+> ```
+>
+> The first line means that each of the two quantities separately lies between the displayed bounds. For $`k=1`$, $`\mathcal C_B(n,1)=\Theta(n)`$ instead. All lower bounds also hold under a pathwidth bound of $`k`$. For $`k\ge2`$ the lower bound of order $`H(n,k)`$ holds even when all linear operations are free and the only charged operations are multiplication and division gates (scalar operations may also be free). Moreover, for every $`0\lt \rho\lt 1`$ the lower-bound circuits may be required to be correct only on $`(1-\rho,1+\rho)^E`$. For every $`\delta\gt 0`$ the shifted hard family may be chosen with $`I\preceq A\preceq(1+\delta)I`$ throughout this box.
+
+*Proof uses an imported input. Upper bound in Sec 3 (separator batching plus Lemma uniform under Input R); k&gt;=2 lower bounds in Sec 4 (Lemmas jet, transfer, rank comparison with Input R); k=1 cases in Sec 5; all rest on Input R (exact rectangular exponent).*
+
+**Theorem** (Structural equivalence, without Input R) · `thm:equivalence`
+
+> In the same model, for every $`\varepsilon\gt 0`$, there are constants $`c,C_\varepsilon\gt 0`$ such that, uniformly in $`n,k`$,
+>
+> ```math
+> cC(n,k)\le \mathcal C_T(n,k)\le C_\varepsilon n^\varepsilon C(n,k),
+>  \qquad T\in\lbrace A,R\rbrace ,
+> ```
+>
+> and the same holds for $`T=B`$ if $`k\ge2`$. Lower bounds hold on pathwidth-$`k`$ graphs, in any fixed open box around unit weights; the shifted family can be chosen arbitrarily well-conditioned. This theorem uses only classical matrix multiplication and the identical-shape asymptotic sum inequality, not the asserted exact exponent. Consequently the critical treewidth exponent for full inversion equals the actual dual matrix multiplication exponent (in the exponent sense), whether or not Input R is true.
+
+**Corollary** (Phase transition) · `cor:phase`
+
+> For $`k=n^{\alpha+o(1)}`$ with $`0\le\alpha\le1`$, the shifted-inverse and all-pairs resistance worst-case exponent is exactly
+>
+> ```math
+> f(\alpha)=\begin{cases}2,&0\le\alpha\le1/2,\\
+>  1+\alpha+1/(4\alpha),&1/2\lt \alpha\le1.
+>  \end{cases}
+> ```
+>
+> The grounded inverse has the same exponent provided $`k\ge2`$ eventually. More precisely, the size bounds are $`n^{f(\alpha)-o(1)}`$ and $`O_\varepsilon(n^{f(\alpha)+\varepsilon})`$ for each fixed $`\varepsilon\gt 0`$ (absorbing the $`o(1)`$ variation of $`k`$). Thus “quadratic” here means exponent two, not a proved uniform $`O(n^2)`$ bound.
+
+*Proof uses an imported input. Immediate from thm:main with H(n,k)=n^{f(alpha)} (Lemma uniform: Omega(1,1,alpha)=1+alpha+1/(4alpha), Lipschitz absorbs o(1)); inherits Input R; grounded case needs k&gt;=2 as stated.*
+
+**Theorem** (Logarithm-free selected computation) · `thm:selected`
+
+> Suppose square matrix multiplication has arithmetic upper bound $`O_\varepsilon(h^{\sigma+\varepsilon})`$ for some $`\sigma\ge2`$. Given a fixed symmetric positive definite matrix support graph of treewidth at most $`k`$, the determinant can be computed by regular rational circuits in $`O_\varepsilon(n(k+1)^{\sigma-1+\varepsilon})`$ gates. This bound holds for the full vector of inverse entries on any specified query graph whose union with the support graph has treewidth at most $`k`$, including diagonals. It also holds for any fixed inverse moment $`\mathop{\mathrm{tr}}(M^{-p})`$, $`p\ge1`$. Under Input R, $`\sigma=9/4`$.
+>
+> In particular, for the determinant, inverse diagonals, edge resistances and fixed inverse moments of shifted or grounded Laplacians, the earlier conditional lower bounds $`\Omega(nk^{5/4})`$ in \[treewidth\] now match an upper bound $`O_\varepsilon(nk^{5/4+\varepsilon})`$ without any separator-depth logarithm, for the entire treewidth class.
+
+*Proof uses an imported input. Sec 6 (Lemmas recycle and count, Schur recursion, Jacobi and series traces) proves O(n(k+1)^{sigma-1+eps}) for any assumed sigma; sigma=9/4 needs Input R and the matching Omega(nk^{5/4}) claim rests on catalogued lower bounds of the earlier treewidth paper.*
+
+**Proposition** (Grounded tree inverse) · `prop:tree`
+
+> For a tree rooted at $`r`$, define $`s(v)=\sum_{e\in r\rightsquigarrow v}1/w_e`$, including $`s(r)=0`$. Then
+>
+> ```math
+> (B^{-1})_{uv}=s(\mathop{\mathrm{lca}}(u,v)),\qquad R_{uv}=s(u)+s(v)-2s(\mathop{\mathrm{lca}}(u,v)).
+> ```
+
+<sub>Also in `paper.tex`, not listed: 8 lemmas.</sub>
 
 ### treewidth_laplacian_research
 

@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 341 research packages as delivered,
+- [`packages/`](packages/) holds 347 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -69,12 +69,12 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (2348 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (2380 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 2236 results have a proof in their paper.
+- 2268 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
 - 107 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
@@ -83,9 +83,9 @@ them.
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1836 results). The other 405 results
+statement or names its label (1858 results). The other 415 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 315 of them. A
+uses one of the package's imported inputs, and it did for 320 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -236,7 +236,7 @@ Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-g
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 158 packages.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 164 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -271,6 +271,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [cubic_matching_research](RESULTS.md#cubic_matching_research) | Hard perfect matching on logarithmic-girth cubic graphs — Quadratic-size odd-cut-preserving projections, a sharp SDP relaxation threshold, and fast numerical evaluation | 3 |
 | [cubical_tensor_conversion](RESULTS.md#cubical_tensor_conversion) | The square-root law for switched tensor networks — Exact leading conversion rates, entropic corrections, and cubical rigidity over every field | 3 |
 | [cycle_profile_research](RESULTS.md#cycle_profile_research) | Exact cycle profiles of dense matrices with sparse block corrections — Cycle-space inclusion–exclusion, rank-transition completion, and subexponential fugacity evaluation | 7 |
+| [cycle_rank_path_statistics](RESULTS.md#cycle_rank_path_statistics) | The Cycle-Rank Law for Batched Path Matrix Statistics — Fractional matroid density, sharp tensor-rank loss, and a planar obstruction | 8 |
 | [degree_constrained_forests](RESULTS.md#degree_constrained_forests) | Rank-compressed signed tensor networks for exact degree-constrained forest counting | 6 |
 | [deletion_population_research](RESULTS.md#deletion_population_research) | Near-exponential barriers to population recovery from polynomially many traces per individual — An exact tensor-product testing law and a grouped-sampling transition | 11 |
 | [dense_cnf_gate_complexity](RESULTS.md#dense_cnf_gate_complexity) | Dense-CNF gates do not evade superlinear circuit lower bounds — A signed compilation and an adaptive width–gate tradeoff | 7 |
@@ -292,6 +293,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [finite_characteristic_complexity_2026-12-02](RESULTS.md#finite_characteristic_complexity_2026-12-02) | Derandomization in Small Characteristic and Ordered Nonabelian Constraints — From Hamiltonian-cycle circuit lower bounds to general Pfaffian networks | 8 |
 | [finite_fields_deterministic_2026-12-02](RESULTS.md#finite_fields_deterministic_2026-12-02) | Finite fields in deterministic polynomial time — Irreducible polynomials, nonresidues and factoring over extension fields from catalogued factorization over prime fields | 6 |
 | [finite_spectrum_circuit_bounds](RESULTS.md#finite_spectrum_circuit_bounds) | Superlinear lower bounds for finite-spectrum counting and quantum circuits — Exact moments, polynomial decoding, and succinct witness verification | 6 |
+| [folded_rank_correction](RESULTS.md#folded_rank_correction) | From low-rank matrix-product verification to exact error correction — Online convolution decoding of optimal folded syndromes | 3 |
 | [four_cycle_research](RESULTS.md#four_cycle_research) | Sparse Four-Cycle Counting and All-Edge Sensitivity — A deterministic exponent of $`(13-\sqrt{19})/6`$ | 3 |
 | [gaussian_convolution_latency](RESULTS.md#gaussian_convolution_latency) | The latency exponent of exact convolution — A fixed Gaussian kernel, causal inversion, and arbitrary batching | 3 |
 | [gaussian_inference_research](RESULTS.md#gaussian_inference_research) | Exact Inference Is Hard Arbitrarily Close to a Gaussian — A permanent encoding with bounded analytic features and invisible lower moments | 4 |
@@ -308,6 +310,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [integer_poly_factoring_2026-12-02](RESULTS.md#integer_poly_factoring_2026-12-02) | Exact meet-in-the-middle recombination for integer polynomial factorization — A degree-sensitive precision bound, a deterministic bucket algorithm, and the limits of optimality | 5 |
 | [integral_sums_of_squares_research](RESULTS.md#integral_sums_of_squares_research) | A determinant-parameter quantum algorithm for integral sums of squares | 4 |
 | [interaction_cycle_rank_simulation](RESULTS.md#interaction_cycle_rank_simulation) | Subexponential Exact Quantum Simulation in Interaction Cycle Rank — Arbitrary coefficient precision and polynomial workspace | 5 |
+| [limited_independence_determinants](RESULTS.md#limited_independence_determinants) | Exact Determinant Expectations under Nearly Maximal Limited Independence — Fixed rank-one updates, sparse parity blocks, and an exact–approximate separation | 4 |
 | [local_inference_hardness_2026-11-30](RESULTS.md#local_inference_hardness_2026-11-30) | Exact local inference near the uniform assignment model — A single matching probability remains algebraically hard under symmetry, double stochasticity, and a fixed uniform diagonal | 6 |
 | [local_probabilities_and_rational_rank](RESULTS.md#local_probabilities_and_rational_rank) | Local optical probabilities require superpolynomial smooth and algebraic computation / Undecidable Rational Orthogonal Rank with Complete Local Realizability | 11 |
 | [logarithmic_girth_hardcore_circuits](RESULTS.md#logarithmic_girth_hardcore_circuits) | Arithmetic hardness with fast numerical evaluation on logarithmic-girth cubic bipartite graphs — A transfer theorem for the multivariate independence polynomial | 3 |
@@ -365,6 +368,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [sharp_matrix_powering_laws](RESULTS.md#sharp_matrix_powering_laws) | Sharp Rank–Exponent Tradeoffs for Matrix Powering — Dense and canonical factored outputs, even for positive-definite matrices | 2 |
 | [sharp_tensor_simulation_research](RESULTS.md#sharp_tensor_simulation_research) | A sharp $`\sqrt{2}`$ law for tensor simulation — Optimal shared-label overhead, circuit comparison, and uniform binary witnesses | 7 |
 | [signed_multicover_research](RESULTS.md#signed_multicover_research) | Subexponential Exact Counting of Minimal Dominating Sets and Minimal Multicovers — A signed, variable-linear transfer from bounded-width model counting | 5 |
+| [signrank_extension_fields_2026-12-02](RESULTS.md#signrank_extension_fields_2026-12-02) | Closing the sign-rank exponent gap over finite extension fields — Polynomial remainder tests, optimal exponents in growing extension degree, and a small-height transfer | 6 |
 | [sparse_chain_complexity](RESULTS.md#sparse_chain_complexity) | The Exact Complexity of Output-Sparse Matrix Chains — A sharp two-factor/three-factor transition and a five-profile law for heterogeneous dimensions | 5 |
 | [sparse_dominance_lca_exponents_2026-12-02](RESULTS.md#sparse_dominance_lca_exponents_2026-12-02) | Closed-form exponents for sparse matrix multiplication, dominance products and lowest common ancestors — Consequences of the catalogued exact rectangular exponents | 4 |
 | [sparse_gaussian_9_8](RESULTS.md#sparse_gaussian_9_8) | The exact $`9/8`$ exponent for sparse Gaussian determinants — A bounded-degree transfer of matrix-multiplication border rank, with matching elimination, covariance, and rooted-forest consequences | 8 |
@@ -372,6 +376,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [sparse_lowrank_hamiltonian](RESULTS.md#sparse_lowrank_hamiltonian) | Subexponential exact Hamiltonian-cycle sums for sparse-plus-low-rank matrices | 6 |
 | [spectral_permanent_no_exceptions_2026-12-01](RESULTS.md#spectral_permanent_no_exceptions_2026-12-01) | Permanent Hardness at Every Balanced Two-Point Spectrum — An exact rotation identity, local rational reductions, and constant-diagonal orthogonal projections | 10 |
 | [spectral_permanent_research](RESULTS.md#spectral_permanent_research) | Permanent Hardness on Fixed Spectral Orbits — A constant-overhead orthogonal filter, local border lower bounds, and almost perfectly conditioned correlation matrices | 3 |
+| [spectral_population_recovery_2026-12-02](RESULTS.md#spectral_population_recovery_2026-12-02) | The spectral-trace law for noisy population recovery — Closing an exponential minimax gap for product binary experiments | 6 |
 | [spin_hierarchy_research_2026-12-02](RESULTS.md#spin_hierarchy_research_2026-12-02) | One weakly interacting spin model realizes the entire strict Valiant hierarchy — A width-preserving compiler, positive-field lower bounds, and deterministic approximation | 6 |
 | [stationary_variance_complexity_2026-12-02](RESULTS.md#stationary_variance_complexity_2026-12-02) | One Stationary Variance Is as Hard as Matrix Multiplication — Rank-one forcing, a fixed observed coordinate, and exact complexity arbitrarily close to a scalar matrix | 2 |
 | [stochastic_matching_research](RESULTS.md#stochastic_matching_research) | Exact hardness and high-order rare-event algorithms for stochastic matching — A complexity separation from the ProveIt theorem collection | 8 |
@@ -392,6 +397,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [trace_invariant_complexity](RESULTS.md#trace_invariant_complexity) | The Sharp Complexity Classification of Rational Matrix Invariants — Rational trace algebras, mixed jets, and well-conditioned correlation matrices | 4 |
 | [tree_path_complexity](RESULTS.md#tree_path_complexity) | Exact Complexity of Batched Tree-Path Matrix Statistics — A sharp incidence-matroid bound, an instance-sensitive tensor law, and one-scalar hardness | 7 |
 | [tree_tensor_activation](RESULTS.md#tree_tensor_activation) | Exact tensor extraction on trees | 9 |
+| [treewidth_inverse_research_2026-12-02](RESULTS.md#treewidth_inverse_research_2026-12-02) | The square-root treewidth transition for full Laplacian inversion — Sharp rectangular complexity, all-pairs resistances, and logarithm-free selected inversion | 5 |
 | [treewidth_laplacian_research](RESULTS.md#treewidth_laplacian_research) | A sharp treewidth law for exact Laplacian computation — Partition functions, inverse moments and marginal probabilities | 4 |
 | [universal_tensor_sources](RESULTS.md#universal_tensor_sources) | Universal under Every Coarse View — Quantitative obstructions to tensor conversion, an exact spectral optimum, and the size of universal matching libraries | 9 |
 | [weighted_counting_transfer](RESULTS.md#weighted_counting_transfer) | Exact weighted counting without a weight-bit blowup — Digit-sum compilation, dense hard constraints, and postselected quantum simulation | 5 |
