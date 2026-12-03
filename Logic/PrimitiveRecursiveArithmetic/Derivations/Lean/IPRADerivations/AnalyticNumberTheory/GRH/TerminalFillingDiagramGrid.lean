@@ -162,7 +162,7 @@ def markedRowsValid (D P d count : PTm n) : Fm PTm n := .all
 
 ipra_subst markedRowsValid [Syn.subst_shift,Syn.shift_subst,subst_diagramRowValid,subst_entry]
 
-private theorem marked_rows_at (D P d count i : PTm n) (h : Γ ⊢[PRAAx] markedRowsValid D P d count)
+theorem marked_rows_at (D P d count i : PTm n) (h : Γ ⊢[PRAAx] markedRowsValid D P d count)
     (hi : Γ ⊢[PRAAx] lt i count) : Γ ⊢[PRAAx] diagramRowValid D (entry P i) d := by
   refine .impE ?_ hi
   simpa only [markedRowsValid,Fm.subst_imp,subst_lt,subst_diagramRowValid,subst_entry,

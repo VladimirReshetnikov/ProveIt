@@ -23,7 +23,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry drop subst
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarFields)
 open TerminalFillingSelectedSpecialization (selectLabels subst_selectLabels selected_label_at)
-open TerminalFillingDiagramRows (rowLabels label_height_at label_matrix_at diagramPolynomials subst_diagramPolynomials diagram_polynomial_at)
+open TerminalFillingDiagramRows (rowLabels label_height_at label_matrix_at label_rows_at label_columns_at diagramPolynomials subst_diagramPolynomials diagram_polynomial_at)
 open TerminalFillingDiagramGrid (markedRowsValid markedFullRank valueRankIdentity diagram_value_rows_rank)
 open TerminalFillingProductAction (height subst_height dimension selectedLabelColumn selected_label_column_at fillingValid)
 open TerminalFillingPolynomialProduct (column)
@@ -136,14 +136,16 @@ def diagramLabelCount (D : PTm k) : PTm k := succ D
 
 ipra_subst diagramLabelCount [ConciseIPRA.PTm.subst_succ]
 
-theorem marked_label_lt_count (D P d count i j r c : PTm k)
+/-- A compiled label reads the original matrix at the marked local
+row selector and the original column selector. -/
+theorem marked_label_at (D P d count i j r c : PTm k)
     (hi : Γ ⊢[PRAAx] lt i count) (hj : Γ ⊢[PRAAx] lt j d)
     (hr : Γ ⊢[PRAAx] lt r (height (entry D j))) (hc : Γ ⊢[PRAAx] lt c (height (entry D j))) :
-    Γ ⊢[PRAAx] lt (cell (fstT (entry (entry (diagramPolynomials D P d count) i) j)) r c)
-      (diagramLabelCount D) := by
+    Γ ⊢[PRAAx] cell (fstT (entry (entry (diagramPolynomials D P d count) i) j)) r c ≐
+      cell (scalarFields (fstT (entry D j)) 0) (entry (entry (entry P i) j) r)
+        (entry (scalarFields (fstT (entry D j)) 3) c) := by
   let A := rowLabels D (entry P i) d
   let a := entry A j
-  let x := entry D j
   let E := scalarFields (fstT a) 0
   let R := scalarFields (fstT a) 2
   let C := scalarFields (fstT a) 3
@@ -158,11 +160,24 @@ theorem marked_label_lt_count (D P d count i j r c : PTm k)
       cell E (entry R r) (entry C c) := by
     refine Prf.eqTrans ?_ selected
     ipra_congr (cell (var 0) (var 1) (var 2) : PTm 3) with [head,.eqRefl r,.eqRefl c]
+  refine eq.eqTrans ?_
+  ipra_congr (cell (var 0) (entry (var 1) (var 3)) (entry (var 2) (var 4)) : PTm 5)
+    with [label_matrix_at D (entry P i) d j hj, label_rows_at D (entry P i) d j hj,
+      label_columns_at D (entry P i) d j hj, .eqRefl r, .eqRefl c]
+
+theorem marked_label_lt_count (D P d count i j r c : PTm k)
+    (hi : Γ ⊢[PRAAx] lt i count) (hj : Γ ⊢[PRAAx] lt j d)
+    (hr : Γ ⊢[PRAAx] lt r (height (entry D j))) (hc : Γ ⊢[PRAAx] lt c (height (entry D j))) :
+    Γ ⊢[PRAAx] lt (cell (fstT (entry (entry (diagramPolynomials D P d count) i) j)) r c)
+      (diagramLabelCount D) := by
+  let x := entry D j
+  let E := scalarFields (fstT x) 0
+  let R := entry (entry P i) j
+  let C := scalarFields (fstT x) 3
   have cap : Γ ⊢[PRAAx] le E D := by
-    refine le_congr (label_matrix_at D (entry P i) d j hj).eqSymm (.eqRefl D) ?_
     change Γ ⊢[PRAAx] le (fstT (fstT x)) D
     exact le_trans (first_projection_le _) (le_trans (first_projection_le _) (entry_le_code D j))
-  exact lt_congr eq.eqSymm (.eqRefl _) (Order.lt_succ_of_le
+  exact lt_congr (marked_label_at D P d count i j r c hi hj hr hc).eqSymm (.eqRefl _) (Order.lt_succ_of_le
     (le_trans (entry_le_code (entry E (entry R r)) (entry C c))
       (le_trans (entry_le_code E (entry R r)) cap)))
 

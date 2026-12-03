@@ -1,0 +1,195 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingMarkedPairedRows
+import IPRADerivations.AnalyticNumberTheory.GRH.TerminalSourceDiagramValidity
+import IPRADerivations.Foundations.NumeralPrimes
+
+/-!
+# Paired rows for the original source diagram
+
+The original source diagram supplies a separate fibre enumeration
+for each column. Compute its global row word from that enumeration
+and certify the paired matrix labels and unchanged column selectors.
+-/
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceDiagramPairedRows
+
+open_ipra exports
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarFields)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (distinct)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
+open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
+open LeanProofs.IPRA.Foundations.NumeralPrimes (num_lt)
+open StandardGaussianFiniteFolds (eval_numeral)
+open StandardBoundedNumerals (prove_bounded_at_numerals)
+open TerminalFillingMarkingValidity (holds_bounded_all)
+open TerminalSignedTableReading (vectorCode vector_entry)
+open TerminalSourceDiagram (PrefixDiagram Assignment sourceDiagramCode labelTerm
+  coded_dimension_at coded_height_at coded_label_at coded_column_prefix_at)
+open TerminalSourceDiagramValidity (prove_source_code_valid)
+open TerminalFillingDiagramGrid (markedRowsValid)
+open TerminalFillingDiagramRows (diagramPolynomials)
+open TerminalFillingProductAction (dimension height)
+open TerminalBorderingSelectedLabel (pairedPrefix)
+open TerminalFillingMarkedPairedRows (originalSourcePairs initialColumns markedSourceRows
+  marked_source_paired_prefix marked_source_rows_distinct)
+
+open scoped Fm
+
+set_option autoImplicit false
+set_option maxHeartbeats 320000
+
+variable {Row Colour : Type} {n m : ℕ} {colour : Row → Colour} {colourAt : Fin m → Colour}
+
+private def fibreWord (A : PrefixDiagram Row Colour n m colour colourAt) (j : Fin m) : PTm 0 :=
+  vectorCode fun r : Fin (A.dimensions j) => num (A.enumeration (A.fibre j r).val).val
+
+/-- The global row number of each local fibre ordinal, using the
+particular fibre equivalences that encoded the original matrices. -/
+def sourceFibreRows (A : PrefixDiagram Row Colour n m colour colourAt) : PTm 0 :=
+  vectorCode (fibreWord A)
+
+theorem source_fibre_row_at (A : PrefixDiagram Row Colour n m colour colourAt)
+    (j : Fin m) (r : Fin (A.dimensions j)) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] entry (entry (sourceFibreRows A) (num j.val)) (num r.val) ≐
+      num (A.enumeration (A.fibre j r).val).val :=
+  (entry_congr (vector_entry (fibreWord A) j) (.eqRefl _)).eqTrans (vector_entry _ r)
+
+private def pairsSyntax (D U j : PTm 0) : BFm 0 :=
+  let a := entry D j
+  let E := scalarFields (fstT a) 0
+  let R := entry U j
+  let Q := scalarFields (fstT a) 3
+  let d := dimension a
+  .and (.all d (.all (Syn.shift d) (.eq
+    (cell (Syn.shift (Syn.shift E)) (var 1) (var 0))
+    (pairT (entry (Syn.shift (Syn.shift R)) (var 1)) (var 0)))))
+    (.all (height a) (.eq (entry (Syn.shift Q) (var 0)) (var 0)))
+
+private theorem pairs_formula (D U j : PTm 0) : formula (pairsSyntax D U j) = originalSourcePairs D U j := rfl
+
+private theorem original_source_pairs_hold (A : PrefixDiagram Row Colour n m colour colourAt) (j : Fin m) :
+    naturalTerms.Holds (formula (pairsSyntax (sourceDiagramCode A) (sourceFibreRows A) (num j.val))) Assignment := by
+  let a := entry (sourceDiagramCode A) (num j.val)
+  let E := scalarFields (fstT a) 0
+  let R := entry (sourceFibreRows A) (num j.val)
+  let Q := scalarFields (fstT a) 3
+  let d := dimension a
+  let h := height a
+  have dimValue : termValue d Assignment = A.dimensions j :=
+    (StandardArithmetic.eval_eq Assignment (coded_dimension_at A j)).trans (eval_numeral _ _)
+  have heightValue : termValue h Assignment = A.heights j :=
+    (StandardArithmetic.eval_eq Assignment (coded_height_at A j)).trans (eval_numeral _ _)
+  refine ⟨?_, ?_⟩
+  · change naturalTerms.Holds (.all (lt (var 0) (Syn.shift d) ⟶
+      .all (lt (var 0) (Syn.shift (Syn.shift d)) ⟶
+        cell (Syn.shift (Syn.shift E)) (var 1) (var 0) ≐
+          pairT (entry (Syn.shift (Syn.shift R)) (var 1)) (var 0)))) Assignment
+    apply holds_bounded_all
+    intro r
+    have inner : naturalTerms.Holds (.all (lt (var 0) (Syn.shift d) ⟶
+      cell (Syn.shift E) (Syn.shift (num r.val)) (var 0) ≐
+        pairT (entry (Syn.shift R) (Syn.shift (num r.val))) (var 0))) Assignment := by
+      apply holds_bounded_all
+      intro c
+      have pair : ([] : List (Fm PTm 0)) ⊢[PRAAx] cell E (num r.val) (num c.val) ≐
+          pairT (entry R (num r.val)) (num c.val) :=
+        (coded_label_at A j (r.cast dimValue) (c.cast dimValue)).eqTrans
+          (congrPairT (source_fibre_row_at A j (r.cast dimValue)).eqSymm (.eqRefl _))
+      simpa only [Fm.subst_eq, subst_cell, subst_pairT, subst_entry, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
+        naturalTerms_sound pair Assignment (by simp)
+    simpa only [Fm.subst_all, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_cell, subst_pairT, subst_entry,
+      Syn.subst_var, Syn.up_zero, Syn.up_one, Syn.inst_zero, Syn.subst_inst_shift, subst_up_shift'] using inner
+  · change naturalTerms.Holds (.all (lt (var 0) (Syn.shift h) ⟶ entry (Syn.shift Q) (var 0) ≐ var 0)) Assignment
+    apply holds_bounded_all
+    intro c
+    have atColumn : naturalTerms.Holds (entry Q (num c.val) ≐ num c.val) Assignment :=
+      naturalTerms_sound (coded_column_prefix_at (Γ := []) A j (c.cast heightValue)) Assignment (by simp)
+    simpa only [Fm.subst_eq, subst_entry, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using atColumn
+
+private theorem empty_subst : (fun i => num (Assignment i) : Fin 0 → PTm 0) = var := by
+  funext i
+  exact i.elim0
+
+/-- The original source fibre rows certify the actual matrix pairs
+and the literal initial column selectors. -/
+theorem original_source_pairs (A : PrefixDiagram Row Colour n m colour colourAt) (j : Fin m) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] originalSourcePairs (sourceDiagramCode A) (sourceFibreRows A) (num j.val) := by
+  have h := prove_bounded_at_numerals _ Assignment (original_source_pairs_hold A j)
+  simpa only [empty_subst, Fm.subst_id, pairs_formula] using h
+
+private def distinctSyntax (R d : PTm 0) : BFm 0 :=
+  .all d (.all (var 0) (.not (.eq (entry (Syn.shift (Syn.shift R)) (var 1))
+    (entry (Syn.shift (Syn.shift R)) (var 0)))))
+
+private theorem distinct_formula (R d : PTm 0) : formula (distinctSyntax R d) = distinct R d := rfl
+
+private theorem source_fibre_distinct_holds (A : PrefixDiagram Row Colour n m colour colourAt) (j : Fin m) :
+    naturalTerms.Holds (formula (distinctSyntax (entry (sourceFibreRows A) (num j.val))
+      (dimension (entry (sourceDiagramCode A) (num j.val))))) Assignment := by
+  let R := entry (sourceFibreRows A) (num j.val)
+  let d := dimension (entry (sourceDiagramCode A) (num j.val))
+  have dimValue : termValue d Assignment = A.dimensions j :=
+    (StandardArithmetic.eval_eq Assignment (coded_dimension_at A j)).trans (eval_numeral _ _)
+  change naturalTerms.Holds (.all (lt (var 0) (Syn.shift d) ⟶
+    .all (lt (var 0) (var 1) ⟶ neg (entry (Syn.shift (Syn.shift R)) (var 1) ≐
+      entry (Syn.shift (Syn.shift R)) (var 0))))) Assignment
+  apply holds_bounded_all
+  intro r
+  have inner : naturalTerms.Holds (.all (lt (var 0) (Syn.shift (num r.val)) ⟶
+      neg (entry (Syn.shift R) (Syn.shift (num r.val)) ≐ entry (Syn.shift R) (var 0)))) Assignment := by
+    apply holds_bounded_all
+    intro c
+    have hc : c.val < r.val := by simpa only [eval_numeral] using c.isLt
+    let r' := r.cast dimValue
+    let c' : Fin (A.dimensions j) := ⟨c.val, hc.trans r'.isLt⟩
+    have readR := (StandardArithmetic.eval_eq Assignment (source_fibre_row_at A j r')).trans (eval_numeral _ _)
+    have readC := (StandardArithmetic.eval_eq Assignment (source_fibre_row_at A j c')).trans (eval_numeral _ _)
+    have ne : termValue (entry R (num r.val)) Assignment ≠ termValue (entry R (num c.val)) Assignment := by
+      intro eq
+      have global := Fin.ext (readR.symm.trans (eq.trans readC))
+      have localEq := (A.fibre j).injective (Subtype.ext (A.enumeration.injective global))
+      exact (Nat.ne_of_lt hc) (congrArg Fin.val localEq).symm
+    have different : naturalTerms.Holds (neg (entry R (num r.val) ≐ entry R (num c.val))) Assignment := ne
+    simpa only [subst_neg, Fm.subst_eq, subst_entry, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using different
+  simpa only [Fm.subst_all, Fm.subst_imp, Fm.subst_eq, subst_neg, subst_lt, subst_entry, Syn.subst_var,
+    Syn.up_zero, Syn.up_one, Syn.inst_zero, Syn.subst_inst_shift, subst_up_shift'] using inner
+
+/-- Distinct local ordinals of an original source fibre have distinct
+global row labels. -/
+theorem source_fibre_distinct (A : PrefixDiagram Row Colour n m colour colourAt) (j : Fin m) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] distinct (entry (sourceFibreRows A) (num j.val))
+      (dimension (entry (sourceDiagramCode A) (num j.val))) := by
+  have h := prove_bounded_at_numerals _ Assignment (source_fibre_distinct_holds A j)
+  simpa only [empty_subst, Fm.subst_id, distinct_formula] using h
+
+/-- In the compiled source diagram, every actual marked factor has
+paired labels for its computed global row word. -/
+theorem source_marking_paired_prefix (A : PrefixDiagram Row Colour n m colour colourAt)
+    (P C i : PTm 0) (j : Fin m)
+    (hi : ([] : List (Fm PTm 0)) ⊢[PRAAx] lt i C)
+    (marking : ([] : List (Fm PTm 0)) ⊢[PRAAx] markedRowsValid (sourceDiagramCode A) P (num m) C) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] pairedPrefix
+      (fstT (entry (entry (diagramPolynomials (sourceDiagramCode A) P (num m) C) i) (num j.val)))
+      (entry (markedSourceRows (sourceDiagramCode A) P (sourceFibreRows A) (num m) i) (num j.val))
+      (height (entry (sourceDiagramCode A) (num j.val))) :=
+  marked_source_paired_prefix _ P _ (num m) C i (num j.val) hi (num_lt j.isLt)
+    (prove_source_code_valid A) marking (original_source_pairs A j)
+
+/-- A source marking uses distinct global rows in a factor whenever
+its local marked selectors are distinct. -/
+theorem source_marking_global_rows_distinct (A : PrefixDiagram Row Colour n m colour colourAt)
+    (P C i : PTm 0) (j : Fin m)
+    (hi : ([] : List (Fm PTm 0)) ⊢[PRAAx] lt i C)
+    (marking : ([] : List (Fm PTm 0)) ⊢[PRAAx] markedRowsValid (sourceDiagramCode A) P (num m) C)
+    (selectors : ([] : List (Fm PTm 0)) ⊢[PRAAx] distinct (entry (entry P i) (num j.val))
+      (height (entry (sourceDiagramCode A) (num j.val)))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] distinct
+      (entry (markedSourceRows (sourceDiagramCode A) P (sourceFibreRows A) (num m) i) (num j.val))
+      (height (entry (sourceDiagramCode A) (num j.val))) :=
+  marked_source_rows_distinct _ P _ (num m) C i (num j.val) hi (num_lt j.isLt)
+    marking (source_fibre_distinct A j) selectors
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceDiagramPairedRows
