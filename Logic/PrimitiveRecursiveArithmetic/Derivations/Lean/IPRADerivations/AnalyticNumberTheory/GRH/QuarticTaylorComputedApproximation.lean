@@ -61,16 +61,17 @@ theorem computedApproximant_degree_le (m J k : ℕ) :
 
 /-- The degree-capped polynomial built from computed coefficients pays
 the actual value error on the report's full inner disk. -/
-theorem approximant_error_of_coefficients {q : ℕ} [NeZero q]
-    (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (J k : ℕ) (f : ℕ → ℂ)
-    (hcoeff : ∀ j, ‖f j - coefficient χ.LFunction (anchor J : ℂ) (outerRadius J) j‖ ≤
+theorem approximant_error_of_entire_coefficients (q J k : ℕ) {F : ℂ → ℂ}
+    (hF : Differentiable ℂ F) (hM : ∀ w ∈ sphere (anchor J : ℂ) (outerRadius J),
+      ‖F w‖ ≤ (magnitude q J : ℝ)) (f : ℕ → ℂ)
+    (hcoeff : ∀ j, ‖f j - coefficient F (anchor J : ℂ) (outerRadius J) j‖ ≤
       1/(2 : ℝ)^(coefficientPrecision q J k)) {z : ℂ}
     (hz : ‖z-(anchor J : ℂ)‖ ≤ innerRadius J) :
-    ‖(shifted f (anchor J : ℂ) (terms q J k)).eval z-χ.LFunction z‖ ≤ (1/2 : ℝ)^k := by
+    ‖(shifted f (anchor J : ℂ) (terms q J k)).eval z-F z‖ ≤ (1/2 : ℝ)^k := by
   let N := terms q J k
   let B : ℝ := (anchor J : ℝ)+1
   let s := coefficientPrecision q J k
-  let co := coefficient χ.LFunction (anchor J : ℂ) (outerRadius J)
+  let co := coefficient F (anchor J : ℂ) (outerRadius J)
   let P := shifted co (anchor J : ℂ) N
   have hB : 1 ≤ B := by dsimp [B]; linarith [Nat.cast_nonneg (α := ℝ) (anchor J)]
   have hzB : ‖z-(anchor J : ℂ)‖ ≤ B := hz.trans (by unfold innerRadius B; linarith only)
@@ -87,11 +88,27 @@ theorem approximant_error_of_coefficients {q : ℕ} [NeZero q]
           ((pow_le_pow_left₀ (norm_nonneg _) hzB _).trans
             (pow_le_pow_right₀ hB (Finset.mem_range.1 hj).le)) (by positivity) (by positivity)
       _ = _ := by simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul]; ring
-  have htail : ‖P.eval z-χ.LFunction z‖ ≤ (1/2 : ℝ)^k/2 := by
+  have htail : ‖P.eval z-F z‖ ≤ (1/2 : ℝ)^k/2 := by
     rw [norm_sub_rev]
-    exact nonprincipal_unrounded_approximant_error χ hχ J k hz
+    have hr := radius_facts J
+    exact (shifted_cauchy_error F (anchor J : ℂ) hr.1 hr.2.1 hF.differentiableOn hM N hz).trans
+      (CauchyDegreeBudget.tail_le_half_precision (magnitude q J) (128*anchor J) k
+        (by unfold anchor; positivity) (div_nonneg hr.1 (hr.1.trans_lt hr.2.1).le) (relative_gap J))
   exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans ((_root_.add_le_add hcoef htail).trans_eq (add_halves _))
 
+
+/-- The degree-capped polynomial built from computed coefficients pays
+the actual value error on the report's full inner disk. -/
+theorem approximant_error_of_coefficients {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (J k : ℕ) (f : ℕ → ℂ)
+    (hcoeff : ∀ j, ‖f j - coefficient χ.LFunction (anchor J : ℂ) (outerRadius J) j‖ ≤
+      1/(2 : ℝ)^(coefficientPrecision q J k)) {z : ℂ}
+    (hz : ‖z-(anchor J : ℂ)‖ ≤ innerRadius J) :
+    ‖(shifted f (anchor J : ℂ) (terms q J k)).eval z-χ.LFunction z‖ ≤ (1/2 : ℝ)^k := by
+  refine approximant_error_of_entire_coefficients q J k (DirichletCharacter.differentiable_LFunction hχ)
+    ?_ f hcoeff hz
+  intro w hw
+  exact norm_on_outer_disk χ hχ J (mem_closedBall.2 (mem_sphere.1 hw).le)
 
 /-- The published quartic approximation uses exactly the original
 computed coefficient table and degree budget. -/

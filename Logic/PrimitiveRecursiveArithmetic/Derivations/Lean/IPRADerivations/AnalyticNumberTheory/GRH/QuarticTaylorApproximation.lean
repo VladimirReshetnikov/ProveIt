@@ -73,7 +73,7 @@ theorem relative_gap (J : ℕ) :
         ring
       rw [← hdiff, sub_div,div_self hR.ne']
 
-private theorem norm_on_outer_disk {q : ℕ} [NeZero q]
+theorem norm_on_outer_disk {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (J : ℕ)
     {z : ℂ} (hz : z ∈ closedBall (anchor J : ℂ) (outerRadius J)) :
     ‖χ.LFunction z‖ ≤ (magnitude q J : ℝ) := by
