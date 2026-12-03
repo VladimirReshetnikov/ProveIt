@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.CharacterRootPhaseArithmetic
+import IPRADerivations.AnalyticNumberTheory.GRH.CharacterPiRadius
 import IPRADerivations.Analysis.Exponential.PositiveAxis.GaussianPositiveExponentialMajorant
 
 /-!
@@ -125,5 +126,14 @@ theorem rootSample_product_nonwrapped (p h r s t : PTm n)
   have hFull := distance_triangle_same _ w _ _ one D hD hHop
     (distance_symmetric _ _ one D hD hW)
   exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold productBudget; dsimp only [M]; ipra_ring) (.eqRefl _) hFull
+
+/-- The finite literal product estimate with the Machin radius supplied
+by the actual arithmetic program. -/
+theorem rootSample_product_nonwrapped_of_order (p h r s t : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hr : Γ ⊢[PRAAx] le r h) (hs : Γ ⊢[PRAAx] le s h)
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor t) p) :
+    Γ ⊢[PRAAx] distanceBounded (qmul (rootSample p h r) (rootSample p h s))
+      (rootSample p h (r+s)) productBudget (pw two t) :=
+  rootSample_product_nonwrapped p h r s t hh hr hs hp (CharacterPiRadius.piSample_bounded (p+num 3))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterRootPhaseCutoffs
