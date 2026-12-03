@@ -74,7 +74,8 @@ private theorem nonprincipal_intro (raw q h r : PTm n)
     PTm.subst_monus,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,subst_rawDigit,
     Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero,lt,le] using Prf.andI hr ha
 
-private theorem source_support_at (q i r : PTm n) (hi : Γ ⊢[PRAAx] lt i (count q))
+/-- Read the exact unit test at a live residue of a generated packet. -/
+theorem source_support_at (q i r : PTm n) (hi : Γ ⊢[PRAAx] lt i (count q))
     (hr : Γ ⊢[PRAAx] lt r q) :
     Γ ⊢[PRAAx] nonzeroT (rawDigit (rawAt q i) (totientT q) r) ≐ eqb (gcd r q) one := by
   have hs : Γ ⊢[PRAAx] formula (.all q (supportSyntax (rawAt q i) q (totientT q))) :=
@@ -110,11 +111,13 @@ private theorem digitMul_zero_left (h a b : PTm n) (ha : Γ ⊢[PRAAx] nonzeroT 
     Γ ⊢[PRAAx] digitMulT h a b ≐ zero :=
   (congrMul ((congrMul ha (.eqRefl _)).eqTrans (zero_mul _)) (.eqRefl _)).eqTrans (zero_mul _)
 
-private theorem digitMul_zero_right (h a b : PTm n) (hb : Γ ⊢[PRAAx] nonzeroT b ≐ zero) :
+/-- Evaluate the multiplication check when the second digit vanishes. -/
+theorem digitMul_zero_right (h a b : PTm n) (hb : Γ ⊢[PRAAx] nonzeroT b ≐ zero) :
     Γ ⊢[PRAAx] digitMulT h a b ≐ zero :=
   (congrMul ((congrMul (.eqRefl _) hb).eqTrans (mul_zero _)) (.eqRefl _)).eqTrans (zero_mul _)
 
-private theorem digitMul_units (h a b : PTm n)
+/-- Evaluate the multiplication check for two nonzero digits. -/
+theorem digitMul_units (h a b : PTm n)
     (ha : Γ ⊢[PRAAx] nonzeroT a ≐ one) (hb : Γ ⊢[PRAAx] nonzeroT b ≐ one) :
     Γ ⊢[PRAAx] digitMulT h a b ≐ succ (rem (monus a one + monus b one) h) := by
   have hbits := (congrMul ha hb).eqTrans (one_mul _)
@@ -152,7 +155,8 @@ private theorem digitMul_scale (h H v a b : PTm n)
     ((succ_monus_succ _ _).eqTrans (monus_zero _))
   exact hleft.eqTrans (congrSucc (congrMul hr (.eqRefl _))).eqSymm
 
-private theorem source_product_at (q i r s : PTm n) (hi : Γ ⊢[PRAAx] lt i (count q))
+/-- Read the exact multiplication test at two live residues of a generated packet. -/
+theorem source_product_at (q i r s : PTm n) (hi : Γ ⊢[PRAAx] lt i (count q))
     (hr : Γ ⊢[PRAAx] lt r q) (hs : Γ ⊢[PRAAx] lt s q) :
     Γ ⊢[PRAAx] rawDigit (rawAt q i) (totientT q) (rem (r*s) q) ≐
       digitMulT (totientT q) (rawDigit (rawAt q i) (totientT q) r)
