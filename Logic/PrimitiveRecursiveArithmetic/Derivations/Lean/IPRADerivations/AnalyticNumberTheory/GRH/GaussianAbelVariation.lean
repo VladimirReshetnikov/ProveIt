@@ -109,14 +109,14 @@ open GaussianRationalHorner (qmul)
 open RationalCubeMidpoint (fraction fraction_represents subst_fraction)
 open RationalGaussianEmbedding (embed subst_embed)
 
-/-- Summation by parts with positive rational radii on individual rows.
-The finite sum of those radii pays the variation on the whole interval. -/
-theorem zero_boundary_positive_bound (c g d : PTm 2) (N x y R E : PTm n)
+/-- The variation term in finite summation by parts is bounded by the
+sum of its positive row radii times the prefix bound. This also
+applies when a terminal boundary term remains. -/
+theorem positive_variation_bound (c g d : PTm 2) (N x y R E : PTm n)
     (hE : Γ ⊢[PRAAx] le one E)
-    (hzero : Γ ⊢[PRAAx] sum c N x ≐ qzero)
     (hPrefix : Γ ⊢[PRAAx] prefixRadius c N x R E)
     (hDrops : Γ ⊢[PRAAx] rowBounds (weightDifference g) d N x y) :
-    Γ ⊢[PRAAx] boundBy (sum (productBody c g) N x) (qmul (embed (fraction R E)) (sum d N y)) := by
+    Γ ⊢[PRAAx] boundBy (sum (dropBody c g) N x) (qmul (embed (fraction R E)) (sum d N y)) := by
   let r := embed (fraction R E)
   have rows : Γ ⊢[PRAAx] rowBounds (dropBody c g) (multiplyBody d) N x (pairT r y) := by
     refine .allI (.impI ?_)
@@ -145,9 +145,20 @@ theorem zero_boundary_positive_bound (c g d : PTm 2) (N x y R E : PTm n)
       (multiply_body_at d (sh r) i (sh y)).eqSymm hb
     simpa only [Δi,Δ,sh,i,Syn.shift,subst_pairT] using out
   have hb := GaussianPositiveRadiusFiniteSum.sum_bound _ _ _ _ _ rows
+  exact GaussianPositiveRadiusFiniteSum.bound_congr (.eqRefl _) (sum_multiply d r N y) hb
+
+/-- Summation by parts with positive rational radii on individual rows.
+The finite sum of those radii pays the variation on the whole interval. -/
+theorem zero_boundary_positive_bound (c g d : PTm 2) (N x y R E : PTm n)
+    (hE : Γ ⊢[PRAAx] le one E)
+    (hzero : Γ ⊢[PRAAx] sum c N x ≐ qzero)
+    (hPrefix : Γ ⊢[PRAAx] prefixRadius c N x R E)
+    (hDrops : Γ ⊢[PRAAx] rowBounds (weightDifference g) d N x y) :
+    Γ ⊢[PRAAx] boundBy (sum (productBody c g) N x) (qmul (embed (fraction R E)) (sum d N y)) := by
   have he := (finite_abel_eq c g x N).eqTrans
     ((qadd_congr ((qmul_congr hzero (.eqRefl _)).eqTrans (qmul_zero_left _)) (.eqRefl _)).eqTrans
       (qzero_add _ (sum_canonical _ _ _)))
-  exact GaussianPositiveRadiusFiniteSum.bound_congr he.eqSymm (sum_multiply d r N y) hb
+  exact GaussianPositiveRadiusFiniteSum.bound_congr he.eqSymm (.eqRefl _)
+    (positive_variation_bound c g d N x y R E hE hPrefix hDrops)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianAbelVariation
