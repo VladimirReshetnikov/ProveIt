@@ -41,6 +41,24 @@ theorem exists_padicAlgCl_lift_of_finite_rational_field {p : ℕ} [Fact p.Prime]
   change ι (ι.rangeRestrictFieldEquiv.symm (g x)) = f x
   exact congrArg Subtype.val (ι.rangeRestrictFieldEquiv.apply_symm_apply (g x))
 
+/-- In a single marked local field, every exact integral value read
+from a finite rational field has an integral-basis representative. -/
+theorem exists_integral_local_field_repr {p : ℕ} [Fact p.Prime]
+    {K I : Type} [Field K] [Algebra ℚ K] [Module.Finite ℚ K]
+    (f : K →+* ℂ_[p]) (x : I → K) (h : ∀ i, ‖f (x i)‖ ≤ 1) :
+    ∃ (L : IntermediateField ℚ_[p] (PadicAlgCl p)) (_ : Module.Finite ℚ_[p] L),
+      finrank ℚ_[p] L ≤ finrank ℚ K ∧ ∃ a : I → integralClosure ℤ_[p] L,
+        ∀ i, (((a i : L) : PadicAlgCl p) : ℂ_[p]) = f (x i) := by
+  obtain ⟨g, hg⟩ := exists_padicAlgCl_lift_of_finite_rational_field (p := p) f
+  obtain ⟨L, hFinL, hDimL, hMem⟩ := exists_local_field_of_finite_rational_field (p := p) g
+  let a (i : I) : L := ⟨g (x i), hMem (x i)⟩
+  have ha (i : I) : ((a i : PadicAlgCl p) : ℂ_[p]) = f (x i) := hg (x i)
+  have haInt (i : I) : ((a i : PadicAlgCl p) : ℂ_[p]) ∈ valRingCp p := by
+    change ‖((a i : PadicAlgCl p) : ℂ_[p])‖ ≤ 1
+    rw [ha i]
+    exact h i
+  exact ⟨L, hFinL, hDimL, (fun i => padicResidueRepresentative L (a i) (haInt i)), ha⟩
+
 namespace Parameters
 
 open stdLattice
@@ -78,17 +96,10 @@ theorem RankOneVacuumFourierWitness.exists_integral_field_for_rankVacuumSamples
   obtain ⟨K, hFinite, hDim, hValues, _⟩ := W.exists_field_for_rankVacuumSamples V x M hM hx
   have hFiniteQ : Module.Finite ℚ K := Module.Finite.trans P.K K
   let f := ιₚ.comp (algebraMap K ℂ)
-  obtain ⟨g, hg⟩ := exists_padicAlgCl_lift_of_finite_rational_field (p := p) f
-  obtain ⟨L, hFinL, hDimL, hMem⟩ := exists_local_field_of_finite_rational_field (p := p) g
   let b (j : J) : K := ⟨(c ^ Fintype.card n • V.vacElem) (finVec (x j)), hValues j⟩
-  let a (j : J) : L := ⟨g (b j), hMem (b j)⟩
-  have ha (j : J) : ((a j : PadicAlgCl p) : ℂ_[p]) =
-      ιₚ ((c ^ Fintype.card n • V.vacElem) (finVec (x j))) := hg (b j)
-  have haInt (j : J) : ((a j : PadicAlgCl p) : ℂ_[p]) ∈ valRingCp p := by
-    change ‖((a j : PadicAlgCl p) : ℂ_[p])‖ ≤ 1
-    rw [ha j]
-    exact W.norm_iota_rankVacuumSample_le_one V (x j)
-  refine ⟨L, hFinL, ?_, (fun j => padicResidueRepresentative L (a j) (haInt j)), ha⟩
+  obtain ⟨L, hFinL, hDimL, a, ha⟩ := exists_integral_local_field_repr f b
+    (fun j => W.norm_iota_rankVacuumSample_le_one V (x j))
+  refine ⟨L, hFinL, ?_, a, ha⟩
   refine hDimL.trans ?_
   rw [← Module.finrank_mul_finrank ℚ P.K K, QuadField.finrank_eq_two]
   exact Nat.mul_le_mul_left 2 hDim
