@@ -22,7 +22,7 @@ open GaussianRationalSplitPrimeNorm (precision)
 open GaussianRationalReciprocal (normNumerator)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_pos')
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd' dvd_mul' dvd_add')
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd' dvd_mul' dvd_add' dvd_trans')
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_mul_congr2 rem_add_congr)
 open LeanProofs.IPRA.DiophantineNumberTheory.FermatTwoSquares (rt root_minus_one)
 
@@ -158,5 +158,67 @@ theorem split_root_at_precision_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 
     (prime (var 0) ⟶ par (var 0) ≐ one ⟶ par (half (var 0)) ≐ zero ⟶
       dvd (precision (var 0) (var 1)) (splitRoot (var 0) (var 1) * splitRoot (var 0) (var 1) + one)) :=
   closeUniv 2 (.impI (.impI (.impI (split_root_at_precision _ _ Prf.hyp1.wk Prf.hyp1 Prf.hyp0))))
+
+/-- Read a numerical lift at an earlier prime-power precision. -/
+def rootResidue (p a K J : PTm n) : PTm n := rem (liftRoot p a J) (pw p (succ K))
+ipra_subst rootResidue
+
+private theorem residue_depth_congr (p a K : PTm n) {J I : PTm n}
+    (h : Γ ⊢[PRAAx] J ≐ I) : Γ ⊢[PRAAx] rootResidue p a K J ≐ rootResidue p a K I :=
+  congrAp2 remF (congrAp2 liftF h (.eqRefl _)) (.eqRefl _)
+
+private theorem adjacent_roots_congruent (p a K J : PTm n) (hp : Γ ⊢[PRAAx] p ≐ succ (pred p))
+    (hK : Γ ⊢[PRAAx] le K J) (h : Γ ⊢[PRAAx] dvd (pw p (succ J)) (polynomial (liftRoot p a J))) :
+    Γ ⊢[PRAAx] rootResidue p a K (succ J) ≐ rootResidue p a K J := by
+  let c := correction p a
+  let u := liftRoot p a J
+  let M := pw p (succ K)
+  have hM : Γ ⊢[PRAAx] M ≐ succ (pred M) := pw_pos' hp _
+  have factor := LeanProofs.IPRA.Combinatorics.LegendreFact.pw_dvd_pw hp (Order.succ_le_succ hK)
+  have div := dvd_trans' hM (pw_pos' hp (succ J)) factor h
+  have hc : Γ ⊢[PRAAx] dvd M (c * polynomial u) :=
+    dvd_congr (mul_comm _ _) (dvd_mul' hM c div)
+  have update : Γ ⊢[PRAAx] liftRoot p a (succ J) ≐ u + M * quo (c * polynomial u) M :=
+    (lift_succ p a J).eqTrans (congrAdd (.eqRefl u) (eq_of_dvd' hM hc))
+  exact (congrAp2 remF update (.eqRefl M)).eqTrans (Division.div_mod_add_mul hM).andE₂
+
+/-- Any later approximation has the same residue as the original
+approximation at the queried earlier precision. -/
+theorem roots_coherent (p a K J : PTm n) (h₂ : Γ ⊢[PRAAx] le two p)
+    (ho : Γ ⊢[PRAAx] par p ≐ one) (hr : Γ ⊢[PRAAx] dvd p (polynomial a)) (hK : Γ ⊢[PRAAx] le K J) :
+    Γ ⊢[PRAAx] rootResidue p a K J ≐ rootResidue p a K K := by
+  have hp := Common.pos_of_two_le h₂
+  have all : Γ ⊢[PRAAx] .all (rootResidue (Syn.shift p) (Syn.shift a) (Syn.shift K) (Syn.shift K + var 0) ≐
+      rootResidue (Syn.shift p) (Syn.shift a) (Syn.shift K) (Syn.shift K)) := by
+    ipra_qfind (by trivial) [subst_rootResidue]
+    · exact residue_depth_congr _ _ _ (add_zero _)
+    · let p' := Syn.shift p
+      let a' := Syn.shift a
+      let K' := Syn.shift K
+      let j : PTm (n+1) := var 0
+      let Δ := (rootResidue p' a' K' (K'+j) ≐ rootResidue p' a' K' K') :: Γ.map Fm.shift
+      have h₂' : Δ ⊢[PRAAx] le two p' := by
+        simpa only [Δ,p',Fm.shift,Syn.shift,subst_le,PTm.subst_succ,PTm.subst_zero] using h₂.shift.wk
+      have ho' : Δ ⊢[PRAAx] par p' ≐ one := by
+        simpa only [Δ,p',Fm.shift,Syn.shift,Fm.subst_eq,subst_ap1,PTm.subst_succ,PTm.subst_zero] using ho.shift.wk
+      have hr' : Δ ⊢[PRAAx] dvd p' (polynomial a') := by
+        simpa only [Δ,p',a',Fm.shift,Syn.shift,dvd,Fm.subst_eq,subst_ap2,subst_polynomial,PTm.subst_zero]
+          using hr.shift.wk
+      have measured := lift_root p' a' (K'+j) h₂' ho' hr'
+      have step := adjacent_roots_congruent p' a' K' (K'+j) (Common.pos_shift hp).wk
+        (le_add_right K' j) measured.andE₂
+      exact (residue_depth_congr _ _ _ (add_succ K' j)).eqTrans (step.eqTrans Prf.hyp0)
+  have atJ : Γ ⊢[PRAAx] rootResidue p a K (K + monus J K) ≐ rootResidue p a K K := by
+    ipra_simpa_inst [Fm.subst_eq,subst_rootResidue,PTm.subst_add] using all.allE (monus J K)
+  exact (residue_depth_congr p a K (eq_add_of_le hK)).eqTrans atJ
+
+/-- The computed branch for a split prime is coherent independently of
+which norm will determine its query precision. -/
+theorem split_seed_roots_coherent_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3
+    (prime (var 0) ⟶ par (var 0) ≐ one ⟶ par (half (var 0)) ≐ zero ⟶ le (var 1) (var 2) ⟶
+      rootResidue (var 0) (rt (var 0)) (var 1) (var 2) ≐ rootResidue (var 0) (rt (var 0)) (var 1) (var 1)) :=
+  closeUniv 3 (.impI (.impI (.impI (.impI (roots_coherent _ _ _ _
+    Prf.hyp1.wk.wk.andE₁ Prf.hyp1.wk
+    (root_minus_one Prf.hyp1.wk.wk Prf.hyp1.wk Prf.hyp1) Prf.hyp0)))))
 
 end LeanProofs.IPRA.Analysis.GaussianSplitRootLift
