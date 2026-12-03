@@ -111,7 +111,7 @@ theorem re_box_lower {L H : ℕ} {z : ℂ} (hz : InBox L H z) : 1/32 ≤ z.re :=
   unfold left at hh
   linarith only [hh, show (0 : ℝ) ≤ 1/(16*(L : ℝ)) by positivity]
 
-private theorem norm_box_change {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1)
+theorem norm_box_change {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1)
     (L H : ℕ) {z w : ℂ} (hz : InBox L H z) (hw : InBox L H w) :
     ‖χ.LFunction z-χ.LFunction w‖ ≤ (QuarticSplitLogDerivative.derivativeCap q H : ℝ)*‖z-w‖ := by
   let U := {x : ℂ | InBox L H x}
@@ -132,7 +132,7 @@ private theorem norm_box_change {q : ℕ} [NeZero q] (χ : DirichletCharacter �
   exact QuarticSplitLogDerivative.norm_nonprincipal_derivative_le χ hχ H
     (re_box_lower hx) hx.2.1 (hx.2.2.trans (by linarith))
 
-private theorem mesh_payment (q L H D : ℕ) (hq : 0 < q) (hL : 0 < L) (hD : 0 < D) :
+theorem mesh_payment (q L H D : ℕ) (hq : 0 < q) (hL : 0 < L) (hD : 0 < D) :
     (QuarticSplitLogDerivative.derivativeCap q H : ℝ)*(2/(denominator q L H D : ℝ))
       ≤ 1/(4*(D : ℝ)) := by
   let S := denominator q L H D
