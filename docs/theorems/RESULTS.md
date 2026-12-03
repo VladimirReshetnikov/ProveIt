@@ -9948,6 +9948,75 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper/paper.tex`, not listed: 1 example, 5 lemmas, 6 remarks.</sub>
 
+### barrier_curvature_research
+
+**Sharp arithmetic complexity of log-determinant curvature — Exact Hessians, spectral moments, and matrix-free queries** — [`paper.tex`](packages/theoretical-computer-science/barrier_curvature_research/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/barrier_curvature_research/README.md).
+
+**Theorem** (Exact curvature exponents, conditional on Input R) · `thm:main`
+
+> Put
+>
+> ```math
+> \begin{aligned}
+> a(\rho)&=2+\rho+\frac{1}{4(1+\rho)},\\
+>  g(\rho)&=\begin{cases}2+\rho+\rho^2/8,&0\le\rho\le4,\\2\rho,&\rho\ge4,\end{cases}\\
+>  d(\rho)&=\begin{cases}2+\rho+\rho^2/8,&0\le\rho\le2,\\2+\rho+1/\rho,&\rho\ge2.\end{cases}
+> \end{aligned}
+> ```
+>
+> The optimal arithmetic exponents are
+>
+> ```math
+> \begin{aligned}
+> e_T(\rho)&=a(\rho),\\
+>  e_H(\rho)&=\max(a(\rho),g(\rho))
+>  =\begin{cases}
+>  2+\rho+\dfrac1{4(1+\rho)},&0\le\rho\le1,\\
+>  2+\rho+\rho^2/8,&1\le\rho\le4,\\
+>  2\rho,&\rho\ge4,
+>  \end{cases}\\
+>  e_{E_k}(\rho)&=\max(a(\rho),d(\rho))
+>  =\begin{cases}
+>  2+\rho+\dfrac1{4(1+\rho)},&0\le\rho\le1,\\
+>  2+\rho+\rho^2/8,&1\le\rho\le2,\\
+>  2+\rho+1/\rho,&\rho\ge2,
+>  \end{cases}\qquad(k\ge2\text{ fixed}),\\
+>  e_J(\rho)&=\max(9/4,2+\rho).
+> \end{aligned}
+> ```
+>
+> In each case there is an arithmetic circuit of size $`O_{\rho,k,\varepsilon}(n^{e+\varepsilon})`$ for every $`\varepsilon\gt 0`$ on the entire positive definite domain. Every bounded-arity smooth circuit as specified above that computes the same function exactly on *any* nonempty open subset of the relevant input space uses at least $`c_{\rho,k,b}n^e`$ gates for all sufficiently large $`n`$. The constant is independent of the subset and of the gate functions.
+
+*Proof uses an imported input. Upper bounds section plus Lower bounds I-IV and the closed-forms section (ending "This completes the proof of Theorem") cover all four tasks; rests on Input R (rectangular exponent formula, omega=9/4).*
+
+**Corollary** (A scalar is as hard as the full Hessian) · `cor:scalar`
+
+> For every fixed $`k\ge2`$ and $`0\le\rho\le2`$, the scalar $`E_k`$ and the entire $`r`$\-by-$`r`$ Hessian have the same optimal exponent. For $`\rho\gt 2`$, the difference between the two exponents is
+>
+> ```math
+> e_H-e_{E_k}=\begin{cases}\rho^2/8-1/\rho,&2\lt \rho\le4,\\
+>  \rho-2-1/\rho,&\rho\ge4,
+>  \end{cases}
+> ```
+>
+> which is strictly positive. A fixed higher spectral moment does not need to materialize an overcomplete Hessian.
+
+*Proof uses an imported input. No separate proof; follows by direct arithmetic from the e\_H and e\_Ek formulas of Theorem thm:main (difference checked correct), so it inherits Input R.*
+
+**Corollary** (Matrix-free separation)
+
+> For every fixed $`\rho\gt 0`$, the Hessian action exponent is strictly smaller than the trace exponent, the higher-moment exponent, and the full Hessian exponent. Indeed $`a(\rho)\gt 2+\rho`$ for finite $`\rho`$, and $`a(\rho)\gt 9/4`$ for $`\rho\gt 0`$. For $`r=n`$, the exponents are $`3`$ for one action and $`25/8`$ for all the other tasks; at $`r=n^2`$, they are respectively $`4`$, $`49/12`$ for the trace, and $`9/2`$ for the full Hessian and higher moments.
+
+*Proof uses an imported input. Justified inline (a(rho)&gt;2+rho and a(rho)&gt;9/4 for rho&gt;0, numeric values check) from the exponent formulas of Theorem thm:main, hence rests on Input R.*
+
+**Corollary** (Hardness arbitrarily near well-conditioned data)
+
+> Fix any $`\delta\gt 0`$. All lower bounds remain valid when the inputs are restricted by $`\|M-I\|_{\mathrm{op}}\lt \delta`$ with $`M\succ0`$, and every $`A_i`$ is restricted to any prescribed nonempty open ball in $`\mathop{\mathrm{Sym}}_n`$ (including balls of positive definite matrices). For $`r\le d_s`$, they also remain valid on the nonempty open subset with linearly independent directions, or with $`H`$ in any prescribed nonempty open feasible conditioning range. For $`J`$ one can likewise restrict $`v`$ to any nonempty open ball. The constants in the bounds are independent of the radii, even if they vary with $`n`$.
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas, 1 remark.</sub>
+
 ### binary_kernel_complexity
 
 **The Logarithmic Exponent of Binary Tensor-Product Transforms — Characteristic-two degenerations, robust direct sums, and Boolean-lattice convolutions** — [`paper.tex`](packages/theoretical-computer-science/binary_kernel_complexity/paper.tex)
@@ -10131,6 +10200,61 @@ Package notes: [`README.md`](packages/theoretical-computer-science/bounded_arbor
 *Proof uses an imported input. Sections on the edge histogram and time bounds; assumes the imported Boolean tensor-contraction theorem (catalog entry 378.1).*
 
 <sub>Also in `paper.tex`, not listed: 1 hypothesis, 4 lemmas.</sub>
+
+### characteristic_convolution
+
+**A characteristic-dependent complexity law for nonabelian convolution — Modular near-linearity, exact spectral exponents, and a polynomial-center separation** — [`paper.tex`](packages/theoretical-computer-science/characteristic_convolution/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/characteristic_convolution/README.md).
+
+**Theorem** (Characteristic complexity separation) · `thm:main`
+
+> Let $`G`$ have the above presentation and $`N=|G|=p^{d+k}`$. Let $`C_K(G)`$ be the minimum formal circuit size for full group convolution. Let $`T_K(G)`$ be the corresponding size for the single scalar $`[1](abc)`$, where $`a,b,c\in K[G]`$ and $`[1]`$ selects the identity coefficient.
+>
+> **(a)** If $`\mathop{\mathrm{char}}K=p`$, then, unconditionally,
+>
+> ```math
+> C_K(G),T_K(G)=O_p\bigl(N (1+d+k)^c M_p(d,(p-1)^2 k)\bigr)
+> ```
+>
+> for an absolute constant $`c`$ (e.g., a generous bound $`c=8`$ suffices for the elementary implementation below). If the cocycle is bilinear, replace $`(p-1)^2k`$ by $`(p-1)k`$. More generally, if the cocycle at a fixed second argument is a supplied sparse polynomial of degree at most $`\delta`$ in only $`h`$ first-argument coordinates, the monomial factor is $`M_p(h,\delta(p-1)k)`$, with polynomial overhead in the presentation, when each polynomial has polynomially many monomials. The modular algorithms are uniform and use constants in $`\mathbb F_p`$.
+>
+> **(b)** If $`\mathop{\mathrm{char}}K\ne p`$, accepting the inputs in Section \[sec:inputs\], then for every $`\epsilon\gt 0`$,
+>
+> ```math
+> \Omega(S(G))\ \le\ C_K(G),T_K(G)\ \le\ O_{p,K,\epsilon}(N^\epsilon S(G)).
+> ```
+>
+> Moreover $`\widetilde{\mathop{\mathrm{R}}}_K(K[G])=S(G)`$, where the rank is that of the multiplication tensor.
+>
+> **(c)** If $`k=o(d)`$, the modular exponent is exactly one. The nonmodular exponent is
+>
+> ```math
+> 1+\limsup_{N\to\infty}\frac{\max_\lambda r_\lambda}{4(d+k)}
+>  =1+\frac18\limsup_{d\to\infty}\frac{\max_\lambda\mathop{\mathrm{rank}} B_\lambda}{d}.
+> ```
+>
+> In particular every value in $`[1,9/8]`$ occurs, paired with modular exponent one. The maximum possible nonmodular exponent in this class (even without $`k=o(d)`$) is $`9/8`$.
+
+**Corollary** (Abelian modular convolution) · `cor:abelian`
+
+> Convolution on $`\mathbb F_p^m`$ in characteristic $`p`$ costs $`O_p(p^m(1+m)^2)`$ operations in group coordinates. The same applies to a product with already converted nilpotent coordinates in any chosen subset of the variables.
+
+**Theorem** (Separation with a large center) · `thm:large`
+
+> For $`s\ge1`$, let $`L=\mathbb F_{2^s}`$ and $`G_s=L^{32}\times L^{32}\times L`$, with (\[eq:heis\]) interpreted over $`L`$. Then $`N=2^{65s}`$ and $`|Z|=N^{1/65}`$. For the full convolution and the scalar $`[1](abc)`$, the characteristic-two exponent is at most
+>
+> ```math
+> 1+\frac{32H_2(1/32)}{65}\lt 1+\frac{7}{65},
+> ```
+>
+> where $`H_2(x)=-x\log_2x-(1-x)\log_2(1-x)`$. Under I1–I2 the exponent in every fixed field of characteristic other than two is exactly $`1+8/65`$. In particular the arithmetic-exponent gap is greater than $`1/65`$.
+
+**Corollary** (Inversion on the unit group) · `cor:inverse`
+
+> In characteristic $`p`$, inversion of $`a\in K[G]`$ on the domain $`\mathop{\mathrm{aug}}(a)\ne0`$, where $`\mathop{\mathrm{aug}}(a)=\sum_g a_g`$, has the modular convolution upper bound of Theorem \[thm:main\]\(a) times $`O_p(1+\log(d+k+1))`$, plus $`O(N)`$ work and one field inversion. The unit test is the single augmentation test. In particular, inversion is uniform near-linear for $`k=o(d)`$ and has polylogarithmic overhead for fixed $`k`$.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 3 lemmas.</sub>
 
 ### checkerboard-permanent
 
@@ -11389,6 +11513,43 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `main.tex`, not listed: 1 definition, 3 lemmas.</sub>
+
+### determinant_complexity_2026-12-02
+
+**One determinant coefficient retains two complexity scales — Sharp arithmetic bounds for well-conditioned polynomial matrices and heterogeneous batches** — [`paper.tex`](packages/theoretical-computer-science/determinant_complexity_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/determinant_complexity_2026-12-02/README.md).
+
+**Theorem** (Joint, batch-robust complexity law) · `thm:main`
+
+> Assume Catalog Inputs A and B below. For every $`0\lt \eta\lt 1`$,
+>
+> ```math
+> \begin{aligned}
+> S_\eta(\mathbf n,d)&\ge c d\left(\sum_j n_j^{9/4}+\sqrt{\log d}\sum_j n_j^2\right),\\
+>  S_\eta(\mathbf n,d)&\le C_\varepsilon d\left(\sum_j n_j^{9/4+\varepsilon}+(1+\log d)^{1/2+\varepsilon}\sum_j n_j^2\right)
+> \end{aligned}
+> ```
+>
+> for an absolute $`c\gt 0`$ and each $`\varepsilon\gt 0`$ with a constant $`C_\varepsilon`$ independent of $`\eta,J,\mathbf n,d`$. Even circuits that mix every block in arbitrary ways satisfy (\[eq:lower\]).
+
+*Proof uses an imported input. Lower bound from gadget lemma plus Two simultaneous lower bounds section; upper bound from polynomial matrix multiplication lemma and Newton/log-exp section; rests on Catalog Inputs A (omega=9/4) and B (Fourier exponent 1/2).*
+
+**Theorem** (Anisotropic scalar lower bound) · `thm:rect`
+
+> The division-free circuit cost of $`P_L`$ is $`\Omega(LH(\mathbf a,\mathbf b,\mathbf c))`$, uniformly in all dimensions and $`L\ge1`$. For fixed $`x,y,z,\delta\ge0`$ with dimensions $`(\lceil N^x\rceil,\lceil N^y\rceil,\lceil N^z\rceil)`$, $`L=\lceil N^\delta\rceil`$, and $`J`$ copies of this shape, the cost is
+>
+> ```math
+> JN^{\delta+\Omega(x,y,z)+o(1)}
+> ```
+>
+> as $`N\to\infty`$, provided at least one of $`x,y,z,\delta`$ is positive. Here the $`o(1)`$ is uniform in $`J`$. If all four are zero, the cost is $`\Theta(J)`$.
+
+**Corollary** (Cyclic tensor rank at exponential scale) · `cor:cyclic`
+
+> Over $`\mathbb C`$, $`\widetilde{\mathop{\mathrm{R}}}(Q_L)=L H(\mathbf a,\mathbf b,\mathbf c)`$ for every finite list of positive dimensions and $`L\ge1`$.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 2 lemmas.</sub>
 
 ### determinant_partition_research
 
@@ -13065,6 +13226,72 @@ Package notes: [`README.md`](packages/theoretical-computer-science/incidence_com
 
 <sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
 
+### integer_poly_factoring_2026-12-02
+
+**Exact meet-in-the-middle recombination for integer polynomial factorization — A degree-sensitive precision bound, a deterministic bucket algorithm, and the limits of optimality** — [`paper.tex`](packages/theoretical-computer-science/integer_poly_factoring_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/integer_poly_factoring_2026-12-02/README.md).
+
+**Theorem** (Main parameterized bound) · `thm:main`
+
+> Let $`f\in\mathbb Z[x]`$ be primitive and squarefree, $`n\ge1`$, with positive leading coefficient $`\ell`$. Let $`p`$ be a prime with $`p\nmid\ell`$ and $`\overline f`$ squarefree in $`\mathbb F_p[x]`$, and write
+>
+> ```math
+> \overline f=\overline\ell\prod_{i=1}^r h_{i,0},\qquad
+>  d=\min_i\deg h_{i,0},
+> ```
+>
+> where the $`h_{i,0}`$ are distinct monic irreducibles. Given this local factorization, all irreducible rational factors of $`f`$ can be found deterministically in time and space respectively
+>
+> ```math
+> \begin{aligned}
+> T_{\rm rec}&=\widetilde O\!\left((r+1)2^{\lceil r/2\rceil}nL\right),\\
+>  S_{\rm rec}&=\widetilde O\!\left(2^{\lceil r/2\rceil}nL\right),\\
+>  L&=O\!\left(\frac{n}{d}(b+n+\log p)\right).
+> \end{aligned}
+> ```
+>
+> No lattice reduction or random hashing is used. Under catalogued family 142\.1 the supplied-factorization requirement can be removed at additive cost $`\Phi(n,p)`$.
+
+*Proof uses an imported input. Sections on exact gap, single shift/compressed matches and bit complexity prove the main bound unconditionally; only the final clause removing the supplied local factorization rests on catalog family 142.1 (Phi(n,p)).*
+
+**Theorem** (Exact gap) · `thm:gap`
+
+> Choose a power $`W`$ of $`p`$ with $`W\gt 2B`$, and choose a power $`Q`$ of $`p`$ with
+>
+> ```math
+> Q\gt 2W,\qquad Q\gt 2\ell G,\qquad Q^d\gt R:=\big((n+1)^2GW\big)^n.
+> ```
+>
+> Then $`W\mid Q`$ and for every $`S\subseteq[r]`$,
+>
+> ```math
+> S\text{ valid}\quad\Longleftrightarrow\quad
+>  \|V_S\|_\infty\le B\quad\Longleftrightarrow\quad
+>  \|V_S\|_\infty\lt W.
+> ```
+
+**Proposition** (Small good prime without trial per large coefficient) · `prop:prime`
+
+> For primitive squarefree $`f`$, there is a deterministic algorithm finding a good prime $`p=O(n(b+\log(n+1)))`$ in $`\widetilde O(n^2(b+\log(n+1)))`$ bit operations.
+
+**Corollary** (End-to-end squarefree bound) · `cor:uniform`
+
+> Under the catalogue's prime-field theorem, there is a uniform deterministic algorithm with running time
+>
+> ```math
+> \widetilde O\!\left(n^2(b+\log(n+1))+(r+1)2^{\lceil r/2\rceil}
+>                    \frac{n^2}{d}(b+n)\right)+\Phi(n,p),
+> ```
+>
+> where $`p=O(n(b+\log(n+1)))`$ is the prime chosen in Proposition \[prop:prime\], and $`r,d`$ are its local parameters.
+
+**Corollary** (Optimal height exponent at fixed degree) · `cor:fixed`
+
+> For each fixed $`n\ge1`$ the standard dense integer polynomial factoring problem, with content left as an integer, has worst-case bit time $`\widetilde O(b)`$ and lower bound $`\Omega(b)`$. Equivalently its optimal power exponent in $`b`$ is one. Under the accepted prime-field input the local factoring stage costs only $`(\log(b+2))^{O(1)}`$ for the chosen good prime.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
 ### integral_sums_of_squares_research
 
 **A determinant-parameter quantum algorithm for integral sums of squares** — [`paper.tex`](packages/theoretical-computer-science/integral_sums_of_squares_research/paper.tex)
@@ -14370,6 +14597,60 @@ Package notes: [`README.md`](packages/theoretical-computer-science/ordered_matri
 > For fixed soundness $`2/3`$, uniformly in $`L\ge1`$, the minimum worst-case number of queries on the promise problem is $`\Theta(h)`$ for adaptive randomized one-sided testers and $`\exp(\Theta(h))`$ for nonadaptive randomized one-sided testers.
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas, 2 remarks.</sub>
+
+### path_algebra_complexity_2026-12-02
+
+**Sharp complexity of acyclic path algebras — A longest-path law, two-sided heavy chains, and optimal inversion** — [`paper.tex`](packages/theoretical-computer-science/path_algebra_complexity_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/path_algebra_complexity_2026-12-02/README.md).
+
+**Theorem** (Worst-case longest-path law) · `thm:main`
+
+> For every $`\epsilon\gt 0`$, multiplication in $`\mathcal A(Q,d)`$ has a circuit of size
+>
+> ```math
+> O_{\mathbb F,\epsilon}\!\left(DH^{\omega_{\mathbb F}-2+\epsilon}(1+\log D)(1+\log H)\right).
+> ```
+>
+> For every pair of positive integers $`D,H`$ satisfying $`D\ge H(H+1)/2`$, some scalar-valued acyclic quiver of dimension exactly $`D`$ and weighted path length exactly $`H`$ has multiplication size at least
+>
+> ```math
+> c_{\mathbb F} D H^{\omega_{\mathbb F}-2}.
+> ```
+>
+> Both bounds allow unrestricted mixing of path coordinates by the circuit. The upper is per-instance; the lower is worst-case over quivers, not a lower bound for every quiver with those parameters.
+
+**Corollary** (Catalogue specialization) · `cor:sharp`
+
+> Accept the exact square matrix multiplication statement $`\omega_{\mathbb F}=9/4`$ from OpenAI family 107, as requested. For $`H=\Theta(D^\alpha)`$, $`0\le\alpha\le1/2`$, along feasible parameter sequences, the optimal worst-case exponent in $`D`$ is $`1+\alpha/4`$. The exponent is at most $`9/8`$ for every acyclic quiver. In particular bounded or subpolynomial weighted path length has exponent one, even in the presence of arbitrarily many branches and parallel arrows.
+
+*Proof uses an imported input. End of Matching lower bounds section ("This proves Theorem and Corollary") specializes Theorem thm:main; rests on the accepted catalogue exponent omega\_F=9/4 (OpenAI family 107).*
+
+**Proposition** (Chain restriction) · `prop:chains`
+
+> If disjoint directed chains in a quiver have total vertex weights $`h_1,\ldots,h_r`$, the multiplication tensor restricts to $`\bigoplus_{j:h_j\ge3} T_{\lfloor h_j/3\rfloor}`$. Consequently every multiplication circuit has size
+>
+> ```math
+> \Omega\left(D+\sum_{j=1}^r h_j^{\omega_{\mathbb F}}\right).
+> ```
+>
+> Here the constant is absolute for $`2\le\omega_{\mathbb F}\le3`$.
+
+**Theorem** (Inversion) · `thm:inverse`
+
+> On unitriangular inputs (all empty-path blocks identity), inversion has division-free size
+>
+> ```math
+> O_{\mathbb F,\epsilon}\big(DH^{\omega_{\mathbb F}-2+\epsilon}(1+\log D)(1+\log H)^2\big).
+> ```
+>
+> The same bound holds for full rational inversion on a domain containing the identity, with all needed diagonal-block pivots nonzero. For scalar weights this domain is the entire unit set. For $`H\ge3`$ the worst-case lower bound $`\Omega(DH^{\omega_{\mathbb F}-2})`$ holds even on unitriangular inputs, against division-free circuits or rational circuits regular at identity. For full inversion the worst-case lower bound also holds for $`H=1,2`$.
+
+**Corollary** (One scalar retains the full exponent) · `cor:scalar`
+
+> Define $`f(a,b,z)=\sum_{p,\alpha,\beta}z_{p,\alpha\beta}(ab)_{p,\alpha\beta}`$ for a third independent coefficient vector. The optimal worst-case division-free arithmetic exponent for this scalar is the same as for multiplication in Theorem \[thm:main\]. It remains so if all first derivatives or a Hessian-vector product are also requested.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 4 lemmas.</sub>
 
 ### pauli_observable_complexity
 
@@ -18146,6 +18427,122 @@ Package notes: [`README.txt`](packages/theoretical-computer-science/subcubic_ten
 
 <sub>Also in `paper.tex`, not listed: 7 lemmas, 1 remark.</sub>
 
+### subexponential_exact_counting
+
+**Breaking the Exponential Barrier for Exact Graph Polynomials, Spin-Glass Partition Functions, and Linear Code Weight Enumerators** — [`subexponential_exact_counting.tex`](packages/theoretical-computer-science/subexponential_exact_counting/subexponential_exact_counting.tex)
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported input: Uniform subexponential exact $`\#k\text{-}\mathrm{SAT}`$, Entry A02 \[A02\]) `thm:A02`.
+
+**Theorem** (Parsimonious linear-size circuit weight-enumerator meta-theorem) · `thm:meta`
+
+> Assume Theorem \[thm:A02\]. Let $`\mathcal{C}`$ be a Boolean circuit on $`n`$ input variables $`x \in \lbrace 0,1\rbrace ^n`$ consisting of $`s`$ fan-in-$`2`$ gates (over $`\lbrace \wedge, \vee, \oplus, \leftrightarrow, \neg\rbrace`$) with a distinguished validity output gate $`g_{\mathrm{val}}(x)`$, together with $`t`$ designated internal/input bits $`u_1(x),\dots,u_t(x)`$ carrying nonnegative integer weights $`a_1,\dots,a_t \in \lbrace 0,\dots,2^L-1\rbrace`$. Define the weight enumerator
+>
+> ```math
+> P_{\mathcal{C}}(z) \mathrel{:=} \sum_{\substack{x \in \lbrace 0,1\rbrace ^n \\ g_{\mathrm{val}}(x) = 1}} z^{\sum_{i=1}^t a_i u_i(x)} = \sum_{j=0}^{W_{\max}} c_j z^j, \qquad W_{\max} \mathrel{:=} \sum_{i=1}^t a_i.
+> ```
+>
+> Set $`S \mathrel{:=} n + s + tL + 4`$. Then:
+>
+> **(i)** For any single target weight $`j \in \lbrace 0,\dots,W_{\max}\rbrace`$, the exact count $`c_j`$ is computable deterministically in time $`\mathop{\mathrm{poly}}(S)\cdot 2^{O(S / \sqrt{\log S})}`$.
+>
+> **(ii)** The entire polynomial $`P_{\mathcal{C}}(z)`$ (all $`W_{\max}+1`$ coefficients) is computable deterministically in time $`\mathop{\mathrm{poly}}(S)\cdot (W_{\max}+1) \cdot 2^{O(S / \sqrt{\log S})}`$.
+>
+> **(iii)** The maximum (or minimum) feasible weight $`W^* = \max\lbrace j : c_j \gt 0\rbrace`$ and its exact multiplicity $`c_{W^*}`$ are computable deterministically in time $`\mathop{\mathrm{poly}}(S)\cdot \log(W_{\max}+2) \cdot 2^{O(S / \sqrt{\log S})}`$.
+
+**Theorem** (Exact Tutte polynomial along fixed-$`q`$ hyperbolas and all-temperature Potts model) · `thm:potts`
+
+> Assume Theorem \[thm:A02\]. Let $`G = (V, E)`$ be any multigraph with $`n`$ vertices and $`m \ge 2`$ edges, and let $`q \ge 2`$ be an integer. The exact $`q`$\-state Potts partition function
+>
+> ```math
+> Z_G(q, v) \mathrel{:=} \sum_{\sigma : V \to \lbrace 0,\dots,q-1\rbrace } \prod_{e=\lbrace u,w\rbrace \in E} \bigl(1 + v\,\mathbf{1}_{\sigma(u)=\sigma(w)}\bigr) = \sum_{j=0}^m c_j(G; q)\,(1+v)^j
+> ```
+>
+> is computable deterministically (as an explicit integer polynomial in $`v`$) in time
+>
+> ```math
+> \mathop{\mathrm{poly}}(n,m,\log q) \cdot 2^{O\!\left(\frac{(n+m)\log q}{\sqrt{\log((n+m)\log q)}}\right)}.
+> ```
+>
+> In particular, for every connected $`m`$\-edge graph and every $`q = 2^{o(\sqrt{\log m})}`$ (including every fixed $`q \ge 2`$), the following are all computed deterministically in subexponential time $`2^{o(m)}`$:
+>
+> **•** the exact Tutte polynomial $`T_G(x, y) = (x-1)^{-c(G)}(y-1)^{-n} Z_G((x-1)(y-1),\, y-1)`$ along the entire hyperbola $`(x-1)(y-1) = q`$;
+>
+> **•** the exact chromatic polynomial evaluation $`P_G(q) = Z_G(q, -1)`$ and exact number of proper $`q`$\-colorings;
+>
+> **•** the exact $`\mathrm{Max}\text{-}q\text{-}\mathrm{Cut}`$ value $`m - \min\lbrace j : c_j(G;q) \gt 0\rbrace`$ and the exact number of optimal $`q`$\-cuts.
+
+**Theorem** (Exact all-temperature spin-glass and weighted Ising partition functions) · `thm:ising`
+
+> Assume Theorem \[thm:A02\]. Let $`G = (V, E)`$ be a graph with $`n`$ vertices and $`m`$ edges, equipped with arbitrary integer edge couplings $`w_e \in [-W, W]`$ and vertex magnetic fields $`h_v \in [-W, W]`$ ($`W \ge 1`$). For the Ising/Edwards–Anderson Hamiltonian
+>
+> ```math
+> H(\sigma) \mathrel{:=} \sum_{e=\lbrace u,v\rbrace  \in E} w_e \sigma_u \sigma_v + \sum_{v \in V} h_v \sigma_v \qquad (\sigma \in \lbrace -1,+1\rbrace ^V),
+> ```
+>
+> let $`L = \lfloor \log_2 W \rfloor + 1`$ and $`M_W = (n+m)L + 4`$. Then:
+>
+> **(i)** The exact density of states $`\Omega(E) = \#\lbrace \sigma \in \lbrace -1,+1\rbrace ^V : H(\sigma) = E\rbrace`$ for all energy levels $`E`$—and hence the exact all-temperature partition function $`Z_G(\beta) = \sum_E \Omega(E) e^{\beta E}`$—is computable deterministically in time $`\mathop{\mathrm{poly}}(n,m,W)\cdot 2^{O(M_W / \sqrt{\log M_W})}`$.
+>
+> **(ii)** The exact ground-state energy $`\max_\sigma H(\sigma)`$ (equivalently, exact weighted $`\mathrm{Max}\text{-}\mathrm{Cut}`$ and $`\mathrm{Min}\text{-}\mathrm{Bisection}`$ when constrained by $`\sum_v \sigma_v = 0`$) and exact ground-state degeneracy are computable deterministically in time $`\mathop{\mathrm{poly}}(n,m,\log(2W))\cdot 2^{O(M_W / \sqrt{\log M_W})}`$.
+>
+> Whenever $`W = 2^{o(\sqrt{\log(n+m)})}`$ (including all $`\pm 1`$ Edwards–Anderson spin glasses), both runtimes are $`2^{o(n+m)}`$.
+
+**Theorem** (Exact independence, clique, and coloring polynomials on arbitrary dense graphs and hypergraphs) · `thm:dense`
+
+> Assume Theorem \[thm:A02\].
+>
+> **(i)** Let $`H = (V, \mathcal{E})`$ be any $`r`$\-uniform hypergraph on $`n \ge 4`$ vertices ($`r \ge 2`$), with arbitrarily many hyperedges $`|\mathcal{E}| \le \binom{n}{r}`$. The complete exact independence polynomial
+>
+> ```math
+> I_H(\lambda) \mathrel{:=} \sum_{t=0}^n i_t(H)\,\lambda^t, \qquad i_t(H) \mathrel{:=} \#\bigl\lbrace S \subseteq V : |S|=t,\ \forall e \in \mathcal{E},\ e \not\subseteq S\bigr\rbrace ,
+> ```
+>
+> and hence the exact independence number $`\alpha(H)`$, minimum hitting-set (transversal) number $`\tau(H) = n - \alpha(H)`$, and exact hard-core lattice-gas partition function at every fugacity $`\lambda`$, are computable deterministically in time
+>
+> ```math
+> \mathop{\mathrm{poly}}(|\mathcal{E}|, n) \cdot 2^{O\!\left(\frac{r^2 n \log\log n}{\sqrt{\log n}}\right)}.
+> ```
+>
+> In particular, for arbitrary *dense* $`n`$\-vertex graphs ($`r=2`$, up to $`\binom{n}{2}`$ edges), $`I_G(\lambda)`$, the clique polynomial $`C_G(\lambda) = I_{\overline{G}}(\lambda)`$, $`\alpha(G)`$, $`\omega(G)`$, and $`\tau(G)`$ are computed deterministically in time $`2^{O(n \log\log n / \sqrt{\log n})} = 2^{o(n)}`$.
+>
+> **(ii)** For any dense $`n`$\-vertex graph $`G = (V, E)`$ and any integer $`q \ge 2`$, the exact number of proper $`q`$\-colorings $`P_G(q)`$ is computable deterministically in time
+>
+> ```math
+> \mathop{\mathrm{poly}}(n, q) \cdot 2^{O\!\left(\frac{(\log q)^3 n \log\log n}{\sqrt{\log n}}\right)},
+> ```
+>
+> which is $`2^{o(n)}`$ for every $`q \le 2^{o((\log n)^{1/6} / (\log\log n)^{1/3})}`$.
+
+**Theorem** (Exact weight enumerators and minimum distance of sparse linear codes) · `thm:ldpc`
+
+> Assume Theorem \[thm:A02\]. Let $`C = \lbrace x \in \mathbb{F}_2^n : Hx = 0\rbrace \subseteq \mathbb{F}_2^n`$ be a binary linear code defined by an $`r \times n`$ parity-check matrix $`H \in \mathbb{F}_2^{r \times n}`$ with $`m = \mathop{\mathrm{nnz}}(H)`$ nonzero entries. Then the complete exact weight enumerator
+>
+> ```math
+> W_C(z) \mathrel{:=} \sum_{w=0}^n A_w(C)\, z^w, \qquad A_w(C) \mathrel{:=} \#\lbrace x \in C : \|x\|_1 = w\rbrace ,
+> ```
+>
+> the exact MacWilliams dual weight enumerator $`W_{C^\perp}(z) = |C|^{-1}(1+z)^n W_C\bigl(\frac{1-z}{1+z}\bigr)`$, and the exact minimum distance $`d_{\min}(C) = \min\lbrace w \ge 1 : A_w(C) \gt 0\rbrace`$ are computable deterministically in time
+>
+> ```math
+> \mathop{\mathrm{poly}}(n, m) \cdot 2^{O\!\left(\frac{n + m}{\sqrt{\log(n+m)}}\right)}.
+> ```
+>
+> In particular, for every LDPC or sparse linear code family with $`\mathop{\mathrm{nnz}}(H) = o(n\sqrt{\log n})`$ (including all $`(d_v, d_c)`$\-regular LDPC codes), exact weight enumeration and exact minimum-distance computation take deterministic subexponential time $`2^{o(n)}`$.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported input: Uniform subexponential exact $`\#k\text{-}\mathrm{SAT}`$, Entry A02 \[A02\]) · `thm:A02`
+
+> There exists an absolute constant $`C \gt 0`$ and a single deterministic finite-alphabet Turing machine that, given any $`k`$\-CNF formula $`\Phi`$ with $`n \ge 4`$ occurring variables and $`m \ge 2`$ unrepeated clauses, outputs the exact number of satisfying assignments of $`\Phi`$ in time at most
+>
+> ```math
+> T(n,m,k) \le 2^{C \min\left\lbrace \frac{km}{\sqrt{\log_2 m}},\, \frac{k^2 n \log_2\log_2 n}{\sqrt{\log_2 n}}\right\rbrace }.
+> ```
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `subexponential_exact_counting.tex`, not listed: 4 lemmas, 1 remark.</sub>
+
 ### submodular_flow_research
 
 **Approximate counting and sampling of optimal integral submodular flows — Binary capacities, convex costs, and a two-constraint hardness boundary** — [`paper.tex`](packages/theoretical-computer-science/submodular_flow_research/paper.tex)
@@ -19290,6 +19687,59 @@ Package notes: [`README.md`](packages/theoretical-computer-science/three_player_
 > Let $`F`$ be a polynomial of degree at most three on a simplex. If all its first-order constrained stationary points are interior, its global maximizer is unique. More generally, if two distinct interior points are local maxima, the polynomial is constant on the line through them (restricted to the affine hyperplane). In particular two distinct interior global maxima force a boundary global maximum, which is itself a constrained stationary point.
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
+### trace_invariant_complexity
+
+**The Sharp Complexity Classification of Rational Matrix Invariants — Rational trace algebras, mixed jets, and well-conditioned correlation matrices** — [`paper.tex`](packages/theoretical-computer-science/trace_invariant_complexity/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/trace_invariant_complexity/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported matrix multiplication input, MM) `thm:mm`.
+
+**Theorem** (Sharp classification) · `thm:main`
+
+> In each input space, for every fixed $`R`$ and all sufficiently large $`N`$,
+>
+> ```math
+> \begin{array}{c|c|c}
+>  d(R)&\text{bounds on }L_f(N)&\text{exponent}\\ \hline
+>  0&O(1)&0\\
+>  1&\Theta(N)&1\\
+>  2&\Theta(N^2)&2\\
+>  \ge3&\Omega(N^{9/4}),\quad O_{\epsilon}(N^{9/4+\epsilon})&9/4.
+> \end{array}
+> ```
+>
+> The last row is conditional on MM; the first three rows are unconditional. The lower bounds in the last row in fact hold with the geometric border rank of square multiplication at size $`\lfloor(N-c)/d(R)\rfloor`$ in place of its numerical lower bound, times a constant depending only on the expression and model. Case (iii) has no $`d(R)=1`$ tier.
+
+*Proof uses an imported input. Completion of the classification section (upper bounds, input-dependence bounds) with cycle reduction and Lemma lem:closure; tiers 0-2 unconditional, the 9/4 tier rests on imported input MM (omega=9/4 with border-rank bound).*
+
+**Theorem** (Open-domain and smooth robustness) · `thm:smooth`
+
+> Let $`F=\mathbb R`$, let $`U_N`$ be any nonempty open subset (relative to the selected input space) on which $`f_N`$ is defined, and permit a computation tree with comparisons and scalar primitives of arity at most a fixed $`a\ge2`$. Each primitive is $`C^{\max(1,d(R))}`$ on an open domain of its arguments; constants and input references are free, every primitive invocation and comparison costs one. If the tree computes $`f_N`$ exactly on $`U_N`$ and has worst-case length $`S_N`$, then the corresponding lower bound from Theorem \[thm:main\] holds for $`S_N`$, with constants independent of $`U_N`$ and the primitives. In particular, the high-tier lower bound does not require that the algorithm be defined on any of the special block inputs used in the proof. The ordinary arithmetic upper bounds hold on the denominator-nonzero locus (using division-free matrix products followed by scalar division).
+
+*Proof uses an imported input. Smooth-tree parts of Lemmas lem:jet and lem:closure plus the open-cell argument in the completion section prove it; the 9/4-tier lower bound and upper bound rest on imported input MM.*
+
+**Corollary** (Hardness among arbitrarily well-conditioned correlations) · `cor:corr`
+
+> Fix a rational function of traces of nonempty words of length at least two in centered symmetric matrices $`H_i=C_i-I_N`$. Use cyclic and reversal equivalence. If at least one essential trace word has length at least three, then, under MM, exact evaluation on correlation matrices $`C_i`$ requires $`\Omega(N^{9/4})`$ operations in the smooth model of Theorem \[thm:smooth\], even under the simultaneous promises
+>
+> ```math
+> (C_i)_{jj}=1,\qquad 0\lt (C_i)_{jk}\lt \frac{\eta_N}{2N}\ (j\ne k),
+>  \qquad \|C_i-I_N\|_2\lt \eta_N,
+> ```
+>
+> for any chosen sequence $`0\lt \eta_N\lt 1`$. The corresponding arithmetic upper exponent is $`9/4`$. If only quadratic traces are essential, the exponent is exactly $`2`$.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported matrix multiplication input, MM) · `thm:mm`
+
+> The ProveIt web catalog, OpenAI family 379.6, states that over every field the geometric border rank of the $`n\times n`$ matrix multiplication tensor is at least $`n^{9/4}`$ and that for each $`\epsilon\gt 0`$ square matrix multiplication admits formal arithmetic circuits of size $`O_{F,\epsilon}(n^{9/4+\epsilon})`$. The source additionally gives the finite-size nonscalar multiplication/division lower bound $`\lceil n^{9/4}/2\rceil`$. We accept these statements as hypotheses, as instructed \[catalog,source\].
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
 
 ### tree_tensor_activation
 
@@ -29459,6 +29909,84 @@ Package notes: [`README.md`](packages/mathematical-physics/turing_complete_boson
 <sub>Also in `paper.tex`, not listed: 1 accepted input, 3 lemmas, 1 remark.</sub>
 
 ## Functional analysis
+
+### numerical_range_all_order_traces
+
+**All-Order Numerical-Range Trace Measures, Global Carleman–Fredholm Determinants, and Sharp Nonnormal Constants** — [`numerical_range_all_order_traces.tex`](packages/functional-analysis/numerical_range_all_order_traces/numerical_range_all_order_traces.tex)
+
+**Theorem** (All-order cyclic and mixed trace derivatives) · `thm:cyclic`
+
+> Let $`k \ge 2`$ be any integer (odd or even), let $`A_1,\dots,A_k \in \mathcal{B}(\mathcal{H})`$ satisfy $`\bigcup_{j=1}^k W(A_j) \subseteq K`$ for a compact convex set $`K \subset \mathbb{C}`$, let $`E_1,\dots,E_k \in \mathcal{S}_2(\mathcal{H})`$, and let $`f`$ be holomorphic on an open neighborhood of $`K`$. Let $`\Gamma`$ be a positively oriented rectifiable contour surrounding $`K`$ inside the domain of holomorphy of $`f`$, and write $`R_X(z) = (zI - X)^{-1}`$. Then the cyclic chain operator
+>
+> ```math
+> \mathcal{M}_k^{\mathrm{cyc}}(f; A_1,\dots,A_k)[E_1,\dots,E_k] \mathrel{:=} \frac{1}{2\pi i} \oint_\Gamma f(z) R_{A_1}(z) E_1 R_{A_2}(z) \cdots E_k R_{A_1}(z)\,dz
+> ```
+>
+> belongs to $`\mathcal{S}_1(\mathcal{H})`$ and satisfies
+>
+> ```math
+> \bigl|\mathop{\mathrm{Tr}} \mathcal{M}_k^{\mathrm{cyc}}(f; A_1,\dots,A_k)[E_1,\dots,E_k]\bigr| \le \frac{\mathsf{C}_{\mathrm{cb}}^k}{k!} \max_{z \in K} |f^{(k)}(z)| \prod_{j=1}^k \|E_j\|_{\mathrm{HS}}.
+> ```
+>
+> In particular, for any single operator $`A \in \mathcal{B}(\mathcal{H})`$ and every $`k \ge 2`$,
+>
+> ```math
+> \bigl|\mathop{\mathrm{Tr}}\bigl(D^k f(A)[E_1,\dots,E_k]\bigr)\bigr| \le \mathsf{C}_{\mathrm{cb}}^k \max_{z \in \overline{W(A)}} |f^{(k)}(z)| \prod_{j=1}^k \|E_j\|_{\mathrm{HS}}.
+> ```
+
+**Theorem** (All-order boundary trace measures) · `thm:all-order-measure`
+
+> Let $`A \in \mathcal{B}(\mathcal{H})`$, $`E \in \mathcal{S}_2(\mathcal{H})`$, $`B = A+E`$, and $`K = \overline{\mathop{\mathrm{conv}}}(W(A) \cup W(B))`$. For *every* integer $`k \ge 2`$ (both odd and even), there exists a finite complex Borel measure $`\mu_k`$ depending only on $`(A,E,k)`$ such that
+>
+> ```math
+> \mathop{\mathrm{supp}} \mu_k \subseteq \partial K, \qquad \|\mu_k\|_{\mathrm{TV}} \le \frac{\mathsf{C}_k}{k!}\|E\|_{\mathrm{HS}}^k, \qquad \mathop{\mathrm{Tr}} \mathcal{R}_k(f; A, E) = \int_{\partial K} f^{(k)}(z)\,d\mu_k(z)
+> ```
+>
+> for every $`f`$ holomorphic on an open neighborhood of $`K`$, with total mass $`\mu_k(\partial K) = \frac{1}{k!}\mathop{\mathrm{Tr}}(E^k)`$. Here $`\mathsf{C}_k = \mathsf{C}`$ for even $`k \ge 2`$ (by \[NRTM26\]) and $`\mathsf{C}_k = \mathsf{C}_{\mathrm{cb}}^k`$ for odd $`k \ge 3`$ (unconditionally $`\mathsf{C}_{\mathrm{cb}} \le 1+\sqrt{2}`$).
+
+**Theorem** (Infinite-dimensional global Carleman–Fredholm determinants) · `thm:det`
+
+> Under the hypotheses of Theorem \[thm:all-order-measure\], let $`T(w) = E(wI-A)^{-1} \in \mathcal{S}_2(\mathcal{H})`$ for $`w \notin K`$, and let $`\Delta_k(w) = \det_k(I - T(w))`$ be the $`k`$\-th regularized Carleman–Fredholm determinant ($`k \ge 2`$, odd or even; or $`k=1`$ with $`\det_1 = \det`$ when $`E \in \mathcal{S}_1(\mathcal{H})`$). Then $`\Delta_k`$ is holomorphic and zero-free on $`\mathbb{C} \setminus K`$, and its unique holomorphic logarithm $`L_k`$ on $`\mathbb{C} \setminus K`$ vanishing at $`\infty`$ satisfies
+>
+> ```math
+> L_k(w) = -(k-1)!\int_{\partial K} \frac{d\mu_k(z)}{(w-z)^k}, \qquad |L_k(w)| \le \frac{\mathsf{C}_k}{k}\left(\frac{\|E\|_{\mathrm{HS}}}{\mathop{\mathrm{dist}}(w,K)}\right)^k \quad (w \notin K),
+> ```
+>
+> with no smallness restriction $`\|T(w)\| \lt 1`$ (and for $`k=1`$, $`|L_1(w)| \le \mathsf{C} \|E\|_1 / \mathop{\mathrm{dist}}(w,K)`$). Moreover, for every $`k \ge 2`$ and $`w \notin K`$,
+>
+> ```math
+> L_{k+1}(w) - L_k(w) = \frac{\mathop{\mathrm{Tr}}(T(w)^k)}{k} = (k-1)!\int_{\partial K}\frac{d\mu_k(z)}{(w-z)^k} - k!\int_{\partial K}\frac{d\mu_{k+1}(z)}{(w-z)^{k+1}}.
+> ```
+
+**Theorem** (Single-constant odd-order $`\mathcal{S}_1`$ formula and Schatten threshold) · `thm:schatten`
+
+> **(i)** If $`E \in \mathcal{S}_1(\mathcal{H})`$ and $`k \ge 1`$ is odd, then Theorem \[thm:all-order-measure\] holds with the single-constant total-variation bound
+>
+> ```math
+> \|\mu_k\|_{\mathrm{TV}} \le \frac{\mathsf{C}}{k!}\|E\|_{\mathrm{HS}}^{k-1}\|E\|_1 \le \frac{\mathsf{C}}{k!}\|E\|_1^k.
+> ```
+>
+> **(ii)** Conversely, for every $`k \ge 1`$ and every $`p \gt k`$, no finite constant $`C`$ satisfies $`|\mathop{\mathrm{Tr}} \mathcal{R}_k(f;A,E)| \le C\|E\|_p^k \max_K |f^{(k)}|`$ uniformly over finite matrices. In particular, $`k=2`$ is the sharp minimal order for Hilbert–Schmidt boundary trace measures.
+
+**Theorem** (Breaking the $`1/\sqrt{2}`$ barrier at $`k=2`$ and nonnormal lower bound at $`k=3`$) · `thm:constants`
+
+> Let $`c_{k,\mathrm{best}}`$ denote the optimal constant in $`|\mathop{\mathrm{Tr}} \mathcal{R}_k(f;A,E)| \le c_k \|E\|_{\mathrm{HS}}^k \max_K |f^{(k)}|`$ over all finite complex matrices $`A, E`$ and all $`f`$ holomorphic near $`K`$.
+>
+> **(i)** At $`k=2`$, using $`A = \bigl(\begin{smallmatrix} 0 & 2 \\ 0 & 0 \end{smallmatrix}\bigr)`$ and degree-one Möbius maps $`f_p''(z) = \frac{z-p}{1-pz}`$ ($`p \in (-1,1)`$),
+>
+> ```math
+> c_{2,\mathrm{best}} \ge \max_{p \in (-1,1)} \rho\bigl(M(p)\bigr) \gt  \frac{40133}{56320} \approx 0.71258878 \gt  \frac{1}{\sqrt{2}} \approx 0.70710678,
+> ```
+>
+> where $`M(p)`$ is the explicit $`3\times 3`$ symmetric matrix in \[eq:Mp-matrix\]. Under $`\mathsf{C} = 2`$, the proved interval tightens from $`[1/\sqrt{2}, 1]`$ to $`[0.71259556, 1]`$.
+>
+> **(ii)** At $`k=3`$, while normal operators satisfy $`c_{3,\mathrm{normal}} = \frac{1}{6}`$, the same nilpotent $`A = \bigl(\begin{smallmatrix} 0 & 2 \\ 0 & 0 \end{smallmatrix}\bigr)`$ with $`E = \frac{1}{2\sqrt{6}}\bigl(\begin{smallmatrix} \sqrt{7} & 1 \\ 3 & \sqrt{7} \end{smallmatrix}\bigr)`$ and $`f(z) = z^4/24`$ yields
+>
+> ```math
+> c_{3,\mathrm{best}} \ge \frac{\sqrt{6}}{12} = \frac{1}{2\sqrt{6}} \approx 0.20412415 \gt  \frac{1}{6}.
+> ```
+
+<sub>Also in `numerical_range_all_order_traces.tex`, not listed: 2 lemmas, 1 remark.</sub>
 
 ### numerical_range_trace_measures_2026-12-01
 

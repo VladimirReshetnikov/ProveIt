@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 307 research packages as delivered,
+- [`packages/`](packages/) holds 315 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -69,23 +69,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (2175 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (2211 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 2077 results have a proof in their paper.
+- 2111 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
-- 93 are imported inputs: published or upstream results that a package
+- 95 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1700 results). The other 382 results
+statement or names its label (1725 results). The other 391 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 296 of them. A
+uses one of the package's imported inputs, and it did for 304 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -230,7 +230,7 @@ Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-g
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 133 packages.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 140 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -246,9 +246,11 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [asymptotic_complexity_research_2026-12-02_2](RESULTS.md#asymptotic_complexity_research_2026-12-02_2) | New complexity consequences of the ProveIt theorem collection — Random-access space simulation, sharp tensor exponents, and smooth computation / A Two-Thirds Space Exponent for Random-Access Computation — Serial memory replay, multidimensional locality, and a sharp movement-profile optimization / Exact smooth computation is almost nowhere cheap — Permanent lower bounds, continuous superposition, and a quantitative derivative barrier / A sharp parity law for tensor-network complexity — Every maximum degree, arbitrary bond dimensions, and linear workspace | 19 |
 | [asymptotic_complexity_research_2026-12-02_3](RESULTS.md#asymptotic_complexity_research_2026-12-02_3) | Asymptotic Complexity Beyond the Catalog — Tensor conversion with identical bipartition ranks, and exact computation in finite-memory dynamics / Exact Computation After Finite Memory Loss — Sharp eventual-rank laws, a classification of rational matrix functions, and a two-step/three-step threshold for Markov response / Hard asymptotic tensor conversion — An exact cube formula, sparse coNP-hardness, and identical data across every bipartition | 14 |
 | [asymptotic_sum_formula](RESULTS.md#asymptotic_sum_formula) | The exact asymptotic sum formula for matrix multiplication — A curved-simplex duality for rectangular exponents, with applications to semisimple algebras, group-theoretic constructions and uniquely solvable puzzles | 18 |
+| [barrier_curvature_research](RESULTS.md#barrier_curvature_research) | Sharp arithmetic complexity of log-determinant curvature — Exact Hessians, spectral moments, and matrix-free queries | 4 |
 | [binary_kernel_complexity](RESULTS.md#binary_kernel_complexity) | The Logarithmic Exponent of Binary Tensor-Product Transforms — Characteristic-two degenerations, robust direct sums, and Boolean-lattice convolutions | 5 |
 | [block_holant_research](RESULTS.md#block_holant_research) | Exact Counting Below the Exponential Scale — Arbitrary-degree histogram constraints, rank-one interactions, and the largest cyclic block | 8 |
 | [bounded_arboricity_complexity](RESULTS.md#bounded_arboricity_complexity) | Subexponential vertex deletion to bounded arboricity — Signed orientation counting, disjoint density reduction, and exact few-cycle pseudoforest counts | 3 |
+| [characteristic_convolution](RESULTS.md#characteristic_convolution) | A characteristic-dependent complexity law for nonabelian convolution — Modular near-linearity, exact spectral exponents, and a polynomial-center separation | 4 |
 | [checkerboard-permanent](RESULTS.md#checkerboard-permanent) | The permanent in a single checkerboard color | 3 |
 | [circumradius_law_2026-12-02](RESULTS.md#circumradius_law_2026-12-02) | The circumradius law — Universal lower bounds for the asymptotic rank of tensors in every rectangular format and every odd order | 8 |
 | [clique_extension_research](RESULTS.md#clique_extension_research) | A sharp power law for clique extension — Exact rectangular multiplication, a nonlinear simplex inequality, and optimal recursive exponents | 3 |
@@ -265,6 +267,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [dense_cnf_gate_complexity](RESULTS.md#dense_cnf_gate_complexity) | Dense-CNF gates do not evade superlinear circuit lower bounds — A signed compilation and an adaptive width–gate tradeoff | 7 |
 | [dense_counting_interactive_proofs_2026-12-02](RESULTS.md#dense_counting_interactive_proofs_2026-12-02) | Subexponential honest provers for dense model counting — Residual-scope compression, small-prime sum-check, and signed gate compilation | 6 |
 | [dense_mixed_circuit_research](RESULTS.md#dense_mixed_circuit_research) | Exact counting and superlinear lower bounds for dense mixed-basis Boolean circuits | 7 |
+| [determinant_complexity_2026-12-02](RESULTS.md#determinant_complexity_2026-12-02) | One determinant coefficient retains two complexity scales — Sharp arithmetic bounds for well-conditioned polynomial matrices and heterogeneous batches | 3 |
 | [determinant_partition_research](RESULTS.md#determinant_partition_research) | Exact common bases below the exponential scale — A signed tensor compiler for determinant partition functions, regular-matroid intersections, and simultaneous graph forests | 9 |
 | [deterministic_global_rigidity](RESULTS.md#deterministic_global_rigidity) | Deterministic recognition of generic global rigidity — in time $`\exp\exp(O(\sqrt{\log n}\,\log\log n))=2^{n^{o(1)}}`$ | 6 |
 | [deterministic_roots_2026-12-02](RESULTS.md#deterministic_roots_2026-12-02) | Deterministic square roots and cube roots modulo a prime in quasi-quadratic time | 3 |
@@ -289,6 +292,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [heterogeneous_matrix_batches](RESULTS.md#heterogeneous_matrix_batches) | Sharp logarithmic amortization for heterogeneous matrix multiplication batches — Optimal spectral discretization and a fully polynomial approximation scheme | 4 |
 | [hidden_complexity_2026-12-02](RESULTS.md#hidden_complexity_2026-12-02) | Hidden complexity and a sharp convolution transition — Three asymptotic-complexity consequences of the ProveIt theorem collection | 8 |
 | [incidence_complexity](RESULTS.md#incidence_complexity) | Faster multiplication in incidence algebras of product posets — Two spectral decompositions, a certified Boolean-lattice exponent, and near-linear high-degree families | 4 |
+| [integer_poly_factoring_2026-12-02](RESULTS.md#integer_poly_factoring_2026-12-02) | Exact meet-in-the-middle recombination for integer polynomial factorization — A degree-sensitive precision bound, a deterministic bucket algorithm, and the limits of optimality | 5 |
 | [integral_sums_of_squares_research](RESULTS.md#integral_sums_of_squares_research) | A determinant-parameter quantum algorithm for integral sums of squares | 4 |
 | [interaction_cycle_rank_simulation](RESULTS.md#interaction_cycle_rank_simulation) | Subexponential Exact Quantum Simulation in Interaction Cycle Rank — Arbitrary coefficient precision and polynomial workspace | 5 |
 | [local_inference_hardness_2026-11-30](RESULTS.md#local_inference_hardness_2026-11-30) | Exact local inference near the uniform assignment model — A single matching probability remains algebraically hard under symmetry, double stochasticity, and a fixed uniform diagonal | 6 |
@@ -306,6 +310,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [online_matrix_latency_complexity](RESULTS.md#online_matrix_latency_complexity) | Preprocessing Cannot Defeat the Latency Cost of Exact Matrix Queries — Sharp streaming exponents, scalar readouts, and a rectangular latency transition | 4 |
 | [optimal_matrix_powering](RESULTS.md#optimal_matrix_powering) | The optimal joint arithmetic exponent for raising a square matrix to an integer power | 6 |
 | [ordered_matrix_testing](RESULTS.md#ordered_matrix_testing) | Exponential Adaptivity Gaps in Ordered Matrix Property Testing — From rare forbidden copies to arbitrary nonadaptive queries | 6 |
+| [path_algebra_complexity_2026-12-02](RESULTS.md#path_algebra_complexity_2026-12-02) | Sharp complexity of acyclic path algebras — A longest-path law, two-sided heavy chains, and optimal inversion | 5 |
 | [pauli_observable_complexity](RESULTS.md#pauli_observable_complexity) | The Exact Cost of Pauli Observables — A symplectic classification, a sharp $`9/8`$ law, and typical hardness for dense amplitude data | 7 |
 | [persistent_triangle_research](RESULTS.md#persistent_triangle_research) | The static complexity of fully persistent sparse products — Cross-version dot products, dynamic triangle traces, and an exponent of $`18/13`$ | 7 |
 | [pfaffian_monoid_complexity](RESULTS.md#pfaffian_monoid_complexity) | Exact global constraints in Pfaffian networks — Deterministic subpolynomial-exponent time from catalogued arithmetic lower bounds | 7 |
@@ -349,6 +354,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [spin_hierarchy_research_2026-12-02](RESULTS.md#spin_hierarchy_research_2026-12-02) | One weakly interacting spin model realizes the entire strict Valiant hierarchy — A width-preserving compiler, positive-field lower bounds, and deterministic approximation | 6 |
 | [stationary_variance_complexity_2026-12-02](RESULTS.md#stationary_variance_complexity_2026-12-02) | One Stationary Variance Is as Hard as Matrix Multiplication — Rank-one forcing, a fixed observed coordinate, and exact complexity arbitrarily close to a scalar matrix | 2 |
 | [subcubic_tensor_complexity_2026-12-02](RESULTS.md#subcubic_tensor_complexity_2026-12-02) | A forbidden-minor boundary for exact tensor contraction — Complete low-exponent classification and positive-domain smooth lower bounds | 5 |
+| [subexponential_exact_counting](RESULTS.md#subexponential_exact_counting) | Breaking the Exponential Barrier for Exact Graph Polynomials, Spin-Glass Partition Functions, and Linear Code Weight Enumerators | 6 |
 | [submodular_flow_research](RESULTS.md#submodular_flow_research) | Approximate counting and sampling of optimal integral submodular flows — Binary capacities, convex costs, and a two-constraint hardness boundary | 6 |
 | [subquadratic_determinant_ilp_2026-12-01](RESULTS.md#subquadratic_determinant_ilp_2026-12-01) | Subquadratic determinant dependence in integer programming — An exact convolution transfer through short lattice quotients | 4 |
 | [subset_transform_complexity_2026-12-01](RESULTS.md#subset_transform_complexity_2026-12-01) | Faster Subset Convolution and Component Polynomials — Sharp Boolean-lattice transform complexity and a square-root saving in partition calculus, conditional on the catalogued Fourier bounds | 12 |
@@ -360,6 +366,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [tensor_spectrum_conversion_gap](RESULTS.md#tensor_spectrum_conversion_gap) | An unbounded gap beyond non-crossing tensor spectra — Sharp-order multipartite conversion costs invisible to every tripartite coarsening | 5 |
 | [three_player_equilibrium](RESULTS.md#three_player_equilibrium) | The Three-Player Threshold for Rational Symmetric Nash Equilibria — Undecidability in anonymous common-payoff games, with a known real equilibrium | 6 |
 | [three_player_team_games](RESULTS.md#three_player_team_games) | The Three-Player Threshold for Rational Symmetric Nash Equilibria — Cubic team-game universality with rational interiority and nearly uniform real equilibria | 7 |
+| [trace_invariant_complexity](RESULTS.md#trace_invariant_complexity) | The Sharp Complexity Classification of Rational Matrix Invariants — Rational trace algebras, mixed jets, and well-conditioned correlation matrices | 4 |
 | [tree_tensor_activation](RESULTS.md#tree_tensor_activation) | Exact tensor extraction on trees | 9 |
 | [treewidth_laplacian_research](RESULTS.md#treewidth_laplacian_research) | A sharp treewidth law for exact Laplacian computation — Partition functions, inverse moments and marginal probabilities | 4 |
 | [universal_tensor_sources](RESULTS.md#universal_tensor_sources) | Universal under Every Coarse View — Quantitative obstructions to tensor conversion, an exact spectral optimum, and the size of universal matching libraries | 9 |
@@ -499,10 +506,11 @@ Directory: [`packages/mathematical-physics/`](packages/mathematical-physics/). 2
 
 ### Functional analysis
 
-Directory: [`packages/functional-analysis/`](packages/functional-analysis/). 1 packages.
+Directory: [`packages/functional-analysis/`](packages/functional-analysis/). 2 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
+| [numerical_range_all_order_traces](RESULTS.md#numerical_range_all_order_traces) | All-Order Numerical-Range Trace Measures, Global Carleman–Fredholm Determinants, and Sharp Nonnormal Constants | 5 |
 | [numerical_range_trace_measures_2026-12-01](RESULTS.md#numerical_range_trace_measures_2026-12-01) | Hilbert–Schmidt perturbation bounds and numerical-range trace measures — One constant at every order, and even-order trace formulas for arbitrary bounded nonnormal operators | 10 |
 
 ### Differential geometry
