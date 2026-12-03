@@ -10841,6 +10841,84 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 6 lemmas, 1 remark.</sub>
 
+### convex_hull_faster
+
+**Faster Convex Hull Algorithms via Optimal-Batch Rectangular Matrix Multiplication and Sub-Logarithmic Integer Arithmetic** — [`convex_hull_faster.tex`](packages/theoretical-computer-science/convex_hull_faster/convex_hull_faster.tex)
+
+**Theorem** (Optimal-Batch Gift Wrapping in High Dimension) · `thm:opt-batch-gw`
+
+> Assume Catalog Inputs \[hyp:A04\] and \[hyp:A05\]. Let $`P \subset \mathbb{R}^d`$ be a set of $`n`$ points in general position with $`h = |\mathop{\mathrm{ext}}(P)|`$ vertices, $`f`$ facets, dimension $`d = h^\delta`$ ($`\delta \in (0, 1]`$), and BFS facet-graph diameter $`D_{\mathrm{BFS}}`$. Let $`\Lambda = \max\bigl(1,\, \log_h(f d / D_{\mathrm{BFS}})\bigr)`$. Then for every $`\varepsilon \gt 0`$, all $`f`$ facets of $`\mathop{\mathrm{conv}}(P)`$ can be enumerated deterministically on the real RAM in time:
+>
+> **(a)** *Strict sub-linear dimension (*$`\delta \in (0, 1)`$): choosing batch cap $`b = \lceil h^{\gamma^*} \rceil`$ with $`\gamma^* = \max\bigl(1, \frac{\delta}{1 - \delta}\bigr)`$,
+>
+> ```math
+> O\!\left(n \cdot T_{\mathrm{LP}}(h, d+1) + n h d + f d \cdot h^{1 + \varepsilon} + D_{\mathrm{BFS}} \cdot h^{\gamma^* + 1 + \varepsilon}\right).
+> ```
+>
+> In particular, whenever $`f d \ge D_{\mathrm{BFS}} \cdot h^{\gamma^*}`$, the facet-enumeration time is $`O(f d \cdot h^{1 + \varepsilon})`$—i.e., $`O(h^{1 + \varepsilon})`$ amortized per ridge, completely eliminating the factor of $`d = h^\delta`$.
+>
+> **(b)** *Linear dimension (*$`\delta = 1`$, $`d = \Theta(h)`$): choosing batch cap $`b = \lceil h^\Lambda \rceil`$,
+>
+> ```math
+> O\!\left(n \cdot T_{\mathrm{LP}}(h, d+1) + n h d + f d \cdot h^{1 + \frac{1}{4\Lambda} + \varepsilon}\right).
+> ```
+>
+> In particular, for high-facet polytopes with $`\Lambda = \omega(1)`$ (e.g., cyclic polytopes where $`f = \Theta(h^{\lfloor d/2 \rfloor})`$), the amortized cost per ridge approaches $`O(h^{1 + o(1)})`$, strictly improving on both $`O(h^{5/4 + \varepsilon})`$ (fixed $`b = h`$) and $`O(n d)`$ (classical Gift Wrapping).
+
+**Theorem** (Sub-Logarithmic Bit Complexity in Every Fixed Dimension $`d \ge 2`$) · `thm:bit-complexity`
+
+> Assume Catalog Input \[hyp:B03\]. Let $`d \ge 2`$ be a fixed integer, and let $`P \subset \lbrace -2^b, \dots, 2^b\rbrace ^d`$ be a set of $`n`$ points with $`b`$\-bit integer coordinates ($`b \ge 2`$). Then every $`(d+1) \times (d+1)`$ orientation determinant on $`P`$ can be evaluated deterministically in $`O_d\bigl(b (\log b)^{1/2 + o(1)}\bigr)`$ bit operations. Consequently:
+>
+> **(a)** In dimensions $`d = 2`$ and $`d = 3`$, the exact convex hull of $`P`$ (with $`h`$ vertices) can be computed deterministically in $`O\bigl(n \log h \cdot b (\log b)^{1/2 + o(1)}\bigr)`$ bit operations.
+>
+> **(b)** In every fixed dimension $`d \ge 4`$, the exact convex hull of $`P`$ (with $`f`$ facets) can be computed deterministically in $`O_d\bigl(n^{\lfloor d/2 \rfloor} \cdot b (\log b)^{1/2 + o(1)}\bigr)`$ bit operations (worst-case) and in $`O_d\bigl((n \log f + (n f)^{1 - 1/(\lfloor d/2 \rfloor + 1)} \log^{O(1)} n) \cdot b (\log b)^{1/2 + o(1)}\bigr)`$ bit operations (output-sensitive, general position).
+
+<sub>Also in `convex_hull_faster.tex`, not listed: 3 catalog inputs, 1 lemma.</sub>
+
+### convex_hull_speedups
+
+**Improved Asymptotic Complexity for High-Dimensional Convex Hull Algorithms** — [`convex_hull_speedups.tex`](packages/theoretical-computer-science/convex_hull_speedups/convex_hull_speedups.tex)
+
+**Theorem** (Strongly Polynomial Output-Sensitive Extreme-Point Enumeration) · `thm:extreme-points`
+
+> Assume Catalog Input \[hyp:A05\]. Given $`P = \lbrace p_1, \dots, p_n\rbrace \subset \mathbb{R}^d`$ in arbitrary variable dimension $`d`$, the set of $`h = |\mathop{\mathrm{ext}}(P)|`$ convex hull vertices $`\mathop{\mathrm{ext}}(P)`$ can be computed deterministically on the exact real RAM in strongly polynomial time
+>
+> ```math
+> O\!\bigl(n \cdot T_{\mathrm{LP}}(h, d + 1) + n h d\bigr) = \mathrm{poly}(n, h, d).
+> ```
+>
+> For rational inputs, all intermediate bit-lengths remain polynomial in the input bit-length.
+
+**Theorem** (Strongly Polynomial Membership, Separation, and Carathéodory Representation) · `thm:caratheodory`
+
+> Assume Catalog Input \[hyp:A05\]. Given $`P = \lbrace p_1, \dots, p_n\rbrace \subset \mathbb{R}^d`$ and a query point $`q \in \mathbb{R}^d`$, one can deterministically decide whether $`q \in \mathop{\mathrm{conv}}(P)`$ in strongly polynomial time $`T_{\mathrm{LP}}(n, d+1) + O(n d^3)`$, outputting either:
+>
+> **(a)** an explicit separating hyperplane $`c \in \mathbb{R}^d`$ with $`c^T q \gt \max_{p \in P} c^T p`$ if $`q \notin \mathop{\mathrm{conv}}(P)`$, or
+>
+> **(b)** an explicit Carathéodory representation $`q = \sum_{j \in S} \lambda_j p_j`$ with $`|S| \le d + 1`$, $`\lambda_j \gt 0`$, and $`\sum_{j \in S} \lambda_j = 1`$ if $`q \in \mathop{\mathrm{conv}}(P)`$.
+
+**Theorem** (Batched Rectangular-MM Gift Wrapping) · `thm:batched-gw`
+
+> Assume Catalog Inputs \[hyp:A05\] and \[hyp:A04\]. Let $`P \subset \mathbb{R}^d`$ be a set of $`n`$ points in general position with $`h = |\mathop{\mathrm{ext}}(P)|`$ vertices, $`f`$ facets, and dimension $`d = h^\delta`$ ($`\delta \in (0, 1]`$), and let $`D_{\mathrm{BFS}}`$ denote the BFS diameter of the facet-adjacency graph of $`\mathop{\mathrm{conv}}(P)`$ from an initial facet. Then for every $`\varepsilon \gt 0`$, all $`f`$ facets of $`\mathop{\mathrm{conv}}(P)`$ can be enumerated deterministically on the real RAM in time
+>
+> ```math
+> O\!\left(n \cdot T_{\mathrm{LP}}(h, d + 1) + n h d + \left(\frac{f d}{h} + D_{\mathrm{BFS}}\right) h^{\omega(1, 1, \delta) + \varepsilon}\right),
+> ```
+>
+> where $`\omega(1, 1, \delta) = 2`$ for $`\delta \in (0, 1/2]`$ and $`\omega(1, 1, \delta) = 1 + \delta + \frac{1}{4\delta}`$ for $`\delta \in [1/2, 1]`$.
+
+**Corollary** (Per-Ridge Speed-Up over MathWorld's Gift Wrapping) · `cor:ridge-speedup`
+
+> In the regime $`f d \ge h \cdot D_{\mathrm{BFS}}`$ (where BFS frontiers amortize over $`h`$\-sized batches), the amortized facet-enumeration cost per ridge drops from $`O(n d)`$ (standard Gift Wrapping \[MathWorldConvexHull\]) and $`O(h d)`$ (Gift Wrapping on extreme points) to:
+>
+> **•** $`O(h^{1 + \varepsilon})`$ per ridge for all $`d \le h^{1/2}`$ (a full factor of $`d`$ speed-up over $`O(h d)`$, and $`\frac{n}{h} d`$ over $`O(n d)`$);
+>
+> **•** $`O\bigl(h^{\delta + \frac{1}{4\delta} + \varepsilon}\bigr)`$ per ridge for $`d = h^\delta`$ with $`\delta \in [1/2, 1]`$ (a polynomial speed-up of $`h^{1 - \frac{1}{4\delta}}`$ over $`O(h^{1 + \delta})`$, reaching $`h^{3/4}`$ at $`d = h`$).
+
+*Proof uses an imported input. Specialization of the batched gift-wrapping theorem, which assumes the paper's Catalog Inputs A05 and A04.*
+
+<sub>Also in `convex_hull_speedups.tex`, not listed: 2 catalog inputs, 1 lemma.</sub>
+
 ### cubic_matching_research
 
 **Hard perfect matching on logarithmic-girth cubic graphs — Quadratic-size odd-cut-preserving projections, a sharp SDP relaxation threshold, and fast numerical evaluation** — [`paper.tex`](packages/theoretical-computer-science/cubic_matching_research/paper.tex)
@@ -11568,6 +11646,47 @@ Package notes: [`README.txt`](packages/theoretical-computer-science/deterministi
 > In the time form \[eq:time\], one can compute a given graph's complete generic global-rigidity profile for $`d=1,\ldots,n-2`$, with a certificate in every YES dimension. For each fixed integer $`b\ge0`$, one can also decide whether generic global rigidity in a specified dimension survives every deletion of at most $`b`$ edges, or every deletion of at most $`b`$ vertices.
 
 <sub>Also in `deterministic_global_rigidity.tex`, not listed: 1 definition, 3 lemmas.</sub>
+
+### deterministic_roots_2026-12-02
+
+**Deterministic square roots and cube roots modulo a prime in quasi-quadratic time** — [`paper.tex`](packages/theoretical-computer-science/deterministic_roots_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/deterministic_roots_2026-12-02/README.md).
+
+**Theorem** (Square roots) · `thm:sqrt`
+
+> There is a deterministic algorithm that, given an odd prime $`p`$ of $`n`$ bits and $`a\in\mathbb F_p`$, returns $`r`$ with $`r^2=a`$ or reports correctly that $`a`$ is not a square. Its output is correct for every prime $`p`$, without any hypothesis. It uses
+>
+> ```math
+> O\bigl(\mathsf M(n)\,(n+e_2\log e_2)\bigr)\;+\;O\bigl(\mathsf M(\Lambda)\log\Lambda+\mathsf M(n)\log\Lambda\bigr),
+>  \qquad\Lambda=n_2(p),
+> ```
+>
+> bit operations, and the second term is absent when $`p\equiv3\pmod4`$.
+
+**Theorem** (Cube roots) · `thm:cbrt`
+
+> There is a deterministic algorithm that, given a prime $`p`$ of $`n`$ bits and $`c\in\mathbb F_p`$, returns $`r`$ with $`r^3=c`$ or reports correctly that $`c`$ is not a cube. Its output is correct for every prime $`p`$, without any hypothesis. For $`p\equiv1\pmod3`$ it uses
+>
+> ```math
+> O\bigl(\mathsf M(n)\,(n+e_2\log e_2+e_3\log e_3)\bigr)\;+\;
+>  O\bigl(\mathsf M(\Lambda)\log\Lambda+\mathsf M(n)\log\Lambda\bigr),
+>  \qquad\Lambda=\max\lbrace n_2(p),n_3(p)\rbrace ,
+> ```
+>
+> bit operations, and for $`p\not\equiv1\pmod3`$ it uses $`O(\mathsf M(n)\,n)`$.
+
+**Corollary** · `cor:grh`
+
+> Assume the Riemann hypothesis for Dirichlet $`L`$\-functions (the input theorem `src:thm:dgrh` of \[Article\]). Then both algorithms run in
+>
+> ```math
+> O(n^2\log^2n)=O\bigl((\log p)^2(\log\log p)^2\bigr)
+> ```
+>
+> bit operations for every prime $`p`$.
+
+<sub>Also in `paper.tex`, not listed: 2 lemmas, 4 remarks.</sub>
 
 ### dynamic_pseudoinverse_results_2026-12-02
 
@@ -13713,6 +13832,64 @@ Stated in the paper but not proved there:
 > ```
 
 <sub>Also in `matrix_multiplication_obstructions.tex`, not listed: 2 definitions, 1 imported input, 1 remark.</sub>
+
+### matrix_speedups_extended
+
+**Further Exact Matrix-Algorithm Speed-Ups from Rectangular Matrix Multiplication** — [`matrix_speedups_extended.tex`](packages/theoretical-computer-science/matrix_speedups_extended/matrix_speedups_extended.tex)
+
+**Theorem** (Exact $`(\max, \min)`$\-Product and Directed APBP) · `thm:maxmin`
+
+> Assume Catalog Input \[hyp:A04\]. For every $`\varepsilon \gt 0`$, the $`(\max, \min)`$\-product of two $`n \times n`$ real matrices and directed All-Pairs Bottleneck Paths on an $`n`$\-vertex graph can be computed deterministically in time
+>
+> ```math
+> O\!\left(n^{21/8 + \varepsilon}\right) = O\!\left(n^{2.625 + \varepsilon}\right).
+> ```
+
+**Theorem** (Exact Equality Product and All-Pairs Hamming Distance) · `thm:equality`
+
+> Assume Catalog Input \[hyp:A04\]. For every $`\varepsilon \gt 0`$, the equality product of two $`n \times n`$ matrices (and all-pairs Hamming distance for $`n`$ vectors in $`\Sigma^n`$) can be computed deterministically in time
+>
+> ```math
+> O\!\left(n^{\frac{13 - \sqrt{7}}{4} + \varepsilon}\right) \approx O\!\left(n^{2.588562 + \varepsilon}\right).
+> ```
+
+**Theorem** (Dynamic Matrix Inverse Trade-Off and Balanced Optimum) · `thm:dynamic-inv`
+
+> Assume Catalog Input \[hyp:A04\]. For any $`\beta \in [1/2, 1]`$ and $`\varepsilon \gt 0`$, an invertible $`n \times n`$ matrix $`A`$ over $`F`$ can be maintained under single-entry updates $`A[i, j] \leftarrow A[i, j] + \delta`$ and single-entry inverse queries $`A^{-1}[i, j]`$ with:
+>
+> ```math
+> \text{amortized update time } O\!\left(n^{\max\left(2\beta,\, 1 + \frac{1}{4\beta}\right) + \varepsilon}\right),
+>   \qquad
+>   \text{worst-case query time } O\!\left(n^{2\beta}\right).
+> ```
+>
+> In particular:
+>
+> **(a)** At $`\beta^* = \frac{1 + \sqrt{3}}{4} \approx 0.683013`$, both amortized update time and worst-case query time are $`O\bigl(n^{\frac{1 + \sqrt{3}}{2} + \varepsilon}\bigr) \approx O(n^{1.366025 + \varepsilon})`$ (and hence dynamic $`s`$\-$`t`$ reachability in directed graphs achieves the same bound).
+>
+> **(b)** At $`\beta = 1/2`$, worst-case query time is $`O(n)`$ with amortized update time $`O(n^{1.5 + \varepsilon})`$.
+
+**Theorem** (Output-Sensitive Boolean Matrix Multiplication) · `thm:output-bmm`
+
+> Assume Catalog Input \[hyp:A04\]. Let $`A, B \in \lbrace 0, 1\rbrace ^{n \times n}`$ be Boolean matrices whose Boolean product $`C = A \star B`$ has at most $`z = n^\zeta`$ ones ($`\zeta \in [0, 2]`$). For every $`\varepsilon \gt 0`$, $`C`$ can be computed deterministically in $`O(n^{\psi(\zeta) + \varepsilon})`$ time, where
+>
+> ```math
+> \psi(\zeta) = \begin{cases}
+>     2 & \text{if } 0 \le \zeta \le \tfrac{1}{2}, \\[4pt]
+>     \dfrac{3\zeta + 7 - \sqrt{\zeta^2 + 2\zeta - 1}}{4} & \text{if } \tfrac{1}{2} \le \zeta \le \tfrac{5}{4}, \\[8pt]
+>     \dfrac{9}{4} & \text{if } \tfrac{5}{4} \le \zeta \le 2.
+>   \end{cases}
+> ```
+
+**Proposition** (Batch Linear System Solving and Bounded-Entry $`(\min, +)`$\-Product) · `prop:batch-minplus`
+
+> Assume Catalog Input \[hyp:A04\]. For every $`\varepsilon \gt 0`$:
+>
+> **(a)** Given a precomputed factorization (or inverse) of an invertible $`n \times n`$ matrix $`A \in F^{n \times n}`$ and $`k = \lceil n^\gamma \rceil`$ right-hand sides $`B \in F^{n \times k}`$ ($`\gamma \in (0, 1]`$), solving $`AX = B`$ runs in optimal $`O(n^{2 + \varepsilon})`$ time for all $`\gamma \le 1/2`$, and in $`O\bigl(n^{1 + \gamma + \frac{1}{4\gamma} + \varepsilon}\bigr)`$ time for $`\gamma \in [1/2, 1]`$.
+>
+> **(b)** Given $`n \times n`$ integer matrices $`A, B`$ with entries in $`\lbrace -M, \dots, M\rbrace \cup \lbrace +\infty\rbrace`$ where $`M = \lceil n^t \rceil`$, their $`(\min, +)`$\-product runs in $`O(n^{9/4 + t + \varepsilon})`$ time, remaining truly subcubic for all $`t \lt 3/4`$.
+
+<sub>Also in `matrix_speedups_extended.tex`, not listed: 1 catalog input.</sub>
 
 ### model_checking_tropical_shapley_apsp_2026-12-01
 
@@ -16811,6 +16988,72 @@ Package notes: [`README.md`](packages/theoretical-computer-science/rational_team
 > For every point of the simplex with $`\lVert \xi\rVert\ge\delta`$, the derivative toward its uniform point satisfies $`D\gt 0`$.
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
+### rectangular_mm_speedups
+
+**Exact Closed-Form Asymptotic Speed-Ups for Graph and Matrix Algorithms via Rectangular Matrix Multiplication** — [`rectangular_mm_speedups.tex`](packages/theoretical-computer-science/rectangular_mm_speedups/rectangular_mm_speedups.tex)
+
+**Proposition** (Finite-Field Bit-Complexity Transfer) · `prop:bit-transfer`
+
+> Assume Catalog Input \[hyp:A04\]. Fix $`x, y, z \gt 0`$, $`c \ge 1`$, and $`\varepsilon \gt 0`$. Then multiplying an $`\lceil n^x \rceil \times \lceil n^y \rceil`$ integer matrix and an $`\lceil n^y \rceil \times \lceil n^z \rceil`$ integer matrix with entries in $`[-n^c, n^c]`$ can be performed deterministically in $`O\bigl(n^{\omega(x, y, z) + \varepsilon}\bigr)`$ bit operations (and word-RAM time).
+
+**Theorem** (Exact Closed-Form Exponent for Directed APSP) · `thm:apsp`
+
+> Assume Catalog Input \[hyp:A04\]. For any fixed $`t \in [0, 3/4)`$ and $`\varepsilon \gt 0`$, all-pairs shortest paths in a directed $`n`$\-vertex graph with integer edge weights in $`\lbrace -M, \dots, M\rbrace`$, where $`M = \lceil n^t \rceil`$ and there are no negative-weight cycles, can be computed (with high probability, or deterministically via greedy hitting sets) in time
+>
+> ```math
+> O\!\left(n^{2 + \frac{t + \sqrt{t^2 + 1}}{2} + \varepsilon}\right).
+> ```
+>
+> In particular, unweighted directed APSP ($`t = 0`$) runs in $`O(n^{2.5 + \varepsilon})`$ time, and directed APSP remains truly subcubic for all $`M \le n^{3/4 - \delta}`$ ($`\delta \gt 0`$).
+
+**Theorem** (Exact Closed-Form Exponent for Real Dominance Product) · `thm:dominance`
+
+> Assume Catalog Input \[hyp:A04\]. Given two $`n \times n`$ real matrices $`A, B \in \mathbb{R}^{n \times n}`$, their dominance product $`D[i, j] = \bigl|\lbrace k \in [n] : A[i, k] \le B[k, j]\rbrace \bigr|`$ can be computed deterministically in time
+>
+> ```math
+> O\!\left(n^{\frac{13 - \sqrt{7}}{4} + \varepsilon}\right) \approx O\!\left(n^{2.588562 + \varepsilon}\right)
+> ```
+>
+> for every $`\varepsilon \gt 0`$.
+
+**Theorem** (Maximum-Witness BMM and All-Pairs LCA in DAGs) · `thm:max-witness`
+
+> Assume Catalog Input \[hyp:A04\]. For every $`\varepsilon \gt 0`$:
+>
+> **(a)** Given two $`n \times n`$ Boolean matrices $`A, B \in \lbrace 0, 1\rbrace ^{n \times n}`$, computing for every $`(i, j) \in [n]^2`$ the maximum witness $`W[i, j] = \max(\lbrace k \in [n] : A[i, k] = B[k, j] = 1\rbrace \cup \lbrace 0\rbrace )`$ runs deterministically in $`O(n^{2.5 + \varepsilon})`$ time.
+>
+> **(b)** Given an $`n`$\-vertex directed acyclic graph (DAG) $`G = (V, E)`$, computing a lowest common ancestor (LCA) for every pair of vertices $`(u, v) \in V^2`$ runs deterministically in $`O(n^{2.5 + \varepsilon})`$ time.
+
+**Theorem** (Exact Piecewise Exponent for Sparse Matrix Multiplication) · `thm:sparse-mm`
+
+> Assume Catalog Input \[hyp:A04\]. Let $`A, B`$ be $`n \times n`$ integer matrices with entries in $`[-n^c, n^c]`$ and at most $`m = n^\gamma`$ nonzero entries ($`\gamma \in [1, 2]`$). For every $`\varepsilon \gt 0`$, $`AB`$ can be computed deterministically in $`O(n^{\rho(\gamma) + \varepsilon})`$ time, where
+>
+> ```math
+> \rho(\gamma) = \begin{cases}
+>     2 & \text{if } 1 \le \gamma \le \tfrac{5}{4}, \\[4pt]
+>     \dfrac{6\gamma + 1 - \sqrt{4\gamma^2 - 4\gamma - 1}}{4} & \text{if } \tfrac{5}{4} \le \gamma \le \tfrac{13}{8}, \\[8pt]
+>     \dfrac{9}{4} & \text{if } \tfrac{13}{8} \le \gamma \le 2.
+>   \end{cases}
+> ```
+
+**Theorem** (Sparse Triangle Detection and Exact $`k`$\-Clique Exponents) · `thm:triangles-cliques`
+
+> Assume Catalog Input \[hyp:A04\]. For every $`\varepsilon \gt 0`$:
+>
+> **(a)** *(Sparse triangle detection/counting)* Detecting and counting triangles in an $`m`$\-edge undirected graph runs deterministically in $`O(m^{18/13 + \varepsilon}) \approx O(m^{1.38462 + \varepsilon})`$ time.
+>
+> **(b)** *(Exact*$`k`$\-clique detection/counting) For every fixed integer $`k = 3q + r`$ ($`q \ge 1`$, $`r \in \lbrace 0, 1, 2\rbrace`$), detecting and counting $`k`$\-cliques in an $`n`$\-vertex graph runs deterministically in $`O(n^{\kappa(k) + \varepsilon})`$ time, where
+>
+> ```math
+> \kappa(3q) = \frac{9}{4} q, \qquad
+>     \kappa(3q + 1) = \frac{(3q + 2)^2}{4(q + 1)}, \qquad
+>     \kappa(3q + 2) = 2q + 2 + \frac{(q - 1)^2}{4q}.
+> ```
+>
+> In particular, $`4`$\-clique runs in $`O(n^{25/8 + \varepsilon}) = O(n^{3.125 + \varepsilon})`$ time and $`5`$\-clique runs in $`O(n^{4 + \varepsilon})`$ time.
+
+<sub>Also in `rectangular_mm_speedups.tex`, not listed: 1 catalog input, 1 lemma.</sub>
 
 ### regular_graph_sdp_threshold
 
@@ -19914,6 +20157,59 @@ Package notes: [`README.md`](packages/dynamical-systems-and-ergodic-theory/sympl
 
 ## Combinatorics
 
+### adaptive_arithmetic_ramsey
+
+**A larger adaptive obstruction window for sparse arithmetic Ramsey theory — Flexible blocking pairs, closed triangle-witness components, and an improved polynomial exponent** — [`paper.tex`](packages/combinatorics/adaptive_arithmetic_ramsey/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/adaptive_arithmetic_ramsey/README.md).
+
+**Theorem** (Adaptive triangle-free obstruction) · `thm:main`
+
+> Fix $`k\ge3`$, put $`t=2k-3`$ and $`K=4k+8`$. Suppose $`pN\to\infty`$ and, for sufficiently large $`N`$,
+>
+> ```math
+> p\le N^{-1/t}(\log N)^{-K}.
+> ```
+>
+> With probability $`1-o(1)`$ there exist $`A\subseteq R=[N]_p`$ and a triangle-free graph $`G`$ on $`[N]`$ such that $`|A|=(1-o(1))|R|`$ and every $`k`$\-AP in $`A`$ contains an edge of $`G`$. In fact there is a deterministic deletion-and-selection algorithm, polynomial in $`N`$ for fixed $`k`$, whose expected deletion count is at most
+>
+> ```math
+> O_k\bigl(pN(\log N)^{-4k-8}\bigr).
+> ```
+
+**Theorem** (Extended quantifier separation) · `thm:separation`
+
+> Assume the quantitative Szemerédi estimate in OpenAI Math family 159 \[159\] and the fixed-colouring sparse supersaturation theorem of \[gap\]. Fix $`k\ge3`$, $`s\ge3`$ and $`0\lt \epsilon\lt 1`$. If $`p=N^{-\theta}`$ with
+>
+> ```math
+> \boxed{\frac{1}{2k-3}\lt \theta\lt \frac{1}{k-1}},
+> ```
+>
+> then, as $`N\to\infty`$,
+>
+> ```math
+> \begin{aligned}
+> \sup_{G\ K_s\text{-free}}\mathbb P\big(&\exists A\subseteq R:\ |A|\ge\epsilon|R|,\\[-3pt]
+>  &A\text{ has no independent }k\text{-AP in }G\big)\longrightarrow0,\\
+>  \mathbb P\big(&\exists G\ K_3\text{-free},\ \exists A\subseteq R:\ |A|\ge\epsilon|R|,\\[-3pt]
+>  &A\text{ has no independent }k\text{-AP in }G\big)\longrightarrow1.
+> \end{aligned}
+> ```
+>
+> The assertions also hold for $`p=N^{-1/(2k-3)}(\log N)^{-K}`$. The first limit holds for any deterministic sequence of graphs fixed before sampling; the second permits a graph depending on $`R`$. The positive assertion can use any fixed forbidden-clique palette as in \[gap\].
+
+**Corollary** (Extended almost-sure weighted recurrence separation) · `cor:weighted`
+
+> Fix $`k\ge3`$, $`s\ge3`$, $`N_j=4^{j-1}`$, $`I_j=[4N_j,5N_j-1]\cap\mathbb N`$, and $`U=\bigcup_{j\ge1}I_j`$. Retain each $`n\in I_j`$ independently with probability $`p_j=N_j^{-\theta}`$, where $`1/(2k-3)\lt \theta\lt 1/(k-1)`$. Let $`R`$ be the union of the samples and define
+>
+> ```math
+> \mathcal M(A)=\sum_{j\ge1}\sum_{n\in A\cap I_j}\frac1{p_jn}.
+> ```
+>
+> Assuming \[eq:szem\] and the fixed-colouring theorem of \[gap\], for every fixed $`K_s`$\-free graph on $`U`$, almost surely all subsets $`A\subset R`$ of divergent mass contain infinitely many independent $`k`$\-APs. But almost surely there exists an adaptively chosen triangle-free graph on $`U`$ and a subset $`A\subset R`$ of divergent mass containing no independent $`k`$\-AP at all. The latter assertion is unconditional. Both assertions extend to $`p_j=N_j^{-1/t}(\log N_j)^{-K}`$ for all sufficiently large $`j`$ (arbitrary probabilities for finitely many initial blocks).
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 4 lemmas.</sub>
+
 ### anchored_spherical_ramsey
 
 **Three free vertices on algebraic spheres — A sharp anchored Euclidean Ramsey theorem, rigidity, and minimal obstructions** — [`paper.tex`](packages/combinatorics/anchored_spherical_ramsey/paper.tex)
@@ -19998,6 +20294,286 @@ Package notes: [`README.txt`](packages/combinatorics/boolean_cube_variance/READM
 > For integer $`D\ge4`$, among all integer laws of span at most $`D`$ that satisfy the first four alternating moment equations, $`\min 4\mathop{\mathrm{Var}}(Y)=F(R)`$. Up to integer translation and reflection the unique optimizer has support $`0,1,2,3,R`$ and masses proportional to the magnitudes of the five barycentric weights.
 
 <sub>Also in `cube_variance.tex`, not listed: 1 lemma.</sub>
+
+### canonical_gcd_ramsey
+
+**The exact canonical equal-GCD Ramsey exponent — Color markers, simultaneous colorings, and a mixed sunflower capacity** — [`paper.tex`](packages/combinatorics/canonical_gcd_ramsey/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/canonical_gcd_ramsey/README.md).
+
+**Theorem** (Exact canonical exponent) · `thm:main`
+
+> Define $`b_r=\sup_{k\ge1}M_r(k)^{1/k}`$. Write $`\mathcal L(N)=\log N/\log\log N`$. Under the accepted input, $`r-1\le b_r\lt \infty`$. For every sequence of nonnegative integers $`m=m(N)=o(\mathcal L(N))`$,
+>
+> ```math
+> \lim_{N\to\infty}\frac{\log C_r(N,m(N))}{\mathcal L(N)}=\log b_r.
+> ```
+>
+> In particular $`\log f_r^{\mathrm{can}}(N)=(\log b_r+o(1))\mathcal L(N)`$, and for every fixed $`\varepsilon\gt 0`$, all sufficiently large $`N`$ and all subsets $`A\subseteq[N]`$ of size at least $`\exp((\log b_r+\varepsilon)\mathcal L(N))`$, every coloring of $`A`$ contains a monochromatic or rainbow equal-GCD $`r`$\-tuple.
+
+**Corollary** (Finite canonical sunflower bound) · `cor:set`
+
+> Every family of more than $`M_r(k+m)`$ distinct sets of size at most $`k`$, equipped with any $`m`$ colorings, contains an $`r`$\-sunflower canonical for all of them. In particular a single coloring needs at most $`M_r(k+1)`$, not $`M_r(k)^2`$, as its obstruction bound.
+
+**Theorem** (Finite arithmetic bound) · `thm:finite`
+
+> For every integer $`N\ge2`$, every $`2\le y\le N`$ and every $`m\ge0`$,
+>
+> ```math
+> C_r(N,m)\le
+>  (1+\lfloor\log_2 N\rfloor)^{\pi(y)}
+>  M_r\!\left(\left\lfloor\frac{\log N}{\log y}\right\rfloor+m\right).
+> ```
+>
+> For integers of bounded $`\Omega`$ instead of bounded magnitude, the upper bound is just $`M_r(k+m)`$ if $`\Omega(n)\le k`$.
+
+**Theorem** (Exact critical-scale transfer) · `thm:capacity`
+
+> Assume the fixed-base sunflower input. Whenever $`m=m(N)`$ and $`m/\mathcal L(N)\to\tau\in[0,\infty)`$,
+>
+> ```math
+> \boxed{\displaystyle \lim_{N\to\infty}\frac{\log C_r(N,m)}{\mathcal L(N)}=h_r(\tau).}
+> ```
+
+**Theorem** (Exact small-palette asymptotics) · `thm:small`
+
+> Assume the accepted input, fix $`1\le q\lt r`$, and let $`m=m(N)=o(\log N)`$. Then
+>
+> ```math
+> \log C_{r,q}(N,m)=m\log q+(\log b_r+o(1))\mathcal L(N).
+> ```
+>
+> In particular for $`m/\mathcal L(N)\to\tau\lt \infty`$, the exact normalized exponent is $`\log b_r+\tau\log q`$.
+
+**Theorem** (Finite-field critical scale) · `thm:poly`
+
+> Under the accepted input, if $`m/\mathcal L_Q(n)\to\tau\in[0,\infty)`$, then
+>
+> ```math
+> \lim_{n\to\infty}\frac{\log C_{r,Q}^{\mathrm{poly}}(n,m)}{\mathcal L_Q(n)}=h_r(\tau).
+> ```
+>
+> In particular for any $`m=o(\mathcal L_Q(n))`$ the exact exponent is $`\log b_r`$. For palettes of size at most a fixed $`q\lt r`$ and $`m=o(n)`$ the sharper additive formula \[eq:small\] holds with $`\mathcal L_Q(n)`$ in place of $`\mathcal L(N)`$.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 3 lemmas, 1 remark.</sub>
+
+### canonical_gcd_ramsey_2026-12-02
+
+**Sharp canonical equal-GCD Ramsey thresholds and the many-coloring transition** — [`paper.tex`](packages/combinatorics/canonical_gcd_ramsey_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/canonical_gcd_ramsey_2026-12-02/README.md).
+
+**Theorem** (Exact canonical exponent) · `thm:main`
+
+> Assume Input S. For every integer sequence $`t_N\ge0`$ with $`t_N=o(L_N)`$,
+>
+> ```math
+> \boxed{\displaystyle\lim_{N\to\infty}\frac{\log F_r(N,t_N)}{L_N}=\log b_r.}
+> ```
+>
+> In particular the limit for a single coloring equals the uncolored limit, not merely an upper bound with twice its exponent.
+
+**Theorem** (Off-diagonal exponent) · `thm:off`
+
+> Let $`a,b\ge3`$, $`s=\max(a,b)`$, and let $`G_{a,b}(N)`$ be the largest size of a subset of $`[N]`$ admitting a coloring containing neither a monochromatic $`a`$\-element gcd-sunflower nor a rainbow $`b`$\-element gcd-sunflower. Under Input S for $`s`$,
+>
+> ```math
+> \lim_{N\to\infty}\frac{\log G_{a,b}(N)}{L_N}=\log b_s.
+> ```
+
+**Theorem** (Large numbers of colorings) · `thm:large-intro`
+
+> There exists a finite $`c_r\in[r-1,b_r]`$ (defined in Section \[sec:capacity\]) with the following properties under Input S:
+>
+> **1\.** If $`L_N=o(t_N)`$ and $`t_N=o(\log N)`$, then $`\log F_r(N,t_N)/t_N\to\log c_r`$.
+>
+> **2\.** If $`t_N/\log N\to\tau\in(0,\infty)`$, then
+>
+> ```math
+> \frac{\log F_r(N,t_N)}{\log N}\longrightarrow\min(1,\tau\log c_r).
+> ```
+>
+> **3\.** If $`\liminf t_N/\log N\gt 1/\log c_r`$, then $`F_r(N,t_N)=N`$ for all sufficiently large $`N`$. If $`\limsup t_N/\log N\lt 1/\log c_r`$, then $`F_r(N,t_N)=o(N)`$.
+
+**Corollary** (Finite canonical sunflower bound) · `cor:finite`
+
+> A family of distinct sets of size at most $`k`$, carrying $`t`$ arbitrary colorings, has a sunflower canonical in all $`t`$ colorings if its size is greater than $`M_r(k+t)`$. In particular $`B_r^{k+t}`$ is a sufficient threshold under Input S for $`k+t\ge1`$. With one coloring this improves the bound $`B_r^{2k}`$ of \[canonical, Proposition `prop:canonical-sunflower`\] to $`B_r^{k+1}`$ (strict exponent improvement for $`k\gt 1`$).
+
+**Proposition** (Directional limit) · `prop:dir`
+
+> For every $`\lambda\in[0,\infty)`$ and every sequence of integer pairs $`(K,T)`$ with $`K\to\infty`$ and $`T/K\to\lambda`$,
+>
+> ```math
+> \frac{\log H_r(K,T)}{K}\longrightarrow h_r(\lambda).
+> ```
+>
+> The function $`h_r`$ is nondecreasing, continuous, and concave on $`[0,\infty)`$, with $`h_r(0)=\log b_r`$ and
+>
+> ```math
+> \log b_r+\lambda\log c_r\le h_r(\lambda)\le
+>  \min\lbrace (1+\lambda)\log b_r,\ 1+(1+\lambda)\log c_r\rbrace .
+> ```
+>
+> In particular $`h_r(\lambda)/\lambda\to\log c_r`$ as $`\lambda\to\infty`$.
+
+**Theorem** (Exact mixed-capacity transfer) · `thm:direction`
+
+> Assume Input S. If $`t_N/L_N\to\lambda\in[0,\infty)`$ then
+>
+> ```math
+> \boxed{\displaystyle\lim_{N\to\infty}\frac{\log F_r(N,t_N)}{L_N}=h_r(\lambda).}
+> ```
+>
+> The same limit holds if the integers are required to be squarefree.
+
+**Theorem** (Uniform sandwich) · `thm:sandwich`
+
+> For $`N\ge2`$, $`t\ge0`$, and any $`y`$ as in Lemma \[lem:upper\], under Input S,
+>
+> ```math
+> \min\lbrace N,W_r(t)\rbrace \le F_r(N,t)\le
+>  \min\lbrace N,D(N,y)e^{K(N,y)}c_r^{K(N,y)+t}\rbrace .
+> ```
+
+**Corollary** (Many canonical gcd-sunflowers) · `cor:sup`
+
+> Fix a set $`A\subseteq[N]`$ of size $`m`$ carrying $`t`$ colorings. Write $`h=F_r(N,t)`$ and let $`E`$ be the number of unordered good $`r`$\-subsets. If $`m\ge2h`$, then
+>
+> ```math
+> E\ge\frac{m^r}{2^r h^{r-1}}.
+> ```
+>
+> In particular if $`t=o(L_N)`$, for every fixed $`\epsilon\gt 0`$ and all sufficiently large $`N`$, every $`m\ge\exp((\log b_r+\epsilon)L_N)`$ satisfies
+>
+> ```math
+> E\ge 2^{-r}m^r\exp(-(r-1)(\log b_r+\epsilon/2)L_N).
+> ```
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 4 lemmas, 1 remark.</sub>
+
+### canonical_gcd_ramsey_research
+
+**Sharp canonical equal-GCD Ramsey thresholds and a two-parameter sunflower capacity** — [`paper.tex`](packages/combinatorics/canonical_gcd_ramsey_research/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/canonical_gcd_ramsey_research/README.md).
+
+**Theorem** (Canonical equal-GCD constant) · `thm:main`
+
+> If $`d=d(N)`$ is any nonnegative integer-valued function satisfying $`d=o(K(N))`$, then
+>
+> ```math
+> \log F_r(N,d)=(\log b_r+o(1))K(N).
+> ```
+>
+> The lower bound is achievable with squarefree integers. In particular, the exact canonical constant in \[sparse\] is $`\log b_r`$.
+
+**Theorem** (Critical-scale rate law) · `thm:critical`
+
+> If $`d(N)/K(N)\to\alpha\in[0,\infty)`$, then
+>
+> ```math
+> \lim_{N\to\infty}\frac{\log F_r(N,d(N))}{K(N)}=h_r(\alpha).
+> ```
+>
+> The function $`h_r`$ is finite, nondecreasing, continuous and concave. Moreover,
+>
+> ```math
+> \begin{aligned}
+> \log b_r+\alpha\log w_r
+>  &\le h_r(\alpha)\\[-2pt]
+>  &\le\min\lbrace (1+\alpha)\log b_r,\ 1+(1+\alpha)\log w_r\rbrace ,\\
+>  h_r(0)&=\log b_r.
+> \end{aligned}
+> ```
+>
+> The rate in \[eq:critical\] is unchanged if $`A`$ is restricted to squarefree integers.
+
+**Theorem** (Supercritical colorings and saturation) · `thm:large`
+
+> For every sequence with $`d(N)/K(N)\to\infty`$,
+>
+> ```math
+> \log F_r(N,d(N))=(1+o(1))\min\lbrace \log N,\ d(N)\log w_r\rbrace .
+> ```
+>
+> If $`D_r(N)`$ is the smallest $`d`$ with $`F_r(N,d)=N`$, then
+>
+> ```math
+> D_r(N)\sim\frac{\log N}{\log w_r}.
+> ```
+>
+> In particular, for any fixed $`\eta\gt 0`$, $`d\ge(1+\eta)\log N/\log w_r`$ suffices to avoid all common canonical tuples on $`[N]`$ for large $`N`$, whereas $`d\le(1-\eta)\log N/\log w_r`$ cannot suffice.
+
+**Corollary** (One extra element per coloring) · `cor:sets`
+
+> If a family of distinct sets of size at most $`k`$ has more than $`M_r(k+d)`$ members, then for every collection of $`d`$ arbitrary colorings it contains an $`r`$\-sunflower canonical in all colorings. For one coloring the sufficient integer threshold is $`\left\lfloor B_r^{k+1}\right\rfloor+1`$, instead of $`\left\lfloor B_r^{2k}\right\rfloor+1`$ in the earlier argument.
+
+**Proposition** (Regularity and limiting rate) · `prop:rate`
+
+> For fixed $`\alpha\ge0`$,
+>
+> ```math
+> \lim_{k\to\infty}\frac{\log H_r(k,\left\lfloor \alpha k\right\rfloor)}{k}=h_r(\alpha).
+> ```
+>
+> The bounds and regularity in Theorem \[thm:critical\] hold. More generally, if $`k_n\to\infty`$ and $`d_n/k_n\to\alpha\ge0`$, then $`k_n^{-1}\log H_r(k_n,d_n)\to h_r(\alpha)`$.
+
+**Proposition** (Finite arithmetic upper bounds) · `prop:upper`
+
+> For every sufficiently large $`N`$ and every $`d\ge0`$,
+>
+> ```math
+> F_r(N,d)\le \min\lbrace N,\ P_N H_r(k_N,d)\rbrace .
+> ```
+>
+> Consequently, for the same range,
+>
+> ```math
+> \begin{aligned}
+> F_r(N,d)&\le P_N b_r^{k_N+d},\\
+>  F_r(N,d)&\le P_N\mathrm e^{k_N}w_r^{k_N+d}.
+> \end{aligned}
+> ```
+
+**Corollary** (Finite comparison to the pure word threshold) · `cor:word`
+
+> Define $`D_r^{\mathrm{word}}(N)=\min\lbrace d:W_r(d)\ge N\rbrace`$. For sufficiently large $`N`$,
+>
+> ```math
+> D_r^{\mathrm{word}}(N)-k_N-
+>  \left\lceil \frac{k_N+\log P_N}{\log(r-1)}\right\rceil
+>  \ \le D_r(N)\le D_r^{\mathrm{word}}(N).
+> ```
+>
+> In particular the effect of the gcd constraint on the minimum coloring budget is at most $`O_r(K(N))`$ relative to the pure word problem, without requiring a convergence rate for $`W_r(d)^{1/d}`$.
+
+**Proposition** · `prop:distinct`
+
+> For $`k\ge1`$ and $`d\ge0`$,
+>
+> ```math
+> \max\lbrace M_r(k),H_r(k-1,d)\rbrace \le C_r(k,d)\le H_r(k,d).
+> ```
+>
+> Consequently for any $`d(k)/k\to\alpha\in[0,\infty)`$,
+>
+> ```math
+> \lim_{k\to\infty}\frac{\log C_r(k,d(k))}{k}=h_r(\alpha).
+> ```
+>
+> For one coloring the optimal exponential growth base is exactly $`b_r`$.
+
+**Corollary** · `cor:super`
+
+> Put $`F=F_r(N,d)`$. For a subset $`A\subseteq[N]`$ of size $`m\ge2F`$ equipped with any $`d`$ colorings, the number $`E`$ of unordered $`r`$\-element subsets satisfying \[eq:good\] is at least
+>
+> ```math
+> E\ge\frac{m^r}{2^r F^{r-1}}.
+> ```
+>
+> For every $`m\gt F`$, at least $`\left\lceil (m-F)/r\right\rceil`$ pairwise disjoint such subsets exist.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 5 lemmas, 2 remarks.</sub>
 
 ### cube_variance_asymptotics_2026-12-01
 
@@ -20285,6 +20861,75 @@ Package notes: [`README.txt`](packages/combinatorics/elliptic_ramsey_and_related
 > ```
 >
 > A more general version applies when every nonzero relation among the characters has weight greater than $`2k+1`$. Here one may take $`k=\lceil (a_q(\rho)+\eta)r\rceil`$ for any fixed sufficiently small $`\eta\gt 0`$, and use the exponent $`2H_q(a_q(\rho)+\eta)+o(1)`$.
+
+### endpoint_ramsey_threshold
+
+**A sharp threshold for endpoint arithmetic Ramsey obstructions — Clique witnesses, geometric collision bounds, and adaptive quantifier separation** — [`paper.tex`](packages/combinatorics/endpoint_ramsey_threshold/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/endpoint_ramsey_threshold/README.md).
+
+**Theorem** (Sharp endpoint threshold) · `thm:main`
+
+> **(i)** If $`p=o(q_N)`$ and $`W\to\infty`$, then $`M_{k,s}(R)/|R|\to1`$ in probability. More precisely, for some $`C=C(k,s)`$, if $`Np^D\le1`$, then for each $`\eta\gt 0`$,
+>
+> ```math
+> \mathbb P\bigl(M_{k,s}(R)\lt |R|-\eta W\bigr)
+>  \le C\eta^{-1}Np^D.
+> ```
+>
+> **(ii)** If $`L\to\infty`$, then $`M_{k,s}(R)/|R|\to0`$ in probability. This assertion uses classical Szemerédi's theorem and the hypergraph container theorem, but no new catalog estimate.
+>
+> **(iii)** Assume the printed quasipolynomial Szemerédi estimate from family 159 of the web catalog \[OAI159\]. There are $`b,c\gt 0`$ and $`L_0`$ such that for $`L\ge L_0`$ and $`0\lt p\le1`$, with $`\delta=\exp[-(\log L)^b]`$,
+>
+> ```math
+> \mathbb P\bigl(M_{k,s}(R)\ge\delta W\bigr)\le \exp(-c\delta W).
+> ```
+>
+> A quantitative lower bound for the number of nondegenerate witnesses in every such subset is given in Theorem \[thm:transfer\].
+
+**Corollary** (Expanded quantifier gap) · `cor:gap`
+
+> Suppose $`p=N^{-\theta}`$, with
+>
+> ```math
+> \frac{2}{2+s(k-2)}\lt \theta\lt \frac1{k-1}.
+> ```
+>
+> For each fixed $`0\lt \rho\lt 1`$,
+>
+> ```math
+> \begin{aligned}
+> \sup_{G:K_s\not\subseteq G}\mathbb P\bigl(\exists A\subseteq R:\ &|A|\ge\rho|R|,\\[-3pt]
+>  &A\text{ has no independent }k\text{-AP in }G\bigr)&\longrightarrow0,\\
+>  \mathbb P\bigl(\exists G:K_s\not\subseteq G,\ \exists A\subseteq R:\ &|A|\ge\rho|R|,\\[-3pt]
+>  &A\text{ has no independent }k\text{-AP in }G\bigr)&\longrightarrow1.
+> \end{aligned}
+> ```
+>
+> Here graphs are on $`[N]`$. In the second line one can take $`|A|=(1-o(1))|R|`$. For every fixed $`0\lt \theta\lt 1/(k-1)`$ there exists a fixed integer $`s\ge3`$ for which both limits hold. The new interval strictly improves the triangle-free obstruction exponent $`2/(3k-4)`$ from \[Gap\] when $`s\ge4`$ (for the enlarged forbidden-clique class).
+
+**Theorem** (Quantitative transfer) · `thm:transfer`
+
+> Assume \[eq:sz\]. There exist $`b,c,B_1\gt 0`$ and $`L_0`$ depending on $`k,s`$ such that, for $`L=p/q_N\ge L_0`$, put
+>
+> ```math
+> \delta=e^{-(\log L)^b},\qquad
+>  \varepsilon_L=e^{-B_1(\log(16/\delta))^{B_1}}.
+> ```
+>
+> Then with probability at least $`1-e^{-c\delta W}`$ every $`A\subseteq R`$ with $`|A|\ge\delta W`$ contains more than
+>
+> ```math
+> c\varepsilon_L L^{-m/2}p^mN^s
+> ```
+>
+> nondegenerate witnesses. In particular $`G_k(A)`$ contains $`K_s`$. Here $`\varepsilon_L=L^{-o(1)}`$.
+
+**Corollary** (Infinite weighted separation) · `cor:inf`
+
+> Assume \[eq:sz\] and the exponent inequalities of Corollary \[cor:gap\]. For each fixed $`K_s`$\-free graph $`G`$ on $`U`$, almost surely every $`A\subseteq R`$ with $`\mathcal M(A)=\infty`$ has infinitely many independent $`k`$\-APs in $`G`$. In contrast, almost surely there is $`A\subseteq R`$ of infinite mass whose endpoint graph on $`A`$ is $`K_s`$\-free and blocks all its $`k`$\-APs. The negative direction is unconditional.
+
+<sub>Also in `paper.tex`, not listed: 6 lemmas.</sub>
 
 ### equitable_spectral_design
 
@@ -21167,6 +21812,83 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
 
+### ramsey_phase_extension
+
+**Generic Euclidean Ramsey thresholds in every dimension — Rotated simplices, maximal rank, and obstructions of almost full parameter rank** — [`paper.tex`](packages/combinatorics/ramsey_phase_extension/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/ramsey_phase_extension/README.md).
+
+**Theorem** (Corank law through half the dimension) · `thm:main`
+
+> Let $`d\ge4`$, $`2\le c\le C_d`$, $`k\ge1`$ and $`s=D+c`$. For generic data in \[eq:family\], the points are distinct, affinely span $`\mathbb R^d`$, and
+>
+> ```math
+> X(t)\text{ is Ramsey}\quad\Longleftrightarrow\quad c(k+1)\le2G.
+> ```
+>
+> The same statement holds for generic polynomial charts of any prescribed total degree bound $`m\ge1`$. More precisely, the second-order map of Section \[sec:local\] has rank $`\min\lbrace Gk,c\binom{k+1}{2}\rbrace`$; on the failing side its augmented rank is $`Gk+1`$.
+
+**Theorem** (Exact threshold in a new unbounded regime) · `thm:threshold`
+
+> Let $`d\ge4`$ and $`k\ge\lfloor2G/C_d\rfloor`$. For every $`s\ge1`$, generic data in \[eq:family\] satisfy, simultaneously for every nonempty subset $`I\subseteq\lbrace 1,\ldots,s\rbrace`$,
+>
+> ```math
+> \lbrace x_i(t):i\in I\rbrace \text{ is Ramsey}\quad\Longleftrightarrow\quad |I|\le T(d,k),
+> ```
+>
+> where
+>
+> ```math
+> T(d,k)=\begin{cases}
+>  D+\lfloor2G/(k+1)\rfloor,& k\le G,\\
+>  D,&k\gt G.
+>  \end{cases}
+> ```
+>
+> The high-parameter branch $`k\gt G`$ and the corank-one case use the previously established all-dimensional result in \[phase\]. The new regime has $`k\ge 2d+O(1)`$ up to $`G`$; for fixed large $`d`$ it covers all but $`O(d)`$ of the $`G`$ intermediate parameter counts. In particular, for $`k\le G`$ we also have generic Ramsey-ness at every cardinality at most $`D+\min\lbrace C_d,\lfloor2G/(k+1)\rfloor\rbrace`$, without a lower restriction on $`k`$.
+
+**Theorem** (High-rank dual obstructions) · `thm:highrank`
+
+> Under the hypotheses of Theorem \[thm:main\], for generic data every nonzero dual solution of the second-order map has joint rank $`r`$ satisfying
+>
+> ```math
+> G\lt  k-r+\frac{c(r+1)}2.
+> ```
+>
+> Here joint rank is the rank of the vertical stack of the $`c`$ symmetric $`k\times k`$ matrices representing a dual solution, or equivalently the dimension of the sum of their column spaces. In particular, take $`3\le c\le C_d`$ and $`k=\lfloor2G/c\rfloor`$, and write $`q=2G-ck\in\lbrace 0,\ldots,c-1\rbrace`$. These generic configurations are non-Ramsey, and all nonzero dual solutions have
+>
+> ```math
+> r\gt  k-\frac{c-q}{c-2}.
+> ```
+>
+> Thus $`r\ge k-2`$ for $`c=3`$, and $`r\ge k-1`$ for $`c\ge4`$. Every restriction of the second-order equations to at most $`k-3`$ directions ($`c=3`$), or at most $`k-2`$ directions ($`c\ge4`$), is surjective onto the corresponding target space. In particular no nonzero rank-one scalar directional obstruction exists at these boundaries.
+
+**Theorem** (Arbitrary quotient tangent matrices) · `thm:tangent`
+
+> For $`d\ge4`$ and $`1\le c\le C_d`$, there are distinct rational sphere points $`x_1,\ldots,x_{D+c}`$ in the chart, with $`\mathop{\mathrm{rank}} S=D`$, such that
+>
+> ```math
+> \mathcal W:\bigoplus_i x_i^\perp\longrightarrow\mathop{\mathrm{Mat}}_{c\times G}(\mathbb R),\qquad V\longmapsto \pi K(V)
+> ```
+>
+> is surjective. They may be chosen so that every $`D`$ rows of $`S`$ are independent. Consequently each $`A_j`$ can be prescribed independently and arbitrarily over $`\mathbb Q`$ by choosing rational chart velocities.
+
+**Theorem** (Generic maximal rank and joint-rank exclusion) · `thm:generic`
+
+> For positive integers $`G,k`$ and $`c\ge2`$, generic $`c`$ matrices $`A^\ell`$ yield a map
+>
+> ```math
+> Z\longmapsto\bigl(\mathop{\mathrm{sym}}((A^\ell)^TZ)\bigr)_{\ell=1}^c
+> ```
+>
+> from $`\mathbb C^{G\times k}`$ to $`(\mathop{\mathrm{Sym}}_k\mathbb C)^c`$ of maximal rank. Further, for each $`1\le r\le k`$ with $`G\ge k-r+c(r+1)/2`$, generically there is no nonzero dual solution $`Y=(Y_1,\ldots,Y_c)`$ of joint rank $`r`$.
+
+**Corollary** (Minimally non-Ramsey sets requiring many directions)
+
+> Let $`d\ge6`$, $`3\le c\le C_d`$, and $`k=\lfloor2G/c\rfloor`$. Generic $`D+c`$\-point configurations are inclusion-minimal non-Ramsey sets, and all their nonzero second-order dual certificates obey \[eq:rmin\].
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
+
 ### ramsey_quantifier_gap
 
 **A polynomial separation between fixed and adaptive arithmetic Ramsey problems — Independent progressions in clique-free graphs on sparse random sets** — [`paper.tex`](packages/combinatorics/ramsey_quantifier_gap/paper.tex)
@@ -21324,6 +22046,80 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `paper.tex`, not listed: 6 lemmas.</sub>
+
+### ramsey_spectrahedral_universality
+
+**Spectrahedral Universality in Euclidean Ramsey Theory — Exact semidefinite geometry from finite spherical configurations** — [`paper.tex`](packages/combinatorics/ramsey_spectrahedral_universality/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/ramsey_spectrahedral_universality/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported: OpenAI family 172, \[classification\]) `thm:import`.
+
+**Theorem** (Exact realization of strictly feasible sections) · `thm:strict`
+
+> Let $`L\subseteq\mathop{\mathrm{Sym}}_n(\mathbb R)`$ be a matrix subspace over $`\mathbb R_{\rm alg}`$, where $`n\ge1`$, and suppose $`L`$ contains a positive-definite matrix. Put $`\ell=\dim L`$, $`k=n+1`$ and $`D=nk`$. There is a finite centrally symmetric set $`X\subset\mathbb R_{\rm alg}^D`$ of unit vectors, of full affine span, and an invertible algebraic matrix $`Q\in\mathbb R^{D\times D}`$ such that the linear injection
+>
+> ```math
+> \Phi:L\longrightarrow\mathop{\mathrm{Sym}}_D(\mathbb R),\qquad
+>  \Phi(B)=Q^{-T}(I_k\otimes B)Q^{-1}
+> ```
+>
+> satisfies
+>
+> ```math
+> \begin{aligned}
+> \mathcal R(X)&=\Phi(L\cap\lbrace B\succ0\rbrace ),\\
+>  \overline{\mathcal R(X)}&=\Phi(L\cap\lbrace B\succeq0\rbrace ).
+> \end{aligned}
+> ```
+>
+> Here $`\otimes`$ in $`I_k\otimes B`$ denotes the ordinary Kronecker product, not the field tensor product. Furthermore,
+>
+> ```math
+> |X|\le 2\left(\frac{D(D+1)}2-\ell+1\right),\qquad
+>  \mathop{\mathrm{rank}}\Phi(B)=k\mathop{\mathrm{rank}} B.
+> ```
+>
+> In particular $`I_D\in\mathcal R(X)`$. If $`L`$ is over $`\mathbb Q`$, one may instead take $`k=4n`$, $`D=4n^2`$, with $`X\subset\mathbb Q^D`$ and $`Q`$ rational; the same cardinality and rank formulas hold for this $`D,k`$.
+
+**Theorem** (Spectrahedral universality) · `thm:universal`
+
+> Every nonzero pointed spectrahedral cone $`C=\lbrace z\in\mathbb R^m:A(z)\succeq0\rbrace`$, with $`A`$ a linear symmetric matrix pencil over $`\mathbb R_{\rm alg}`$, admits an algebraic linear isomorphism
+>
+> ```math
+> \Psi:\mathop{\mathrm{span}}_\mathbb R C\longrightarrow \mathop{\mathrm{span}}_\mathbb R\overline{\mathcal R(X)}
+> ```
+>
+> for a finite centrally symmetric full-affine-span Ramsey set $`X`$ on the unit sphere with real algebraic coordinates, taking $`C`$ onto $`\overline{\mathcal R(X)}`$ and $`\mathop{\mathrm{relint}} C`$ onto $`\mathcal R(X)`$. If $`r`$ is the maximum rank attained by $`A(z)`$ on $`C`$, one can take $`D=r(r+1)`$.
+
+**Corollary** (A characterization up to algebraic linear isomorphism) · `cor:char`
+
+> Among finite full-affine-span configurations with algebraic coordinates and at least one positive-definite Ramsey metric, the nonzero closed Ramsey metric cones, up to algebraic linear isomorphism, are exactly the nonzero pointed spectrahedral cones over $`\mathbb R_{\rm alg}`$.
+
+**Corollary** (Bounded spectrahedra as exact normalized slices) · `cor:slices`
+
+> Every nonempty bounded spectrahedron $`P=\lbrace u\in\mathbb R^m:A_0+\sum_i u_iA_i\succeq0\rbrace`$ with algebraic matrices is affinely isomorphic to a linear-functional section of a closed Ramsey metric cone. Relative interiors correspond exactly to positive-definite Ramsey metrics in that section.
+
+**Corollary** (Spectrahedral shadows and semidefinite optimization)
+
+> Every linear image of a bounded algebraic spectrahedron is a linear image of a normalized section of a closed Ramsey metric cone. A linear objective on that spectrahedron transfers exactly to a linear objective on the corresponding Ramsey metric section; ranks of the representing matrices are related by Theorem \[thm:strict\] after compression to the common support.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported: OpenAI family 172, \[classification\]) · `thm:import`
+
+> Let $`x_1,\ldots,x_s\in\mathbb R^d`$ be distinct, of full affine span, with $`s\ge2`$, $`p_i=(1,x_i)^T`$, $`F=\mathbb Q(x_{ij}:i,j)`$, and $`B_F=F\otimes_\mathbb Q F`$. Write $`\mu_F:B_F\to F`$ for multiplication, and $`p^L,p^R`$ for the two embeddings. The set is Ramsey exactly when a matrix $`P\in\mathop{\mathrm{Mat}}_{d+1}(B_F)`$ satisfies
+>
+> ```math
+> (p_i^L)^TPp_i^R=0\quad(1\le i\le s),\qquad
+>  \mu_F(P_{ab})=\delta_{ab}\quad(1\le a,b\le d).
+> ```
+>
+> The multiplied affine row and column are unrestricted.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
 
 ### ramsey_uniform_jet_bound
 
@@ -21641,6 +22437,77 @@ Package notes: [`README.md`](packages/combinatorics/sparse_szemeredi_research/RE
 > Assume \[eq:dense\] for every fixed $`k\ge3`$. If $`\log(1/p_j)=o(j)`$, then almost surely every $`A\subseteq R`$ with $`\mathcal M(A)=\infty`$ contains infinitely many APs of every finite length $`k\ge2`$.
 
 <sub>Also in `main.tex`, not listed: 3 lemmas, 1 remark.</sub>
+
+### spectrahedral_ramsey_universality
+
+**Spectrahedral universality in Euclidean Ramsey theory — Rational unit-sphere realizations, strict feasibility, and arbitrary semidefinite cones** — [`paper.tex`](packages/combinatorics/spectrahedral_ramsey_universality/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/spectrahedral_ramsey_universality/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported tensor criterion, \[classification\]) `thm:input`.
+
+**Theorem** (Rational unit-sphere realization) · `thm:strict`
+
+> Let $`V\subset\mathop{\mathrm{Sym}}_k(\mathbb R)`$ be a rational linear subspace with $`V\cap\lbrace M\succ0\rbrace \ne\varnothing`$. Put $`B=4k`$, $`D=kB=4k^2`$, and $`h=\mathop{\mathrm{codim}}V`$. There exists a finite centrally symmetric set $`X\subset\mathbb Q^D\cap S^{D-1}(1)`$ affinely spanning $`\mathbb R^D`$, and a rational linear injection $`\Phi:\mathop{\mathrm{Sym}}_k(\mathbb R)\to\mathop{\mathrm{Sym}}_D(\mathbb R)`$, such that
+>
+> ```math
+> \begin{aligned}
+> \mathcal L(X)&=\Phi(V),\\
+>  \Phi(M)\succ0&\iff M\succ0,\qquad
+>  \Phi(M)\succeq0\iff M\succeq0.
+> \end{aligned}
+> ```
+>
+> The number of points is at most
+>
+> ```math
+> 8\binom B2 k^2+4(B-1)\binom{k+1}{2}+2h\le64k^4.
+> ```
+>
+> Consequently, assuming family 172,
+>
+> ```math
+> \mathcal R(X)=\Phi(V\cap\lbrace M\succ0\rbrace ),\qquad
+>  \overline{\mathcal R(X)}=\Phi(V\cap\lbrace M\succeq0\rbrace ).
+> ```
+>
+> In particular $`X`$ itself is Ramsey in its original Euclidean metric.
+
+**Theorem** (Spectrahedral universality) · `thm:general`
+
+> Every nonzero pointed rational or algebraic spectrahedral cone is linearly isomorphic to $`\overline{\mathcal R(X)}`$ for a finite centrally symmetric full-span Ramsey set $`X`$ with real algebraic coordinates on its ordinary unit sphere, assuming family 172. The isomorphism is defined over $`\mathbb R_{\mathrm{alg}}`$ and carries $`\mathop{\mathrm{relint}} C`$ onto $`\mathcal R(X)`$. If the presenting pencil has size $`k`$ and maximum feasible rank $`r`$, the configuration can be taken in dimension $`4r^2\le4k^2`$ with at most $`64r^4`$ points. For a rational strictly feasible presentation, all coordinates and the isomorphism can be taken rational.
+
+**Corollary** (Spectrahedra as normalized sections) · `cor:compact`
+
+> Assuming family 172, every nonempty compact rational or algebraic spectrahedron is affinely isomorphic to a section of a closed Ramsey metric cone by a linear functional equal to one, with the relative interior corresponding to the positive-definite metrics in that section.
+
+**Proposition** (Unnormalized compiler) · `prop:compiler`
+
+> For any $`K`$\-defined subspace $`V`$ as above there exists a centrally symmetric full-span $`X_0\subset K^{4k^2}`$ with
+>
+> ```math
+> \mathcal L(X_0)=J(V),\qquad
+>  x^TJ(M)x=2\mathop{\mathrm{tr}} M\quad(x\in X_0,\ M\in V).
+> ```
+>
+> Its size satisfies \[eq:count\], and the construction does not require a positive-definite point of $`V`$.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported tensor criterion, \[classification\]) · `thm:input`
+
+> Let $`Y=\lbrace y_1,\ldots,y_s\rbrace \subset\mathbb R^D`$ affinely span $`\mathbb R^D`$, $`s\ge2`$, and set $`p_i=(1,y_i)^T`$, $`F=\mathbb Q(y_{ij})`$, $`B_F=F\otimes_\mathbb Q F`$, with multiplication $`\mu_F:B_F\to F`$. Then $`Y`$ is Euclidean Ramsey if and only if a matrix $`P\in\mathop{\mathrm{Mat}}_{D+1}(B_F)`$ satisfies
+>
+> ```math
+> (p_i^L)^T Pp_i^R=0\quad(1\le i\le s),\qquad
+>  \mu_F(P_{ab})=\delta_{ab}\quad(1\le a,b\le D),
+> ```
+>
+> where $`z^L=z\otimes1`$ and $`z^R=1\otimes z`$. The constant row and column have no residue prescription.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
 
 ### triforce_ramsey_research
 
