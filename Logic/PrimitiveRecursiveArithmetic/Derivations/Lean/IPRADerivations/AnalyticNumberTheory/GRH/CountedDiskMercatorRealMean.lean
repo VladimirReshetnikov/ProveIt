@@ -12,7 +12,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (ofGaussian_canonical ofGaussian_represents canonical_unique)
+open GaussianRationalHorner (qmul ofGaussian_canonical ofGaussian_represents canonical_unique)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalCoefficientRecursion (inversePoint)
 open GaussianRationalMetric (bounded)
@@ -52,14 +52,19 @@ private theorem inverse_embed (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     (ofGaussian_represents _ _ hm)
   exact embed_from_representation _ _ _ (fraction_represents one m hm)
 
-theorem read_real_mean (S N b Z v m : PTm n) (hm : Γ ⊢[PRAAx] le one m) : Γ ⊢[PRAAx]
-    fstT (longMean S N b Z v m) ≐ realMean S N b Z v m := by
-  let Q := sum longBody m (longData S N b Z v)
+theorem read_real_average (body : PTm 2) (m x : PTm n) (hm : Γ ⊢[PRAAx] le one m) : Γ ⊢[PRAAx]
+    fstT (qmul (inversePoint m) (sum body m x)) ≐
+      RationalArithmetic.multiply (fraction one m) (RationalFiniteSum.sum (realBody body) m x) := by
+  let Q := sum body m x
   have e := (qmul_commutative (Γ := Γ) (inversePoint m) Q).eqTrans
     (qmul_congr (.eqRefl Q) (inverse_embed m hm))
   exact (congrFst e).eqTrans ((real_product Q (fraction one m)).eqTrans
     ((RationalAlgebra.multiply_congr (real_sum _ _ _) (.eqRefl _)).eqTrans
       (RationalAlgebra.multiply_commutative _ _)))
+
+theorem read_real_mean (S N b Z v m : PTm n) (hm : Γ ⊢[PRAAx] le one m) : Γ ⊢[PRAAx]
+    fstT (longMean S N b Z v m) ≐ realMean S N b Z v m :=
+  read_real_average longBody m (longData S N b Z v) hm
 
 /-- The finite scalar weighted average and the real part at the
 original query have the same paid dyadic error as the complex mean. -/
