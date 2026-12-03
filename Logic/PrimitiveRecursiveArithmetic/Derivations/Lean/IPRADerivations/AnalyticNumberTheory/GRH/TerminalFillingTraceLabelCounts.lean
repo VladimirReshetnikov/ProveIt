@@ -352,4 +352,32 @@ theorem weighted_degree_of_supported_filling (g : PTm 2) (F d e N T x : PTm n)
     ConciseIPRA.PTm.subst_succ] using (degree_counts_at (Γ := Δ) (succ T') e' N' i Prf.hyp0).eqTrans
       (trace_digit_of_supported_degree F' d' e' N' T' i hs hr hb Prf.hyp0)
 
+/-- The original-order factor height body. -/
+def forwardHeightBody : PTm 2 := sndT (entry (var 1) (var 0))
+
+private theorem height_body_at (F d k : PTm n) :
+    Γ ⊢[PRAAx] inst2 heightBody k (pairT F d) ≐ factorHeight F d k := by
+  simp only [heightBody, inst2, subst_factorHeight, subst_fstT, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  ipra_congr (factorHeight (var 0) (var 1) (var 2) : PTm 3)
+    with [fst_pair F d, snd_pair F d, .eqRefl k]
+
+/-- Summing the heights in reverse trace order reads the same total
+as summing the heights in the original filling order. -/
+theorem full_trace_height_sum (F d : PTm n) : Γ ⊢[PRAAx]
+    traceHeightSum F d d ≐ ap2 (sumF forwardHeightBody) d F := by
+  refine (sum_congr_bounded heightBody _ _ _ _ (.allI (.impI ?_))).eqTrans
+    (sum_reflect forwardHeightBody d F).eqSymm
+  let F' := Syn.shift F
+  let d' := Syn.shift d
+  let i : PTm (n+1) := var 0
+  let Δ := lt i d' :: Γ.map Fm.shift
+  have reflected : Δ ⊢[PRAAx] inst2 (rflBody forwardHeightBody) i (pairT d' F') ≐ factorHeight F' d' i := by
+    rw [inst2_rflBody]
+    simp only [forwardHeightBody, inst2, subst_sndT, subst_entry, Syn.subst_var,
+      Matrix.cons_val_zero, Matrix.cons_val_one, factorHeight, factor]
+    exact congrSnd (entry_congr (snd_pair d' F') (congrMonus (fst_pair d' F') (.eqRefl _)))
+  simpa only [Δ, F', d', i, Syn.shift, subst_pairT] using
+    (height_body_at (Γ := Δ) F' d' i).eqTrans reflected.eqSymm
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingTraceLabelCounts
