@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.GaussianTaylorSplitCore
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticTaylorSplitError
 import IPRADerivations.AnalyticNumberTheory.GRH.QuarticTaylorReturnedFactors
 import IPRADerivations.AnalyticNumberTheory.GRH.StandardGaussianCoefficientError
@@ -88,5 +89,65 @@ theorem buffer_error (S bound t : PTm n) (e : Fin n → ℕ)
     rw [htrim,norm_sub_rev] at hb
     exact hb.trans ((mul_le_mul_of_nonneg_right hnorm (pow_nonneg (zero_le_one.trans hr) _)).trans
       hpayment)
+
+/-- The original leading entry has its source value after trimming and recoding. -/
+theorem lead_l1_le_of_entry_bound (S bound : PTm n) (e : Fin n → ℕ)
+    (h : naturalTerms.Holds (status S bound ≐ one) e) {M : ℝ}
+    (hentry : ∀ i : PTm n, termValue i e < termValue (succ bound) e →
+      ‖StandardGaussian.readGaussian (LeanProofs.IPRA.Foundations.MasterCertificate.entry S i) e‖ ≤ M) :
+    readRational (GaussianRationalL1.qL1 (lead S bound)) e ≤ 2*M := by
+  let i := GaussianRationalPolynomialDegree.first S bound
+  have hin := naturalTerms_sound (GaussianRationalPolynomialDegree.found_of_flag_one S bound
+    (Γ := [status S bound ≐ one]) Prf.hyp0) e (by simpa using h)
+  have hi := (StandardArithmetic.holds_lt _ _ e).1 hin
+  have hre := eval_eq_single e h (GaussianRationalPolynomialDegree.trimmed_head S bound
+    (Γ := [status S bound ≐ one]) Prf.hyp0)
+  change termValue (lead S bound) e = termValue (GaussianTranslatedNonconstant.recode
+    (LeanProofs.IPRA.Foundations.MasterCertificate.entry S i)) e at hre
+  rw [StandardGaussianCoefficientError.read_qL1,read_eq_of_value_eq e hre,
+    GaussianTranslatedNonconstant.recode,ComplexPhaseReading.read_qadd,
+    StandardGaussianFiniteFolds.read_qzero,_root_.zero_add]
+  exact (_root_.add_le_add ((Complex.abs_re_le_norm _).trans (hentry i hi))
+    ((Complex.abs_im_le_norm _).trans (hentry i hi))).trans_eq (by ring)
+
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open QuarticTaylorReturnedFactors (read_product read_translated_entry polynomial_eq_of_nat_evaluation)
+open StandardGaussian (readGaussian)
+open StandardGaussianFiniteFolds (read_evaluate naturalPoint read_naturalPoint eval_numeral)
+open OneSidedSplitPolynomial (splitPolynomial eval_splitPolynomial)
+open QuarticTaylorDiskProgram (translated translated_length)
+open scoped BigOperators
+
+private theorem centered_buffer_eq (S bound t : PTm n) (e : Fin n → ℕ)
+    (h : naturalTerms.Holds (status S bound ≐ one) e) :
+    bufferPolynomial (returnedPolynomial S bound t) e =
+      splitPolynomial (Finset.range (termValue (length (returnedRoots S bound t)) e))
+        (fun i => readGaussian (entry (returnedRoots S bound t) (num i)) e)
+        (readGaussian (returnedLead S bound t) e) := by
+  apply polynomial_eq_of_nat_evaluation
+  intro j
+  let z : PTm n := naturalPoint (num j)
+  have u := eval_eq_single e h (returned_product_evaluation S bound t z Prf.hyp0)
+  have hv := read_eq_of_value_eq e u
+  rw [read_evaluate,ComplexPhaseReading.read_qmul,read_product,read_naturalPoint,eval_numeral] at hv
+  have hlen := eval_eq_single e h (root_count S bound t Prf.hyp0)
+  rw [eval_splitPolynomial,hlen]
+  exact hv
+
+/-- The translated returned roots evaluate at the corresponding original
+query exactly as the centered split polynomial. -/
+theorem translated_buffer_eval (S bound t a : PTm n) (e : Fin n → ℕ)
+    (h : naturalTerms.Holds (status S bound ≐ one) e) (z : ℂ) :
+    let R := translated (returnedRoots S bound t) a
+    (splitPolynomial (Finset.range (termValue (length R) e))
+      (fun i => readGaussian (entry R (num i)) e) (readGaussian (returnedLead S bound t) e)).eval z =
+      (bufferPolynomial (returnedPolynomial S bound t) e).eval (z-(termValue a e : ℂ)) := by
+  dsimp only
+  rw [centered_buffer_eq S bound t e h,eval_splitPolynomial,eval_splitPolynomial,
+    StandardArithmetic.eval_eq e (translated_length (returnedRoots S bound t) a)]
+  refine congrArg (fun p : ℂ => readGaussian (returnedLead S bound t) e*p) ?_
+  refine Finset.prod_congr rfl fun i hi => ?_
+  rw [read_translated_entry _ _ i e (Finset.mem_range.1 hi)]
+  ring
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianTaylorSplitCoreReading
