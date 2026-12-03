@@ -6,6 +6,7 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.PolynomialFact
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerBounds
 
 import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalDivisionByNatural
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianUniformFiniteSumBound
 
 /-! # Power moments of a finite rational Gaussian orbit -/
 
@@ -16,18 +17,20 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalOrbitMoments
 
 open_ipra
 open GaussianRationalHorner (canonical qadd qmul qzero ofGaussian)
-open GaussianRationalMetric (qsub qnegative bounded)
+open GaussianRationalMetric (qsub qnegative bounded qnormSq)
 open GaussianRationalReciprocal
-  (qone power power_zero power_succ subst_power power_canonical bound_congr)
+  (qone power power_zero power_succ subst_power power_canonical bound_congr bounded_product)
 open GaussianRationalSyntheticDivision
   (qmul_zero_right qzero_add qmul_congr qadd_congr qsub_congr qone_canonical)
 open GaussianRationalFiniteSum (sum sum_zero sum_succ sum_canonical termsEqual sum_congr_bounded)
-open GaussianRationalPowerAlgebra (qmul_commutative power_composition)
+open GaussianRationalPowerAlgebra (qmul_commutative power_composition unit_power unit_bounded)
 open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalSumAlgebra (qadd_swap_tail)
 open GaussianRationalLinearProduct (add_sub_right)
-open GaussianReciprocalHorner (qmul_one_right)
+open GaussianReciprocalHorner (qmul_one_right qmul_associative)
+open GaussianEuclideanDistanceName (fraction)
+open GaussianUniformFiniteSumBound (summandsBounded uniform_sum_bound)
 open GaussianRationalLowerBounds (lower cancel_bounded_product)
 open ComplexLogarithmRemainder (oneCode)
 
@@ -94,6 +97,46 @@ theorem power_sum_bound (z m A D B : PTm n) (hD : Γ ⊢[PRAAx] le one D)
   cancel_bounded_product _ _ _ _ _ (sum_canonical _ _ _) hD hB hsep
     (bound_congr (telescope z m).eqSymm (.eqRefl _) (.eqRefl _) hwrap)
 
+private theorem power_sum_unit_bound (z l : PTm n) (hz : Γ ⊢[PRAAx] qnormSq z ≐ fraction one one) :
+    Γ ⊢[PRAAx] bounded (powerSum z l) l one := by
+  have rows : Γ ⊢[PRAAx] summandsBounded powerBody l z one one := by
+    refine .allI (.impI ?_)
+    let Δ := lt (var 0) (Syn.shift l) :: Γ.map Fm.shift
+    have unit : Δ ⊢[PRAAx] qnormSq (Syn.shift z) ≐ fraction one one := by
+      simpa only [Syn.shift, GaussianRationalMetric.subst_qnormSq, GaussianEuclideanDistanceName.subst_fraction,
+        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using (Order.shift_eq hz).wk
+    change Δ ⊢[PRAAx] bounded (inst2 powerBody (var 0) (Syn.shift z)) (Syn.shift one) (Syn.shift one)
+    have ones : Syn.shift (one : PTm n) = one := by
+      simp only [Syn.shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+    rw [body_at, ones]
+    exact unit_bounded _ (unit_power _ _ unit)
+  exact bound_congr (.eqRefl _) (Common.mul_one_right l) (.eqRefl _)
+    (uniform_sum_bound powerBody l z one one (le_refl one) rows)
+
+/-- The complete orbit sum can use separation at a powered point.
+Multiplying the two telescope identities trades the larger separation
+for a short power sum whose norm is bounded by its length. -/
+theorem power_sum_bound_at_power (z m l A D B : PTm n)
+    (hz : Γ ⊢[PRAAx] qnormSq z ≐ fraction one one) (hD : Γ ⊢[PRAAx] le one D)
+    (hB : Γ ⊢[PRAAx] le one B)
+    (hsep : Γ ⊢[PRAAx] lower (qsub (power z l) qone) one B)
+    (hwrap : Γ ⊢[PRAAx] bounded (qsub (power z m) qone) A D) :
+    Γ ⊢[PRAAx] bounded (powerSum z m) (l*A*B) D := by
+  let s := powerSum z m
+  let t := powerSum z l
+  let a := qsub z qone
+  let e := qsub (power z m) qone
+  have telescope_l : Γ ⊢[PRAAx] qmul t a ≐ qsub (power z l) qone := telescope z l
+  have telescope_m : Γ ⊢[PRAAx] qmul s a ≐ e := telescope z m
+  have product : Γ ⊢[PRAAx] qmul s (qsub (power z l) qone) ≐ qmul t e :=
+    (qmul_congr (.eqRefl s) (telescope_l.eqSymm.eqTrans (qmul_commutative t a))).eqTrans
+      ((qmul_associative s a t).eqSymm.eqTrans
+        ((qmul_congr telescope_m (.eqRefl t)).eqTrans (qmul_commutative e t)))
+  have caps := bounded_product t e l one A D (le_refl one) hD (power_sum_unit_bound z l hz) hwrap
+  have transfer : Γ ⊢[PRAAx] bounded (qmul s (qsub (power z l) qone)) (l*A) D :=
+    bound_congr product.eqSymm (.eqRefl _) (one_mul D) caps
+  exact cancel_bounded_product s _ (l*A) D B (sum_canonical _ _ _) hD hB hsep transfer
+
 def momentBody : PTm 2 := power (power (fstT (var 1)) (var 0)) (sndT (var 1))
 
 /-- The jth moment of successive powers of one rational rotation. -/
@@ -110,12 +153,9 @@ private theorem moment_at (z i j : PTm n) :
     ipra_congr (power (var 0) (var 1) : PTm 2) with [.eqRefl z,mul_comm i j]
   exact p.eqTrans ((power_composition z i j).eqTrans (commute.eqTrans (power_composition z j i).eqSymm))
 
-/-- Bound the normalized orbit moment at its exact finite clock. -/
-theorem orbit_moment_bound (z m j A D B : PTm n)
-    (hm : Γ ⊢[PRAAx] le one m) (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le one B)
-    (hsep : Γ ⊢[PRAAx] lower (qsub (power z j) qone) one B)
-    (hwrap : Γ ⊢[PRAAx] bounded (qsub (power (power z j) m) qone) A D) :
-    Γ ⊢[PRAAx] bounded (orbitMoment z m j) (A*B) (m*D) := by
+/-- Read the orbit power sum by composing the actual powers in the opposite order. -/
+theorem moment_power_sum (z m j : PTm n) : Γ ⊢[PRAAx]
+    sum momentBody m (pairT z j) ≐ powerSum (power z j) m := by
   have rows : Γ ⊢[PRAAx] termsEqual momentBody powerBody m (pairT z j) (power z j) := by
     refine .allI (.impI ?_)
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
@@ -127,10 +167,16 @@ theorem orbit_moment_bound (z m j A D B : PTm n)
       inst2 powerBody (var 0) (Syn.shift (power z j))
     rw [pairEq, powerEq, body_at]
     exact moment_at _ _ _
-  have exactSum : Γ ⊢[PRAAx] sum momentBody m (pairT z j) ≐ powerSum (power z j) m :=
-    GaussianRationalFiniteSum.sum_congr_bounded momentBody powerBody m (pairT z j) (power z j) rows
+  exact GaussianRationalFiniteSum.sum_congr_bounded momentBody powerBody m (pairT z j) (power z j) rows
+
+/-- Bound the normalized orbit moment at its exact finite clock. -/
+theorem orbit_moment_bound (z m j A D B : PTm n)
+    (hm : Γ ⊢[PRAAx] le one m) (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le one B)
+    (hsep : Γ ⊢[PRAAx] lower (qsub (power z j) qone) one B)
+    (hwrap : Γ ⊢[PRAAx] bounded (qsub (power (power z j) m) qone) A D) :
+    Γ ⊢[PRAAx] bounded (orbitMoment z m j) (A*B) (m*D) := by
   exact GaussianRationalDivisionByNatural.division_bound _ (A*B) D m hm hD
-    (bound_congr exactSum.eqSymm (.eqRefl _) (.eqRefl _)
+    (bound_congr (moment_power_sum z m j).eqSymm (.eqRefl _) (.eqRefl _)
       (power_sum_bound _ _ _ _ _ hD hB hsep hwrap))
 
 end LeanProofs.IPRA.Analysis.GaussianRationalOrbitMoments
