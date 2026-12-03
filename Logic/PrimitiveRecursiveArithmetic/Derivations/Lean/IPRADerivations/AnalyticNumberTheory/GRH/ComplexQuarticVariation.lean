@@ -168,6 +168,38 @@ theorem weighted_phase_half_plane (K p a b tpos tneg den n t : PTm k)
     (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 3) (weight_half_plane_decay K a b n t hb hab hn)))
     (weighted_phase_bound K p a b tpos tneg den n h)
 
+/-- The decay precision and the denominator used to bound the phase
+increment can be chosen independently on the same shell. -/
+theorem weighted_phase_geometric_shell_at (K p a b tpos tneg den n R d t B : PTm k)
+    (h : Γ ⊢[PRAAx] ComplexPhase.source n den)
+    (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one) (hRn : Γ ⊢[PRAAx] le R n)
+    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a)) (hn : Γ ⊢[PRAAx] le (unit (d*t)) n)
+    (hB : Γ ⊢[PRAAx] le one B) (hBn : Γ ⊢[PRAAx] le B n) :
+    let T := unit t
+    let U := unit K
+    let V := unit p
+    let E := T*B*V
+    let drop := monus (rootWeight K a b n) (rootWeight K a b (succ n))
+    Γ ⊢[PRAAx] distanceBounded (weightedPhase K p a b tpos tneg den (succ n))
+      (weightedPhase K p a b tpos tneg den n) (num 3*drop*E+U*(num 9*R*V+two*B)) (U*E) := by
+  dsimp only
+  let T := unit t
+  let U := unit K
+  let V := unit p
+  let w := rootWeight K a b (succ n)
+  have hT := unit_positive (Γ := Γ) t
+  have hU := unit_positive (Γ := Γ) K
+  have hV := unit_positive (Γ := Γ) p
+  have decay : Γ ⊢[PRAAx] le (T*w) U :=
+    weight_relative_decay K a b (succ n) d t hb hab (le_trans hn (le_succ_self n))
+  have decayB := Common.mul_le_mul hBn decay
+  apply distance_radius_mono _ _ _ _ _ _
+    (positive_product _ _ hU (positive_product _ _ (positive_product _ _ h.andE₁ hV) hV))
+    (positive_product _ _ hU (positive_product _ _ (positive_product _ _ hT hB) hV)) _
+    (weighted_phase_adjacent K p p a b tpos tneg den n R h hR hRn)
+  let natCast := fun x => Groth.ι (IPRA.Q.mk Γ x)
+  ipra_le 9*natCast U*natCast R*(natCast V)^3*sl decayB + 2*natCast U*natCast n*natCast B*(natCast V)^2*sl decay
+
 /-- On a geometric shell above `B = 2^(d*t)`, the adjacent error is
 the cleared root drop times `3/2^K`, plus `9R/(2^t*B)` and the phase
 rounding allowance `2/2^(p+t)`. -/
@@ -182,26 +214,9 @@ theorem weighted_phase_geometric_shell (K p a b tpos tneg den n R d t : PTm k)
     let E := T*B*V
     let drop := monus (rootWeight K a b n) (rootWeight K a b (succ n))
     Γ ⊢[PRAAx] distanceBounded (weightedPhase K p a b tpos tneg den (succ n))
-      (weightedPhase K p a b tpos tneg den n) (num 3*drop*E+U*(num 9*R*V+two*B)) (U*E) := by
-  dsimp only
-  let T := unit t
-  let B := unit (d*t)
-  let U := unit K
-  let V := unit p
-  let w := rootWeight K a b (succ n)
-  have hT := unit_positive (Γ := Γ) t
-  have hB := unit_positive (Γ := Γ) (d*t)
-  have hU := unit_positive (Γ := Γ) K
-  have hV := unit_positive (Γ := Γ) p
-  have decay : Γ ⊢[PRAAx] le (T*w) U :=
-    weight_relative_decay K a b (succ n) d t hb hab (le_trans hn (le_succ_self n))
-  have decayB := Common.mul_le_mul hn decay
-  apply distance_radius_mono _ _ _ _ _ _
-    (positive_product _ _ hU (positive_product _ _ (positive_product _ _ h.andE₁ hV) hV))
-    (positive_product _ _ hU (positive_product _ _ (positive_product _ _ hT hB) hV)) _
-    (weighted_phase_adjacent K p p a b tpos tneg den n R h hR hRn)
-  let natCast := fun x => Groth.ι (IPRA.Q.mk Γ x)
-  ipra_le 9*natCast U*natCast R*(natCast V)^3*sl decayB + 2*natCast U*natCast n*natCast B*(natCast V)^2*sl decay
+      (weightedPhase K p a b tpos tneg den n) (num 3*drop*E+U*(num 9*R*V+two*B)) (U*E) :=
+  weighted_phase_geometric_shell_at K p a b tpos tneg den n R d t _
+    h hR hRn hb hab hn (unit_positive _) hn
 
 /-- On a dyadic shell the adjacent error is the cleared root drop times `3/2^K`,
 plus `9R/2^(3t)` and the phase rounding allowance `2/2^(p+t)`. -/
