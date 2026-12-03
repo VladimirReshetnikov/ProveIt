@@ -61,7 +61,8 @@ private theorem read_natural (a : PTm n) (e : Fin n → ℕ) :
   exact h.trans (by simpa only [show termValue (one : PTm n) e = 1 from rfl,Nat.cast_one,div_one,
     StandardGaussianDistance.readGaussianInteger] using hz)
 
-private theorem read_natScale (a q : PTm n) (e : Fin n → ℕ) :
+/-- Read an actual natural scaling as scalar multiplication. -/
+theorem read_natScale (a q : PTm n) (e : Fin n → ℕ) :
     readGaussian (GaussianRationalNaturalScale.natScale a q) e = (termValue a e : ℂ)*readGaussian q e := by
   rw [StandardGaussian.readGaussian_congr e (GaussianRationalNaturalScale.natScale_as_product _ _),
     read_qmul,read_natural]
