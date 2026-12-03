@@ -31,7 +31,7 @@ private def vertexSyntax (J D S H table i j : PTm n) : BFm n :=
   rationalLESyntax (normalize (ZT.ofNat one) (D*D))
     (normSquare (GaussianRationalHorner.evaluate table (centeredVertex J S H i j)))
 
-private def gridSyntax (q L H D : PTm n) (B : BFm (n+2)) : BFm n :=
+def gridSyntax (q L H D : PTm n) (B : BFm (n+2)) : BFm n :=
   let S := denominatorT q L H D
   let up := fun t : PTm n => Syn.shift (Syn.shift t)
   .all (succ (num 4*S)) (.all (Syn.shift (succ (two*H*S)))
@@ -76,7 +76,7 @@ private theorem move_first_bound (A : Fm PTm (n+1)) (B X : Fm PTm (n+2)) :
     rw [Fm.subst_up_succ_inst] at col
     exact Prf.impE (Prf.impE col.wk.wk Prf.hyp1) Prf.hyp0
 
-private theorem verify_grid_syntax (q L H D : PTm n) (B : BFm (n+2)) :
+theorem verify_grid_syntax (q L H D : PTm n) (B : BFm (n+2)) :
     Γ ⊢[PRAAx] Fm.iff (bit (gridSyntax q L H D B) var ≐ one)
       (.all (.all (lt (var 1) (Syn.shift (Syn.shift (succ (num 4*denominatorT q L H D)))) ⟶
         lt (var 0) (Syn.shift (Syn.shift (succ (two*H*denominatorT q L H D)))) ⟶
