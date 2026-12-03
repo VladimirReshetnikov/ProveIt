@@ -27,7 +27,7 @@ open QuarticTaylorCoefficientProgram (anchor)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" x:max => Groth.ι (IPRA.Q.mk Γ x)
 
-private def vertexNumerator (J S H i j : PTm n) : PTm n :=
+def vertexNumerator (J S H i j : PTm n) : PTm n :=
   code ⟨i, S * anchor J⟩ ⟨j, S * H⟩
 
 private def shiftNumerator (J K S : PTm n) : PTm n :=
@@ -36,7 +36,7 @@ private def shiftNumerator (J K S : PTm n) : PTm n :=
 /-- The change of center, represented at the actual mesh denominator. -/
 def centerShift (J K S : PTm n) : PTm n := ofGaussian (shiftNumerator J K S) S
 
-private theorem original_represents (J S H i j : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
+theorem centered_vertex_represents (J S H i j : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] represents (centeredVertex J S H i j) (vertexNumerator J S H i j) S := by
   refine .andI
     (scalar_congr (fst_pair _ _).eqSymm ?_ (.eqRefl _) (normalize_preserves_value _ _ hS))
@@ -51,7 +51,7 @@ query code used by the other Taylor center at the same report vertex. -/
 theorem centered_vertex_translate (J K S H i j : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] qadd (centeredVertex J S H i j) (centerShift J K S) ≐
       centeredVertex K S H i j := by
-  have hv := original_represents J S H i j hS
+  have hv := centered_vertex_represents J S H i j hS
   have hs := ofGaussian_represents (Γ := Γ) (shiftNumerator J K S) S hS
   have sum := qadd_represents _ _ _ _ _ hS hv hs
   have hsum : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
@@ -65,7 +65,7 @@ theorem centered_vertex_translate (J K S H i j : PTm n) (hS : Γ ⊢[PRAAx] le o
       exact _root_.add_zero _
   exact canonical_unique _ _ _ _ (qadd_canonical _ _)
     (canonical_pair _ _ (normalize_well_formed _ _ hS) (normalize_well_formed _ _ hS)) hS
-    (represents_congr (.eqRefl _) hsum (.eqRefl _) sum) (original_represents K S H i j hS)
+    (represents_congr (.eqRefl _) hsum (.eqRefl _) sum) (centered_vertex_represents K S H i j hS)
 
 /-- On the original report rectangle the centered rational query lies within
 the radius used by the literal Taylor coefficient clock. -/
@@ -110,7 +110,7 @@ theorem centered_vertex_bounded (J S H i j : PTm n)
   have cap : Γ ⊢[PRAAx] le (a*a+b*b) (succ A*succ A*(S*S)) :=
     le_congr (by dsimp only [a,b]; ipra_ring) (.eqRefl _) (mul_le_mul_right (S*S) radii)
   exact GaussianRationalMetric.bounded_of_cleared _ _ S _ one hS (le_refl one)
-    (original_represents J S H i j hS)
+    (centered_vertex_represents J S H i j hS)
     (le_congr (by ipra_ring) (.eqRefl _) (le_trans numBound cap))
 
 /-- At a mesh vertex with real part in `[1/32,4]` and height at most
@@ -181,7 +181,7 @@ theorem centered_vertex_inner_disk (J S H i j : PTm n)
     ipra_simps
     rw [ex]
     ring
-  apply bounded_of_cleared _ _ _ _ _ hS (Common.one_le_succ (num 63)) (original_represents J S H i j hS)
+  apply bounded_of_cleared _ _ _ _ _ hS (Common.one_le_succ (num 63)) (centered_vertex_represents J S H i j hS)
   have eNorm' := natEq eNorm
   have eNext := natEq hRNext
   ipra_simps
