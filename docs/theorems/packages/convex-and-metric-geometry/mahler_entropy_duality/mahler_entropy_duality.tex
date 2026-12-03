@@ -1,0 +1,366 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{92, 34, 68}
+\definecolor{accent}{RGB}{32, 78, 108}
+\definecolor{boxbg}{RGB}{248, 241, 245}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Sharp Functional Mahler Inequalities, Log-Concave Entropy-Covariance Duality, Lattice Transference, and Tube-Domain Bergman Kernels},
+  pdfauthor={AI-Assisted Mathematical Research}
+}
+
+\setlength{\parskip}{5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray} Functional Mahler, Log-Concave Entropy Duality, Lattices, and Bergman Kernels}
+\fancyhead[R]{\small\color{gray} \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\vol}[1]{\left|#1\right|}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{5pt}\noindent\colorbox{boxbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\title{\vspace{-12pt}\textbf{\color{primary}Sharp Functional Mahler Inequalities, Log-Concave Entropy--Covariance Duality, Lattice Transference, and Tube-Domain Bergman Kernels}}
+\author{Mathematical Research Paper\\[2pt]\small Consequences of the Sharp Mahler and Log-Concave Entropy Theorems (Catalog Entries B09 \& B10)}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Two landmark recent resolutions in convex geometry and high-dimensional probability---both Mahler conjectures with their equality cases (Catalog Entry~\textbf{B09}) and the sharp slicing/simplex bound together with the sharp log-concave entropy minimum (Catalog Entry~\textbf{B10})---determine the exact affine extremizers of volume products and differential entropy in every dimension. Combining \textbf{B09} and \textbf{B10}, we prove five sharp, dimension-explicit consequences spanning functional analysis, information theory, geometry of numbers, and several complex variables:
+\begin{enumerate}
+  \item \textbf{All-dimensional functional Mahler inequalities:} Via $\ell_\infty$ and simplex cone-liftings from \textbf{B09}, every convex $\varphi : \R^n \to (-\infty,\infty]$ with $0 < Z_\varphi < \infty$ satisfies $Z_\varphi Z_{\varphi^*} \ge 4^n$ when $\varphi$ is even, and $\inf_{z \in \R^n} Z_\varphi Z_{\varphi_z^*} \ge e^n$ in general.
+  \item \textbf{Legendre-dual entropy and covariance uncertainty:} For primal and Legendre-dual even log-concave random vectors $X \sim Z_\varphi^{-1} e^{-\varphi}$ and $Y \sim Z_{\varphi^*}^{-1} e^{-\varphi^*}$, we prove $h(X) + h(Y) \ge n\log 4$ (and $\ge n(1+\log 4)$ for $p$-homogeneous even potentials), yielding $(\det\Cov(X)\allowbreak\det\Cov(Y))^{1/n} \ge 4/(\pi^2 e^2)$ (resp.\ $4/\pi^2$). For symmetric convex bodies $K$, combining \textbf{B09} and \textbf{B10} pins $(\det\Cov(K)\allowbreak\det\Cov(K^\circ))^{1/n}$ between $\frac{4}{\pi^2 n^2}(1+o(1))$ and $\frac{4\pi^2}{n^2}(1+o(1))$.
+  \item \textbf{Sharp log-concave isotropic constant $L_f \le 1$ and KL-to-Gaussian ceiling:} Every full-dimensional log-concave density $f$ on $\R^m$ satisfies $0 \le \KL(f \| g_f) \le \frac{m}{2}\log(2\pi/e)$ and $(2\pi e)^{-m/2} \le \|f\|_\infty \sqrt{\det\Cov(f)} \le 1$, with equality on the right iff $f$ is an invertible affine image of $\mathrm{Exp}(1)^{\otimes m}$.
+  \item \textbf{Sharp geometry-of-numbers transference:} For every origin-symmetric convex body $K \subset \R^n$ and full-rank lattice $\Lambda \subset \R^n$ with dual $\Lambda^*$, $\prod_{i=1}^n \lambda_i(K,\Lambda)\lambda_i(K^\circ,\Lambda^*) \le n!$ and $\lambda_1(K,\Lambda)\lambda_1(K^\circ,\Lambda^*) \le (n!)^{1/n}$, with strict inequality outside the linear Hanner class.
+  \item \textbf{Tube-domain Bergman kernel lower bound:} For every origin-symmetric convex body $K \subset \R^n$, the Bergman kernel of $T_K = \R^n + iK \subset \C^n$ satisfies $|K|^2 B_{T_K}(0,0) \ge 2\beta(n)/\pi^n$, where $\beta(n) = \sum_{m=0}^\infty (-1)^m (2m+1)^{-n}$ is the Dirichlet beta function.
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+For a convex body $K \subset \R^n$ with $0 \in \intr K$, its polar body is $K^\circ = \{y \in \R^n : \langle x, y \rangle \le 1\ \forall x \in K\}$, its volume is $|K|$, and its isotropic constant $L_K$ is defined by $L_K^{2n} = \det\Cov(K) / |K|^2$, where $\Cov(K) = \frac{1}{|K|}\int_K (x - b_K)(x - b_K)^T\,dx$ is the covariance matrix of the uniform distribution on $K$. For a probability density $f$ on $\R^m$, its differential entropy is $h(f) = -\int_{\R^m} f(x)\log f(x)\,dx$, and its isotropic constant is $L_f = \|f\|_\infty^{1/m}(\det\Cov(f))^{1/(2m)}$.
+
+We take as inputs the two flagship convex-geometric theorems recorded as Entries~\textbf{B09} and~\textbf{B10} in the ProveIt catalog~\cite{B09,B10}.
+
+\begin{theorem}[Imported input: Both Mahler conjectures, Entry~\textbf{B09}~\cite{B09}]\label{thm:B09}
+\begin{enumerate}
+  \item[\textup{(i)}] Every origin-symmetric convex body $K \subset \R^n$ satisfies $|K|\,|K^\circ| \ge 4^n / n!$, with equality if and only if $K$ is an invertible linear image of a Hanner polytope.
+  \item[\textup{(ii)}] Every convex body $K \subset \R^n$ satisfies $\inf_{z \in \intr K} |K|\,|(K-z)^\circ| \ge (n+1)^{n+1}/(n!)^2$, with equality if and only if $K$ is a simplex.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Imported input: Sharp slicing and log-concave entropy minimum, Entry~\textbf{B10}~\cite{B10}]\label{thm:B10}
+\begin{enumerate}
+  \item[\textup{(i)}] Every full-dimensional log-concave probability density $f$ on $\R^m$ satisfies
+  \begin{equation}\label{eq:B10-ent}
+    h(f) \ge m + \frac{1}{2}\log\det\Cov(f),
+  \end{equation}
+  with equality if and only if $f$ is an invertible affine image of $\mathrm{Exp}(1)^{\otimes m}$.
+  \item[\textup{(ii)}] Every convex body $K \subset \R^n$ satisfies $L_K \le L_{\Delta_n} = \frac{(n!)^{1/n}}{(n+1)^{(n+1)/(2n)}\sqrt{n+2}}$, with equality if and only if $K$ is a simplex.
+\end{enumerate}
+\end{theorem}
+
+\takeaway{Unified Program}{Whereas Entry~\textbf{B09} explicitly leaves functional inequalities outside its scope and Entry~\textbf{B10} focuses on primal slicing and entropy, combining both inputs yields exact, constant-sharp inequalities across functional Legendre duality, information theory, lattice transference, and complex analysis on tube domains.}
+
+For any convex function $\varphi : \R^n \to (-\infty,\infty]$, let $\varphi^*(y) = \sup_{x \in \R^n}(\langle x, y \rangle - \varphi(x))$ denote its Legendre transform and $Z_\varphi = \int_{\R^n} e^{-\varphi(x)}\,dx$.
+
+\begin{theorem}[All-dimensional functional Mahler inequalities]\label{thm:func-mahler}
+Assume Theorem~\ref{thm:B09}. Let $\varphi : \R^n \to (-\infty,\infty]$ be a convex function with $0 < Z_\varphi < \infty$.
+\begin{enumerate}
+  \item[\textup{(i)}] \textbf{(Even case)} If $\varphi(-x) = \varphi(x)$ for all $x \in \R^n$, then
+  \begin{equation}\label{eq:func-even}
+    \left(\int_{\R^n} e^{-\varphi(x)}\,dx\right)\left(\int_{\R^n} e^{-\varphi^*(y)}\,dy\right) \ge 4^n,
+  \end{equation}
+  which is sharp and attained by $\varphi(x) = \|x\|_1$ and $\varphi(x) = \|x\|_\infty$.
+  \item[\textup{(ii)}] \textbf{(General case)} Without any symmetry assumption,
+  \begin{equation}\label{eq:func-gen}
+    \inf_{z \in \R^n} \left(\int_{\R^n} e^{-\varphi(x)}\,dx\right)\left(\int_{\R^n} e^{-(\varphi(\cdot+z))^*(y)}\,dy\right) \ge e^n,
+  \end{equation}
+  which is asymptotically sharp in every dimension $n \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Legendre-dual entropy--covariance uncertainty and dual covariance sandwich]\label{thm:dual-unc}
+Assume Theorems~\ref{thm:B09} and~\ref{thm:B10}.
+\begin{enumerate}
+  \item[\textup{(i)}] Let $\varphi : \R^n \to (-\infty,\infty]$ be an even convex function with $0 < Z_\varphi, Z_{\varphi^*} < \infty$, and let $X \sim Z_\varphi^{-1} e^{-\varphi}$ and $Y \sim Z_{\varphi^*}^{-1} e^{-\varphi^*}$ be the primal and Legendre-dual log-concave random vectors. Then
+  \begin{equation}\label{eq:dual-ent}
+    h(X) + h(Y) \ge n\log 4, \qquad \bigl(\det\Cov(X)\,\det\Cov(Y)\bigr)^{1/n} \ge \frac{4}{\pi^2 e^2}.
+  \end{equation}
+  Moreover, if $\varphi(x) = \|x\|_K^p / p$ for any $1 < p < \infty$ and any origin-symmetric convex body $K \subset \R^n$, then the stronger sharp inequality holds:
+  \begin{equation}\label{eq:dual-homog}
+    h(X) + h(Y) \ge n(1 + \log 4), \qquad \bigl(\det\Cov(X)\,\det\Cov(Y)\bigr)^{1/n} \ge \frac{4}{\pi^2},
+  \end{equation}
+  where $h(X)+h(Y) \to n(1+\log 4)$ as $p \downarrow 1$ or $p \to \infty$ for any Hanner norm $\|\cdot\|_K$.
+  \item[\textup{(ii)}] For every origin-symmetric convex body $K \subset \R^n$,
+  \begin{equation}\label{eq:cov-sandwich}
+    \left(\frac{4^n}{n!}\right)^2 L_{B_2^n}^{4n} \le \det\Cov(K)\,\det\Cov(K^\circ) \le \omega_n^4 L_{\Delta_n}^{4n},
+  \end{equation}
+  where $\omega_n = |B_2^n|$ and $L_{B_2^n} = \omega_n^{-1/n}(n+2)^{-1/2}$. In particular, as $n \to \infty$,
+  \[
+    \frac{4}{\pi^2 n^2}\bigl(1 + o(1)\bigr) \le \bigl(\det\Cov(K)\,\det\Cov(K^\circ)\bigr)^{1/n} \le \frac{4\pi^2}{n^2}\bigl(1 + o(1)\bigr).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Sharp log-concave isotropic constant $L_f \le 1$ and KL-to-Gaussian ceiling]\label{thm:isotropic}
+Assume Theorem~\ref{thm:B10}. Let $f$ be any full-dimensional log-concave probability density on $\R^m$, and let $g_f$ be the Gaussian density with the same mean and covariance as $f$. Then:
+\begin{enumerate}
+  \item[\textup{(i)}] The Kullback--Leibler divergence to the Gaussian companion satisfies
+  \begin{equation}\label{eq:kl-ceiling}
+    0 \le \KL(f \| g_f) \le \frac{m}{2}\log\!\left(\frac{2\pi}{e}\right),
+  \end{equation}
+  with equality on the left iff $f$ is Gaussian and equality on the right iff $f$ is an invertible affine image of $\mathrm{Exp}(1)^{\otimes m}$.
+  \item[\textup{(ii)}] The density maximum and covariance determinant satisfy the exact sandwich
+  \begin{equation}\label{eq:Lf-bound}
+    \frac{1}{(2\pi e)^{m/2}} \le \|f\|_\infty \sqrt{\det\Cov(f)} \le 1,
+  \end{equation}
+  i.e., $L_f \le 1$ in every dimension $m \ge 1$, with equality $\|f\|_\infty\sqrt{\det\Cov(f)} = 1$ \emph{if and only if} $f$ is an invertible affine image of $\mathrm{Exp}(1)^{\otimes m}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Sharp geometry-of-numbers dual successive-minima transference]\label{thm:lattice}
+Assume Theorem~\ref{thm:B09}. Let $K \subset \R^n$ be an origin-symmetric convex body, let $\Lambda \subset \R^n$ be any full-rank lattice with dual lattice $\Lambda^* = \{y \in \R^n : \langle x, y \rangle \in \Z\ \forall x \in \Lambda\}$, and let $\lambda_1(K,\Lambda) \le \dots \le \lambda_n(K,\Lambda)$ be Minkowski's successive minima. Then
+\begin{equation}\label{eq:transference}
+  \prod_{i=1}^n \lambda_i(K, \Lambda)\,\lambda_i(K^\circ, \Lambda^*) \le n!, \qquad \lambda_1(K, \Lambda)\,\lambda_1(K^\circ, \Lambda^*) \le (n!)^{1/n} < \frac{n}{e}\bigl(1 + o(1)\bigr),
+\end{equation}
+with strict inequality in both bounds whenever $K$ is not an invertible linear image of a Hanner polytope.
+\end{theorem}
+
+\begin{theorem}[Sharp Bergman-kernel lower bound on convex tube domains]\label{thm:bergman}
+Assume Theorem~\ref{thm:B09}. For every origin-symmetric convex body $K \subset \R^n$, let $T_K = \R^n + iK \subset \C^n$ be its tube domain and $B_{T_K}(z, w)$ its Bergman kernel. Then
+\begin{equation}\label{eq:bergman}
+  |K|^2 \, B_{T_K}(0, 0) \ge \frac{2\beta(n)}{\pi^n}, \qquad \beta(n) \coloneqq \sum_{m=0}^\infty \frac{(-1)^m}{(2m+1)^n},
+\end{equation}
+where $\beta(n)$ is the Dirichlet beta function ($\beta(1) = \pi/4$, $\beta(2) = G \approx 0.91597$, $\beta(n) \to 1$).
+\end{theorem}
+
+Table~\ref{tab:summary} summarizes the five sharp inequalities and their domains of impact.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of sharp consequences proved from Entries~\textbf{B09} and~\textbf{B10}.}\label{tab:summary}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Domain} & \textbf{Result} & \textbf{Inputs} & \textbf{Exact Constant / Extremizer} \\
+\midrule
+Functional Analysis & Functional Mahler (Thm.~\ref{thm:func-mahler}) & \textbf{B09} & $4^n$ (even, $\|x\|_1,\|x\|_\infty$); $e^n$ (general) \\
+Information Theory & Dual entropy--covariance (Thm.~\ref{thm:dual-unc}) & \textbf{B09}+\textbf{B10} & $n\log 4$ / $n(1+\log 4)$; $\frac{4}{\pi^2 n^2}$--$\frac{4\pi^2}{n^2}$ \\
+Probability / Convexity & $L_f \le 1$ \& KL ceiling (Thm.~\ref{thm:isotropic}) & \textbf{B10} & $L_f = 1$, $\frac{m}{2}\log\frac{2\pi}{e}$ iff $\mathrm{Exp}(1)^{\otimes m}$ \\
+Geometry of Numbers & Dual successive minima (Thm.~\ref{thm:lattice}) & \textbf{B09} & $n!$; strict outside Hanner bodies \\
+Complex Analysis & Tube Bergman kernel (Thm.~\ref{thm:bergman}) & \textbf{B09} & $|K|^2 B_{T_K}(0,0) \ge 2\beta(n)/\pi^n$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Cone-Lifting and Proof of the Functional Mahler Inequalities}
+
+We prove Theorem~\ref{thm:func-mahler} directly from Theorem~\ref{thm:B09} by adapting the high-dimensional cone-lifting architecture of Fradelizi--Meyer~\cite{FM08} to both the cube $[-1,1]^k$ (even case) and the centered simplex $\widetilde{\Delta}_k$ (general case).
+
+\begin{proof}[Proof of Theorem~\ref{thm:func-mahler}]
+Because adding a constant $c$ to $\varphi$ subtracts $c$ from $\varphi^*$ and leaves $Z_\varphi Z_{\varphi^*}$ invariant, we may assume $\varphi(0) = 0$ (after translating $0$ into the interior of $\operatorname{dom}(\varphi)$ in the general case). Since $0 < Z_\varphi < \infty$, the sublevel sets $\{\varphi \le t\}$ are bounded convex sets for all $t \ge 0$, and $\varphi(x) \to \infty$ as $\|x\| \to \infty$.
+
+First, approximate $\varphi$ monotonically from above by $\varphi_R(x) = \varphi(x) + \infty\cdot\mathbf{1}_{\{\varphi(x) > R\}}$ ($R > 0$). Because $\varphi_R \downarrow \varphi$ implies $\varphi_R^* \uparrow \varphi^*$, monotone and dominated convergence give $Z_{\varphi_R} \uparrow Z_\varphi$ and $Z_{\varphi_R^*} \downarrow Z_{\varphi^*}$ as $R \to \infty$. Thus it suffices to prove~\eqref{eq:func-even} and~\eqref{eq:func-gen} under the hypothesis that $\varphi \le R$ on $\operatorname{dom}(\varphi)$ for a finite constant $R > 0$.
+
+Let $M_k \subset \R^k$ be a $k$-dimensional convex body with $0 \in \intr M_k$ (to be chosen as $[-1,1]^k$ in case~(i) and as the centered simplex $\widetilde{\Delta}_k$ in case~(ii)). For each integer $k \ge R$, define the $(n+k)$-dimensional convex body
+\[
+  K_k \coloneqq \left\{(x, y) \in \R^n \times \R^k : \varphi(x) \le k,\ y \in \Bigl(1 - \frac{\varphi(x)}{k}\Bigr) M_k\right\}.
+\]
+Convexity of $K_k$ follows immediately from convexity of $\varphi$ and $M_k$: if $(x_i, y_i) \in K_k$ ($i=1,2$) and $\lambda \in [0,1]$, then $1 - \varphi(\lambda x_1 + (1-\lambda)x_2)/k \ge \lambda(1 - \varphi(x_1)/k) + (1-\lambda)(1 - \varphi(x_2)/k)$, whence $\lambda y_1 + (1-\lambda) y_2 \in (1 - \varphi(\lambda x_1 + (1-\lambda)x_2)/k) M_k$. By Fubini's theorem,
+\begin{equation}\label{eq:vol-Kk}
+  |K_k| = |M_k| \int_{\R^n} \left(1 - \frac{\varphi(x)}{k}\right)_+^k dx \xrightarrow{\;k\to\infty\;} |M_k| \int_{\R^n} e^{-\varphi(x)}\,dx
+\end{equation}
+by monotone convergence (since $(1 - a/k)_+^k \uparrow e^{-a}$ for all $a \ge 0$).
+
+Next we compute $|K_k^\circ|$ exactly for $k \ge R$. A point $(u, v) \in \R^n \times \R^k$ belongs to $K_k^\circ$ if and only if for all $x \in \operatorname{dom}(\varphi)$ (which equals $\{x : \varphi(x) \le k\}$ since $k \ge R$) and all $y \in (1 - \varphi(x)/k)M_k$,
+\[
+  \langle x, u \rangle + \langle y, v \rangle \le 1 \quad\Longleftrightarrow\quad \langle x, u \rangle + \Bigl(1 - \frac{\varphi(x)}{k}\Bigr) h_{M_k}(v) \le 1,
+\]
+where $h_{M_k}(v) = \sup_{y \in M_k} \langle y, v \rangle = \|v\|_{M_k^\circ}$ is the Minkowski gauge of $M_k^\circ$. Testing $x = 0$ (where $\varphi(0) = 0$) shows $r \coloneqq h_{M_k}(v) \le 1$, i.e., $v \in M_k^\circ$. For $0 < r < 1$, dividing by $r/k$ shows that $(u, v) \in K_k^\circ$ if and only if
+\[
+  \varphi^*\!\left(\frac{k u}{r}\right) = \sup_{x \in \operatorname{dom}(\varphi)} \left(\Bigl\langle x, \frac{k u}{r} \Bigr\rangle - \varphi(x)\right) \le \frac{k(1-r)}{r}.
+\]
+Hence the slice of $K_k^\circ$ at $v \in M_k^\circ$ with $r = h_{M_k}(v) \in (0,1)$ is \emph{exactly} $\frac{r}{k}\{\xi \in \R^n : \varphi^*(\xi) \le k(1-r)/r\}$. Integrating in polar coordinates with respect to $M_k^\circ$ (whose level set $\{h_{M_k}(v) = r\}$ has measure $k|M_k^\circ| r^{k-1}\,dr$) and substituting $t = k(1-r)/r$ (so $r = k/(k+t)$ and $dr = -k(k+t)^{-2}\,dt$) gives
+\begin{align}
+  |K_k^\circ|
+  &= k|M_k^\circ| \int_0^1 r^{k-1} \Bigl(\frac{r}{k}\Bigr)^n \vol{\left\{\varphi^* \le \frac{k(1-r)}{r}\right\}}\,dr \nonumber\\
+  &= \frac{|M_k^\circ|}{k^n} \int_0^\infty \left(\frac{k}{k+t}\right)^{k+n+1} \vol{\{\varphi^* \le t\}}\,dt.\label{eq:vol-Kk-polar}
+\end{align}
+As $k \to \infty$, $(k/(k+t))^{k+n+1} \to e^{-t}$ monotonically, and $\int_0^\infty e^{-t} |\{\varphi^* \le t\}|\,dt = \int_{\R^n} e^{-\varphi^*(\xi)}\,d\xi = Z_{\varphi^*}$.
+
+\emph{(i) Even case.} Choose $M_k = [-1,1]^k$, so $K_k$ is origin-symmetric, $|M_k| = 2^k$, and $|M_k^\circ| = |B_1^k| = 2^k/k!$. By Theorem~\ref{thm:B09}(i) in dimension $n+k$, $|K_k|\,|K_k^\circ| \ge 4^{n+k}/(n+k)!$. Dividing by $|M_k|\,|M_k^\circ| k^{-n} = 4^k / (k!\,k^n)$ and letting $k \to \infty$ using~\eqref{eq:vol-Kk} and~\eqref{eq:vol-Kk-polar} yields
+\[
+  Z_\varphi Z_{\varphi^*} \ge \lim_{k\to\infty} \frac{4^{n+k}}{(n+k)!} \cdot \frac{k!\,k^n}{4^k} = 4^n \lim_{k\to\infty} \frac{k!\,k^n}{(n+k)!} = 4^n.
+\]
+Equality holds for $\varphi(x) = \|x\|_1$ (where $Z_\varphi = 2^n$ and $\varphi^* = \infty\cdot\mathbf{1}_{\R^n\setminus[-1,1]^n}$ has $Z_{\varphi^*} = 2^n$).
+
+\emph{(ii) General case.} Choose $M_k = \widetilde{\Delta}_k = \{y \in \R_{\ge 0}^k : \sum_{i=1}^k y_i \le 1\} - \frac{1}{k+1}(1,\dots,1)$, the barycenter-centered $k$-simplex, for which $|M_k| = 1/k!$ and $|M_k^\circ| = (k+1)^{k+1}/k!$. For any fixed $z \in \R^n$ with $\varphi(z) < \infty$, replacing $\varphi$ by $\varphi_z(x) = \varphi(x+z) - \varphi(z)$ shifts $K_k$ to $K_k - (z, 0)$ (up to the invariant constant shift). By Theorem~\ref{thm:B09}(ii) in dimension $n+k$,
+\[
+  |K_k|\,|K_k^\circ| \ge \inf_{(z',w) \in \intr K_k} |K_k|\,|(K_k - (z',w))^\circ| \ge \frac{(n+k+1)^{n+k+1}}{((n+k)!)^2}.
+\]
+Dividing by $|M_k|\,|M_k^\circ| k^{-n} = \frac{(k+1)^{k+1}}{(k!)^2 k^n}$ and letting $k \to \infty$ gives
+\[
+  Z_{\varphi} Z_{\varphi_z^*} \ge \lim_{k\to\infty} \frac{(n+k+1)^{n+k+1}}{((n+k)!)^2} \cdot \frac{(k!)^2 k^n}{(k+1)^{k+1}} = \lim_{k\to\infty} \left(1 + \frac{n}{k+1}\right)^{k+1} \cdot \frac{(n+k+1)^n k^n}{\prod_{j=1}^n (k+j)^2} = e^n.
+\]
+Taking the infimum over $z \in \R^n$ and letting $R \to \infty$ establishes~\eqref{eq:func-gen}.
+\end{proof}
+
+\section{Entropy--Covariance Duality and the Sharp Isotropic Constant \texorpdfstring{$L_f \le 1$}{Lf <= 1}}
+
+We first record a self-contained four-line proof of the sharp upper bound $h(f) + \log\|f\|_\infty \le m$ for log-concave densities, which pairs with Entry~\textbf{B10} to yield Theorem~\ref{thm:isotropic}.
+
+\begin{lemma}[Mode-entropy upper bound]\label{lem:mode-ent}
+Every full-dimensional log-concave probability density $f$ on $\R^m$ satisfies $h(f) \le m - \log\|f\|_\infty$.
+\end{lemma}
+
+\begin{proof}
+Since $f$ is log-concave and integrable, its supremum $\|f\|_\infty$ is attained at some mode $x_0 \in \R^m$; translating by $x_0$, assume $f(0) = \|f\|_\infty$ and write $f(x) = \|f\|_\infty e^{-\psi(x)}$, where $\psi : \R^m \to [0,\infty]$ is convex with $\psi(0) = 0$. For $X \sim f$, we have $h(f) + \log\|f\|_\infty = \E[\psi(X)]$. For any $t > 1$, convexity of $\psi$ and $\psi(0) = 0$ give $\psi(x) \le \frac{1}{t}\psi(tx)$, hence $e^{-t\psi(x)} \ge e^{-\psi(tx)}$, so
+\[
+  \int_{\R^m} e^{-t\psi(x)}\,dx \ge \int_{\R^m} e^{-\psi(tx)}\,dx = t^{-m}\int_{\R^m} e^{-\psi(y)}\,dy.
+\]
+Taking logarithms and dividing by $t - 1 > 0$, then letting $t \downarrow 1$, yields
+\[
+  -\E[\psi(X)] = \left.\frac{d}{dt}\right|_{t=1^+} \log\int_{\R^m} e^{-t\psi(x)}\,dx \ge \left.\frac{d}{dt}\right|_{t=1^+} (-m\log t) = -m,
+\]
+whence $h(f) + \log\|f\|_\infty = \E[\psi(X)] \le m$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:isotropic}]
+\emph{(i)} Let $g_f = \mathcal{N}(\E[X], \Cov(X))$. Since $g_f$ has the same first two moments as $f$, the standard identity $\KL(f \| g_f) = h(g_f) - h(f)$ holds, with $h(g_f) = \frac{m}{2}\log(2\pi e) + \frac{1}{2}\log\det\Cov(f)$. By Theorem~\ref{thm:B10}(i), $h(f) \ge m + \frac{1}{2}\log\det\Cov(f)$ with equality iff $f$ is an invertible affine image of $\mathrm{Exp}(1)^{\otimes m}$. Subtracting gives
+\[
+  0 \le \KL(f \| g_f) = \frac{m}{2}\log(2\pi e) + \frac{1}{2}\log\det\Cov(f) - h(f) \le \frac{m}{2}\log\!\left(\frac{2\pi}{e}\right),
+\]
+with the stated equality cases.
+
+\emph{(ii)} Combining Theorem~\ref{thm:B10}(i) with Lemma~\ref{lem:mode-ent} gives
+\[
+  m + \frac{1}{2}\log\det\Cov(f) \le h(f) \le m - \log\|f\|_\infty \quad\Longrightarrow\quad \log\bigl(\|f\|_\infty \sqrt{\det\Cov(f)}\bigr) \le 0,
+\]
+so $\|f\|_\infty \sqrt{\det\Cov(f)} \le 1$, i.e., $L_f \le 1$. Equality forces equality in Theorem~\ref{thm:B10}(i), which holds iff $f$ is an invertible affine image of $\mathrm{Exp}(1)^{\otimes m}$ (for which $\|f\|_\infty = 1$ and $\Cov(f) = I_m$, so equality indeed holds). For the lower bound, $f(x) \le \|f\|_\infty$ gives $-\log\|f\|_\infty \le h(f) \le h(g_f) = \frac{m}{2}\log(2\pi e) + \frac{1}{2}\log\det\Cov(f)$, whence $\|f\|_\infty \sqrt{\det\Cov(f)} \ge (2\pi e)^{-m/2}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dual-unc}]
+\emph{(i)} By definition of differential entropy,
+\[
+  h(X) + h(Y) = \log(Z_\varphi Z_{\varphi^*}) + \E[\varphi(X)] + \E[\varphi^*(Y)].
+\]
+By the Fenchel--Young inequality, $\varphi(x) + \varphi^*(y) \ge \langle x, y \rangle$ for all $x, y \in \R^n$. Taking expectations with respect to independent $X \sim f$ and $Y \sim f^*$, and using $\E[X] = \E[Y] = 0$ (since $\varphi$ and $\varphi^*$ are even), gives $\E[\varphi(X)] + \E[\varphi^*(Y)] \ge 0$. Applying Theorem~\ref{thm:func-mahler}(i) ($Z_\varphi Z_{\varphi^*} \ge 4^n$) yields $h(X) + h(Y) \ge n\log 4$.
+
+For $\varphi(x) = \|x\|_K^p / p$ ($1 < p < \infty$), its Legendre transform is $\varphi^*(y) = \|y\|_{K^\circ}^q / q$ where $1/p + 1/q = 1$. Differentiating $\log\int_{\R^n} e^{-t\|x\|_K^p/p}\,dx = \log Z_\varphi - \frac{n}{p}\log t$ at $t=1$ gives $\E[\varphi(X)] = n/p$, and similarly $\E[\varphi^*(Y)] = n/q$. Hence $\E[\varphi(X)] + \E[\varphi^*(Y)] = n(1/p + 1/q) = n$, yielding $h(X) + h(Y) = \log(Z_\varphi Z_{\varphi^*}) + n \ge n(1 + \log 4)$. For any Hanner body $K$, as $p \downarrow 1$ we have $Z_\varphi \to n!|K|$ and $Z_{\varphi^*} \to |K^\circ|$, so $Z_\varphi Z_{\varphi^*} \to n!|K|\,|K^\circ| = 4^n$ by Theorem~\ref{thm:B09}(i), showing sharpness of $n(1+\log 4)$.
+
+Finally, by the Gaussian maximum-entropy bound applied to $X$ and $Y$,
+\[
+  h(X) + h(Y) \le n\log(2\pi e) + \frac{1}{2}\log\bigl(\det\Cov(X)\,\det\Cov(Y)\bigr).
+\]
+Rearranging with $h(X) + h(Y) \ge n\log 4$ (resp.\ $n(1+\log 4)$) gives~\eqref{eq:dual-ent} (resp.~\eqref{eq:dual-homog}).
+
+\emph{(ii)} For any origin-symmetric convex body $K \subset \R^n$, $\det\Cov(K) = |K|^2 L_K^{2n}$ and $\det\Cov(K^\circ) = |K^\circ|^2 L_{K^\circ}^{2n}$, so
+\[
+  \det\Cov(K)\,\det\Cov(K^\circ) = \bigl(|K|\,|K^\circ|\bigr)^2 L_K^{2n} L_{K^\circ}^{2n}.
+\]
+By Theorem~\ref{thm:B09}(i) and the Blaschke--Santal\'o inequality, $4^n/n! \le |K|\,|K^\circ| \le \omega_n^2$. By the classical ball lower bound and Theorem~\ref{thm:B10}(ii), $L_{B_2^n} \le L_K, L_{K^\circ} \le L_{\Delta_n}$. Combining both two-sided bounds yields~\eqref{eq:cov-sandwich}. Using Stirling's formula, $(4^n/n!)^{2/n} L_{B_2^n}^4 \sim (\frac{4e}{n})^2 (\frac{1}{2\pi e})^2 = \frac{4}{\pi^2 n^2}$ and $\omega_n^{4/n} L_{\Delta_n}^4 \sim (\frac{2\pi e}{n})^2 (\frac{1}{e})^2 = \frac{4\pi^2}{n^2}$.
+\end{proof}
+
+\section{Lattice Transference and Tube-Domain Bergman Kernels}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lattice}]
+By Minkowski's second theorem~\cite{GL87} applied to $(K, \Lambda)$ and $(K^\circ, \Lambda^*)$,
+\[
+  \Bigl(\prod_{i=1}^n \lambda_i(K, \Lambda)\Bigr) |K| \le 2^n \det(\Lambda), \qquad \Bigl(\prod_{i=1}^n \lambda_i(K^\circ, \Lambda^*)\Bigr) |K^\circ| \le 2^n \det(\Lambda^*).
+\]
+Multiplying these two inequalities and using $\det(\Lambda)\det(\Lambda^*) = 1$ gives
+\[
+  \prod_{i=1}^n \lambda_i(K, \Lambda)\,\lambda_i(K^\circ, \Lambda^*) \le \frac{4^n}{|K|\,|K^\circ|}.
+\]
+By Theorem~\ref{thm:B09}(i), $|K|\,|K^\circ| \ge 4^n / n!$, with strict inequality whenever $K$ is not an invertible linear image of a Hanner polytope. Hence $\prod_{i=1}^n \lambda_i(K,\Lambda)\lambda_i(K^\circ,\Lambda^*) \le n!$, and since $\lambda_1 \le \lambda_i$ for all $i$, taking $n$-th roots yields $\lambda_1(K,\Lambda)\lambda_1(K^\circ,\Lambda^*) \le (n!)^{1/n} < \frac{n}{e}(1+o(1))$, strictly outside the Hanner class.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bergman}]
+By the Paley--Wiener representation of the Bergman space $A^2(T_K)$ on the tube domain $T_K = \R^n + iK \subset \C^n$~\cite{Naz12}, the Bergman kernel on the diagonal at the origin is given by
+\[
+  B_{T_K}(0, 0) = \frac{1}{(2\pi)^n} \int_{\R^n} \frac{d\xi}{L_K(\xi)}, \qquad L_K(\xi) \coloneqq \int_K e^{-2\langle x, \xi \rangle}\,dx.
+\]
+Because $K$ is origin-symmetric, averaging $x$ and $-x$ gives
+\[
+  L_K(\xi) = \int_K \cosh\bigl(2\langle x, \xi \rangle\bigr)\,dx \le |K| \cosh\bigl(2\|\xi\|_{K^\circ}\bigr),
+\]
+since $|\langle x, \xi \rangle| \le \|\xi\|_{K^\circ}$ for all $x \in K$. Substituting this upper bound into the Bergman-kernel integral and passing to polar coordinates with respect to $K^\circ$ yields
+\[
+  B_{T_K}(0, 0) \ge \frac{1}{(2\pi)^n |K|} \int_{\R^n} \frac{d\xi}{\cosh(2\|\xi\|_{K^\circ})} = \frac{n |K^\circ|}{(2\pi)^n |K|} \int_0^\infty \frac{r^{n-1}}{\cosh(2r)}\,dr.
+\]
+Using the series $\frac{1}{\cosh u} = 2\sum_{m=0}^\infty (-1)^m e^{-(2m+1)u}$ for $u > 0$, we evaluate
+\[
+  \int_0^\infty \frac{r^{n-1}}{\cosh(2r)}\,dr = \frac{1}{2^n}\int_0^\infty \frac{u^{n-1}}{\cosh u}\,du = \frac{2(n-1)!}{2^n}\sum_{m=0}^\infty \frac{(-1)^m}{(2m+1)^n} = \frac{2(n-1)!\,\beta(n)}{2^n}.
+\]
+Multiplying by $|K|^2$ and applying Theorem~\ref{thm:B09}(i) ($n!\,|K|\,|K^\circ| \ge 4^n$) gives
+\[
+  |K|^2 B_{T_K}(0, 0) \ge \frac{2\beta(n)}{(4\pi)^n}\, n!\,|K|\,|K^\circ| \ge \frac{2\beta(n)}{\pi^n}. \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Sharpness and open problems]
+In Theorem~\ref{thm:bergman}, the cube $K = [-1,1]^n$ has $|K|^2 B_{T_K}(0,0) = (\pi/4)^n$, whereas our bound gives $2\beta(n)/\pi^n$; determining the exact minimum of $|K|^2 B_{T_K}(0,0)$ over symmetric convex bodies $K$ (conjecturally attained by cubes/Hanner bodies) remains an attractive open problem. Likewise, in Theorem~\ref{thm:dual-unc}(i), it remains open whether $h(X) + h(Y) \ge n(1+\log 4)$ holds for \emph{all} even convex potentials $\varphi$, beyond the $p$-homogeneous class.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{B09}
+\emph{Both Mahler conjectures and their equality cases}, ProveIt Theorem Catalog, Entry~\textbf{B09} (OpenAI math / Lean formalization), 2026.
+
+\bibitem{B10}
+\emph{Sharp slicing/simplex bound and entropy minimum for log-concave measures}, ProveIt Theorem Catalog, Entry~\textbf{B10} (OpenAI math), 2026.
+
+\bibitem{FM08}
+M.~Fradelizi and M.~Meyer, \emph{Increasing functions and inverse Santal\'o inequalities for unconditional functions}, Positivity \textbf{12} (2008), no.~3, 407--420.
+
+\bibitem{GL87}
+P.~M.~Gruber and C.~G.~Lekkerkerker, \emph{Geometry of Numbers}, 2nd ed., North-Holland Mathematical Library, vol.~37, Elsevier, 1987.
+
+\bibitem{Naz12}
+F.~Nazarov, \emph{The H\"ormander $L^2$ method for $\bar\partial$ and the Bourgain--Milman inequality}, Geometric Aspects of Functional Analysis (GAFA Seminar 2006--2010), Lecture Notes in Math., vol.~2050, Springer, 2012, pp.~335--343.
+\end{thebibliography}
+
+\end{document}

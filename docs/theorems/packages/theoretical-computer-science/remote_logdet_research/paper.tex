@@ -1,0 +1,267 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,geometry,microtype,xcolor,hyperref}
+\geometry{margin=1in}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\MM}{\mathsf{MM}}\newcommand{\cost}{\mathsf C}
+\newcommand{\softO}{\widetilde O}
+\title{One Remote Coefficient Retains the Full Matrix Complexity\\[4pt]\large A sharp two-parameter law for formal log-determinants}
+\author{Research derivation for the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Given $P(t)=I_n+\sum_{j=1}^{d}A_jt^j$, consider the single scalar
+$[t^K]\log\det P(t)$, with the coefficient index $K$ potentially given in binary and arbitrarily large. Put $h=\min(d,K)$. Assuming the catalogued exact square matrix multiplication exponent $\omega=9/4$ and its tensor-rank form, we prove a lower bound
+$\Omega(hn^{9/4}+nh\log(1+K/h))$ in real arithmetic computation trees and an upper bound
+$\softO_\epsilon(hn^{9/4+\epsilon}+nh\log(1+K/h))$ for every $\epsilon>0$. The lower bound holds even for symmetric coefficient matrices on every neighborhood of the zero tuple, and hence for polynomial matrices uniformly near the identity on $|t|\le1$. The first term uses a periodic scalar background, a third-order jet, and a restriction to linearly many independent matrix products. The second uses an exact generic-fiber degree $\binom{K-1}{d}$ of the gradient of a scalar logarithmic coefficient. Polynomial matrix determinant algorithms and rational coefficient extraction give the upper bound. This establishes a joint exponent, not merely separate reductions for fixed degree or fixed index. All new deductions are conditional on the stated repository inputs; literature-wide priority and machine-checked verification are not asserted.
+\end{abstract}
+
+\section{Statement and scope}
+All logarithms in complexity estimates have base two; the formal logarithm is the ordinary power series $\log(1+z)=\sum_{r\ge1}(-1)^{r+1}z^r/r$. Let $n\ge3$, $d\ge1$ and $K\ge1$ be integers. Write
+\begin{equation}\label{eq:target}
+ P(t)=I_n+\sum_{j=1}^d A_jt^j,\qquad
+ F_{n,d,K}(A)=[t^K]\log\det P(t),\qquad h=\min(d,K).
+\end{equation}
+The entries of $A_j$ are real inputs. We study both the full matrix model and the symmetric matrix model (one input per independent entry). The determinant has constant term one, so the target is a polynomial in the entries with rational coefficients. No analytic logarithm needs to be evaluated. Coefficients with $j>K$ do not affect the answer.
+
+An arithmetic computation tree uses real constants, binary $+,-,\times,/$ gates, and scalar sign or equality tests. A division must be defined along the executed path. The cost is the worst-case number of arithmetic gates and tests. Input access and copying are free, but only bounded-arity operations can combine data. For fixed dimensions and index, arbitrary real constants and a dimension-dependent program are allowed; this is the usual nonuniform algebraic model for the matrix multiplication exponent. The upper algorithms can use the binary digits of $K$; their work on the index is $O(\log(2+K))$. No claim is made about bit lengths of intermediate real or rational numbers.
+
+\paragraph{Imported input.} In the notation of the ProveIt catalog, OpenAI family 379.6 asserts that over every field the matrix multiplication exponent is $9/4$, and that the asymptotic rank of the square multiplication tensor of side $p$ is $p^{9/4}$ \cite{web379}. We also use the special identical-shape case of the exact asymptotic sum formula in the ProveIt package \texttt{asymptotic\_sum\_formula} \cite{sum}: for $m$ copies,
+\begin{equation}\label{eq:suminput}
+ \widetilde R_{\C}\left(\bigoplus_{i=1}^m\MM_p\right)=m p^{9/4}.
+\end{equation}
+Only square products are needed. The identical-shape lower bound also follows from the spectral point in family 379.6 assigning the square tensor $p^{9/4}$, by additivity. We assume these statements correct, as instructed; no replay of their proofs is performed. In the following proofs one can retain the actual square exponent $\omega$ symbolically, using the usual square-tensor asymptotic sum inequality, but the numerical value $9/4$ is the catalog-dependent claim.
+
+\begin{theorem}[Joint complexity law]\label{thm:main}
+For $n\ge3$, $d\ge1$, $K\ge3$, the worst-case exact arithmetic cost of \eqref{eq:target}, in either matrix model, satisfies
+\begin{align}
+ \cost(n,d,K)&\ge c\left(hn^{9/4}+nh\log(1+K/h)\right),\label{eq:lower}\\
+ \cost(n,d,K)&\le C_\epsilon\left(hn^{9/4+\epsilon}+nh\log(1+K/h)\right)
+                 \log^{C_\epsilon}(2+nh)\label{eq:upper}
+\end{align}
+for absolute $c>0$ and every fixed $\epsilon>0$. The lower bound remains true if the input domain is restricted to any open neighborhood of the zero coefficient tuple, with $c$ independent of that neighborhood. For $K=1$ the optimal cost is $\Theta(n)$; for $K=2$ it is $\Theta(n^2)$, including when $d=1$.
+\end{theorem}
+
+\begin{corollary}[Exact polynomial-scale exponent]\label{cor:exponent}
+Let $N\to\infty$, with $n=N^{a+o(1)}\ge3$, $h=N^{b+o(1)}\ge1$, and $\log(1+K/h)=N^{c+o(1)}$, for fixed $a,b,c\ge0$ and $K\ge3$. Then the optimal arithmetic cost is
+\begin{equation}
+ N^{\max\{\frac94 a+b,\ a+b+c\}+o(1)}.
+\end{equation}
+Here the exponent statement means matching lower and upper exponents (for every fixed slack in the upper exponent); a diagonal choice of the nonuniform program families yields the displayed $o(1)$ form. If $h=d$ and $n=N$, the crossover occurs at $\log(1+K/d)=N^{5/4+o(1)}$. For $K$ polynomially bounded in $n+d$, the logarithmic term does not alter the leading polynomial-scale exponent.
+\end{corollary}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Regime ($n=N$) & Effective degree and index & Cost exponent \\
+\midrule
+Ordinary matrix powers & $d=1$, fixed $K\ge3$ & $9/4$ \\
+Long polynomial input & $d=N$, $K=N^2$ & $13/4$ \\
+Distant coefficient & $d=N$, $K=2^{\lfloor N^2\rfloor}$ & $4$ \\
+Truncation wins & $d=N^2$, $K=\lfloor N^{1/2}\rfloor$ & $11/4$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The cost counts arithmetic operations, not the numerical magnitude of the coefficient. For example, even for integer inputs the exact bit length can grow on the scale of $K$, which is not charged here.
+
+\section{Two general lower-bound tools}
+We give the required reductions explicitly, including the treatment of division and comparisons.
+\begin{lemma}[Third jets and tensor rank]\label{lem:jets}
+Let $f$ be a real polynomial in coordinate variables, computed on a nonempty open set by an arithmetic computation tree of cost at most $s$. For a base point $x_0$ and three disjoint groups of coordinate directions, the trilinear form
+\[
+ T_{x_0}(u,v,w)=[\alpha\beta\gamma] f(x_0+\alpha u+\beta v+\gamma w)
+\]
+has complex border tensor rank $O(s)$. The same conclusion holds when an input coordinate is copied into a symmetric entry or when unused coordinates are set to zero. Further arbitrary linear restrictions of the three direction groups preserve the bound.
+\end{lemma}
+\begin{proof}
+For fixed parameters, the bounded-depth tree has finitely many leaves. Discarding zero sets of nonidentically-zero rational expressions, at least one path is valid on a nonempty real open subset. Its arithmetic program has length at most $s$ and produces a rational expression equal to $f$ there, hence equal to $f$ as a rational function. The denominators in that program are nonzero on a Zariski-open dense subset of the full coordinate space. For a base point $x$ in this subset use the algebra
+\[
+ \R[\alpha,\beta,\gamma]/(\alpha^2,\beta^2,\gamma^2).
+\]
+It has eight coordinates. Each gate can be evaluated on these coordinates using a constant number of scalar operations, since each denominator has a nonzero constant coordinate and its nilpotent part is inverted by a finite geometric series. At fixed $x$ all divisions in the jet circuit can be by constants. Initialization is by coordinate copies, zeros, and constants. Thus a division-free scalar circuit of size $O(s)$ computes $T_x$.
+
+Reverse differentiation gives all partials with respect to the $w$ variables with $O(s)$ additional operations: traverse the circuit backwards, adding the two local derivative contributions of each binary gate to the adjoints of its inputs. These partials are the bilinear map associated with $T_x$. Keeping homogeneous bidegrees $(0,0),(1,0),(0,1),(1,1)$ throughout this differentiated circuit gives a bilinear algorithm. A product gate contributes at most two products of linear forms in distinct variable groups; previously computed bilinear pieces are only added or scaled by constants. Hence the output tensor has rank $O(s)$. Linear substitutions in a tensor do not increase rank; their circuit cost is not charged in this step. Taking generic $x\to x_0$ and using continuity of the derivatives of the polynomial yields the claimed complex border rank bound. The passage to complex rank is legitimate because every real rank decomposition is also a complex one.
+\end{proof}
+
+We use the standard relation $\widetilde R_{\C}(T)\le \underline R_{\C}(T)$ between asymptotic and border rank \cite{bcsl}. In particular, \eqref{eq:suminput} is a lower bound on the border rank of the direct sum. This relation is essential: ordinary tensor rank need not be continuous.
+
+\begin{lemma}[Degree bound for a rational gradient program]\label{lem:degree}
+Let $f\in\R[x_1,\ldots,x_q]$, and suppose the complex polynomial map $G=\nabla f:\C^q\to\C^q$ is finite and has generic fiber cardinality $D$. If an arithmetic computation tree computes $f$ on a nonempty real open set using at most $s$ operations, then $s=\Omega(\log D)$ with an absolute constant.
+\end{lemma}
+\begin{proof}
+Select an open branch as in Lemma~\ref{lem:jets}. Reverse differentiation of its rational circuit computes $G$ on a nonempty Zariski-open subset, using $O(s)$ arithmetic gates. The exceptional set where denominators vanish is proper; because $G$ is finite its image has smaller dimension. Choose a generic complex output outside that image and the branch locus of $G$. The $D$ distinct preimages all admit evaluation of the gradient circuit.
+
+Introduce one variable for each gate output and enforce its value by an equation of degree at most two. For division introduce an inverse variable, enforce $b z=1$, and use $y=az$ for $a/b$; this adds only a constant number of equations per gate. Finally impose the $q$ output values using linear equations. The resulting polynomial system has exactly one circuit transcript for each of the $D$ preimages, and no other solutions: the inverse equations exclude zero denominators. Thus the solutions are isolated. The elementary affine B\'ezout bound for isolated solutions gives $D\le2^{O(s)}$. Taking logarithms proves the claim. Constants, copies and linear output equations do not increase the degree product.
+\end{proof}
+This is the classical degree technique combined with reverse differentiation \cite{bs}, but the map whose exact degree we need below is specific to remote coefficients.
+
+\section{The matrix-multiplication term}
+We prove the first term of \eqref{eq:lower} using a restriction of a single third derivative, even if $K$ greatly exceeds $d$.
+
+Set
+\[
+ p=\lfloor n/3\rfloor,\qquad e=\min\{d,\lfloor K/3\rfloor\},\qquad m=\lceil e/4\rceil,\quad r=m-1.
+\]
+Here $e\ge1$, $K\ge3e$, $4r<e$, $m\ge e/4$, $e\ge h/5$ and $p\ge n/5$. For the last two inequalities, check $K=3,4,5$ and $n=3,4,5$ directly; for larger arguments use the floor bounds or the quotient and remainder. Choose any nonzero real $\delta$ as small as needed, and write
+\[
+ f(t)=1-\delta t^e,\qquad P_0(t)=f(t)I_n.
+\]
+This is an allowed base point, inside any prescribed neighborhood of zero coefficient matrices for sufficiently small $|\delta|$.
+
+\begin{lemma}[Periodic isolation of a coefficient]\label{lem:period}
+There exist $s_1,s_2\in\{1,\ldots,e-r\}$, with $S=s_1+s_2+1$, such that for every polynomial $H$ of degree at most $4r$,
+\begin{equation}\label{eq:period}
+ [t^K] f(t)^{-3}t^S H(t)=\binom{q+2}{2}\delta^q[t^{2r}]H(t),\qquad q=(K-S-2r)/e\in\mathbb Z_{\ge0}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The possible sums $S$ contain all integers from $3$ through $e+2$, because $2(e-r)+1\ge e+2$ (equivalently $e\ge 2r+1$). Choose from those $e$ consecutive integers the unique $S$ congruent to $K-2r$ modulo $e$. Since $S+2r\le e+2m\le3e\le K$, $q$ is nonnegative. The series $f^{-3}$ has coefficients $\binom{j+2}{2}\delta^j$ at exponents $je$ and zero elsewhere. The interval $[0,4r]$ contains $2r$ and has length smaller than $e$, so only that index has the required residue. This gives \eqref{eq:period}.
+\end{proof}
+
+Partition the first $3p$ coordinates into three blocks of side $p$ (unused coordinates are unchanged). For three independently varying matrix polynomials $X,Y,Z$ of degree bounds $r,r,2r$, respectively, put the matrices $t^{s_1}X$, $t^{s_2}Y$, $tZ$ in the directed blocks $(1,2),(2,3),(3,1)$, and their transposes in the reverse blocks. Denote the resulting three symmetric directions by $U,V,W$. Every direction has zero constant term and degree at most $e\le d$: for $W$ this follows from $1+2r\le e$. The variables in the three block pairs are disjoint independent coordinates in the symmetric model. Apply Lemma~\ref{lem:jets} at $P_0$ to the coefficient target.
+
+Over the formal ring in $t,\alpha,\beta,\gamma$ we have the identity
+\[
+ \log\det(P_0+\alpha U+\beta V+\gamma W)
+ = n\log f +\tr\log\big(I+f^{-1}(\alpha U+\beta V+\gamma W)\big).
+\]
+One proof of the trace-log identity is to differentiate in an auxiliary scalar multiplying the perturbation, use Jacobi's determinant derivative formula, and integrate termwise with zero constant. Only the cubic trace term contributes to the mixed jet, with six cyclic or reverse walks. Symmetry makes the reverse walk have the same trace, so
+\begin{equation}\label{eq:third}
+ [\alpha\beta\gamma]F_{n,d,K}(P_0+\alpha U+\beta V+\gamma W)
+ =2[t^K]f^{-3}t^S\tr(XYZ).
+\end{equation}
+By Lemma~\ref{lem:period}, the right hand side is a nonzero constant times the trilinear form $[t^{2r}]\tr(XYZ)$.
+
+\begin{lemma}[Many independent products in one coefficient]\label{lem:interp}
+The tensor of $[t^{2r}]\tr(X(t)Y(t)Z(t))$, with the degree bounds $r,r,2r$, restricts to the direct sum of $r+1$ independent $p\times p$ matrix multiplication tensors.
+\end{lemma}
+\begin{proof}
+Take $m=r+1$ distinct real numbers $\lambda_1,\ldots,\lambda_m$. Given independently variable matrices $X_i,Y_i,Z_i$, interpolate $X,Y$ of degree at most $r$ with $X(\lambda_i)=X_i$ and $Y(\lambda_i)=Y_i$. Define the coefficients of $Z$ by
+\[
+ Z(t)=\sum_{j=0}^{2r} t^{2r-j}\sum_{i=1}^m \lambda_i^j Z_i.
+\]
+All substitutions are linear in their own variable group. Expanding the coefficient and then evaluating $XY$ gives
+\[
+ [t^{2r}]\tr(XYZ)=\sum_{i=1}^m\tr(X(\lambda_i)Y(\lambda_i)Z_i)
+ =\sum_{i=1}^m\tr(X_iY_iZ_i).
+\]
+This is the direct sum tensor, with the third matrix transposed if using output-entry coordinates rather than the trace pairing.
+\end{proof}
+The interpolation need not be performed by a fast algorithm: the argument is a tensor restriction, not an arithmetic reduction charging dense linear transformations. Combining \eqref{eq:third}, Lemmas~\ref{lem:jets}--\ref{lem:interp}, and \eqref{eq:suminput} yields
+\[
+ s\ge c_0m p^{9/4}\ge c_1 h n^{9/4}.
+\]
+This proves the first lower bound. Its constants do not depend on $K$, $d$ or the scale $\delta$. In particular, the periodic background is what prevents the extraction of independent products from degenerating when the requested coefficient is far past the input degree.
+
+\section{The remote-index term: an exact gradient degree}
+The second lower bound is independent of the catalogued tensor result. It rests on the following exact degree computation for a scalar polynomial with constant coefficient one.
+
+\begin{theorem}[Generic degree of the coefficient gradient]\label{thm:fiber}
+For integers $d\ge1$ and $K>d$, let
+\[
+ L_{d,K}(c)=[t^K]\log(1+c_1t+\cdots+c_dt^d),\qquad G_{d,K}=\nabla_c L_{d,K}.
+\]
+The map $G_{d,K}:\C^d\to\C^d$ is finite and its generic fiber consists of exactly $\binom{K-1}{d}$ distinct points.
+\end{theorem}
+\begin{proof}
+Write $Q(t)=1+\sum_{j=1}^d c_jt^j=\prod_{i=1}^d(1-x_it)$ over $\C$, and let $H_k(x)$ be the complete homogeneous symmetric polynomial of degree $k$, with $H_0=1$ and $H_k=0$ for $k<0$. Differentiating the formal logarithm with respect to $c_j$ gives
+\begin{equation}\label{eq:gradient}
+ \frac{\partial L_{d,K}}{\partial c_j}=[t^{K-j}]Q(t)^{-1}=H_{K-j}(x).
+\end{equation}
+Consider first the map $\mathcal H:x\mapsto(H_{K-1}(x),\ldots,H_{K-d}(x))$. Its component degrees are positive. We claim that its homogeneous components have only the origin as a common zero. Indeed, if the $d$ consecutive $H_{K-d},\ldots,H_{K-1}$ vanish, the recurrence
+\[
+ H_j+c_1H_{j-1}+\cdots+c_dH_{j-d}=0\qquad(j\ge1)
+\]
+forces every subsequent $H_j$ to vanish. Thus $1/Q(t)$ is a polynomial. Since both it and $Q(t)$ have constant term one and their product equals one, both are constant; then every $x_i=0$.
+
+Consequently the projective homogenizations of the equations $\mathcal H(x)=y$ have no common points at infinity for any $y$. Every fiber is finite: a positive-dimensional projective variety meets the hyperplane at infinity. More formally the projection of the closed homogenized family in $\mathbb P^d\times\C^d$ is proper, and all its points are in the affine chart, so the affine morphism is proper and quasi-finite, hence finite. By projective B\'ezout, each fiber has length $\prod_{j=1}^d(K-j)$ counted with intersection multiplicities. The dimension theorem also implies that the intersection is nonempty, so the map is dominant; over characteristic zero a generic fiber is reduced. These are standard complete-intersection consequences of the absence of points at infinity.
+
+The map $x\mapsto c$ given by the signed elementary symmetric polynomials is finite and generically $d!$-to-one. It is surjective, including polynomials of degree smaller than $d$ (some $x_i=0$). By \eqref{eq:gradient}, $\mathcal H=G_{d,K}\circ(x\mapsto c)$. The map $G_{d,K}$ is finite: on coordinate rings $\C[c]$ is a submodule of the finite $\C[y]$-module $\C[x]$, and $\C[y]$ is Noetherian. For generic $y$, the finite map $\mathcal H$ avoids the image of the proper repeated-root locus, so each coefficient tuple in the fiber corresponds to exactly $d!$ distinct root tuples. Therefore
+\[
+ \deg G_{d,K}=\frac{(K-1)(K-2)\cdots(K-d)}{d!}=\binom{K-1}{d}.
+\]
+Generic reducedness follows also directly from separability in characteristic zero.
+\end{proof}
+
+\begin{corollary}[Scalar and diagonal lower bound]\label{cor:diag}
+For $K>d$, any real arithmetic computation tree for $F_{n,d,K}$, even on a neighborhood of zero symmetric coefficients, has cost at least
+\[
+ \Omega\!\left(n\log\binom{K-1}{d}\right).
+\]
+For the scalar problem $L_{d,K}$ itself this is a lower bound of $\Omega(\log\binom{K-1}{d})$.
+\end{corollary}
+\begin{proof}
+Restrict the original inputs to diagonal matrices with independent coefficients $c_{ij}$, $i\in[n]$, $j\in[d]$. The restricted target is $\sum_{i=1}^n L_{d,K}(c_i)$. Its gradient is the product of $n$ finite maps of generic degree $\binom{K-1}{d}$; thus its degree is the $n$th power of this number. The restricted tree works on an open neighborhood in the diagonal coordinate space, and Lemma~\ref{lem:degree} applies. The scalar case is identical with $n=1$.
+\end{proof}
+
+For $K\ge 2d+1$ we have $h=d$ and
+\[
+ \log\binom{K-1}{d}\ge d\log\big((K-1)/d\big)
+ \ge c_2 d\log(1+K/d).
+\]
+The first inequality follows by comparing each factor $(K-1-i)/(d-i)$ with $(K-1)/d$; the second uses $(K-1)/d\ge2$. If $K<2d+1$, then $K/h\le2$ (or $h=K$), and $nh\log(1+K/h)=O(nh)$, already bounded by the matrix term. Combining the two estimates and using $\max(a,b)\ge(a+b)/2$ proves \eqref{eq:lower}. No polynomial-input encoding or elementary-symmetric computation overhead was subtracted in the proof: it is the degree of the gradient in the original coefficient coordinates that is counted.
+
+\section{The upper bound and the exact phase transition}
+First discard $A_j$ for $j>h$ and compute the ordinary univariate polynomial $Q(t)=\det P(t)$. It is nonsingular as a polynomial matrix because $Q(0)=1$. The deterministic polynomial-matrix determinant algorithm of Labahn, Neiger and Zhou \cite{lnz} uses $\softO(n^{\omega+\epsilon}h)$ real field operations; its degree parameter is at most $h$. The determinant has degree at most $nh$. The formal identity
+\begin{equation}\label{eq:logder}
+ K F_{n,d,K}=[t^{K-1}]\frac{Q'(t)}{Q(t)}
+\end{equation}
+reduces the target to extraction of a single coefficient of a rational function, without computing the preceding $K-1$ coefficients.
+
+For completeness, if $a(t)/b(t)$ is the rational function with $b(0)\ne0$, multiply numerator and denominator by $b(-t)$. Write $b(t)b(-t)=B(t^2)$ and $a(t)b(-t)=A_0(t^2)+tA_1(t^2)$. Then
+\[
+ [t^j]\frac{a(t)}{b(t)}=[t^{\lfloor j/2\rfloor}]
+ \frac{A_{j\bmod 2}(t)}{B(t)}.
+\]
+If $\deg a<\deg b\le nh$, degrees remain bounded by $nh$ at every step, and the constant term of $B$ is nonzero. Iterating ends at $j=0$, where division of constants gives the answer. This is the Bostan--Mori coefficient-extraction algorithm \cite{bm}. It costs $O(M(nh)\log(2+K))$ operations, where $M(v)$ is the cost of polynomial multiplication of length $O(v)$. Classical FFT over the complex numbers, simulated by pairs of reals, gives $M(v)=O(v\log(2+v))$ with real constants. If $Q$ is constant, the answer is zero and extraction is unnecessary. Divide by the integer $K$ to finish.
+
+Since $\log(2+K)=O(\log(2+h)+\log(1+K/h))$ and $nh\le hn^{9/4}$, the cost is at most \eqref{eq:upper}. This also gives an explicit algorithm for huge binary indices. Only the catalogued matrix exponent is used for the numeric exponent in the upper bound; the determinant and rational-extraction algorithms are classical independently published inputs.
+
+For $K=1,2$, expansion of the trace-log gives
+\[
+ F_1=\tr A_1,\qquad F_2=\tr A_2-\tfrac12\tr(A_1^2),
+\]
+where $A_2=0$ if $d=1$. These have arithmetic upper bounds $O(n)$ and $O(n^2)$, respectively. In the symmetric model the first depends on every diagonal entry and the second depends on every independent entry of $A_1$ (each squared entry has a nonzero coefficient). In the full matrix model the same dependence holds. A rational program on an open branch computing the polynomial must read every essential coordinate, and a binary operation or test can read at most two new coordinates, with at most one further direct output coordinate. The lower bounds follow. Thus the phase transition between $K=2$ and $K=3$ is genuine, not an artifact of the proof.
+
+\section{Further consequences and boundaries}
+\begin{corollary}[Uniformly positive, nearly identity matrix polynomials]
+For any fixed or dimension-dependent $\eta>0$, the lower bounds for symmetric inputs hold under the promise
+\[
+ \sum_{j=1}^d\|A_j\|_2<\min(1,\eta).
+\]
+In particular $P(t)$ is positive definite for every real $t\in[-1,1]$ and is uniformly within operator norm $\eta$ of the identity there.
+\end{corollary}
+\begin{proof}
+The strict inequality contains an open neighborhood of the zero tuple. For $|t|\le1$, the norm of $P(t)-I$ is bounded by the displayed sum, so positivity and the norm promise follow. The main theorem applies to that neighborhood.
+\end{proof}
+
+\begin{corollary}[A sharp scalar remote-coefficient bound]
+For $d\ge1$, $K\ge1$, $h=\min(d,K)$, the exact scalar arithmetic cost of $[t^K]\log(1+\sum_{j=1}^d c_jt^j)$ is bounded below by $\Omega(h\log(1+K/h))$ for $K\ge2$, and above by $\softO(h\log(1+K/h))$ (polylogarithms in $2+h$ only). The $K=1$ case is a direct input copy.
+\end{corollary}
+\begin{proof}
+For $K\ge2d+1$ use Theorem~\ref{thm:fiber} and Lemma~\ref{lem:degree}. Otherwise $\log(1+K/h)=O(1)$. Each $c_j$ for $1\le j\le h$ is essential, because its partial derivative is $[t^{K-j}]Q^{-1}$ and includes the nonzero monomial $(-c_1)^{K-j}$ (or the constant one if $j=K$). Reading the essential variables on a branch costs $\Omega(h)$ if $h\ge2$. If $h=1$ and $K=2$, the polynomial is $-c_1^2/2$, requiring at least one arithmetic operation. The upper bound follows directly from \eqref{eq:logder} and rational coefficient extraction with degree $h$.
+\end{proof}
+
+\paragraph{Equivalent interpretation.} In the special case $P(t)=I-tA$, the target equals $-\tr(A^K)/K$. Thus even a trace rather than a dense matrix output retains the two competing scales $n^{9/4}$ and $n\log K$ for $K\ge3$. For a general polynomial matrix, it is the spectral power sum of the $\deg\det P$ reciprocal roots of $\det P(t)$, counted with multiplicity. This interpretation is not used to compute roots; the algorithm avoids root extraction.
+
+\paragraph{What is new relative to the inspected catalog.} The repository already contains exact matrix powering, scalar determinant and inverse-moment lower bounds, Fourier coefficient complexity, and heterogeneous tensor batching. In particular, the package \texttt{scalar\_matrix\_complexity\_2026-12-01} uses third jets for a single scalar, and \texttt{sharp\_matrix\_powering\_laws} treats matrix powers with a binary exponent. The present deduction uses these ideas but changes the target and the parameters: a single prescribed coefficient of an arbitrary polynomial matrix, the periodic isolation of a large direct sum at every index $K$, and the exact binomial gradient degree in the original coefficient coordinates. It is not just a substitution in the matrix-powering law. The upper bound is a composition of known algorithms. The source audit records the paths and search scope. No matching statement was found in that focused inspection, but it is not an exhaustive priority search, and the word ``breakthrough'' is not a claim of external validation.
+
+\paragraph{Limitations.} The lower bound is for arithmetic operations and comparisons, not unrestricted transcendental primitives, numerical approximation, Boolean circuits or bit complexity. The first lower bound uses the accepted tensor theorem, the second is a classical-algebraic deduction. A uniform constructive implementation of the upstream exact exponent is not supplied here. The included code verifies finite algebraic identities and generic-degree examples; it is not a proof assistant development and does not implement fast polynomial matrix multiplication. Possible next questions are rectangular or heterogeneous matrix-polynomial blocks, matrix-valued instead of scalar coefficients, and exact arithmetic complexity for other formal spectral functions with controlled derivative and gradient degrees.
+
+\begin{thebibliography}{9}
+\bibitem{web379} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 November 2026, catalog family 379.6, snapshot 3344da59991ed94f9ba711217b29c1d760badfa6. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean}{Comparator statement}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{ProveIt catalog}.
+\bibitem{sum} ProveIt research package, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 December 2026, Theorem 1.2, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{source directory}.
+\bibitem{bs} W. Baur and V. Strassen, The complexity of partial derivatives, \emph{Theoretical Computer Science} 22 (1983), 317--330. \href{https://doi.org/10.1016/0304-3975(83)90110-X}{DOI}.
+\bibitem{bcsl} P. B\"urgisser, M. Clausen and M. A. Shokrollahi, \emph{Algebraic Complexity Theory}, Springer, 1997. Standard tensor rank, border rank, and asymptotic rank relations.
+\bibitem{lnz} G. Labahn, V. Neiger and W. Zhou, Fast, deterministic computation of the Hermite normal form and determinant of a polynomial matrix, \emph{J. Complexity} 42 (2017), 44--71. \href{https://arxiv.org/abs/1607.04176}{arXiv:1607.04176}.
+\bibitem{bm} A. Bostan and R. Mori, A simple and fast algorithm for computing the $N$-th term of a linearly recurrent sequence, SOSA 2021, 118--132. \href{https://arxiv.org/abs/2008.08822}{arXiv:2008.08822}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,geometry,xcolor,hyperref,enumitem}
+\geometry{margin=1.05in}
+\definecolor{ink}{HTML}{18394A}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\arank}{\widetilde{\operatorname{R}}}
+\newcommand{\trank}{\operatorname{R}}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\calB}{\mathcal B}
+\title{\bfseries Exact Complexity of Batched Tree-Path Matrix Statistics\\[4pt]\large A sharp incidence-matroid bound, an instance-sensitive tensor law, and one-scalar hardness}
+\author{Research note for the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We consider a tree whose edges carry two independent feature vectors and an offline collection of paths. Each query asks for the sum of outer products along its path, or only a scalar linear functional of all such sums. We prove that the tensor rank of the full workload is within a factor three of the direct sum of independent rectangular matrix products indexed by distinct nonzero path-incidence signatures. The key unconditional combinatorial result is that every set of distinct signatures of rank $r\ge2$ has at most $3r-3$ members; the constant three for partition into independent sets is optimal. Assuming the exact rectangular matrix multiplication and asymptotic sum formulas catalogued in ProveIt, we obtain the optimal arithmetic exponent for every workload family, not merely a worst-case bound. The lower bound persists for a single scalar with independent readout coefficients, even on arbitrary open domains in bounded-arity smooth computation. With $N$ edges, $q$ queries, maximum path length $L$, and feature dimensions $p,d$, the worst-case cost, up to subpower factors, is $q\arank(\MM(p,h,d))$ for $h=\min(L,\max(1,\lceil N/q\rceil))$. The same exponent holds for centered cross-covariances in the nondegenerate worst case. No independence assumption on query overlaps is required.
+\end{abstract}
+\noindent\textbf{Status.} The incidence and rank-transfer theorems are unconditional mathematical reductions. The numerical exponents use the recent results as hypotheses, as requested; their upstream proofs are not independently certified here. This is a proposed research contribution, not a claim of established priority or peer review.
+
+\section{Problem and main results}
+Let $G=(V,E)$ be a finite undirected tree with $N\ge1$ edges. Fix $q\ge1$ nonempty simple paths $P_1,\ldots,P_q$ (repetitions allowed); they are specified by endpoints. Give each edge $e$ independent vectors $x_e\in F^p$ and $y_e\in F^d$, for a field $F$, where $p,d\ge1$. Define the bilinear workload
+\begin{equation}\label{eq:workload}
+ M_i=\sum_{e\in P_i}x_e y_e^{\mathsf T}\in F^{p\times d},\qquad 1\le i\le q.
+\end{equation}
+One can also ask for just the scalar
+\begin{equation}\label{eq:scalar}
+ \Phi(X,Y,W)=\sum_{i=1}^q\langle W_i,M_i\rangle,\qquad W_i\in F^{p\times d},
+\end{equation}
+with $W_i$ independent input matrices and $\langle A,B\rangle=\sum_{a,b}A_{ab}B_{ab}$ (no conjugation). The input topology and paths are fixed for lower bounds; preprocessing their discrete structure is allowed. The arithmetic model charges scalar gates, active data reads and explicit output writes, but not the discrete topology processing (which is separately bounded in Section~\ref{sec:algorithm}). For real smooth computation, gates may be arbitrary scalar $C^3$ functions of at most a fixed $a\ge2$ arguments on open domains, with comparisons in a finite computation tree. Constants may depend on the fixed workload. The usual formal division-free arithmetic model is used over arbitrary fields. We measure exponent-optimality, not practical running time or bit complexity.
+
+For an edge $e$, its signature $s(e)\in\{0,1\}^q$ has $i$th coordinate $1$ exactly if $e\in P_i$. Let $\Sigma$ be the set of distinct nonzero signatures and $m_s=|\{e:s(e)=s\}|$. Edges of zero signature play no role. Write $T$ for the three-tensor of \eqref{eq:workload}; equivalently its trilinear form is \eqref{eq:scalar}. Let $\MM(p,m,d)$ denote the tensor of the product of a $p\times m$ matrix and an $m\times d$ matrix. Set
+\begin{equation}\label{eq:direct}
+ D=\bigoplus_{s\in\Sigma}\MM(p,m_s,d),\quad
+ \calD=\arank_F(D),\qquad
+ \calB=\sum_{s\in\Sigma}\arank_F(\MM(p,m_s,d)).
+\end{equation}
+As usual $\trank_F(U)$ is ordinary tensor rank and $\arank_F(U)=\lim_{k\to\infty}\trank_F(U^{\otimes k})^{1/k}$; the limit exists by submultiplicativity. All tensor products group corresponding modes.
+
+\begin{theorem}[Finite tensor equivalence]\label{th:finite}
+Over every field,
+\[
+ \frac{1}{3}\trank_F(D)\le \trank_F(T)\le\trank_F(D),\qquad
+ \frac{1}{3}\arank_F(D)\le\arank_F(T)\le\arank_F(D).
+\]
+If the tree is a path graph, $3$ may be replaced by $2$. More precisely, $D$ is a restriction of three independent copies of $T$, and $T$ is a restriction of $D$. The factor three in the independent-signature partition underlying this assertion cannot be reduced to two for general trees.
+\end{theorem}
+
+\begin{theorem}[Instance-optimal exponent]\label{th:instance}
+Assume Inputs R and S below. Put $H=2+N+q+p+d$. For every fixed $\epsilon>0$, the workload \eqref{eq:workload} and the scalar \eqref{eq:scalar} both have formal arithmetic upper bound
+\[
+ O_{F,\epsilon}\big(H^\epsilon(\calD+qpd)\big).
+\]
+Their cost is $\Omega(\calD+qpd)$ in the formal division-free model, including explicit output writes for the vector version. Over $\R$ this lower bound also holds on every nonempty open data domain in the bounded-arity smooth model, with constant depending only on the arity. Equivalently, the sharp exponent is that of $\calB+qpd$, since
+\begin{equation}\label{eq:compare}
+ \calD\le\calB\le2(1+\lfloor\log_2 N\rfloor)\calD.
+\end{equation}
+The upper bound uses only $O((N+q)\operatorname{polylog}H)$ additional discrete operations for structural preprocessing.
+\end{theorem}
+
+Here and throughout, a sharp exponent means matching lower and upper bounds with arbitrary fixed subpower slack in the upper bound (or equality of logarithmic growth rates along polynomially scaled families). It does not assert a uniform literal $1+o(1)$ factor, nor provide an explicit fast matrix multiplication implementation.
+
+\begin{theorem}[Worst-case phase law]\label{th:worst}
+For $1\le L\le N$, constrain all query lengths to at most $L$ and set
+\[
+ h=\min\{L,\max(1,\lceil N/q\rceil)\},\qquad
+ \rho(p,h,d)=\arank_F(\MM(p,h,d)).
+\]
+Under Inputs R and S, the worst-case arithmetic cost of either version is between $c q\rho(p,h,d)$ and $C_\epsilon H^\epsilon q\rho(p,h,d)$. The lower bound is already attained to this accuracy on a path graph and, over the reals, survives arbitrary open data restrictions in the smooth model. If $N=n^{\nu+o(1)},\ q=n^{\beta+o(1)},\ L=n^{\lambda+o(1)},\ p=n^{u+o(1)},\ d=n^{v+o(1)}$, then the optimal exponent in $n$ is
+\begin{equation}\label{eq:phase}
+ \boxed{\beta+\Omega(u,\gamma,v),\quad \gamma=\min\{\lambda,(\nu-\beta)_+\}.}
+\end{equation}
+The parameters are nonnegative, with $\lambda\le\nu$; the exponent is interpreted by continuity at zero. For equal features $u=v=\alpha>0$, the law becomes
+\[
+ \begin{cases}
+ \beta+2\alpha,&0\le\gamma\le\alpha/2,\\[2pt]
+ \beta+\alpha+\gamma+\alpha^2/(4\gamma),&\gamma>\alpha/2.
+ \end{cases}
+\]
+\end{theorem}
+
+\section{Imported mathematical inputs}\label{sec:inputs}
+We use the catalogued formula for rectangular multiplication in \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean#L121-L131}{OpenAI family 379/107}, as reproduced in ProveIt's web catalog, and the asymptotic sum formula in the local \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{asymptotic\_sum\_formula} package. The exact assumptions are:
+\begin{description}[leftmargin=1.4cm,style=nextline]
+\item[Input R.] For positive integer dimensions $A,B,C$, over every field,
+\begin{equation}\label{eq:omega}
+ \log\rho(A,B,C)=\Omega(\log A,\log B,\log C),\quad
+ \Omega(x,y,z)=x+y+\frac{((x+y)z-xy)_+^2}{4xyz},
+\end{equation}
+where the three arguments on the right are sorted $x\ge y\ge z\ge0$. When $z=0$ the correction is zero. The logarithm is natural. This is homogeneous and symmetric; $\Omega(1,1,1)=9/4$. The source package explains the equivalence between this asymptotic-rank formulation and the formal arithmetic exponent statement.
+\item[Input S.] Define $\eta(a)=(1/a_1+1/a_2+1/a_3)^{-1}$ (zero if any coordinate vanishes) and
+\[
+ K=\{a\in\R_{\ge0}^3:a_1+a_2+a_3-\eta(a)\le1\}.
+\]
+For independent rectangular products,
+\begin{equation}\label{eq:sum}
+ \arank_F\left(\bigoplus_j\MM(A_j,B_j,C_j)\right)
+ =\max_{a\in K}\sum_j(A_jB_j)^{a_1}(B_jC_j)^{a_2}(C_jA_j)^{a_3}.
+\end{equation}
+In particular $\Omega$ is the support function in these logarithmic dimensions. This is Theorem 1.2 of the local package, itself conditional on R. The use of S does not assume additivity of asymptotic rank for unrelated matrix shapes.
+\end{description}
+From the definition of $K$, $a_i+a_j\le1$ for each pair, since $\eta(a)\le a_k$. Thus $\Omega$ is coordinatewise nondecreasing and 1-Lipschitz in each coordinate. Also each of $A B$, $B C$, $C A$ is at most $\rho(A,B,C)$, by the corresponding flattening. These elementary facts include degenerate dimensions $1$.
+
+The web catalog's printed square-exponent result (379.6) by itself is not sufficient for the curved rectangular phase; we explicitly use the full comparator/scope-note formula under the user's premise. No proof of the upstream claims is attempted. In fact the structural theorem, and the exponent law expressed in terms of the actual $\rho$ and subpower fast multiplication availability, do not require the numerical value $9/4$.
+
+\section{The signature matroid}\label{sec:matroid}
+The following is the structural core. It holds in arbitrary characteristic, including two.
+\begin{lemma}[Hereditary signature sparsity]\label{lem:sparse}
+For any subset $A\subseteq\Sigma$ of distinct nonzero signatures and $r=\rank_F(A)$,
+\[
+ |A|\le\begin{cases}0&r=0,\\1&r=1,\\3r-3&r\ge2.\end{cases}
+\]
+For a path graph, $|A|\le2r-1$ for $r\ge1$.
+\end{lemma}
+\begin{proof}
+View $A$ as columns of a $q$-row matrix. Select $r$ rows forming a basis for its row space. Projection to these rows is injective on the column span: every other row is a linear combination of the selected rows on $A$. In particular, projected signatures remain distinct and nonzero. They are binary signatures for just $r$ of the original paths, even over a finite field. It suffices to count distinct nonzero signatures for those $r$ paths. For $r=1$ there is at most one.
+
+Mark all distinct endpoints of the selected paths; let their number be $b$. Each path has two different endpoints, so there are $2r$ endpoint occurrences and $b\le2r$. Take the smallest subtree connecting these marks and suppress every unmarked degree-two vertex. Every leaf is marked; let $\ell$ be their number. All remaining unmarked vertices have degree at least three, so their number is at most $\ell-2$ (use the degree-sum identity). All suppressed chains have constant signature because none of their interiors is an endpoint or a branching vertex. Edges outside the connecting subtree have zero signature. Thus there are at most $b+\ell-3$ reduced edges.
+
+If $r\ge2$, the row independence on $A$ forces $b\ge3$: with only two distinct endpoints every selected path is identical. The reduced tree therefore has at least three vertices, and its $\ell$ leaf-incident edges are distinct. There are at most $b-3$ remaining edges. At a leaf, the signature on its incident edge consists exactly of the selected paths ending at that leaf. A non-singleton leaf signature requires at least two endpoint occurrences there; there are at most $2r-b$ such leaves, because each uses at least one occurrence beyond the first. Across the whole tree there are only $r$ possible singleton signatures. Hence the number of distinct nonzero signatures is at most
+\[
+ (b-3)+(2r-b)+r=3r-3.
+\]
+For a path graph, the $b\le2r$ ordered marked endpoints divide the connecting interval into at most $b-1$ segments, giving $2r-1$ directly. The argument applies to any subset $A$ through the projection already established.
+\end{proof}
+
+\begin{corollary}[Three independent families]\label{cor:partition}
+$\Sigma$ partitions into at most three linearly independent sets (at most two on a path graph).
+\end{corollary}
+\begin{proof}
+Apply Edmonds's matroid partition theorem \cite{edmonds} to the vector matroid on $\Sigma$: partition into $k$ independent sets is possible if and only if $|A|\le k\rank(A)$ for all subsets $A$. Lemma~\ref{lem:sparse} proves the required inequalities. This uses no assumptions about arithmetic complexity.
+\end{proof}
+\begin{proposition}[Sharpness of the structural constant]\label{prop:sharp}
+For every $r\ge3$ there exist $r$ query paths on a tree with $3r-3$ distinct nonzero signatures, spanning rank $r$ over every field. For $r\ge4$ at least three independent sets are needed. On an interval, $r\ge2$ overlapping queries can yield $2r-1$ distinct nonzero signatures of rank $r$, so one independent set need not suffice.
+\end{proposition}
+\begin{proof}
+Construct two rooted binary caterpillars, each with leaves labeled $1,\ldots,r$. Their nontrivial proper rooted clusters on the left are the prefixes $\{1,\ldots,j\}$ for $2\le j\le r-1$, and on the right the suffixes $\{j,\ldots,r\}$ for $2\le j\le r-1$. Such a tree is obtained by successively joining a new leaf to the previous rooted cluster. Connect the two roots by one edge. Query $i$ connects the two leaves labeled $i$. The signatures are the $r$ singletons, $r-2$ prefixes, $r-2$ suffixes and the full set, all distinct. The singleton vectors span the full space, so for $r\ge4$ the ratio $(3r-3)/r$ exceeds two. For the interval, place $r$ left endpoints followed by the $r$ right endpoints in the same label order. The signatures are the increasing prefixes and decreasing suffixes with the full set counted once; their number is $2r-1$, and the differences of successive prefixes give the standard basis. These examples concern the partition constant, not an assertion that the rank ratio in Theorem~\ref{th:finite} attains three.
+\end{proof}
+
+\section{Finite and asymptotic tensor transfers}
+\begin{proof}[Proof of Theorem~\ref{th:finite}]
+For each signature $s$, let $X_s$ and $Y_s$ be matrices with columns $x_e$ and $y_e$ for edges of that signature (in the same order), and $B_s=X_sY_s^{\mathsf T}$. Then
+\begin{equation}\label{eq:mix}
+ M_i=\sum_{s\in\Sigma}s_i B_s.
+\end{equation}
+The independent blocks $B_s$ constitute the bilinear map of $D$. Applying the indicated linear output map yields $T$, with irrelevant input coordinates padded by zero maps. Hence $T$ is a restriction of $D$.
+
+Conversely, fix an independent family $I\subseteq\Sigma$. Set all inputs outside $I$ to zero. For the remaining blocks, the matrix of coefficients in \eqref{eq:mix} has full column rank, and a linear left inverse recovers every $B_s$ for $s\in I$, entry by entry. These input restrictions and output linear maps prove that $D_I=\bigoplus_{s\in I}\MM(p,m_s,d)$ is a restriction of $T$. By Corollary~\ref{cor:partition} there are at most three such families, disjoint and covering $\Sigma$. Their direct sum gives $D$ as a restriction of $T\oplus T\oplus T$ (allow empty families).
+
+Tensor rank is monotone under restriction and subadditive under direct sum. Taking tensor powers preserves restriction. Moreover $(T\oplus T\oplus T)^{\otimes k}$ is a direct sum of $3^k$ copies of $T^{\otimes k}$ after regrouping factors. Consequently its rank is at most $3^k\trank_F(T^{\otimes k})$. Taking $k$th roots and the limit proves the asymptotic assertion without using additivity of asymptotic rank. The path-graph case uses two families instead.
+\end{proof}
+
+\begin{proposition}[Explicit workload price]\label{prop:price}
+Under Inputs R and S,
+\begin{equation}\label{eq:price}
+ \calD=\max_{a\in K}(pd)^{a_3}p^{a_1}d^{a_2}
+ \sum_{s\in\Sigma}m_s^{a_1+a_2}.
+\end{equation}
+In particular the tensor cost depends, up to factor three in asymptotic rank, only on the multiplicity histogram of the nonzero signatures, not on their detailed incidence pattern. The inequalities \eqref{eq:compare} hold.
+\end{proposition}
+\begin{proof}
+The formula follows from \eqref{eq:sum}. Maximizing a sum is no larger than the sum of the individual maxima, so $\calD\le\calB$. Group the $m_s$ into dyadic bins $[2^j,2^{j+1})$, $0\le j\le\lfloor\log_2 N\rfloor$, and let $c_j$ be the number in bin $j$. Every price has exponent of $m_s$ equal to $a_1+a_2\in[0,1]$. Thus each individual maximum is at most $2\rho(p,2^j,d)$ in this bin. Evaluating \eqref{eq:price} at a maximizing price for the shape $(p,2^j,d)$ yields $\calD\ge c_j\rho(p,2^j,d)$. Summing the bin estimates gives the second inequality of \eqref{eq:compare}.
+\end{proof}
+
+\section{Upper bound and structural algorithm}\label{sec:algorithm}
+We first record why the imported rank formula gives uniform subpower slack for variable rectangular shapes.
+\begin{lemma}[Uniform padding lemma]\label{lem:padding}
+Assuming R and S, for each field $F$ and $\epsilon>0$ there are formal arithmetic circuits for every $1\le A,B,C\le H$ of cost at most $C_{F,\epsilon}H^\epsilon\rho(A,B,C)$.
+\end{lemma}
+\begin{proof}
+Put $(u,v,w)=(\log_H A,\log_H B,\log_H C)\in[0,1]^3$, for $H\ge2$. Round each coordinate upward to a fixed rational grid of mesh $\delta$. The resulting exponent rises by at most $3\delta$ by the 1-Lipschitz property of $\Omega$. Only finitely many rounded triples occur. For each triple choose a denominator $b$ making $bu,bv,bw$ integral (here use the rounded coordinates), and the fixed tensor with dimensions $(2^{bu},2^{bv},2^{bw})$. By the definition of asymptotic rank and R, some fixed tensor power has rank at most $2^{bk(\Omega+\delta)}$; use a fixed rank decomposition of this power recursively on blocks. The arithmetic cost is $O((t+1)r_0^t)$ at recursion depth $t$ for a fixed rank $r_0$: the additions at each level are bounded by a constant times $r_0^t$ because all three leg dimensions of the base tensor are at most $r_0$ by flattening. Zero-pad to the next recursive size $2^{bkt}\ge H$; the overshoot is a fixed factor. Choose $\delta$ sufficiently small and absorb the logarithm and the finite grid constants into $H^\epsilon$. This yields the assertion including dimensions one. The construction establishes nonuniform arithmetic circuits; no effective complexity of finding the upstream decompositions is asserted.
+\end{proof}
+
+For a fixed workload, compute the signature classes and an arbitrary representative edge $e_s$ for each. Compute the matrices $B_s$ with the rectangular algorithms of Lemma~\ref{lem:padding}. This costs $O(H^\epsilon\calB)$, including data reads: the flattening lower bounds give $m_s p+m_s d\le2\rho(p,m_s,d)$. Assign $B_s$ as a matrix edge label to $e_s$ and the zero matrix to every other edge. Since a query containing any edge of signature $s$ contains every edge of that signature, its sum of these new labels is precisely $M_i$. Root the tree. Traverse once, storing a pointer to the parent's prefix matrix on zero edges, and adding the assigned matrix only at a representative edge. The number of actual matrix additions is $|\Sigma|$; this costs $O(|\Sigma|pd)\le O(\calB)$. For endpoints $u,v$ with lowest common ancestor $z$, return the sum of prefix matrices at $u,v$ minus twice the prefix at $z$. This costs $O(qpd)$, valid in every characteristic. For the scalar version, contract each output against its readout matrix and sum, also $O(qpd)$. Applying \eqref{eq:compare}, and decreasing the chosen slack in Lemma~\ref{lem:padding}, proves the advertised upper bound.
+
+\paragraph{Efficient exact signature grouping.} The naive $Nq$ incidence table is not necessary. Root the tree and put one token labeled $i$ at each of the two endpoints of query $i$. The signature of the edge above a nonroot vertex equals the set of token labels occurring an odd number of times in its subtree. Compute these parity sets bottom-up. For a vertex, reuse the parity set from its child with the largest \emph{total number of endpoint tokens in the subtree}, then toggle the elements of all other child parity sets and the local endpoint tokens. Choosing by total tokens, not by current parity-set size, is essential because of cancellations. Each toggled child label represents a unique unmatched endpoint token in that child. When charged for such a merge, its containing subtree has at least doubled its token count; hence at most $O(q\log(q+1))$ toggles arise from merges, plus $2q$ local toggles. Zero-token subtrees need no toggles.
+
+To maintain exact equality without probabilistic hashes, implement parity sets as immutable canonical binary tries on a fixed $\lceil\log_2(q+1)\rceil$-bit label domain. Use an intern dictionary keyed by height and the two child identifiers, with one canonical identifier for the empty subtree at each height (and a fixed occupied leaf). A toggle changes $O(\log(q+1))$ nodes, with deterministic balanced-search-tree lookup costing logarithmic time in the total number of interned nodes. Enumerating a child set visits $O(1+k\log(q+1))$ trie nodes for $k$ present labels; empty children can be skipped. Persisting identifiers retains earlier edge signatures while reusing large-child roots. Equal root identifiers mean exactly equal sets, by induction on height. Group nonzero identifiers in a dictionary while scanning the $N$ edges. Depth-first tree traversal and standard binary-lifting ancestor preprocessing take $O((N+q)\log H)$ discrete operations; grouping and parity maintenance cost $O((N+q)\operatorname{polylog}H)$. The arithmetic bound is independent of unused edge features; if the entire input is sequentially streamed, the cost of reading unused data must be added. A random-access input representation or fixed arithmetic input wires are used here.
+
+\section{Lower bound, including one smooth scalar}\label{sec:lower}
+\begin{lemma}[Local arithmetic extraction]\label{lem:jets}
+If a bounded-arity $C^3$ computation evaluates a trilinear form $f(X,Y,W)$ exactly on a nonempty open real domain, then at most a constant times its worst-case scalar cost suffices for a division-free arithmetic circuit computing $f$ as a polynomial identity. The analogous assertion for a bilinear vector map uses $C^2$ primitives and counts explicit output writes. The constants depend only on gate arity, not on the domain or on the particular smooth primitives.
+\end{lemma}
+\begin{proof}
+For a finite computation tree, choose a nonempty open cell on which the execution path is fixed. Inductively, a primitive valid at a point of an open cell is valid on a smaller open neighborhood (its domain is open, its inputs continuous there). A comparison either has a nonempty strict-sign open subset, or its difference is identically zero on the cell. Thus some branch can be followed on an open subcell at every comparison, yielding a fixed path. Choose any base point on the final open cell. All comparisons are now unnecessary.
+
+For the trilinear case, evaluate this straight-line computation in the eight-dimensional commutative algebra
+\[
+ \R[t_1,t_2,t_3]/(t_1^2,t_2^2,t_3^2).
+\]
+The input jets have base constants and respectively the first-order perturbations $t_1X,t_2Y,t_3W$. For a primitive of at most $a$ arguments, replace it by the third-order Taylor polynomial at its actual constant input values. Coefficients are fixed real constants; multiplication and addition in the jet algebra use a constant number of field operations. Taylor substitution computes all mixed derivatives through order three by the chain rule, because higher monomials vanish. In particular the coefficient of $t_1t_2t_3$ equals $f(X,Y,W)$ by trilinearity and equality to $f$ on the open cell. Thus the extracted circuit computes the exact polynomial everywhere. For the bilinear map use the four-dimensional algebra with two square-zero variables and second-order Taylor polynomials. No bounds on derivative magnitudes are required and no numerical differentiation is used.
+\end{proof}
+
+\begin{lemma}[Reverse differentiation and bilinearization]\label{lem:reverse}
+For a division-free arithmetic circuit of size $s$ computing a bilinear map, its three-tensor has rank at most $2s$. For a scalar of the form $\sum_j w_j g_j(X,Y)$ with bilinear $g_j$, reverse differentiation recovers the vector $(g_j)$ with $O(s)$ gates plus input/output bookkeeping. When every $w_j$ affects the scalar, the number of such variables is $O(s+1)$ for bounded-arity circuits.
+\end{lemma}
+\begin{proof}
+Track bidegrees $(0,0),(1,0),(0,1),(1,1)$ of every gate, discarding other degrees. At a multiplication, the mixed term consists of constant multiples of previous mixed terms plus the two products of an $X$-linear form and a $Y$-linear form. Additions introduce no products. All output mixed terms are therefore linear combinations of at most twice the number of multiplication gates of these rank-one bilinear products. This gives a tensor rank decomposition. For scalar reverse differentiation, give the output adjoint value one and traverse gates in reverse order, adding to each operand's adjoint the current adjoint times the local derivative (for addition and multiplication these use constant work). The adjoint of $w_j$ is $g_j$ as a polynomial identity, and the total work is proportional to the number of gate inputs, plus initialization and outputs. Distinct variables affecting the scalar must occur on its dependency graph; for bounded fan-in this number is bounded by the number of operand slots (plus a possible direct input output). Hence the bookkeeping is $O(s+1)$ here. This is the elementary reverse-mode argument behind the classical Baur--Strassen theorem.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{th:instance}]
+In the formal division-free model, apply Lemma~\ref{lem:reverse} directly to the vector or scalar. In the real smooth model, first use Lemma~\ref{lem:jets}; the result is a division-free circuit of proportional cost for the bilinear map or its trilinear scalar. In the scalar case differentiate with respect to the independent $W$ entries and then set $W=0$ if desired. The derivative outputs are exactly the $M_i$, so Lemma~\ref{lem:reverse} produces a decomposition of $T$ of rank $O_a(s+1)$, where $s$ is the original cost. Nonempty paths imply a nonzero tensor and at least one operation or read/write; constants absorb the additive one. By Theorem~\ref{th:finite},
+\[
+ s\ge c_a\trank_F(T)\ge (c_a/3)\trank_F(D)\ge(c_a/3)\calD.
+\]
+The formal proof uses the same rank inequality over $F$ (no smooth jets). Additionally the vector output has $qpd$ scalar entries, and explicit writes are charged. For the scalar, every one of the $qpd$ readout variables has a nonzero coefficient polynomial, because every path is nonempty and edge data are independent. A nonzero polynomial cannot vanish identically on a nonempty real open set; hence on a fixed open execution cell no such variable can be absent from the dependency graph. In the formal model the same conclusion follows from polynomial identity, even over finite fields. Bounded fan-in thus gives $\Omega(qpd)$ cost, or simply charge active reads. Combining the two lower bounds proves $\Omega_a(\calD+qpd)$.
+\end{proof}
+The proof also gives a lower bound on the number of gates even if active feature reads are not charged, for the scalar and for the rank part of the vector bound. Comparisons cannot evade the result. The statement is for exact computation, not approximate numerical covariance or finite-precision algorithms.
+
+\section{Worst-case law and statistical applications}\label{sec:worst}
+\begin{proof}[Proof of Theorem~\ref{th:worst}]
+For a nonzero signature $s$, choose an index where it is one; all $m_s$ edges are in that query, so $m_s\le L$. Also $\sum_s m_s\le\min(N,qL)$ and $|\Sigma|\le3q$ by Lemma~\ref{lem:sparse}. If $m\le h$, monotonicity gives $\rho(p,m,d)\le\rho(p,h,d)$. If $m>h$, the price exponent of the middle dimension is at most one, giving $\rho(p,m,d)\le(m/h)\rho(p,h,d)$. In both cases
+\[
+ \calB\le\left(|\Sigma|+\frac{\min(N,qL)}{h}\right)\rho(p,h,d)\le4q\rho(p,h,d).
+\]
+Indeed if $h=L$ the fraction is at most $q$, and otherwise $h\ge N/q$ (also when $q>N$). Since $pd\le\rho(p,h,d)$, Theorem~\ref{th:instance} proves the upper bound.
+
+If $q\le N$, choose $q$ disjoint consecutive paths on an $N$-edge line, each of length $h_0=\min(L,\lfloor N/q\rfloor)\ge h/2$. There are exactly $q$ active signatures, each a different singleton. Input S (or the spectral formula for identical tensors) gives $\calD=q\rho(p,h_0,d)\ge q\rho(p,h,d)/2$. The lower bound follows from Theorem~\ref{th:instance}. If $q>N$, then $h=1$ and $\rho(p,1,d)=pd$; the $qpd$ bound alone suffices for nonempty queries (repetition is allowed). The resulting upper and lower bounds are uniform in these parameters. Taking logarithms and using the homogeneity and continuity of $\Omega$ gives \eqref{eq:phase}. For equal feature exponents, substituting in \eqref{eq:omega} gives the displayed two cases, including the boundary $\gamma=\alpha/2$. For $\alpha=0$, the formula is interpreted as $\beta+\gamma$.
+\end{proof}
+
+\begin{corollary}[Centered and normalized cross-covariances]\label{cor:center}
+Over $\R$, suppose $N\ge2$ and $2\le L\le N$. Replace each $M_i$ by the centered statistic
+\[
+ C_i=M_i-|P_i|^{-1}\left(\sum_{e\in P_i}x_e\right)
+                         \left(\sum_{e\in P_i}y_e\right)^{\mathsf T}.
+\]
+The same worst-case exponent \eqref{eq:phase} holds for the explicit $C_i$ and for the single scalar $\sum_i\langle W_i,C_i\rangle$, also after dividing $C_i$ by $|P_i|$ or by $|P_i|-1$ when paths have length at least two. The lower bound holds on every nonempty open data domain for fixed hard workloads. The sharp worst case for symmetric covariance of $2p$ features (with arbitrary independent scalar readout entries) likewise has the equal-feature exponent.
+\end{corollary}
+\begin{proof}
+For the upper bound, compute each signature's sums of $x_e$ and $y_e$ alongside $B_s$ at cost $O(\sum_s m_s(p+d))$, already bounded by $O(\calB)$. Aggregate sums on the representative-edge tree exactly as for the matrices. The final corrections cost $O(qpd)$ (and known-length divisions use field constants). For the lower bound with $q\le N/2$, choose $q$ disjoint paths of length $2k$ where $k=\min(\lfloor L/2\rfloor,\lfloor N/(2q)\rfloor)\ge1$. In each replace one product input pair $(x,y)$ by the two successive edge pairs $(x,y)$ and $(-x,-y)$. Both means vanish identically and each centered product is twice the original product. Here $k\ge h/4$ for $h$ as in Theorem~\ref{th:worst}: $h_0=\min(L,\lfloor N/q\rfloor)\ge h/2$, $k=\lfloor h_0/2\rfloor$, and directly $h\le 2k+2\le4k$. Thus the extracted disjoint multiplication workload has $\calD\ge q\rho(p,h,d)/4$. To justify an arbitrary open domain lower bound even though the signed-pair subspace may not intersect it, first extract the bilinear or trilinear polynomial using Lemma~\ref{lem:jets}, which is legitimate because the centered statistic is still bilinear (or trilinear with readouts). Then apply the global linear restriction just described. For $q>N/2$, $h\le2$ and $qpd$ is sufficient, using the same length-two nonempty path for every query; each centered coefficient polynomial is nonzero. Normalization merely multiplies the hard outputs by nonzero known constants. Finally for symmetric covariance of a concatenated vector $(x_e,y_e)$, the cross block is precisely $C_i$ with $p=d$. The scalar restriction keeps only the readout coefficients on one cross block; the upper bound uses feature dimension $2p$ and $\rho(2p,h,2p)\le4\rho(p,h,p)$. This proves the equal-feature case. Length-one centered queries are zero, which is why the degenerate all-length-one worst case is excluded.
+\end{proof}
+
+\section{Consequences, examples, and boundary of the method}
+\paragraph{A workload-sensitive separation.} Let $N=n^2$, $p=d=n$, $q=n$. Consider first $n$ distinct nested paths along the line, of lengths $N,N-1,\ldots,N-n+1$, all starting at the same end. There is one signature of multiplicity $N-n+1$ and $n-1$ singleton-multiplicity signatures. Since $\Omega(1,2,1)=25/8$ and $\rho(n,1,n)=n^2$, Theorem~\ref{th:instance} gives exponent $25/8$. In contrast, $n$ pairwise disjoint paths of length $n$ give exponent $1+9/4=13/4$. This is an exponent gap of $1/8$ at the same input feature dimensions, number of edges and number of queries; both workloads have no repeated query. For $q=n^\beta$ and $L=N=n^2$, the worst-case exponent is
+\[
+ \begin{cases}3+1/(4(2-\beta)),&0\le\beta\le3/2,\\ \beta+2,&\beta\ge3/2.\end{cases}
+\]
+The transition at $\beta=3/2$ is sharp: the output/readout exponent is optimal beyond it. This improves on explicitly forming all $N$ outer products in the first regime, which costs $n^4$, and identifies when any such improvement is information-limited by the outputs or scalar readouts. It does not improve general dense matrix multiplication itself.
+
+\paragraph{General incidence tensors and a limitation.} For arbitrary incidence vectors $\Sigma$ over a field, the same proof of Theorem~\ref{th:finite} works with factor $k=\lceil\max_{\varnothing\ne A\subseteq\Sigma}|A|/\rank(A)\rceil$ by Edmonds's theorem. This factor need not be bounded for simple paths in arbitrary graphs: make a chain of diamond gadgets, with two internally disjoint two-edge routes per gadget. For every nonempty subset $S\subseteq[q]$ dedicate one gadget, routing query $i$ along its upper route if $i\in S$ and its lower route otherwise. All $q$ query paths are simple and have the same endpoints. The distinct nonzero signatures include every binary vector other than zero, so there are $2^q-1$ of rank $q$. This disproves a constant independent-family bound beyond trees, but not a possible alternative complexity theorem for arbitrary graphs.
+
+\paragraph{Bounded unions of paths.} For completeness, if each query is the union of at most $k$ simple paths in a tree, projection to $r$ basis rows uses at most $2kr$ marked endpoints. The suppressed connecting tree has at most $4kr-3$ edges when there are at least two marks. Signatures are constant on its suppressed chains even if a query's component paths overlap. Thus the matroid density is at most $4k$, giving the same tensor-rank sandwich with factor $4k$. This assertion is about tensor equivalence, not an additional bound on structural preprocessing or centered statistics for overlapping unions.
+
+\paragraph{What is genuinely added.} Root-prefix sums and matroid partition are classical; the catalog already contains exact rectangular exponents, scalar Gram lower bounds, and independent heterogeneous product formulas. The new mechanism is the hereditary rank-density bound for the \emph{distinct incidence columns}, the constant-factor tensor restriction in both directions, and its consequence that every tree-path workload has a sharp exponent determined by its signature multiplicities. It also yields sharp scalar and centered worst-case laws. Related batched colored-tree queries use sparse multiplication and min-plus products \cite{colored}; those are different statistics and do not give this bilinear-tensor characterization. The limited literature and catalog screen in \texttt{SOURCES.md} is not a proof of historical novelty.
+
+\paragraph{Further research questions.} Can the factor three in the tensor-rank sandwich itself be replaced by two, or even one, although the partition number cannot? Is there a nontrivial exact formula for $\arank(T)$ rather than a constant-factor sandwich? Can direct-sum amortization for shapes with the same outer dimensions be bounded more tightly than the dyadic factor in \eqref{eq:compare}? Which graph classes beyond trees have uniformly bounded hereditary signature density for shortest paths? Can a comparable exponent law hold when readout matrices have a promised low rank or are fixed, so the independent-readout lower bound is unavailable? What survives for approximation, finite precision, streaming data, or online path arrivals? These are not asserted as solved.
+
+\begin{thebibliography}{9}
+\bibitem{edmonds} J. Edmonds, ``Minimum partition of a matroid into independent subsets,'' \emph{J. Research of the National Bureau of Standards B} 69B (1965), 67--72. \href{https://nvlpubs.nist.gov/nistpubs/jres/69B/jresv69Bn1-2p67_A1b.pdf}{Source}.
+\bibitem{colored} ``Faster Path Queries in Colored Trees via Sparse Matrix Multiplication and Min-Plus Product,'' ESA 2022. \href{https://doi.org/10.4230/LIPIcs.ESA.2022.59}{DOI}.
+\bibitem{openai} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors} and \emph{The matrix multiplication exponent is nine fourths}, 24 November 2026; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean}{exact rectangular comparator statement}, with proof development linked by the source catalog. Accepted as Input R.
+\bibitem{sum} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 December 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{package}. Accepted as Input S.
+\bibitem{scalar} ProveIt, \emph{One scalar retains matrix-multiplication cost}, 1 December 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01}{package}. Motivation for the smooth derivative transfer.
+\end{thebibliography}
+\end{document}

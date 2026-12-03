@@ -1,0 +1,249 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=0.92in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathcal R}
+\newcommand{\arank}{\widetilde{\mathrm R}}
+\newcommand{\rank}{\mathrm R}
+\newcommand{\mm}[3]{\langle #1,#2,#3\rangle}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\coeff}[1]{[t^{#1}]}
+\newcommand{\Om}{\Omega}
+\newcommand{\SLP}{\operatorname{SLP}}
+\title{\textbf{One coefficient is as hard as the entire determinant series}\\[4pt]\large A sharp arithmetic complexity law, a quadratic--cubic transition, and rectangular extensions}
+\author{Research note prepared for the ProveIt theorem collection}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a generic $n\times n$ matrix $M(t)=I+\sum_{j=1}^d M_jt^j$, we study the arithmetic complexity of the single scalar $[t^d]\det M(t)$. Accepting the exact matrix multiplication exponent $9/4$ and the corresponding rectangular and direct-sum statements catalogued in ProveIt, we prove a uniform lower bound $\Omega(d n^{9/4})$ for $n,d\ge3$, and, for every $\epsilon>0$, an upper bound $O_{\F,\epsilon}(n^{9/4+\epsilon}d^{1+\epsilon})$. Consequently the entire determinant series and one selected coefficient have the same joint exponent. The first and second coefficients instead have complexity $\Theta(n)$ and $\Theta(n^2)$. The argument works over every field with formal division-free circuits. A cyclic three-block restriction of the determinant exposes the polynomial-matrix convolution tensor through first derivatives. Interpolation reveals linearly many independent rectangular matrix products, with a direct-sum lower bound that survives arbitrary circuit sharing. We prove the full anisotropic exponent, and extend the lower bound to series whose determinant agrees with $1$ to any fixed fraction of the requested order, as well as symmetric real matrices near the identity. The new reductions are proved here; the imported exponent claims are assumptions, not independently certified results.
+\end{abstract}
+\section{Statements and computational model}
+All arithmetic is over a fixed field $\F$. Inputs are independent indeterminates; constants from $\F$ may be prechosen. A circuit is a finite directed acyclic graph of binary addition, subtraction, and multiplication gates, with arbitrary reuse; each gate costs one, including scalar multiplication. No divisions, comparisons, or data-dependent branches are permitted. An output is a formal polynomial identity, not merely an equality of functions on $\F$-points. Circuits can depend on the dimensions and accuracy of the exponent bound; uniform generation, constant bit lengths, and numerical conditioning are not claimed.
+
+Write $D_{n,d}=\coeff d\det(I_n+\sum_{j=1}^d t^jM_j)$ and let $L_{\F}(n,d)$ be its minimum circuit size. A polynomial series is specified by its coefficient arrays; constants, zero padding, and wire relabelings need no gates. Put $\R_d=\F[t]/(t^{d+1})$.
+
+\begin{theorem}[The single-coefficient law]\label{thm:main}
+Assume Input R in Section~\ref{sec:inputs}. For every field $\F$, $n\ge3$ and $d\ge3$,
+\begin{equation}\label{eq:bounds}
+ c\,d n^{9/4}\ \le\ L_{\F}(n,d)\ \le\ C_{\F,\epsilon} n^{9/4+\epsilon}d^{1+\epsilon}\qquad(\epsilon>0),
+\end{equation}
+with an absolute constant $c>0$. The upper bound also computes all coefficients through order $d$ in one circuit. For $n\ge2$, $L_{\F}(n,1)=n-1$ and $L_{\F}(n,2)=\Theta(n^2)$ uniformly in the field. Thus at $d=\max(3,\lceil n^\delta\rceil)$ with $\delta\ge0$, the joint exponent is exactly $9/4+\delta$.
+\end{theorem}
+Here and below an equality of exponents is a statement about matching bounds with arbitrary positive exponent slack, not an assertion of an exact finite circuit size. For $\delta=0$ one can use any fixed $d\ge3$.
+
+There is an analogous statement with arbitrary rectangular dimensions. For positive integers $p,q,r$, take independent coefficient arrays for $A(t),B(t),C(t)$ of sizes $p\times q,q\times r,r\times p$, respectively, each of order at least one and degree at most $d$. Set
+\begin{equation}\label{eq:block}
+ H(t)=\begin{pmatrix}I_p&A(t)&0\\0&I_q&B(t)\\C(t)&0&I_r\end{pmatrix},\qquad
+ F_{p,q,r,d}=\coeff d\det H(t).
+\end{equation}
+For positive $a,b,c$, sort them as $x\ge y\ge z>0$ and define
+\begin{equation}\label{eq:omega}
+ \Om(a,b,c)=x+y+\frac{\max\{(x+y)z-xy,0\}^2}{4xyz}.
+\end{equation}
+\begin{theorem}[Anisotropic law]\label{thm:rect}
+Assume Input R. For fixed positive $a,b,c$ and $\delta\ge0$, set $p=\lceil N^a\rceil,q=\lceil N^b\rceil,r=\lceil N^c\rceil$ and $d=\max(3,\lceil N^\delta\rceil)$. The minimum circuit size for $F_{p,q,r,d}$ is
+\[
+ N^{\delta+\Om(a,b,c)+o(1)}.
+\]
+The same exponent suffices for the whole series modulo $t^{d+1}$. A finite-size lower bound for every $p,q,r\ge2$, $d\ge3$, is
+\begin{equation}\label{eq:rectlower}
+ L(F_{p,q,r,d})\ge\frac{\lfloor(d-1)/2\rfloor}{6}\exp\bigl(\Om(\log p,\log q,\log r)\bigr).
+\end{equation}
+\end{theorem}
+The rectangular statement is not a consequence merely of $\omega=9/4$: it uses the exact shape-sensitive law and a same-shape simultaneous-product lower bound. It has a genuinely curved regime and a flat regime, even though the output is one field element.
+
+\section{Imported results and scope}\label{sec:inputs}
+The repository's root \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{theorem catalog} and its \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web subdirectory} were inspected through GitHub. The root README at inspection described 307 packages and 2175 theorem/proposition/corollary statements; the web complexity catalog listed 30 detailed results. We screened the package titles for overlap and read the relevant sources below. This is not an exhaustive proof audit of all packages.
+
+\paragraph{Input R (assumed).} From the OpenAI web catalog, family 107 (exact formalization scope) and family 379, and the package \emph{The exact asymptotic sum formula for matrix multiplication} \cite{input,openai379,sumformula}: for every field $K$, the formal division-free exponent for multiplying $\lceil N^a\rceil\times\lceil N^b\rceil$ by $\lceil N^b\rceil\times\lceil N^c\rceil$ equals $\Om(a,b,c)$. Moreover
+\begin{equation}\label{eq:arank}
+ \arank_K(\mm pqr)=\exp\Om(\log p,\log q,\log r)\quad(p,q,r\ge2),
+ \qquad \arank_K(\mm nnn)=n^{9/4}.
+\end{equation}
+Here $\mm pqr$ is the three-tensor of the bilinear product, with trilinear polynomial $\tr(XYZ)$. Ordinary tensor rank $\rank(T)$ is the minimum number of simple tensors summing to $T$; $\arank(T)=\lim_{h\to\infty}\rank(T^{\otimes h})^{1/h}$ is at most $\rank(T)$. The root package's Proposition A.1 gives the equivalence of the exponent and finite-shape formulations. The comparator declaration in the upstream catalog is a statement file (not itself evidence of a proof). The user requested acceptance of the claims, so we use them as hypotheses.
+
+\paragraph{Repeated direct sums.} For every field $K$, every shape $T=\mm pqr$, and every positive integer $m$,
+\begin{equation}\label{eq:sum}
+ \rank_K(T^{\oplus m})\ge\arank_K(T^{\oplus m})=m\arank_K(T).
+\end{equation}
+This is the identical-shape specialization of the exact sum formula (Theorem 1.2 of \cite{sumformula}). Indeed the formula expresses the asymptotic rank as a maximum of a sum of identical spectral monomials, so the factor $m$ comes outside the maximum. Equivalently the standard spectral maximum theorem gives the same equality directly. In the square case the single spectral point of \cite[Corollary on extremal prices]{openai379} assigning $n^{9/4}$ already suffices. We need no claim of ordinary rank additivity.
+
+The new results below use these precise arithmetic/tensor assumptions, not the new SAT, Fourier, or number-theoretic claims. Reverse differentiation and bilinearization are classical; explicit versions are proved to fix the constants and field issues. No general Boolean circuit lower bound follows.
+
+\section{The lower bound: a scalar exposes a batch of products}
+\subsection{A determinant cycle}
+\begin{lemma}[Rectangular block identity]\label{lem:cycle}
+Over any commutative ring, the matrix in \eqref{eq:block} satisfies
+\[
+ \det H=\det(I_p+ABC).
+\]
+If its entries are graded by the three families of variables in $A,B,C$, then the $(1,1,1)$ component is $\tr(ABC)$, and the entire part linear in the $C$ family is also $\tr(ABC)$.
+\end{lemma}
+\begin{proof}
+Add $-C$ times the first block row to the last to obtain the last row $(0,-CA,I_r)$. Add $CA$ times the second block row to it to obtain $(0,0,I_r+CAB)$. Both operations preserve determinants by elementary row operations over a commutative ring. Thus $\det H=\det(I_r+CAB)=\det(I_p+ABC)$, the last identity following by evaluating the determinant of $\bigl(\begin{smallmatrix}I_p&AB\\-C&I_r\end{smallmatrix}\bigr)$ by either block elimination. The determinant expansion of $I_p+ABC$ has constant term 1, linear term in $ABC$ equal to its trace, and all other terms have degree at least two in $ABC$. Every entry of $ABC$ has multidegree $(1,1,1)$. No division or field-size hypothesis is involved.
+\end{proof}
+
+\subsection{The circuit-to-tensor bound}
+\begin{lemma}[A derivative rank bound]\label{lem:ad}
+Suppose a scalar polynomial $f(X,Y,Z)$ is computed by a circuit of size $s$. If the vector of its formal derivatives with respect to $Z$ at $Z=0$ is a bilinear map $B(X,Y)$ (or has bilinear component $B$), its associated tensor has rank at most $6s$.
+\end{lemma}
+\begin{proof}
+In a reverse pass keep an adjoint for each wire, initially 1 at the output and 0 elsewhere. For $v=u+w$ add the adjoint of $v$ to both parents; for subtraction use the appropriate sign. For $v=uw$, add $w\bar v$ to $\bar u$ and $u\bar v$ to $\bar w$. Process gates in reverse topological order. The formal chain rule is valid in every characteristic, including when two parent wires coincide. Together with the original forward computation, this produces all derivatives using at most $3s$ multiplication gates. Substitution $Z=0$ does not increase this number. To extract the bilinear part of any resulting circuit, propagate the four bidegrees $(0,0),(1,0),(0,1),(1,1)$, dropping all larger ones. At a multiplication gate the bilinear component is
+\[
+ u_{00}v_{11}+u_{11}v_{00}+u_{10}v_{01}+u_{01}v_{10}.
+\]
+The first two are scalar combinations of previous bilinear parts. The last two introduce at most two new products of an $X$-linear and a $Y$-linear form. Addition and subtraction introduce none. By induction every bilinear output is a linear combination of at most $6s$ such products, giving a rank decomposition. This argument counts the multiplication gates of the derivative program, so it does not require a bound on the number of derivative outputs. It is a special case of the Baur--Strassen method \cite{baur}.
+\end{proof}
+
+\subsection{Interpolation extracts independent products}
+Let $m=\lfloor(d-1)/2\rfloor\ge1$. Specialize $A(t)=t a(t)$ and $B(t)=t b(t)$, where $a,b$ have degree at most $m-1$ and independent matrix coefficients. Retain as independent variables only
+\begin{equation}\label{eq:C}
+ C(t)=\sum_{\ell=0}^{2m-2} C_\ell t^{d-2-\ell}.
+\end{equation}
+The smallest exponent in this expression is $d-2m\ge1$; its indices are distinct. All specializations are wiring or setting variables to zero. From Lemma~\ref{lem:cycle}, the part of $F$ linear in the $C_\ell$ is exactly
+\begin{equation}\label{eq:pair}
+ \sum_{\ell=0}^{2m-2}\tr(P_\ell C_\ell),\qquad
+ P_\ell=[t^\ell](a(t)b(t)).
+\end{equation}
+Therefore its derivative vector at $C=0$ is the list of coefficients of the polynomial matrix product $a(t)b(t)$, up to transposition/relabeling of output coordinates. There is no cancellation from higher determinant terms, since their $C$-degree is at least two. In particular the extracted map is genuinely bilinear.
+
+If $\F$ is too small, pass to an algebraic closure $K$ (if $\F$ is infinite it also suffices to use $K=\F$). Every formal identity of a circuit over $\F$ remains an identity over $K$, with unchanged gate count. Choose $m$ distinct $\lambda_i\in K$. The linear isomorphisms between lists $(a(\lambda_i))_i$, $(b(\lambda_i))_i$ and their coefficient lists are Lagrange interpolation applied entry by entry. The linear output map $(P_\ell)_\ell\mapsto(\sum_\ell\lambda_i^\ell P_\ell)_i$ now produces
+\[
+ \bigl(a(\lambda_i)b(\lambda_i)\bigr)_{i=1}^m.
+\]
+Consequently the independent direct sum $\mm pqr^{\oplus m}$ is a linear restriction (on the three tensor legs) of the coefficient-convolution tensor. These linear maps need not be efficient: they are used only to bound tensor rank, which cannot increase under linear maps. There is no uncharged interpolation in the circuit upper bound.
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:rect}]
+Combining Lemma~\ref{lem:ad}, the restriction just constructed, and \eqref{eq:sum} over $K$ gives
+\[
+ 6s\ge\rank_K(\text{convolution})\ge\rank_K(\mm pqr^{\oplus m})\ge m\arank_K(\mm pqr).
+\]
+Apply \eqref{eq:arank}. This proves \eqref{eq:rectlower}. For $p,q,r$ growing as in the theorem, the continuous homogeneous function $\Om$ evaluated on $(\log p,\log q,\log r)$ equals $(\Om(a,b,c)+o(1))\log N$. The finite bound is therefore $N^{\delta+\Om(a,b,c)-o(1)}$.
+\end{proof}
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:main}, $d\ge3$]
+Set $p=q=r=\lfloor n/3\rfloor$ and specialize $M(t)=H(t)\oplus I_{n-3p}$. This is a specialization of the full generic matrix. The same proof gives $6s\ge m p^{9/4}$ (for $p=1$ use the scalar tensor of rank 1). Since $p\ge n/5$ for $n\ge3$ and $m\ge d/4$ for $d\ge3$, one may take $c=1/(24\cdot5^{9/4})$ in \eqref{eq:bounds}.
+\end{proof}
+
+\section{The matching upper bound}
+We give a division-free construction over all fields. Its near-linear dependence on the truncation order is proved with elementary fixed-arity interpolation, so no assumption about fast Fourier transforms is needed.
+\begin{lemma}[Truncated polynomial arithmetic]\label{lem:poly}
+For each $\eta>0$ and fixed field $\F$, addition and multiplication in $\R_d$, represented by coefficient arrays, have division-free circuits of size $O_{\F,\eta}((d+1)^{1+\eta})$ over $\F$. A scalar element of constant term 1 has an inverse with the same bound.
+\end{lemma}
+\begin{proof}
+For multiplication, choose a fixed integer $k\ge2$ with $\log_k(2k-1)<1+\eta$. Work over a fixed finite-degree extension $E/\F$ containing at least $2k-1$ distinct scalars (take $E=\F$ if large enough; finite fields have finite extensions of arbitrarily large order). Split each polynomial of length $L$ into $k$ blocks of length $\lceil L/k\rceil$. Treat the blocks as coefficients of a new auxiliary variable, evaluate at $2k-1$ fixed points, recursively multiply the shorter polynomials, interpolate the auxiliary coefficients, and combine by shifts and additions. This computes the untruncated product, then keep coefficients of degree at most $d$. Evaluation and interpolation use only additions and multiplications by fixed scalars and cost $O_k(L)$ per recursion node. Padding lengths to powers of $k$ gives recurrence $T(L)\le(2k-1)T(L/k)+O_k(L)$ and $T(L)=O(L^{\log_k(2k-1)})$. Simulate extension arithmetic over $\F$ using a fixed basis and fixed structure constants, with constant overhead depending on $E$. The embedded answer lies in $\F$ and is recovered by a fixed coordinate projection. Constants include the inverses of fixed nonzero interpolation denominators, which is permitted; no input-dependent division occurs.
+
+For scalar inversion start with $v=1$ and iterate $v\leftarrow 2v-uv^2$ at successively doubled precision. The identity $1-u(2v-uv^2)=(1-uv)^2$ holds in all characteristics. Starting with $u(0)=1$, each step doubles the vanishing order of the error. The geometric sum of the costs at doubling precisions is $O_{\F,\eta}((d+1)^{1+\eta})$. This remains valid in characteristic two.
+\end{proof}
+\begin{lemma}[Determinant and inverse over a local coefficient ring]\label{lem:ring}
+Assume the square upper bound of Input R. For any $N\times N$ matrix $U\in\R_d^{N\times N}$ with $U(0)=I$, one can compute both $\det U$ and $U^{-1}$ over $\F$ in
+\[
+ O_{\F,\epsilon}(N^{9/4+\epsilon}(d+1)^{1+\epsilon})
+\]
+division-free gates, for every $\epsilon>0$.
+\end{lemma}
+\begin{proof}
+A division-free matrix multiplication circuit computing formal polynomial identities over $\F$ extends verbatim to any commutative $\F$-algebra, in particular $\R_d$. Each ring operation is implemented by Lemma~\ref{lem:poly}; constant ring scalars are embedded from $\F$. The formal rather than functional interpretation of the input theorem is essential over finite fields.
+
+Pad $N$ to a power of two with an identity block. Recursively split $U$ as $\bigl(\begin{smallmatrix}P&Q\\R&S\end{smallmatrix}\bigr)$. First compute $P^{-1},\det P$. Set $V=S-RP^{-1}Q$, whose constant term is $I$ because $Q(0)=R(0)=0$. Recurse for $V^{-1},\det V$. The identities
+\begin{align*}
+ \det U&=\det P\det V,\\
+ U^{-1}&=\begin{pmatrix}P^{-1}+P^{-1}QV^{-1}RP^{-1}&-P^{-1}QV^{-1}\\-V^{-1}RP^{-1}&V^{-1}\end{pmatrix}
+\end{align*}
+are valid by block elimination in any commutative ring when the pivots are units; they can also be verified by multiplication. Every recursive pivot has identity constant term. At size one use Lemma~\ref{lem:poly} for scalar inversion. Thus no division gates or zero tests are required. With the ring multiplication exponent $9/4+\epsilon$, the cost recurrence is two half-size calls plus a constant number of ring matrix products and additions at each node. Summing $2^j(N/2^j)^{9/4+\epsilon}$ over levels gives $O(N^{9/4+\epsilon})$ times the coefficient cost; the scalar leaves fit the same bound.
+\end{proof}
+\begin{proof}[Upper bounds in Theorems~\ref{thm:main} and \ref{thm:rect}]
+For the full matrix apply Lemma~\ref{lem:ring} to $M$ and select its $d$th determinant coefficient. For the rectangular case, by cyclically relabeling $A,B,C$, assume $p$ is the smallest dimension. By Lemma~\ref{lem:cycle} we need $\det(I_p+ABC)$. Compute $AB$ using the rectangular exponent, then $(AB)C$ using the shape $(p,r,p)$; the latter is no larger in asymptotic arithmetic cost by padding one $p$ dimension to $q$ and permuting the three tensor legs (or using the symmetry and coordinatewise monotonicity of the exponent). Both products extend to $\R_d$ and cost $N^{\Om(a,b,c)+\epsilon}(d+1)^{1+\epsilon}$ up to a constant. Computing the determinant of the $p\times p$ matrix uses at most this exponent as well: the square shape of side $p$ embeds in $(p,q,r)$, so its exponent $9a/4$ is no larger than $\Om(a,b,c)$. The constant term is $I_p$. Summing costs yields the desired upper bound with arbitrary exponent slack, since $d=O(N^\delta+1)$. All intermediate matrices have polynomial coefficients modulo $t^{d+1}$.
+\end{proof}
+
+\section{Consequences, thresholds, and robustness}
+\subsection{The first two orders}
+The first coefficient is $\tr M_1$, computed by $n-1$ additions. Any binary circuit whose output depends on $n$ distinct inputs has at least $n-1$ gates: the connected output-ancestor graph has at least $n+s-1$ edges if it has $s$ gates and at least $n$ input leaves, and has at most $2s$ edges. For order two,
+\[
+ D_{n,2}=\tr M_2+\sum_{i<j}((M_1)_{ii}(M_1)_{jj}-(M_1)_{ij}(M_1)_{ji}),
+\]
+so $O(n^2)$ gates suffice, including in characteristic two. For the lower bound, set $M_2=0$, let $u=\lfloor n/2\rfloor$, and let $M_1$ have only two off-diagonal $u\times u$ blocks $X,Y$ (and a possible isolated zero row and column). The coefficient becomes $-\tr(XY)$, which as a bilinear form has rank $u^2$ over every field. The bilinear-component argument of Lemma~\ref{lem:ad} without differentiation gives $2s\ge u^2$. This completes Theorem~\ref{thm:main}.
+
+\begin{corollary}[One scalar versus the entire output]
+For $d\asymp n^\delta$, $\delta\ge0$, $d\ge3$, the full truncated determinant and its $d$th coefficient both have exponent $9/4+\delta$ in $n$. In terms of the dense input length $B=n^2d$ (field elements), both have exponent $1+1/(4(2+\delta))$ in $B$.
+\end{corollary}
+\begin{proof}
+The scalar is a projection of the full output; the upper bound computes the full output. Substitute $B=n^{2+\delta+o(1)}$ into the exponent. This is an arithmetic input-length statement, not a bit-time claim.
+\end{proof}
+
+\begin{corollary}[Hardness despite a flat determinant prefix]\label{cor:flat}
+Fix $0\le\rho<1$. For generic directed three-block inputs restricted by explicit zero patterns, one may force $\det H(t)\equiv1\pmod{t^{\lfloor\rho d\rfloor+1}}$ and retain the same lower-bound exponent for $[t^d]\det H(t)$ as in Theorems~\ref{thm:main} and \ref{thm:rect}. More precisely, for $0\le k<d$, the restricted lower bound is $\Omega((d-k)\arank(\mm pqr))$ with an absolute implied constant (square $p=1$ allowed).
+\end{corollary}
+\begin{proof}
+Use the same construction \eqref{eq:C} but replace $m$ by
+\[
+ \min\{\lfloor(d-1)/2\rfloor,\lfloor(d-k+1)/2\rfloor\}.
+\]
+For $d\ge3$ this is at least 1 and at least $(d-k)/4$. The least possible order of $ABC$ is $1+1+(d-2m)=d-2m+2\ge k+1$. By Lemma~\ref{lem:cycle}, all determinant coefficients of orders 1 through $k$ vanish identically. The coefficient pairing and direct-sum reduction are unchanged. For $k=\lfloor\rho d\rfloor$ the factor $d-k$ is a fixed positive fraction of $d$, so the main upper bound matches the exponent. We do not claim a matching upper bound proportional to $d-k$ for a general promise of vanishing earlier coefficients.
+\end{proof}
+
+\begin{corollary}[Symmetric matrices and positivity]\label{cor:sym}
+Over fields of characteristic different from 2, the lower and upper bounds of Theorem~\ref{thm:main} for $n,d\ge3$ also hold for generic symmetric coefficient matrices. Over $\mathbb R$ the lower bound holds for correctness on any nonempty open set of such coefficient arrays, for example a box ensuring $M(t)$ is positive definite and arbitrarily close to $I$ for $|t|\le1$.
+\end{corollary}
+\begin{proof}
+Replace the directed cycle by its symmetric completion:
+\[
+ H_s=I+\begin{pmatrix}0&A&C^{\mathsf T}\\A^{\mathsf T}&0&B\\C&B^{\mathsf T}&0\end{pmatrix}.
+\]
+Its component of multidegree $(1,1,1)$ is $2\tr(ABC)$: the determinant permutations contributing that component are precisely the two orientations of the triangle with one vertex in each block, each having positive sign. A degree-three term cannot come from any longer cycle; a two-cycle uses two variables from the same block family. Applying the derivative at $C=0$, followed by bilinear-component extraction in $A,B$, produces twice the convolution map of \eqref{eq:pair}. Its rank is unchanged by multiplying by a nonzero constant 2. This requires characteristic different from 2; the directed-cycle proof does not. Padding by identities and the generic upper bound finish the claim over fields.
+
+Over $\mathbb R$ two polynomials agreeing on a nonempty open set agree identically, so a division-free circuit correct on that set has the same formal output. For example if all coefficient entries have absolute value less than $\eta/(2nd)$ for $0<\eta<1$, then $\|M(t)-I\|_2\le \sum_{j=1}^d \|M_j\|_2<\eta/2$ for $|t|\le1$. Symmetry ensures eigenvalues stay positive. No stability or lower bound for approximate numerical computation is asserted.
+\end{proof}
+
+\begin{corollary}[Other scalar local invariants]
+The order-$d$ coefficient of $1/\det M(t)$ has the same exponent as Theorem~\ref{thm:main} for $d\ge3$ over every field. In characteristic zero the same holds for $[t^d]\log\det M(t)$.
+\end{corollary}
+\begin{proof}
+On the directed cycle, $\det H=1+\tr(ABC)+$ terms of $C$-degree at least two. Its reciprocal has $C$-linear part $-\tr(ABC)$; its formal logarithm has $C$-linear part $\tr(ABC)$. The lower-bound argument is therefore unchanged. For the upper bound, compute the full truncated determinant using Lemma~\ref{lem:ring}, then use scalar Newton inversion. In characteristic zero, compute $\log u$ by formally integrating $u'/u$ with constant term 0. The scalar divisions by positive integers here are multiplication by prechosen field constants; they are valid in characteristic zero. The extra cost is $O_{\F,\epsilon}(d^{1+\epsilon})$.
+\end{proof}
+
+\subsection{Numerical examples of the anisotropic exponent}
+Take $(a,b,c)=(1,1,\gamma)$ with $0<\gamma\le1$. From \eqref{eq:omega},
+\[
+ \Om(1,1,\gamma)=\begin{cases}2,&\gamma\le1/2,\\1+\gamma+1/(4\gamma),&\gamma>1/2.\end{cases}
+\]
+Thus an order growing like $N^\delta$ yields a scalar determinant-coefficient exponent $2+\delta$ in the flat regime and $1+\gamma+1/(4\gamma)+\delta$ in the curved regime. The following are exact examples of Theorem~\ref{thm:rect}.
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+$(a,b,c)$ & $\Om(a,b,c)$ & exponent for $d\asymp N$\\
+\midrule
+$(1,1,1/4)$ & $2$ & $3$\\
+$(1,1,1/2)$ & $2$ & $3$\\
+$(1,1,3/4)$ & $25/12$ & $37/12$\\
+$(1,1,1)$ & $9/4$ & $13/4$\\
+$(2,1,1)$ & $25/8$ & $33/8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{What is new, limitations, and further questions}
+Polynomial-matrix determinant algorithms with soft-$O(n^\omega d)$ upper bounds were studied before the recent catalog, including Storjohann and the deterministic work of Labahn, Neiger and Zhou \cite{lnz}. We do not claim the full-output upper bound as new. Nor do we claim the derivative trick itself as new. The contribution is the joint single-coefficient lower bound, its matching formal arithmetic exponent, the exact rectangular law, and the prefix-flat and symmetric-domain reductions. The crucial amplification is not just one embedded matrix product: it produces $\Theta(d)$ independent products and invokes a spectral direct-sum bound to rule out savings from sharing arithmetic across the copies.
+
+A targeted review of ProveIt's root package index and the web complexity catalog found related scalar Gram, Gaussian determinant, matrix-powering and asymptotic sum results, but no entry explicitly establishing this single formal-series coefficient law. A limited literature search also found full polynomial-matrix determinant algorithms and classical derivative lower-bound machinery, rather than this exact statement. This is evidence for a candidate new theorem, not a certification of priority. A complete literature search and independent proof review remain necessary.
+
+The argument is conditional on the catalog claims, not on a new proof of the matrix multiplication exponent. It is for exact formal arithmetic circuits with arbitrary constants, not bit operations, numerical approximation, finite-field function-only circuits, or a practical implementation of the imported fast matrix multiplication circuits. The finite-size verification script tests the algebraic reductions over small prime fields (including characteristic 2); it neither proves Input R nor certifies asymptotic circuit lower bounds. No Lean formalization is supplied. No repository files were modified.
+
+\paragraph{Further research questions.} Can one obtain an identical sharp law for a single coefficient of an arbitrary linear matrix pencil with only two independent matrices? Can the symmetric reduction be made characteristic-two robust without enlarging the exponent? For general input matrices whose determinant is promised to be flat through order $k$, can one achieve time scaling with $d-k$ instead of $d$? Can one prove lower bounds for approximate coefficient evaluation under quantitative conditioning and precision constraints? Finally, can the coefficient-extraction and derivative-rank steps be formalized in Lean independently of the imported exact exponent?
+
+\begin{thebibliography}{9}
+\bibitem{input} OpenAI, \emph{Matrix multiplication with exponent at most 9/4: exact formalization scope}, ProveIt web catalog family 107, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{catalog statement}; upstream snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}. See also the root package's \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/IMPORTED_INPUT.md}{imported input note}.
+\bibitem{openai379} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, November 24, 2026, family 379.6, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{web catalog statement}; Theorem \texttt{thm:square}, Corollaries \texttt{cor:tight} and \texttt{cor:extremal-price}.
+\bibitem{sumformula} ProveIt research package, \emph{The exact asymptotic sum formula for matrix multiplication}, December 1, 2026, Theorem 1.2, Proposition A.1, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{package}, source blob \texttt{7fab5eef0c437e5b5d4e0fdb051f63b4f440f40c}.
+\bibitem{baur} W. Baur and V. Strassen, The complexity of partial derivatives, \emph{Theoretical Computer Science} 22 (1983), 317--330. \href{https://doi.org/10.1016/0304-3975(83)90110-X}{DOI}.
+\bibitem{lnz} G. Labahn, V. Neiger and W. Zhou, Fast, deterministic computation of the Hermite normal form and determinant of a polynomial matrix, \emph{Journal of Complexity} 42 (2017), 44--71. \href{https://doi.org/10.1016/j.jco.2017.03.003}{DOI}.
+\end{thebibliography}
+\end{document}
