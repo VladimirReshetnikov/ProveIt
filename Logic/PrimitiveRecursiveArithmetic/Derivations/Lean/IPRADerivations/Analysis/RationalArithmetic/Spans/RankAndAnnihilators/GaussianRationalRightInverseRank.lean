@@ -43,7 +43,7 @@ def identityCells (T N : PTm n) : Fm PTm n :=
 
 ipra_subst identityCells [Syn.subst_shift, Syn.shift_subst, subst_identityRow]
 
-private theorem identity_dot (T N l i : PTm n) (h : Γ ⊢[PRAAx] identityCells T N)
+theorem identity_dot (T N l i : PTm n) (h : Γ ⊢[PRAAx] identityCells T N)
     (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] rowDot T N l i ≐ recode (entry l i) := by
   have ident : Γ ⊢[PRAAx] lt i N ⟶ identityRow T N i := by
