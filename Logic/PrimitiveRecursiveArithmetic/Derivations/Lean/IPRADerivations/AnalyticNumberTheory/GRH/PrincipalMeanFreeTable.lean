@@ -97,7 +97,7 @@ theorem centered_entry (q i : PTm n) (hi : Γ ⊢[PRAAx] lt i q) :
   simp only [row_body_at,constant_entry] at e
   exact r.eqTrans (e.eqTrans (qsub_congr (unit_entry q i hi) (.eqRefl _)))
 
-private theorem natural_radius (a : PTm n) : Γ ⊢[PRAAx] GaussianRationalNaturalScale.naturalPoint a ≐ radiusPoint a one := by
+theorem natural_radius (a : PTm n) : Γ ⊢[PRAAx] GaussianRationalNaturalScale.naturalPoint a ≐ radiusPoint a one := by
   have eq : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.scale a ComplexLogarithmRemainder.oneCode) (radiusNumerator a) := by
     apply equal_of_values
     all_goals
