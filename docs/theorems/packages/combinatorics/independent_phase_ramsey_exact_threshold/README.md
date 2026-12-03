@@ -4,7 +4,7 @@ Research note dated December 2, 2026. Main result: under OpenAI Math family 172'
 
 ## Contents
 
-- `paper.tex`, `paper.pdf`: nine-page mathematical manuscript with complete new arguments, a review of the local tensor criterion reduction, exact hypotheses, references, and further research questions.
+- `paper.tex`, `paper.pdf`: eight-page mathematical manuscript with complete new arguments, a review of the local tensor criterion reduction, exact hypotheses, references, and further research questions.
 - `verify.py`: Python standard-library rational interpolation and modular rank checks.
 - `verification.json`: actual output of the verification run. It includes a nonzero minor certificate for the 19-point interior-deletion example, exact finite rank tests, and rational collision computations (only the displayed decimal conversions are approximate).
 - `SOURCES.md`: source provenance, dependency and novelty audit.

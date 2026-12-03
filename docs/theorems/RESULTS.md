@@ -25654,7 +25654,7 @@ Package notes: [`README.md`](packages/combinatorics/flag_ramsey_transfer/README.
 
 ### independent_phase_ramsey_exact_threshold
 
-**The exact maximum of independent two-phase Euclidean Ramsey samples — Confluent interpolation, a nineteenth-point decision criterion, and improved higher-dimensional bounds** — [`paper.tex`](packages/combinatorics/independent_phase_ramsey_exact_threshold/paper.tex)
+**The exact maximum of independent two-phase Euclidean Ramsey samples — Confluent interpolation and a nineteenth-point decision criterion** — [`paper.tex`](packages/combinatorics/independent_phase_ramsey_exact_threshold/paper.tex)
 
 Package notes: [`README.md`](packages/combinatorics/independent_phase_ramsey_exact_threshold/README.md).
 
@@ -25700,27 +25700,6 @@ Stated in the paper but not proved there:
 > There is no normalization of the constant row and column.
 
 *Imported input: the packet assumes it and does not prove it.*
-
-Proved in the paper, but an audit found the proof invalid:
-
-**Theorem** (Higher-dimensional improvement) · `thm:general`
-
-> For $`k\ge3`$, every sample with
->
-> ```math
-> |S|\ge Q+\max(2k+2,9)
-> ```
->
-> is non-Ramsey. Every centrally symmetric sample of size $`Q+2k+2`$ is non-Ramsey. Hence
->
-> ```math
-> Q+5\le g_k\le Q+2k+1,\qquad
->  g_k\le b_k\le Q+\max(2k+2,9)-1.
-> ```
->
-> In particular $`b_k\le 2k^2+4k+2`$ for $`k\ge4`$.
-
-*Audit: the proof is invalid. The reduced system in the proof keeps only rows i and j of the cross-node derivative conditions; for k at least 3 the omitted third-row conditions make the constructed dual matrices non-solutions. Certified counterexamples: centrally symmetric 33-point (k=3) and 51-point (k=4) samples have zero dual kernel, hence are Ramsey. See audits/2026-12-03-rotation-orbit-ramsey.md.*
 
 <sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
 

@@ -20,7 +20,9 @@ yet checked or formalized:
 - [`audits/`](audits/) holds audits of specific package claims, with their
   verification scripts. At present it has one:
   [`2026-12-03-rotation-orbit-ramsey.md`](audits/2026-12-03-rotation-orbit-ramsey.md)
-  settles a contradiction between two Euclidean Ramsey packages.
+  settled a contradiction between two Euclidean Ramsey packages. The
+  package found wrong has since been corrected to its valid two-phase
+  results.
 - [`web/`](web/README.md) catalogs main results published in public
   repositories by Anthropic, OpenAI and AxiomMath. Results are grouped by
   vendor, then by category, with natural-language statements and Lean
@@ -81,16 +83,13 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (2532 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (2531 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
 - 2417 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
-- 1 has a proof in its paper that an audit found invalid. It is
-  listed under "Proved in the paper, but an audit found the proof invalid",
-  with the audit's finding.
 - 109 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
@@ -98,7 +97,7 @@ them.
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1978 results). The other 445 results
+statement or names its label (1978 results). The other 444 results
 were checked by reading the paper. That check also recorded whether the proof
 uses one of the package's imported inputs, and it did for 345 of them. A
 note under the result names the input.
@@ -571,7 +570,7 @@ Directory: [`packages/combinatorics/`](packages/combinatorics/). 40 packages.
 | [euclidean_fractal_ramsey](RESULTS.md#euclidean_fractal_ramsey) | Euclidean and Fractal Ramsey Theory from the All-Dimensional Falconer Theorem: Countable Colorings, Canonical Distance Progressions, and Projections | 8 |
 | [flag_ramsey_transfer](RESULTS.md#flag_ramsey_transfer) | An ordered-container transfer for multicolor off-diagonal Ramsey numbers | 4 |
 | [fractal_euclidean_ramsey](RESULTS.md#fractal_euclidean_ramsey) | Fractal Euclidean Ramsey Theory and Distance-Set Partition Regularity | 4 |
-| [independent_phase_ramsey_exact_threshold](RESULTS.md#independent_phase_ramsey_exact_threshold) | The exact maximum of independent two-phase Euclidean Ramsey samples — Confluent interpolation, a nineteenth-point decision criterion, and improved higher-dimensional bounds | 6 |
+| [independent_phase_ramsey_exact_threshold](RESULTS.md#independent_phase_ramsey_exact_threshold) | The exact maximum of independent two-phase Euclidean Ramsey samples — Confluent interpolation and a nineteenth-point decision criterion | 5 |
 | [independent_rotation_ramsey_2026-12-02](RESULTS.md#independent_rotation_ramsey_2026-12-02) | Independent rotations and a sharp sampling-dependent Euclidean Ramsey threshold | 5 |
 | [independent_rotation_ramsey_sharp_thresholds](RESULTS.md#independent_rotation_ramsey_sharp_thresholds) | Sharp Ramsey thresholds for independent rotations — A confluence method and exact polynomial rank certificates | 5 |
 | [mixed_ramsey_research](RESULTS.md#mixed_ramsey_research) | Sharp logarithmic exponents for mixed multicolour Ramsey numbers | 2 |

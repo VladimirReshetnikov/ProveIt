@@ -16,13 +16,13 @@
 \newcommand{\Ocal}{\mathcal O}\newcommand{\Lcal}{\mathcal L}\newcommand{\Vcal}{\mathcal V}\newcommand{\m}{\mathfrak m}
 \DeclareMathOperator{\Rea}{Re}\DeclareMathOperator{\Ima}{Im}
 \setlength{\emergencystretch}{2em}
-\title{\color{ink}\bfseries The exact maximum of independent two-phase Euclidean Ramsey samples\\[4pt]\large Confluent interpolation, a nineteenth-point decision criterion, and improved higher-dimensional bounds}
+\title{\color{ink}\bfseries The exact maximum of independent two-phase Euclidean Ramsey samples\\[4pt]\large Confluent interpolation and a nineteenth-point decision criterion}
 \author{AI-assisted research note for ProveIt}
 \date{2 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Assuming the tensor-field classification of Euclidean Ramsey configurations in OpenAI Math family 172, we resolve a question in ProveIt's independent-rotation manuscript. For two algebraically independent unit phases and positive algebraic radii in $\R^4$, the largest cardinality of a Ramsey sample of the integer orbit is exactly $19$, rather than $19$ or $20$ as previously known. Every $20$-point sample is non-Ramsey, without restrictions on the integer indices. At $19$ points we give a necessary and sufficient test using two exact rational-function interpolation identities; in particular every centrally symmetric index sample of that size is non-Ramsey. The proof uses coalescence of two formal phase variables, not a specialization of the actual Euclidean configuration. For $k\ge3$ independent phases and $Q=2k^2+2k+1$, we prove that all samples of size at least $Q+\max(2k+2,9)$ are non-Ramsey; every centrally symmetric sample of size $Q+2k+2$ is non-Ramsey. The new upper bounds improve the earlier $Q+4k$ threshold. Written proofs and exact rational and modular checks are supplied; the new arguments are not machine-formalized.
+Assuming the tensor-field classification of Euclidean Ramsey configurations in OpenAI Math family 172, we resolve a question in ProveIt's independent-rotation manuscript. For two algebraically independent unit phases and positive algebraic radii in $\R^4$, the largest cardinality of a Ramsey sample of the integer orbit is exactly $19$, rather than $19$ or $20$ as previously known. Every $20$-point sample is non-Ramsey, without restrictions on the integer indices. At $19$ points we give a necessary and sufficient test using two exact rational-function interpolation identities; in particular every centrally symmetric index sample of that size is non-Ramsey. The proof uses coalescence of two formal phase variables, not a specialization of the actual Euclidean configuration. For three or more phases the second-order reduction acquires additional cross-node conditions, and the sharp thresholds there are established in a separate ProveIt note. Written proofs and exact rational and modular checks are supplied; the new arguments are not machine-formalized.
 \end{abstract}
 
 \section{The problem and results}
@@ -40,33 +40,7 @@ Under the above hypotheses, $g_2=18$ and $b_2=19$. In particular every sample of
 \end{theorem}
 The lower guarantee and the interior-deletion examples are already proved in \cite{independent}; the universal $20$-point obstruction and the central-symmetry extension are new relative to that note. We give a new, exact decision criterion at the boundary $|S|=19$ in Theorem~\ref{thm:decision}. In particular, it is no longer necessary to inspect higher-order lifts for this orbit at that cardinality.
 
-\begin{theorem}[Higher-dimensional improvement]\label{thm:general}
-For $k\ge3$, every sample with
-\[
- |S|\ge Q+\max(2k+2,9)
-\]
-is non-Ramsey. Every centrally symmetric sample of size $Q+2k+2$ is non-Ramsey. Hence
-\[
- Q+5\le g_k\le Q+2k+1,\qquad
- g_k\le b_k\le Q+\max(2k+2,9)-1.
-\]
-In particular $b_k\le 2k^2+4k+2$ for $k\ge4$.
-\end{theorem}
-The previous upper bound was $b_k\le Q+4k-1$. The first few values are as follows; the lower guarantees are from \cite{independent} (and recalled below).
-\begin{center}
-\begin{tabular}{rrrrr}
-\toprule
-Phases $k$ & Ambient dimension & Guaranteed $g_k\ge$ & Previous $b_k\le$ & New $b_k\le$\\
-\midrule
-2&4&18&20&19 (exact)\\
-3&6&30&36&33\\
-4&8&46&56&50\\
-5&10&66&80&72\\
-10&20&226&260&242\\
-\bottomrule
-\end{tabular}
-\end{center}
-We do not determine $g_k,b_k$ exactly for $k\ge3$, or characterize the failing $19$-index samples by a purely combinatorial description. The criterion below is an exact algebraic algorithm instead.
+For $k\ge3$ phases the thresholds are determined by a different method in \cite{sharp}: for $2\le k\le11$ every sample of at most $Q+4k-3$ points is Ramsey and every sample of at least $Q+4k-1$ points is non-Ramsey. We do not characterize the failing $19$-index samples by a purely combinatorial description. The criterion below is an exact algebraic algorithm instead.
 
 \section{The tensor criterion and the second-order reduction}
 The only nonclassical external theorem required is the following classification \cite{classification}, recorded in ProveIt's web catalog \cite{web}. The existing independent-phase paper \cite{independent} establishes the local reduction used here; we review the needed proof to make the new interpolation argument verifiable.
@@ -154,10 +128,11 @@ Write $F_{ij}=B_x H_{ij}$. Conditions \eqref{eq:dual} then reduce exactly to
  H_{ii}(x_i^{\pm1})&=0,\notag\\
  H_{ij}(x_i^{\pm1})=H_{ij}(x_j^{\pm1})&=0\quad(i\ne j),\notag\\
  H_{ii}(x_i^\sigma x_j^\tau)=H_{jj}(x_i^\sigma x_j^\tau)
- &=\sigma\tau H_{ij}(x_i^\sigma x_j^\tau)\quad(i<j).
+ &=\sigma\tau H_{ij}(x_i^\sigma x_j^\tau)\quad(i<j),\notag\\
+ \sigma H_{\ell i}(x_i^\sigma x_j^\tau)&=\tau H_{\ell j}(x_i^\sigma x_j^\tau)\quad(i<j,\ \ell\notin\{i,j\}).
  \label{eq:Hconditions}
 \end{align}
-Indeed all values and the extra derivative at one are already built into $B_x$; at any other node its derivative is nonzero. The obstruction is now
+Indeed all values and the extra derivative at one are already built into $B_x$; at any other node its derivative is nonzero. At a cross node the condition $F'(\lambda)(\sigma e_i-\tau e_j)=0$ is a vector equation, one scalar equation for each row of $F'$: rows $i$ and $j$ give the third line, and every other row $\ell$ gives the last line. The last family is empty when $k=2$, the case treated below. The obstruction is now
 \begin{equation}\label{eq:weight}
  B_x''(1)\sum_i r_i^2 H_{ii}(1)\ne0.
 \end{equation}
@@ -227,23 +202,10 @@ Choose a reciprocal-even off-diagonal quotient with zeros at $x,y$ and value one
 
 To finish Theorem~\ref{thm:two}, the interior-deletion examples are available in \cite{independent}; alternatively the accompanying exact modular rank calculation certifies all eighteen examples directly from Lemma~\ref{lem:dual}. In the ordering specified in the code, substituting $(x,y)=(2,3)$ and reducing mod $1000003$ gives rank $57$ of the $59$ by $57$ dual system (including one duplicate derivative row) for each example. A nonzero square minor modulo this prime implies a nonzero rational-function minor in characteristic zero. This is a finite positive certificate, not evidence for the universal obstruction. The existence of a Ramsey sample of size $19$ and the universal negative result prove $b_2=19$. The symmetric negative examples and the $18$ guarantee give $g_2=18$.
 
-\section{More than two independent phases}
-We prove Theorem~\ref{thm:general}. Let $m_S\ge Q+\max(2k+2,9)$. The quotient space $V_x$ has dimension at least $\max(2k+1,8)$. Choose a common diagonal quotient $H\in V_x$ with
-\[
- H(1)=1,\qquad H(x_i^{\pm1})=0\quad(1\le i\le k).
-\]
-These $2k+1$ conditions are independent. When the dimension is larger we may prescribe additional values at other distinct positive nodes, or just solve the full row rank system. For each pair $i<j$ independently, choose $H_{ij}\in V_x$ with four axis zeros at $x_i^{\pm1},x_j^{\pm1}$ and the four values
-\[
- H_{ij}(x_i^\sigma x_j^\tau)=\sigma\tau H(x_i^\sigma x_j^\tau).
-\]
-The eight distinct evaluation conditions are independent. Set $H_{ii}=H$ for every $i$ and $H_{ji}=H_{ij}$. Equation \eqref{eq:Hconditions} holds and the weighted sum in \eqref{eq:weight} is $\sum_i r_i^2>0$. Apply Lemma~\ref{lem:dual}; the size hypothesis there holds. This proves the universal upper bound.
-
-For the centrally symmetric statement take $m_S=Q+2k+2$ (odd). Translate to center zero and normalize gcd. The reciprocal-even part of $\Lcal_S$ has dimension $(m_S+1)/2$. The centered divisor $\widetilde B_x=t^{-(Q+1)/2} B_x$ is reciprocal-even. Its root constraints impose $(Q+1)/2$ independent conditions on this part: one for each reciprocal pair and one at $1$, where a double zero follows from symmetry. To verify independence and the residual dimension, count positive roots as in Corollary~\ref{cor:sym}; any $k+1$ further distinct reciprocal-orbit evaluation zeros add at least $2k+2$ multiplicities, making $Q+1+2k+2>m_S-1$. Thus the even quotient space has dimension $k+1$. Choose a common diagonal quotient with $H(1)=1$ and zero at each of the $k$ axis orbits. For each $i<j$, impose the two axis orbit zeros and the two cross orbit values $+H$ at $x_ix_j$ and $-H$ at $x_i/x_j$. These four conditions are independent, since $k+1\ge4$. The inverse-node conditions are automatic. This gives $\sum_i r_i^2 H(1)>0$; multiplication by $\widetilde B_x$ instead of $B_x$ does not change the nonvanishing second derivative at $1$. Again the size hypothesis of Lemma~\ref{lem:dual} holds. The asserted inequalities follow from heredity, the symmetric examples and the earlier lower guarantee. This completes the proof.
-
 \section{Significance, limitations, and further questions}
-The source manuscript \cite{independent} explicitly leaves the exact two-phase maximum $b_2$ open. The coalescence proof closes that problem and is stronger than producing one particular twenty-point counterexample: it excludes arbitrary sparse and irregular integer sampling patterns. It also rules out any exceptional choice of positive algebraic weights. The symmetry corollary exhibits a broad family of inclusion-minimal obstructions rather than only arithmetic progressions. At size $19$ the second-order lift/obstruction test is complete for this orbit, although it need not be complete for other parameterized configurations. The higher-dimensional result improves the previously known upper bound by $2k-2$ for $k\ge4$ (and by three for $k=3$).
+The source manuscript \cite{independent} explicitly leaves the exact two-phase maximum $b_2$ open. The coalescence proof closes that problem and is stronger than producing one particular twenty-point counterexample: it excludes arbitrary sparse and irregular integer sampling patterns. It also rules out any exceptional choice of positive algebraic weights. The symmetry corollary exhibits a broad family of inclusion-minimal obstructions rather than only arithmetic progressions. At size $19$ the second-order lift/obstruction test is complete for this orbit, although it need not be complete for other parameterized configurations.
 
-A useful next question is whether the nineteenth-point identities characterize central symmetry of $S$. If so, the boundary would have an elementary combinatorial classification; we do not assert it. Further questions include the exact values of $g_k,b_k$ for $k\ge3$, extension to algebraically dependent phases and nonalgebraic radii, effective bounds on the coloring obstruction, and Lean formalization of the confluent interpolation and local-lifting proofs. All bounds here concern fixed-scale congruent copies in arbitrarily high dimension, not embeddings in a fixed dimension or explicit finite colorings.
+A useful next question is whether the nineteenth-point identities characterize central symmetry of $S$. If so, the boundary would have an elementary combinatorial classification; we do not assert it. Further questions include the exact value of $b_k$ for $4\le k\le11$ and of $g_k,b_k$ for $k\ge12$ (see \cite{sharp}), extension to algebraically dependent phases and nonalgebraic radii, effective bounds on the coloring obstruction, and Lean formalization of the confluent interpolation and local-lifting proofs. All bounds here concern fixed-scale congruent copies in arbitrarily high dimension, not embeddings in a fixed dimension or explicit finite colorings.
 
 The new results are conditional on the accepted family-172 theorem; they are proved as mathematical implications, not as a new independent verification of that classification. A targeted search and inspection of the ProveIt combinatorics index and the family-172 web catalog located the related results cited here but did not establish global novelty or publication priority. In particular the lower guarantees and interior-deletion results are not claimed as new. We did not audit all 375 web families or all theorem packages in full. No repository files were changed.
 
@@ -254,5 +216,6 @@ The new results are conditional on the accepted family-172 theorem; they are pro
 \bibitem{web} ProveIt. \emph{Web theorem catalog, OpenAI family 172}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/172-classification-of-finite-euclidean/172.1-a-classification-of-finite-euclidean.md}{Catalog statement}; source blob \texttt{29433da7d0712d0b2778f70900a8f2b2a465bef7}.
 \bibitem{independent} ProveIt. \emph{Independent rotations and a sharp sampling-dependent Euclidean Ramsey threshold}. December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/combinatorics/independent_rotation_ramsey_2026-12-02/paper.tex}{Manuscript}; source blob \texttt{42564787147c63f68091e751b1979acd94c40b69}. In particular the main two-phase result, general bounds, local lifting and dual lemmas, and the stated $b_2$ question.
 \bibitem{frequency} ProveIt. \emph{Exact Euclidean Ramsey thresholds for sampled trigonometric moment curves}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_frequency_threshold}{Package}. Single-phase setting; the source independent-rotation note describes the distinction.
+\bibitem{sharp} ProveIt. \emph{Sharp Ramsey thresholds for independent rotations: a confluence method and exact polynomial rank certificates}. December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/independent_rotation_ramsey_sharp_thresholds}{Package}.
 \end{thebibliography}
 \end{document}

@@ -85,5 +85,13 @@ paper's `thm:main` and its interior-deletion proposition.
   the single k = 4 sample above.
 - It does not independently verify the imported family-172 classification.
 
-`RESULTS.md` marks `thm:general` with this finding. The consequential-results
-review cites only the k = 2 statements of the exact-threshold package.
+## Follow-up
+
+The exact-threshold package was then corrected to its valid content:
+- `thm:general`, its proof section and the bounds table were removed;
+- the general reduction `eq:Hconditions` now includes the third-row
+  conditions;
+- the paper points to the sharp-threshold package for three or more phases.
+
+The consequential-results review cites only the k = 2 statements of the
+exact-threshold package.
