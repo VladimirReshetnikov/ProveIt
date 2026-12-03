@@ -76,15 +76,13 @@ theorem normalize_mul_circle (u v : PTm n)
     (represents_congr (.eqRefl _) circleProduct (.eqRefl _) mulRep)
     (represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _) (mul_comm E L) ordinary)
 
-/-- Separate the query and angular factors in a Fourier power on the radius-14 circle. -/
-theorem normalized_angular_power (u v ξ j : PTm n)
+/-- Read the normalized Fourier argument at an exact radius-fourteen sample. -/
+theorem normalized_fourier_argument (u v ξ : PTm n)
     (hu : Γ ⊢[PRAAx] qnormSq u ≐ fraction (num 196) one)
     (hv : Γ ⊢[PRAAx] bounded v (num 12) one)
     (hξ : Γ ⊢[PRAAx] qnormSq ξ ≐ fraction one one)
     (hshape : Γ ⊢[PRAAx] u ≐ qmul (naturalPoint (num 14)) ξ) :
-    Γ ⊢[PRAAx] GaussianRationalReciprocal.power (normalize u v) j ≐
-      qmul (GaussianRationalReciprocal.power (qmul v (ofGaussian oneCode (num 14))) j)
-        (point (GaussianRationalReciprocal.power ξ j)) := by
+    Γ ⊢[PRAAx] normalize u v ≐ qmul (qmul v (ofGaussian oneCode (num 14))) (point ξ) := by
   let R : PTm n := num 14
   let c := ofGaussian oneCode R
   let w := qmul c (point ξ)
@@ -114,6 +112,20 @@ theorem normalized_angular_power (u v ξ j : PTm n)
         (qmul_associative v c (point ξ)).eqSymm)
   have value : Γ ⊢[PRAAx] z ≐ qmul (qmul v c) (point ξ) :=
     cancel.eqSymm.eqTrans ((qmul_congr (normalize_mul_circle u v hu hv) (.eqRefl w)).eqTrans group)
+  exact value
+
+/-- Separate the query and angular factors in a Fourier power on the radius-14 circle. -/
+theorem normalized_angular_power (u v ξ j : PTm n)
+    (hu : Γ ⊢[PRAAx] qnormSq u ≐ fraction (num 196) one)
+    (hv : Γ ⊢[PRAAx] bounded v (num 12) one)
+    (hξ : Γ ⊢[PRAAx] qnormSq ξ ≐ fraction one one)
+    (hshape : Γ ⊢[PRAAx] u ≐ qmul (naturalPoint (num 14)) ξ) :
+    Γ ⊢[PRAAx] GaussianRationalReciprocal.power (normalize u v) j ≐
+      qmul (GaussianRationalReciprocal.power (qmul v (ofGaussian oneCode (num 14))) j)
+        (point (GaussianRationalReciprocal.power ξ j)) := by
+  let c : PTm n := ofGaussian oneCode (num 14)
+  let z := normalize u v
+  have value := normalized_fourier_argument u v ξ hu hv hξ hshape
   have powers : Γ ⊢[PRAAx] GaussianRationalReciprocal.power z j ≐
       GaussianRationalReciprocal.power (qmul (qmul v c) (point ξ)) j := by
     ipra_congr (GaussianRationalReciprocal.power (var 0) (var 1) : PTm 2) with [value, .eqRefl j]
