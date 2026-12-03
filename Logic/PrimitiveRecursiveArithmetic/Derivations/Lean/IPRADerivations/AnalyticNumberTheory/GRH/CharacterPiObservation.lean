@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.StandardGaussianFiniteFolds
+import IPRADerivations.Analysis.Polynomials.Coefficients.NamedCoefficients.GaussianCoefficientNameBounds
 import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
 
 /-!
@@ -29,11 +30,11 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 
 private def sign (i : PTm k) : ZT k := ⟨monus one (rem i two),rem i two⟩
 private def exponent (i : PTm k) : PTm k := succ (two*i)
-private def term (b i : PTm k) : PTm k :=
+def arctanTerm (b i : PTm k) : PTm k :=
   ofGaussian (code (sign i) (ZT.ofNat zero)) (exponent i*pw b (exponent i))
-private def body : PTm 2 := term (var 1) (var 0)
+def arctanBody : PTm 2 := arctanTerm (var 1) (var 0)
 
-def arctanSample (b p : PTm k) : PTm k := sum body p b
+def arctanSample (b p : PTm k) : PTm k := sum arctanBody p b
 
 private def minusFour : PTm k :=
   ofGaussian (code ⟨zero,num 4⟩ (ZT.ofNat zero)) one
@@ -46,9 +47,9 @@ def piSample (p : PTm k) : PTm k :=
 
 ipra_subst sign [ZT.subst]
 ipra_subst exponent
-private theorem subst_term {m : ℕ} (σ : Fin k → PTm m) (b i : PTm k) :
-    Syn.subst σ (term b i) = term (Syn.subst σ b) (Syn.subst σ i) := by
-  unfold term
+theorem subst_arctanTerm {m : ℕ} (σ : Fin k → PTm m) (b i : PTm k) :
+    Syn.subst σ (arctanTerm b i) = arctanTerm (Syn.subst σ b) (Syn.subst σ i) := by
+  unfold arctanTerm
   rw [GaussianRationalHorner.subst_ofGaussian,ComplexLogarithmRemainder.subst_code,subst_sign]
   simp only [ZT.subst,ZT.ofNat,ConciseIPRA.PTm.subst_zero,LeanProofs.IPRA.PTm.subst_mul,
     pw,subst_ap2,subst_exponent]
@@ -63,9 +64,76 @@ theorem subst_piSample {m : ℕ} (σ : Fin k → PTm m) (p : PTm k) :
 theorem piSample_canonical (p : PTm k) : Γ ⊢[PRAAx] canonical (piSample p) :=
   GaussianRationalHorner.qadd_canonical _ _
 
-private theorem body_at (i b : PTm k) : Γ ⊢[PRAAx] inst2 body i b ≐ term b i := by
-  simp only [inst2,body,subst_term,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+theorem arctan_body_at (i b : PTm k) : Γ ⊢[PRAAx] inst2 arctanBody i b ≐ arctanTerm b i := by
+  simp only [inst2,arctanBody,subst_arctanTerm,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
   exact .eqRefl _
+
+/-- The literal summand has a signed unit numerator on the real axis. -/
+private theorem sign_normSq (i : PTm k) :
+    Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq (code (sign i) (ZT.ofNat zero)) ≐ one := by
+  let r := rem i two
+  have hr : Γ ⊢[PRAAx] lt r two := (div_mod_at (x := i) (Prf.eqRefl (succ one))).andE₂
+  refine .orE (zero_or_succ r) ?_ ?_
+  · have hzero : (r ≐ zero) :: Γ ⊢[PRAAx] r ≐ zero := Prf.hyp0
+    have hpos := (congrMonus (Prf.eqRefl one) hzero).eqTrans (monus_zero one)
+    apply deriveNat
+    rw [ComplexLogarithmRemainder.normSq_eval, ComplexLogarithmRemainder.eval_re_code,
+      ComplexLogarithmRemainder.eval_im_code]
+    change (Groth.ι (IPRA.Q.mk _ (monus one r)) - Groth.ι (IPRA.Q.mk _ r)) ^ 2 +
+      ZT.toZ _ (ZT.ofNat zero) ^ 2 = _
+    rw [natEq hpos, natEq hzero]
+    ipra_simps
+    ring
+  · have hrpos : (r ≐ succ (pred r)) :: Γ ⊢[PRAAx] r ≐ succ (pred r) := Prf.hyp0
+    have hone := le_antisymm (Order.le_of_lt_succ hr.wk) (Common.one_le_of_pos hrpos)
+    have hpos := (congrMonus (Prf.eqRefl one) hone).eqTrans (monus_self one)
+    apply deriveNat
+    rw [ComplexLogarithmRemainder.normSq_eval, ComplexLogarithmRemainder.eval_re_code,
+      ComplexLogarithmRemainder.eval_im_code]
+    change (Groth.ι (IPRA.Q.mk _ (monus one r)) - Groth.ι (IPRA.Q.mk _ r)) ^ 2 +
+      ZT.toZ _ (ZT.ofNat zero) ^ 2 = _
+    rw [natEq hpos, natEq hone]
+    ipra_simps
+    ring
+
+/-- The literal arctangent summand has magnitude at most `1/(b*8^i)`
+for a base of at least five. -/
+theorem arctanTerm_bound (b i : PTm k) (hb : Γ ⊢[PRAAx] le (num 5) b) :
+    Γ ⊢[PRAAx] GaussianRationalMetric.bounded (arctanTerm b i) one (b*pw (num 8) i) := by
+  have hb₁ : Γ ⊢[PRAAx] le one b := le_trans (le_of_eq_add (d := num 4) (by ipra_ring)) hb
+  have h8 : Γ ⊢[PRAAx] le (num 8) (b*b) := by
+    have h25 : Γ ⊢[PRAAx] le (num 5*num 5) (b*b) :=
+      le_trans (mul_le_mul_right (num 5) hb) (mul_le_mul_left b hb)
+    exact le_trans (le_of_eq_add (d := num 17) (by ipra_ring)) h25
+  have hgeo : Γ ⊢[PRAAx] le one (b*pw (num 8) i) :=
+    GaussianRationalHorner.positive_product _ _ hb₁
+      (GaussianFactorBudget.power_positive _ _ (le_of_eq_add (d := num 7) (by ipra_ring)))
+  have hden : Γ ⊢[PRAAx] le (b*pw (num 8) i) (exponent i*pw b (exponent i)) := by
+    have hpower : Γ ⊢[PRAAx] b*pw (b*b) i ≐ pw b (exponent i) := by
+      unfold exponent
+      exact (mul_comm _ _).eqTrans
+        ((congrMul ((congrAp2 powF (.eqRefl i) (Common.pw_two b).eqSymm).eqTrans
+          (pw_pow b two i)) (.eqRefl b)).eqTrans (pw_succ _ _).eqSymm)
+    have he : Γ ⊢[PRAAx] le one (exponent i) :=
+      le_of_eq_add (d := two*i) (by unfold exponent; ipra_ring)
+    exact le_trans (le_congr (.eqRefl _) hpower (mul_le_mul_left b (pw_le_pw i h8)))
+      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (pw b (exponent i)) he))
+  have hd := le_trans hgeo hden
+  apply GaussianCoefficientNameBounds.bounded_radius_mono_den hgeo hden
+  exact GaussianRationalMetric.bounded_of_same_denominator hd
+    (GaussianRationalHorner.ofGaussian_represents _ _ hd)
+    (le_congr (sign_normSq i).eqSymm (one_mul one).eqSymm (le_refl one))
+
+/-- The generated finite-sum body satisfies the same uniform summand bound. -/
+theorem arctan_body_bound (i b : PTm k) (hb : Γ ⊢[PRAAx] le (num 5) b) :
+    Γ ⊢[PRAAx] GaussianRationalMetric.bounded (inst2 arctanBody i b) one (b*pw (num 8) i) :=
+  GaussianRationalReciprocal.bound_congr (arctan_body_at i b).eqSymm
+    (.eqRefl _) (.eqRefl _) (arctanTerm_bound b i hb)
+
+theorem arctanSample_succ (b p : PTm k) :
+    Γ ⊢[PRAAx] arctanSample b (succ p) ≐ qadd (arctanSample b p) (arctanTerm b p) :=
+  (GaussianRationalFiniteSum.sum_succ arctanBody p b).eqTrans
+    (GaussianRationalSyntheticDivision.qadd_congr (.eqRefl _) (arctan_body_at p b))
 
 private theorem read_sign (i : PTm k) (e : Fin k → ℕ) :
     readInteger (sign i) e = (-1 : ℝ)^(termValue i e) := by
@@ -94,13 +162,13 @@ private noncomputable def partialArctan (x : ℝ) (p : ℕ) : ℝ :=
   ∑ i ∈ Finset.range p, (-1 : ℝ)^i*x^(2*i+1)/(2*(i : ℝ)+1)
 
 private theorem read_term (b i : PTm k) (e : Fin k → ℕ) (hb : 0 < termValue b e) :
-    readGaussian (term b i) e =
+    readGaussian (arctanTerm b i) e =
       (((-1 : ℝ)^(termValue i e)*((termValue b e : ℝ)⁻¹)^(2*termValue i e+1)/
         (2*(termValue i e : ℝ)+1) : ℝ) : ℂ) := by
   have hd : 0 < termValue (exponent i*pw b (exponent i)) e := by
     rw [exponent,eval_mul,eval_pw,eval_succ,eval_mul,eval_two]
     exact Nat.mul_pos (Nat.succ_pos _) (pow_pos hb _)
-  rw [term,read_real_fraction _ _ _ hd,read_sign,eval_mul,eval_pw,exponent,eval_succ,eval_mul,eval_two]
+  rw [arctanTerm,read_real_fraction _ _ _ hd,read_sign,eval_mul,eval_pw,exponent,eval_succ,eval_mul,eval_two]
   push_cast
   simp only [inv_pow,div_eq_mul_inv,mul_inv_rev]
   ring
@@ -109,7 +177,7 @@ theorem read_arctanSample (b p : PTm k) (e : Fin k → ℕ) (hb : 0 < termValue 
     readGaussian (arctanSample b p) e = (partialArctan (termValue b e : ℝ)⁻¹ (termValue p e) : ℂ) := by
   rw [arctanSample,read_sum,partialArctan,Complex.ofReal_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [readGaussian_congr e (body_at (num i) b),read_term _ _ _ hb,eval_numeral]
+  rw [readGaussian_congr e (arctan_body_at (num i) b),read_term _ _ _ hb,eval_numeral]
 
 private theorem read_minusFour (e : Fin k → ℕ) : readGaussian (minusFour : PTm k) e = -4 := by
   have hOne : termValue (one : PTm k) e = 1 := rfl
