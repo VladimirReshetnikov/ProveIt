@@ -1,12 +1,13 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.LiteralRatioAlgebra
-import IPRADerivations.AnalyticNumberTheory.GRH.PrimePowerCutoffTable
+import IPRADerivations.AnalyticNumberTheory.GRH.PrimePowerComparatorTailBounds
+import IPRADerivations.AnalyticNumberTheory.GRH.SieveConductor
 
 /-!
-# Pay the num 2 higher-layer errors at the report's original allowance
+# Pay the two higher-layer errors at the report's original allowance
 
 All inequalities in this file are object-level derivations. To use the
 closed transfer, provide comparator envelopes and raw bounds as open
-iPRA derivations on the original num 2 inputs.
+iPRA derivations on the original two inputs.
 -/
 
 set_option autoImplicit false
@@ -20,6 +21,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open LiteralRatioAlgebra
 open PrimePowerCutoffTable (cutoffTable retainedCount)
 open PrimePowerComparator (comparatorProduct)
+open PrimePowerComparatorSplit (cutoff_comparator_split comparator_ge_first_layer)
+open PrimePowerComparatorTailBounds (comparator_higher_le_dyadic)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
@@ -115,6 +118,46 @@ abbrev comparatorEnvelope (m y : PTm k) : Fm PTm k :=
   le (firstLayer' m y) (comparatorAt m y) ⋏
     le (comparatorAt m y) (firstLayer' m y * pw (num 2) (packetTailCost m y))
 
+/-- The two envelope inequalities for the actual comparator are derivable inside iPRA. -/
+theorem comparator_envelope (m y : PTm k) (hm : Γ ⊢[PRAAx] le one m)
+    (hy : Γ ⊢[PRAAx] le (num 2) y) : Γ ⊢[PRAAx] comparatorEnvelope m y := by
+  have top := comparator_higher_le_dyadic m y hm (le_trans le_one_two hy)
+  exact .andI (comparator_ge_first_layer m y hy)
+    (le_congr (cutoff_comparator_split m y hy).eqSymm (.eqRefl _) (mul_le_mul_left _ top))
+
+/-- The forward raw ratio for the actual comparator at the two report cutoffs. -/
+abbrev comparatorForward : Fm PTm 2 :=
+  let m := degreeTm (var 1)
+  let y := cutoffTm (var 0)
+  let A := comparatorAt m y
+  let B := comparatorAt m (num 2*y)
+  le (num 2*B) ((A*A)*pw (num 2) (comparatorPrice (var 1) (var 0)))
+
+/-- The backward raw ratio for the actual comparator at the two report cutoffs. -/
+abbrev comparatorBackward : Fm PTm 2 :=
+  let m := degreeTm (var 1)
+  let y := cutoffTm (var 0)
+  let A := comparatorAt m y
+  let B := comparatorAt m (num 2*y)
+  le (A*A) (B*pw (num 2) (comparatorPrice (var 1) (var 0)))
+
+/-- Transfer the comparator bounds inside any object context on the two report inputs. -/
+theorem ratios_of_comparator_proofs {Δ : List (Fm PTm 2)}
+    (lo : Δ ⊢[PRAAx] comparatorEnvelope (degreeTm (var 1)) (cutoffTm (var 0)))
+    (hi : Δ ⊢[PRAAx] comparatorEnvelope (degreeTm (var 1)) (num 2*cutoffTm (var 0)))
+    (fwd : Δ ⊢[PRAAx] comparatorForward) (bwd : Δ ⊢[PRAAx] comparatorBackward) :
+    Δ ⊢[PRAAx] ratioForward ⋏ ratioBackward := by
+  let m := degreeTm (var 1 : PTm 2)
+  let y := cutoffTm (var 0 : PTm 2)
+  have hm : Δ ⊢[PRAAx] le one m := degree_one_le _
+  have a := compare_envelopes (packet_product_envelope m y hm (cutoff_two_le _)) lo
+  have b := compare_envelopes (packet_product_envelope m (num 2*y) hm (double_cutoff_two_le _)) hi
+  have ratios := transfer_raw_ratios a b fwd bwd
+  have cap := pw_le_pw_exp (le_one_two (Γ := Δ))
+    (comparator_and_tail_price (var 1) (var 0))
+  exact .andI
+    (le_trans ratios.andE₁ (mul_le_mul_left _ cap)) (le_trans ratios.andE₂ (mul_le_mul_left _ cap))
+
 /-- Transfer uniform object comparator estimates and envelopes to the
 closed GRH judgment. The hypotheses use the actual compiled table. -/
 theorem grh_of_comparator_proofs
@@ -122,28 +165,27 @@ theorem grh_of_comparator_proofs
       comparatorEnvelope (degreeTm (var 1)) (cutoffTm (var 0)))
     (hi : ([] : List (Fm PTm 2)) ⊢[PRAAx]
       comparatorEnvelope (degreeTm (var 1)) (num 2*cutoffTm (var 0)))
-    (fwd : let m := degreeTm (var 1 : PTm 2)
-      let y := cutoffTm (var 0)
-      let A := comparatorAt m y
-      let B := comparatorAt m (num 2*y)
-      ([] : List (Fm PTm 2)) ⊢[PRAAx]
-        le (num 2*B) ((A*A)*pw (num 2) (comparatorPrice (var 1) (var 0))))
-    (bwd : let m := degreeTm (var 1 : PTm 2)
-      let y := cutoffTm (var 0)
-      let A := comparatorAt m y
-      let B := comparatorAt m (num 2*y)
-      ([] : List (Fm PTm 2)) ⊢[PRAAx]
-        le (A*A) (B*pw (num 2) (comparatorPrice (var 1) (var 0)))) :
+    (fwd : ([] : List (Fm PTm 2)) ⊢[PRAAx] comparatorForward)
+    (bwd : ([] : List (Fm PTm 2)) ⊢[PRAAx] comparatorBackward) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] RiemannIPRA.GRH :=
+  let ratios := ratios_of_comparator_proofs lo hi fwd bwd
+  grh_of_ratio_bounds ratios.andE₁ ratios.andE₂
+
+/-- Only the two signed raw comparator ratios above both elementary
+cutoffs are required for the closed GRH judgment. The comparator
+envelopes and the complementary ranges are discharged in iPRA. -/
+theorem grh_of_large_comparator_ratios
+    (fwd : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶ comparatorForward)
+    (bwd : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶ comparatorBackward) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] RiemannIPRA.GRH := by
+  let Δ := [largeRange ⋏ sieveLargeRange]
   let m := degreeTm (var 1 : PTm 2)
   let y := cutoffTm (var 0 : PTm 2)
-  have hm : ([] : List (Fm PTm 2)) ⊢[PRAAx] le one m := degree_one_le _
-  have a := compare_envelopes (packet_product_envelope m y hm (cutoff_two_le _)) lo
-  have b := compare_envelopes (packet_product_envelope m (num 2*y) hm (double_cutoff_two_le _)) hi
-  have ratios := transfer_raw_ratios a b fwd bwd
-  have cap := pw_le_pw_exp (le_one_two (Γ := ([] : List (Fm PTm 2))))
-    (comparator_and_tail_price (var 1) (var 0))
-  exact grh_of_ratio_bounds
-    (le_trans ratios.andE₁ (mul_le_mul_left _ cap)) (le_trans ratios.andE₂ (mul_le_mul_left _ cap))
+  have hm : Δ ⊢[PRAAx] le one m := degree_one_le _
+  have lo := comparator_envelope m y hm (cutoff_two_le _)
+  have hi := comparator_envelope m (num 2*y) hm (double_cutoff_two_le _)
+  have ranges : Δ ⊢[PRAAx] largeRange ⋏ sieveLargeRange := Prf.hyp0
+  have h := ratios_of_comparator_proofs lo hi (.impE fwd.wk ranges) (.impE bwd.wk ranges)
+  exact grh_of_sieve_conductor_ratio_bounds (.impI h.andE₁) (.impI h.andE₂)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.LiteralRatioBudget
