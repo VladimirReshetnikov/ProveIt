@@ -16,8 +16,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianBoundedInverseApartness
 
 open_ipra
-open GaussianRationalHorner (qmul positive_product)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalHorner (qmul positive_product represents represents_rescale)
+open GaussianRationalMetric (bounded distanceBounded qsub bounded_difference_iff)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation lower_to_cleared)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open ComplexLogarithmRemainder (scale oneCode normSq)
@@ -53,6 +53,35 @@ theorem lower_near_one (q : PTm n) (h : Γ ⊢[PRAAx] distanceBounded q qone one
     (le_congr (by ipra_ring) (.eqRefl _)
       (GaussianGeneralCoefficientNames.native_apart_tail r t D two ref
         (le_congr (.eqRefl _) (by ipra_ring) main)))
+
+/-- A perturbation within half of a positive lower norm bound preserves half of that bound. -/
+theorem lower_under_half_error (q r A B C D : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
+    (hr : Γ ⊢[PRAAx] lower r A B) (hd : Γ ⊢[PRAAx] distanceBounded q r C D)
+    (h : Γ ⊢[PRAAx] le ((two*B)*C) (A*D)) :
+    Γ ⊢[PRAAx] lower q A (two*B) := by
+  let L := rawDen r
+  let M := rawDen q
+  let E := L*M
+  let v := scale M (rawGaussian r)
+  let w := scale L (rawGaussian q)
+  let U := two*B
+  have hE : Γ ⊢[PRAAx] le one E := positive_product _ _ (raw_den_positive r) (raw_den_positive q)
+  have hU : Γ ⊢[PRAAx] le one U := positive_product _ _ (le_succ_self _) hB
+  have vr : Γ ⊢[PRAAx] represents r v E := represents_rescale _ _ _ _ (raw_represents r)
+  have qw : Γ ⊢[PRAAx] represents q w E :=
+    GaussianRationalSyntheticDivision.rescale_to _ _ _ _ _ (raw_represents q) (mul_comm _ _)
+  have near : Γ ⊢[PRAAx] distanceBounded r q A U :=
+    distance_radius_mono _ _ _ _ _ _ hD hU (le_congr (mul_comm _ _) (.eqRefl _) h)
+      (distance_symmetric _ _ _ _ hD hd)
+  have diff := (bounded_difference_iff _ _ _ _ _ _ _ hE hU vr qw).iffMp near
+  have ref := lower_to_cleared _ _ _ _ _ hE hB vr hr
+  have square : Γ ⊢[PRAAx] le (two*two*((A*E)*(A*E))) (U*U*normSq v) :=
+    le_congr (by ipra_ring) (by dsimp only [U]; ipra_ring) (le_mul_mono (le_refl (two*two)) ref)
+  exact lower_from_representation _ _ _ _ _ hE hU qw
+    (le_congr (by ipra_ring) (.eqRefl _)
+      (GaussianGeneralCoefficientNames.native_apart_tail v w (A*E) U square
+        (le_congr (.eqRefl _) (by ipra_ring) diff)))
 
 theorem factor_lower (q r A B M : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hM : Γ ⊢[PRAAx] le one M)
     (hP : Γ ⊢[PRAAx] lower (qmul q r) A B) (hr : Γ ⊢[PRAAx] bounded r M one) :
