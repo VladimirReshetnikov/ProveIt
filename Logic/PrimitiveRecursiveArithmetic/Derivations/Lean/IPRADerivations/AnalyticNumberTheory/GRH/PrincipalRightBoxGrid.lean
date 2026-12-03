@@ -172,14 +172,18 @@ theorem principal_box_change (q L H : ℕ) [NeZero q] {z w : ℂ}
 
 /-- Each checked finite vertex margin transfers to the actual
 regularized principal function everywhere on the box. -/
-theorem principal_box_margin (q L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 0 < D)
-    (hc : GridCertified q L H D) {z : ℂ} (hz : InBox L H z) :
+theorem principal_box_margin_of_vertices (q L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 0 < D)
+    (V : ℂ → ℂ) (heval : ∀ w, InBox L H w →
+      ‖V w-LFunctionTrivChar₁ q w‖ ≤ 1/(4*(D : ℝ)))
+    (hc : let S := denominator q L H D
+      ∀ i : Fin (4*S+1), ∀ j : Fin (2*H*S+1), first q L H D ≤ i.val →
+        1/(D : ℝ) ≤ ‖V (vertex S H i.val j.val)‖) {z : ℂ} (hz : InBox L H z) :
     1/(2*(D : ℝ)) ≤ ‖LFunctionTrivChar₁ q z‖ := by
   let S := denominator q L H D
   obtain ⟨i,j,hi,hw,hdist⟩ := exists_near_vertex q L H D hL hD hz
   let w := vertex S H i.val j.val
-  have hcert : 1/(D : ℝ) ≤ ‖principalPartial q (truncation q H D) w‖ := hc i j hi
-  have he := principal_partial_box_error q L H D hD hw
+  have hcert : 1/(D : ℝ) ≤ ‖V w‖ := hc i j hi
+  have he := heval w hw
   have hd := principal_box_change q L H hz hw
   have hq : 0 < q := Nat.pos_of_ne_zero (NeZero.ne q)
   have hD' : (0 : ℝ) < D := Nat.cast_pos.2 hD
@@ -196,11 +200,19 @@ theorem principal_box_margin (q L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 0 < D
       _ = (8*(D : ℝ)*(derivativeCap q H : ℝ))/(S : ℝ) := by ring
       _ ≤ 1 := (div_le_one hS).2 hcomp
   have ht := hd.trans ((mul_le_mul_of_nonneg_left hdist hcap.le).trans hbudget)
-  have hp := norm_sub_norm_le (principalPartial q (truncation q H D) w) (LFunctionTrivChar₁ q w)
+  have hp := norm_sub_norm_le (V w) (LFunctionTrivChar₁ q w)
   have hf := norm_sub_norm_le (LFunctionTrivChar₁ q w) (LFunctionTrivChar₁ q z)
   rw [norm_sub_rev] at hf
   have hadd : (1 : ℝ)/D = 1/(4*(D : ℝ))+1/(4*(D : ℝ))+1/(2*(D : ℝ)) := by ring
   rw [hadd] at hcert
   linarith only [hcert,he,hp,hf,ht]
+
+/-- Each checked finite vertex margin transfers to the actual
+regularized principal function everywhere on the box. -/
+theorem principal_box_margin (q L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 0 < D)
+    (hc : GridCertified q L H D) {z : ℂ} (hz : InBox L H z) :
+    1/(2*(D : ℝ)) ≤ ‖LFunctionTrivChar₁ q z‖ :=
+  principal_box_margin_of_vertices q L H D hL hD (principalPartial q (truncation q H D))
+    (fun _ hw => principal_partial_box_error q L H D hD hw) hc hz
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRightBoxGrid

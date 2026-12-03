@@ -59,7 +59,7 @@ def GridCertified (q J L H D : ℕ) : Prop :=
     naturalTerms.Holds (vertexGuard (num q) (num J) (num (comparisonPrecision q J D 0))
       (num D) (num S) (num H) (num i.val) (num j.val)) (Fin.elim0 : Fin 0 → ℕ)
 
-private theorem read_normalize (a : ZT n) (S : PTm n) (e : Fin n → ℕ) (hS : 0 < termValue S e) :
+theorem read_normalize (a : ZT n) (S : PTm n) (e : Fin n → ℕ) (hS : 0 < termValue S e) :
     readRational (normalize a S) e = readInteger a e / (termValue S e : ℝ) := by
   have h := normalize_preserves_value (Γ := [le one S]) a S Prf.hyp0
   have hp : naturalTerms.Holds (le one S) e := (holds_le _ _ e).2 (by change 1 ≤ termValue S e; omega)
@@ -81,7 +81,7 @@ theorem read_centeredVertex (J S H i j : PTm n) (e : Fin n → ℕ) (hS : 0 < te
     simp only [readInteger,eval_mul,Complex.sub_im,vertex,Complex.natCast_im,Nat.cast_mul,sub_zero]
     rw [sub_div,mul_div_cancel_left₀ _ hSn]
 
-private theorem read_normSquare (v : PTm n) (e : Fin n → ℕ) :
+theorem read_normSquare (v : PTm n) (e : Fin n → ℕ) :
     readRational (normSquare v) e = ‖readGaussian v e‖^2 := by
   rw [normSquare,read_add,read_multiply,read_multiply,Complex.sq_norm]
   change _ = readRational (fstT v) e*readRational (fstT v) e+

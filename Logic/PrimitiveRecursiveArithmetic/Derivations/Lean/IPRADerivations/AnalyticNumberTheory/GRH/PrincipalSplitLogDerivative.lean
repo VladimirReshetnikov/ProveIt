@@ -40,13 +40,13 @@ theorem log_derivative_error_of_disk_approximation (q J : ℕ) [NeZero q]
   refine ⟨hp,(norm_quotient_difference_le _ _ _ _ hμ hp hlo hv hd hB).trans_eq ?_⟩
   ring
 
-/-- The perturbation pays the actual principal comparison throughout
- the finite certified right box. -/
-theorem log_derivative_error_of_certified_box (q J L H D : ℕ) [NeZero q]
-    (hL : 0 < L) (hD : 0 < D) (hHJ : H ≤ J+8) (hc : GridCertified q L H D)
+/-- The actual principal comparison from a lower margin on the right box. -/
+theorem log_derivative_error_of_box_margin (q J L H D : ℕ) [NeZero q]
+    (hD : 0 < D) (hHJ : H ≤ J+8)
     (P : Polynomial ℂ) {ε : ℝ} (hε : ε ≤ 1/(4*(D : ℝ)))
     (happrox : ∀ z, ‖z-(anchor J : ℂ)‖ ≤ innerRadius J →
-      ‖P.eval z-LFunctionTrivChar₁ q z‖ ≤ ε) {z : ℂ} (hz : InBox L H z) :
+      ‖P.eval z-LFunctionTrivChar₁ q z‖ ≤ ε) {z : ℂ} (hz : InBox L H z)
+    (hlo : 1/(2*(D : ℝ)) ≤ ‖LFunctionTrivChar₁ q z‖) :
     1/(4*(D : ℝ)) ≤ ‖P.eval z‖ ∧
       ‖P.derivative.eval z/P.eval z-deriv (LFunctionTrivChar₁ q) z/LFunctionTrivChar₁ q z‖ ≤
         (1024*(D : ℝ)+8*(D : ℝ)^2*(derivativeCap q J : ℝ))*ε := by
@@ -59,12 +59,24 @@ theorem log_derivative_error_of_certified_box (q J L H D : ℕ) [NeZero q]
     unfold left at h₁
     linarith only [h₀,h₁]
   have hheight : |z.im| ≤ (J : ℝ)+8 := hz.2.2.trans (by exact_mod_cast hHJ)
-  have hlo := principal_box_margin q L H D hL hD hc hz
   obtain ⟨hP,hcomp⟩ := log_derivative_error_of_disk_approximation q J P hμ
     (by rwa [hhalf]) happrox hleft hz.2.1 hheight hlo
   rw [hhalf] at hP
   refine ⟨hP,hcomp.trans_eq ?_⟩
   field_simp [hD₀.ne']
   ring
+
+/-- The perturbation pays the actual principal comparison throughout
+the finite certified right box. -/
+theorem log_derivative_error_of_certified_box (q J L H D : ℕ) [NeZero q]
+    (hL : 0 < L) (hD : 0 < D) (hHJ : H ≤ J+8) (hc : GridCertified q L H D)
+    (P : Polynomial ℂ) {ε : ℝ} (hε : ε ≤ 1/(4*(D : ℝ)))
+    (happrox : ∀ z, ‖z-(anchor J : ℂ)‖ ≤ innerRadius J →
+      ‖P.eval z-LFunctionTrivChar₁ q z‖ ≤ ε) {z : ℂ} (hz : InBox L H z) :
+    1/(4*(D : ℝ)) ≤ ‖P.eval z‖ ∧
+      ‖P.derivative.eval z/P.eval z-deriv (LFunctionTrivChar₁ q) z/LFunctionTrivChar₁ q z‖ ≤
+        (1024*(D : ℝ)+8*(D : ℝ)^2*(derivativeCap q J : ℝ))*ε :=
+  log_derivative_error_of_box_margin q J L H D hD hHJ P hε happrox hz
+    (principal_box_margin q L H D hL hD hc hz)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalSplitLogDerivative
