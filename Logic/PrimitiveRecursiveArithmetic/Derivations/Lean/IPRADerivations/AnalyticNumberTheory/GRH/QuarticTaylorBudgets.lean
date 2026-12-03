@@ -1,0 +1,110 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.QuarticTaylorCoefficientReading
+import IPRADerivations.AnalyticNumberTheory.GRH.QuarticTaylorComputedApproximation
+
+/-!
+# Primitive-recursive quartic Taylor budgets
+
+The existing finite binary-length search computes the strict dyadic
+exponents in the Taylor degree and shared coefficient precision formulas.
+-/
+
+set_option autoImplicit false
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTaylorBudgets
+
+open_ipra
+open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
+open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
+open StandardArithmetic (eval_add eval_mul eval_monus eval_succ eval_zero eval_two eval_pw holds_le holds_lt)
+open StandardGaussianFiniteFolds (eval_numeral)
+open QuarticTaylorCoefficientProgram (anchor)
+open QuarticTaylorCoefficientReading (eval_anchor)
+open scoped Fm
+
+variable {n : ℕ}
+
+/-- The first positive exponent whose power of two strictly exceeds the input. -/
+def strictBinaryLength (x : PTm n) : PTm n :=
+  binaryLength (two+monus x (succ zero))
+
+/-- The number of terms retained by the finite Cauchy approximation. -/
+def termCount (m J k : PTm n) : PTm n :=
+  let a := anchor J
+  let M := pw two (num 11)*succ (qchP m)*pw (succ a) two
+  let ν := pw two (num 7)*a
+  ν*(k+strictBinaryLength (two*M*ν))
+
+/-- The common coefficient precision in the computed shifted polynomial. -/
+def coefficientPrecision (m J k : PTm n) : PTm n :=
+  let N := termCount m J k
+  succ k+strictBinaryLength (succ N*pw (succ (anchor J)) N)
+
+ipra_subst strictBinaryLength [GaussianRootSchedule.subst_binaryLength]
+ipra_subst termCount [LeanProofs.IPRA.PTm.subst_num,qchP,QuarticTaylorCoefficientProgram.subst_anchor]
+ipra_subst coefficientPrecision [QuarticTaylorCoefficientProgram.subst_anchor]
+
+private theorem read_binaryLength_success (x : PTm n) (e : Fin n → ℕ) :
+    termValue x e ≤ 2^termValue (binaryLength x) e := by
+  have h := naturalTerms_sound
+    (Prf.andE₁ (binary_length_correct (Γ := ([] : List (Fm PTm n))) x)) e (by simp)
+  simpa only [holds_le,eval_pw,eval_two] using h
+
+private theorem read_binaryLength_minimal (x : PTm n) (e : Fin n → ℕ)
+    {i : ℕ} (hi : i < termValue (binaryLength x) e) :
+    ¬ termValue x e ≤ 2^i := by
+  let u : PTm n := num i
+  have hu : naturalTerms.Holds (lt u (binaryLength x)) e := by
+    rw [holds_lt,show termValue u e = i from eval_numeral i e]
+    exact hi
+  have proof : [lt u (binaryLength x)] ⊢[PRAAx] neg (le x (pw two u)) :=
+    binary_length_minimal x u Prf.hyp0
+  have h := naturalTerms_sound proof e (by simpa using hu)
+  change (naturalTerms.Holds (le x (pw two u)) e → False) at h
+  rw [holds_le,eval_pw,eval_two,show termValue u e = i from eval_numeral i e] at h
+  exact h
+
+private theorem read_binaryLength (x : PTm n) (e : Fin n → ℕ) :
+    termValue (binaryLength x) e = Nat.clog 2 (termValue x e) := by
+  have htwo : 1 < (2 : ℕ) := by decide
+  apply Nat.le_antisymm
+  · by_contra! h
+    exact read_binaryLength_minimal x e h (Nat.le_pow_clog htwo _)
+  · exact (Nat.clog_le_iff_le_pow htwo).2 (read_binaryLength_success x e)
+
+/-- Exact readback of the bounded binary search at every natural input. -/
+theorem read_strictBinaryLength (x : PTm n) (e : Fin n → ℕ) :
+    termValue (strictBinaryLength x) e = (Nat.log 2 (termValue x e)).succ := by
+  unfold strictBinaryLength
+  rw [read_binaryLength,eval_add,eval_two,eval_monus,eval_succ,eval_zero]
+  let a := termValue x e
+  change Nat.clog 2 (2+(a-1)) = (Nat.log 2 a).succ
+  have htwo : 1 < (2 : ℕ) := by decide
+  by_cases ha : a = 0
+  · rw [ha,Nat.log_zero_right]
+    simpa using (Nat.clog_pow 2 1 htwo)
+  · have hshape : 2+(a-1) = a+1 := by omega
+    rw [hshape]
+    apply Nat.le_antisymm
+    · exact (Nat.clog_le_iff_le_pow htwo).2 (Nat.lt_pow_succ_log_self htwo a)
+    · exact (Nat.log_lt_iff_lt_pow htwo ha).2 (Nat.le_pow_clog htwo (a+1))
+
+/-- The degree is read using the original report's anchor, magnitude and block length. -/
+theorem read_termCount (m J k : PTm n) (e : Fin n → ℕ) :
+    termValue (termCount m J k) e =
+      QuarticTaylorApproximation.terms (4*termValue m e+1) (termValue J e) (termValue k e) := by
+  unfold termCount QuarticTaylorApproximation.terms QuarticTaylorApproximation.magnitude
+    CauchyDegreeBudget.terms
+  simp only [eval_add,eval_mul,eval_succ,eval_zero,eval_pw,eval_numeral,eval_anchor,read_strictBinaryLength]
+  have hq : 2*(2*termValue m e) = 4*termValue m e := by omega
+  simp only [Nat.zero_add, Nat.reduceAdd, Nat.reducePow, hq]
+
+/-- The common object precision reads as the checked precision for the finite polynomial. -/
+theorem read_coefficientPrecision (m J k : PTm n) (e : Fin n → ℕ) :
+    termValue (coefficientPrecision m J k) e =
+      QuarticTaylorComputedApproximation.coefficientPrecision
+        (4*termValue m e+1) (termValue J e) (termValue k e) := by
+  unfold coefficientPrecision QuarticTaylorComputedApproximation.coefficientPrecision
+  simp only [eval_succ,eval_pw,eval_mul,eval_add,eval_anchor,read_termCount,read_strictBinaryLength]
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTaylorBudgets
