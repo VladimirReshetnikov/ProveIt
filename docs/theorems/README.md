@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 302 research packages as delivered,
+- [`packages/`](packages/) holds 309 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -69,23 +69,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (2151 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (2181 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 2056 results have a proof in their paper.
+- 2083 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
-- 90 are imported inputs: published or upstream results that a package
+- 93 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1686 results). The other 375 results
+statement or names its label (1705 results). The other 383 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 289 of them. A
+uses one of the package's imported inputs, and it did for 297 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -119,7 +119,7 @@ authoritative rendering.
 
 ### Number theory
 
-Directory: [`packages/number-theory/`](packages/number-theory/). 73 packages.
+Directory: [`packages/number-theory/`](packages/number-theory/). 74 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -127,6 +127,7 @@ Directory: [`packages/number-theory/`](packages/number-theory/). 73 packages.
 | [algebraic_spheres_degree12](RESULTS.md#algebraic_spheres_degree12) | Undecidability of the Hasse principle on smooth algebraic spheres of degree twelve | 5 |
 | [arithmetic_equivalence](RESULTS.md#arithmetic_equivalence) | Arithmetic equivalence from small primes — A Galois-closure-free effective second-moment theorem | 5 |
 | [artin-real-cm](RESULTS.md#artin-real-cm) | The Riemann hypothesis for Artin $`L`$-functions cut out by totally real and CM fields | 12 |
+| [class_numbers_2026-12-02](RESULTS.md#class_numbers_2026-12-02) | Class numbers of imaginary quadratic fields from one Dirichlet $`L`$\-function: — the Shanks–Lenstra $`d^{1/5}`$ method without the extra Riemann hypotheses | 2 |
 | [common_discriminant_research](RESULTS.md#common_discriminant_research) | Common fundamental discriminants from three independent elliptic points and nonabelian unramified towers | 4 |
 | [common_divisor_exponents](RESULTS.md#common_divisor_exponents) | The three-to-four transition for common divisor exponents — Exact dimensions of intersections of Poisson–Dirichlet subsum sets, and arithmetic limit theorems | 4 |
 | [consequences_package](RESULTS.md#consequences_package) | The congruent number problem after the low-corank Birch–Swinnerton-Dyer theorems / Queneau numbers, perfect shuffles, cyclic numbers and all-one polynomials: four infinitude statements from Artin's conjecture | 9 |
@@ -381,7 +382,7 @@ Directory: [`packages/dynamical-systems-and-ergodic-theory/`](packages/dynamical
 
 ### Combinatorics
 
-Directory: [`packages/combinatorics/`](packages/combinatorics/). 32 packages.
+Directory: [`packages/combinatorics/`](packages/combinatorics/). 38 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -395,8 +396,11 @@ Directory: [`packages/combinatorics/`](packages/combinatorics/). 32 packages.
 | [elliptic_ramsey_and_related_results](RESULTS.md#elliptic_ramsey_and_related_results) | Elliptic Ramsey configurations, Fourier extrema, and structured permanents / A fixed rank-one perturbation of symmetric circulants encodes the permanent / Elliptic curves inside the moduli of Euclidean Ramsey sets / Small primes with prescribed character values and Hamming errors | 13 |
 | [endpoint_ramsey_threshold](RESULTS.md#endpoint_ramsey_threshold) | A sharp threshold for endpoint arithmetic Ramsey obstructions — Clique witnesses, geometric collision bounds, and adaptive quantifier separation | 4 |
 | [equitable_spectral_design](RESULTS.md#equitable_spectral_design) | Equitable spectral designs at every large scale — Sharp binary circulants with prescribed nullspaces, and globally optimal designs from disconnected blocks | 9 |
+| [flag_ramsey_transfer](RESULTS.md#flag_ramsey_transfer) | An ordered-container transfer for multicolor off-diagonal Ramsey numbers | 4 |
 | [fractal_euclidean_ramsey](RESULTS.md#fractal_euclidean_ramsey) | Fractal Euclidean Ramsey Theory and Distance-Set Partition Regularity | 4 |
+| [independent_phase_ramsey_exact_threshold](RESULTS.md#independent_phase_ramsey_exact_threshold) | The exact maximum of independent two-phase Euclidean Ramsey samples — Confluent interpolation, a nineteenth-point decision criterion, and improved higher-dimensional bounds | 6 |
 | [independent_rotation_ramsey_2026-12-02](RESULTS.md#independent_rotation_ramsey_2026-12-02) | Independent rotations and a sharp sampling-dependent Euclidean Ramsey threshold | 5 |
+| [independent_rotation_ramsey_sharp_thresholds](RESULTS.md#independent_rotation_ramsey_sharp_thresholds) | Sharp Ramsey thresholds for independent rotations — A confluence method and exact polynomial rank certificates | 5 |
 | [mixed_ramsey_research](RESULTS.md#mixed_ramsey_research) | Sharp logarithmic exponents for mixed multicolour Ramsey numbers | 2 |
 | [multiparameter_euclidean_ramsey](RESULTS.md#multiparameter_euclidean_ramsey) | The multiparameter Euclidean Ramsey phase diagram — Generic thresholds in dimensions two through six, and the sharp corank-one transition in every dimension | 4 |
 | [ramsey-circle](RESULTS.md#ramsey-circle) | Quadratic images and sharp thresholds for Ramsey sets on a circle | 10 |
@@ -406,10 +410,13 @@ Directory: [`packages/combinatorics/`](packages/combinatorics/). 32 packages.
 | [ramsey_frequency_threshold](RESULTS.md#ramsey_frequency_threshold) | Exact Euclidean Ramsey thresholds for sampled trigonometric moment curves | 6 |
 | [ramsey_helly_research](RESULTS.md#ramsey_helly_research) | The sharp Helly number of Euclidean Ramsey configurations — A generic one-parameter threshold, dense extremal sets, and an effective finite-jet test | 7 |
 | [ramsey_jet_hierarchy](RESULTS.md#ramsey_jet_hierarchy) | The Higher-Order Obstruction Hierarchy for Euclidean Ramsey Sets — Sharp moment laws and effective recognition on rational curves | 5 |
+| [ramsey_link_profiles](RESULTS.md#ramsey_link_profiles) | Ramsey graphs with prescribed clique-link budgets — A simultaneous phase diagram and chordal counting rigidity | 4 |
 | [ramsey_metric_universality](RESULTS.md#ramsey_metric_universality) | Universality of Euclidean Ramsey metric cones — Linear sections, polyhedral realization, and spherical affine rigidity | 8 |
+| [ramsey_orbit_exact_2026-12-02](RESULTS.md#ramsey_orbit_exact_2026-12-02) | Symmetry is the only obstruction at the critical size — An exact Euclidean Ramsey classification for two independent rotations | 4 |
 | [ramsey_phase_extension](RESULTS.md#ramsey_phase_extension) | Generic Euclidean Ramsey thresholds in every dimension — Rotated simplices, maximal rank, and obstructions of almost full parameter rank | 6 |
 | [ramsey_quantifier_gap](RESULTS.md#ramsey_quantifier_gap) | A polynomial separation between fixed and adaptive arithmetic Ramsey problems — Independent progressions in clique-free graphs on sparse random sets | 6 |
 | [ramsey_recognition_research](RESULTS.md#ramsey_recognition_research) | The exact information complexity of Euclidean Ramsey recognition — A second-jump threshold, local Borel completeness, and the six-dimensional locus of Ramsey circle configurations | 7 |
+| [ramsey_spectrahedral](RESULTS.md#ramsey_spectrahedral) | Spectrahedral universality in Euclidean Ramsey theory — Encoding arbitrary semidefinite constraints by finite spherical configurations | 5 |
 | [ramsey_spectrahedral_universality](RESULTS.md#ramsey_spectrahedral_universality) | Spectrahedral Universality in Euclidean Ramsey Theory — Exact semidefinite geometry from finite spherical configurations | 6 |
 | [ramsey_uniform_jet_bound](RESULTS.md#ramsey_uniform_jet_bound) | Degree-independent jet bounds for Euclidean Ramsey configurations — A uniform theorem for coordinate fields of transcendence degree one | 5 |
 | [sharp_common_core_research_2026-11-28](RESULTS.md#sharp_common_core_research_2026-11-28) | Sharp common-core stability — Optimal repair of near-extremal subspace arrangements | 5 |

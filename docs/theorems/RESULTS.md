@@ -342,6 +342,24 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 2 examples, 3 lemmas, 5 remarks.</sub>
 
+### class_numbers_2026-12-02
+
+**Class numbers of imaginary quadratic fields from one Dirichlet $`L`$\-function: — the Shanks–Lenstra $`d^{1/5}`$ method without the extra Riemann hypotheses** — [`paper.tex`](packages/number-theory/class_numbers_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/number-theory/class_numbers_2026-12-02/README.md).
+
+**Theorem** · `thm:main`
+
+> Assume Input A with a known constant $`C_A`$. There is a deterministic algorithm that computes $`h(-d)`$ for every fundamental discriminant $`-d\lt -4`$ such that $`L(s,\chi_{-d})`$ satisfies the Riemann hypothesis, in $`d^{1/5+o(1)}`$ bit operations. It uses no hypothesis on any other $`L`$\-function.
+
+**Corollary**
+
+> With the Riemann hypothesis for Dirichlet $`L`$\-functions as a given (`src:thm:dgrh` of \[Article\]), class numbers of imaginary quadratic fields are computable deterministically in time $`d^{1/5+o(1)}`$.
+
+*Proof uses an imported input. Follows from the main theorem, which needs Input A (Euler product bound with unproved constant) and the Riemann hypothesis for Dirichlet L-functions.*
+
+<sub>Also in `paper.tex`, not listed: 1 input a, 3 lemmas, 2 remarks.</sub>
+
 ### common_discriminant_research
 
 **Common fundamental discriminants from three independent elliptic points and nonabelian unramified towers** — [`common_discriminant.tex`](packages/number-theory/common_discriminant_research/common_discriminant.tex)
@@ -21041,6 +21059,66 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 1 lemma, 1 remark.</sub>
 
+### flag_ramsey_transfer
+
+**An ordered-container transfer for multicolor off-diagonal Ramsey numbers** — [`paper.tex`](packages/combinatorics/flag_ramsey_transfer/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/flag_ramsey_transfer/README.md).
+
+**Theorem** (Mixed large-clique logarithmic improvement) · `thm:main`
+
+> Let $`s_0\ge5`$, $`m,h\ge0`$, and $`s_i\ge4`$ for $`1\le i\le m`$ be fixed. Define $`B=\sum_{i=1}^m(s_i-2)`$ and $`A=s_0-2+B+h`$. For every $`\varepsilon\gt 0`$, under the input results in Section \[sec:inputs\], there exist $`c,C\gt 0`$ and $`t_0`$ such that for every integer $`t\ge t_0`$,
+>
+> ```math
+> c\frac{t^{A+1}}{(\log t)^{A+B+\varepsilon}}
+>  \le R(s_0,s_1,\ldots,s_m,\underbrace{3,\ldots,3}_{h},t)
+>  \le C\frac{t^{A+1}}{(\log t)^A}.
+> ```
+>
+> In particular the polynomial exponent is $`A+1`$, and the limsup of
+>
+> ```math
+> \frac{(A+1)\log t-\log R(s_0,\ldots,s_m,3,\ldots,3,t)}{\log\log t}
+> ```
+>
+> is at most $`A+B`$, while the liminf is at least $`A`$.
+
+**Corollary** (Crude tuple count) · `cor:tuple`
+
+> For every $`L\ge1`$, the probability that $`L`$ iid uniform flags are consistent satisfies
+>
+> ```math
+> \mathbb P(I_L)\le\exp\big(-(d-1)L\log q+O_d(L+q\log^2q)\big).
+> ```
+
+**Theorem** (Ordered-container large-clique transfer) · `thm:transfer`
+
+> Suppose a uniform finite independent-label model $`G`$ on $`N`$ positions with integer $`a\to\infty`$ satisfies \[eq:invariant\] for some fixed $`u\gt 1`$ and, for each fixed $`D\gt 1`$, has independent-tuple probability at length $`L=\lceil Da\rceil`$ at most $`L^{-(u-1-o(1))L}`$. Fix $`d\ge2`$. For a sufficiently large constant $`T=T(d,u)`$, choose any prime $`q\asymp a/(T(\log a)^2)`$ with $`q\le a/(T(\log a)^2)`$ (for example one in the interval from a third of this upper bound to the upper bound). Put
+>
+> ```math
+> N'=\left\lfloor\frac{Nq^{d-1}}{4K_d}\right\rfloor,\qquad b=3a.
+> ```
+>
+> Adjoin the independent uniform ordered flag layer in $`\mathop{\mathrm{PG}}(d,q)`$ to obtain $`G'`$. Then its new layer is $`K_{d+1}`$\-free, and
+>
+> ```math
+> \begin{aligned}
+> N'&=b^{u+d-1+o(1)},&\mathbb P(\alpha(G'[N'])\lt b)&=1-o(1).
+> \end{aligned}
+> ```
+>
+> For every fixed $`D\gt 1`$, the independent-tuple probability in $`G'`$ at $`L=\lceil Db\rceil`$ is at most $`L^{-(u+d-2-o(1))L}`$. In particular the invariant needed for subsequent flag or triangle transfers persists.
+
+**Proposition** (Direct flag-overlay benchmark) · `prop:baseline`
+
+> For any fixed $`k\ge1`$ and $`r_1,\ldots,r_k\ge3`$, put $`S=\sum_{i=1}^k(r_i-2)`$. The crude flag count alone gives
+>
+> ```math
+> R(r_1,\ldots,r_k,t)\gg \frac{t^{S+1}}{(\log t)^{2S}}.
+> ```
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 5 lemmas.</sub>
+
 ### fractal_euclidean_ramsey
 
 **Fractal Euclidean Ramsey Theory and Distance-Set Partition Regularity** — [`fractal_euclidean_ramsey.tex`](packages/combinatorics/fractal_euclidean_ramsey/fractal_euclidean_ramsey.tex)
@@ -21070,6 +21148,76 @@ Stated in the paper but not proved there:
 > **(b)** *(Non-measurable canonical van der Waerden)* For every *arbitrary* coloring $`\psi : \Delta(E_m) \to \mathbb{N}`$ with unboundedly many colors, $`\Delta(E_m)`$ contains either a monochromatic $`k`$\-AP of distances or a rainbow $`k`$\-AP of distances.
 
 <sub>Also in `fractal_euclidean_ramsey.tex`, not listed: 3 catalog inputs, 1 lemma, 1 remark.</sub>
+
+### independent_phase_ramsey_exact_threshold
+
+**The exact maximum of independent two-phase Euclidean Ramsey samples — Confluent interpolation, a nineteenth-point decision criterion, and improved higher-dimensional bounds** — [`paper.tex`](packages/combinatorics/independent_phase_ramsey_exact_threshold/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/independent_phase_ramsey_exact_threshold/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported classification) `thm:input`.
+
+**Theorem** (Exact two-phase maximum) · `thm:two`
+
+> Under the above hypotheses, $`g_2=18`$ and $`b_2=19`$. In particular every sample of at least $`20`$ points is non-Ramsey. Every $`19`$\-element centrally symmetric integer set $`S`$ gives a non-Ramsey sample, which is inclusion-minimal among non-Ramsey samples. A sample obtained by deleting any interior index from $`\lbrace 0,1,\ldots,19\rbrace`$ is Ramsey.
+
+*Proof uses an imported input. Proved via coalescence argument and dual lemma, but only from the imported tensor classification of Ramsey configurations (accepted as requested).*
+
+**Theorem** (Higher-dimensional improvement) · `thm:general`
+
+> For $`k\ge3`$, every sample with
+>
+> ```math
+> |S|\ge Q+\max(2k+2,9)
+> ```
+>
+> is non-Ramsey. Every centrally symmetric sample of size $`Q+2k+2`$ is non-Ramsey. Hence
+>
+> ```math
+> Q+5\le g_k\le Q+2k+1,\qquad
+>  g_k\le b_k\le Q+\max(2k+2,9)-1.
+> ```
+>
+> In particular $`b_k\le 2k^2+4k+2`$ for $`k\ge4`$.
+
+*Proof uses an imported input. Proof in section on more than two phases; relies on the imported tensor classification criterion.*
+
+**Theorem** (No twenty-point sample) · `thm:20`
+
+> Every $`20`$\-element $`S\subset\mathbb Z`$ gives a non-Ramsey $`A_S`$.
+
+**Theorem** (Decision at the boundary) · `thm:decision`
+
+> Let $`|S|=19`$ and normalize the indices as above. Set $`x=x_1,y=x_2`$, $`V_x`$ as in \[eq:B\], so $`\dim V_x=5`$. Perform the following operations over $`\mathbb Q(x,y)`$:
+>
+> **1\.** Find the unique $`H\in V_x`$ that vanishes at $`x,x^{-1},y,y^{-1}`$ and satisfies $`H(1)=1`$.
+>
+> **2\.** For $`i=1,2`$, find the unique $`D_i\in V_x`$ that vanishes at $`x_i^{\pm1}`$, has values $`-H`$ at $`x/y,y/x`$, and has value $`H`$ at $`xy`$.
+>
+> **3\.** Test the two rational-function identities $`D_i((xy)^{-1})=H((xy)^{-1})`$.
+>
+> The sample is non-Ramsey if and only if both identities hold. Otherwise it is Ramsey. The decision does not depend on the positive algebraic radii. The dual space in Lemma \[lem:dual\] has dimension one in the non-Ramsey case, and zero in the Ramsey case.
+
+**Corollary** (All symmetric nineteen-index samples fail) · `cor:sym`
+
+> If $`|S|=19`$ and $`S`$ is centrally symmetric, then $`A_S`$ is non-Ramsey. Every proper nonempty subsample is Ramsey.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported classification) · `thm:input`
+
+> For a finite configuration $`u_i`$ affinely spanning $`\mathbb R^d`$, let $`F`$ be its coordinate field over $`\mathbb Q`$, $`B=F\otimes_\mathbb Q F`$, and $`\mu:B\to F`$ be multiplication. Write $`v_i=(1,u_i)^T`$ and use superscripts $`L,R`$ for the two embeddings into $`B`$. The configuration is Ramsey if and only if some matrix $`P\in M_{d+1}(B)`$ obeys
+>
+> ```math
+> (v_i^L)^TPv_i^R=0\quad\text{for all }i,\qquad
+>  \mu(P_{ab})=\delta_{ab}\quad(1\le a,b\le d).
+> ```
+>
+> There is no normalization of the constant row and column.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
 
 ### independent_rotation_ramsey_2026-12-02
 
@@ -21142,6 +21290,50 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
+
+### independent_rotation_ramsey_sharp_thresholds
+
+**Sharp Ramsey thresholds for independent rotations — A confluence method and exact polynomial rank certificates** — [`paper.tex`](packages/combinatorics/independent_rotation_ramsey_sharp_thresholds/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/independent_rotation_ramsey_sharp_thresholds/README.md).
+
+**Theorem** (Sharp thresholds and universal bounds) · `thm:main`
+
+> Assume the tensor-field classification in \[classification\]. For every $`2\le k\le11`$:
+>
+> **1\.** Every sample of at most $`Q+4k-3`$ points is Ramsey.
+>
+> **2\.** Every arithmetic progression of $`Q+4k-2`$ indices gives an inclusion-minimal non-Ramsey configuration.
+>
+> **3\.** Every sample of at least $`Q+4k-1`$ points is non-Ramsey.
+>
+> Thus $`g_k=2k^2+6k-2`$ and $`g_k\le b_k\le g_k+1`$. For $`k=2,3`$ one has $`b_k=g_k+1`$. In fact, deleting any one interior index from an arithmetic progression of $`g_k+2`$ indices gives a Ramsey sample for $`k=2,3`$. For all $`k\ge11`$, every sample of at most $`Q+41=2k^2+2k+42`$ points is Ramsey.
+
+*Proof uses an imported input. Derived in sections on jet criteria, confluence and sharp cardinality results; assumes the imported classification and, for radius part, a cited radius theorem.*
+
+**Proposition** (Certified ranks) · `prop:cert`
+
+> For every integer $`2\le k\le11`$, take $`a_i=10^{i-1}`$. The additive nodes are distinct, $`\det M_k(a)\ne0`$, and $`T_k`$ is not in the row span of $`M_k^+(a)`$.
+
+**Proposition** (Interior deletions) · `prop:deletion`
+
+> Let $`k\in\lbrace 2,3\rbrace`$ and $`g=Q+4k-3`$. For $`1\le j\le g`$, the sample
+>
+> ```math
+> S_j=\lbrace 0,1,\ldots,g+1\rbrace \setminus\lbrace j\rbrace
+> ```
+>
+> is Ramsey.
+
+**Corollary** (Explicit orbits)
+
+> Let $`z_j=\exp(i2^{(j-1)/k})`$ and $`w_j=1/\sqrt{k}`$. On this explicit orbit on the unit sphere of $`\mathbb R^{2k}`$ the conclusions of Theorem \[thm:main\] hold.
+
+**Corollary** (Local and fixed-radius versions)
+
+> For $`2\le k\le11`$ every relatively open nonempty patch of the product torus of \[eq:orbit\] contains an inclusion-minimal non-Ramsey sample of $`g_k+1`$ points. For $`k=2,3`$ it also contains a Ramsey sample of the same size. Moreover, assuming the radius theorem cataloged in \[radius\], all the thresholds and positive/negative sample assertions of Theorem \[thm:main\] hold for the corresponding Ramsey problem on sufficiently high-dimensional spheres of any prescribed radius $`R'\gt R`$.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
 
 ### mixed_ramsey_research
 
@@ -21703,6 +21895,86 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 4 lemmas, 2 remarks.</sub>
 
+### ramsey_link_profiles
+
+**Ramsey graphs with prescribed clique-link budgets — A simultaneous phase diagram and chordal counting rigidity** — [`paper.tex`](packages/combinatorics/ramsey_link_profiles/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/ramsey_link_profiles/README.md).
+
+**Theorem** (Simultaneous local and global phase diagram) · `thm:main`
+
+> Fix $`\delta\gt 0`$ and $`B\gt 0`$. Suppose each local budget is an integer satisfying $`t^\delta\le D_j\le t^B`$, and each global budget is positive and satisfies
+>
+> ```math
+> X_k:=\bigl(T_k p^{-\binom{k}{2}}\bigr)^{1/k}\ge t^{k-1+\delta}.
+> ```
+>
+> Let
+>
+> ```math
+> M=\min\left\lbrace A_s,\ \min_{j\in J}D_jp^{-j},\ \min_{k\in I}X_k\right\rbrace .
+> ```
+>
+> Empty minima are omitted. Define the exact Ramsey deficit
+>
+> ```math
+> \rho_s(t)=\max\left\lbrace 1,\frac{A_s}{r(s,t)-1}\right\rbrace .
+> ```
+>
+> There are positive constants $`a,C`$, depending at most on $`s,\delta,B`$, such that uniformly over all admissible budgets and sufficiently large $`t`$,
+>
+> ```math
+> \frac{a M}{\rho_s(t)}\le \mathcal R_s(t;D,T)\le C M\ell^{s-2}.
+> ```
+>
+> In particular, assuming the catalogued family 170,
+>
+> ```math
+> \boxed{\mathcal R_s(t;D,T)=M(\log t)^{o(1)}.}
+> ```
+>
+> The $`o(1)`$ is uniform in the budgets for fixed $`s,\delta,B`$.
+
+*Proof uses an imported input. Proved in the upper and lower bound sections; assumes the printed Ramsey estimates of OpenAI family 170 as input.*
+
+**Corollary** (Explicit exponents) · `cor:exponents`
+
+> If $`D_j=t^{b_j}L^{d_j+o(1)}`$ and $`T_k=t^{u_k}L^{v_k+o(1)}`$ satisfy the hypotheses, form the following pairs of exponents:
+>
+> ```math
+> (s-1,-(s-2)),\quad (b_j+j,d_j-j),\quad
+>  \left(\frac{u_k+\binom{k}{2}}{k},\frac{v_k-\binom{k}{2}}{k}\right).
+> ```
+>
+> Let $`(a,b)`$ be their lexicographic minimum. Then $`\mathcal R_s=t^a L^{b+o(1)}`$.
+
+**Corollary** (Degree-constrained Ramsey and edge budget)
+
+> For $`t^\delta\le D\le t^B`$, the largest $`K_s`$\-free graph with $`\alpha\lt t`$ and maximum degree at most $`D`$ has order
+>
+> ```math
+> \min\lbrace t^{s-1}/L^{s-2},\ Dt/L\rbrace \,L^{o(1)}.
+> ```
+>
+> If instead the only extra cap is $`e(G)\le E`$ with $`(2E/p)^{1/2}\ge t^{1+\delta}`$, the largest order is
+>
+> ```math
+> \min\lbrace t^{s-1}/L^{s-2},\ (2Et/L)^{1/2}\rbrace \,L^{o(1)}.
+> ```
+
+**Theorem** (Chordal counting rigidity) · `thm:chordal`
+
+> Let $`G_t`$ be any sequence of $`K_s`$\-free graphs with $`\alpha(G_t)\lt t`$ and order $`n=n(t)=A_s L^{o(1)}`$. For every fixed chordal graph $`H`$ with $`\omega(H)\le s-1`$, writing $`h=|V(H)|`$ and $`e=|E(H)|`$, we have
+>
+> ```math
+> \boxed{\mathop{\mathrm{inj}}(H,G_t)=n^h p^e L^{o(1)}
+>  =t^{(s-1)h-e}L^{e-(s-2)h+o(1)}.}
+> ```
+>
+> The same conclusion, with $`n`$ replaced by $`|U_t|`$, holds inside every induced set $`U_t\subseteq V(G_t)`$ of size $`|U_t|=A_s L^{o(1)}`$. No assumption of quasirandomness, regularity, or a particular flag construction is needed. The catalog implies existence of such sequences; the rigidity implication itself uses only the classical upper bounds and Shearer's estimate.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
 ### ramsey_metric_universality
 
 **Universality of Euclidean Ramsey metric cones — Linear sections, polyhedral realization, and spherical affine rigidity** — [`paper.tex`](packages/combinatorics/ramsey_metric_universality/paper.tex)
@@ -21811,6 +22083,59 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
+
+### ramsey_orbit_exact_2026-12-02
+
+**Symmetry is the only obstruction at the critical size — An exact Euclidean Ramsey classification for two independent rotations** — [`paper.tex`](packages/combinatorics/ramsey_orbit_exact_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/ramsey_orbit_exact_2026-12-02/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported classification, \[classification\]) `thm:input`.
+
+**Theorem** (Complete two-phase classification) · `thm:main`
+
+> Under the tensor classification in \[classification\], the following equivalence holds:
+>
+> ```math
+> A_S\text{ is Ramsey}\quad\Longleftrightarrow\quad
+>  \begin{cases}
+>  |S|\le18,\quad\text{or}\\
+>  |S|=19\ \text{and }S\text{ is not centrally symmetric}.
+>  \end{cases}
+> ```
+
+*Proof uses an imported input. Combined lemmas prove it, ending "proves the theorem in every case"; rests on the imported tensor classification.*
+
+**Corollary** (Exact minimal obstructions) · `cor:min`
+
+> A nonempty finite sample is inclusion-minimal non-Ramsey precisely when either
+>
+> **1\.** its index set has size 19 and is centrally symmetric, or
+>
+> **2\.** its index set has size 20 and none of its 19-subsets is centrally symmetric.
+>
+> Both types exist. In particular the least integer $`h`$ such that a finite sample is Ramsey whenever all its nonempty subsets of size at most $`h`$ are Ramsey is $`h=20`$.
+
+**Corollary** (A concrete orbit with exact dichotomy)
+
+> The conclusion holds on the unit sphere for $`a=b=1/\sqrt2`$, $`z=e^{i}`$ and $`w=e^{i\sqrt2}`$. On this very same orbit both types of minimal obstruction occur.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported classification, \[classification\]) · `thm:input`
+
+> Let $`X=\lbrace x_i\rbrace \subset\mathbb R^d`$ affinely span $`\mathbb R^d`$, $`d\ge1`$, $`v_i=(1,x_i)^T`$, $`F=\mathbb Q((x_i)_j:i,j)`$, $`B=F\otimes_\mathbb Q F`$ and $`\mu:B\to F`$ be multiplication. Then $`X`$ is Ramsey if and only if there exists $`P\in\mathop{\mathrm{Mat}}_{d+1}(B)`$ with
+>
+> ```math
+> (v_i\otimes1)^TP(1\otimes v_i)=0\quad\text{for all }i,
+>  \qquad \mu(P_{jk})=\delta_{jk}\quad(1\le j,k\le d).
+> ```
+>
+> No conditions on the multiplied constant row and column are imposed separately.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 7 lemmas.</sub>
 
 ### ramsey_phase_extension
 
@@ -22046,6 +22371,79 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `paper.tex`, not listed: 6 lemmas.</sub>
+
+### ramsey_spectrahedral
+
+**Spectrahedral universality in Euclidean Ramsey theory — Encoding arbitrary semidefinite constraints by finite spherical configurations** — [`paper.tex`](packages/combinatorics/ramsey_spectrahedral/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/ramsey_spectrahedral/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported tensor criterion) `thm:import`.
+
+**Theorem** (Matrix-valued realization) · `thm:main`
+
+> Let $`A_1,\ldots,A_q\in\mathop{\mathrm{Sym}}_n(\mathbb R_{\mathrm{alg}})`$, where $`n\ge1`$, $`q\ge0`$, and let
+>
+> ```math
+> S=\lbrace H\in\mathop{\mathrm{Sym}}_n(\mathbb R):\mathop{\mathrm{tr}}(A_iH)=0\ (1\le i\le q)\rbrace .
+> ```
+>
+> For any real transcendental $`t`$, there is an explicitly specified full-affine-span finite set $`X\subset\mathbb R^{d}`$, with $`m=3n`$ and $`d=mn=3n^2`$, on the sphere of radius $`\sqrt n`$ centered at zero, such that
+>
+> ```math
+> \begin{aligned}
+> \mathcal C(X)&=\lbrace H\otimes I_m:H\succ0\rbrace ,\\
+>  \mathcal R(X)&=\lbrace H\otimes I_m:H\in S,\ H\succ0\rbrace .
+> \end{aligned}
+> ```
+>
+> The coordinates of $`X`$ belong to $`K(t)`$ for a finite real number field $`K`$ determined by the algebraic data. One can take
+>
+> ```math
+> |X|\le 1+d+\binom{d+1}{2}-\binom{n+1}{2}
+>  +(q+1)m\,2^{\lceil\log_2(m+1)\rceil}.
+> ```
+>
+> If $`S`$ meets the positive-definite cone, the closure of $`\mathcal R(X)`$ equals $`\lbrace H\otimes I_m:H\in S,\ H\succeq0\rbrace`$.
+
+*Proof uses an imported input. Proof section on realization theorem ends "concludes the proof"; uses imported tensor criterion for Ramsey configurations.*
+
+**Theorem** (Spectrahedral universality) · `thm:univ`
+
+> Every nonzero pointed spectrahedral cone $`C`$ given by real algebraic data is linearly isomorphic, in its linear span, to $`\overline{\mathcal R(X)}`$ for a full-affine-span finite spherical configuration $`X`$. The isomorphism takes $`\mathop{\mathrm{relint}} C`$ exactly to $`\mathcal R(X)`$. The configuration can be chosen to be Ramsey in its original metric, with coordinates of transcendence degree at most one over $`\mathbb Q`$.
+
+*Proof uses an imported input. Proved in section on universality without strict feasibility, reducing to the main theorem; inherits the imported tensor criterion assumption.*
+
+**Corollary** (Compact spectrahedron sections) · `cor:spectrahedron`
+
+> Every nonempty bounded spectrahedron
+>
+> ```math
+> P=\lbrace x\in\mathbb R^k: A_0+\textstyle\sum_j x_j A_j\succeq0\rbrace
+> ```
+>
+> with real algebraic coefficients is affinely isomorphic to an affine hyperplane section of a closed Ramsey metric cone. The relative interior of $`P`$ corresponds precisely to the positive-definite Ramsey metrics in that section.
+
+**Corollary** (Rational coordinate functions) · `cor:rational`
+
+> If the matrices $`A_i`$ in Theorem \[thm:main\] have rational entries, its conclusion can also be realized with coordinates in $`\mathbb Q(t)`$, at the expense of replacing $`m=3n`$ by $`m=12n`$ and $`d=mn`$ in the point bound and in the tensor-product metrics.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported tensor criterion) · `thm:import`
+
+> $`X`$ is Ramsey if and only if there exists $`P\in\mathop{\mathrm{Mat}}_{d+1}(B_F)`$ such that
+>
+> ```math
+> (p_i\otimes1)^TP(1\otimes p_i)=0\quad\text{for every }i,
+>  \qquad \mu_F(P_{ab})=\delta_{ab}\quad(1\le a,b\le d).
+> ```
+>
+> There is no prescribed target on the affine row and column.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
 
 ### ramsey_spectrahedral_universality
 
