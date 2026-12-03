@@ -84,7 +84,7 @@ def twice (q : PTm n) : PTm n := multiply (fraction two one) q
 def totalError (C N k : PTm n) : PTm n :=
   add (fraction one (unit (logPrecision N k))) (twice (error C (unit k)))
 
-private theorem real_twice_at (z : PTm n) :
+theorem real_twice_at (z : PTm n) :
     Γ ⊢[PRAAx] fstT (realTwice z) ≐ twice (fstT z) := by
   let c := fraction (two : PTm n) one
   let x := fstT z
