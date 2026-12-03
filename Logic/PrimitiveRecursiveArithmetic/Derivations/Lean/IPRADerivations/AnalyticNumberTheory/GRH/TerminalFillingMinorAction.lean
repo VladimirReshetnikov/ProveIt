@@ -146,7 +146,7 @@ theorem minor_product (A B P Q b h : PTm n)
     (equal_values_of_recode_equal _ _ recoded)
 
 private theorem selected_column_minor (A P b h u : PTm n)
-    (hP : Γ ⊢[PRAAx] selectionIn P h b) (hb : Γ ⊢[PRAAx] le one b) :
+    (hP : Γ ⊢[PRAAx] selectionIn P h b) :
     Γ ⊢[PRAAx] scalarDet (selectedColumns (rowSelectionTable A P h b) b h u) h ≐
       scalarDet (minorTable A P (digitRows b h u) b h) h := by
   refine scalar_det_congr _ _ h (.allI (.impI (.allI (.impI ?_))))
@@ -162,12 +162,13 @@ private theorem selected_column_minor (A P b h u : PTm n)
   have ps : Δ ⊢[PRAAx] selectionIn P' h' b' := by
     simpa only [Δ, P', h', b', Fm.shift, Syn.shift, subst_selectionIn, List.map_cons] using hP.shift.shift.wk.wk
   let j := Foundations.RuntimePermutationWords.digit b' u' (var 0)
-  have bound : Δ ⊢[PRAAx] lt j b' := dg_lt
-    (Common.pos_of_one_le (Order.shift_one_le (Order.shift_one_le hb)).wk.wk) (var 0) u'
+  have hpi := selection_in_at ps hi
+  have hb : Δ ⊢[PRAAx] le one b' := lt_of_le_of_lt (zero_le _) hpi
+  have bound : Δ ⊢[PRAAx] lt j b' := dg_lt (Common.pos_of_one_le hb) (var 0) u'
   have col : Δ ⊢[PRAAx] entry (digitRows b' h' u') (var 0) ≐ j := digit_rows_at b' u' hj
   have lhs := (selected_columns_lookup (rowSelectionTable A' P' h' b') b' h' u' (var 1) (var 0) hi hj).eqTrans
     (row_selection_at A' P' hi bound)
-  have rhs := (minor_at A' P' (digitRows b' h' u') b' h' (var 1) (var 0) hi hj (selection_in_at ps hi)).eqTrans
+  have rhs := (minor_at A' P' (digitRows b' h' u') b' h' (var 1) (var 0) hi hj hpi).eqTrans
     (recode_congr (cell_congr (.eqRefl A') (.eqRefl _) col))
   simpa only [Δ, A', P', b', h', u', Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one,
     subst_selectedColumns, subst_rowSelectionTable, subst_minorTable, subst_digitRows] using
@@ -175,13 +176,13 @@ private theorem selected_column_minor (A P b h u : PTm n)
 
 /-- The summand of an increasing intermediate selection is the product of its two actual filling minors. -/
 theorem minor_product_summand (A B P Q b h u : PTm n)
-    (hP : Γ ⊢[PRAAx] selectionIn P h b) (hb : Γ ⊢[PRAAx] le one b)
+    (hP : Γ ⊢[PRAAx] selectionIn P h b)
     (inc : Γ ⊢[PRAAx] increasingWordBit b h u ≐ one) :
     let I := digitRows b h u
     Γ ⊢[PRAAx] inst2 groupedBody u (orderedData (rowSelectionTable A P h b) (columnSelectionTable B Q b h) b h) ≐
       qmul (scalarDet (minorTable A P I b h) h) (scalarDet (minorTable B I Q b h) h) :=
   (grouped_body_kept (rowSelectionTable A P h b) (columnSelectionTable B Q b h) b h u inc).eqTrans
-    (qmul_congr (selected_column_minor A P b h u hP hb) (.eqRefl _))
+    (qmul_congr (selected_column_minor A P b h u hP) (.eqRefl _))
 
 theorem minor_product_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 6
     (selectionIn (var 2) (var 5) (var 4) ⟶ selectionIn (var 3) (var 5) (var 4) ⟶
