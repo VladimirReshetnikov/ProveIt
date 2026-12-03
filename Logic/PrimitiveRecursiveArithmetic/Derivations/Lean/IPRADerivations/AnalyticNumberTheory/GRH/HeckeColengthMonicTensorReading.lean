@@ -44,7 +44,7 @@ private theorem eval_one_le (q : PTm k) (e : Fin k → ℕ) (hq : 0 < termValue 
 noncomputable def residueMonicPolynomial (q d F : ℕ) : (ZMod q)[X] :=
   Polynomial.X^d + residueWordPolynomial q d F
 
-private theorem read_full_monic_coefficient (q d F : PTm k) (e : Fin k → ℕ)
+theorem read_full_monic_coefficient (q d F : PTm k) (e : Fin k → ℕ)
     (hq : 1 < termValue q e) (hF : termValue F e < termValue (pw q d) e) (j : ℕ) :
     (termValue (coef q (fullWord q d F) (num j)) e : ZMod (termValue q e)) =
       (residueMonicPolynomial (termValue q e) (termValue d e) (termValue F e)).coeff j := by
