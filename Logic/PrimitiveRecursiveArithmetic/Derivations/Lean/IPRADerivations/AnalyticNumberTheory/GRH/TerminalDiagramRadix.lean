@@ -195,19 +195,25 @@ def originalMarkingIndependent (D P d count : PTm k) (e : Fin k → ℕ) : Prop 
     markingPolynomial (entry (diagramPolynomials D P d count) (num i.val)) d e
       (diagram_labels_in D P d count e i))
 
+theorem diagram_radix_gt_one (D d : PTm k) (e : Fin k → ℕ) : 1 < termValue (diagramRadix D d) e :=
+  (holds_lt _ _ e).1 (naturalTerms_sound (diagram_radix_positive (Γ := []) D d) e (by simp))
+
+theorem marked_degree_budget (D P d count : PTm k) (e : Fin k → ℕ) (i : Fin (termValue count e)) :
+    markingDegreeBound (entry (diagramPolynomials D P d count) (num i.val)) d e <
+      termValue (diagramRadix D d) e := by
+  rw [← marking_degree_read _ d e]
+  have h : ([] : List (Fm PTm k)) ⊢[PRAAx] lt (num i.val) count ⟶
+      lt (markingDegree (entry (diagramPolynomials D P d count) (num i.val)) d) (diagramRadix D d) :=
+    .impI (marked_degree_lt_radix D P d count (num i.val) Prf.hyp0)
+  exact (holds_lt _ _ e).1 (naturalTerms_sound h e (by simp)
+    ((holds_lt _ _ e).2 (by simpa only [eval_numeral] using i.isLt)))
+
 /-- The marked rank holds at the computed radix in the standard natural-number model. -/
 theorem diagram_rank_holds (D P d count : PTm k) (e : Fin k → ℕ)
     (hi : originalMarkingIndependent D P d count e) :
-    naturalTerms.Holds (markedFullRank D P (diagramRadix D d) d count) e := by
-  refine marked_full_rank_holds D P (diagramRadix D d) d count e (diagram_labels_in D P d count e) ?_ ?_ hi
-  · exact (holds_lt _ _ e).1 (naturalTerms_sound (diagram_radix_positive (Γ := []) D d) e (by simp))
-  · intro i
-    rw [← marking_degree_read _ d e]
-    have h : ([] : List (Fm PTm k)) ⊢[PRAAx] lt (num i.val) count ⟶
-        lt (markingDegree (entry (diagramPolynomials D P d count) (num i.val)) d) (diagramRadix D d) :=
-      .impI (marked_degree_lt_radix D P d count (num i.val) Prf.hyp0)
-    exact (holds_lt _ _ e).1 (naturalTerms_sound h e (by simp)
-      ((holds_lt _ _ e).2 (by simpa only [eval_numeral] using i.isLt)))
+    naturalTerms.Holds (markedFullRank D P (diagramRadix D d) d count) e :=
+  marked_full_rank_holds D P (diagramRadix D d) d count e (diagram_labels_in D P d count e)
+    (diagram_radix_gt_one D d e) (marked_degree_budget D P d count e) hi
 
 /-- At a fixed valuation, construct the object proof of this marked rank at the substituted numerals. -/
 theorem prove_diagram_rank_at_numerals (D P d count : PTm k) (e : Fin k → ℕ)
