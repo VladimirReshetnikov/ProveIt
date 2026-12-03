@@ -89,7 +89,7 @@ private theorem sample_cost_positive (H a b tpos tneg den B : PTm n) :
   dsimp only [sampleCost, s, x, y]
   ipra_ring
 
-private theorem weighted_decay (N K p a b tpos tneg den d t : PTm n)
+theorem weighted_decay (N K p a b tpos tneg den d t : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le one den)
     (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a))
     (ht : Γ ⊢[PRAAx] le (unit (d*t)) N) :
