@@ -153,11 +153,11 @@ ipra_subst cutoffTable [MasterCertificate.subst_sequence, subst_pairT, subst_ret
 private theorem shift_scan (y : PTm n) : Syn.shift (scanBound y) = scanBound (Syn.shift y) :=
   subst_scanBound _ _
 
-private theorem shift_retainedCount (y : PTm n) :
+theorem shift_retainedCount (y : PTm n) :
     Syn.shift (retainedCount y) = retainedCount (Syn.shift y) :=
   subst_retainedCount _ _
 
-private theorem shift_cutoffTable (y : PTm n) :
+theorem shift_cutoffTable (y : PTm n) :
     Syn.shift (cutoffTable y) = cutoffTable (Syn.shift y) :=
   subst_cutoffTable _ _
 

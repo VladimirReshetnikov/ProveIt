@@ -387,7 +387,8 @@ abbrev weightedGap (D d t : PTm k) : Fm PTm k :=
   le (D + primeWeightUpper D b) (primeWeightLower D a + primeWeightLower D a + budget) ⋏
   le (primeWeightUpper D a + primeWeightUpper D a) (primeWeightLower D b + budget)
 
-private theorem ratio_of_weight_bounds {D X Y low high R : PTm k}
+/-- Clear the common positive power in a raw ratio certified by dyadic weights. -/
+theorem ratio_of_weight_bounds {D X Y low high R : PTm k}
     (hD : Γ ⊢[PRAAx] le (succ zero) D) (hX : Γ ⊢[PRAAx] le (pw X D) (pw (num 2) high))
     (hY : Γ ⊢[PRAAx] le (pw (num 2) low) (pw Y D))
     (hgap : Γ ⊢[PRAAx] le high (low + R * D)) : Γ ⊢[PRAAx] le X (Y * pw (num 2) R) := by
