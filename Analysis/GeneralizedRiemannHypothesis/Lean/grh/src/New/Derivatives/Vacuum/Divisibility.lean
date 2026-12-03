@@ -153,6 +153,37 @@ lemma isIntegralAbove_of_finiteImage_mem (hp_not_dvd : ¬p ∣ P.q₁ s) {y : n 
         simpa using congrArg (fun x : 𝔸f (P.E s) ↦ Valued.v (x w)) h_global
     _ ≤ 1 := mul_le_one' hα (by simpa using hy i w hw)
 
+/-- A level-one theta-product factorization with integral residual
+series gives the normal form at a non-split prime. -/
+theorem exists_hasNormalForm_jetSeries_of_thetaProd [Fintype n] [DecidableEq n]
+    {ε : n → ℤˣ} {V : Space (E P s) n ε} [PadicPlace p]
+    (hp_nonsplit : chiK P.d p ≠ 1) {f : 𝒮 V} {c : ℂ} (hc : ‖ιₚ c‖ ≤ 1)
+    {J : Type} [Fintype J] {u : J → n → P.E s} {m : J → ℕ}
+    (h_resolution : IsResolution u m)
+    (hu : ∀ j, finiteImage (u j) ∈
+      integralAfter (1 : 𝓞 P.K) fun w : FinPlace (P.E s) ↦ ↑p ∈ w.asIdeal)
+    {H : MvPowerSeries (InfinitePlace (P.E s) × n) ℂ_[p]}
+    (hH : H ∈ P.cmCurve.multiSeriesRing (daggerForms u))
+    (h_series : (V.jetSeries (P.areaScale / P.cmPeriod) f).map ιₚ =
+      P.cmCurve.thetaProd (daggerForms u) m * H) :
+    ∃ (ϖ : ℂ_[p]) (l : ℕ → ℕ → valRingCp p), ‖ϖ‖ = p ^ (-varpiValuation P.d p) ∧
+      HasNormalForm (partnerExponents P.d p) (P.partner s p) ϖ l
+        ((V.jetSeries (c * P.jetScale s) f).map ιₚ) := by
+  -- A resolution writes the series as a theta product times an integral series; such series have
+  -- the normal form, and scaling by a `p`-integral number keeps it.
+  have hp_not_dvd : ¬p ∣ P.q₁ s := fun h_dvd ↦
+    hp_nonsplit (P.chiK_eq_one_of_dvd Fact.out h_dvd)
+  obtain ⟨ϖ, l, hϖ, -, h_normalForm_thetaProd⟩ := P.exists_hasNormalForm s hp_nonsplit
+  have h_integral (j : J) : ∀ i : n, IsIntegralAbove p (u j i) :=
+    isIntegralAbove_of_finiteImage_mem hp_not_dvd (hu j)
+  have h_scale : ‖ιₚ (c * P.periodFactor s)‖ ≤ 1 := by
+    rwa [map_mul, norm_mul, P.norm_iota_periodFactor_eq_one s hp_not_dvd, mul_one]
+  have h_factor : c * P.jetScale s = c * P.periodFactor s * (P.areaScale / P.cmPeriod) := by
+    rw [jetScale, mul_assoc, mul_div_assoc]
+  rw [h_factor, V.jetSeries_mul_eq_rescale, map_rescale, h_series]
+  exact ⟨ϖ, _, hϖ,
+    (h_normalForm_thetaProd u m h_resolution h_integral H hH).rescale ⟨_, h_scale⟩⟩
+
 /-- **Normal form at a non-split prime.** Let `V` be a standard hermitian space over the cyclotomic
 extension `E = P.E s` of `ℚ(√-d)` (`IsStd`: all signs are `+1` and the adelic point is the identity
 matrix), and let `p` be non-split: the character `chiK` of `ℚ(√-d)` is not `1` at `p`. Let `f` be
@@ -173,24 +204,10 @@ theorem exists_hasNormalForm_jetSeries [Fintype n] [DecidableEq n] {ε : n → �
     ∃ (ϖ : ℂ_[p]) (l : ℕ → ℕ → valRingCp p), ‖ϖ‖ = p ^ (-varpiValuation P.d p) ∧
       HasNormalForm (partnerExponents P.d p) (P.partner s p) ϖ l
         ((V.jetSeries (c * P.jetScale s) f).map ιₚ) := by
-  -- A resolution writes the series as a theta product times an integral series; such series have
-  -- the normal form, and scaling by a `p`-integral number keeps it.
-  have hp_not_dvd : ¬p ∣ P.q₁ s := fun h_dvd ↦
-    hp_nonsplit (P.chiK_eq_one_of_dvd Fact.out h_dvd)
-  obtain ⟨ϖ, l, hϖ, -, h_normalForm_thetaProd⟩ := P.exists_hasNormalForm s hp_nonsplit
-  obtain ⟨J, _, u, m, h_resolution, hu, H, hH, h_theta⟩ :=
+  obtain ⟨J, _, u, m, h_resolution, hu, H, hH, h_factor⟩ :=
     exists_jetSeries_map_eq_thetaProd_pow_mul (N := 1) one_ne_zero (by simp) hf
-  have h_integral (j : J) : ∀ i : n, IsIntegralAbove p (u j i) :=
-    isIntegralAbove_of_finiteImage_mem hp_not_dvd (hu j)
-  have h_series : (V.jetSeries (P.areaScale / P.cmPeriod) f).map ιₚ =
-      P.cmCurve.thetaProd (daggerForms u) m * H := by simpa using h_theta
-  have h_scale : ‖ιₚ (c * P.periodFactor s)‖ ≤ 1 := by
-    rwa [map_mul, norm_mul, P.norm_iota_periodFactor_eq_one s hp_not_dvd, mul_one]
-  have h_factor : c * P.jetScale s = c * P.periodFactor s * (P.areaScale / P.cmPeriod) := by
-    rw [jetScale, mul_assoc, mul_div_assoc]
-  rw [h_factor, V.jetSeries_mul_eq_rescale, map_rescale, h_series]
-  exact ⟨ϖ, _, hϖ,
-    (h_normalForm_thetaProd u m h_resolution h_integral H hH).rescale ⟨_, h_scale⟩⟩
+  exact exists_hasNormalForm_jetSeries_of_thetaProd hp_nonsplit hc h_resolution hu hH
+    (by simpa using h_factor)
 
 variable [Fintype n] [DecidableEq n] [PadicPlace p] {n' : Type} [Fintype n'] [DecidableEq n']
   {κ : P.Φ s → ℕ → ℕ}
