@@ -65,13 +65,11 @@ private theorem size_growth (C R k : PTm n) (hR : Γ ⊢[PRAAx] le one R) :
     · exact size_growth_step _ _ _ (Order.shift_one_le hR).wk Prf.hyp0
   simpa only [subst_sizeGrowth,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE k
 
-/-- The true coefficient sum controls the literal Gaussian Horner value on
-any integer-radius disk. Only the usual coefficient-length power occurs. -/
-theorem evaluation_l1_bound (C z L R A B : PTm n) (hL : Γ ⊢[PRAAx] length C ≐ L)
+/-- Clear the L1 coefficient bound against the literal Horner size budget. -/
+theorem size_l1_cleared (C L R A B : PTm n) (hL : Γ ⊢[PRAAx] length C ≐ L)
     (hR : Γ ⊢[PRAAx] le one R) (hB : Γ ⊢[PRAAx] le one B)
-    (hC : Γ ⊢[PRAAx] rationalLE (coefficientNorm C) (fraction A B))
-    (hz : Γ ⊢[PRAAx] bounded z R one) : Γ ⊢[PRAAx]
-    bounded (evaluate C z) (pw R L*A) B := by
+    (hC : Γ ⊢[PRAAx] rationalLE (coefficientNorm C) (fraction A B)) :
+    Γ ⊢[PRAAx] le (size C R (length C)*B) ((pw R L*A)*denominator C) := by
   let k := length C
   have total := GaussianRationalMetric.comparison_to_cleared _ _ _ _ _ _
     (GaussianRationalUnitDiskHornerNorm.prefix_represents C k (le_refl _))
@@ -81,14 +79,21 @@ theorem evaluation_l1_bound (C z L R A B : PTm n) (hL : Γ ⊢[PRAAx] length C �
     le_congr (mul_comm _ _) (by ipra_ring) (le_mul_mono (le_refl B) growth)
   have hpow : Γ ⊢[PRAAx] pw R k ≐ pw R L := by
     ipra_congr (pw (var 0) (var 1) : PTm 2) with [.eqRefl R,hL]
-  have cleared : Γ ⊢[PRAAx] le (size C R k*B) ((pw R L*A)*denominator C) :=
-    le_trans hmul
+  exact le_trans hmul
       (le_congr (.eqRefl _)
         ((by ipra_ring : Γ ⊢[PRAAx] pw R k*(A*denominator C) ≐ (pw R k*A)*denominator C).eqTrans
           (congrMul (congrMul hpow (.eqRefl A)) (.eqRefl _)))
         (le_mul_mono (le_refl (pw R k)) total))
-  exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ (denominator_positive C) hB cleared
-    (size_prefix C R z k hz (le_refl _))
+
+/-- The true coefficient sum controls the literal Gaussian Horner value on
+any integer-radius disk. Only the usual coefficient-length power occurs. -/
+theorem evaluation_l1_bound (C z L R A B : PTm n) (hL : Γ ⊢[PRAAx] length C ≐ L)
+    (hR : Γ ⊢[PRAAx] le one R) (hB : Γ ⊢[PRAAx] le one B)
+    (hC : Γ ⊢[PRAAx] rationalLE (coefficientNorm C) (fraction A B))
+    (hz : Γ ⊢[PRAAx] bounded z R one) : Γ ⊢[PRAAx]
+    bounded (evaluate C z) (pw R L*A) B :=
+  GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ (denominator_positive C) hB
+    (size_l1_cleared C L R A B hL hR hB hC) (size_prefix C R z (length C) hz (le_refl _))
 
 /-- Positive dyadic denominator multiplied by the literal denominator of
 the computed leading-coefficient L1 norm. -/
@@ -102,7 +107,8 @@ theorem error_denominator_positive (S bound t : PTm n) :
     Γ ⊢[PRAAx] le one (errorDenominator S bound t) :=
   positive_product _ _ (RationalArgmin.denominator_positive _) (GaussianFactorBudget.power_positive _ _ (le_succ_self one))
 
-private theorem lead_budget_fraction (S bound t : PTm n) :
+/-- The whole split coefficient tolerance, with its exact cleared denominator. -/
+theorem lead_budget_fraction (S bound t : PTm n) :
     Γ ⊢[PRAAx] multiply (qL1 (lead S bound)) (GaussianFactorBudget.eta one (pw two t)) ≐
       fraction (numerator (qL1 (lead S bound))) (errorDenominator S bound t) := by
   let a := qL1 (lead S bound)

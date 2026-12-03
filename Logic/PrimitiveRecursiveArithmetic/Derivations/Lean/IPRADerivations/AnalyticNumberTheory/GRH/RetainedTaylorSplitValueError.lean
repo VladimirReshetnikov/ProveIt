@@ -137,18 +137,17 @@ private theorem leading_bound (q b J k : PTm n)
     (coefficient_bound q b J (coefficientPrecisionFor q J k) (monus N (succ i)) hq hb)
   exact GaussianRationalL1Algebra.qL1_of_bounded _ _ _ (le_refl one) h
 
-/-- This is the original split stage and the original scheduled table,
-with the same half of the dyadic error budget as the paper. -/
-theorem scheduled_error (q b J k z : PTm n)
+/-- The unchanged split stage pays the cleared coefficient budget on
+the integer disk of radius `anchor J + 1`. -/
+theorem scheduled_budget (q b J k : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hb : Γ ⊢[PRAAx] lt b (count q))
     (hs : let T := entry (block q) b
-      Γ ⊢[PRAAx] NonprincipalExponentTaylorSplit.status (sndT T) q (fstT T) J k ≐ one)
-    (hz : Γ ⊢[PRAAx] bounded z (succ (anchor J)) one) :
+      Γ ⊢[PRAAx] NonprincipalExponentTaylorSplit.status (sndT T) q (fstT T) J k ≐ one) :
     let T := entry (block q) b
     let S := source (sndT T) q (fstT T) J (succ k)
     let B := horizon q J (succ k)
-    Γ ⊢[PRAAx] distanceBounded (evaluate S z)
-      (evaluate (GaussianTaylorSplitCore.returnedPolynomial S B (splitStage q J k)) z) one (unit (succ k)) := by
+    Γ ⊢[PRAAx] le (errorNumerator S B (succ (anchor J))*unit (succ k))
+      (one*errorDenominator S B (splitStage q J k)) := by
   let T := entry (block q) b
   let S := source (sndT T) q (fstT T) J (succ k)
   let B := horizon q J (succ k)
@@ -180,18 +179,38 @@ theorem scheduled_error (q b J k z : PTm n)
   have hbin : Γ ⊢[PRAAx] le G (unit u) :=
     le_trans (le_trans (Common.le_add_monus G one) (add_le_add_right _ Common.one_le_two))
       (GaussianRootSchedule.binary_length_correct _).andE₁
-  have pay : Γ ⊢[PRAAx] le (errorNumerator S B R*unit (succ k)) (one*errorDenominator S B t) := by
-    have hmul := mul_le_mul_right (unit (succ k))
-      (le_trans base (mul_le_mul_right (denominatorOf c) hbin))
-    have reorder : Γ ⊢[PRAAx] (unit u*denominatorOf c)*unit (succ k) ≐
-        one*(denominatorOf c*(pw two (succ k)*pw two u)) := by
-      change Γ ⊢[PRAAx] (pw two u*denominatorOf c)*pw two (succ k) ≐ _
-      ipra_ring
-    have eq : Γ ⊢[PRAAx] (unit u*denominatorOf c)*unit (succ k) ≐ one*errorDenominator S B t :=
-      reorder.eqTrans (congrMul (.eqRefl _) (congrMul (.eqRefl _) (pw_add two (succ k) u).eqSymm))
-    exact le_congr (.eqRefl _) eq hmul
-  exact distance_radius_mono _ _ _ _ _ _ (error_denominator_positive S B t) (unit_positive (succ k)) pay
-    (buffer_error S B t z R (source_length _ _ _ _ _) htag hR hz)
+  have hmul := mul_le_mul_right (unit (succ k))
+    (le_trans base (mul_le_mul_right (denominatorOf c) hbin))
+  have reorder : Γ ⊢[PRAAx] (unit u*denominatorOf c)*unit (succ k) ≐
+      one*(denominatorOf c*(pw two (succ k)*pw two u)) := by
+    change Γ ⊢[PRAAx] (pw two u*denominatorOf c)*pw two (succ k) ≐ _
+    ipra_ring
+  have eq : Γ ⊢[PRAAx] (unit u*denominatorOf c)*unit (succ k) ≐ one*errorDenominator S B t :=
+    reorder.eqTrans (congrMul (.eqRefl _) (congrMul (.eqRefl _) (pw_add two (succ k) u).eqSymm))
+  exact le_congr (.eqRefl _) eq hmul
+
+/-- This is the original split stage and the original scheduled table,
+with the same half of the dyadic error budget as the paper. -/
+theorem scheduled_error (q b J k z : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hb : Γ ⊢[PRAAx] lt b (count q))
+    (hs : let T := entry (block q) b
+      Γ ⊢[PRAAx] NonprincipalExponentTaylorSplit.status (sndT T) q (fstT T) J k ≐ one)
+    (hz : Γ ⊢[PRAAx] bounded z (succ (anchor J)) one) :
+    let T := entry (block q) b
+    let S := source (sndT T) q (fstT T) J (succ k)
+    let B := horizon q J (succ k)
+    Γ ⊢[PRAAx] distanceBounded (evaluate S z)
+      (evaluate (GaussianTaylorSplitCore.returnedPolynomial S B (splitStage q J k)) z) one (unit (succ k)) := by
+  let T := entry (block q) b
+  let S := source (sndT T) q (fstT T) J (succ k)
+  let B := horizon q J (succ k)
+  let R := succ (anchor J)
+  let t := splitStage q J k
+  have htag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status S B ≐ one :=
+    (GaussianTaylorSplitCore.returned_status S B t).eqSymm.eqTrans hs
+  exact distance_radius_mono _ _ _ _ _ _ (error_denominator_positive S B t) (unit_positive (succ k))
+    (scheduled_budget q b J k hq hb hs)
+    (buffer_error S B t z R (source_length _ _ _ _ _) htag (Common.one_le_succ _) hz)
 
 /-- Every actual centered listed root is an approximate zero of the
 unchanged source Taylor table at the same dyadic error. -/
