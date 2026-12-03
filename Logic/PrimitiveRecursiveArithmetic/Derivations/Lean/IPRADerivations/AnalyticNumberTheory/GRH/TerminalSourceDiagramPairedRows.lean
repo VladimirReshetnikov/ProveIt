@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingSourceRowProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingMarkedPairedRows
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalSourceDiagramValidity
 import IPRADerivations.Foundations.NumeralPrimes
@@ -18,7 +19,7 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cel
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarFields)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (distinct)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (distinct subst_distinct)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_lt)
@@ -31,8 +32,12 @@ open TerminalSourceDiagram (PrefixDiagram Assignment sourceDiagramCode labelTerm
 open TerminalSourceDiagramValidity (prove_source_code_valid)
 open TerminalFillingDiagramGrid (markedRowsValid)
 open TerminalFillingDiagramRows (diagramPolynomials)
+open TerminalDiagramRadix (marked_column_height)
+open TerminalBorderingColumns (columnCount heightAt shorterHeight removed)
+open TerminalFillingRowProjection (rowAbsent)
+open TerminalFillingSourceRowProjection (sourceRowLayout factorLayout source_row_layout_from_numerals)
 open TerminalFillingProductAction (dimension height)
-open TerminalBorderingSelectedLabel (pairedPrefix)
+open TerminalBorderingSelectedLabel (pairedPrefix subst_pairedPrefix)
 open TerminalFillingMarkedPairedRows (originalSourcePairs initialColumns markedSourceRows
   marked_source_paired_prefix marked_source_rows_distinct)
 
@@ -191,5 +196,55 @@ theorem source_marking_global_rows_distinct (A : PrefixDiagram Row Colour n m co
       (height (entry (sourceDiagramCode A) (num j.val))) :=
   marked_source_rows_distinct _ P _ (num m) C i (num j.val) hi (num_lt j.isLt)
     marking (source_fibre_distinct A j) selectors
+
+/-- Assemble the structural layout at the finite original diagram.
+The remaining inputs describe the profile heights, distinct local
+selectors, and which factor contains the shared removed row. -/
+theorem source_marking_row_layout (A : PrefixDiagram Row Colour n m colour colourAt)
+    (P C i p w u : PTm 0)
+    (hi : ([] : List (Fm PTm 0)) ⊢[PRAAx] lt i C)
+    (marking : ([] : List (Fm PTm 0)) ⊢[PRAAx] markedRowsValid (sourceDiagramCode A) P (num m) C)
+    (width : ([] : List (Fm PTm 0)) ⊢[PRAAx] columnCount p ≐ num m)
+    (heights : ∀ j : Fin m, ([] : List (Fm PTm 0)) ⊢[PRAAx]
+      height (entry (sourceDiagramCode A) (num j.val)) ≐ heightAt p (num j.val))
+    (selectors : ∀ j : Fin m, ([] : List (Fm PTm 0)) ⊢[PRAAx] distinct (entry (entry P i) (num j.val))
+      (height (entry (sourceDiagramCode A) (num j.val))))
+    (membership : ∀ j : Fin m,
+      let x := num j.val
+      let R := entry (markedSourceRows (sourceDiagramCode A) P (sourceFibreRows A) (num m) i) x
+      ([] : List (Fm PTm 0)) ⊢[PRAAx]
+        (((removed p w x ≐ zero) ⟶ rowAbsent R (heightAt p x) u) ⋏
+          ((removed p w x ≐ one) ⟶ entry R (shorterHeight p w x) ≐ u))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx]
+      sourceRowLayout (entry (diagramPolynomials (sourceDiagramCode A) P (num m) C) i)
+        (markedSourceRows (sourceDiagramCode A) P (sourceFibreRows A) (num m) i) p w u := by
+  let D := sourceDiagramCode A
+  let F := entry (diagramPolynomials D P (num m) C) i
+  let R := markedSourceRows D P (sourceFibreRows A) (num m) i
+  refine source_row_layout_from_numerals F R p w u m width ?_
+  intro j
+  let x : PTm 0 := num j.val
+  let E := fstT (entry F x)
+  let U := entry R x
+  let h := height (entry D x)
+  let H := heightAt p x
+  have shape := (marked_column_height (Γ := []) D P (num m) C i x hi (num_lt j.isLt)).eqTrans (heights j)
+  have paired := source_marking_paired_prefix A P C i j hi marking
+  have unique := source_marking_global_rows_distinct A P C i j hi marking (selectors j)
+  let φ : Fm PTm 3 := pairedPrefix (var 0) (var 1) (var 2) ⋏ distinct (var 1) (var 2)
+  let before : Fin 3 → PTm 0 := ![E, U, h]
+  let after : Fin 3 → PTm 0 := ![E, U, H]
+  have same (k : Fin 3) : ([] : List (Fm PTm 0)) ⊢[PRAAx] before k ≐ after k := by
+    fin_cases k
+    · exact .eqRefl _
+    · exact .eqRefl _
+    · exact heights j
+  have old : ([] : List (Fm PTm 0)) ⊢[PRAAx] φ.subst before := by
+    simpa only [φ, before, Fm.subst_and, subst_pairedPrefix, subst_distinct, Syn.subst_var, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Function.comp_apply, Fin.succ_zero_eq_one] using paired.andI unique
+  have new : ([] : List (Fm PTm 0)) ⊢[PRAAx] pairedPrefix E U H ⋏ distinct U H := by
+    simpa only [φ, after, Fm.subst_and, subst_pairedPrefix, subst_distinct, Syn.subst_var, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Function.comp_apply, Fin.succ_zero_eq_one] using Prf.eqSubst φ before after same old
+  exact shape.andI (new.andE₁.andI (new.andE₂.andI (membership j)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceDiagramPairedRows

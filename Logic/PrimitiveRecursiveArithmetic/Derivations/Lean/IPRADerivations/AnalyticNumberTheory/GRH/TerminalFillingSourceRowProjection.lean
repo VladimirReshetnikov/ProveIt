@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedDecision
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingRowProjection
 
 /-!
@@ -78,7 +79,7 @@ private theorem trace_ordinal_at (F b d e j : PTm n) (hj : Γ ⊢[PRAAx] lt j d)
   ipra_congr (traceWord (var 0) (var 1) (var 2) (var 3) (reverseIndex (var 2) (var 4)) : PTm 5)
     with [fst_pair _ _, tail.fstE, rest.fstE, rest.sndE, .eqRefl j]
 
-private def factorLayout (F R p w u j : PTm n) : Fm PTm n :=
+def factorLayout (F R p w u j : PTm n) : Fm PTm n :=
   let m := heightAt p j
   let rows := entry R j
   (sndT (entry F j) ≐ m) ⋏ (pairedPrefix (fstT (entry F j)) rows m ⋏ (distinct rows m ⋏
@@ -95,6 +96,45 @@ def sourceRowLayout (F R p w u : PTm n) : Fm PTm n :=
 ipra_subst factorLayout [subst_heightAt, subst_entry, subst_pairedPrefix, subst_distinct, subst_removed,
   subst_rowAbsent, subst_shorterHeight, subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
 ipra_subst sourceRowLayout [Syn.subst_shift, Syn.shift_subst, subst_lt, subst_columnCount, subst_factorLayout]
+
+/-- Assemble the structural row certificate from its instances at
+the finite numeral column indices. -/
+theorem source_row_layout_from_numerals (F R p w u : PTm 0) (d : ℕ)
+    (width : ([] : List (Fm PTm 0)) ⊢[PRAAx] columnCount p ≐ num d)
+    (columns : ∀ j : Fin d, ([] : List (Fm PTm 0)) ⊢[PRAAx] factorLayout F R p w u (num j.val)) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] sourceRowLayout F R p w u := by
+  unfold sourceRowLayout
+  refine .allI (.impI ?_)
+  let F' := Syn.shift F
+  let R' := Syn.shift R
+  let p' := Syn.shift p
+  let w' := Syn.shift w
+  let u' := Syn.shift u
+  let x : PTm 1 := var 0
+  let Δ : List (Fm PTm 1) := [lt x (columnCount p')]
+  have width' : Δ ⊢[PRAAx] columnCount p' ≐ num d := by
+    simpa only [Δ, p', List.map_nil, Fm.shift, Syn.shift, Fm.subst_eq, subst_columnCount, PTm.subst_num] using width.shift.wk
+  have ltWidth : Δ ⊢[PRAAx] lt x (num d) := lt_congr (.eqRefl _) width' Prf.hyp0
+  have read : Δ ⊢[PRAAx] factorLayout F' R' p' w' u' x := by
+    refine LeanProofs.IPRA.Foundations.BoundedDecision.cases_num d (LeanProofs.IPRA.le_of_lt ltWidth) ?_
+    intro j hj
+    refine .impI ?_
+    let Ξ := (x ≐ num j) :: Δ
+    rcases Nat.lt_or_eq_of_le hj with hj | rfl
+    · have original : Ξ ⊢[PRAAx] factorLayout F' R' p' w' u' (num j) := by
+        simpa only [Ξ, Δ, F', R', p', w', u', List.map_nil, Fm.shift, Syn.shift, subst_factorLayout, PTm.subst_num] using
+          (columns ⟨j, hj⟩).shift.wk.wk
+      let φ : Fm PTm 2 := factorLayout (Syn.shift F') (Syn.shift R') (Syn.shift p') (Syn.shift w') (Syn.shift u') (var 0)
+      have old : Ξ ⊢[PRAAx] φ.subst (Syn.inst (num j)) := by
+        simpa only [φ, subst_factorLayout, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using original
+      have eq (k : Fin 2) : Ξ ⊢[PRAAx] (Syn.inst (num j : PTm 1)) k ≐ (Syn.inst x) k := by
+        fin_cases k
+        · exact Prf.hyp0.eqSymm
+        · exact .eqRefl _
+      simpa only [φ, subst_factorLayout, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
+        Prf.eqSubst φ (Syn.inst (num j)) (Syn.inst x) eq old
+    · exact .botE _ (lt_irrefl _ _ (lt_congr Prf.hyp0 (.eqRefl _) ltWidth.wk))
+  simpa only [Δ, F', R', p', w', u', x, List.map_nil] using read
 
 private theorem factor_layout_at (F R p w u j : PTm n) (layout : Γ ⊢[PRAAx] sourceRowLayout F R p w u)
     (hj : Γ ⊢[PRAAx] lt j (columnCount p)) : Γ ⊢[PRAAx] factorLayout F R p w u j := by
