@@ -81,6 +81,93 @@ theorem RankOneVacuumFourierWitness.exists_field_for_rationalSamples
     hMem, fun ξ hξ η hη => ?_⟩
   exact (mul_div_mul_left _ _ W.nonzero) ▸ L.div_mem (hMem ξ hξ) (hMem η hη)
 
+private theorem rankOneVacuumSample_of_bounded_adele (P : Parameters) (s M : ℕ)
+    (x : Unit → 𝔸f (P.E s)) (hx : (M : 𝔸f (P.E s)) * x () ∈ Ô (P.E s)) :
+    ∃ ξ : P.E s, IsIntegral ℤ (((M * P.q₁ s : ℕ) : P.E s) * ξ) ∧
+      P.rankOneVacuumSample s ξ = (stdSpace (P.E s) Unit).vacElem (finVec x) := by
+  let V := stdSpace (P.E s) Unit
+  obtain ⟨γ, hDiff, hγ⟩ : ∃ γ : Unit → P.E s, finiteImage γ - x ∈ stdLattice (P.E s) Unit ∧
+      V.ϱ (finVec (finiteImage γ)) V.vacElem = V.ϱ (finVec x) V.vacElem :=
+    exists_finiteImage_approx V.vacElem_mem_finitePart x
+  let ξ := γ ()
+  have heq : (fun _ : Unit => ξ) = γ := funext fun i => by cases i; rfl
+  have hFin : (M : 𝔸f (P.E s)) * P.rankOneFiniteImage s ξ ∈ Ô (P.E s) := by
+    have hd : P.rankOneFiniteImage s ξ - x () ∈ Ô (P.E s) := by
+      change finiteImage (fun _ : Unit => ξ) () - x () ∈ Ô (P.E s)
+      rw [heq]
+      exact (mem_stdLattice.mp hDiff) ()
+    have H := add_mem (mul_mem (natCast_mem (Ô (P.E s)) M) hd) hx
+    rwa [mul_sub, sub_add_cancel] at H
+  have hLat : (fun _ : Unit => (M : P.E s) * ξ) ∈ idealLattice (P.E s) Unit := by
+    refine mem_idealLattice.mpr (mem_stdLattice.mpr fun i => ?_)
+    cases i
+    change P.rankOneFiniteImage s ((M : P.E s) * ξ) ∈ Ô (P.E s)
+    rwa [P.rankOneFiniteImage_nat_mul]
+  have hInt := P.isIntegral_q_mul_of_rankOne_mem_idealLattice s _ hLat
+  refine ⟨ξ, ?_, ?_⟩
+  · rw [Nat.cast_mul, mul_comm (M : P.E s), mul_assoc]
+    exact hInt
+  · change V.vacElem (finVec (finiteImage (fun _ : Unit => ξ))) = V.vacElem (finVec x)
+    rw [heq, ← theta_rho, hγ, theta_rho]
+
+/-- The same bounded field statement applies to the actual finite
+adelic samples. An integral denominator for those samples yields a
+rational denominator after multiplication by the source `q₁`. -/
+theorem RankOneVacuumFourierWitness.exists_field_for_adelicSamples
+    (W : P.RankOneVacuumFourierWitness s Γ c) {J : Type} [Fintype J]
+    (x : J → Unit → 𝔸f (P.E s)) (M : ℕ) (hM : 0 < M)
+    (hx : ∀ j, (M : 𝔸f (P.E s)) * x j () ∈ Ô (P.E s)) :
+    ∃ L : IntermediateField P.K ℂ, Module.Finite P.K L ∧
+      finrank P.K L ≤
+        ((12 * Fintype.card (ClassGroup (𝓞 P.K))) *
+          (2 * ((M * P.q₁ s) * P.q₁ s ^ 3)^2)^2) * (2 * ((M * P.q₁ s) * P.q₁ s)^2) ∧
+      (∀ j, c * (stdSpace (P.E s) Unit).vacElem (finVec (x j)) ∈ L) ∧
+      ∀ i j, (stdSpace (P.E s) Unit).vacElem (finVec (x i)) /
+        (stdSpace (P.E s) Unit).vacElem (finVec (x j)) ∈ L := by
+  classical
+  choose ξ hξ hSample using fun j => rankOneVacuumSample_of_bounded_adele P s M (x j) (hx j)
+  let S := Finset.univ.image ξ
+  have hS (z : P.E s) (hz : z ∈ S) : IsIntegral ℤ (((M * P.q₁ s : ℕ) : P.E s) * z) := by
+    obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hz
+    exact hξ j
+  obtain ⟨L, hFinite, hDim, hValue, hRatio⟩ := W.exists_field_for_rationalSamples
+    S (M * P.q₁ s) (Nat.mul_pos hM (NeZero.pos _)) hS
+  have hMem (j : J) : ξ j ∈ S := Finset.mem_image.mpr ⟨j, Finset.mem_univ _, rfl⟩
+  refine ⟨L, hFinite, hDim, fun j => ?_, fun i j => ?_⟩
+  · rw [← hSample j]
+    exact hValue (ξ j) (hMem j)
+  · rw [← hSample i, ← hSample j]
+    exact hRatio (ξ i) (hMem i) (ξ j) (hMem j)
+
+/-- The same field also represents finite samples of the normalized
+vacuum of each standard rank and ratios of samples of the raw vacuum.
+The Fourier normalization uses the actual rank exponent. -/
+theorem RankOneVacuumFourierWitness.exists_field_for_rankVacuumSamples
+    (W : P.RankOneVacuumFourierWitness s Γ c) {J n : Type} [Fintype J]
+    [Fintype n] [DecidableEq n] {ε : n → ℤˣ} (V : Space (P.E s) n ε) [V.IsStd]
+    (x : J → n → 𝔸f (P.E s)) (M : ℕ) (hM : 0 < M)
+    (hx : ∀ j i, (M : 𝔸f (P.E s)) * x j i ∈ Ô (P.E s)) :
+    ∃ L : IntermediateField P.K ℂ, Module.Finite P.K L ∧
+      finrank P.K L ≤
+        ((12 * Fintype.card (ClassGroup (𝓞 P.K))) *
+          (2 * ((M * P.q₁ s) * P.q₁ s ^ 3)^2)^2) * (2 * ((M * P.q₁ s) * P.q₁ s)^2) ∧
+      (∀ j, (c ^ Fintype.card n • V.vacElem) (finVec (x j)) ∈ L) ∧
+      ∀ i j, V.vacElem (finVec (x i)) / V.vacElem (finVec (x j)) ∈ L := by
+  let X (t : J × n) (_ : Unit) := x t.1 t.2
+  obtain ⟨L, hFinite, hDim, hValue, _⟩ := W.exists_field_for_adelicSamples
+    X M hM (fun t => hx t.1 t.2)
+  have hMem (j : J) : (c ^ Fintype.card n • V.vacElem) (finVec (x j)) ∈ L := by
+    have hProd : (c ^ Fintype.card n • V.vacElem) (finVec (x j)) =
+        ∏ i : n, c * (stdSpace (P.E s) Unit).vacElem (finVec fun _ : Unit => x j i) := by
+      simp [vacElem_apply_eq_prod_lineTheta, IsStd.signs_eq_one V, IsStd.point_eq_one,
+        finVec, signedSpace, vecAtPoint, Finset.prod_mul_distrib]
+    rw [hProd]
+    exact L.prod_mem fun i _ => hValue (j, i)
+  refine ⟨L, hFinite, hDim, hMem, fun i j => ?_⟩
+  have h := L.div_mem (hMem i) (hMem j)
+  rw [V.smul_apply, V.smul_apply, mul_div_mul_left _ _ (pow_ne_zero _ W.nonzero)] at h
+  exact h
+
 end New.Parameters
 
 end

@@ -78,6 +78,19 @@ theorem RankOneVacuumFourierWitness.isVacuumScale_of_theta_bound
   refine ⟨W.nonzero, W.norm_le_one, fun σ x => (W.norm_gal_le M hM σ x).trans ?_⟩
   gcongr
 
+/-- A single archimedean constant works throughout the tower with the
+Fourier witnesses selected for their finite arithmetic readback. This
+retains the witness alongside the same kind of signed source bounds. -/
+theorem exists_rankOneVacuumFourierNormalization (P : Parameters) :
+    ∃ C : ℕ, ∀ s : ℕ, ∃ (Γ : Type) (inst : Fintype Γ) (c : ℂ),
+      ∃ _W : @RankOneVacuumFourierWitness P s Γ inst c,
+        ∀ (σ : Gal(ℂ/P.K)) (x : Unit → 𝔸f (P.E s)),
+          ‖σ (c * (stdSpace (P.E s) Unit).vacElem (finVec x))‖ ≤ rexp (C * P.q₁ s ^ 2) := by
+  obtain ⟨M, hM⟩ := P.exists_norm_gal_torsion_value_le
+  refine ⟨⌈M⌉₊ + 2, fun s => ?_⟩
+  obtain ⟨Γ, inst, c, ⟨W⟩⟩ := P.exists_rankOneVacuumFourierWitness s
+  exact ⟨Γ, inst, c, W, W.norm_gal_le M hM⟩
+
 end New.Parameters
 
 end
