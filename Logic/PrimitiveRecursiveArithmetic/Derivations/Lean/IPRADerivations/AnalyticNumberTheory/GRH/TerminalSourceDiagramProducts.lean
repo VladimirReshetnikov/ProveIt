@@ -46,7 +46,7 @@ noncomputable def prefixMinorProduct (R : Type) [CommRing R]
     Matrix.det (Matrix.of fun r (c : Fin (A.heights j)) =>
       MvPolynomial.X (R := R) ((T j r).val, c.val))
 
-private theorem prefixFillingEquiv_apply (A : PrefixDiagram Row Colour n m colour colourAt)
+theorem prefixFillingEquiv_apply (A : PrefixDiagram Row Colour n m colour colourAt)
     (T : PrefixFilling A) (j : CodeColumns m) (r : Height (sourceDiagramCode A) (num m) Assignment j) :
     prefixFillingEquiv A T j r = T (sourceColumn j) (r.cast (box_height A j)) := by
   rw [prefixFillingEquiv, Equiv.piCongr_symm_apply]

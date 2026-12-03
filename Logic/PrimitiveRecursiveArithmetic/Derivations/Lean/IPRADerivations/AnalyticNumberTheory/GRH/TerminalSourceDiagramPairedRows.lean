@@ -131,13 +131,10 @@ private def distinctSyntax (R d : PTm 0) : BFm 0 :=
 
 private theorem distinct_formula (R d : PTm 0) : formula (distinctSyntax R d) = distinct R d := rfl
 
-private theorem source_fibre_distinct_holds (A : PrefixDiagram Row Colour n m colour colourAt) (j : Fin m) :
-    naturalTerms.Holds (formula (distinctSyntax (entry (sourceFibreRows A) (num j.val))
-      (dimension (entry (sourceDiagramCode A) (num j.val))))) Assignment := by
-  let R := entry (sourceFibreRows A) (num j.val)
-  let d := dimension (entry (sourceDiagramCode A) (num j.val))
-  have dimValue : termValue d Assignment = A.dimensions j :=
-    (StandardArithmetic.eval_eq Assignment (coded_dimension_at A j)).trans (eval_numeral _ _)
+private theorem distinct_holds_of_injective_readback (R d : PTm 0)
+    (injective : Function.Injective (fun i : Fin (termValue d Assignment) =>
+      termValue (entry R (num i.val)) Assignment)) :
+    naturalTerms.Holds (formula (distinctSyntax R d)) Assignment := by
   change naturalTerms.Holds (.all (lt (var 0) (Syn.shift d) ⟶
     .all (lt (var 0) (var 1) ⟶ neg (entry (Syn.shift (Syn.shift R)) (var 1) ≐
       entry (Syn.shift (Syn.shift R)) (var 0))))) Assignment
@@ -148,27 +145,39 @@ private theorem source_fibre_distinct_holds (A : PrefixDiagram Row Colour n m co
     apply holds_bounded_all
     intro c
     have hc : c.val < r.val := by simpa only [eval_numeral] using c.isLt
-    let r' := r.cast dimValue
-    let c' : Fin (A.dimensions j) := ⟨c.val, hc.trans r'.isLt⟩
-    have readR := (StandardArithmetic.eval_eq Assignment (source_fibre_row_at A j r')).trans (eval_numeral _ _)
-    have readC := (StandardArithmetic.eval_eq Assignment (source_fibre_row_at A j c')).trans (eval_numeral _ _)
-    have ne : termValue (entry R (num r.val)) Assignment ≠ termValue (entry R (num c.val)) Assignment := by
+    let c' : Fin (termValue d Assignment) := ⟨c.val, hc.trans r.isLt⟩
+    have different : naturalTerms.Holds (neg (entry R (num r.val) ≐ entry R (num c.val))) Assignment := by
       intro eq
-      have global := Fin.ext (readR.symm.trans (eq.trans readC))
-      have localEq := (A.fibre j).injective (Subtype.ext (A.enumeration.injective global))
-      exact (Nat.ne_of_lt hc) (congrArg Fin.val localEq).symm
-    have different : naturalTerms.Holds (neg (entry R (num r.val) ≐ entry R (num c.val))) Assignment := ne
+      exact (Nat.ne_of_lt hc) (congrArg Fin.val (injective (a₁ := r) (a₂ := c') eq)).symm
     simpa only [subst_neg, Fm.subst_eq, subst_entry, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using different
   simpa only [Fm.subst_all, Fm.subst_imp, Fm.subst_eq, subst_neg, subst_lt, subst_entry, Syn.subst_var,
     Syn.up_zero, Syn.up_one, Syn.inst_zero, Syn.subst_inst_shift, subst_up_shift'] using inner
+
+/-- Certify distinct entries of a fixed numerical row word from
+injectivity of its standard-model readback. -/
+theorem distinct_of_injective_readback (R d : PTm 0)
+    (injective : Function.Injective (fun i : Fin (termValue d Assignment) =>
+      termValue (entry R (num i.val)) Assignment)) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] distinct R d := by
+  have h := prove_bounded_at_numerals _ Assignment (distinct_holds_of_injective_readback R d injective)
+  simpa only [empty_subst, Fm.subst_id, distinct_formula] using h
 
 /-- Distinct local ordinals of an original source fibre have distinct
 global row labels. -/
 theorem source_fibre_distinct (A : PrefixDiagram Row Colour n m colour colourAt) (j : Fin m) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] distinct (entry (sourceFibreRows A) (num j.val))
       (dimension (entry (sourceDiagramCode A) (num j.val))) := by
-  have h := prove_bounded_at_numerals _ Assignment (source_fibre_distinct_holds A j)
-  simpa only [empty_subst, Fm.subst_id, distinct_formula] using h
+  apply distinct_of_injective_readback
+  intro r c eq
+  have dimValue : termValue (dimension (entry (sourceDiagramCode A) (num j.val))) Assignment = A.dimensions j :=
+    (StandardArithmetic.eval_eq Assignment (coded_dimension_at A j)).trans (eval_numeral _ _)
+  let r' := r.cast dimValue
+  let c' := c.cast dimValue
+  have readR := (StandardArithmetic.eval_eq Assignment (source_fibre_row_at A j r')).trans (eval_numeral _ _)
+  have readC := (StandardArithmetic.eval_eq Assignment (source_fibre_row_at A j c')).trans (eval_numeral _ _)
+  have global := Fin.ext (readR.symm.trans (eq.trans readC))
+  have localEq := (A.fibre j).injective (Subtype.ext (A.enumeration.injective global))
+  exact Fin.ext (congrArg (fun x : Fin (A.dimensions j) => x.val) localEq)
 
 /-- In the compiled source diagram, every actual marked factor has
 paired labels for its computed global row word. -/
