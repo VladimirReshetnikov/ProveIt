@@ -26,7 +26,7 @@ open ComplexQuarticEvaluator (classCode finiteValue)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
-private def productBody (c g : PTm 2) : PTm 2 := qmul c g
+def productBody (c g : PTm 2) : PTm 2 := qmul c g
 
 def dropBody (c g : PTm 2) : PTm 2 :=
   qmul (sum c (succ (var 0)) (var 1)) (qsub g (inst2 g (succ (var 0)) (var 1)))
@@ -96,6 +96,12 @@ private theorem finite_abel (c g : PTm 2) (x N : PTm k) : Γ ⊢[PRAAx] identity
     · exact identity_zero c g x
     · exact identity_step c g _ _ Prf.hyp0
   simpa only [subst_identity,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE N
+
+/-- Finite summation by parts of the actual Gaussian rational folds. -/
+theorem finite_abel_eq (c g : PTm 2) (x N : PTm k) : Γ ⊢[PRAAx]
+    sum (productBody c g) N x ≐
+      qadd (qmul (sum c N x) (inst2 g N x)) (sum (dropBody c g) N x) :=
+  finite_abel c g x N
 
 /-- The exact character term read from the original evaluator data. -/
 def classBody : PTm 2 := ofGaussian (classCode (sndT (fstT (fstT (var 1)))) (succ (var 0))) one

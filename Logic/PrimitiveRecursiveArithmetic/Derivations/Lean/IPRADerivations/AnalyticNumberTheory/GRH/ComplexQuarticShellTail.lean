@@ -25,7 +25,8 @@ open ComplexQuarticVariation (weightedPhase)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
-private def rows (f g : PTm 2) (L x y P C D : PTm k) : Fm PTm k := .all
+/-- A checked natural profile controls the actual row errors at one denominator. -/
+def monotoneDropRows (f g : PTm 2) (L x y P C D : PTm k) : Fm PTm k := .all
   (lt (var 0) (Syn.shift L) ⟶
     le (inst2 g (succ (var 0)) (Syn.shift y)) (inst2 g (var 0) (Syn.shift y)) ⋏
     (le (inst2 g (var 0) (Syn.shift y)) (inst2 g zero (Syn.shift y)) ⋏
@@ -36,17 +37,17 @@ private def rows (f g : PTm 2) (L x y P C D : PTm k) : Fm PTm k := .all
 private def accumulator (f g : PTm 2) (N x y P C D j : PTm k) : Fm PTm k :=
   le j N ⟶ bounded (sum f j x) (P*monus (inst2 g zero y) (inst2 g j y)+j*C) D
 
-ipra_subst rows [subst_inst2, Syn.subst_shift, Syn.shift_subst]
+ipra_subst monotoneDropRows [subst_inst2, Syn.subst_shift, Syn.shift_subst]
 ipra_subst accumulator [subst_inst2, GaussianRationalFiniteSum.subst_sum]
 
-private theorem row_at (f g : PTm 2) (L x y P C D i : PTm k) (h : Γ ⊢[PRAAx] rows f g L x y P C D)
+theorem monotone_drop_row_at (f g : PTm 2) (L x y P C D i : PTm k) (h : Γ ⊢[PRAAx] monotoneDropRows f g L x y P C D)
     (hi : Γ ⊢[PRAAx] lt i L) : Γ ⊢[PRAAx]
     le (inst2 g (succ i) y) (inst2 g i y) ⋏ (le (inst2 g i y) (inst2 g zero y) ⋏
       bounded (inst2 f i x) (P*monus (inst2 g i y) (inst2 g (succ i) y)+C) D) := by
   have rule : Γ ⊢[PRAAx] lt i L ⟶
       le (inst2 g (succ i) y) (inst2 g i y) ⋏ (le (inst2 g i y) (inst2 g zero y) ⋏
         bounded (inst2 f i x) (P*monus (inst2 g i y) (inst2 g (succ i) y)+C) D) := by
-    simpa only [rows, Fm.subst_imp, Fm.subst_and, subst_lt, subst_le, subst_inst2, GaussianRationalMetric.subst_bounded,
+    simpa only [monotoneDropRows, Fm.subst_imp, Fm.subst_and, subst_lt, subst_le, subst_inst2, GaussianRationalMetric.subst_bounded,
       PTm.subst_monus, PTm.subst_mul, PTm.subst_add, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ,
       Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h.allE i
   exact .impE rule hi
@@ -60,13 +61,14 @@ private theorem drop_add (a b c : PTm k) (hab : Γ ⊢[PRAAx] le b a) (hbc : Γ 
   ipra_simps
   linear_combination -e-f+g
 
-private theorem accumulate (f g : PTm 2) (N x y P C D : PTm k) (hD : Γ ⊢[PRAAx] le one D)
-    (h : Γ ⊢[PRAAx] rows f g N x y P C D) : Γ ⊢[PRAAx]
+/-- Sum the row bounds by telescoping the natural profile. -/
+theorem sum_bound_of_monotone_drops (f g : PTm 2) (N x y P C D : PTm k) (hD : Γ ⊢[PRAAx] le one D)
+    (h : Γ ⊢[PRAAx] monotoneDropRows f g N x y P C D) : Γ ⊢[PRAAx]
     bounded (sum f N x) (P*monus (inst2 g zero y) (inst2 g N y)+N*C) D := by
   let Δ := Γ.map Fm.shift
   let sh (v : PTm k) := Syn.shift v
-  have rs : Δ ⊢[PRAAx] rows f g (sh N) (sh x) (sh y) (sh P) (sh C) (sh D) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_rows] using h.shift
+  have rs : Δ ⊢[PRAAx] monotoneDropRows f g (sh N) (sh x) (sh y) (sh P) (sh C) (sh D) := by
+    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_monotoneDropRows] using h.shift
   have d : Δ ⊢[PRAAx] le one (sh D) := Order.shift_one_le hD
   have all : Γ ⊢[PRAAx] .all (accumulator f g (sh N) (sh x) (sh y) (sh P) (sh C) (sh D) (var 0)) := by
     ipra_qfind (by simp [accumulator, bounded, RationalArgmin.rationalLE, Fm.QF, le_QF]) [sh, subst_accumulator]
@@ -79,7 +81,7 @@ private theorem accumulate (f g : PTm 2) (N x y P C D : PTm k) (hD : Γ ⊢[PRAA
       let i : PTm (k+1) := var 0
       let Δi := lt i (sh N) :: accumulator f g (sh N) (sh x) (sh y) (sh P) (sh C) (sh D) i :: Δ
       have hi : Δi ⊢[PRAAx] lt i (sh N) := Prf.hyp0
-      have stepRow := row_at f g _ _ _ _ _ _ i rs.wk.wk hi
+      have stepRow := monotone_drop_row_at f g _ _ _ _ _ _ i rs.wk.wk hi
       have inductionHypothesis : Δi ⊢[PRAAx] accumulator f g (sh N) (sh x) (sh y) (sh P) (sh C) (sh D) i := Prf.hyp1
       have prev := Prf.impE inductionHypothesis (le_trans (le_succ_self i) hi)
       have hsum := GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ _ d.wk.wk prev stepRow.andE₂.andE₂
@@ -223,7 +225,7 @@ theorem aligned_window_bound (J L K p m a b tpos tneg den R t : PTm k)
   let D := shellDen K p t
   let P := dropScale m p t
   let C := allowance K m p R t
-  have hs : Γ ⊢[PRAAx] rows abelBody (offB rwG) length x y P C D := by
+  have hs : Γ ⊢[PRAAx] monotoneDropRows abelBody (offB rwG) length x y P C D := by
     refine .allI (.impI ?_)
     let Δ := Γ.map Fm.shift
     let sh (v : PTm k) := Syn.shift v
@@ -235,12 +237,12 @@ theorem aligned_window_bound (J L K p m a b tpos tneg den R t : PTm k)
     have ht' : Δ ⊢[PRAAx] le (unit (two*sh t)) (sh start) := by
       simpa [Δ,sh,start,q,Fm.shift,Syn.shift,two] using ht.shift
     have hab' : Δ ⊢[PRAAx] le (sh b) (two*sh a) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hab.shift
-    simpa only [rows,x,y,P,C,D,sh,Syn.shift,subst_rootData,subst_pairT,ComplexQuarticEvaluator.subst_data,
+    simpa only [monotoneDropRows,x,y,P,C,D,sh,Syn.shift,subst_rootData,subst_pairT,ComplexQuarticEvaluator.subst_data,
       subst_dropScale,subst_allowance,subst_shellDen] using
       abel_row (sh start) (var 0) (sh K) (sh p) (sh m) (sh a) (sh b) (sh tpos) (sh tneg) (sh den)
         (sh R) (sh t) hp'.wk (Order.shift_one_le hb).wk hab'.wk (Order.shift_one_le hd).wk hR'.wk hRs'.wk ht'.wk
   have d := den_positive (Γ := Γ) K p t
-  have hsum := accumulate abelBody (offB rwG) length x y P C D d hs
+  have hsum := sum_bound_of_monotone_drops abelBody (offB rwG) length x y P C D d hs
   have eqStart := root_at_zero (Γ := Γ) start K a b
   have drop := le_congr (.eqRefl _) eqStart (Common.monus_le_self (inst2 (offB rwG) zero y) (inst2 (offB rwG) length y))
   exact bound_congr (whole_period_abel J L K p m a b tpos tneg den hp).eqSymm (.eqRefl _) (.eqRefl _)
