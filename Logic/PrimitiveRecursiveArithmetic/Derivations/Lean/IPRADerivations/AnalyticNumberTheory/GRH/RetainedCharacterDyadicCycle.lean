@@ -12,7 +12,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GeneratedExponentTables (block count block_entry)
 open RawExponentTableProgram (totientT)
 open NonprincipalTaylorCoefficientProgram (valuePrecision)
-open CharacterCyclicRootMultiplication (cyclicProductBudget scheduled_cycle_bound_of_separation)
+open CharacterCyclicRootMultiplication (cyclicProductBudget cycle_bound_of_separation)
 open RetainedCharacterCycle (selectedExponent selectedExponent_range selectedRoot cycleSum)
 open CharacterRootObservation (rootSample subst_rootSample)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
@@ -51,17 +51,16 @@ theorem cycle_precision_le_sample (q J s j u : PTm n)
   exact le_trans hs (le_trans (le_add_right _ _) (le_add_right _ _))
 
 /-- The original period fold is within one dyadic unit of zero, at any
-literal coefficient sampling precision above the computed floor. -/
-theorem scheduled_cycle_dyadic (q a J s j u : PTm n)
+literal root sampling precision above the computed floor. -/
+theorem cycle_dyadic (q a p u : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ha : Γ ⊢[PRAAx] lt a (count q))
-    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor (cyclePrecision q u)) (valuePrecision q J s j)) :
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor (cyclePrecision q u)) p) :
     let T := entry (block q) a
-    Γ ⊢[PRAAx] bounded (cycleSum (sndT T) q (fstT T) (valuePrecision q J s j)) one (pw two u) := by
+    Γ ⊢[PRAAx] bounded (cycleSum (sndT T) q (fstT T) p) one (pw two u) := by
   let T := entry (block q) a
   let h := fstT T
   let m := totientT q
   let r := selectedExponent q a
-  let p := valuePrecision q J s j
   let B := separationDenominator m
   let t := cyclePrecision q u
   have ho : Γ ⊢[PRAAx] h ≐ m :=
@@ -78,8 +77,26 @@ theorem scheduled_cycle_dyadic (q a J s j u : PTm n)
   have apart := lower_congr (qsub_congr hrcol (.eqRefl qone)) (.eqRefl _) (.eqRefl _)
     (root_sample_lower p m r t hm selected.andE₁ hr ht hp)
   exact bounded_radius_mono _ _ _ _ _ (unit_positive t) (unit_positive u) (cycle_budget q u)
-    (scheduled_cycle_bound_of_separation q a J s j t B hq ha
+    (cycle_bound_of_separation q a p t B hq ha
       (separation_denominator_positive m hm) hp apart)
+
+/-- The original period fold is within one dyadic unit of zero, at any
+literal coefficient sampling precision above the computed floor. -/
+theorem scheduled_cycle_dyadic (q a J s j u : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ha : Γ ⊢[PRAAx] lt a (count q))
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor (cyclePrecision q u)) (valuePrecision q J s j)) :
+    let T := entry (block q) a
+    Γ ⊢[PRAAx] bounded (cycleSum (sndT T) q (fstT T) (valuePrecision q J s j)) one (pw two u) :=
+  cycle_dyadic q a (valuePrecision q J s j) u hq ha hp
+
+/-- A literal root sampling clock independent of the weight and phase clocks. -/
+def cycleSamplePrecision (q u : PTm n) : PTm n := phasePrecisionFloor (cyclePrecision q u)
+
+theorem cycle_dyadic_at_sample (q a u : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ha : Γ ⊢[PRAAx] lt a (count q)) :
+    let T := entry (block q) a
+    Γ ⊢[PRAAx] bounded (cycleSum (sndT T) q (fstT T) (cycleSamplePrecision q u)) one (pw two u) :=
+  cycle_dyadic q a (cycleSamplePrecision q u) u hq ha (le_refl _)
 
 /-- A sufficient input precision can be chosen before the coefficient
 degree and the retained packet index are read. -/

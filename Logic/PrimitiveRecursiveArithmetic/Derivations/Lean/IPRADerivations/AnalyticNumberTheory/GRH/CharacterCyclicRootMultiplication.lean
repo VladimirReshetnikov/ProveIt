@@ -15,7 +15,7 @@ open CharacterRootObservation (rootSample)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open CharacterRootWrappedProduct (wrapBudget root_sample_product_mod)
 open CharacterMachinFullTurnPeriod (full_turn_sample_bound)
-open RetainedCharacterFullTurn (scheduled_cycle_bound_from_full_turn)
+open RetainedCharacterFullTurn (cycle_bound_from_full_turn)
 open RetainedCharacterCycle (cycleSum selectedRoot selectedExponent_range)
 open GeneratedExponentTables (block count)
 open NonprincipalTaylorCoefficientProgram (valuePrecision)
@@ -36,6 +36,21 @@ theorem cyclic_root_product (p h r s t : PTm n)
   root_sample_product_mod p h r s t _ hh hr hs hp (full_turn_sample_bound p h t hh hp)
 
 /-- At adequate sampling precision the selected-root separation is
+the only remaining root estimate for the actual cycle. -/
+theorem cycle_bound_of_separation (q a p t B : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ha : Γ ⊢[PRAAx] lt a (count q))
+    (hB : Γ ⊢[PRAAx] le one B)
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor t) p)
+    (apart : Γ ⊢[PRAAx] lower (qsub (selectedRoot q a p) qone) one B) :
+    let T := entry (block q) a
+    Γ ⊢[PRAAx] bounded (cycleSum (sndT T) q (fstT T) p)
+      (q*cyclicProductBudget*B) (pw two t) := by
+  have erange := selectedExponent_range q a hq ha
+  have hh := le_trans erange.andE₁ (le_of_lt erange.andE₂)
+  exact cycle_bound_from_full_turn q a p t _ B hq ha hB hp
+    (full_turn_sample_bound _ _ t hh hp) apart
+
+/-- At adequate sampling precision the selected-root separation is
 the only remaining root estimate for the actual scheduled cycle. -/
 theorem scheduled_cycle_bound_of_separation (q a J s j t B : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ha : Γ ⊢[PRAAx] lt a (count q))
@@ -44,10 +59,7 @@ theorem scheduled_cycle_bound_of_separation (q a J s j t B : PTm n)
     (apart : Γ ⊢[PRAAx] lower (qsub (selectedRoot q a (valuePrecision q J s j)) qone) one B) :
     let T := entry (block q) a
     Γ ⊢[PRAAx] bounded (cycleSum (sndT T) q (fstT T) (valuePrecision q J s j))
-      (q*cyclicProductBudget*B) (pw two t) := by
-  have erange := selectedExponent_range q a hq ha
-  have hh := le_trans erange.andE₁ (le_of_lt erange.andE₂)
-  exact scheduled_cycle_bound_from_full_turn q a J s j t _ B hq ha hB hp
-    (full_turn_sample_bound _ _ t hh hp) apart
+      (q*cyclicProductBudget*B) (pw two t) :=
+  cycle_bound_of_separation q a (valuePrecision q J s j) t B hq ha hB hp apart
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterCyclicRootMultiplication
