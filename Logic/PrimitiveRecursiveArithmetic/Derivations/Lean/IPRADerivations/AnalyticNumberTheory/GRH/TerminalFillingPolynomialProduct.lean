@@ -111,6 +111,18 @@ def fillingHorizon (F b d : PTm n) : PTm n := pred (length (fillingPolynomial F 
 
 ipra_subst fillingHorizon [PTm.subst_pred, subst_length, subst_fillingPolynomial]
 
+theorem empty_filling_horizon (F b : PTm n) : Γ ⊢[PRAAx] fillingHorizon F b zero ≐ zero :=
+  (congrPred ((congrFst (fold_zero F b)).eqTrans (singleton_length _))).eqTrans (pred_succ _)
+
+/-- A supported coefficient of the empty filling has degree zero. -/
+theorem empty_filling_supported_degree (F b e : PTm n)
+    (h : Γ ⊢[PRAAx] neg (exponentCoefficient (fillingPolynomial F b zero) (fillingHorizon F b zero) e ≐ qzero)) :
+    Γ ⊢[PRAAx] e ≐ zero := by
+  refine .orE (lt_or_le zero e) ?_ (le_antisymm Prf.hyp0 (zero_le _))
+  have impossible := exponent_outside (Γ := lt zero e :: Γ) (fillingPolynomial F b zero) (fillingHorizon F b zero) e
+    (lt_congr (empty_filling_horizon F b).eqSymm (.eqRefl e) Prf.hyp0)
+  exact .botE _ (.impE h.wk impossible)
+
 /-- The horizon grows by the horizon of the next selected minor. -/
 theorem filling_horizon_succ (F b d : PTm n) :
     Γ ⊢[PRAAx] fillingHorizon F b (succ d) ≐ fillingHorizon F b d + degree (entry F d) b :=
