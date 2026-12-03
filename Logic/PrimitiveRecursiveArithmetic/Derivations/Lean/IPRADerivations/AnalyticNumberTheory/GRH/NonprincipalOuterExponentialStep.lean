@@ -41,8 +41,13 @@ def harmonicIncrement (r : PTm n) : PTm n := embed (fraction one (succ r))
 for the report's outer radius. -/
 def outerScale (a : PTm n) : PTm n := embed (fraction (num 128*a+num 127) (num 128))
 
-private def fractionalIncrement (r : PTm n) : PTm n :=
-  embed (fraction (num 127) (num 128*succ r))
+/-- A scale whose fractional part is `f/(f+1)`. -/
+def outerScaleAt (f a : PTm n) : PTm n := embed (fraction (succ f*a+f) (succ f))
+
+private def fractionalIncrementAt (f r : PTm n) : PTm n :=
+  embed (fraction f (succ f*succ r))
+
+private def fractionalIncrement (r : PTm n) : PTm n := fractionalIncrementAt (num 127) r
 
 private theorem fraction_sign (A B : PTm n) : Γ ⊢[PRAAx] sign (fraction A B) :=
   le_congr (fraction_negative_zero A B).eqSymm (.eqRefl _) (zero_le _)
@@ -68,70 +73,68 @@ private theorem scalar_congr {u v : PTm n} (j : PTm n) (h : Γ ⊢[PRAAx] u ≐ 
     Γ ⊢[PRAAx] fstT (scalarSum u j) ≐ fstT (scalarSum v j) :=
   congrFst (GaussianRationalFiniteSum.sum_index_congr scalarBody (.eqRefl (succ j)) h)
 
-private theorem num128_pos : Γ ⊢[PRAAx] le one (num 128 : PTm n) := Common.one_le_succ (num 127)
-
-private theorem add_fractions_at_increment (a r : PTm n) : Γ ⊢[PRAAx]
-    add (fraction a (succ r)) (fraction (num 127) (num 128*succ r)) ≐
-      fraction (num 128*a+num 127) (num 128*succ r) := by
+private theorem add_fractions_at_increment (f a r : PTm n) : Γ ⊢[PRAAx]
+    add (fraction a (succ r)) (fraction (f) (succ f*succ r)) ≐
+      fraction (succ f*a+f) (succ f*succ r) := by
   let R := succ r
-  let D := num 128*R
+  let D := succ f*R
   have hR : Γ ⊢[PRAAx] le one R := Common.one_le_succ _
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ num128_pos hR
+  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (Common.one_le_succ f) hR
   apply RationalFiniteSum.canonical_equal _ _ _ _ _ _ (RationalArithmetic.add_guard _ _)
     (RationalNormalForm.normalize_well_formed _ _ hD)
     (RationalRepresentations.represents_add _ _ _ _ _ _
-      (fraction_represents a R hR) (fraction_represents (num 127) D hD))
+      (fraction_represents a R hR) (fraction_represents (f) D hD))
     (fraction_represents _ _ hD) (positive_product _ _ hR hD) hD
   apply ZT.derive
   simp only [ZT.toZ_mul,ZT.toZ_add,ZT.toZ_ofNat,D]
   ipra_simps
   ring
 
-theorem scaled_increment_exact (a r : PTm n) : Γ ⊢[PRAAx]
-    qmul (outerScale a) (harmonicIncrement r) ≐ qadd (natScale a (harmonicIncrement r)) (fractionalIncrement r) := by
+theorem scaled_increment_exact_at (f a r : PTm n) : Γ ⊢[PRAAx]
+    qmul (outerScaleAt f a) (harmonicIncrement r) ≐ qadd (natScale a (harmonicIncrement r)) (fractionalIncrementAt f r) := by
   let R := succ r
-  let N := num 128*a+num 127
-  let D := num 128*R
+  let N := succ f*a+f
+  let D := succ f*R
   let u := harmonicIncrement r
   have hR : Γ ⊢[PRAAx] le one R := Common.one_le_succ _
-  have whole : Γ ⊢[PRAAx] qmul (outerScale a) u ≐ embed (fraction N D) :=
-    (embed_multiply (fraction N (num 128)) (fraction one R)).eqSymm.eqTrans
-      (embed_congr ((RationalNonnegativePowers.fraction_multiply _ _ _ _ num128_pos hR).eqTrans
+  have whole : Γ ⊢[PRAAx] qmul (outerScaleAt f a) u ≐ embed (fraction N D) :=
+    (embed_multiply (fraction N (succ f)) (fraction one R)).eqSymm.eqTrans
+      (embed_congr ((RationalNonnegativePowers.fraction_multiply _ _ _ _ (Common.one_le_succ f) hR).eqTrans
         (RationalNonnegativePowers.fraction_congr (Common.mul_one_right N) (.eqRefl D))))
   have first : Γ ⊢[PRAAx] natScale a u ≐ embed (fraction a R) :=
     (natScale_as_product a u).eqTrans
       ((qmul_congr (GaussianExponentialRealPartMajorant.embed_natural a).eqSymm (.eqRefl u)).eqTrans
         ((embed_multiply (fraction a one) (fraction one R)).eqSymm.eqTrans
           (embed_congr (RationalNonnegativePowers.nat_mul_fraction hR (Common.mul_one_right a)))))
-  have sum := (qadd_congr first (.eqRefl (fractionalIncrement r))).eqTrans
-    ((embed_add (fraction a R) (fraction (num 127) D)).eqSymm.eqTrans
-      (embed_congr (add_fractions_at_increment a r)))
+  have sum := (qadd_congr first (.eqRefl (fractionalIncrementAt f r))).eqTrans
+    ((embed_add (fraction a R) (fraction (f) D)).eqSymm.eqTrans
+      (embed_congr (add_fractions_at_increment f a r)))
   exact whole.eqTrans sum.eqSymm
 
 /-- The fractional harmonic increment retains the strict denominator
-`128r+1` when bounded by its finite geometric majorant. -/
-theorem fractional_increment_order (r j : PTm n) :
-    Γ ⊢[PRAAx] rationalLE (fstT (scalarSum (fractionalIncrement r) j))
-      (fraction (num 128*succ r) (num 128*r+one)) := by
-  let D := num 128*succ r
-  let B := num 128*r+one
-  let z := fractionalIncrement r
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ num128_pos (Common.one_le_succ r)
+`(f+1)*r+1` when bounded by its finite geometric majorant. -/
+theorem fractional_increment_order_at (f r j : PTm n) :
+    Γ ⊢[PRAAx] rationalLE (fstT (scalarSum (fractionalIncrementAt f r) j))
+      (fraction (succ f*succ r) (succ f*r+one)) := by
+  let D := succ f*succ r
+  let B := succ f*r+one
+  let z := fractionalIncrementAt f r
+  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (Common.one_le_succ f) (Common.one_le_succ r)
   have hB : Γ ⊢[PRAAx] le one B := le_add_left one _
-  have e : Γ ⊢[PRAAx] num 127+B ≐ D := by dsimp only [B,D]; ipra_ring
-  have hz := bound_congr (.eqRefl _) (.eqRefl _) e.eqSymm (fraction_bound (num 127) D hD)
-  have h := NonprincipalReciprocalExponentialBound.geometric_scalar_sum_bounded z (num 127) B j hB hz
+  have e : Γ ⊢[PRAAx] f+B ≐ D := by dsimp only [B,D]; ipra_ring
+  have hz := bound_congr (.eqRefl _) (.eqRefl _) e.eqSymm (fraction_bound (f) D hD)
+  have h := NonprincipalReciprocalExponentialBound.geometric_scalar_sum_bounded z (f) B j hB hz
   exact finite_scalar_order z D B j (positive_embed _ (fraction_sign _ _)) hB
     (bound_congr (.eqRefl _) e (.eqRefl _) h)
 
 /-- At each exact harmonic step the outer-scaled finite exponential is
 bounded by its integral factor times the strict fractional factor. -/
-theorem scaled_increment_order (a r j : PTm n) (hr : Γ ⊢[PRAAx] le one r) :
+theorem scaled_increment_order_at (f a r j : PTm n) (hr : Γ ⊢[PRAAx] le one r) :
     Γ ⊢[PRAAx] rationalLE
-      (fstT (scalarSum (qmul (outerScale a) (harmonicIncrement r)) j))
-      (fraction (pw (succ r) a*(num 128*succ r)) (pw r a*(num 128*r+one))) := by
+      (fstT (scalarSum (qmul (outerScaleAt f a) (harmonicIncrement r)) j))
+      (fraction (pw (succ r) a*(succ f*succ r)) (pw r a*(succ f*r+one))) := by
   let u := harmonicIncrement r
-  let v := fractionalIncrement r
+  let v := fractionalIncrementAt f r
   have hu : Γ ⊢[PRAAx] positive u := positive_embed _ (fraction_sign _ _)
   have hv : Γ ⊢[PRAAx] positive v := positive_embed _ (fraction_sign _ _)
   have hu' : Γ ⊢[PRAAx] positive (natScale a u) :=
@@ -141,12 +144,28 @@ theorem scaled_increment_order (a r j : PTm n) (hr : Γ ⊢[PRAAx] le one r) :
       (fraction_bound one (succ r) (Common.one_le_succ r)))
   have h₂ := NonprincipalScaledHarmonicExponential.scaled_scalar_sum_order u (succ r) r j a hu
     (embed_canonical _) hr h₁
-  have first := rationalLE_congr (scalar_congr j (scaled_increment_exact a r)).eqSymm (.eqRefl _)
+  have first := rationalLE_congr (scalar_congr j (scaled_increment_exact_at f a r)).eqSymm (.eqRefl _)
     (scalar_sum_submultiplicative (natScale a u) v j hu' hv)
   have second := RationalAlgebra.multiply_monotone₂ _ _ _ _ (positive_scalar_sum v j hv).andE₂
-    (fraction_sign (pw (succ r) a) (pw r a)) h₂ (fractional_increment_order r j)
-  have budget := RationalNonnegativePowers.fraction_multiply (pw (succ r) a) (pw r a) (num 128*succ r)
-    (num 128*r+one) (GaussianFactorBudget.power_positive r a hr) (le_add_left one _)
+    (fraction_sign (pw (succ r) a) (pw r a)) h₂ (fractional_increment_order_at f r j)
+  have budget := RationalNonnegativePowers.fraction_multiply (pw (succ r) a) (pw r a) (succ f*succ r)
+    (succ f*r+one) (GaussianFactorBudget.power_positive r a hr) (le_add_left one _)
   exact transitive first (rationalLE_congr (.eqRefl _) budget second)
+
+/-- Exact step for the original report radius `a+127/128`. -/
+theorem scaled_increment_exact (a r : PTm n) : Γ ⊢[PRAAx]
+    qmul (outerScale a) (harmonicIncrement r) ≐ qadd (natScale a (harmonicIncrement r)) (fractionalIncrement r) :=
+  scaled_increment_exact_at (num 127) a r
+
+theorem fractional_increment_order (r j : PTm n) :
+    Γ ⊢[PRAAx] rationalLE (fstT (scalarSum (fractionalIncrement r) j))
+      (fraction (num 128*succ r) (num 128*r+one)) :=
+  fractional_increment_order_at (num 127) r j
+
+theorem scaled_increment_order (a r j : PTm n) (hr : Γ ⊢[PRAAx] le one r) :
+    Γ ⊢[PRAAx] rationalLE
+      (fstT (scalarSum (qmul (outerScale a) (harmonicIncrement r)) j))
+      (fraction (pw (succ r) a*(num 128*succ r)) (pw r a*(num 128*r+one))) :=
+  scaled_increment_order_at (num 127) a r j hr
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalOuterExponentialStep

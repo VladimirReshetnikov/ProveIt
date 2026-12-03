@@ -30,9 +30,9 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open GeneratedExponentTables (block count)
 open NonprincipalExponentCoefficient (valueTable)
-open NonprincipalOuterExponentialStep (outerScale)
-open NonprincipalOuterExponentialTelescope (gainNumerator gainDenominator stride_positive)
-open NonprincipalOuterMeshExponential (meshLength radial_weight_bound)
+open NonprincipalOuterExponentialStep (outerScale outerScaleAt)
+open NonprincipalOuterExponentialTelescope (gainNumerator gainDenominator gainNumeratorAt gainDenominatorAt stride_positive_at)
+open NonprincipalOuterMeshExponential (meshLength radial_weight_bound_at)
 open NonprincipalTaylorCoefficientProgram (summand)
 open NonprincipalTaylorUnitWeight (scaled_weight_bounded)
 open NonprincipalTaylorWeightBounds (weight subst_weight summand_factor)
@@ -40,35 +40,50 @@ open QuarticTaylorCoefficientProgram (anchor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem gain_den_positive (Q k : PTm n) : Γ ⊢[PRAAx] le one (gainDenominator Q k) :=
-  stride_positive _ _ (le_add_left one _)
+private theorem gain_den_positive_at (f : ℕ) (Q k : PTm n) : Γ ⊢[PRAAx] le one (gainDenominatorAt f Q k) :=
+  stride_positive_at f _ _ (le_add_left one _)
 
 /-- The exact signed weight at a positive integral anchor inherits
 the fractional gain product at its actual log precision. -/
-theorem literal_scaled_weight_bound (p a j N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+theorem literal_scaled_weight_bound_at (f : ℕ) (p a j N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     let Q := GammaEulerConstantName.mesh p
     let k := meshLength N Q
-    Γ ⊢[PRAAx] bounded (qmul (power (outerScale a) j) (weight p (succ a) j N))
-      (gainNumerator Q k) (gainDenominator Q k) := by
+    Γ ⊢[PRAAx] bounded (qmul (power (outerScaleAt (num f) a) j) (weight p (succ a) j N))
+      (gainNumeratorAt f Q k) (gainDenominatorAt f Q k) := by
   let Q := GammaEulerConstantName.mesh p
   let k := meshLength N Q
-  exact scaled_weight_bounded p (succ a) j N (outerScale a) _ _ hN (gain_den_positive Q k)
-    (radial_weight_bound N Q a j hN (GammaEulerConstantName.mesh_positive p))
+  exact scaled_weight_bounded p (succ a) j N (outerScaleAt (num f) a) _ _ hN (gain_den_positive_at f Q k)
+    (radial_weight_bound_at f N Q a j hN (GammaEulerConstantName.mesh_positive p))
 
 /-- Exact report specialization: the original anchor is the integral
-part of the weight denominator and the outer radius is anchor minus 1/128. -/
-theorem report_scaled_weight_bound (p J j N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+part of the weight denominator and the outer radius is anchor minus `1/(f+1)`. -/
+theorem report_scaled_weight_bound_at (f : ℕ) (p J j N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     let Q := GammaEulerConstantName.mesh p
     let k := meshLength N Q
-    let z := outerScale (pred (anchor J))
+    let z := outerScaleAt (num f) (pred (anchor J))
     Γ ⊢[PRAAx] bounded (qmul (power z j) (weight p (anchor J) j N))
-      (gainNumerator Q k) (gainDenominator Q k) := by
+      (gainNumeratorAt f Q k) (gainDenominatorAt f Q k) := by
   have e := Common.pos_of_one_le (QuarticTaylorBudgets.anchor_positive (Γ := Γ) J)
   have w : Γ ⊢[PRAAx] weight p (succ (pred (anchor J))) j N ≐ weight p (anchor J) j N := by
     ipra_congr (weight (var 0) (var 1) (var 2) (var 3) : PTm 4)
       with [.eqRefl p,e.eqSymm,.eqRefl j,.eqRefl N]
   exact bound_congr (qmul_congr (.eqRefl _) w) (.eqRefl _) (.eqRefl _)
-    (literal_scaled_weight_bound p (pred (anchor J)) j N hN)
+    (literal_scaled_weight_bound_at f p (pred (anchor J)) j N hN)
+
+theorem literal_scaled_weight_bound (p a j N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+    let Q := GammaEulerConstantName.mesh p
+    let k := meshLength N Q
+    Γ ⊢[PRAAx] bounded (qmul (power (outerScale a) j) (weight p (succ a) j N))
+      (gainNumerator Q k) (gainDenominator Q k) :=
+  literal_scaled_weight_bound_at 127 p a j N hN
+
+theorem report_scaled_weight_bound (p J j N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+    let Q := GammaEulerConstantName.mesh p
+    let k := meshLength N Q
+    let z := outerScale (pred (anchor J))
+    Γ ⊢[PRAAx] bounded (qmul (power z j) (weight p (anchor J) j N))
+      (gainNumerator Q k) (gainDenominator Q k) :=
+  report_scaled_weight_bound_at 127 p J j N hN
 
 /-- The actual retained character summand on the same outer scale
 uses the same residual product and the explicit row radius 3^8. -/
@@ -98,6 +113,6 @@ theorem retained_scaled_summand_bound (q b p t J j N : PTm n)
       ((qmul_associative P S W).eqSymm.eqTrans
         ((qmul_congr (qmul_commutative P S) (.eqRefl _)).eqTrans (qmul_associative S P W)))
   exact bound_congr e.eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_product_one_left (gain_den_positive Q k) hS (report_scaled_weight_bound p J j N hN))
+    (bounded_product_one_left (gain_den_positive_at 127 Q k) hS (report_scaled_weight_bound p J j N hN))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalOuterTaylorWeight
