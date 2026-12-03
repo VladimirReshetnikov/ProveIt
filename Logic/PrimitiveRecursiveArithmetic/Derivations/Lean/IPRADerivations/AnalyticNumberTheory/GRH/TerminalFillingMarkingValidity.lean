@@ -35,7 +35,8 @@ private theorem holds_inst_numeral (A : Fm PTm (k + 1)) (e : Fin k → ℕ) (i :
     · rfl
   rw [he]
 
-private theorem holds_bounded_all (a : PTm k) (A : Fm PTm (k + 1)) (e : Fin k → ℕ)
+/-- Verify a bounded universal formula from its closed numeral instances. -/
+theorem holds_bounded_all (a : PTm k) (A : Fm PTm (k + 1)) (e : Fin k → ℕ)
     (h : ∀ i : Fin (termValue a e), naturalTerms.Holds (A.subst (Syn.inst (num i.val))) e) :
     naturalTerms.Holds (.all (lt (var 0) (Syn.shift a) ⟶ A)) e := by
   intro i hi

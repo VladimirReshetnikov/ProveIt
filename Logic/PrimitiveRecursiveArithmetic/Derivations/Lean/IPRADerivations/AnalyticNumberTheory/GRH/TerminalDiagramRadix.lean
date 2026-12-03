@@ -252,6 +252,13 @@ private def fillingValidSyntax (D d : PTm k) : BFm k :=
     .and (selectionSyntax (scalarFields (fstT c) 2) (height c) (dimension c))
       (selectionSyntax (scalarFields (fstT c) 3) (height c) (dimension c)))
 
+/-- Construct the object proof of a valid filling at the evaluated closed numerals. -/
+theorem prove_filling_valid_at_numerals (D d : PTm k) (e : Fin k → ℕ)
+    (valid : naturalTerms.Holds (fillingValid D d) e) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx]
+      (fillingValid D d).subst (fun i => num (e i)) :=
+  prove_bounded_at_numerals (fillingValidSyntax D d) e valid
+
 def markedRowsValidSyntax (D P d count : PTm k) : BFm k :=
   .all count (
     let D' := Syn.shift D
