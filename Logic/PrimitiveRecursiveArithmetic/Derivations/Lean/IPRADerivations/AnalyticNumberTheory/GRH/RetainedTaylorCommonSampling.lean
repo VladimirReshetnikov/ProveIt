@@ -26,8 +26,8 @@ open GaussianRootSchedule (binaryLength binary_length_correct binary_length_mini
 open GaussianRationalPowerExpansion (terms terms_lookup terms_length partialSum power_expansion subst_terms)
 open GaussianEuclideanPolynomialMajorant (entryBody entry_at horner_sum)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalMetric (bounded distanceBounded shift_bounded_one)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
+open GaussianRationalMetric (bounded distanceBounded subst_bounded)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_same)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalReciprocal (power bounded_power bound_congr)
 open GaussianRationalHorner (evaluate qmul)
@@ -92,10 +92,10 @@ def errorCost : PTm n := two*pw (num 3) (num 8)+productBudget
 private theorem common_row_distance (q b J k v z j : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hb : Γ ⊢[PRAAx] lt b (count q))
     (hs : Γ ⊢[PRAAx] le (phasePrecisionFloor v) (coefficientPrecisionFor q J k))
-    (hz : Γ ⊢[PRAAx] bounded z one one) (hi : Γ ⊢[PRAAx] lt j (termCountFor q J k)) :
+    (hz : Γ ⊢[PRAAx] bounded z (succ (anchor J)) one) (hi : Γ ⊢[PRAAx] lt j (termCountFor q J k)) :
     let N := cutoff q J (coefficientPrecisionFor q J k)
     Γ ⊢[PRAAx] distanceBounded (inst2 (columnSumBody cell) j (pairT N (exponentialData q b J k z)))
-      (inst2 entryBody j (scheduledTerms q b J k z)) errorCost (unit v) := by
+      (inst2 entryBody j (scheduledTerms q b J k z)) (pw (succ (anchor J)) j*errorCost) (unit v) := by
   let s := coefficientPrecisionFor q J k
   let N := cutoff q J s
   let T := entry (block q) b
@@ -120,20 +120,19 @@ private theorem common_row_distance (q b J k v z j : PTm n)
   have clocks := live_clocks q J k j (Common.one_le_of_pos hq) hi
   have dist := RetainedCharacterTablePrecision.scheduled_coefficient_refinement q b J s j
     (rootClock q J k) (logClock q J k) v hq hb hs clocks.andE₁ clocks.andE₂
-  have powBound : Γ ⊢[PRAAx] bounded (power z j) one one :=
-    bound_congr (.eqRefl _) (pw_base_one j) (pw_base_one j) (bounded_power _ _ _ _ (le_refl one) hz)
+  have powBound : Γ ⊢[PRAAx] bounded (power z j) (pw (succ (anchor J)) j) one :=
+    bound_congr (.eqRefl _) (.eqRefl _) (pw_base_one j) (bounded_power _ _ _ _ (le_refl one) hz)
   have scaled := distance_mul_left_one (unit_positive v) powBound dist
   have f := (degree_term (Γ := Γ) V (logClock q J k) q (anchor J) z j N).eqTrans
     (GaussianRationalPowerAlgebra.qmul_commutative _ _)
   exact distance_congr f.eqSymm (obs.eqTrans (GaussianRationalPowerAlgebra.qmul_commutative _ _)).eqSymm
-    (one_mul _) (.eqRefl _) scaled
+    (.eqRefl _) (.eqRefl _) scaled
 
-/-- The original varying-degree evaluation on the unit disk is close to
-its exponential Dirichlet fold after replacing both per-degree clocks by
-the single largest pair of clocks used by the original schedule. -/
-theorem scheduled_common_sampling (q b J k v z : PTm n)
+/-- The original clock reserve pays both the term count and all live
+powers of a displacement bounded by the successor of the anchor. -/
+theorem scheduled_common_sampling_at_anchor_radius (q b J k v z : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hb : Γ ⊢[PRAAx] lt b (count q))
-    (hk : Γ ⊢[PRAAx] le (phasePrecisionFloor v) k) (hz : Γ ⊢[PRAAx] bounded z one one) :
+    (hk : Γ ⊢[PRAAx] le (phasePrecisionFloor v) k) (hz : Γ ⊢[PRAAx] bounded z (succ (anchor J)) one) :
     let s := coefficientPrecisionFor q J k
     let N := cutoff q J s
     let M := termCountFor q J k
@@ -150,14 +149,15 @@ theorem scheduled_common_sampling (q b J k v z : PTm n)
   let U := scheduledTable (sndT T) q (fstT T) J k
   let E := scheduledTerms q b J k z
   let x := exponentialData q b J k z
-  let w := succ M*pw (succ (anchor J)) M
+  let R := pw (succ (anchor J)) M
+  let w := succ M*R
   let ℓ := strictBinaryLength w
   let u := v+ℓ
   have hm : Γ ⊢[PRAAx] M ≐ succ d := Common.pos_of_one_le (termCountFor_positive q J k)
   have hs : Γ ⊢[PRAAx] le (phasePrecisionFloor u) s :=
     le_congr (by dsimp only [phasePrecisionFloor,u]; ipra_ring) (.eqRefl _)
       (add_le_add_right ℓ (le_trans hk (le_succ_self k)))
-  have hrows : Γ ⊢[PRAAx] termsDistance (columnSumBody cell) entryBody M (pairT N x) E errorCost (unit u) := by
+  have hrows : Γ ⊢[PRAAx] termsDistance (columnSumBody cell) entryBody M (pairT N x) E (R*errorCost) (unit u) := by
     refine .allI (.impI ?_)
     let sh (v : PTm n) := Syn.shift v
     let i : PTm (n+1) := var 0
@@ -170,13 +170,17 @@ theorem scheduled_common_sampling (q b J k v z : PTm n)
       simpa only [Δ,sh,s,Fm.shift,Syn.shift,subst_le,subst_phasePrecisionFloor,subst_coefficientPrecisionFor] using hs.shift.wk
     have ii : Δ ⊢[PRAAx] lt i (termCountFor (sh q) (sh J) (sh k)) := by
       simpa only [Δ,sh,M,Syn.shift,subst_termCountFor] using (Prf.hyp0 : Δ ⊢[PRAAx] lt i (sh M))
-    have zi : Δ ⊢[PRAAx] bounded (sh z) one one := by
-      simpa only [Δ,sh,Syn.shift,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-        (shift_bounded_one hz).wk
-    simpa only [sh,i,Δ,Syn.shift,M,N,s,x,E,subst_cutoff,subst_coefficientPrecisionFor,subst_pairT,
-      subst_exponentialData,subst_scheduledTerms,subst_unit,errorCost,productBudget,pw,subst_ap2,
-      PTm.subst_mul,PTm.subst_add,PTm.subst_num,two,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-      common_row_distance (sh q) (sh b) (sh J) (sh k) (sh u) (sh z) i qi bi si zi ii
+    have zi : Δ ⊢[PRAAx] bounded (sh z) (succ (anchor (sh J))) one := by
+      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_bounded,subst_anchor,one,ConciseIPRA.PTm.subst_succ,
+        ConciseIPRA.PTm.subst_zero] using hz.shift.wk
+    have error := common_row_distance (sh q) (sh b) (sh J) (sh k) (sh u) (sh z) i qi bi si zi ii
+    have grow := mul_le_mul_right errorCost
+      (pw_le_pw_exp (Common.one_le_succ (anchor (sh J))) (le_of_lt ii))
+    have larger := distance_radius_mono_same (unit_positive (sh u)) grow error
+    simpa only [sh,i,Δ,Syn.shift,M,N,s,x,E,R,subst_cutoff,subst_coefficientPrecisionFor,subst_pairT,
+      subst_exponentialData,subst_scheduledTerms,subst_unit,errorCost,productBudget,pw,subst_ap2,subst_anchor,
+      subst_termCountFor,PTm.subst_mul,PTm.subst_add,PTm.subst_num,two,one,ConciseIPRA.PTm.subst_succ,
+      ConciseIPRA.PTm.subst_zero] using larger
   have hsum := sum_distance _ _ _ _ _ _ _ (unit_positive u) hrows
   have countEq : Γ ⊢[PRAAx] M ≐ LeanProofs.IPRA.Foundations.SequenceComposition.length E :=
     hm.eqTrans (terms_length U d z).eqSymm
@@ -188,17 +192,29 @@ theorem scheduled_common_sampling (q b J k v z : PTm n)
     (GaussianRationalFiniteSum.sum_index_congr _ hm (.eqRefl _)).eqTrans
       ((interchange V (logClock q J k) q (anchor J) z N d).eqTrans
         (GaussianRationalFiniteSum.sum_index_congr _ (.eqRefl _) (congrPairT hm.eqSymm (.eqRefl _))))
-  have base : Γ ⊢[PRAAx] le M w :=
-    le_trans (le_succ_self _) (le_congr (Common.mul_one_right _ ) (.eqRefl _)
-      (mul_le_mul_left (succ M) (GaussianFactorBudget.power_positive _ _ (Common.one_le_succ _))))
+  have base : Γ ⊢[PRAAx] le (M*R) w := mul_le_mul_right R (le_succ_self M)
   have hbits : Γ ⊢[PRAAx] le w (unit ℓ) :=
     le_trans (le_trans (Common.le_add_monus w one) (add_le_add_right _ Common.one_le_two))
       (binary_length_correct _).andE₁
-  have budget : Γ ⊢[PRAAx] le ((M*errorCost)*unit v) (errorCost*unit u) :=
+  have budget : Γ ⊢[PRAAx] le ((M*(R*errorCost))*unit v) (errorCost*unit u) :=
     le_congr (by ipra_ring) (congrMul (.eqRefl _) (pw_add two v ℓ).eqSymm)
       (mul_le_mul_left errorCost (mul_le_mul_left (unit v) (le_trans base hbits)))
   exact distance_radius_mono _ _ _ _ _ _ (unit_positive u) (unit_positive v) budget
     (distance_congr swap eval (.eqRefl _) (.eqRefl _) hsum)
+
+/-- Shared-clock sampling on the unit disk. -/
+theorem scheduled_common_sampling (q b J k v z : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hb : Γ ⊢[PRAAx] lt b (count q))
+    (hk : Γ ⊢[PRAAx] le (phasePrecisionFloor v) k) (hz : Γ ⊢[PRAAx] bounded z one one) :
+    let s := coefficientPrecisionFor q J k
+    let N := cutoff q J s
+    let M := termCountFor q J k
+    let T := entry (block q) b
+    Γ ⊢[PRAAx] distanceBounded
+      (sum (rowSumBody cell) N (pairT M (exponentialData q b J k z)))
+      (evaluate (scheduledTable (sndT T) q (fstT T) J k) z) errorCost (unit v) :=
+  scheduled_common_sampling_at_anchor_radius q b J k v z hq hb hk
+    (GaussianCoefficientNameBounds.bounded_radius_mono_one (Common.one_le_succ (anchor J)) hz)
 
 /-- A live row of the shared-clock fold uses the retained original
 character, exact anchor denominator, and common harmonic exponential. -/
