@@ -131,6 +131,23 @@ private theorem rowsAgree_of_guard (C B τ V N : PTm n)
     GaussianTaylorSplitCore.subst_returnedRoots]
       using returned_log_derivative (s C) (s B) (s τ) (entry (s V) j) hss (Prf.impE rule Prf.hyp0)
 
+/-- The retained quotient fold is the root-first fold at any specified
+query table whose polynomial denominators are all certified nonzero. -/
+theorem retained_fold_eq_of_guard (q ordinal J k V W N : PTm n)
+    (hs : let T := entry (block q) ordinal
+      Γ ⊢[PRAAx] status (sndT T) q (fstT T) J k ≐ one)
+    (hguard : Γ ⊢[PRAAx] denominatorGuard (buffer q ordinal J k) V N) :
+    let T := entry (block q) ordinal
+    let R := roots (sndT T) q (fstT T) J k
+    Γ ⊢[PRAAx] quotientFold (buffer q ordinal J k) V W N ≐ perRootFold R V W N := by
+  let T := entry (block q) ordinal
+  let C := source (sndT T) q (fstT T) J (succ k)
+  let B := horizon q J (succ k)
+  let τ := splitStage q J k
+  have htag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status C B ≐ one :=
+    (GaussianTaylorSplitCore.returned_status C B τ).eqSymm.eqTrans hs
+  exact fold_eq_per_root _ _ _ _ _ (rowsAgree_of_guard C B τ _ _ htag hguard)
+
 /-- The coded quotient fold agrees with the exact sum over all retained
 root occurrences once its actual row denominators have been certified.
 All rows use the original left-to-right cell order on either edge. -/
@@ -144,13 +161,7 @@ theorem horizontal_fold_eq (p y h q ordinal J k S L tpos tneg : PTm n)
     let V := queryRows J S L tpos tneg
     let W := weightRows p y h S L tpos tneg
     Γ ⊢[PRAAx] quotientFold (buffer q ordinal J k) V W (rowCount S L) ≐
-      perRootFold R V W (rowCount S L) := by
-  let T := entry (block q) ordinal
-  let C := source (sndT T) q (fstT T) J (succ k)
-  let B := horizon q J (succ k)
-  let τ := splitStage q J k
-  have htag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status C B ≐ one :=
-    (GaussianTaylorSplitCore.returned_status C B τ).eqSymm.eqTrans hs
-  exact fold_eq_per_root _ _ _ _ _ (rowsAgree_of_guard C B τ _ _ htag hguard)
+      perRootFold R V W (rowCount S L) :=
+  retained_fold_eq_of_guard q ordinal J k _ _ _ hs hguard
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalContourFold
