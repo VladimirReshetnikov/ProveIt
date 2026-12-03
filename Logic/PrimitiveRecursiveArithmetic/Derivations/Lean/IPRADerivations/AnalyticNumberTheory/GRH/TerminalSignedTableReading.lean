@@ -19,7 +19,7 @@ open LeanProofs.IPRA.Analysis.RationalGaussianEmbedding (embed embed_from_repres
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (normalize normalize_integer normalize_preserves_value)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate
-  (drop drop_push drop_zero entry sequence stack stack_zero stack_succ)
+  (drop drop_push drop_zero entry sequence subst_sequence stack stack_zero stack_succ)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_le)
 open StandardArithmetic (holds_lt)
 open StandardGaussian (readGaussian readGaussian_congr readGaussian_represented read_code readInteger readInteger_nat)
@@ -89,7 +89,7 @@ private theorem stack_le_constant (v : Fin N → PTm k) (x : PTm k)
     exact le_congr (.eqRefl _) step.eqSymm
       (pairT_mono (h (Fin.last N)) (ih (fun i => v i.castSucc) (fun i => h i.castSucc)))
 
-private theorem vector_le_constant (v : Fin N → PTm k) (x : PTm k)
+theorem vector_le_constant (v : Fin N → PTm k) (x : PTm k)
     (h : ∀ i, Γ ⊢[PRAAx] le (v i) x) :
     Γ ⊢[PRAAx] le (vectorCode v) (sequence (var 1) (num N) x) :=
   pairT_mono (le_refl _) (stack_le_constant v x h)
@@ -97,6 +97,8 @@ private theorem vector_le_constant (v : Fin N → PTm k) (x : PTm k)
 /-- An exclusive code bound obtained by replacing both parts of every signed cell by the cap. -/
 def signedTableSearchBound (rows cols cap : PTm k) : PTm k :=
   succ (sequence (var 1) rows (sequence (var 1) cols (pairT cap cap)))
+
+ipra_subst signedTableSearchBound [subst_sequence,subst_pairT,ConciseIPRA.PTm.subst_succ]
 
 /-- A bounded integer matrix has a code below this literal primitive-recursive bound. -/
 theorem signed_table_lt_search_bound (A : Fin R → Fin N → ℤ) (M : ℕ)

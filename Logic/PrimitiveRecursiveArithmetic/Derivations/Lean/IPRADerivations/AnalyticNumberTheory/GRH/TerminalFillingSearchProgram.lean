@@ -14,22 +14,22 @@ open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Foundations.BoundedPairSearch (limit subst_limit)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence)
-open LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound (factorial)
+open LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound (factorial subst_factorial)
 open StandardArithmetic (eval_add eval_mul eval_pw eval_succ eval_ap2 eval_factF)
 open StandardGaussianFiniteFolds (eval_numeral)
 open StandardIntegralWitnessBounds (determinantBound rightInverseEntryBound)
 open TerminalDiagramRadix (diagramRadix subst_diagramRadix)
 open TerminalFillingBoundedSearchReading (boundedDiagramSearchResult prove_diagram_search_at_numerals)
 open TerminalFillingForwardExpansion (diagramMarkingsIndependent diagramIntegerSpan)
-open TerminalFillingCoefficientCap (diagramCoefficientCap)
-open TerminalFillingDiagramGrid (increasingPolynomials)
-open TerminalFillingDiagramRows (diagramPolynomials)
-open TerminalFillingPolynomialRows (commonHorizon)
-open TerminalFillingProductAction (retainedFillingCount)
+open TerminalFillingCoefficientCap (diagramCoefficientCap subst_diagramCoefficientCap)
+open TerminalFillingDiagramGrid (increasingPolynomials subst_increasingPolynomials)
+open TerminalFillingDiagramRows (diagramPolynomials subst_diagramPolynomials)
+open TerminalFillingPolynomialRows (commonHorizon subst_commonHorizon)
+open TerminalFillingProductAction (retainedFillingCount subst_retainedFillingCount)
 open TerminalIntegralCertificateSearch (diagramSearch subst_diagramSearch diagram_search_accepted)
 open TerminalIntegralCoefficientCertificate (diagramCertificateBit)
 open TerminalMarkedRankNumerals (prove_eq_at_numerals)
-open TerminalSignedTableReading (signedTableSearchBound)
+open TerminalSignedTableReading (signedTableSearchBound subst_signedTableSearchBound)
 
 set_option autoImplicit false
 
@@ -51,6 +51,11 @@ def inverseCodeBound (marks cols M : PTm k) : PTm k :=
 /-- The computed expansion code bound includes the number of increasing fillings. -/
 def expansionCodeBound (rows marks cols M : PTm k) : PTm k :=
   signedTableSearchBound rows marks (expansionEntryCap marks cols M)
+
+ipra_subst inverseEntryCap [subst_factorial,pw,subst_ap2]
+ipra_subst expansionEntryCap [subst_inverseEntryCap]
+ipra_subst inverseCodeBound [subst_signedTableSearchBound,subst_inverseEntryCap]
+ipra_subst expansionCodeBound [subst_signedTableSearchBound,subst_expansionEntryCap]
 
 theorem read_inverse_entry_cap (r c M : PTm k) (e : Fin k → ℕ) :
     (termValue (inverseEntryCap r c M) e : ℤ) =
@@ -106,6 +111,15 @@ def diagramExpansionSearchBound (D P d count : PTm k) : PTm k :=
 def diagramSearchWithComputedBounds (D P d count : PTm k) : PTm k :=
   diagramSearch D P (diagramRadix D d) d count (diagramInverseSearchBound D P d count)
     (diagramExpansionSearchBound D P d count)
+
+ipra_subst diagramInverseSearchBound [subst_inverseCodeBound,subst_commonHorizon,subst_increasingPolynomials,
+  subst_diagramPolynomials,subst_diagramRadix,subst_retainedFillingCount,subst_diagramCoefficientCap,
+  ConciseIPRA.PTm.subst_succ]
+ipra_subst diagramExpansionSearchBound [subst_expansionCodeBound,subst_commonHorizon,
+  subst_increasingPolynomials,subst_diagramPolynomials,subst_diagramRadix,subst_retainedFillingCount,
+  subst_diagramCoefficientCap,ConciseIPRA.PTm.subst_succ]
+ipra_subst diagramSearchWithComputedBounds [subst_diagramSearch,subst_diagramRadix,
+  subst_diagramInverseSearchBound,subst_diagramExpansionSearchBound]
 
 /-- The closed success and acceptance formula for the literal search program. -/
 def computedDiagramSearchResult (D P d count : PTm k) (e : Fin k → ℕ) : Fm PTm 0 :=

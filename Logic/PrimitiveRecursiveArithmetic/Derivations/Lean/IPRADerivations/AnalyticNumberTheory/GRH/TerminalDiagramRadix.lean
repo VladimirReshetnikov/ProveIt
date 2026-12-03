@@ -252,13 +252,16 @@ private def fillingValidSyntax (D d : PTm k) : BFm k :=
     .and (selectionSyntax (scalarFields (fstT c) 2) (height c) (dimension c))
       (selectionSyntax (scalarFields (fstT c) 3) (height c) (dimension c)))
 
-private def markedRowsValidSyntax (D P d count : PTm k) : BFm k :=
+def markedRowsValidSyntax (D P d count : PTm k) : BFm k :=
   .all count (
     let D' := Syn.shift D
     let P' := entry (Syn.shift P) (var 0)
     .all (Syn.shift d) (
       let c := entry (Syn.shift D') (var 0)
       selectionSyntax (entry (Syn.shift P') (var 0)) (height c) (dimension c)))
+
+theorem formula_markedRowsValid (D P d count : PTm k) :
+    formula (markedRowsValidSyntax D P d count) = markedRowsValid D P d count := rfl
 
 private def shapeSyntax (X count columns : PTm k) : BFm k :=
   .and (.eq (length X) count) (.all count
