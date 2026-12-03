@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingKronecker
 import IPRADerivations.Analysis.Polynomials.Interpolation.GaussianRationalGridCoefficientEquality
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminant
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.GaussianBivariatePowerExpansion
@@ -41,6 +42,11 @@ open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (power_add)
 open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qmul_one_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalGridCoefficientEquality (gridEqual coefficient_recode_equal bounded_coefficient_range)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteGridIdentity (gridPoint)
+
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingKronecker
+  (labelRange labelPowerSum labelCounts label_power_sum_congr label_power_sum_digit)
+open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
+open LeanProofs.IPRA.Probability.ProductPower (dg)
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000
@@ -290,15 +296,19 @@ ipra_subst termAddress [addressData, subst_ap2, subst_pairT]
 theorem term_address_zero (E b m w : PTm n) : Γ ⊢[PRAAx] termAddress E b m w zero ≐ zero :=
   sum_zero _ _
 
-theorem term_address_succ (E b m w q : PTm n) : Γ ⊢[PRAAx]
-    termAddress E b m w (succ q) ≐ termAddress E b m w q + exponentAt E b (digit m w q) q := by
-  refine (sum_succ addressBody q (addressData E b m w)).eqTrans (congrAdd (.eqRefl _) ?_)
-  simp only [addressBody, addressData, subst_exponentAt, subst_digit, subst_fstT, subst_sndT, Syn.subst_var,
+private theorem address_body_at (E b m w q : PTm n) :
+    Γ ⊢[PRAAx] inst2 addressBody q (addressData E b m w) ≐ exponentAt E b (digit m w q) q := by
+  simp only [addressBody, addressData, inst2, subst_exponentAt, subst_digit, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
   have tail := snd_pair (Γ := Γ) E (pairT b (pairT m w))
   have rest := tail.sndE
   ipra_congr (exponentAt (var 0) (var 1) (digit (var 2) (var 3) (var 4)) (var 4) : PTm 5)
     with [fst_pair E (pairT b (pairT m w)), tail.fstE, rest.fstE, rest.sndE, .eqRefl q]
+
+theorem term_address_succ (E b m w q : PTm n) : Γ ⊢[PRAAx]
+    termAddress E b m w (succ q) ≐ termAddress E b m w q + exponentAt E b (digit m w q) q :=
+  (sum_succ addressBody q (addressData E b m w)).eqTrans
+    (congrAdd (.eqRefl _) (address_body_at E b m w q))
 
 private def scalarAddressLaw (E b m L w z q : PTm n) : Fm PTm n :=
   le q m ⟶ (le (termAddress E b m w q) (q*L) ⋏
@@ -479,5 +489,71 @@ theorem computed_minor_coefficient_at_degree_closed : ([] : List (Fm PTm 0)) ⊢
         (monus (var 2 * horizon (var 0) (var 1) (var 2)) (var 3)) ≐
       signedWordsAtDegree (var 0) (var 1) (var 2) (var 3)) :=
   closeUniv 4 (.impI (computed_minor_coefficient_at_degree _ _ _ _ Prf.hyp0))
+
+private def selectedLabelBody : PTm 2 :=
+  let E := fstT (var 1)
+  let m := fstT (sndT (var 1))
+  let w := sndT (sndT (var 1))
+  cell E (digit m w (var 0)) (var 0)
+
+/-- The original labels consulted by the actual determinant word, in
+the column order used in the polynomial determinant recurrence. -/
+def selectedLabelWord (E m w q : PTm n) : PTm n :=
+  sequence selectedLabelBody q (pairT E (pairT m w))
+
+ipra_subst selectedLabelWord [subst_sequence, subst_pairT]
+
+theorem selected_label_at (E m w q i : PTm n) (hi : Γ ⊢[PRAAx] lt i q) :
+    Γ ⊢[PRAAx] entry (selectedLabelWord E m w q) i ≐ cell E (digit m w i) i := by
+  refine (sequence_decode selectedLabelBody hi).eqTrans ?_
+  simp only [selectedLabelBody, inst2, subst_cell, subst_digit, subst_fstT, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  have tail := snd_pair (Γ := Γ) E (pairT m w)
+  ipra_congr (cell (var 0) (digit (var 1) (var 2) (var 3)) (var 3) : PTm 4)
+    with [fst_pair E (pairT m w), tail.fstE, tail.sndE, .eqRefl i]
+
+/-- View the determinant term's actual address as the radix power
+sum of the computed selected-label word. -/
+theorem term_address_as_label_power_sum (E b m w q : PTm n) :
+    Γ ⊢[PRAAx] termAddress E b m w q ≐ labelPowerSum (selectedLabelWord E m w q) b q := by
+  refine label_power_sum_congr addressBody (addressData E b m w) _ b q (.allI (.impI ?_))
+  let E' := Syn.shift E
+  let b' := Syn.shift b
+  let m' := Syn.shift m
+  let w' := Syn.shift w
+  let q' := Syn.shift q
+  let i : PTm (n+1) := var 0
+  let Δ := lt i q' :: Γ.map Fm.shift
+  have address := address_body_at (Γ := Δ) E' b' m' w' i
+  have reads := selected_label_at (Γ := Δ) E' m' w' q' i Prf.hyp0
+  simpa only [Δ, E', b', m', w', q', i, Syn.shift, addressData, subst_pairT, subst_selectedLabelWord] using
+    address.eqTrans (congrPw (.eqRefl b') reads.eqSymm)
+
+/-- Within a radix greater than the number of selected entries, the
+digit at a label in the actual determinant-word address counts exactly
+the uses of that label in the word. -/
+theorem term_address_digit (E T m w q N i : PTm n)
+    (h : Γ ⊢[PRAAx] labelRange (selectedLabelWord E m w q) q N)
+    (hq : Γ ⊢[PRAAx] le q T) (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] dg (succ T) i (termAddress E (succ T) m w q) ≐
+      entry (labelCounts (selectedLabelWord E m w q) (succ T) q N) i :=
+  (congrAp2 remF (congrAp2 quoF (term_address_as_label_power_sum E (succ T) m w q) (.eqRefl _))
+    (.eqRefl _)).eqTrans (label_power_sum_digit _ T q N i h hq hi)
+
+/-- A retained word with the wrong multiplicity at any selected
+label contributes zero to the requested minor coefficient. -/
+theorem signed_word_zero_of_label_digit_mismatch (E T m t e N i : PTm n)
+    (h : Γ ⊢[PRAAx] labelRange (selectedLabelWord E m (wordCode m t) m) m N)
+    (hm : Γ ⊢[PRAAx] le m T) (hi : Γ ⊢[PRAAx] lt i N)
+    (different : Γ ⊢[PRAAx] neg (dg (succ T) i e ≐
+      entry (labelCounts (selectedLabelWord E m (wordCode m t) m) (succ T) m N) i)) :
+    Γ ⊢[PRAAx] signedTermAtDegree E (succ T) m t e ≐ qzero := by
+  refine signed_term_at_other_degree _ _ _ _ _ (.impI ?_)
+  let Δ := (termAddress E (succ T) m (wordCode m t) m ≐ e) :: Γ
+  have digit := term_address_digit (Γ := Δ) E T m (wordCode m t) m N i h.wk hm.wk hi.wk
+  have equal : Δ ⊢[PRAAx]
+      dg (succ T) i e ≐ dg (succ T) i (termAddress E (succ T) m (wordCode m t) m) :=
+    congrAp2 remF (congrAp2 quoF Prf.hyp0.eqSymm (.eqRefl _)) (.eqRefl _)
+  exact .impE different.wk (equal.eqTrans digit)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingPolynomialMinor
