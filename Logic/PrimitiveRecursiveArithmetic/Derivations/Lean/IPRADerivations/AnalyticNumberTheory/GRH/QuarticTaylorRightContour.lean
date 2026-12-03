@@ -182,7 +182,7 @@ theorem returned_root_outside (m J L H D s : PTm n) (e : Fin n → ℕ)
   have hpos : (0 : ℝ) < termValue D e := by exact_mod_cast hD
   exact (not_le_of_gt (one_div_pos.2 (mul_pos (by norm_num) hpos))) hlo
 
-private theorem read_scan_exhausts_of_root_exclusion (R L H : PTm n) (e : Fin n → ℕ)
+theorem read_scan_exhausts_of_root_exclusion (R L H : PTm n) (e : Fin n → ℕ)
     (hL : 0 < termValue L e)
     (hout : ∀ i < termValue (length R) e, ¬ ComplexQuarticBoxCover.InBox (termValue L e)
       (termValue H e) (readGaussian (entry R (num i)) e)) :

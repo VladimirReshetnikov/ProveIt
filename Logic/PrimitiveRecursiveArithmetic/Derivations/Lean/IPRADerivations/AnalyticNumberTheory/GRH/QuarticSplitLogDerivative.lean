@@ -4,7 +4,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.ComplexQuarticBoxCover
 /-!
 # Quantitative logarithmic derivative comparison
 
-A lower margin for the actual quartic function and a value error below
+A lower margin for a nonprincipal Dirichlet function and a value error below
 half that margin control the logarithmic derivative of the same split
 polynomial throughout the right-hand box.
 -/
@@ -46,13 +46,12 @@ theorem norm_quotient_difference_le (p p' f f' : ℂ) {μ ε ε' B : ℝ}
 /-- A derivative cap on the full original rectangle. -/
 def derivativeCap (q J : ℕ) : ℕ := 256*q*(1+128*(J+14))
 
-theorem norm_derivative_le (m J : ℕ) (hm : Nat.Prime (4*m+1)) {z : ℂ}
+theorem norm_nonprincipal_derivative_le {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (J : ℕ) {z : ℂ}
     (hleft : 1/32 ≤ z.re) (hright : z.re ≤ 4) (hheight : |z.im| ≤ (J : ℝ)+8) :
-    ‖deriv (character m hm).LFunction z‖ ≤ (derivativeCap (4*m+1) J : ℝ) := by
-  let L := (character m hm).LFunction
-  let q : ℝ := (4*m+1 : ℕ)
-  have hL : Differentiable ℂ L :=
-    DirichletCharacter.differentiable_LFunction (character_ne_principal m hm)
+    ‖deriv χ.LFunction z‖ ≤ (derivativeCap q J : ℝ) := by
+  let L := χ.LFunction
+  have hL : Differentiable ℂ L := DirichletCharacter.differentiable_LFunction hχ
   have hb : ∀ w ∈ sphere z (1/256), ‖L w‖ ≤ q*(1+128*((J : ℝ)+14)) := by
     intro w hw
     have hdist : ‖w-z‖ = 1/256 := by simpa only [mem_sphere,dist_eq_norm] using hw
@@ -67,14 +66,44 @@ theorem norm_derivative_le (m J : ℕ) (hm : Nat.Prime (4*m+1)) {z : ℂ}
       refine (norm_le_norm_sub_add w z).trans ?_
       rw [hdist]
       linarith only [hzn]
-    have hh := QuarticApproximantDiskBounds.norm_on_positive_half_plane hm
+    have hh := NonprincipalApproximantDiskBounds.norm_on_positive_half_plane χ hχ
       (by norm_num : (0 : ℝ) < 1/128) hwre hwn
     exact hh.trans_eq (by ring)
   have hc := Complex.norm_deriv_le_of_forall_mem_sphere_norm_le
     (by norm_num : (0 : ℝ) < 1/256) hL.diffContOnCl hb
   refine hc.trans_eq ?_
   unfold derivativeCap
-  push_cast [q]
+  push_cast
+  ring
+
+theorem norm_derivative_le (m J : ℕ) (hm : Nat.Prime (4*m+1)) {z : ℂ}
+    (hleft : 1/32 ≤ z.re) (hright : z.re ≤ 4) (hheight : |z.im| ≤ (J : ℝ)+8) :
+    ‖deriv (character m hm).LFunction z‖ ≤ (derivativeCap (4*m+1) J : ℝ) :=
+  norm_nonprincipal_derivative_le (character m hm) (character_ne_principal m hm)
+    J hleft hright hheight
+
+/-- A single value-error bound controls the logarithmic derivative on
+the contour wherever the nonprincipal Dirichlet function has a positive margin. -/
+theorem log_derivative_error_of_nonprincipal_disk_approximation {q : ℕ} [NeZero q]
+    (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (J : ℕ) (P : Polynomial ℂ) {μ ε : ℝ}
+    (hμ : 0 < μ) (hsmall : ε ≤ μ/2)
+    (happrox : ∀ z, ‖z-(anchor J : ℂ)‖ ≤ innerRadius J →
+      ‖P.eval z-χ.LFunction z‖ ≤ ε)
+    {z : ℂ} (hleft : 1/32 ≤ z.re) (hright : z.re ≤ 4)
+    (hheight : |z.im| ≤ (J : ℝ)+8)
+    (hlo : μ ≤ ‖χ.LFunction z‖) :
+    μ/2 ≤ ‖P.eval z‖ ∧
+      ‖P.derivative.eval z/P.eval z-deriv χ.LFunction z/
+        χ.LFunction z‖ ≤
+      512*ε/μ+2*(derivativeCap q J : ℝ)*ε/μ^2 := by
+  have hv := happrox z (mem_inner_disk_of_rectangle J hleft hright hheight)
+  have hd := derivative_error_of_entire_disk_approximation J
+    (DirichletCharacter.differentiable_LFunction hχ) P happrox hleft hright hheight
+  have hB := norm_nonprincipal_derivative_le χ hχ J hleft hright hheight
+  have hnorm := norm_sub_norm_le (χ.LFunction z) (P.eval z)
+  rw [norm_sub_rev] at hnorm
+  have hp : μ/2 ≤ ‖P.eval z‖ := by linarith only [hnorm,hlo,hv,hsmall]
+  refine ⟨hp, (norm_quotient_difference_le _ _ _ _ hμ hp hlo hv hd hB).trans_eq ?_⟩
   ring
 
 /-- A single value-error bound controls the logarithmic derivative on
@@ -90,15 +119,9 @@ theorem log_derivative_error_of_disk_approximation (m J : ℕ)
     μ/2 ≤ ‖P.eval z‖ ∧
       ‖P.derivative.eval z/P.eval z-deriv (character m hm).LFunction z/
         (character m hm).LFunction z‖ ≤
-      512*ε/μ+2*(derivativeCap (4*m+1) J : ℝ)*ε/μ^2 := by
-  have hv := happrox z (mem_inner_disk_of_rectangle J hleft hright hheight)
-  have hd := derivative_error_of_disk_approximation m J hm P happrox hleft hright hheight
-  have hB := norm_derivative_le m J hm hleft hright hheight
-  have hnorm := norm_sub_norm_le ((character m hm).LFunction z) (P.eval z)
-  rw [norm_sub_rev] at hnorm
-  have hp : μ/2 ≤ ‖P.eval z‖ := by linarith only [hnorm,hlo,hv,hsmall]
-  refine ⟨hp, (norm_quotient_difference_le _ _ _ _ hμ hp hlo hv hd hB).trans_eq ?_⟩
-  ring
+      512*ε/μ+2*(derivativeCap (4*m+1) J : ℝ)*ε/μ^2 :=
+  log_derivative_error_of_nonprincipal_disk_approximation (character m hm)
+    (character_ne_principal m hm) J P hμ hsmall happrox hleft hright hheight hlo
 
 /-- The actual finite grid certificate supplies the right-hand margin.
 The same split polynomial has no roots in that box and admits an explicit
