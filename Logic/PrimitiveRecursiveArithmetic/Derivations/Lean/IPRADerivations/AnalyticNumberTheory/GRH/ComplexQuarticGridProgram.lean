@@ -89,6 +89,77 @@ theorem grid_verify (m S first H D t : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (gridBit m S first H D t ≐ one) (formula (gridSyntax m S first H D t)) := by
   simpa only [gridBit, Fm.subst_id] using bounded_reflection (Γ := Γ) (gridSyntax m S first H D t) var
 
+ipra_subst ComplexQuarticCauchyName.precision
+ipra_subst cutoff [qchP, GaussianCoefficientNameBounds.subst_unit]
+ipra_subst ComplexQuarticRectangle.rectangleNumerator [ComplexQuarticOrdinate.subst_phaseBudget, ComplexQuarticExponent.subst_exponentBudget, GaussianCoefficientNameBounds.subst_unit]
+ipra_subst ComplexQuarticRectangle.rectangleDenominator [GaussianCoefficientNameBounds.subst_unit]
+ipra_subst marginNumerator [subst_precision, subst_cutoff, subst_rectangleNumerator, subst_rectangleDenominator,
+  GaussianCoefficientNameBounds.subst_unit, ComplexQuarticCauchyName.subst_errorConstant]
+ipra_subst marginDenominator [subst_precision, subst_rectangleDenominator, GaussianCoefficientNameBounds.subst_unit]
+ipra_subst ordinateGap [Foundations.GapDecision.subst_zabs, ZT.subst]
+ipra_subst guards [subst_cutoff, subst_marginNumerator, subst_marginDenominator, subst_ordinateGap,
+  ComplexQuarticCauchyName.subst_source, ComplexQuarticCauchyName.subst_stageValue, GaussianRationalLowerBounds.subst_lower, Foundations.GapDecision.subst_zabs, ZT.subst]
+
+/-- Read one accepted cell as the original iPRA center guard. -/
+theorem center_guard_of_acceptance (m S first H D t i j : PTm n)
+    (accepted : Γ ⊢[PRAAx] gridBit m S first H D t ≐ one)
+    (hi : Γ ⊢[PRAAx] lt i (succ (num 4*S))) (hj : Γ ⊢[PRAAx] lt j (succ (two*H*S)))
+    (hf : Γ ⊢[PRAAx] le first i) :
+    Γ ⊢[PRAAx] guards t m i S zero zero j (H*S) j (H*S) S H zero D := by
+  have rows := (grid_verify m S first H D t).iffMp accepted
+  unfold gridSyntax at rows
+  simp only [formula, formula_subst, BFm.le] at rows
+  have row := rows.allE i
+  simp only [Fm.subst_imp, Fm.subst_all, subst_lt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at row
+  have columns := Prf.impE row hi
+  have column := columns.allE j
+  simp only [Fm.subst_imp, Fm.subst_eq, Fm.subst_subst, subst_lt, Syn.subst_subst] at column
+  let ρ : Fin (n+2) → PTm n := fun k => Syn.subst (Syn.inst j) (Syn.up (Syn.inst i) k)
+  let σ : Fin 9 → PTm n := ![t,m,i,S,j,H*S,S,H,D]
+  have shift (u : PTm n) : Syn.subst ρ (Syn.shift (Syn.shift u)) = u := by
+    rw [← Syn.subst_subst, Foundations.BoundedFormulas.subst_up_shift', Syn.subst_inst_shift, Syn.subst_inst_shift]
+  have atj : Syn.subst ρ (var 0) = j := by
+    simp only [ρ, Syn.subst_var, Syn.up_zero, Syn.inst_zero]
+  have ati : Syn.subst ρ (var 1) = i := by
+    change Syn.subst (Syn.inst j) (Syn.shift (Syn.inst i 0)) = i
+    rw [Syn.subst_inst_shift, Syn.inst_zero]
+  have sub : (fun k => Syn.subst ρ (centerInputs m S H D t k)) = σ := by
+    funext k
+    fin_cases k
+    · exact shift t
+    · exact shift m
+    · exact ati
+    · exact shift S
+    · exact atj
+    · exact shift (H*S)
+    · exact shift S
+    · exact shift H
+    · exact shift D
+  have firstAt : Syn.subst ρ (monus (Syn.shift (Syn.shift first)) (var 1)) = monus first i := by
+    rw [LeanProofs.IPRA.PTm.subst_monus, shift, ati]
+  change Γ ⊢[PRAAx] lt (Syn.subst ρ (var 0)) (Syn.subst ρ (Syn.shift (Syn.shift (succ (two*H*S))))) ⟶
+    (Syn.subst ρ (monus (Syn.shift (Syn.shift first)) (var 1)) ≐ Syn.subst ρ zero) ⟶
+      (formula centerTemplate).subst (fun k => Syn.subst ρ (centerInputs m S H D t k)) at column
+  rw [atj, shift, firstAt, sub, ConciseIPRA.PTm.subst_zero] at column
+  have hc := Prf.impE (Prf.impE column hj) hf
+  have recv := center_syntax_iff (Γ := ([] : List (Fm PTm 9))) (var 0) (var 1) (var 2)
+    (var 3) (var 4) (var 5) (var 6) (var 7) (var 8)
+  have inst := recv.subst σ
+  have h := inst.ofNil.iffMp hc
+  simp only [subst_guards, Syn.subst_var, ConciseIPRA.PTm.subst_zero, σ] at h
+  exact h
+
+/-- Every accepted cell gives the lower margin at each later compiled observation. -/
+theorem later_margin_of_grid_acceptance (m S first H D t i j u : PTm n)
+    (accepted : Γ ⊢[PRAAx] gridBit m S first H D t ≐ one)
+    (hi : Γ ⊢[PRAAx] lt i (succ (num 4*S))) (hj : Γ ⊢[PRAAx] lt j (succ (two*H*S)))
+    (hf : Γ ⊢[PRAAx] le first i) (hu : Γ ⊢[PRAAx] le t u) :
+    Γ ⊢[PRAAx] GaussianRationalLowerBounds.lower
+      (ap2 ComplexQuarticCauchyName.nameF u (ComplexQuarticCauchyName.data m (i+zero) S j (H*S) S H)) one D :=
+  ComplexQuarticNameMargin.later_rectangle_margin t u m i S zero zero j (H*S) j (H*S) S H zero D
+    (center_guard_of_acceptance m S first H D t i j accepted hi hj hf) hu
+
+
 open ComplexQuarticBoxCover (GridCertified InBox scale first centerGuard)
 open ComplexQuarticGridCertificate (centerStage certified_grid_of_margin)
 open QuarticCharacterReading (character)
