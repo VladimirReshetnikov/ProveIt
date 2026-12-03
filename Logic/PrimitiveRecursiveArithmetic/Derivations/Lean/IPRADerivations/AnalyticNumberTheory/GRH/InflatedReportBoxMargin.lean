@@ -31,10 +31,12 @@ noncomputable def regularizedProduct (Q : ℕ) [NeZero Q] (z : ℂ) : ℂ := by
   classical
   exact ∏ χ : DirichletCharacter ℂ Q, regularizedFactor χ z
 
-private noncomputable def levelFactors (Q : ℕ) (χ : DirichletCharacter ℂ q) (z : ℂ) : ℂ :=
+/-- The Euler correction over the distinct prime factors of the inflated modulus. -/
+noncomputable def levelFactors (Q : ℕ) (χ : DirichletCharacter ℂ q) (z : ℂ) : ℂ :=
   ∏ p ∈ Q.primeFactors, (1 - χ (p : ZMod q) * (p : ℂ)^(-z))
 
-private theorem regularizedFactor_changeLevel (hqQ : q ∣ Q) (χ : DirichletCharacter ℂ q)
+/-- The same change of level applies through the removable principal value. -/
+theorem regularizedFactor_changeLevel (hqQ : q ∣ Q) (χ : DirichletCharacter ℂ q)
     (z : ℂ) :
     regularizedFactor (changeLevel hqQ χ) z = regularizedFactor χ z * levelFactors Q χ z := by
   classical

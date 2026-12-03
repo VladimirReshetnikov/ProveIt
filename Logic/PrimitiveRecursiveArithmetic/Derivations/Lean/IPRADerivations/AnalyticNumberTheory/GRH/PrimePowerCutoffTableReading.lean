@@ -27,18 +27,6 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 variable {n : ℕ}
 
-private theorem prime_read (p : PTm n) (e : Fin n → ℕ) (h : naturalTerms.Holds (Primes.prime p) e) :
-    Nat.Prime (termValue p e) := by
-  refine Nat.prime_def_lt'.2 ⟨(holds_le _ _ e).1 h.1, ?_⟩
-  intro d hd hlt hdiv
-  apply h.2 d
-  · exact (holds_le two (var 0) (Fin.cases d e)).2 (by rw [eval_two, eval_var]; exact hd)
-  · exact (holds_lt (var 0) (Syn.shift p) (Fin.cases d e)).2 (by rwa [eval_shift, eval_var])
-  · change termValue (rem (Syn.shift p) (var 0)) (Fin.cases d e) = 0
-    have hd' : 0 < termValue (var 0 : PTm (n+1)) (Fin.cases d e) := by change 0 < d; omega
-    rw [eval_rem _ _ _ hd', eval_shift, eval_var]
-    exact Nat.mod_eq_zero_of_dvd hdiv
-
 private theorem base_read (y i : PTm n) (e : Fin n → ℕ) :
     termValue (baseAt y i) e = termValue i e / (termValue y e+1) := by
   unfold baseAt
@@ -63,7 +51,7 @@ private theorem selected_pair (y : PTm n) (j : ℕ) (e : Fin n → ℕ)
   let b := lt (num j) (retainedCount y)
   have hb : naturalTerms.Holds b e := (holds_lt _ _ e).2 (by rwa [eval_numeral])
   have h := naturalTerms_sound (cutoff_retained (Γ := [b]) y (num j) Prf.hyp0) e (by simpa)
-  exact ⟨prime_read _ e h.1, (holds_le _ _ e).1 h.2.1,
+  exact ⟨prime_of_holds_prime _ e h.1, (holds_le _ _ e).1 h.2.1,
     by simpa only [pairAt, powerAt, eval_pw] using (holds_le _ _ e).1 h.2.2⟩
 
 private theorem pair_mem (y : PTm n) (j : ℕ) (e : Fin n → ℕ)

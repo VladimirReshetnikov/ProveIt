@@ -183,6 +183,19 @@ theorem holds_prime_of_prime {k : Nat} (p : PTm k) (e : Fin k → Nat) (hp : Nat
   change False
   rcases hp.eq_one_or_self_of_dvd d hdiv with h | h <;> omega
 
+/-- Ordinary primality follows from the object primality predicate at a natural valuation. -/
+theorem prime_of_holds_prime {n : ℕ} (p : PTm n) (e : Fin n → ℕ) (h : naturalTerms.Holds (Primes.prime p) e) :
+    Nat.Prime (termValue p e) := by
+  refine Nat.prime_def_lt'.2 ⟨(holds_le _ _ e).1 h.1, ?_⟩
+  intro d hd hlt hdiv
+  apply h.2 d
+  · exact (holds_le two (var 0) (Fin.cases d e)).2 (by rw [eval_two, eval_var]; exact hd)
+  · exact (holds_lt (var 0) (Syn.shift p) (Fin.cases d e)).2 (by rwa [eval_shift, eval_var])
+  · change termValue (rem (Syn.shift p) (var 0)) (Fin.cases d e) = 0
+    have hd' : 0 < termValue (var 0 : PTm (n+1)) (Fin.cases d e) := by change 0 < d; omega
+    rw [eval_rem _ _ _ hd', eval_shift, eval_var]
+    exact Nat.mod_eq_zero_of_dvd hdiv
+
 /-- Evaluate a binary body at the values of its actual instantiated arguments. -/
 theorem eval_inst2 {k : Nat} (C : PTm 2) (x y : PTm k) (e : Fin k → Nat) :
     termValue (inst2 C x y) e = termValue C ![termValue x e, termValue y e] := by
