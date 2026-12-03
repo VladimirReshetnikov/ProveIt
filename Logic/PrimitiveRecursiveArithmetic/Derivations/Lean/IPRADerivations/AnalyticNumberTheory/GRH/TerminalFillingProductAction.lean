@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalBlockSums
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingSelectedSpecialization
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingPolynomialProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingMinorAction
@@ -48,8 +49,8 @@ def columnData (A B P Q b h : PTm n) : PTm n := pairT (scalarData A B P Q) (pair
 
 ipra_subst columnData [subst_pairT, subst_scalarData]
 
-private def dimension (c : PTm n) : PTm n := fstT (sndT c)
-private def height (c : PTm n) : PTm n := sndT (sndT c)
+def dimension (c : PTm n) : PTm n := fstT (sndT c)
+def height (c : PTm n) : PTm n := sndT (sndT c)
 def columnHorizon (c : PTm n) : PTm n := pw (dimension c) (height c)
 
 ipra_subst dimension [subst_fstT, subst_sndT]
@@ -777,6 +778,217 @@ theorem evaluated_labels_radix_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (fillingRadix (evaluatedLabelColumns (var 0) (var 1) (var 2) (var 3)) (var 2) ≐
       fillingRadix (var 0) (var 2)) :=
   closeUniv 4 (evaluated_labels_radix _ _ _ _)
+
+open LeanProofs.IPRA.Foundations.BoundedReflection (allB all_fail all_cases all_elim)
+open LeanProofs.IPRA.Search (mu)
+open LeanProofs.IPRA.Analysis.GaussianRationalBlockSums
+  (selectedPrefix maskedPrefix filtered_sum maskBody mask_zero mask_kept)
+open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank sel sel_spec)
+open LeanProofs.IPRA.Analysis.GaussianRationalProductAlgebra (product_zero_at)
+
+private def retainedTerm : PTm 3 := retained (entry (var 2) (var 0)) (var 1)
+
+private def retainedChoice (F d m u : PTm n) : PTm n :=
+  allB (choiceBody retainedTerm) d (choiceData m u F)
+
+ipra_subst retainedChoice [allB,subst_ap2,subst_choiceData]
+
+private def wordMask : PTm 2 :=
+  retainedChoice (sndT (sndT (var 1))) (fstT (sndT (var 1))) (fstT (var 1)) (var 0)
+
+private theorem word_mask_at (F d m u : PTm n) :
+    Γ ⊢[PRAAx] inst2 wordMask u (tupleData m d F) ≐ retainedChoice F d m u := by
+  simp only [wordMask,tupleData,inst2,subst_retainedChoice,subst_fstT,subst_sndT,Syn.subst_var,
+    Matrix.cons_val_zero,Matrix.cons_val_one]
+  have tail := snd_pair (Γ := Γ) m (pairT d F)
+  ipra_congr (retainedChoice (var 0) (var 1) (var 2) (var 3) : PTm 4)
+    with [tail.sndE,tail.fstE,fst_pair m (pairT d F),.eqRefl u]
+
+private theorem rejected_identity_summand (F d m u : PTm n)
+    (h : Γ ⊢[PRAAx] inst2 wordMask u (tupleData m d F) ≐ zero) :
+    Γ ⊢[PRAAx] inst2 (pairedActionSummand identityFillingTerm rightFillingTerm) u (tupleData m d F) ≐ qzero := by
+  let x := choiceData m u F
+  let c := mu (choiceBody retainedTerm) d x
+  let digit := Foundations.RuntimePermutationWords.digit m u c
+  have off := all_fail (choiceBody retainedTerm) ((word_mask_at F d m u).eqSymm.eqTrans h)
+  have bitRead : inst3 retainedTerm c digit F = retained (entry F c) digit := by
+    simp only [retainedTerm,inst3,subst_retained,subst_entry,Syn.subst_var,Matrix.cons_val_zero,
+      Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
+  have bit := (choice_body_at (Γ := Γ) retainedTerm m u F c).eqSymm.eqTrans off.andE₂
+  rw [bitRead] at bit
+  have valRead : inst3 identityFillingTerm c digit F = identityFactor (entry F c) digit := by
+    simp only [identityFillingTerm,inst3,subst_identityFactor,subst_entry,Syn.subst_var,Matrix.cons_val_zero,
+      Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
+  have read := choice_body_at (Γ := Γ) identityFillingTerm m u F c
+  rw [valRead] at read
+  have termZero : Γ ⊢[PRAAx] inst2 (choiceBody identityFillingTerm) c x ≐ qzero :=
+    read.eqTrans (select_zero _ _ _ bit)
+  have prodZero := product_zero_at (choiceBody identityFillingTerm) d c x off.andE₁ termZero
+  exact (paired_read identityFillingTerm rightFillingTerm F d m u).eqTrans
+    ((qmul_congr prodZero (.eqRefl _)).eqTrans (qmul_zero_left _))
+
+/-- Count only the retained increasing words, after excluding all padding. -/
+def retainedFillingCount (F d : PTm n) : PTm n :=
+  rank wordMask (pw (fillingRadix F d) d) (tupleData (fillingRadix F d) d F)
+
+/-- Decode a retained ordinal into its original increasing word. -/
+def retainedFillingWord (F d i : PTm n) : PTm n :=
+  sel wordMask i (pw (fillingRadix F d) d) (tupleData (fillingRadix F d) d F)
+
+theorem retained_filling_word_bound (F d i : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i (retainedFillingCount F d)) :
+    Γ ⊢[PRAAx] lt (retainedFillingWord F d i) (pw (fillingRadix F d) d) :=
+  (sel_spec wordMask hi).andE₁
+
+/-- Every retained word specifies an in-range increasing row selection in each original column. -/
+theorem retained_filling_column (F d i k : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i (retainedFillingCount F d)) (hk : Γ ⊢[PRAAx] lt k d) :
+    let c := entry F k
+    let u := Foundations.RuntimePermutationWords.digit (fillingRadix F d) (retainedFillingWord F d i) k
+    Γ ⊢[PRAAx] lt u (columnHorizon c) ⋏ increasingWordBit (dimension c) (height c) u ≐ one := by
+  let m := fillingRadix F d
+  let w := retainedFillingWord F d i
+  let c := entry F k
+  let u := Foundations.RuntimePermutationWords.digit m w k
+  let data := choiceData m w F
+  have nz := (sel_spec wordMask hi).andE₂.andE₁
+  have yes : Γ ⊢[PRAAx] retainedChoice F d m w ≐ one := by
+    refine .orE (all_cases (choiceBody retainedTerm) d data) ?_ Prf.hyp0
+    exact .botE _ (.impE nz.wk ((word_mask_at F d m w).wk.eqTrans Prf.hyp0))
+  have bit := Foundations.BoundedReflection.all_elim (choiceBody retainedTerm) yes hk
+  have term : inst3 retainedTerm k u F = retained c u := by
+    simp only [retainedTerm,inst3,subst_retained,subst_entry,Syn.subst_var,Matrix.cons_val_zero,
+      Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons,c]
+  have read := choice_body_at (Γ := Γ) retainedTerm m w F k
+  rw [term] at read
+  have live : Γ ⊢[PRAAx] neg (retained c u ≐ zero) := .impI (.impE bit.wk (read.wk.eqTrans Prf.hyp0))
+  refine .andI ?_ ?_
+  · refine .orE (LeanProofs.IPRA.lt_or_le u (columnHorizon c)) Prf.hyp0 ?_
+    exact .botE _ (.impE live.wk (mul_eq_zero_of_left (sg_le Prf.hyp0)))
+  · refine .orE (increasing_rows_bit_cases (digitRows (dimension c) (height c) u) (height c)) ?_ Prf.hyp0
+    exact .botE _ (.impE live.wk (mul_eq_zero_of_right Prf.hyp0))
+
+/-- The expansion folds over the computed compact list of retained words. -/
+def compactIdentityActionSum (F d : PTm n) : PTm n :=
+  let m := fillingRadix F d
+  let p := tupleData m d F
+  selectedPrefix wordMask (pairedActionSummand identityFillingTerm rightFillingTerm) (pw m d) p p (pw m d)
+
+theorem identity_action_compact (F d : PTm n) :
+    Γ ⊢[PRAAx] identityActionSum F d ≐ compactIdentityActionSum F d := by
+  let f := pairedActionSummand identityFillingTerm rightFillingTerm
+  let m := fillingRadix F d
+  let L := pw m d
+  let p := tupleData m d F
+  have eq := filtered_sum (Γ := Γ) wordMask f L p p
+  refine (LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded f (maskBody wordMask f) L p (pairT p p)
+    (.allI (.impI ?_))).eqTrans eq.eqSymm
+  let F' := Syn.shift F
+  let d' := Syn.shift d
+  let m' := fillingRadix F' d'
+  let p' := tupleData m' d' F'
+  let u : PTm (n+1) := var 0
+  let Δ := lt u (Syn.shift L) :: Γ.map Fm.shift
+  have e : Δ ⊢[PRAAx] inst2 f u p' ≐ inst2 (maskBody wordMask f) u (pairT p' p') := by
+    refine .orE (eq_or_ne (inst2 wordMask u p') zero) ?_ ?_
+    · exact (rejected_identity_summand F' d' m' u Prf.hyp0).eqTrans
+        ((mask_zero wordMask f p' p' u Prf.hyp0).eqSymm)
+    · exact (mask_kept wordMask f p' p' u Prf.hyp0).eqSymm
+  simpa only [Δ,F',d',m',p',p,m,u,Syn.shift,subst_tupleData,subst_pairT,subst_fillingRadix] using e
+
+theorem evaluated_labels_compact_expansion_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
+    (fillingValid (var 0) (var 2) ⟶
+      TerminalFillingPolynomialProduct.fillingValue (selectedLabelColumns (var 0) (var 2))
+        (var 1) (var 2) (var 3) ≐
+        compactIdentityActionSum (evaluatedLabelColumns (var 0) (var 1) (var 2) (var 3)) (var 2)) :=
+  closeUniv 4 (.impI ((evaluated_labels_identity_expansion _ _ _ _ Prf.hyp0).eqTrans
+    (identity_action_compact _ _)))
+
+private theorem kept_choice_of_shape (F G d m u : PTm n) (h : Γ ⊢[PRAAx] sameColumnShape F G d) :
+    Γ ⊢[PRAAx] retainedChoice F d m u ≐ retainedChoice G d m u := by
+  unfold retainedChoice
+  refine prod_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  let F' := Syn.shift F
+  let G' := Syn.shift G
+  let d' := Syn.shift d
+  let m' := Syn.shift m
+  let u' := Syn.shift u
+  let i : PTm (n+1) := var 0
+  let Δ := lt i d' :: Γ.map Fm.shift
+  let x := choiceData m' u' F'
+  let y := choiceData m' u' G'
+  let digit := Foundations.RuntimePermutationWords.digit m' u' i
+  have hs : Δ ⊢[PRAAx] (dimension (entry F' i) ≐ dimension (entry G' i)) ⋏
+      (height (entry F' i) ≐ height (entry G' i)) := .impE h.allOpen.wk Prf.hyp0
+  have eq : Δ ⊢[PRAAx] retained (entry F' i) digit ≐ retained (entry G' i) digit := by
+    have hz := Combinatorics.BinomialTheorem.congrPw hs.andE₁ hs.andE₂
+    have iBit : Δ ⊢[PRAAx] increasingWordBit (dimension (entry F' i)) (height (entry F' i)) digit ≐
+        increasingWordBit (dimension (entry G' i)) (height (entry G' i)) digit := by
+      ipra_congr (increasingWordBit (var 0) (var 1) (var 2) : PTm 3)
+        with [hs.andE₁,hs.andE₂,.eqRefl digit]
+    exact congrMul (congrMonus (.eqRefl one) (congrMonus (.eqRefl one)
+      (congrMonus hz (.eqRefl digit)))) iBit
+  have read (L : PTm (n+1)) : inst3 retainedTerm i digit L = retained (entry L i) digit := by
+    simp only [retainedTerm,inst3,subst_retained,subst_entry,Syn.subst_var,Matrix.cons_val_zero,
+      Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
+  have a := choice_body_at (Γ := Δ) retainedTerm m' u' F' i
+  have b := choice_body_at (Γ := Δ) retainedTerm m' u' G' i
+  rw [read F'] at a
+  rw [read G'] at b
+  have k : Δ ⊢[PRAAx] inst2 (Foundations.BoundedReflection.sgB (choiceBody retainedTerm)) i x ≐
+      inst2 (Foundations.BoundedReflection.sgB (choiceBody retainedTerm)) i y := by
+    simp only [Foundations.BoundedReflection.inst2_sgB]
+    ipra_congr (sg (var 0) : PTm 1) with [a.eqTrans (eq.eqTrans b.eqSymm)]
+  simpa only [Δ,F',G',d',m',u',i,x,y,Syn.shift,subst_choiceData] using k
+
+private theorem word_mask_of_shape (F G d m u : PTm n) (h : Γ ⊢[PRAAx] sameColumnShape F G d) :
+    Γ ⊢[PRAAx] inst2 wordMask u (tupleData m d F) ≐ inst2 wordMask u (tupleData m d G) :=
+  (word_mask_at F d m u).eqTrans ((kept_choice_of_shape F G d m u h).eqTrans (word_mask_at G d m u).eqSymm)
+
+private theorem rank_of_word_shape (F G d m k : PTm n) (h : Γ ⊢[PRAAx] sameColumnShape F G d) :
+    Γ ⊢[PRAAx] rank wordMask k (tupleData m d F) ≐ rank wordMask k (tupleData m d G) := by
+  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  let F' := Syn.shift F
+  let G' := Syn.shift G
+  let d' := Syn.shift d
+  let m' := Syn.shift m
+  let Δ := lt (var 0) (Syn.shift k) :: Γ.map Fm.shift
+  have hs : Δ ⊢[PRAAx] sameColumnShape F' G' d' := by
+    simpa only [Δ,F',G',d',Fm.shift,Syn.shift,subst_sameColumnShape] using h.shift.wk
+  have eq := word_mask_of_shape (Γ := Δ) F' G' d' m' (var 0) hs
+  simp only [Syn.shift,subst_tupleData,Foundations.BoundedReflection.inst2_sgB]
+  exact congrMonus (.eqRefl one) (congrMonus (.eqRefl one) eq)
+
+/-- The compact enumeration count depends only on the original column shape. -/
+theorem retained_count_of_shape (F G d : PTm n) (h : Γ ⊢[PRAAx] sameColumnShape F G d) :
+    Γ ⊢[PRAAx] retainedFillingCount F d ≐ retainedFillingCount G d := by
+  let m := fillingRadix F d
+  let m' := fillingRadix G d
+  unfold retainedFillingCount
+  refine (rank_of_word_shape F G d m (pw m d) h).eqTrans ?_
+  ipra_congr (rank wordMask (pw (var 0) (var 1)) (tupleData (var 0) (var 1) (var 2)) : PTm 3)
+    with [filling_radix_of_shape F G d h,.eqRefl d,.eqRefl G]
+
+/-- Different grid entries of the same column shape enumerate exactly the same retained words. -/
+theorem retained_word_of_shape (F G d i : PTm n) (h : Γ ⊢[PRAAx] sameColumnShape F G d)
+    (hi : Γ ⊢[PRAAx] lt i (retainedFillingCount F d)) :
+    Γ ⊢[PRAAx] retainedFillingWord F d i ≐ retainedFillingWord G d i := by
+  let m := fillingRadix F d
+  let L := pw m d
+  let x := tupleData m d F
+  let y := tupleData m d G
+  let w := retainedFillingWord F d i
+  have wf := sel_spec wordMask hi
+  have hit : Γ ⊢[PRAAx] neg (inst2 wordMask w y ≐ zero) :=
+    .impI (.impE wf.andE₂.andE₁.wk ((word_mask_of_shape F G d m w h).wk.eqTrans Prf.hyp0))
+  have back := Foundations.FilteredEnumeration.sel_rank wordMask wf.andE₁ hit
+  have er := (rank_of_word_shape F G d m w h).eqSymm.eqTrans wf.andE₂.andE₂
+  have word : Γ ⊢[PRAAx] sel wordMask (rank wordMask w y) L y ≐ sel wordMask i L y := by
+    ipra_congr (sel wordMask (var 0) (var 1) (var 2) : PTm 3) with [er,.eqRefl L,.eqRefl y]
+  refine back.eqSymm.eqTrans (word.eqTrans ?_)
+  unfold retainedFillingWord
+  ipra_congr (sel wordMask (var 3) (pw (var 0) (var 1)) (tupleData (var 0) (var 1) (var 2)) : PTm 4)
+    with [filling_radix_of_shape F G d h,.eqRefl d,.eqRefl G,.eqRefl i]
 
 end IdentityAction
 
