@@ -27,9 +27,9 @@ private theorem term_norm_le {m : ℕ} (hm : Nat.Prime (4*m+1))
   exact (div_le_one (zero_lt_one.trans_le h)).2 (((character m hm).norm_le_one _).trans h)
 
 /-- Uniform magnitude from one whole period and the checked mean-zero Abel tail. -/
-theorem norm_on_positive_disk {m : ℕ} (hm : Nat.Prime (4*m+1))
-    {z : ℂ} (hz : 1/32 ≤ z.re) {B : ℝ} (hzB : ‖z‖ ≤ B) :
-    ‖(character m hm).LFunction z‖ ≤ (4*m+1 : ℕ)*(1+32*B) := by
+theorem norm_on_positive_half_plane {m : ℕ} (hm : Nat.Prime (4*m+1))
+    {δ : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : δ ≤ z.re) {B : ℝ} (hzB : ‖z‖ ≤ B) :
+    ‖(character m hm).LFunction z‖ ≤ (4*m+1 : ℕ)*(1+B/δ) := by
   let q := 4*m+1
   letI : NeZero q := ⟨hm.ne_zero⟩
   let χ := character m hm
@@ -41,18 +41,23 @@ theorem norm_on_positive_disk {m : ℕ} (hm : Nat.Prime (4*m+1))
     simpa using Finset.sum_le_sum (s := Finset.range q) (fun i _ => term_norm_le hm (by linarith) i)
   have ht := OrderedDirichletSeries.norm_LFunction_sub_prefix_le_of_dvd (χ : ZMod q → ℂ) 1
     (χ.sum_eq_zero_of_ne_one (character_ne_principal m hm)) (fun a => χ.norm_le_one a)
-    (by norm_num : (0 : ℝ) < 1/32) hz hzB hq dvd_rfl
-  have hqp : (q : ℝ)^(-(1/32 : ℝ)) ≤ 1 :=
-    Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast hq) (by norm_num)
-  have htail : ‖χ.LFunction z-P‖ ≤ 32*(q : ℝ)*B := by
+    hδ hz hzB hq dvd_rfl
+  have hqp : (q : ℝ)^(-δ) ≤ 1 :=
+    Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast hq) (neg_nonpos.2 hδ.le)
+  have htail : ‖χ.LFunction z-P‖ ≤ (q : ℝ)*(B/δ) := by
     refine ht.trans ?_
     calc
-      _ ≤ (q : ℝ)*1*B*(1/(1/32 : ℝ)) := by gcongr
+      _ ≤ (q : ℝ)*1*B*(1/δ) := by gcongr
       _ = _ := by ring
   calc
     _ ≤ ‖χ.LFunction z-P‖+‖P‖ := norm_le_norm_sub_add _ _
-    _ ≤ 32*(q : ℝ)*B+q := add_le_add htail hsum
-    _ = _ := by change _ = (q : ℝ)*(1+32*B); ring
+    _ ≤ (q : ℝ)*(B/δ)+q := add_le_add htail hsum
+    _ = _ := by change _ = (q : ℝ)*(1+B/δ); ring
+
+theorem norm_on_positive_disk {m : ℕ} (hm : Nat.Prime (4*m+1))
+    {z : ℂ} (hz : 1/32 ≤ z.re) {B : ℝ} (hzB : ‖z‖ ≤ B) :
+    ‖(character m hm).LFunction z‖ ≤ (4*m+1 : ℕ)*(1+32*B) := by
+  convert norm_on_positive_half_plane hm (by norm_num : 0 < (1/32 : ℝ)) hz hzB using 1; ring
 
 private theorem term_at_two_norm_le {m : ℕ} (hm : Nat.Prime (4*m+1))
     {z : ℂ} (hz : z.re = 2) {k : ℕ} (hk : 0 < k) :
