@@ -1,3 +1,5 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.CharacterPiObservationCoherence
+import IPRADerivations.Analysis.Exponential.Estimates.Lipschitz.GaussianRationalUniformExponentialLipschitz
 import IPRADerivations.AnalyticNumberTheory.GRH.CharacterRootPhaseArithmetic
 import IPRADerivations.AnalyticNumberTheory.GRH.CharacterPiRadius
 import IPRADerivations.Analysis.Exponential.PositiveAxis.GaussianPositiveExponentialMajorant
@@ -135,5 +137,38 @@ theorem rootSample_product_nonwrapped_of_order (p h r s t : PTm n)
     Γ ⊢[PRAAx] distanceBounded (qmul (rootSample p h r) (rootSample p h s))
       (rootSample p h (r+s)) productBudget (pw two t) :=
   rootSample_product_nonwrapped p h r s t hh hr hs hp (CharacterPiRadius.piSample_bounded (p+num 3))
+
+
+/-- Compare two original finite root observations at different precisions.
+Both Taylor sums are first compared at a common cutoff, and the Machin
+coherence controls the change of phase at that cutoff. -/
+theorem rootSample_precision_distance (p q h r t : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hr : Γ ⊢[PRAAx] le r h)
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor t) p) (hpq : Γ ⊢[PRAAx] le p q) :
+    Γ ⊢[PRAAx] distanceBounded (rootSample q h r) (rootSample p h r) productBudget (pw two t) := by
+  let D := pw two t
+  let K := rectangleCutoff (num 8) t
+  let first := scalarSum (phaseInput q h r) K
+  let second := scalarSum (phaseInput p h r) K
+  have hD : Γ ⊢[PRAAx] le one D := power_positive two t (le_succ_self one)
+  have later := CharacterPiObservationCoherence.pi_sample_dyadic (p+num 3) (q+num 3)
+    (add_le_add_right (num 3) hpq)
+  have hlow : Γ ⊢[PRAAx] le t (p+num 3) :=
+    le_trans (le_trans (le_add_right t (num 526)) hp) (le_add_right p (num 3))
+  have hpi := GaussianRationalDistanceOrder.distance_radius_mono_den hD
+    (pw_le_pw_exp (le_succ_self one) hlow) later
+  have phase := CharacterRootPhaseArithmetic.phaseInput_distance p q h r one D hh hr hD hpi
+  have bq := CharacterPiRadius.piSample_bounded (Γ := Γ) (q+num 3)
+  have bp := CharacterPiRadius.piSample_bounded (Γ := Γ) (p+num 3)
+  have mid : Γ ⊢[PRAAx] distanceBounded first second (pw (num 3) (num 8)*(two*one)) D :=
+    GaussianRationalUniformExponentialLipschitz.scalar_sum_lipschitz _ _ _ _ _ _ hD
+      (phaseInput_bounded q h r hh hr bq) (phaseInput_bounded p h r hh hr bp) phase
+  have twice : Γ ⊢[PRAAx] le r (two*h) :=
+    le_trans hr (le_congr (one_mul h) (.eqRefl _) (mul_le_mul_right h (le_succ_self one)))
+  have left := rootSample_rectangle_close q h r t hh twice (le_trans hp hpq) bq
+  have right := distance_symmetric _ _ _ _ hD (rootSample_rectangle_close p h r t hh twice hp bp)
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold productBudget; ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ second _ _ _ D hD
+      (distance_triangle_same _ first _ _ _ D hD left mid) right)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterRootPhaseCutoffs

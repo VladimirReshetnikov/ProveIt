@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 import IPRADerivations.AnalyticNumberTheory.GRH.CharacterRootObservation
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalarExponentialProductTail
 
@@ -96,6 +97,16 @@ theorem phaseInput_bounded (p h r : PTm n)
     Γ ⊢[PRAAx] bounded (phaseInput p h r) (num 8) one :=
   bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
     (phaseInput_bounded_mul p h r one hh (le_congr (.eqRefl _) (one_mul h).eqSymm hr) hPi)
+
+/-- At a fixed order and exponent, changing precision scales the distance
+of the two literal Machin observations by at most two. -/
+theorem phaseInput_distance (p q h r A D : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hr : Γ ⊢[PRAAx] le r h) (hD : Γ ⊢[PRAAx] le one D)
+    (hPi : Γ ⊢[PRAAx] distanceBounded (piSample (q+num 3)) (piSample (p+num 3)) A D) :
+    Γ ⊢[PRAAx] distanceBounded (phaseInput q h r) (phaseInput p h r) (two*A) D := by
+  have hs := phaseSlope_bounded h r one hh (le_congr (.eqRefl _) (one_mul h).eqSymm hr)
+  exact GaussianRationalRoundedPower.distance_mul_left_one hD
+    (bound_congr (.eqRefl _) (Common.mul_one_right two) (.eqRefl _) hs) hPi
 
 /-- The existing finite rectangular product estimate at the literal phases. -/
 theorem phaseInput_rectangular_product (p h r s t : PTm n)
