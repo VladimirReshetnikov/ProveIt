@@ -147,6 +147,22 @@ theorem retained_validity (q i : PTm n) (hi : Γ ⊢[PRAAx] lt i (count q)) :
 /-- The insertion rank of the raw code in the actual ordered list. -/
 def indexOfRaw (q raw : PTm n) : PTm n := rank keep raw q
 
+/-- A live entry of the retained list is below the raw-vector bound. -/
+theorem rawAt_bound (q i : PTm n) (hi : Γ ⊢[PRAAx] lt i (count q)) :
+    Γ ⊢[PRAAx] lt (rawAt q i) (rawBound q (totientT q)) :=
+  FilteredEnumerationCode.entry_bound keep (limit q) q i hi
+
+/-- Ranking the raw code at a live list position recovers that position. -/
+theorem indexOfRaw_rawAt (q i : PTm n) (hi : Γ ⊢[PRAAx] lt i (count q)) :
+    Γ ⊢[PRAAx] indexOfRaw q (rawAt q i) ≐ i := by
+  let r := FilteredEnumeration.sel keep i (limit q) q
+  have read : Γ ⊢[PRAAx] rawAt q i ≐ r :=
+    FilteredEnumerationCode.list_lookup keep (limit q) q i hi
+  have rankEq : Γ ⊢[PRAAx] indexOfRaw q (rawAt q i) ≐ indexOfRaw q r := by
+    ipra_congr (indexOfRaw (var 0) (var 1) : PTm 2) with [.eqRefl q,read]
+      using [indexOfRaw,rank,subst_ap2]
+  exact rankEq.eqTrans (FilteredEnumeration.sel_spec keep hi).andE₂.andE₂
+
 /-- A bounded retained raw code is stored at its computed rank. -/
 theorem indexOfRaw_lookup (q raw : PTm n) (hb : Γ ⊢[PRAAx] lt raw (rawBound q (totientT q)))
     (hk : Γ ⊢[PRAAx] neg (retention q raw ≐ zero)) :
