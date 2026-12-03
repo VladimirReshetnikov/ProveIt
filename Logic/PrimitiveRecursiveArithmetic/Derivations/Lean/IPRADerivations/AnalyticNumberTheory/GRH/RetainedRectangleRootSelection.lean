@@ -240,16 +240,15 @@ def leftNumerator (N M a : PTm n) : PTm n := (two*N+a)*M
 
 def heightNumerator (J N M b : PTm n) : PTm n := (J*M+b)*(num 8*N)
 
-/-- Exact residue count at the original pair of selected mesh indices. -/
-theorem read_selected_crossing_count (q ordinal J k N M a b : PTm n) (e : Fin n → ℕ)
+/-- The shared-denominator codes read as the two original selected mesh coordinates. -/
+theorem read_selected_mesh (J N M a b : PTm n) (e : Fin n → ℕ)
     (hN : 0 < termValue N e) (hM : 0 < termValue M e) :
-    let T := entry (block q) ordinal
-    let R := roots (sndT T) q (fstT T) J k
-    let c := OneSidedLeftMesh.abscissa (termValue N e) (termValue a e)
-    let h := OneSidedHorizontalMesh.height (termValue J e) (termValue M e) (termValue b e)
-    termValue (crossingCount J (meshDenominator N M) (leftNumerator N M a) (heightNumerator J N M b) R) e =
-      (crossed (Finset.range (termValue (length R) e)) (fun i => physicalRoot (entry R (num i)) J e)
-        c 2 (-h) h).card := by
+    let S := meshDenominator N M
+    0 < termValue S e ∧
+      (termValue (leftNumerator N M a) e : ℝ)/termValue S e =
+        OneSidedLeftMesh.abscissa (termValue N e) (termValue a e) ∧
+      (termValue (heightNumerator J N M b) e : ℝ)/termValue S e =
+        OneSidedHorizontalMesh.height (termValue J e) (termValue M e) (termValue b e) := by
   have hp : 0 < termValue (meshDenominator N M) e := by
     simp only [meshDenominator,eval_mul,eval_numeral]
     exact Nat.mul_pos (Nat.mul_pos (by decide) hN) hM
@@ -267,6 +266,19 @@ theorem read_selected_crossing_count (q ordinal J k N M a b : PTm n) (e : Fin n 
     simp only [heightNumerator,meshDenominator,eval_mul,eval_add,eval_numeral,
       Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat]
     field_simp
+  exact ⟨hp,left,height⟩
+
+/-- Exact residue count at the original pair of selected mesh indices. -/
+theorem read_selected_crossing_count (q ordinal J k N M a b : PTm n) (e : Fin n → ℕ)
+    (hN : 0 < termValue N e) (hM : 0 < termValue M e) :
+    let T := entry (block q) ordinal
+    let R := roots (sndT T) q (fstT T) J k
+    let c := OneSidedLeftMesh.abscissa (termValue N e) (termValue a e)
+    let h := OneSidedHorizontalMesh.height (termValue J e) (termValue M e) (termValue b e)
+    termValue (crossingCount J (meshDenominator N M) (leftNumerator N M a) (heightNumerator J N M b) R) e =
+      (crossed (Finset.range (termValue (length R) e)) (fun i => physicalRoot (entry R (num i)) J e)
+        c 2 (-h) h).card := by
+  obtain ⟨hp,left,height⟩ := read_selected_mesh J N M a b e hN hM
   have h := read_retained_crossing_count q ordinal J k (meshDenominator N M)
     (leftNumerator N M a) (heightNumerator J N M b) e hp
   simpa only [neg_div,left,height] using h

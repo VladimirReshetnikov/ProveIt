@@ -16,7 +16,8 @@ open StandardArithmetic (eval_add eval_mul eval_monus eval_two holds_le)
 open StandardGaussian (readGaussian readGaussian_represented readInteger readGaussian_congr)
 open StandardGaussianFiniteFolds (read_qzero read_sum read_eq_of_value_eq)
 open RetainedRectangleRootSelection (physicalRoot crossingBit subst_crossingBit crossing_bit_cases
-  crossingCount sum_crossed_eq_masked read_crossing_count)
+  crossingCount sum_crossed_eq_masked read_crossing_count meshDenominator leftNumerator heightNumerator
+  read_selected_mesh)
 open OneSidedRectangleResidues (crossed)
 open OneSidedRectangleIntegral (region)
 open OneSidedHorizontalError (smoothingKernel)
@@ -237,5 +238,32 @@ theorem retained_residue_fold_error (p y h q ordinal J k S L U : PTm n) (e : Fin
       (termValue (crossingCount J S L U R) e : ℝ)*
         (8*((Y : ℝ)^3+(termValue y e : ℝ)^3)/((termValue h e : ℝ)*(2 : ℝ)^(termValue p e))) :=
   residue_fold_error p y h J S L U _ e hy hh hS hL
+
+/-- The exact residue fold at the report's original selected mesh indices.
+The left mesh itself supplies the real-part guard in the kernel estimate. -/
+theorem selected_residue_fold_error (p y h q ordinal J k N M a b : PTm n) (e : Fin n → ℕ)
+    (hy : 0 < termValue y e) (hh : 0 < termValue h e)
+    (hN : 0 < termValue N e) (hM : 0 < termValue M e) :
+    let T := entry (block q) ordinal
+    let R := roots (sndT T) q (fstT T) J k
+    let Y := termValue y e+termValue h e
+    let c := OneSidedLeftMesh.abscissa (termValue N e) (termValue a e)
+    let H := OneSidedHorizontalMesh.height (termValue J e) (termValue M e) (termValue b e)
+    let S := meshDenominator N M
+    let L := leftNumerator N M a
+    let U := heightNumerator J N M b
+    let α := fun i => physicalRoot (entry R (num i)) J e
+    let C := crossed (Finset.range (termValue (length R) e)) α c 2 (-H) H
+    ‖(∑ i ∈ C, smoothingKernel (termValue y e) Y (termValue h e) (α i))-
+      readGaussian (residueFold p y h J S L U R) e‖ ≤
+      (termValue (crossingCount J S L U R) e : ℝ)*
+        (8*((Y : ℝ)^3+(termValue y e : ℝ)^3)/((termValue h e : ℝ)*(2 : ℝ)^(termValue p e))) := by
+  obtain ⟨hS,left,height⟩ := read_selected_mesh J N M a b e hN hM
+  have hL : (1 : ℝ)/4 ≤ (termValue (leftNumerator N M a) e : ℝ)/termValue (meshDenominator N M) e := by
+    rw [left,OneSidedLeftMesh.abscissa]
+    exact le_add_of_nonneg_right (by positivity)
+  have err := retained_residue_fold_error p y h q ordinal J k (meshDenominator N M)
+    (leftNumerator N M a) (heightNumerator J N M b) e hy hh hS hL
+  simpa only [neg_div,left,height] using err
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRectangleResidueSampling
