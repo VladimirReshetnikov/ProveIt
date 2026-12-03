@@ -33,7 +33,8 @@ open TerminalRowCoordinateSupport (ambientData ambientWeightB ambient_weight_at 
 open TerminalRowSpanWeight (validityData)
 open TerminalRowSubspaceSupport (ambient_product_le_subspace_support)
 open TerminalRowWeightedGram (weightedGram subst_weightedGram weightedAdjoint subst_weightedAdjoint weighted_adjoint_at)
-open TerminalRowGramDenominatorBound (minorDenominatorBound factorial_fraction_le_weighted_gram)
+open TerminalRowGramDenominatorBound (minorDenominatorBound factorial_fraction_le_weighted_gram
+    minorCommonDenominator factorial_fraction_le_weighted_gram_of_common_denominator)
 
 set_option autoImplicit false
 
@@ -104,6 +105,24 @@ theorem ambient_product_fraction_le_subspace_gram (w : PTm 2) (B W b N V x D : P
   let X := validityData A b N (ambientData C V x)
   exact rationalLE_congr (.eqRefl _) (congrFst (ambient_gram_det_eq w A C b V N x))
     (factorial_fraction_le_weighted_gram (ambientWeightB w) A b N X D _ hb hD hBound
+      (ambient_product_le_subspace_support w B W b N V x hB hW hRank hb))
+
+/-- At a common represented denominator of the restricted minors, the
+finite ambient product bound charges the square of that denominator. -/
+theorem ambient_product_fraction_le_subspace_gram_at_common_denominator
+    (w : PTm 2) (B W b N V x D : PTm n)
+    (hB : Γ ⊢[PRAAx] shape B b V) (hW : Γ ⊢[PRAAx] shape W N V)
+    (hRank : Γ ⊢[PRAAx] rank W N V ≐ N) (hb : Γ ⊢[PRAAx] le one b)
+    (hD : Γ ⊢[PRAAx] le one D)
+    (hBound : Γ ⊢[PRAAx] minorCommonDenominator (rightMap B (transpose W N V) b V N) b N D) :
+    Γ ⊢[PRAAx] rationalLE
+      (normalize (ZT.ofNat (ambientOmegaProduct w B b V N x)) (factorial N * (D*D)))
+      (fstT (scalarDet (weightedGram w (rightMap B (transpose W N V) b V N) b N x) N)) := by
+  let A := rightMap B (transpose W N V) b V N
+  let C := rightMap B (transpose (frame W N V) V V) b V V
+  let X := validityData A b N (ambientData C V x)
+  exact rationalLE_congr (.eqRefl _) (congrFst (ambient_gram_det_eq w A C b V N x))
+    (factorial_fraction_le_weighted_gram_of_common_denominator (ambientWeightB w) A b N X D _ hb hD hBound
       (ambient_product_le_subspace_support w B W b N V x hB hW hRank hb))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowSubspaceGram

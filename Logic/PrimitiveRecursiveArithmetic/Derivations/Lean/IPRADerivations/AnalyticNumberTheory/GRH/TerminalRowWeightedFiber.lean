@@ -50,16 +50,15 @@ theorem weighted_fiber_sum_eq (w : PTm 2) (A b N u x : PTm n) (hb : Γ ⊢[PRAAx
     ((qmul_congr ((weighted_selected_minor w A b N u x hb).eqTrans (qmul_congr weight conjugate)) (.eqRefl D)).eqTrans
       (qmul_associative _ _ _))
 
-private theorem weighted_norm_represents (c q : PTm n) :
+/-- A supplied numerator reads the weighted squared modulus on its squared denominator. -/
+theorem weighted_norm_represents (c q g E : PTm n) (e : Γ ⊢[PRAAx] le one E)
+    (rep : Γ ⊢[PRAAx] represents q g E) :
     Γ ⊢[PRAAx] represents (qmul (naturalPoint c) (qmul (point q) q))
-      (native (ZT.ofNat (c*normSq (rawGaussian q)))) (rawDen q*rawDen q) := by
-  let g := rawGaussian q
-  let E := rawDen q
+      (native (ZT.ofNat (c*normSq g))) (E*E) := by
   let k := normSq g
   let r := native (ZT.ofNat k)
-  have e := raw_den_positive (Γ := Γ) q
   have squared := qmul_represents q (point q) g (conjugate g) E E e e
-    (raw_represents q) (point_represents q g E e (raw_represents q))
+    rep (point_represents q g E e rep)
   have h : Γ ⊢[PRAAx] represents (qmul (point q) q) r (E*E) :=
     represents_congr
       (LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra.qmul_commutative q (point q))
@@ -78,7 +77,8 @@ theorem weighted_fiber_represents (w : PTm 2) (A b N u x : PTm n) (hb : Γ ⊢[P
     let d := scalarDet (rowMinor A (digitRows b N u) N) N
     Γ ⊢[PRAAx] represents (orderedFiberSum (weightedAdjoint w A b N x) A b N u)
       (native (ZT.ofNat (rowProduct w (digitRows b N u) N x * normSq (rawGaussian d)))) (rawDen d * rawDen d) :=
+  let d := scalarDet (rowMinor A (digitRows b N u) N) N
   represents_congr (weighted_fiber_sum_eq w A b N u x hb).eqSymm
-    (equal_refl _) (.eqRefl _) (weighted_norm_represents _ _)
+    (equal_refl _) (.eqRefl _) (weighted_norm_represents _ d (rawGaussian d) (rawDen d) (raw_den_positive d) (raw_represents d))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowWeightedFiber

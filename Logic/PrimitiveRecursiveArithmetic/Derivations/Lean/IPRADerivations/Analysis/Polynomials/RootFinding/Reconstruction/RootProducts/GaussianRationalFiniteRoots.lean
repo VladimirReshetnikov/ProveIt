@@ -21,7 +21,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalFiniteRoots
 
 open_ipra
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner
-  (qzero qadd qmul canonical evaluate hornerF canonical_unique represents_congr)
+  (qzero qadd qmul canonical evaluate hornerF canonical_unique represents represents_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
   (qone qadd_congr qmul_congr qzero_canonical quotient quotient_length)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qsub qsub_canonical)
@@ -34,23 +34,36 @@ open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- A proved zero norm determines the actual zero field value. Original
-canonicality is required only for this literal code recovery. -/
-theorem canonical_zero_of_norm_zero (q : PTm n) (hq : Γ ⊢[PRAAx] canonical q)
-    (h0 : Γ ⊢[PRAAx] normNumerator q ≐ zero) : Γ ⊢[PRAAx] q ≐ qzero := by
-  have values := GaussianProductNorm.norm_zero_values (rawGaussian q) h0
-  have same : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (rawGaussian q) ComplexLogarithmRemainder.zeroCode := by
+/-- A zero represented Gaussian numerator gives literal zero for a canonical code. -/
+theorem canonical_zero_of_represented_norm_zero (q g E : PTm n) (hq : Γ ⊢[PRAAx] canonical q)
+    (hE : Γ ⊢[PRAAx] le one E) (h : Γ ⊢[PRAAx] represents q g E)
+    (h0 : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq g ≐ zero) : Γ ⊢[PRAAx] q ≐ qzero := by
+  have values := GaussianProductNorm.norm_zero_values g h0
+  have same : Γ ⊢[PRAAx] GaussianRootAlgebra.equal g ComplexLogarithmRemainder.zeroCode := by
     apply GaussianRootAlgebra.equal_of_values
     · exact values.1.trans GaussianRootAlgebra.re_zero.symm
     · exact values.2.trans GaussianRootAlgebra.im_zero.symm
-  exact canonical_unique q qzero ComplexLogarithmRemainder.zeroCode (rawDen q) hq qzero_canonical (raw_den_positive q)
-    (represents_congr (.eqRefl _) same (.eqRefl _) (raw_represents q)) (GaussianRationalHorner.zero_represents _)
+  exact canonical_unique q qzero ComplexLogarithmRemainder.zeroCode E hq qzero_canonical hE
+    (represents_congr (.eqRefl _) same (.eqRefl _) h) (GaussianRationalHorner.zero_represents _)
+
+/-- Any represented numerator of a nonzero canonical Gaussian rational has norm square at least one. -/
+theorem norm_positive_of_nonzero_representation (q g E : PTm n) (hq : Γ ⊢[PRAAx] canonical q)
+    (hE : Γ ⊢[PRAAx] le one E) (h : Γ ⊢[PRAAx] represents q g E)
+    (hne : Γ ⊢[PRAAx] neg (q ≐ qzero)) : Γ ⊢[PRAAx] le one (ComplexLogarithmRemainder.normSq g) := by
+  let k := ComplexLogarithmRemainder.normSq g
+  refine .orE (zero_or_succ k) ?_ ?_
+  · exact .botE _ (.impE hne.wk (canonical_zero_of_represented_norm_zero q g E hq.wk hE.wk h.wk Prf.hyp0))
+  · exact le_of_eq_add (d := pred k) (Prf.hyp0.eqTrans (by ipra_ring))
+
+/-- A proved zero norm determines the actual zero field value. Original
+canonicality is required only for this literal code recovery. -/
+theorem canonical_zero_of_norm_zero (q : PTm n) (hq : Γ ⊢[PRAAx] canonical q)
+    (h0 : Γ ⊢[PRAAx] normNumerator q ≐ zero) : Γ ⊢[PRAAx] q ≐ qzero :=
+  canonical_zero_of_represented_norm_zero q (rawGaussian q) (rawDen q) hq (raw_den_positive q) (raw_represents q) h0
 
 theorem norm_positive_of_nonzero (q : PTm n) (hq : Γ ⊢[PRAAx] canonical q)
-    (hne : Γ ⊢[PRAAx] neg (q ≐ qzero)) : Γ ⊢[PRAAx] le one (normNumerator q) := by
-  refine .orE (zero_or_succ (normNumerator q)) ?_ ?_
-  · exact .botE _ (.impE hne.wk (canonical_zero_of_norm_zero q hq.wk Prf.hyp0))
-  · exact le_of_eq_add (d := pred (normNumerator q)) (Prf.hyp0.eqTrans (by ipra_ring))
+    (hne : Γ ⊢[PRAAx] neg (q ≐ qzero)) : Γ ⊢[PRAAx] le one (normNumerator q) :=
+  norm_positive_of_nonzero_representation q (rawGaussian q) (rawDen q) hq (raw_den_positive q) (raw_represents q) hne
 
 /-- No-zero-divisors for the actual normalized arithmetic follows by its
 computed reciprocal, not by a supplied host field/domain axiom. -/

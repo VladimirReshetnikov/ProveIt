@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.TerminalRowVaryingSupport
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalRowWeightedCauchyBinet
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianRealPart
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalMetric
-import IPRADerivations.Foundations.TreeDescent
+import IPRADerivations.Analysis.RationalArithmetic.Representations.GaussianRationalCommonDenominator
 
 /-!
 # A denominator bound for the weighted terminal Gram determinant
@@ -19,10 +19,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGramDenominatorBou
 open_ipra exports
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet scalar_det_canonical subst_scalarDet)
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero scalar_congr scalar_add_same positive_product)
-open LeanProofs.IPRA.Analysis.GaussianRationalL1 (rawDen raw_den_positive subst_rawDen)
-open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (normNumerator)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteRoots (norm_positive_of_nonzero)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero represents scalar_congr scalar_add_same positive_product)
+open LeanProofs.IPRA.Analysis.GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiniteRoots (norm_positive_of_nonzero_representation)
+open LeanProofs.IPRA.Analysis.GaussianRationalCommonDenominator (hasDen represents_at commonNumerator)
+open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (normSq eval_re_code)
 open LeanProofs.IPRA.Analysis.RationalArgmin (rationalLE rationalLE_congr)
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization
   (normalize subst_normalize normalize_preserves_value normalize_integer)
@@ -41,7 +42,7 @@ open TerminalRowExtensionBound (selectionData)
 open TerminalRowOrdering (rowProduct)
 open TerminalRowWeightedGram (weightedGram)
 open TerminalRowWeightedCauchyBinet
-  (weightedBody weighted_gram_cauchy_binet weighted_body_represents weighted_body_skipped)
+  (weightedBody weighted_gram_cauchy_binet weighted_body_represents_of weighted_body_skipped)
 
 set_option autoImplicit false
 
@@ -55,6 +56,11 @@ def minorDenominatorBound (A b N D : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift (pw b N)) ⟶
     (minorSupportBit (Syn.shift A) (Syn.shift b) (Syn.shift N) (var 0) ≐ one) ⟶
     le (rawDen (minorValue (Syn.shift A) (Syn.shift b) (Syn.shift N) (var 0))) (Syn.shift D))
+
+/-- Each bounded word evaluates to an actual minor represented at the same positive scale. -/
+def minorCommonDenominator (A b N E : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (Syn.shift (pw b N)) ⟶
+    hasDen (minorValue (Syn.shift A) (Syn.shift b) (Syn.shift N) (var 0)) (Syn.shift E))
 
 /-- The same once-counted natural support used in the terminal extension estimate. -/
 def supportMass (w : PTm 2) (A b N x : PTm n) : PTm n :=
@@ -142,22 +148,25 @@ private theorem zero_fraction_le (a E r c F : PTm n)
   fraction_le_of_cleared a E r c F hE hF hr
     (le_congr (mul_eq_zero_of_right ha).eqSymm (.eqRefl _) (zero_le _))
 
-private theorem support_fraction_le_summand (w : PTm 2) (A b N x D u : PTm n)
-    (hb : Γ ⊢[PRAAx] le one b) (hD : Γ ⊢[PRAAx] le one D)
-    (hBound : Γ ⊢[PRAAx] (minorSupportBit A b N u ≐ one) ⟶ le (rawDen (minorValue A b N u)) D) :
-    Γ ⊢[PRAAx] rationalLE
-      (fraction (inst2 (minorSupportWeightB w) u (pairT A (selectionData b N x))) (D*D))
-      (fstT (inst2 (weightedBody w) u (scalarData A x N b))) := by
+private def supportFractionSummand (w : PTm 2) (A b N x D u : PTm n) : Fm PTm n :=
+  rationalLE
+    (fraction (inst2 (minorSupportWeightB w) u (pairT A (selectionData b N x))) (D*D))
+    (fstT (inst2 (weightedBody w) u (scalarData A x N b)))
+
+private theorem support_fraction_le_summand (w : PTm 2) (A b N x D u g e : PTm n)
+    (hD : Γ ⊢[PRAAx] le one D) (he : Γ ⊢[PRAAx] le one e)
+    (hRep : Γ ⊢[PRAAx] represents (minorValue A b N u) g e)
+    (hBound : Γ ⊢[PRAAx] (minorSupportBit A b N u ≐ one) ⟶ le e D) :
+    Γ ⊢[PRAAx] supportFractionSummand w A b N x D u := by
   let P := digitRows b N u
   let d := minorValue A b N u
-  let e := rawDen d
   let c := rowProduct w P N x
-  let k := normNumerator d
+  let k := normSq g
   let a := inst2 (minorSupportWeightB w) u (pairT A (selectionData b N x))
   let r := fstT (inst2 (weightedBody w) u (scalarData A x N b))
   have aEq := support_at (Γ := Γ) w A b N x u
   have hDD := positive_product D D hD hD
-  have hee : Γ ⊢[PRAAx] le one (e*e) := positive_product e e (raw_den_positive d) (raw_den_positive d)
+  have hee : Γ ⊢[PRAAx] le one (e*e) := positive_product e e he he
   refine .orE (increasing_rows_bit_cases P N) ?_ ?_
   · have off : _ :: Γ ⊢[PRAAx] increasingWordBit b N u ≐ zero := Prf.hyp0
     have hre := congrFst (weighted_body_skipped w A b N x u off)
@@ -168,8 +177,8 @@ private theorem support_fraction_le_summand (w : PTm 2) (A b N x D u : PTm n)
         (real_zero_represents _) hzero)
   · have on : _ :: Γ ⊢[PRAAx] increasingWordBit b N u ≐ one := Prf.hyp0
     have repr : _ :: Γ ⊢[PRAAx] RationalArithmetic.represents r (ZT.ofNat (c*k)) (e*e) :=
-      scalar_congr (.eqRefl _) (ZT.derive (ComplexLogarithmRemainder.eval_re_code _ _))
-        (.eqRefl _) (weighted_body_represents w A b N x u hb.wk on).andE₁
+      scalar_congr (.eqRefl _) (ZT.derive (eval_re_code _ _))
+        (.eqRefl _) (weighted_body_represents_of w A b N x u g e on he.wk hRep.wk).andE₁
     refine .orE (eq_or_ne d qzero) ?_ ?_
     · let Δ := (d ≐ qzero) :: (increasingWordBit b N u ≐ one) :: Γ
       have hzero : Δ ⊢[PRAAx] minorNonzeroBit A P N ≐ zero :=
@@ -184,7 +193,7 @@ private theorem support_fraction_le_summand (w : PTm 2) (A b N x D u : PTm n)
       have ha : Δ ⊢[PRAAx] a ≐ c :=
         aEq.wk.wk.eqTrans ((congrMul (.eqRefl _) kept).eqTrans (by ipra_ring))
       have den := Prf.impE hBound.wk.wk kept
-      have norm := norm_positive_of_nonzero d (scalar_det_canonical _ _) hne
+      have norm := norm_positive_of_nonzero_representation d g e (scalar_det_canonical _ _) he.wk.wk hRep.wk.wk hne
       have cnorm : Δ ⊢[PRAAx] le c (c*k) :=
         le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left c norm)
       have cleared : Δ ⊢[PRAAx] le ((e*e)*a) ((c*k)*(D*D)) :=
@@ -192,11 +201,10 @@ private theorem support_fraction_le_summand (w : PTm 2) (A b N x D u : PTm n)
           (le_trans (mul_le_mul_left c (Common.mul_le_mul den den)) (mul_le_mul_right (D*D) cnorm))
       exact fraction_le_of_cleared a (D*D) r (c*k) (e*e) hDD.wk.wk hee.wk.wk repr.wk cleared
 
-/-- The natural support mass divided by the squared raw denominator bound is a
-real lower bound for the determinant of the actual weighted Gram matrix. -/
-theorem support_fraction_le_weighted_gram (w : PTm 2) (A b N x D : PTm n)
+private theorem support_fraction_le_from_summands (w : PTm 2) (A b N x D : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (hD : Γ ⊢[PRAAx] le one D)
-    (hBound : Γ ⊢[PRAAx] minorDenominatorBound A b N D) :
+    (h : lt (var 0) (Syn.shift (pw b N)) :: Γ.map Fm.shift ⊢[PRAAx]
+      supportFractionSummand w (Syn.shift A) (Syn.shift b) (Syn.shift N) (Syn.shift x) (Syn.shift D) (var 0)) :
     Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat (supportMass w A b N x)) (D*D))
       (fstT (scalarDet (weightedGram w A b N x) N)) := by
   let t := minorSupportWeightB w
@@ -208,32 +216,71 @@ theorem support_fraction_le_weighted_gram (w : PTm 2) (A b N x D : PTm n)
   have compare : Γ ⊢[PRAAx] RationalFiniteSum.termwiseLE (fractionBody t) (realBody (weightedBody w)) M (pairT z E) y := by
     refine .allI (.impI ?_)
     let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
-    have allAt : Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift M) ⟶
-        (minorSupportBit (Syn.shift A) (Syn.shift b) (Syn.shift N) (var 0) ≐ one) ⟶
-        le (rawDen (minorValue (Syn.shift A) (Syn.shift b) (Syn.shift N) (var 0))) (Syn.shift D) := by
-      simpa only [minorDenominatorBound, minorValue, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_le,
-        subst_minorSupportBit, subst_rawDen, subst_scalarDet, subst_rowMinor, subst_digitRows, Syn.subst_var, PTm.subst_succ, PTm.subst_zero,
-        Foundations.TreeDescent.sub_shift, Foundations.TreeDescent.sub_zero'] using
-        Foundations.TreeDescent.inst_shifted hBound (var 0)
-    have certificate : Δ ⊢[PRAAx]
-        (minorSupportBit (Syn.shift A) (Syn.shift b) (Syn.shift N) (var 0) ≐ one) ⟶
-        le (rawDen (minorValue (Syn.shift A) (Syn.shift b) (Syn.shift N) (var 0))) (Syn.shift D) :=
-      Prf.impE allAt.wk Prf.hyp0
-    have comparison := support_fraction_le_summand (Γ := Δ) w
-      (Syn.shift A) (Syn.shift b) (Syn.shift N) (Syn.shift x) (Syn.shift D) (var 0)
-      (Order.shift_one_le hb).wk (Order.shift_one_le hD).wk certificate
     unfold RationalFiniteSum.term realBody
     rw [shift_pairT]
     rw [show inst2 (fstT (weightedBody w)) (var 0) (Syn.shift y) =
       fstT (inst2 (weightedBody w) (var 0) (Syn.shift y)) from subst_fstT _ _]
     have read := fraction_body_at (Γ := Δ) t (var 0) (Syn.shift z) (Syn.shift E)
     apply rationalLE_congr read.eqSymm (.eqRefl _)
-    simpa only [z, y, E, Syn.shift, subst_pairT, selectionData, subst_scalarData, PTm.subst_mul]
-      using comparison
+    simpa only [Δ, M, t, supportFractionSummand, z, y, E, Syn.shift, subst_pairT, selectionData, subst_scalarData, PTm.subst_mul] using h
   exact rationalLE_congr (fraction_sum t M z E hE)
     ((real_sum (weightedBody w) M y).eqSymm.eqTrans
       (congrFst (weighted_gram_cauchy_binet w A b N x hb)).eqSymm)
     (RationalFiniteSum.sum_monotone _ _ _ _ _ compare)
+
+/-- The natural support mass divided by the squared raw denominator bound is a
+real lower bound for the determinant of the actual weighted Gram matrix. -/
+theorem support_fraction_le_weighted_gram (w : PTm 2) (A b N x D : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (hD : Γ ⊢[PRAAx] le one D)
+    (hBound : Γ ⊢[PRAAx] minorDenominatorBound A b N D) :
+    Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat (supportMass w A b N x)) (D*D))
+      (fstT (scalarDet (weightedGram w A b N x) N)) := by
+  refine support_fraction_le_from_summands w A b N x D hb hD ?_
+  let Δ := lt (var 0) (Syn.shift (pw b N)) :: Γ.map Fm.shift
+  let A' := Syn.shift A
+  let b' := Syn.shift b
+  let N' := Syn.shift N
+  let D' := Syn.shift D
+  let d := minorValue A' b' N' (var 0)
+  have cert : Δ ⊢[PRAAx] (minorSupportBit A' b' N' (var 0) ≐ one) ⟶ le (rawDen d) D' :=
+    Prf.impE hBound.allOpen.wk Prf.hyp0
+  exact support_fraction_le_summand w A' b' N' (Syn.shift x) D' (var 0) (rawGaussian d) (rawDen d)
+    (Order.shift_one_le hD).wk (raw_den_positive d) (raw_represents d) cert
+
+/-- A common represented minor denominator charges its square directly in the real Gram estimate. -/
+theorem support_fraction_le_weighted_gram_of_common_denominator (w : PTm 2) (A b N x D : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (hD : Γ ⊢[PRAAx] le one D)
+    (hBound : Γ ⊢[PRAAx] minorCommonDenominator A b N D) :
+    Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat (supportMass w A b N x)) (D*D))
+      (fstT (scalarDet (weightedGram w A b N x) N)) := by
+  refine support_fraction_le_from_summands w A b N x D hb hD ?_
+  let Δ := lt (var 0) (Syn.shift (pw b N)) :: Γ.map Fm.shift
+  let A' := Syn.shift A
+  let b' := Syn.shift b
+  let N' := Syn.shift N
+  let D' := Syn.shift D
+  let d := minorValue A' b' N' (var 0)
+  have positive : Δ ⊢[PRAAx] le one D' := (Order.shift_one_le hD).wk
+  have cert : Δ ⊢[PRAAx] hasDen d D' := Prf.impE hBound.allOpen.wk Prf.hyp0
+  exact support_fraction_le_summand w A' b' N' (Syn.shift x) D' (var 0) (commonNumerator d D') D'
+    positive positive (represents_at d D' cert) (.impI (le_refl _))
+
+private theorem factorial_fraction_le_from_support (w : PTm 2) (A b N x D p : PTm n)
+    (hD : Γ ⊢[PRAAx] le one D)
+    (hMass : Γ ⊢[PRAAx] le p (factorial N * supportMass w A b N x))
+    (hSupport : Γ ⊢[PRAAx] rationalLE (fraction (supportMass w A b N x) (D*D))
+      (fstT (scalarDet (weightedGram w A b N x) N))) :
+    Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat p) (factorial N * (D*D)))
+      (fstT (scalarDet (weightedGram w A b N x) N)) := by
+  let E := D*D
+  let m := supportMass w A b N x
+  have hE := positive_product D D hD hD
+  have hf : Γ ⊢[PRAAx] le one (factorial N) := Order.zero_lt_of_eq_succ (Primes.fact_pos N)
+  refine RationalArgmin.transitive (?_ : Γ ⊢[PRAAx] rationalLE
+    (fraction p (factorial N * E)) (fraction m E)) hSupport
+  exact fraction_le_of_cleared p (factorial N * E) (fraction m E) m E
+    (positive_product _ _ hf hE) hE (normalize_preserves_value _ _ hE)
+    (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left E hMass))
 
 /-- Any natural lower bound on the factorial-scaled support transfers to the
 actual weighted Gram determinant with the same factorial and raw denominator cost. -/
@@ -242,17 +289,19 @@ theorem factorial_fraction_le_weighted_gram (w : PTm 2) (A b N x D p : PTm n)
     (hBound : Γ ⊢[PRAAx] minorDenominatorBound A b N D)
     (hMass : Γ ⊢[PRAAx] le p (factorial N * supportMass w A b N x)) :
     Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat p) (factorial N * (D*D)))
-      (fstT (scalarDet (weightedGram w A b N x) N)) := by
-  let E := D*D
-  let m := supportMass w A b N x
-  have hE := positive_product D D hD hD
-  have hf : Γ ⊢[PRAAx] le one (factorial N) := Order.zero_lt_of_eq_succ (Primes.fact_pos N)
-  refine RationalArgmin.transitive (?_ : Γ ⊢[PRAAx] rationalLE
-    (fraction p (factorial N * E)) (fraction m E))
+      (fstT (scalarDet (weightedGram w A b N x) N)) :=
+  factorial_fraction_le_from_support w A b N x D p hD hMass
     (support_fraction_le_weighted_gram w A b N x D hb hD hBound)
-  exact fraction_le_of_cleared p (factorial N * E) (fraction m E) m E
-    (positive_product _ _ hf hE) hE (normalize_preserves_value _ _ hE)
-    (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left E hMass))
+
+/-- A natural factorial-scaled support bound with a common represented minor denominator. -/
+theorem factorial_fraction_le_weighted_gram_of_common_denominator (w : PTm 2) (A b N x D p : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (hD : Γ ⊢[PRAAx] le one D)
+    (hBound : Γ ⊢[PRAAx] minorCommonDenominator A b N D)
+    (hMass : Γ ⊢[PRAAx] le p (factorial N * supportMass w A b N x)) :
+    Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat p) (factorial N * (D*D)))
+      (fstT (scalarDet (weightedGram w A b N x) N)) :=
+  factorial_fraction_le_from_support w A b N x D p hD hMass
+    (support_fraction_le_weighted_gram_of_common_denominator w A b N x D hb hD hBound)
 
 /-- The product of the actual codimension cuts gives a real Gram determinant
 lower bound after charging the factorial and squared denominator costs. -/

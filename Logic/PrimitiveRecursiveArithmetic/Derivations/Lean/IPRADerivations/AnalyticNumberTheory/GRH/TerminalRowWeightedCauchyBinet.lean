@@ -30,7 +30,7 @@ open TerminalRowIncreasing (increasingWordBit subst_increasingWordBit increasing
 open TerminalRowMinor (rowMinor subst_rowMinor)
 open TerminalRowSignedFiber (ordered_fiber_sum_eq)
 open TerminalRowWeightedGram (weightedGram weightedAdjoint subst_weightedAdjoint weighted_gram_ordered_sum)
-open TerminalRowWeightedFiber (weighted_fiber_sum_eq weighted_fiber_represents)
+open TerminalRowWeightedFiber (weighted_fiber_sum_eq weighted_fiber_represents weighted_norm_represents)
 open TerminalRowCauchyBinet (groupedSum groupedBody grouped_body_kept grouped_body_skipped rectangular_cauchy_binet)
 
 set_option autoImplicit false
@@ -68,6 +68,15 @@ theorem weighted_body_skipped (w : PTm 2) (A b N x u : PTm n)
     (h : Γ ⊢[PRAAx] increasingWordBit b N u ≐ zero) :
     Γ ⊢[PRAAx] inst2 (weightedBody w) u (scalarData A x N b) ≐ qzero :=
   (weighted_body_at w A b N x u).eqTrans (select_zero _ _ _ h)
+
+/-- An increasing word uses the squared modulus at any supplied minor denominator. -/
+theorem weighted_body_represents_of (w : PTm 2) (A b N x u g E : PTm n)
+    (h : Γ ⊢[PRAAx] increasingWordBit b N u ≐ one) (hE : Γ ⊢[PRAAx] le one E)
+    (rep : Γ ⊢[PRAAx] represents (scalarDet (rowMinor A (digitRows b N u) N) N) g E) :
+    Γ ⊢[PRAAx] represents (inst2 (weightedBody w) u (scalarData A x N b))
+      (native (ZT.ofNat (rowProduct w (digitRows b N u) N x * normSq g))) (E*E) :=
+  represents_congr ((weighted_body_at w A b N x u).eqTrans (select_one _ _ _ h)).eqSymm
+    (equal_refl _) (.eqRefl _) (weighted_norm_represents _ _ g E hE rep)
 
 /-- An increasing word contributes the nonnegative squared-minor fraction. -/
 theorem weighted_body_represents (w : PTm 2) (A b N x u : PTm n) (hb : Γ ⊢[PRAAx] le one b)
