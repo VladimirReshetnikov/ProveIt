@@ -30,20 +30,21 @@ these designs.
 
 | Family | Problem | Designs |
 | --- | --- | ---: |
-| [`matrix-inverses/`](matrix-inverses/) | inverse, determinant and pseudoinverse of a matrix under entry updates, persistently or dynamically | 4 |
-| [`inner-product-indexes/`](inner-product-indexes/) | exact inner products, distances and rank/select between versions of a persistent vector | 5 |
+| [`matrix-inverses/`](matrix-inverses/) | inverse, determinant, pseudoinverse and resolvent series of a matrix under entry updates, persistently or dynamically | 5 |
+| [`inner-product-indexes/`](inner-product-indexes/) | exact inner products, multiway correlations, distances and rank/select between versions of a persistent vector | 6 |
 | [`weighted-product-indexes/`](weighted-product-indexes/) | entries of A·diag(w)·B and pairwise vector statistics under updates | 3 |
 | [`convolution-indexes/`](convolution-indexes/) | coefficients of products of persistent polynomials and group-algebra elements | 2 |
 | [`quantile-indexes/`](quantile-indexes/) | quantiles and range queries over all pairwise sums or two-edge paths | 2 |
-| *(no family)* | persistent range mode; persistent satisfiability | 2 |
+| *(no family)* | persistent sequences with range actions; persistent range mode; persistent satisfiability | 3 |
 
 ## Matrix inverses
 
 Three fully persistent designs answer the same queries: inverse entries and
 the determinant of any historical version of a nonsingular n×n matrix, under
 single-entry updates applied to any version. They differ in how they charge
-replay on a branching version tree. The fourth design is dynamic rather than
-persistent.
+replay on a branching version tree. SpectralJet applies the same checkpoint
+technique to a matrix over a truncated polynomial ring, whose inverse holds
+the walk series. The pseudoinverse design is dynamic rather than persistent.
 
 - [`BranchInverse_research/`](matrix-inverses/BranchInverse_research/paper.tex):
   **BranchInverse**, a real-time persistent inverse.
@@ -69,6 +70,18 @@ persistent.
     O(n^(21/16)) worst-case entry queries, and O(n² + T·n^(6/5)) space.
   - Also gives an unconditional subquadratic bound via Strassen
     multiplication, and exponent 7/5 from ω = 9/4 alone.
+- [`SpectralJet/`](matrix-inverses/SpectralJet/paper.tex): **SpectralJet**,
+  a persistent index for length- and cost-marked walks,
+  characteristic-polynomial prefixes and nonbacktracking zeta functions of a
+  dynamically changing graph, with T = (K+1)(C+1) for length cutoff K and
+  cost cutoff C.
+  - Under the rectangular bounds: Õ(T·n^(1.309982+ε)) amortized arc
+    updates from any version, Õ(T·n^1.3096) worst-case truncated
+    walk-series queries for any endpoint pair, and O(1) coefficients of the
+    closed-walk series, reciprocal zeta function and characteristic prefix.
+  - A weighted Ihara–Bass reduction turns each arc assignment into four
+    entry edits of an n×n matrix. The construction is valid in every
+    characteristic.
 - [`dynamic_pseudoinverse_results_2026-12-02/`](matrix-inverses/dynamic_pseudoinverse_results_2026-12-02/paper.tex):
   **dynamic pseudoinverses through rank changes**, for positive semidefinite
   matrices under constant-support rank-one updates.
@@ -79,8 +92,9 @@ persistent.
 
 ## Inner-product indexes
 
-All five maintain a branching history of fixed-dimensional integer vectors
-and answer exact queries between two arbitrary versions. They build on the
+All six maintain a branching history of fixed-dimensional integer vectors
+and answer exact queries between two (or, for AnchorTensor, several)
+arbitrary versions. They build on the
 static thin-product oracle AF-F14, with the landmark idea of
 `landmark_gram_index` as the common core.
 
@@ -110,6 +124,16 @@ static thin-product oracle AF-F14, with the landmark idea of
   - All blocks at one depth share a single inner-product arena:
     O(D^0.437·log D) worst-case rank and select, and O(N·D^(−0.437)·log D)
     amortized updates.
+- [`AnchorTensor_research/`](inner-product-indexes/AnchorTensor_research/paper.tex):
+  **AnchorTensor**, multiway correlations: the sum of coordinatewise
+  products of up to r ≥ 3 retained versions.
+  - Freezing the newest r−2 checkpoints into the weight vector leaves a
+    two-argument thin product, compressed with AF-F14 at each checkpoint
+    promotion.
+  - For N ≥ c·D^18.437: Õ(D^0.437) worst-case queries,
+    Õ(1 + N^(r−1)/D^(0.437r+0.063)) amortized updates and
+    Õ(D + N + N^r/D^(0.437r+0.063)) space. For r = 3 the update bound is
+    Õ(N²/D^1.374).
 - [`persistent_mosaic_gram_2026-12-03/`](inner-product-indexes/persistent_mosaic_gram_2026-12-03/paper.tex):
   **Persistent Mosaic Gram**, vectors built from a preprocessed dictionary.
   - Supported updates: point assignments, affine range actions, painting a
@@ -174,6 +198,16 @@ or pairwise statistics between mutable vectors. All three assume AF-F14.
   - One query per ordered pair costs O(n^(8−2√7)+ε) in total.
 
 ## Designs without a family
+
+- [`acted_persistent_finger_tree/`](acted_persistent_finger_tree/paper/apft_paper.tex):
+  the **Acted Persistent Finger Tree** (APFT), a fully persistent sequence.
+  - It combines the O(1) amortized endpoint operations and O(log min)
+    concatenation of 2–3 finger trees with lazy monoid-action range updates,
+    including non-invertible ones, and range reversal.
+  - Range updates and reversals are finger-localized, and lookups and range
+    queries allocate nothing.
+  - Unconditional: it uses no imported theorem. It has a Python
+    implementation with differential tests and benchmarks.
 
 - [`branchmode_research/`](branchmode_research/paper.tex): **BranchMode**,
   real-time fully persistent exact range mode for a fixed-length array under

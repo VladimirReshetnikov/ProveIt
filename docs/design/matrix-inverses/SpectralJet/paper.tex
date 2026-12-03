@@ -1,0 +1,363 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,margin=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref,fancyhdr}
+\hypersetup{pdfauthor={AI-assisted research note for ProveIt and Durable7},colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue,pdftitle={SpectralJet: fully persistent weighted walk and zeta-function indexes}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\scshape SpectralJet}\rhead{\small Research note $\cdot$ December 2026}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.5pt plus 1pt}\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathcal R}
+\newcommand{\T}{\mathsf T}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\dd}{\mathcal D}
+\newcommand{\op}[1]{\mathsf{#1}}
+\title{\textbf{SpectralJet: fully persistent weighted walk\\and zeta-function indexes}\\[4pt]\large Subquadratic branching updates, constant-time spectral coefficients,\\and a vertex-sized nonbacktracking reduction}
+\author{AI-assisted research note for ProveIt and Durable7}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We design a deterministic, fully persistent index for exact length- and cost-marked walks, characteristic-polynomial prefixes, and nonbacktracking zeta functions of dynamically changing graphs. Given a fixed vertex set of size $n$, a field $F$, a length cutoff $K$ and a cost cutoff $C$, let $T=(K+1)(C+1)$. An update of one directed arc's polynomial weight, from any historical version, costs $\softO(Tn^{1.309982+\varepsilon})$ amortized field operations under the full rectangular matrix-multiplication upper bound catalogued in ProveIt (OpenAI family 379). An arbitrary endpoint-pair query returns its entire truncated walk series in $\softO(Tn^{1.3096})$ worst-case time. Any individual coefficient of the global closed-walk series, reciprocal zeta function, or characteristic prefix is available in $O(1)$ time; retained space after $U$ updates is $O(T(n^2+Un^{1.1935}))$. The nonbacktracking result permits independently weighted directed arcs: a weighted Ihara--Bass reduction collapses each arc assignment to four entry edits in an $n$-dimensional matrix over a truncated polynomial ring, rather than maintaining an oriented-edge matrix of dimension $n(n-1)$. All divisions are by units with constant coefficient one, so the construction is valid in every characteristic, including when the underlying adjacency matrix is singular. We give a depth-aligned, replay-safe checkpoint compiler, a proof of the weighted reduction, explicit complexity comparisons, and reference implementations with independent branching tests. The principal exponent assumes the catalogued theorem; a subquadratic-in-$n$ compiler also follows from Strassen multiplication alone.
+\end{abstract}
+
+\section{Problem and main results}
+A persistent vector or graph collection records the state of one version. It does not by itself support aggregate queries about every length of walk, or about nonbacktracking cycles, in the retained versions. Computing these quantities from scratch on each branch is expensive. The ProveIt theorem catalog~\cite{catalog,webcat} supplies new rectangular matrix multiplication bounds. Its design directory already contains several dynamic and persistent matrix inverse indexes, most notably BranchInverse and BranchWood~\cite{design,branchinverse,branchwood}, together with weighted thin-product, quantile, and SAT indexes. The present paper uses the inverse machinery for a distinct interface: exact generating-function coefficients, including a reduction of a weighted oriented-edge problem to a vertex-sized dynamic algebraic object.
+
+We count operations in a fixed field $F$ (exact algebraic RAM), together with index and pointer operations. For a fixed finite field, coefficients and addresses can be stored on a word RAM; for growing or infinite fields we do not claim a bit-complexity bound. All truncation parameters are fixed at initialization; $n\ge2$, $K\ge1$, $C\ge0$. Write
+\[
+ S=F[t]/(t^{C+1}),\qquad \R=S[z]/(z^{K+1}),\qquad T=(K+1)(C+1).
+\]
+The symbol $z$ counts length, and $t$ counts a nonnegative integral cost or any other additive mark. An arc weight is an arbitrary element $a_{ij}(t)\in S$; setting it to zero removes that arc's contribution. Coefficients may be signed, and may cancel. All results are exact over $F$. In particular, reduction modulo a prime is not a probabilistic estimate of an integer.
+
+\begin{definition}[Ordinary and nonbacktracking interfaces]\label{def:api}
+A version is a handle to an $n\times n$ polynomial-weight adjacency matrix $A_v(t)$. The root can be arbitrary. An operation $\op{Set}(v,i,j,w)$ creates a new child with entry $(i,j)$ assigned $w\in S$, even for a no-op assignment. Every old handle stays valid and may be used for a later update. An additive update is also allowed. Each query specifies an arbitrary existing version.
+\begin{itemize}
+\item In the ordinary mode, $\op{WalkSeries}(v,i,j)$ returns $\sum_{k=0}^K z^k(A_v(t)^k)_{ij}$, and $\op{Closed}(v,k,c)$ returns $[t^c]\tr(A_v(t)^k)$. The index also returns any coefficient of $\det(I-zA_v(t))$.
+\item In the nonbacktracking mode, self-loops are excluded and all ordered pairs of distinct vertices are potential arcs. A walk may revisit vertices or edges but not immediately traverse the reverse of its last arc. $\op{WalkSeries}$ counts such walks by length and total cost, with each walk weighted by the product of its arc weights. $\op{Closed}$ counts cyclically nonbacktracking closed walks, rooted at a directed arc, for $k\ge1$ (the last-to-first transition is also nonbacktracking). It also returns coefficients of $\det(I-zH_v(t))$, where $H_v$ is the weighted oriented-edge transition matrix defined in Section~\ref{sec:nb}, or its reciprocal.
+\end{itemize}
+The series are truncated to $\R$; $0\le c\le C$ and $0\le k\le K$ unless specified. $\op{Walk}(v,i,j,k,c)$ selects one coefficient of the returned series. No queries, future branching choices, maximum depth, or future update count are needed to amortize updates. There is no branch merge or deletion of handles.
+\end{definition}
+
+\begin{theorem}[SpectralJet]\label{thm:main}
+Assume the full rectangular upper bounds in Input~\ref{hyp:rect}. For each fixed $\varepsilon>0$, both modes in Definition~\ref{def:api} have deterministic online indexes with the following bounds, where $U$ counts public assignments (or additive updates) and all versions are retained:
+\begin{align*}
+ \text{initialization}&\quad \softO(Tn^{9/4+\varepsilon}),\\
+ \text{update (amortized over arbitrary prefixes)}&\quad
+       \softO(Tn^{1.309982+\varepsilon}),\\
+ \text{one endpoint-pair series or coefficient (worst case)}&\quad
+       \softO(Tn^{1.3096}),\\
+ \text{one closed-walk or characteristic/zeta coefficient}&\quad O(1),\\
+ \text{retained space}&\quad O\big(T(n^2+Un^{1.1935})\big).
+\end{align*}
+Here $\softO$ suppresses polylogarithms in $T+1$ and, where appropriate, $n+1$. Peak space additionally includes reusable polynomial-arithmetic workspace $\softO(T)$; matrix workspace is at most $O(Tn^2)$. Returning an entire cached global series costs $O(T)$ by copying, or $O(1)$ by immutable reference. In ordinary mode the characteristic coefficients correspond to the leading coefficients of the monic characteristic polynomial of $A_v(t)$, padded by zeros when $K>n$.
+\end{theorem}
+
+\begin{corollary}[A subquadratic regime]\label{cor:regime}
+For $T=n^{\gamma+o(1)}$, $0\le\gamma<0.690018$, the amortized update cost is strictly subquadratic in $n$, choosing $\varepsilon$ sufficiently small. In particular $K=\lfloor n^{1/2}\rfloor$, $C=0$ gives $n^{1.809982+o(1)+\varepsilon}$ updates and $O(1)$ individual closed-walk and characteristic coefficient queries at all versions. Fixed $K,C$ gives the exponent $1.309982+\varepsilon$.
+\end{corollary}
+
+The following comparisons use the same output contract (both global coefficients and arbitrary endpoint series). They concern upper bounds and particular implementations, not an unconditional lower bound on every possible index. The dense implementation applies Sherman--Morrison over the series ring, copies a whole inverse per version, and caches the determinant and log derivative. The one-scale implementation uses the replay-safe checkpoint idea of BranchWood and the catalogued one-level rectangular bound; we derive its ring version in Section~\ref{sec:compare}. All rows allow arbitrary branching.
+\begin{table}[ht]
+\centering\small
+\caption{Same-interface bounds, ignoring polynomial logarithms and fixed exponent slack. All rows have $O(1)$ global coefficient queries. The matrix dimension is $n$, also in the weighted nonbacktracking case after reduction.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xlll@{}}
+\toprule
+Index & Update & Endpoint series & Retained space\\
+\midrule
+Explicit inverse per version & $Tn^2$ & $T$ & $T(n^2+Un^2)$\\
+One-scale series checkpoints & $Tn^{1.36603}$ & $Tn^{1.36603}$ & $T(n^2+Un^{1.3170})$\\
+\textbf{SpectralJet} & $\boldsymbol{Tn^{1.309982}}$ & $\boldsymbol{Tn^{1.3096}}$ & $\boldsymbol{T(n^2+Un^{1.1935})}$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Imported theorem and algebraic model}\label{sec:model}
+\begin{proposition}[Imported upper bound]\label{hyp:rect}
+For positive rational $x\ge y\ge z>0$, the division-free arithmetic exponent for matrix multiplication over a fixed field $F$ is at most
+\[
+ \rho(x,y,z)=x+y+\frac{\max\{0,(x+y)z-xy\}^2}{4xyz},
+\]
+with arguments sorted decreasingly (tensor symmetry). The shape $(x,y,z)$ refers to multiplying $n^x\times n^y$ and $n^y\times n^z$ matrices. Thus the square upper bound is $9/4$ and for $1/2\le r\le1$, $\rho(1,1,r)=1+r+1/(4r)$.
+\end{proposition}
+This is the full rectangular input explicitly recorded in the catalog's OpenAI~379 Lean-scope entry~\cite{scope}, the upstream declaration \texttt{rectangular\_exponent}~\cite{upstream}, and the local exact-exponents paper~\cite{rect}. The catalogued 379.6 manuscript states the square theorem and rectangular lower bound, rather than the whole formula~\cite{square}. The stronger formula is used in the same division-free upper-bound formulation as BranchWood~\cite{branchwood}. We take the claimed results as premises, as requested; we did not independently check their proofs or build the upstream Lean files. Only upper bounds enter our construction. The square-only and Strassen variants below do not require the full formula.
+
+\begin{lemma}[Ring multiplication kernels]\label{lem:kernels}
+For each fixed rational shape $(x,y,z)$ and fixed $\varepsilon>0$, Input~\ref{hyp:rect} supplies a multiplication algorithm over $\R$ using $O(n^{\rho(x,y,z)+\varepsilon})$ ring additions and multiplications and $O(n^{\max(x+y,y+z,z+x)})$ ring elements of simultaneous storage. Any padding by fixed constant factors is harmless. A ring addition, multiplication, or inversion of a scalar congruent to $1$ modulo $z$ costs $\softO(T)$ field operations.
+\end{lemma}
+\begin{proof}
+The field multiplication tensor has exact bilinear formulas at a sufficiently large fixed base with rank below the claimed exponent plus slack. Equivalently extract the bidegree $(1,1)$ part of division-free circuits; each multiplication contributes at most two products of linear forms. Fix the base and its constants in $F$; the bilinear identities have polynomial coefficients and so remain identities over the commutative $F$-algebra $\R$. Apply the formula recursively to blocks, computing one recursive product at a time and accumulating its contributions to output blocks. At each level the fixed formula requires workspace proportional to the combined input/output size, and sequential recursion decreases that size geometrically. The time recurrence has branching factor equal to its bilinear rank; linear work at a level is at most the largest flattening dimension, which is at most the rank. This yields the stated time with slack and the space bound, including padding.
+
+For the ring, encode $z^i t^j$ as $X^{(2C+1)i+j}$. Products of two input polynomials have $t$-degree at most $2C$, so this encoding is collision-free on the product before truncation. Its length is $O(T)$, including the case $C=0$. Univariate polynomial multiplication over arbitrary fields takes $\softO(T)$ operations by Cantor--Kaltofen~\cite{ck}. Extract coefficients and discard degrees above $K$ or $C$. If $a=1+h$ with $h\in(z)$, Newton iteration $x\leftarrow x(2-ax)$ starting at $1$ doubles $z$-adic precision, since $1-a x_{\rm new}=(1-ax)^2$. After $O(\log(K+1))$ steps it gives $a^{-1}$. This proof works in characteristic two and does not divide by an integer. All ring coefficients occupy $T$ field elements. Polynomial multiplication can use workspace bounded by its operation count, reused across ring operations.
+\end{proof}
+
+\begin{lemma}[Matrix inversion with identity residue]\label{lem:init}
+If $M\in\R^{d\times d}$ satisfies $M\equiv I\pmod z$, then $M$ is invertible and its determinant is a scalar unit with residue one. Inverse and determinant can be constructed together in $O(d^{9/4+\varepsilon})$ ring operations with $O(d^2)$ ring-element workspace under Input~\ref{hyp:rect}.
+\end{lemma}
+\begin{proof}
+Write $M=I+E$ with all entries in $(z)$; $E^{K+1}=0$, proving invertibility. For the time bound, split into balanced principal blocks $M=\begin{pmatrix}A&B\\ C&D\end{pmatrix}$, invert $A$, and invert the Schur complement $D-CA^{-1}B$. Both recursive matrices have residue $I$ because $B,C$ have zero residue. The block inverse identity and $\det M=\det A\det(D-CA^{-1}B)$ use a constant number of square products at each node. The recurrence $2T_0(d/2)+O(d^{9/4+\varepsilon})$ is dominated by the root, and scratch space forms a geometric sum. Scalar leaves use Lemma~\ref{lem:kernels}. No pivoting or field-size promise is necessary. The same proof works with any square multiplication exponent $>2$.
+\end{proof}
+
+\section{A generic persistent unit-matrix compiler}\label{sec:compiler}
+We first solve a more general problem than either walk interface. The root matrix $M_0\in\R^{n\times n}$ has residue $I$. A primitive edit creates a child $M_w=M_v+\delta e_i e_j^\T$ with $\delta\in(z)$. Query an arbitrary inverse entry of $M_v$ or the coefficients of its determinant $D_v$. All versions are invertible; the parent adjacency matrix need not be. $\delta$ may itself be a whole series, which is important for the nonbacktracking reduction. We do not store a dense matrix $M_v$ at each version.
+
+\begin{theorem}[Two-depth-grid compiler]\label{thm:generic}
+Let $b,B$ be integers with $1\le b\mid B\le O(n)$, $b\le B$. Denote by $\MM(a,b,c)$ the ring-operation cost of a chosen matrix multiplication kernel. After initialization as in Lemma~\ref{lem:init}, the following bounds hold in ring and index operations (each determinant or inverse entry here is one ring element):
+\begin{align*}
+ Q&=O(Bb),\\
+ U_{\rm am}&=O\!\left(Bb+\frac{\MM(n,B,n)+n^2}{B}
+        +\frac{\MM(n,2B,b)+\MM(b,2B,n)+nB+b^3}{b}\right),\\
+ S_{\rm retained}&=O(n^2+U(n^2/B+n+b)).
+\end{align*}
+$Q$ is a worst-case inverse-entry query bound; a determinant coefficient is a constant-time access. $U_{\rm am}$ means a bound on the total work of every prefix of $U$ primitive edits, divided by $U$, not on the worst single edit. Queries never build checkpoints or replay descriptors. These bounds require no known update horizon. Peak additional workspace is $O(n^2)$ ring elements plus scalar-ring workspace for the kernels of Lemma~\ref{lem:kernels}.
+\end{theorem}
+The compiler takes the low-rank difference idea from BranchWood~\cite{branchwood}, but uses an explicit depth-grid schedule and fixed two-slot replay cache. The lifting to the unit-residue ring is necessary: an ordinary nonsingular-matrix API cannot directly treat polynomial matrices over a ring containing zero divisors. The formulas below establish that every required inversion has a unit pivot, and thus give a self-contained justification for the lift.
+
+\subsection{Depth-grid scheduling and charging}\label{sec:grid}
+Each version vertex has a parent and a depth $d$, the root having depth zero. At scale $L$ ($b$ or $B$), define the depth of its primary checkpoint to be
+\[
+ g_L(d)=L\max\{0,\lfloor d/L\rfloor-1\}.
+\]
+The checkpoint at depth $g_L(d)$ is on the vertex's own ancestor chain, not on a global creation timeline. The distance to it is less than $2L$. The root is always a checkpoint. At insertion at depth $d=jL$, $j\ge2$, materialize the ancestor at depth $(j-1)L$ if not already materialized. Call this a promotion. At depth less than $2L$ no non-root checkpoint is needed. At other insertions the primary checkpoint equals the parent's. For $b\mid B$, process minor ($b$) promotion before major ($B$) promotion.
+
+\begin{lemma}[Depth certificates]\label{lem:charge}
+At scale $L$, there are at most $\lfloor U/L\rfloor$ non-root checkpoints after $U$ insertions. Each primary checkpoint is available by the time its version is returned. Parent walks of length $O(L)$ suffice for promotion and the corresponding paths. Major checkpoints are also materialized minor checkpoints.
+\end{lemma}
+\begin{proof}
+For a new checkpoint at depth $jL$ charge the $L$ vertices strictly below it on the triggering path to depth $(j+1)L$. Distinct checkpoints of the same depth lie in disjoint subtrees, and certificates of different depths lie in disjoint absolute depth bands $(jL,(j+1)L]$. Thus the charge sets are pairwise disjoint across the entire version tree, even under persistent replay of the same parent. For availability, the checkpoint first becomes required on a path precisely when that path reaches depth $(j+1)L$; the rule builds it then or an earlier branch already did so. Its preceding checkpoint at depth $(j-1)L$ was required by the time the checkpoint vertex itself was inserted. At a major promotion the minor threshold has been crossed on the triggering path, since $B\ge b$ and both depths are multiples of $b$. If thresholds coincide, minor promotion occurs first. Parent scans have the indicated length. The root handles the initial band.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(355,99)
+\put(15,48){\color{MidnightBlue}\line(1,0){325}}
+\multiput(15,48)(65,0){6}{\circle*{4}}
+\put(15,64){\makebox(0,0){\small $0$}}
+\put(80,64){\makebox(0,0){\small $L$}}
+\put(145,64){\makebox(0,0){\small $2L$}}
+\put(210,64){\makebox(0,0){\small $3L$}}
+\put(275,64){\makebox(0,0){\small $4L$}}
+\put(340,64){\makebox(0,0){\small $5L$}}
+\put(210,48){\color{ForestGreen}\circle*{8}}
+\put(275,48){\color{ForestGreen}\circle*{7}}
+\put(210,39){\line(0,-1){9}}\put(275,39){\line(0,-1){9}}
+\put(210,30){\color{ForestGreen}\line(1,0){65}}
+\put(242.5,19){\makebox(0,0){\small charge band}}
+\put(275,48){\line(1,1){23}}\put(298,71){\circle*{3}}
+\put(210,89){\makebox(0,0){\small checkpoint at $3L$ first required by a descendant at $4L$}}
+\end{picture}
+\caption{A depth-grid checkpoint is delayed until its next depth boundary is reached. A different branch can reuse it, but cannot charge its certificate again.}
+\end{figure}
+
+\subsection{Low-rank path identity over the series ring}
+Write $G_a=M_a^{-1}$. For a path of $k$ edits from $a$ to $v$ with increment list $(i_\ell,j_\ell,\delta_\ell)$, let
+\[
+ P=[\delta_1e_{i_1}\ \cdots\ \delta_ke_{i_k}],\quad
+ Q=[e_{j_1}\ \cdots\ e_{j_k}],\quad H=I_k+Q^\T G_aP.
+\]
+Then $M_v=M_a+PQ^\T$, $H\equiv I_k\pmod z$, and
+\begin{equation}\label{eq:wood}
+ G_v=G_a-G_aP H^{-1}Q^\T G_a,\qquad D_v=D_a\det H.
+\end{equation}
+The inverse formula follows by direct multiplication and the determinant formula by applying the determinant of a block matrix with identity diagonal blocks to $\det(I+XY)=\det(I+YX)$. These are polynomial-ring identities with unit inverses, not identities dependent on $\R$ being a field. Each leading principal submatrix of $H$ has residue $I$. No-op edits and repeated indices need no special handling.
+
+\subsection{Checkpoint representations and costs}\label{sec:blocks}
+At a major checkpoint $a$ store the dense matrix $G_a$. At a non-root minor checkpoint $m$ with preceding minor checkpoint $p$ exactly $b$ edges above it, store the two immutable factors
+\begin{equation}\label{eq:block}
+ L_m=-G_pP H^{-1},\quad R_m=Q^\T G_p,\qquad G_m-G_p=L_mR_m,
+\end{equation}
+where $P,Q,H$ refer to the $b$-edge path. Store a pointer $a(m)$ to its own primary major checkpoint (depth $g_B(d_m)$) that was available at the time $m$ was originally inserted. The root is a trivial minor checkpoint with empty factors and anchor itself. No representation changes when a newer major checkpoint is created later. Between $a(m)$ and $m$ are fewer than $2B/b$ minor blocks. For $\mathcal L,\mathcal R$ the concatenated left and right factors, telescoping gives
+\begin{equation}\label{eq:tel}
+ G_m=G_{a(m)}+\sum_{p\in(a(m),m]}L_pR_p=G_{a(m)}+\mathcal L\mathcal R.
+\end{equation}
+The total inner dimension is less than $2B$; the sum is along the minor checkpoint chain only. A single entry of $G_m$ costs $O(B)$ ring operations by direct dot products. Pointers are followed as needed; an entire concatenation need not be retained.
+
+For a new minor checkpoint $m$, use \eqref{eq:tel} for its predecessor $p$. Extract the $b$ required columns $G_p[:,I]$ and the $b$ required rows $G_p[J,:]$ by multiplying the concatenated factors with the appropriate selected rows/columns. The two multiplication shapes are bounded by $(n,2B,b)$ and $(b,2B,n)$. Reading the dense base and gathering factors costs $O(nB)$ ring elements/operations. Multiply the columns by their corresponding $\delta$'s; read the needed entries to form $H$. Invert $H$ by ordinary elimination, costing $O(b^3)$ operations, all pivots units. Form $L_m$ by another product of shape $(n,b,b)$, dominated by the padded $(n,2B,b)$ kernel. Store $O(nb)$ ring elements. This proves the numerator of the minor cost in Theorem~\ref{thm:generic}.
+
+For a new major checkpoint $a$, its previous major checkpoint $a^-$ is already dense. The minor blocks between them exist by Lemma~\ref{lem:charge}; their concatenation has total inner dimension exactly $B$. One product of shape $(n,B,n)$ added to $G_{a^-}$ materializes $G_a$. This costs $O(\MM(n,B,n)+n^2)$ and stores $n^2$ ring elements. Notice that a minor checkpoint's stored factors describe a difference of two actual inverses. They never need to be rewritten when the depth-grid major anchor advances.
+
+\subsection{Persistent local triangular descriptors}\label{sec:desc}
+For each version $v$, use its primary minor checkpoint $m$ at depth $g_b(d_v)$. The residual edit count is $k<2b$. Keep a bordered factorization $H_k=\Lambda_k E_k\Upsilon_k$ where $\Lambda_k$ and $\Upsilon_k$ are unit lower and upper triangular and $E_k$ is diagonal. An immutable descriptor stores only the newest lower row $\ell$, upper column $u$, pivot $p$ and its inverse, the edit, length, anchor and predecessor pointer. The earlier factors are shared, not copied. Empty descriptors at checkpoints are implicit.
+
+For the next edit, write the enlarged $H$ as $\begin{pmatrix}H_k&c\\r&h\end{pmatrix}$; its entries come from
+\[
+ H_{st}=\mathbf 1_{s=t}+\delta_t(G_m)_{j_s i_t}.
+\]
+Define
+\begin{align*}
+ x&=\Lambda_k^{-1}c,& y&=r\Upsilon_k^{-1},\\
+ u&=E_k^{-1}x,&\ell&=yE_k^{-1},&p&=h-\ell x.
+\end{align*}
+The block factors $\begin{pmatrix}\Lambda_k&0\\\ell&1\end{pmatrix}$, $\operatorname{diag}(E_k,p)$, and $\begin{pmatrix}\Upsilon_k&u\\0&1\end{pmatrix}$ multiply to the enlarged $H$. Since $H\equiv I\pmod z$, every off-diagonal border entry has zero residue and $p\equiv1\pmod z$; in particular it has a unique inverse in $\R$. Each extension reads $O(k+1)$ entries of $G_m$ at cost $O(B)$ each and solves triangular systems in $O((k+1)^2)$ ring operations. Thus the cost is $O(Bb)$, with $O(b)$ retained ring elements. An arbitrary inverse-entry query uses \eqref{eq:wood}: read the two thin vectors $(G_mP)_{s,:}$ and $(Q^\T G_m)_{:,t}$, solve the factored small system and take their dot product. This again costs $O(Bb)$ worst-case. A temporary array of descriptor pointers gives direct access to the triangular factors; the shared chain itself stays immutable.
+
+The pivot is $p=\det H_{k+1}/\det H_k$, so for a new logical version $v$ with parent $w$ we may store $D_v=D_w p$ independently of the descriptor's chosen checkpoint. The quotient is by units, not by arbitrary determinants. Storing a determinant series adds one ring element per version and one multiplication per extension (or just per logical update).
+
+\subsection{Two-slot rebasing and global amortization}\label{sec:replay}
+When a new vertex at depth $d$ is not a minor boundary requiring a non-root checkpoint, its primary minor base equals that of its parent. Extend the parent's primary descriptor. When $d=(j+1)b$ with $j\ge1$, the new primary base is the ancestor $m$ at depth $jb$. The parent's old descriptor may have a different base. Ensure $m$ is a materialized minor checkpoint, walk upward from the new vertex until $m$ or the first already cached descriptor relative to $m$, and extend the descriptor forward along the uncached suffix. For $m$ use the empty descriptor. Retain the newly created descriptors for the intermediate vertices in their auxiliary slots. The new vertex's last descriptor is its primary one. A cached auxiliary descriptor is never changed or deleted.
+
+\begin{lemma}[At most two descriptors per vertex]\label{lem:two}
+Every non-root vertex has exactly one primary descriptor and at most one nonempty auxiliary descriptor; the latter, when it exists, is based at depth $b\lfloor d/b\rfloor$. There are at most $2U$ descriptor extensions after $U$ primitive edits, irrespective of the branch pattern.
+\end{lemma}
+\begin{proof}
+Only a minor boundary $d'=(j+1)b$ replays older vertices. The new base has depth $jb$. Strictly intermediate vertices on a replay path have depths $d\in(jb,(j+1)b)$ and hence $\lfloor d/b\rfloor=j$. Their primary base is $(j-1)b$ (or the root) and their only possible auxiliary base is the unique ancestor at $jb$. A different replay from another branch at the same depth must choose this same ancestor for a shared vertex; a replay at another depth band cannot include that vertex as an intermediate point. The scan stops at an existing descriptor of that base, so no duplicate extension occurs. Vertices at a boundary are created with a primary descriptor and may themselves be bases; the empty descriptor at the base is not a new extension. Ordinary insertions make one new primary record. Counting slots proves the lemma. The uncached-path scan has length at most $b$, and no unrelated branches are scanned.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:generic}]
+The initialization follows Lemma~\ref{lem:init}. At every insertion perform the minor promotion and local descriptor work, and then the major promotion if required; the major anchor of the new vertex is set before returning it. A newly promoted minor vertex was already present when its anchor was materialized. At a simultaneous boundary the minor block is available before any major reconstruction needs it. Equations~\eqref{eq:wood}--\eqref{eq:tel} and the bordering argument prove the inverse invariant by induction. The determinant pivot update proves the determinant invariant. The primary descriptor and the anchor used by each stored minor block are immutable, so an old query needs no rebase and has the stated worst-case cost.
+
+By Lemma~\ref{lem:charge}, there are at most $U/B$ dense and $U/b$ minor promotions, charged to disjoint certificates at each scale. Lemma~\ref{lem:two} bounds local descriptor work by $O(UBb)$. Scans, metadata and per-version determinant arithmetic are dominated by this term. Summing the promotion costs of Section~\ref{sec:blocks} proves the amortized bound for every prefix. Dense checkpoints use $O(n^2+Un^2/B)$ ring elements; minor factors $O((U/b)nb)=O(Un)$; descriptors $O(Ub)$; determinant and version records $O(U)$ ring elements/words. Matrix scratch fits within $O(n^2)$ ring elements because all shapes are $O(n)$ and only one operation is processed at a time. This also proves the peak-space statement. A single update can trigger a large rebuild or several cached-path extensions; the theorem deliberately makes no worst-case update-time claim.
+\end{proof}
+
+\section{Exponent selection and baseline comparisons}\label{sec:compare}
+Set $b=\lceil n^s\rceil$ and $B=b\lceil n^r/b\rceil$, with fixed rational $0<s\le r\le1$. Constant-factor padding preserves the bounds. With $r>1/2$ the exponent of major work divided by $B$ is $1+1/(4r)$. The minor work divided by $b$ has exponent at most
+\[
+ 1+r-s+\frac{\max\{0,(1+r)s-r\}^2}{4rs}.
+\]
+This includes the $nB/b$ gathering term, and dominates $b^2$ in the parameter choices below. The descriptor and query exponent is $r+s$, since $b^2\le Bb$. Retained space is $O(n^2+Un^{2-r})$ in ring elements for $r\le1$.
+\begin{proposition}[Explicit rational instantiation]\label{prop:params}
+Take $r=1613/2000=0.8065$ and $s=5031/10000=0.5031$. Then the three exponents are bounded by
+\[
+ 1+\frac1{4r}=\frac{2113}{1613}<1.309982,\quad
+ 1+r-s+\frac{((1+r)s-r)^2}{4rs}<1.309855,\quad
+ r+s=1.3096.
+\]
+Consequently $U_{\rm am}=O(n^{1.309982+\varepsilon})$, $Q=O(n^{1.3096})$ and $2-r=1.1935$. The numerical inequalities can be checked with rational arithmetic by \texttt{exponents.py} in the archive.
+\end{proposition}
+These parameters slightly retune the BranchWood two-scale schedule. The practically relevant contribution here is not the tiny scalar-exponent difference: it is the unit-series compiler and the new walk/zeta interface. BranchWood already reports $1.31+\varepsilon$ for field inverses, $1.3095766$ for entry queries, and $37/31$ for retained space per update~\cite{branchwood}; we do not claim to dominate that different interface.
+
+\paragraph{Weaker inputs.} If only square exponent $\omega_0$ is known, split into square blocks of side $n^r$ for a major product, and $n^s$ for the minor product. The corresponding amortized exponents are bounded by $2-(3-\omega_0)r$ and $1+r-(3-\omega_0)s$ (plus $r+s$ and $2s$). For $r=4/5,s=3/5$, the catalogued square upper bound $\omega_0=9/4$ gives $1.4+\varepsilon$ update and $1.4$ query, retained space exponent $6/5$. With Strassen's $\omega_0=\log_2 7$, the same parameters yield an unconditional update bound $n^{1.846+\varepsilon}$ and query $n^{1.4}$ in ring operations. These are weaker but do not use the full rectangular theorem. All conversions to coefficient costs multiply by $\softO(T)$.
+
+\paragraph{One scale.} Take one dense checkpoint scale $h=\lceil n^\mu\rceil$. The same depth-grid rule and two-slot proof give at most $U/h$ dense rebuilds and $2U$ bordered extensions relative to dense bases. A rebuild computes \eqref{eq:wood} for at most $h$ path edits, uses $O(h^{9/4+\varepsilon})$ to invert the small system and $O(n^{\rho(1,1,\mu)+\varepsilon})$ for the correction product. Bordering and queries cost $O(h^2)$, storage $O(n^2+U(h+n^2/h))$. Optimizing $2\mu=1+1/(4\mu)$ gives $\mu=(1+\sqrt3)/4$ and time exponent $(1+\sqrt3)/2\approx1.3660254$, as in the catalogued ephemeral inversion calculation~\cite{rect}; this is its persistence-safe series analogue. The space exponent $2-\mu\approx1.3169873$. The two-scale compiler improves both the update and endpoint-query exponents by about $0.056$ and retained per-update exponent by about $0.123$ at the same global query time.
+
+\paragraph{Dense baseline.} Maintaining $G_v$ explicitly, Sherman--Morrison for an entry increment $\delta$ gives $G_w=G_v-\delta G_v[:,i]G_v[j,:]/(1+\delta (G_v)_{ji})$. The denominator has residue one. Materializing every new inverse costs $O(n^2)$ ring operations and elements, while an endpoint series read costs $O(T)$ for a copy. SpectralJet trades this faster endpoint read for a polynomial update and space saving, while preserving constant-time global coefficient access. We do not claim that explicit storage is necessary for every fast-query solution.
+
+\section{Ordinary walks, characteristic prefixes, and all characteristics}\label{sec:ordinary}
+Set $M_v=I-zA_v(t)$. Its inverse is the truncated geometric series $G_v=\sum_{k=0}^K z^k A_v(t)^k$. Each additive weight edit $\Delta$ becomes the primitive increment $-z\Delta$. For an assignment, read $[z^1] (G_v)_{ij}=a_{ij}(t)$ and subtract it from the assigned value; this costs one endpoint-series query. Thus even assignment needs no separate dense adjacency snapshot.
+
+\begin{lemma}[Closed-walk readout without dividing by length]\label{lem:trace}
+Let $D_v=\det(I-zA_v(t))$. In $\R$,
+\begin{equation}\label{eq:trace}
+ n-zD'_v D_v^{-1}=\sum_{k=0}^K z^k\tr(A_v(t)^k).
+\end{equation}
+Consequently all closed-walk coefficients can be cached per version in $\softO(T)$ field operations and $O(T)$ field elements, even if $\operatorname{char}(F)$ divides some queried length.
+\end{lemma}
+\begin{proof}
+Work in the formal power series ring before truncating. The adjugate derivative identity gives $D'=D\tr(M^{-1}M')=-D\tr(G A)$. Multiplying by $-zD^{-1}$ gives $\sum_{k\ge1} z^k\tr(A^k)$. The Euler derivation $z\partial_z$ descends to the truncated ring: a term of degree above $K$ cannot contribute to a retained degree. $D(0,t)=1$, so Newton inversion is legal. Compute $zD'$ by coefficientwise multiplication by the integer degree interpreted in $F$. This identity uses neither logarithms as functions nor division by $k$, and holds in every characteristic. In particular, attempting to use the characteristic-zero Newton recurrence with division by $k$ would fail in small characteristic. Caching the right-hand side and $D^{-1}$ costs a constant number of polynomial operations with Lemma~\ref{lem:kernels}.
+\end{proof}
+
+A further query is the full determinant prefix after a \emph{hypothetical} single-entry edit, without committing any version. It is $D_v(1-z\Delta(G_v)_{ji})$ by the rank-one determinant lemma. The formal adjugate entry is $D_v(G_v)_{ij}$. Both cost one inverse-entry query plus $\softO(T)$ operations. Signed cycle-cover coefficients, principal-minor sums and derivatives can therefore be queried directly. We make no claim to count simple paths or all simple cycles in this interface: traces enumerate walks and determinant coefficients enumerate signed vertex-disjoint cycle collections. The characteristic prefix is the reversal of the corresponding leading characteristic coefficients in the usual variable.
+
+\section{The weighted nonbacktracking reduction}\label{sec:nb}
+A direct dynamic representation of nonbacktracking walks would use a matrix indexed by directed edges. On the complete potential arc set its dimension is $m_*=n(n-1)$; changing one arc weight changes many entries of this matrix. We show that the entire truncated nonbacktracking series and spectral readouts can instead use the same vertex-sized persistent engine. The algebra is a weighted Ihara--Bass determinant/resolvent identity; classical and weighted forms occur in the literature~\cite{bass,weighted}. Our contribution is the local-edit compiler with persistent costs, not priority for the underlying identity. We prove the identity to specify the weight conventions and ensure validity over the truncated ring.
+
+\subsection{Incidence matrices and local pair contributions}
+Let $\mathcal E=\{(i,j):i\ne j\}$. Define $S_0\in F^{n\times m_*}$ by $(S_0)_{i,e}=1$ if $i$ is the tail of $e$, and $T_0\in F^{m_*\times n}$ by $(T_0)_{e,j}=1$ if $j$ is its head. Let $J$ permute each arc with its reversal, $J^2=I$, and let $W=\operatorname{diag}(a_e(t):e\in\mathcal E)$. Set
+\begin{equation}\label{eq:H}
+ H=(T_0S_0-J)W,\qquad E=I+zJW.
+\end{equation}
+Thus $H_{e,f}$ is $a_f$ when $f$ continues $e$ without immediately reversing it, and zero otherwise. The first step of an open walk must also be weighted, by $S_0W$. For an unordered pair $\{i,j\}$, write
+\[
+ u=z a_{ij}(t),\quad v=z a_{ji}(t),\quad d_{ij}=1-uv.
+\]
+The two-arc block of $E$ has determinant $d_{ij}$ and inverse $d_{ij}^{-1}\begin{pmatrix}1&-v\\-u&1\end{pmatrix}$. Every $d_{ij}$ is a unit even if an arc weight is zero or there is cancellation. Define the $n$-dimensional matrix
+\begin{equation}\label{eq:Mnb}
+ M=I-zS_0WE^{-1}T_0.
+\end{equation}
+By the pair block formula it has residue $I$ and entries
+\begin{equation}\label{eq:local}
+ M_{ij}=-\frac{z a_{ij}}{d_{ij}}\quad (i\ne j),\qquad
+ M_{ii}=1+\sum_{j\ne i}\frac{z^2a_{ij}a_{ji}}{d_{ij}}.
+\end{equation}
+This is a matrix over $\R$, not a matrix of unbounded rational functions. Let $P=\prod_{i<j} d_{ij}$.
+
+\begin{theorem}[Weighted vertex-sized identities]\label{thm:nb}
+In the formal power series ring and therefore after truncation,
+\begin{align}
+ \det(I-zH)&=P\det M,\label{eq:nbdet}\\
+ I+\sum_{k\ge1}z^k S_0W H^{k-1}T_0&=M^{-1}.
+ \label{eq:nbwalk}
+\end{align}
+Here the left side of \eqref{eq:nbwalk} is the generating matrix of all weighted nonbacktracking walks by endpoints and length. For $k\ge1$, the coefficient of $z^k$ in $-z(\det(I-zH))'/\det(I-zH)$ is $\tr(H^k)$, the rooted cyclically nonbacktracking weighted closed-walk count. These statements hold over any field, with $t$-cost marking and asymmetric weights.
+\end{theorem}
+\begin{proof}
+By \eqref{eq:H}, $I-zH=E-zT_0S_0W$. Factor out $E$ and apply $\det(I+XY)=\det(I+YX)$ to obtain \eqref{eq:nbdet}. All determinants and inverses used in this calculation are units at $z=0$. For the resolvent, the left side of \eqref{eq:nbwalk} equals $I+zS_0W(I-zH)^{-1}T_0$. Set $X=z S_0WE^{-1}T_0$, so $M=I-X$. Expand $(E-zT_0S_0W)^{-1}$ by its formal geometric series after factoring $E$. Then $zS_0W(I-zH)^{-1}T_0=X+X^2+\cdots$, proving \eqref{eq:nbwalk}. Products of transition weights mark all traversed arcs, including the first one. The last assertion is Lemma~\ref{lem:trace} applied to $H$ of size $m_*$. For positive length every rooted cyclic walk includes every arc weight in its product, so arcs assigned zero do not contribute. The coefficient at length zero is the fixed number $m_*$ of potential arcs; we do not interpret it as the number of present arcs. Nothing in the calculation requires a minimal degree or nonzero weights.
+\end{proof}
+
+\subsection{An update touches at most four matrix entries}
+Given a public assignment $a_{ij}\gets a'_{ij}$, read $a_{ij}$ and $a_{ji}$ from the coefficient of $z$ in $M^{-1}_{ij}$ and $M^{-1}_{ji}$ by \eqref{eq:nbwalk}. Compute the old and new pair quantities $-u/d,-v/d,uv/d$ using the two unit denominators. Equation~\eqref{eq:local} shows that the assignment changes only entries $(i,j),(j,i),(i,i),(j,j)$, the last two by the same increment. Each increment lies in $(z)$. Feed these four increments to Theorem~\ref{thm:generic}, creating four primitive child vertices. Publish only the final handle, with its parent the public input version. Intermediate vertices are internal bookkeeping, and every primitive update count is at most four times the public update count. This also covers simultaneous changes to the two weights of an unordered pair by a single pair calculation.
+
+Update the product $P$ independently as $P_{\rm new}=P_{\rm old}d'_{ij}d_{ij}^{-1}$. Retain $P$, $D_H=P\det M$, $D_H^{-1}$, and $-zD'_H D_H^{-1}$ at the final version. These cost $O(1)$ ring elements and $\softO(T)$ operations per public edit. By Theorem~\ref{thm:nb}, arbitrary endpoint series queries use the core inverse and global coefficient queries use these arrays. There is no computation on the $m_*\times m_*$ transition matrix in the production algorithm, even during initialization. Construct the root from \eqref{eq:local} in $O(n^2)$ ring operations, and then use Lemma~\ref{lem:init}.
+
+\begin{corollary}[Unweighted simple undirected graphs]\label{cor:undirected}
+For a simple undirected graph with adjacency $A$, degree matrix $\Delta_G$ and $m$ undirected edges, specialize both arc weights to one when the edge is present and zero otherwise. The ordinary Ihara--Bass vertex matrix is $M_*=I-zA+z^2(\Delta_G-I)$, and
+\[
+ \det(I-zH_{\rm present})=(1-z^2)^{m-n}\det M_*,\qquad
+ \text{open nonbacktracking series}=(1-z^2)M_*^{-1}.
+\]
+A toggle changes two off-diagonal entries by $\pm z$ and two diagonal entries by $\pm z^2$. Multiplying the prefactor by $1-z^2$ or its inverse suffices to update it. The same asymptotic bounds apply, and the zero-length edge-rooted trace is $2m$ if requested.
+\end{corollary}
+\begin{proof}
+In the weighted specialization $d_{ij}=1-z^2$ on each present pair and $1$ otherwise. Equation~\eqref{eq:local} yields $M=M_* /(1-z^2)$ and $P=(1-z^2)^m$. The full potential-arc matrix has zero columns on absent arcs; permuting present arcs first makes the determinant identical to that of the present-arc submatrix with additional identity factors. Thus \eqref{eq:nbdet} and \eqref{eq:nbwalk} give the formulas, including forests and isolated vertices. Negative exponents of $1-z^2$ are legal unit inverses. The toggle bound is immediate from $M_*$. Store the integer $m$ with each exposed version; the $z$ coefficient of the endpoint series detects the current edge exactly (zero or one). The positive-length traces are those of $H_{\rm present}$, and its length-zero trace is $2m$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For the ordinary interface use the reduction and Lemma~\ref{lem:trace} of Section~\ref{sec:ordinary}. For weighted nonbacktracking use Theorem~\ref{thm:nb}, the four-edit compiler and cached determinant/trace/zeta arrays. Proposition~\ref{prop:params} and Theorem~\ref{thm:generic} bound all core operations; Lemma~\ref{lem:kernels} converts them to field operations and space. The constant number of additional queries and polynomial operations per update, and the constant factor in primitive edit count, preserve every amortized prefix bound. All stored global arrays have direct coefficient addressing. This proves the claimed time and space for arbitrary adaptive version trees. Corollary~\ref{cor:regime} follows by adding the exponent of $T$ and choosing the slack below the gap to two.
+\end{proof}
+
+\section{Prior art, interpretation, and limitations}
+The algebraic dynamic matrix inverse literature uses low-rank batching, multiple scales, and polynomial inverses for dynamic graph problems~\cite{sankowski,bns}. Polynomial inverses themselves are not new. Frandsen and Sankowski~\cite{fs} maintain full characteristic polynomials and normal forms, with $O(n^2\log n)$ randomized rank-one updates in a generic symmetric setting and an additional invariant-factor dependence for general matrices. Our primitive update is an entry edit, we restrict the length/cost rectangle in advance, and require full persistence, deterministic exact coefficient readouts, and arbitrary endpoint series; these are different guarantees. In particular, a full characteristic polynomial when $K\asymp n$ need not be faster with this index. Classical static Ihara--Bass reductions and the weighted nonbacktracking resolvent~\cite{bass,weighted} motivate the vertex-space representation, not a priority claim for that identity. The persistent normal forms problem and shortest-path distance problem have distinct contracts from the all-coefficient walk index.
+
+The ProveIt design survey~\cite{design} includes BranchWood and BranchInverse for field inverses, a PSD pseudoinverse design handling rank changes, the hot-endpoint and landmark Gram indexes for thin products, two weighted-quantile designs and a persistent SAT index. None of the listed interfaces directly provides the weighted nonbacktracking zeta and cost-by-length coefficients at arbitrary branching versions. The present construction deliberately reuses rather than rediscovering the low-rank persistent ideas. Durable7~\cite{durable} provides motivation for immutable snapshots, arena-based ancestry and measuring repeated branch updates; it does not supply a matrix-series engine. We reviewed the repository indexes, the relevant rectangular-exponent package and Lean scope, and the BranchWood manuscript, as well as the web catalog's Anthropic fine-grained algorithm statements. The thin-product oracle AF-F14 is not needed for the dense vertex-sized problem, so its thin-dimension promise is not silently extrapolated.
+
+The comparison in Table~1 is against exact explicit inverse maintenance and the single-scale checkpoint architecture under the same assumptions. The strict improvements are in the update/space tradeoff relative to explicit inverse maintenance, and in all nonconstant exponents relative to that one-scale design. The weighted nonbacktracking reduction also avoids the $\Theta(n^2)$ potential oriented-edge dimension. We do not claim a universal best-known bound across every dynamic graph model; a ring lift of other dynamic inverse engines, or of a faster future persistent inverse engine, could improve these exponents. We did not do an exhaustive priority search or formalize the new proof in Lean. The reference code uses schoolbook polynomial and matrix kernels; it verifies semantics and charging invariants, not asymptotic runtime of the assumed matrix multiplication algorithms.
+
+For exact integer counts of unweighted walks of length $K$, at most $n^K$ walks leave a specified start and at most $n^{K+1}$ rooted walks occur globally. Hence $O((K+1)\log(n+1))$ bits suffice for counts. Integer answers can be reconstructed by Chinese remaindering from sufficiently many primes, at extra field/bit cost; it is not legitimate to call a single modular zero a proof of absence. The theorem's exactness is in $F$, and its time bounds do not include unbounded integer output costs. Nonbacktracking is not self-avoidance. The finite truncation ignores paths whose cost degree exceeds $C$ and is valid because all exponents are nonnegative. Arbitrary negative costs, deletions of version handles, online increases of $K,C$, concurrency and confluent merging are not included. A fixed number of extra nonnegative marks can be supported by a mixed-radix Kronecker encoding, with $T$ replaced by the product of all cutoff sizes and constants depending on the number of marks.
+
+\section{Reproducibility and further questions}
+The archive includes Python reference code over prime fields, with immutable series and descriptor records, explicit depth-grid checkpoints and two-slot replays. Test programs compare against independent dense power dynamic programming and Leibniz determinants (ordinary walks), and against oriented-edge dynamic programming over integers followed by reduction and exact integer Newton identities (nonbacktracking). The latter avoids dividing by the characteristic. The implementation includes both the unweighted simplification and the weighted asymmetric, cost-marked reduction. The reference also caches the reciprocal global determinant; the tests multiply it by the independently computed determinant to check that the product is one.
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Test family & Public edits & Endpoint series checks\\
+\midrule
+Ordinary series, four parameter sets & 732 & 3,501\\
+Simple undirected nonbacktracking, four sets & 424 & 3,392\\
+Asymmetric weighted nonbacktracking, three sets & 225 & 1,113\\
+\midrule
+Total & 1,381 & 8,006\\
+\bottomrule
+\end{tabular}
+\end{center}
+All tests passed. The ordinary tests include 57 hypothetical determinant checks. The test logs also report internal edit counts, numbers of dense/minor rebuilds, and descriptor extensions; every arena checks the certificate bounds and the two-slot invariant. Test graphs are small, and repeated forks immediately before checkpoint boundaries specifically test the pitfall of charging repeated rebuilds to old work. These are finite differential tests, not a mathematical proof or a performance benchmark.
+
+Several research directions are immediate. First, can one obtain worst-case rather than amortized branching update bounds without copying background jobs on every fork? Second, can weighted zeta derivatives and selected pairs be maintained in a stricter output-sensitive time depending on which coefficients are requested, rather than the full cutoff rectangle? Third, can the characteristic prefix for $K=\Theta(n)$ be maintained in subquadratic field time under a richer compact representation with fast coefficient queries? Fourth, in sparse graphs, can a separator or low-rank decomposition of the weighted vertex matrix reduce $n$ in the checkpoint exponent while retaining the four-edit locality? Finally, can the same unit-matrix compiler support other finite automaton constraints on walks, with vertex-state dimension rather than edge-state dimension when the transition tensor has additional low-rank structure?
+
+\begin{thebibliography}{99}\small
+\bibitem{catalog} V. Reshetnikov, ProveIt, theorem index, December 2026 snapshot. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}.
+\bibitem{webcat} ProveIt, Web theorem catalog, including Anthropic, OpenAI, AxiomMath and Hexagon catalogs. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
+\bibitem{design} ProveIt, data structure designs, December 3, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}.
+\bibitem{scope} ProveIt, OpenAI family 379, Lean coverage and exact exponent declaration. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Catalogued Lean scope}.
+\bibitem{upstream} OpenAI, \texttt{OAI.LinearAlgebra.SpectralBooks.rectangular\_exponent}, commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{ExactExponent.lean}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean#L121-L131}{comparator statement}.
+\bibitem{square} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, November 24, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Catalogued manuscript statements}.
+\bibitem{rect} ProveIt, \emph{Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths under $\omega=9/4$}, December 3, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/exact_rectangular_matrix_exponents}{Research package}.
+\bibitem{branchwood} ProveIt, \emph{BranchWood: A two-scale fully persistent matrix inverse index}, December 3, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/branchwood_persistent_matrix_inverse/paper.tex}{Paper source}.
+\bibitem{branchinverse} ProveIt, \emph{BranchInverse}, December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/BranchInverse_research}{Research package}.
+\bibitem{durable} V. Reshetnikov, Durable7: persistent data structures and authenticated collections. \url{https://github.com/VladimirReshetnikov/Durable7}.
+\bibitem{ck} D. G. Cantor and E. Kaltofen, On fast multiplication of polynomials over arbitrary algebras. \emph{Acta Informatica} 28 (1991), 693--701. \url{https://kaltofen.math.ncsu.edu/bibliography/91/CaKa91.pdf}.
+\bibitem{sankowski} P. Sankowski, Dynamic transitive closure via dynamic matrix inverse. \emph{FOCS} (2004), 509--517; also dynamic algebraic evaluation and polynomial matrices in his doctoral thesis, \href{https://web.eecs.umich.edu/~pettie/matching/Sankowski-PhD-thesis.pdf}{thesis}.
+\bibitem{bns} J. van den Brand, D. Nanongkai, T. Saranurak, Dynamic Matrix Inverse: Improved Algorithms and Matching Conditional Lower Bounds. \emph{FOCS} (2019). \url{https://arxiv.org/abs/1905.05067}.
+\bibitem{fs} G. S. Frandsen, P. Sankowski, Dynamic Normal Forms and Dynamic Characteristic Polynomial. BRICS RS-08-2 (2008). \url{https://doi.org/10.7146/brics.v15i2.21937}.
+\bibitem{bass} H. Bass, The Ihara--Selberg zeta function of a tree lattice. \emph{International Journal of Mathematics} 3 (1992), 717--797.
+\bibitem{weighted} V. Noferini, M. C. Quintana, Generating functions of non-backtracking walks on weighted digraphs: Radius of convergence and Ihara's theorem. \emph{Linear Algebra and its Applications} 699 (2024), 72--106. \href{https://www.sciencedirect.com/science/article/pii/S0024379524002763}{Article}.
+\end{thebibliography}
+\end{document}

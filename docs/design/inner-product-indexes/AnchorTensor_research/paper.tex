@@ -1,0 +1,283 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.96in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\scshape Research note}\rhead{\small AnchorTensor}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\OO}{\widetilde O}
+\newcommand{\Om}{\widetilde\Omega}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Mom}{\mathsf{Moment}}
+\newcommand{\Set}{\mathsf{Set}}
+\newcommand{\Get}{\mathsf{Get}}
+\newcommand{\Id}{\operatorname{id}}
+\newcommand{\depth}{\operatorname{depth}}
+\title{\textbf{AnchorTensor: Online Fully Persistent\protect\\ Multiway Correlation Indexes}\\[5pt]\large Compressed newest-anchor slices without explicit frontier tables}
+\author{Research manuscript for the ProveIt collection}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We design an online exact data structure for a branching history of integer vectors. Each point assignment may fork an arbitrary historical version; a query asks for the sum of coordinatewise products of up to $r$ retained versions, where $r\ge3$ is fixed. The key is to freeze the newest $r-2$ checkpoint identities of a query into its weight vector, leaving a two-argument thin matrix product. At a checkpoint promotion, all newly required slices can be compressed independently using the catalogued Alman--Vassilevska Williams thin-product theorem (AF-F14); no future row, explicit answer frontier, or batch of future edits is needed. A branching midpoint cover bounds the number of checkpoints and the number of coordinate corrections. Let $D$ be the vector dimension, $N$ the number of edits, $q=0.437$, and $\gamma=0.063$. For $N\ge cD^{18+q}$ with a suitable fixed constant $c$, our design gives $\OO(D^q)$ worst-case query time, $\OO(1+N^{r-1}/D^{rq+\gamma})$ amortized update time and $\OO(D+N+N^r/D^{rq+\gamma})$ words of space. In particular, three-way correlations have amortized update bound $\OO(N^2/D^{1.374})$ and space $\OO(N^3/D^{1.374})$ in this regime. At fixed checkpoint spacing, this is a polynomial improvement in online indexing work and memory over explicit materialization of the same checkpoint tensor, even without batch operations. At matched space, the query exponent improves over its path-correction counterpart from $0.458$ to $0.437$ for $r=3$. We also obtain a streaming dense-vector index, exact Boolean contingency counts, and a general thin-oracle compiler. AF-F16 sharpens the triple denominator exponent to $1.378$ or, at a smaller saving, lowers the padding floor from $D^{18}$ to $D^{10}$. All structural claims are proved; the numerical acceleration assumes AF-F14. The reference code checks semantics with substitute oracles, not the claimed high-performance kernel.
+\end{abstract}
+
+\section{Problem, motivation and contribution}
+Persistent collections preserve old logical states when a client updates any one of them. Ordinary immutable arrays support point reads and writes with logarithmic overhead, but a comparison between several snapshots usually still inspects their contents. Two-version inner products are the subject of the existing BranchGram and Landmark Gram designs in ProveIt~\cite{branchgram,landmark}. The present problem has genuinely more arguments: the exact joint overlap of three or more historical vectors. It includes weighted multiway set intersection, cross-snapshot feature interaction, and multi-version contingency counts. In particular, pairwise intersection counts do not in general determine triple intersection counts: take the sets $\{1,2\},\{2,3\},\{1,3\}$, versus $\{1,2\},\{1,3\},\{1,4\}$ in the same four-element universe. Sizes and all pair intersections agree, but the triple intersection is respectively empty or of size one.
+
+Let $D\ge2$ be fixed. Every version $v$ stores a vector $x_v\in\Z^D$. A query on an ordered list of $s\le r$ versions, allowing repetitions, asks for
+\begin{equation}\label{eq:moment}
+ \Mom(v_1,\ldots,v_s)=\sum_{p=1}^D\prod_{i=1}^s x_{v_i}[p].
+\end{equation}
+The empty product gives the constant $D$. Assignments and values are signed; exact cancellation is allowed. For Boolean inputs, the result is the number of coordinates simultaneously present in the queried versions. The product order is immaterial, but the multiplicity of each version is significant for general integer inputs.
+
+The design has three ingredients. First, we reuse the midpoint cover of the version tree from BranchGram, with a self-contained proof. Second, rather than flattening the full $r$-way array into a very rectangular two-dimensional product and padding both axes to its longer side, we \emph{slice by the newest checkpoint identities}. Each slice is an independent thin product and is immutable as soon as its last anchor is promoted. Third, we compare a query to its checkpoint tuple, correcting just the union of coordinates changed on the short residual paths. Together these yield online insertion with no rewriting of old slices. The key distinction from BranchGram's two-argument slab index is that $r-2\ge1$ arguments are available to absorb the new checkpoint. No pending row of answers is required, since the two remaining axes can already be large at the moment the newest anchor arrives.
+
+\paragraph{Source review and scope.} We inspected the ProveIt theorem index and its CS package inventory, the web catalog and its Anthropic fine-grained statements and OpenAI family index, the Hexagon complexity catalog's section inventory, the design directory and selected papers, and Durable7's README. The local static sparse-product note~\cite{static} concerns offline histories or future queries after the history has been fixed; the persistent Mosaic Gram design~\cite{mosaic} uses a fixed dictionary. The related BranchGram design explicitly identifies removal of its pending-row bottleneck as a future question. We exploit an extra query argument, not a solution to the original two-argument bottleneck. The method assumes the catalogued AF-F14 result as requested; neither global optimality nor publication priority is claimed. The numerical range is extremely thin and the large retained-history cost is intentional.
+
+\section{Model and imported theorem}
+We use a deterministic word RAM with word size $\Theta(\log(N+D+2))$ for a history of $N$ edits, with a sufficiently large constant depending on $r$ and a fixed $C$. Addresses, version and checkpoint indices, and all values have polynomial magnitude. The assigned entries and the initial vector entries satisfy $|x_v[p]|\le D^C$. This stronger bound than polynomial in an arbitrary future history length is deliberate: it ensures that even an early padded oracle sees polynomial-magnitude entries relative to its own side length. A constant number of words suffices for a coordinatewise product, a moment, and oracle arithmetic. Standard exact word operations, including multiplication, are allowed. Complexity is expressed using $\OO$ to hide polylogarithmic factors in $N+D+2$; $r,C$ are fixed. We assume sequential operations and retain every version. We do not claim concurrent publication, confluent merge, or garbage collection bounds. No future capacity or edit sequence is needed by the algorithm.
+
+\begin{theorem}[Imported thin-product index, AF-F14~\cite{af,catalog}]\label{thm:af}
+For integer matrices $X\in\Z^{P\times D}$ and $Y\in\Z^{D\times P}$, with entries of magnitude $P^{O(1)}$ and $P\ge D^{18}$, there is a deterministic static entry index with construction time and storage $O(P^2/D^{\gamma})$ and query time $O(D^q)$, where $\gamma=0.063$ and $q=0.437$.
+\end{theorem}
+We use this theorem as a black box, constructing the complete index before making it available to queries. Zero padding of the outer dimensions is legal. No claim about dynamic modification of the encoded matrices is needed. The magnitude of each matrix entry in our calls is at most $D^{C(r-1)}$, hence polynomial in the side length of the call. Standard allocation, preparation and retention of its input require at most $O(PD)$ words and time, dominated by $O(P^2/D^\gamma)$ for $P\ge D^{18}$. Scratch space can be bounded by construction time. The $\log P$-bit arithmetic used by the imported theorem fits the ambient word model, since all our padded side lengths are polynomial in $N+D+2$.
+
+\begin{definition}[Operations]
+\emph{Create} supplies the initial vector. $\Set(v,p,a)$ creates a new logical version with parent $v$ and coordinate $p$ set to $a$. Even a no-op creates a distinct historical handle. $\Get(v,p)$ returns a coordinate. $\Mom$ is defined by \eqref{eq:moment}. Copying or retaining a version handle costs $O(1)$; a fork that changes a value is a $\Set$ operation.
+\end{definition}
+The proof uses persistent binary point trees: a balanced interval tree over $[D]$, copying the $O(\log D)$ nodes on a root-to-leaf path for each assignment. An old root is never changed. Reading a coordinate is $O(\log D)$ worst-case; a full traversal materializes a vector in $O(D)$ time. Version records also store the parent, changed coordinate, and an optional checkpoint ID. Updating this last field is auxiliary indexing metadata only, not mutation of the logical snapshot. For example, assigning a checkpoint ID retroactively to an ancestor must not change the value returned by any old handle.
+
+\section{A branching midpoint cover}\label{sec:cover}
+Fix an integer spacing $h\ge1$. Initially mark the root. If a new version is more than $2h$ edges from its deepest marked ancestor, mark the ancestor $h$ edges above the new node. Promotion order, not version-creation order or depth, determines checkpoint IDs. A mark is never deleted. This is the same midpoint policy used in BranchGram~\cite{branchgram}; we recall its proof and use a bounded parent walk instead of an Euler index.
+
+\begin{lemma}[Coverage and disjoint charges]\label{lem:cover}
+After every completed operation, every version is within $2h$ parent edges of its deepest marked ancestor. If $A$ non-root checkpoints have been promoted after $T$ edits, then $(h+1)A\le T$. Both statements hold on arbitrary branching histories, including adaptive forks and no-ops.
+\end{lemma}
+\begin{proof}
+The parent of a newly created node $v$ was covered, so its distance from its deepest old mark is at most $2h+1$. Only the case of equality needs promotion. The new mark $m$ is $h$ edges above $v$ and $h+1$ below that old mark. It is not already marked. The new node is now covered, and no old node becomes less covered.
+
+For each promotion charge the $h+1$ version nodes on the inclusive path from $m$ to $v$. They are all non-root. Suppose two charge paths, from earlier $m_1$ to witness $v_1$ and later $m_2$ to witness $v_2$, intersect at $z$. Both marks are ancestors of $z$ and hence comparable. If $m_2$ is an ancestor of or equal to $m_1$, the earlier mark $m_1$ lies on the path from $m_2$ to $v_2$. This contradicts the later promotion rule, which requires its new mark to lie strictly below the deepest old mark. If $m_1$ is a strict ancestor of $m_2$, that deepest old mark has depth at least $\depth(m_1)$; hence $\depth(m_2)\ge\depth(m_1)+h+1$. The first charge path ends at depth $\depth(m_1)+h$, so cannot meet the second. Thus charge paths are disjoint subsets of the $T$ non-root version nodes.
+\end{proof}
+
+A parent walk finds the deepest current mark in $O(h+1)$ time, even when it was promoted retroactively after the queried version was created. On an overflowing update the walk has $2h+1$ edges and identifies the new mark and its witness. A simple path of length $T$ has exactly $\max\{0,\lfloor(T-h)/(h+1)\rfloor\}$ promotions (the first occurs at $T=2h+1$); consequently the asymptotic density $\Theta(1/h)$ is attained. In contrast, a path of length $2h$ followed by arbitrarily many children of its endpoint triggers only one promotion. Marking each overflowing leaf instead would not have the bound in Lemma~\ref{lem:cover}.
+
+We add a virtual all-ones checkpoint $g_0=\mathbf1$, which is not a version-tree node and does not participate in coverage. The actual root has checkpoint ID $1$ and vector $g_1=x_{\rm root}$. Subsequent promotions receive IDs $2,3,\ldots$. This sentinel permits a query with fewer than $r$ arguments to be padded to arity $r$ without altering its answer. Before any promotions, the checkpoint moment of any tuple is given by the $r+1$ root power sums $M_a=\sum_p g_1[p]^a$ ($0\le a\le r$, with $M_0=D$). These sums and the initial point trees take $O(D)$ time and space, because $r$ is fixed.
+
+\section{The newest-anchor index}\label{sec:anchor}
+\subsection{Immutable slices}
+For any nondecreasing anchor multiset $\alpha=(a_3,\ldots,a_r)$ of $r-2$ checkpoint IDs, write $m=a_r$ and
+\begin{equation}\label{eq:weight}
+ w_\alpha[p]=\prod_{\ell=3}^{r}g_{a_\ell}[p].
+\end{equation}
+At the promotion of checkpoint $m\ge2$, build a separate entry index for \emph{every} anchor multiset $\alpha$ with maximum $m$. Set
+\[
+ P_m=\max\{D^{18},m+1\}.
+\]
+For $0\le i,j\le m$ use
+\begin{align*}
+ X_\alpha[i,p]&=g_i[p]w_\alpha[p],&Y_\alpha[p,j]&=g_j[p].
+\end{align*}
+Pad the other rows and columns with zeroes to side length $P_m$. An entry of $X_\alpha Y_\alpha$ is precisely
+\begin{equation}\label{eq:cp}
+ (X_\alpha Y_\alpha)[i,j]=\sum_{p=1}^D g_i[p]g_j[p]\prod_{\ell=3}^r g_{a_\ell}[p].
+\end{equation}
+Build its AF-F14 index. Store it in a directory keyed by the complete anchor tuple. For fixed arity the directory supports worst-case constant-time lookup using the multiset rank described below. Existing indexes are never changed. The slice contains some entries that will never be queried, because the two free IDs could exceed the smallest anchor; permitting them saves bookkeeping and changes only a constant factor at fixed arity.
+
+\paragraph{Constant-time directory access.} Set $k=r-2$. For a nondecreasing $k$-tuple $a=(a_1,\ldots,a_k)$, the colexicographic rank
+\[
+ \operatorname{rank}(a)=\sum_{i=1}^{k}\binom{a_i+i-1}{i}
+\]
+is a bijection from these tuples to nonnegative integers. To see this, the integers $a_i+i-1$ form a strictly increasing $k$-subset; its rank counts subsets with smaller largest element and recursively those with the same largest element. Tuples with maximum $m$ occupy a contiguous rank interval of length $\binom{m+k-1}{k-1}$ starting at $\binom{m+k-1}{k}$. Thus the directory grows by an appended interval at every promotion; each new pointer is placed in its rank position, irrespective of the enumeration order. The initial $k+1$ slots for maximum at most one need no oracle. With fixed $k$, rank calculation uses a constant number of word operations, including integer division. All binomial arguments and values are polynomial in $N+1$. A growing array gives constant-time random access; even a worst-case reallocation costing $O((m+1)^k)$ is absorbed by the promotion budget below, since $P_m\ge m+1$ and $P_m/D^\gamma\ge1$. This avoids a query overhead depending on the number of versions.
+
+\begin{lemma}[No unindexed frontier]\label{lem:frontier}
+After any completed promotion, every checkpoint moment of arity $r$, including repeated IDs and arbitrary combinations with the sentinel, is queryable by exactly one stored entry index or one initial power sum. A promotion requires no reconstruction of earlier indexes.
+\end{lemma}
+\begin{proof}
+Sort the query IDs $b_1\le\cdots\le b_r$. If $b_r\le1$, use the stored sum $M_a$, where $a$ counts occurrences of ID $1$. Otherwise use anchor $(b_3,\ldots,b_r)$, which has maximum $m=b_r$. It was built at the promotion of $m$; all smaller IDs and $m$ itself were present at construction, even if a larger checkpoint ID now refers to a chronologically older version. Equation~\eqref{eq:cp} answers with free indices $(b_1,b_2)$. Repeated IDs cause no difficulty. Earlier query tuples with maximum less than $m$ always refer to the same immutable checkpoints and indexes. No old slice is invalidated.
+\end{proof}
+
+\paragraph{Why this is different from padding a flattened tensor.} In the triple case, flattening $A^2$ pair rows versus $A$ singleton columns and padding to a common side $A^2$ gives a black-box cost proportional to $A^4/D^\gamma$. Grouping into square products avoids the extra factor $A$, but conventional time slabs need to be completed before they can be indexed. Newest-anchor slicing instead partitions the \emph{query domain} by its maximal checkpoint ID: there is a full two-dimensional slice as soon as the last anchor exists. Thus a new anchor can be indexed immediately, with no explicit frontier or dependence on future appends. This is an online scheduling advantage specific to arity at least three. A two-argument query has no spare anchor and is not handled by this construction at the corresponding pair-space bound.
+
+\subsection{Cost of a promotion}
+For $r\ge3$, the number of length-$(r-2)$ nondecreasing tuples on $\{0,\ldots,m\}$ with maximum $m$ is
+\begin{equation}\label{eq:count}
+ L_m=\binom{m+r-3}{r-3}.
+\end{equation}
+Indeed, remove the final $m$; the other $r-3$ positions are an arbitrary multiset from $m+1$ IDs. In particular $L_m=1$ for triples. For fixed $r$ this is $\Theta_r((m+1)^{r-3})$. All necessary point roots may be materialized once per promotion; each slice then uses $O_r(P_mD)$ preparation time, which is dominated by Theorem~\ref{thm:af}. Thus its indexing work and storage are
+\begin{equation}\label{eq:onepromotion}
+ O_r\left((m+1)^{r-3}\frac{\max(D^{18},m+1)^2}{D^\gamma}\right).
+\end{equation}
+Directory costs are absorbed. The index is built synchronously before the next public operation: there is no pending index, amortization across uncompleted builds, or assumption that queries occur only after a slab fills.
+
+\begin{proposition}[Growing dense-vector dictionary]\label{prop:append}
+For a stream of arbitrary dense integer vectors of dimension $D$ and fixed arity $r\ge3$, append a new vector by building the newest-anchor slices directly, without midpoint covering. Once the current number $n$ of vectors is at least $D^{18}$, each append (including reading its input) costs $O_r(n^{r-1}/D^\gamma)$ worst-case word time and fresh space. The query cost is $\OO(D^q)$. For a dictionary of $n\ge D^{18}$ vectors, total build work and retained space are $O_r(n^r/D^\gamma)$, including the early padding. For a shorter nontrivial dictionary, the general bound is $O_r(n^{r-2}\max(D^{18},n)^2/D^\gamma)$ plus input storage.
+\end{proposition}
+\begin{proof}
+Make every inserted vector a checkpoint and add the all-ones sentinel. Apply \eqref{eq:onepromotion}; the $O(D)$ input read is dominated in the asserted range. The sum of the per-anchor counts in \eqref{eq:count} over $O(n)$ insertions is $O_r(n^{r-2})$. Each index costs at most $O(\max(D^{18},n)^2/D^\gamma)$. The correctness and query complexity follow from Lemma~\ref{lem:frontier}. The first vector can be handled by the power sums as above.
+\end{proof}
+This result already gives a polynomial improvement in online \emph{append indexing} over explicitly materializing the new slice, which must write $\Theta_r(n^{r-1})$ answers at each append. Explicit materialization supports faster, constant-time scalar lookup, so the claim is a time--space--query tradeoff, not dominance on every operation.
+
+\section{Queries on arbitrary historical versions}\label{sec:query}
+Given $(v_1,\ldots,v_s)$, let $a_i$ be the checkpoint ID of its deepest marked ancestor. Let $R_i$ be the list of changed coordinates on the path from that ancestor to $v_i$, and let $S$ be the union of these lists. By Lemma~\ref{lem:cover}, $|S|\le\min(D,2sh)$. Outside $S$, every current vector agrees with its own checkpoint. Thus
+\begin{equation}\label{eq:correction}
+\begin{split}
+\Mom(v_1,\ldots,v_s)={}&
+ \sum_{p=1}^D\prod_{i=1}^s g_{a_i}[p]\\
+ &+\sum_{p\in S}\left(\prod_{i=1}^s x_{v_i}[p]-\prod_{i=1}^s g_{a_i}[p]\right).
+\end{split}
+\end{equation}
+There is no expansion into $2^s$ delta products, no assumption that paths are disjoint, and no double counting of repeated coordinate changes. For the first sum, pad the checkpoint tuple by $r-s$ copies of ID $0$, sort and use Lemma~\ref{lem:frontier}. Obtain $S$ by bounded parent walks and deterministic sorting (or a balanced search tree), then do at most $2s$ point reads per coordinate. The resulting worst-case query time is
+\begin{equation}\label{eq:Q}
+ O_r\big(D^q+(h+1)\log(D+h+2)\big).
+\end{equation}
+If desired, choose the cheaper direct scan of the $s$ vector trees in $O_r(D)$ time, avoiding checkpoint lookup entirely. All queries are read-only on both the logical snapshots and the indexes. Queries may be adaptive and may refer to any historical nodes, regardless of whether they were recently promoted.
+
+\section{Main bounds and comparison}\label{sec:main}
+\begin{theorem}[AnchorTensor]\label{thm:main}
+Fix $r\ge3$, $D\ge2$, and $1\le h\le D$. Under Theorem~\ref{thm:af}, the above deterministic fully persistent data structure has $O(D)$ initialization, $O(1)$ handle retention, $O(\log D)$ worst-case point reads and query time \eqref{eq:Q}. After $T$ edits and $A$ non-root promotions, the total update work (excluding initialization and queries) and retained space are bounded, respectively, by
+\begin{align}
+ W_T&=\OO\left(T(h+1)+A(A+1)^{r-3}
+              \frac{\max(D^{18},A+2)^2}{D^\gamma}\right),\label{eq:work}\\
+ S_T&=\OO\left(D+T+A(A+1)^{r-3}
+              \frac{\max(D^{18},A+2)^2}{D^\gamma}\right),\label{eq:space}
+\end{align}
+where $A\le T/(h+1)$. These are prefix bounds with no assumed lower bound on $T$. A nonpromoting update costs $O(h+\log D)$ worst-case; a promoting update additionally pays \eqref{eq:onepromotion}. Query cost does not depend on whether previous operations promoted checkpoints.
+\end{theorem}
+\begin{proof}
+Coverage and validity of the marks are Lemma~\ref{lem:cover}; slice availability and exact checkpoint answers are Lemma~\ref{lem:frontier}. Equation~\eqref{eq:correction} proves exactness for all historical queries. Version records and path-copied point trees require $O(D+T\log D)$ space and $O(T(h+\log D))$ update work, including the bounded ancestor walks. To sum indexing costs, at most $A$ promotions have ID at most $A+1$. For each, $m+1\le A+2$, and \eqref{eq:count} is $O_r((A+1)^{r-3})$. Multiplying by the largest per-slice cost gives the second terms in \eqref{eq:work} and \eqref{eq:space}. The formula vanishes when $A=0$, so no large padded oracle is built at initialization. Directory metadata and even retained oracle inputs fit in these terms. Scratch storage to build a slice is bounded by its construction time; it does not increase the order of the peak bound. Mark promotion changes one version record's indexing metadata only. Every earlier version root remains valid and all earlier slices remain immutable, proving full logical persistence. All arguments are deterministic and apply to each actual prefix of an online adaptive sequence.
+\end{proof}
+
+\begin{corollary}[Thin-history regime]\label{cor:main}
+Suppose $N\ge (h+1)D^{18}$, where $N$ is a declared upper bound on the number of edits (it need not be supplied to the algorithm). Then for every prefix of at most $N$ edits, amortized update cost and worst-case space satisfy
+\begin{align*}
+ U&=\OO\left(h+1+\frac{N^{r-1}}{h^rD^\gamma}\right),&
+ S&=\OO\left(D+N+\frac{N^r}{h^rD^\gamma}\right).
+\end{align*}
+With $h=\lceil D^{0.437}\rceil$ and $N\ge(h+1)D^{18}$, these simplify to
+\begin{equation}\label{eq:numeric}
+ U=\OO(N^{r-1}/D^{0.437r+0.063}),\quad
+ Q=\OO(D^{0.437}),\quad
+ S=\OO(D+N+N^r/D^{0.437r+0.063}).
+\end{equation}
+\end{corollary}
+\begin{proof}
+For a prefix $T\le N$, $A\le T/(h+1)$ and $\max(D^{18},A+2)=O(N/h)$, even when the actual number of marks is small. Hence the index term in \eqref{eq:work} is $O_r((T/h)(N/h)^{r-1}/D^\gamma)$. Divide by $T>0$. Use $T\le N$ for space. Under the stated numerical assumptions $N^{r-1}/D^{rq+\gamma}$ dominates $h+1$, so \eqref{eq:numeric} follows. Equivalently the displayed regime is $N\ge cD^{18.437}$ for a suitable fixed constant $c$. Initial construction remains a separately charged $O(D)$ operation. Alternatively take $h=\max(1,\lceil D^q/\log_2(D+1)\rceil)$: the query is then $O(D^q)$ without logarithmic overhead, with the same soft-$O$ update and space bounds in the stated history regime.
+\end{proof}
+
+\subsection{Where the polynomial improvement occurs}
+We compare to two standard approaches: the path-copied vector with direct coordinate scan, and explicit checkpoint tabulation with the same midpoint policy and the same residual correction identity. The latter retains one exact word for every unordered checkpoint multiset of size $r$. For $A$ non-root marks it needs $\Theta_r((A+1)^r)$ words and a new checkpoint requires $\Theta_r((A+1)^{r-1})$ newly written answers, regardless of the computation used to obtain them. These are output-size lower bounds for an explicit representation, not lower bounds for arbitrary data structures. They refer to a representation with one designated scalar cell per multiset, including equal-valued answers; a compressed or symbolic representation is outside this comparison.
+
+For a long path, $A=\Theta(N/h)$. When $N/h\ge D^{18}$, AnchorTensor's total indexing time and memory are $\OO(N^r/(h^r D^\gamma))$, a factor $D^\gamma$ up to logarithms smaller than the explicit table's required writes and storage. The base version overhead is dominated in this regime. The two query bounds agree up to logs when $h\ge D^q$: the explicit table's checkpoint lookup is constant-time, but both approaches correct $O(h)$ path coordinates. This is an \emph{online} improvement over materialization even for singleton edits, not only full-slab batches. The same calculation gives the worst-case dictionary-append improvement in Proposition~\ref{prop:append}.
+
+For clarity, a second comparison fixes the space budget rather than the spacing. With $h=\lceil D^q\rceil$, the leading space term is $N^r/D^{rq+\gamma}$. An explicit midpoint table with $1\le h'\le D$ fitting this budget on a path must use $h'=\widetilde\Omega(D^{q+\gamma/r})$ (or more), since it stores $\Theta((N/h')^r)$ entries. In its path-enumerating correction algorithm, there are queries that walk $\Theta(h')$ edges; one may even choose distinct edited coordinates in that window if $h'\le D/2$, so enumeration of distinct changed coordinates also costs $\Omega(h')$. A direct-scan fallback costs $O(D)$ and does not remove this polynomial-scale separation. Thus the matched-space improvement in that comparison class is $D^{\gamma/r}$ up to logs. We do not claim a lower bound on query time for arbitrary explicit-table extensions with additional auxiliary indexes or a matching improvement in every possible update budget.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}@{}}
+\toprule
+Strategy (triples) & Amortized update & Query & Space \\
+\midrule
+Persistent point tree + scan & $O(\log D)$ & $O(D)$ & $O(D+N\log D)$ \\
+Explicit midpoint table, same $h$ & $\Omega(N^2/h^3)$ writes on path & $\OO(h)$ & $\Theta(N^3/h^3)$ table \\
+AnchorTensor, $h=D^{0.437}$ & $\OO(N^2/D^{1.374})$ & $\OO(D^{0.437})$ & $\OO(N^3/D^{1.374})$ \\
+Explicit midpoint, matched space & not compared & $\Om(D^{0.458})$ path enumeration & same budget \\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $N\ge cD^{18.437}$ and all table entries refer to the dominant terms in that regime. The second row's update entry is a lower bound for explicit answer writes, not an upper bound on its construction. In particular, AnchorTensor is not a replacement for the lightweight direct-scan structure when memory or updates are much more important than query latency.
+
+For $D=N^{1/20}$, the thinness hypothesis is comfortably met. The triple bounds become amortized $\OO(N^{1.9313})$ updates, $\OO(N^{0.02185})$ queries and $\OO(N^{2.9313})$ words; the same-spacing explicit table requires $\Omega(N^{1.93445})$ amortized writes and $\Theta(N^{2.93445})$ words on a path. The difference is small but polynomial, not a logarithmic tuning. Matched-space explicit path enumeration costs $\Om(N^{0.0229})$. For $r=4$, the denominator exponent becomes $1.811$ and the matched-space explicit query exponent is $0.45275$. These examples are asymptotic, not realistic machine sizes: even $D=2$ gives a padding floor of $262144$.
+
+\section{Extensions and applications}
+\subsection{A generic oracle compiler}
+The construction is independent of the particular thin-product algorithm. Suppose a static oracle with parameters $(q',\gamma',\eta)$ provides $\OO(P^2/D^{\gamma'})$ construction and space and $\OO(D^{q'})$ entry queries whenever $D\le P^\eta$, for fixed $0<q'<1$, $0<\eta<1$, and $\gamma'>0$. Set $B=\lceil D^{1/\eta}\rceil$. If necessary decrease $\gamma'$ to ensure $B D=O(B^2/D^{\gamma'})$, so input materialization is dominated; explicitly this holds if $1+\gamma'\le 1/\eta$. Replace $D^{18}$ by $B$ in every previous bound. The same proof gives
+\[
+  U=\OO(h+N^{r-1}/(h^rD^{\gamma'})),\qquad
+  Q=\OO(D^{q'}+h),\qquad S=\OO(D+N+N^r/(h^rD^{\gamma'}))
+\]
+for $N\ge(h+1)B$. This applies to the more general AF-F12 result in the web catalog, which supplies a positive $\gamma'$ for each fixed $q'>0$ and fixed $\eta<\log4/(5\log10)$. Choosing $h=\lceil D^{q'}\rceil$ gives a matched-space path enumeration gap of $D^{\gamma'/r}$. Constants may deteriorate as parameters vary; in particular this is not a uniform statement as $q'\to0$.
+
+\subsection{Certified improved numerical regimes}
+AF-F16 (Corollary 31 of the imported source as catalogued) specifies, for $c>10$ and $0<\theta<0.9$, the parameters
+\begin{align*}
+ H(x)&=-x\ln x-(1-x)\ln(1-x),\\
+ \gamma_*&=\frac{\theta\ln((c-1)/9)}{\ln4},&
+ q_*&=\frac{H(\theta)+\theta\ln9}{\ln4},\\
+ R_c(\gamma_*)&=\frac{\ln4}{c\ln10-\tfrac c2 H(1/c)-(c-1)\ln3+\gamma_*\ln4}.
+\end{align*}
+For any fixed $\eta<R_c(\gamma_*)$ the oracle has construction and space $O(P^2\log^2D/D^{\gamma_*})$ and query $O(D^{q_*}\log D)$ if $D\le P^\eta$. Take $\theta=57/500$. Exact rational interval arithmetic (described below) verifies $0.4366179<q_*<0.4366181$ and the following strict inequalities. In each case set $\eta=1/b$ and decrease $\gamma_*$ to the indicated target $\gamma_0$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$c$ & $b$ & $\gamma_*$ (approx.) & $R_c$ (approx.) & $\gamma_0$ & $3q+\gamma_0$\\
+\midrule
+12 & 10 & 0.01650188 & 0.10010685 & 0.016 & 1.327\\
+14 & 12 & 0.03023934 & 0.08560056 & 0.030 & 1.341\\
+107/5 & 18 & 0.06729262 & 0.05559166 & 0.067 & 1.378\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Because $q_*<0.437$ and $\gamma_*>\gamma_0$, the logarithms of the oracle itself are absorbed in the strict exponent margins. Consequently each row supplies the main construction with $q=0.437$, $\gamma=\gamma_0$, and padding floor $B=D^b$, using the same proof as the generic compiler. With $h=\lceil D^q\rceil$ and $N\ge(h+1)B$, the first row already gives a polynomial separation over the explicit checkpoint tensor at the much weaker threshold $N\ge c_0D^{10.437}$ (where $c_0$ is a suitable constant). The third row improves the main triple result to
+\[
+ U=\OO(N^2/D^{1.378}),\quad Q=\OO(D^{0.437}),\quad S=\OO(D+N+N^3/D^{1.378}).
+\]
+Its matched-space explicit path-enumeration exponent is $q+\gamma_0/3=0.459333\ldots$. These are improvements obtained by choosing parameters of the \emph{imported} theorem, not by strengthening its proof. The broad threshold and compression claims remain conditional on AF-F16.
+
+\paragraph{Numerical certificate.} The included \texttt{exponents.py} uses rational interval endpoints. For $1\le x\le2$, put $z=(x-1)/(x+1)$. It brackets $\ln x$ by the first 32 terms of $2\sum_{j\ge0}z^{2j+1}/(2j+1)$ and that partial sum plus $2z^{65}/(65(1-z^2))$. Other positive rational arguments are reduced by powers of two. Interval operations then check $q_*<437/1000$, $\gamma_*>\gamma_0$ and $R_c(\gamma_*)>1/b$ using exact fractions. Printed decimals are for readability, not the basis of the strict tests. The same script regenerates the denominator and matched-space exponents for arities three through five.
+
+\subsection{Boolean contingency and historical sets}
+For $s\le r$ Boolean versions and a bit pattern $b\in\{0,1\}^s$, let $I=\{i:b_i=1\}$ and $J=\{i:b_i=0\}$. The number of coordinates with exactly the prescribed pattern is
+\begin{align*}
+ C_b&=\sum_{p=1}^D\prod_{i\in I}x_{v_i}[p]\prod_{j\in J}(1-x_{v_j}[p])\\
+    &=\sum_{K\subseteq J}(-1)^{|K|}\Mom((v_i)_{i\in I\cup K}).
+\end{align*}
+There are at most $2^r$ summands, constant for fixed $r$. Thus all cells of the $r$-way contingency table, intersections, union cardinalities, exactly-$k$ membership counts and Boolean predicates depending on at most $r$ snapshots can be computed within the same asymptotic query bound. For example, the count of coordinates present in exactly one of three snapshots is
+\[
+ |A|+|B|+|C|-2(|A\cap B|+|A\cap C|+|B\cap C|)+3|A\cap B\cap C|.
+\]
+This is useful for historical permission snapshots, inventory flags, or feature-set co-occurrences. No restriction is imposed on which branches participate. If the application stores general integer values instead, lower-order moment queries still work; the Boolean contingency interpretation then does not apply.
+
+\subsection{A bounded-support edit bundle}
+An atomic operation changing at most a fixed number $b$ of coordinates may be represented by $b$ internal single-coordinate edits whose intermediate handles are not exported. It can begin at any old visible version. All correction and indexing bounds hold with the total number of internal edits in place of $N$; at fixed $b$, asymptotic costs per bundle are unchanged. This is a reduction, not a promise of constant-time dense range actions or a confluent merge. The construction can also encode disjoint initial dictionaries by performing a sequence of edits from a common root; the direct append model is usually more appropriate for arbitrary dense arrivals.
+
+\section{Prior art, limitations and next questions}
+Full persistence by node copying and related methods goes back to Driscoll, Sarnak, Sleator and Tarjan~\cite{persistent}. The Durable7 collections~\cite{durable} provide a practical motivation for immutable snapshots, differential checkpoints and audited complexity, but are not claimed to implement multiway moment indexes. Their API no-op identity contracts may differ from our history semantics. The catalogued BranchGram and Landmark Gram designs are directly relevant; we reuse a cover from the former and extend the problem from two arguments to at least three. The compressed weighted-intersection design~\cite{weighted} supports a dynamic third (weight) vector over a fixed pair of matrix operands, whereas our two free arguments and every anchor can be arbitrary, independently chosen historical versions of an online growing vector family. The static sparse-product compiler~\cite{static} and the Mosaic Gram index~\cite{mosaic} have different offline or dictionary restrictions. None of these cited designs is asserted to be slower on its own API.
+
+Multiway set intersection is a well-established problem in information retrieval and database research. Culpepper and Moffat~\cite{inverted} study query intersections over ordered posting lists; Kopelowitz, Pettie and Porat~\cite{kpp} study dynamic two-set emptiness, witnesses and reporting; Kopelowitz and Vassilevska Williams~\cite{kvw} study static two-set tradeoffs. Those tasks differ from exact signed multiway correlations across arbitrary retained historical versions. The literature search also found $k$-set intersection in join-query fine-grained analysis. We do not infer lower bounds for the present problem from conjectures invalidated by the assumed recent theorem. The novelty claim is the explicit newest-anchor online compiler and its combination with a branching cover, including the same-spacing output-size separation; the elementary tensor slicing identity by itself is not new. We have not exhausted the literature and do not assert first publication or a best-known unrestricted tradeoff.
+
+The major limitations are the enormous thinness threshold, polynomially large history-dependent space, fixed arity, and amortized (not worst-case) persistent update bound. A single promotion can be expensive, especially early due to the $D^{18}$ padding floor. Our displayed prefix bounds retain that cost. No parallel query/update protocol, reclamation of unreachable snapshots, or production Durable7 port is provided. Our semantic reference substitutes exact dense and scan implementations for AF-F14, so there are no performance claims for the Python program.
+
+\paragraph{Further research questions.} Can the anchor decomposition be combined with unequal arity or asymmetric fixed dictionaries to reduce the $N^{r-1}$ update factor? Can slices share internal encodings across different anchors to avoid independent storage, while retaining sublinear queries? Can one build a real-time promotion scheduler for arbitrary branching, rather than charge completed work globally? Can the early padding cost be removed by a hybrid index without losing the large-prefix bound? Can the idea be adapted to the two-argument frontier problem without introducing a genuine third query argument? Finally, can conditional lower bounds in a precisely specified dynamic cell-probe model separate multiway correlation from pairwise correlation?
+
+\section{Reproducible verification}
+The accompanying \texttt{anchortensor.py} contains immutable point trees, bounded parent walks, midpoint promotions, the constant-time colex-ranked anchor directory, signed correction queries and Boolean contingency evaluation. It provides two exact static oracle substitutes: one stores weighted and unweighted rows and scans them on query; the other materializes every entry. Neither implements the fast oracle or its time--space--query combination. A small configurable padding floor permits tests of early and late slice construction without allocating $D^{18}$ rows.
+
+The deterministic test suite \texttt{verify.py} checks 399 histories and 199,769 independent scalar and coordinate equalities, together with disjoint charge sets, coverage, complete anchor counts, repeated IDs, no-op and signed assignments, arbitrary earlier forks, a long path, and a broom-shaped branching history. It exhaustively enumerates increasing-parent trees on five vertices and binary choices for four edits, querying all ordered triples at the end. It also checks all Boolean contingency cells on randomized histories and runs arities three, four and five with both oracle substitutes. The scan backend confirms that the compiler itself does not write a frontier of explicit answer cells; the dense backend is an independent exact substitute. Captured results are in \texttt{verification.txt} and \texttt{counts.json}. The tests support semantic correctness only; the asymptotic result is the written proof and the assumed theorem. No Lean verification is claimed. The exponent ledger and source notes accompany the manuscript.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{af} J. Alman and V. Vassilevska Williams. \emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs}. arXiv:2610.06783, 5 October 2026. Theorem 3, Theorem 24, Corollaries 26 and 31. \url{https://arxiv.org/abs/2610.06783}.
+\bibitem{catalog} ProveIt. \emph{Web theorem catalog: Anthropic fine-grained algorithms}, AF-F03, AF-F12, AF-F14 and AF-F16. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Catalogued statements}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web directory}.
+\bibitem{branchgram} ProveIt. \emph{BranchGram}, 3 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/BranchGram}{Design package}.
+\bibitem{landmark} ProveIt. \emph{Fully persistent Landmark Gram Index}, 3 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/landmark_gram_index}{Design package}.
+\bibitem{static} ProveIt. \emph{The static complexity of fully persistent sparse products}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research}{Theorem package}.
+\bibitem{mosaic} ProveIt. \emph{Persistent Mosaic Gram}, 3 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/persistent_mosaic_gram_2026-12-03}{Design package}.
+\bibitem{weighted} ProveIt. \emph{Fully persistent compressed weighted-intersection indices}, 3 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/compressed_weighted_intersection_research}{Design package and directory overview}.
+\bibitem{persistent} J. R. Driscoll, N. Sarnak, D. D. Sleator and R. E. Tarjan. Making data structures persistent. \emph{Journal of Computer and System Sciences} 38(1), 86--124, 1989.
+\bibitem{durable} Durable7. \emph{Persistent data structures and authenticated collections}. \url{https://github.com/VladimirReshetnikov/Durable7}.
+\bibitem{inverted} J. S. Culpepper and A. Moffat. Efficient set intersection for inverted indexing. \emph{ACM Transactions on Information Systems} 29(1), 2010. \href{https://jsc.github.io/publications/cm10-tois-final.pdf}{Author manuscript}.
+\bibitem{kpp} T. Kopelowitz, S. Pettie and E. Porat. Dynamic set intersection. \emph{Algorithms and Data Structures (WADS)}, 2015. \href{https://web.eecs.umich.edu/~pettie/papers/DynamicSetIntersection.pdf}{Author manuscript}.
+\bibitem{kvw} T. Kopelowitz and V. Vassilevska Williams. Towards optimal set-disjointness and set-intersection data structures. \emph{ICALP}, 2020, article 74. \url{https://doi.org/10.4230/LIPIcs.ICALP.2020.74}.
+\end{thebibliography}
+\end{document}
