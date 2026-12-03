@@ -66,12 +66,16 @@ def diagramIntegerSpan (D P d count : PTm k) (e : Fin k → ℕ) : Prop :=
       markingOver ℤ (entry (increasingPolynomials D d) (num i.val)) d e
         (increasing_labels_in D d e i)
 
+/-- The original marked minor products are independent over every commutative coefficient ring. -/
+def diagramMarkingsIndependent (D P d count : PTm k) (e : Fin k → ℕ) : Prop :=
+  ∀ (R : Type) [CommRing R], LinearIndependent R (fun i : Fin (termValue count e) =>
+    markingOver R (entry (diagramPolynomials D P d count) (num i.val)) d e
+      (diagram_labels_in D P d count e i))
+
 /-- At a fixed valuation, the source independence and span give both of the exact
 equations for the two finite signed witnesses to the diagram certificate. -/
 theorem diagram_integral_witness_equations (D P d count : PTm k) (e : Fin k → ℕ)
-    (independent : ∀ (R : Type) [CommRing R], LinearIndependent R (fun i : Fin (termValue count e) =>
-      markingOver R (entry (diagramPolynomials D P d count) (num i.val)) d e
-        (diagram_labels_in D P d count e i)))
+    (independent : diagramMarkingsIndependent D P d count e)
     (span : diagramIntegerSpan D P d count e) :
     let F := increasingPolynomials D d
     let B := diagramPolynomials D P d count

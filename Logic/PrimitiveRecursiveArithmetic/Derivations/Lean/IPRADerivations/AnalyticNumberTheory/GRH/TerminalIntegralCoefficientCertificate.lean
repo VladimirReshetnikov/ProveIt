@@ -28,10 +28,10 @@ open LeanProofs.IPRA.Analysis.RationalGaussianEmbedding (embed subst_embed embed
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (integerCode subst_integerCode)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bounded_reflection)
 open TerminalFillingDiagramGrid
-  (increasingPolynomials markedFullRank markedRowsValid valueRankIdentity diagram_value_rows_rank)
-open TerminalFillingDiagramRows (diagramPolynomials)
-open TerminalFillingPolynomialRows (commonHorizon coefficientTable)
-open TerminalFillingProductAction (fillingValid retainedFillingCount)
+  (increasingPolynomials subst_increasingPolynomials markedFullRank markedRowsValid valueRankIdentity diagram_value_rows_rank)
+open TerminalFillingDiagramRows (diagramPolynomials subst_diagramPolynomials)
+open TerminalFillingPolynomialRows (commonHorizon subst_commonHorizon coefficientTable subst_coefficientTable)
+open TerminalFillingProductAction (fillingValid retainedFillingCount subst_retainedFillingCount)
 open TerminalWeylCoefficientSplit (coefficientAgreement equalRow fillingCoordinates coordinate_readback)
 
 set_option autoImplicit false
@@ -116,6 +116,9 @@ def diagramCertificateBit (D P b d count U Z : PTm n) : PTm n :=
   let G := diagramPolynomials D P d count
   let H := commonHorizon F G b d R count
   certificateBit U Z (coefficientTable F b d R H) (coefficientTable G b d count H) R count (succ H)
+
+ipra_subst diagramCertificateBit [subst_certificateBit,subst_coefficientTable,subst_commonHorizon,
+  subst_retainedFillingCount,subst_increasingPolynomials,subst_diagramPolynomials,ConciseIPRA.PTm.subst_succ]
 
 /-- A passing diagram certificate proves the original marking rank formula. -/
 theorem diagram_marked_rank (D P b d count U Z : PTm n)
