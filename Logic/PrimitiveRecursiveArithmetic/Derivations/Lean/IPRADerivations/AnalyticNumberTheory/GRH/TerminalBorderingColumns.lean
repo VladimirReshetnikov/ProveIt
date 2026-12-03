@@ -145,6 +145,14 @@ def shorterHeights (p w : PTm n) : PTm n :=
 
 ipra_subst shorterHeights [subst_sequence, subst_columnCount, subst_pairT]
 
+/-- A shortened height profile has the canonical sequence form at the
+specified column count. -/
+theorem shorter_heights_sequence (p w N : PTm n) (hN : Γ ⊢[PRAAx] columnCount p ≐ N) :
+    ∃ F : PTm 2, ∃ x : PTm n, Γ ⊢[PRAAx] shorterHeights p w ≐ sequence F N x := by
+  refine ⟨shorterBody, pairT p w, ?_⟩
+  unfold shorterHeights
+  ipra_congr (sequence shorterBody (var 0) (var 1) : PTm 2) with [hN, .eqRefl _]
+
 theorem shorter_heights_length (p w : PTm n) :
     Γ ⊢[PRAAx] length (shorterHeights p w) ≐ columnCount p :=
   sequence_length _ _ _

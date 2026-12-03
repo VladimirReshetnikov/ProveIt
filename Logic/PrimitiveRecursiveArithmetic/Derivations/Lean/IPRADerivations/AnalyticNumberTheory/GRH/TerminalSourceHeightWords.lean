@@ -13,8 +13,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceHeightWords
 open_ipra exports
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Foundations
-open MasterCertificate (entry sequence sequence_length sequence_decode subst_entry subst_sequence)
-open SequenceComposition (length)
+open MasterCertificate (entry entry_congr sequence sequence_length sequence_decode subst_entry subst_sequence)
+open SequenceComposition (length sequence_congr_bounded)
 open RuntimePermutationWords (digit digitBody data radixBody vectorBody vector_at radix_at places
   subst_data digit_body_at suffix_balance)
 
@@ -100,6 +100,32 @@ theorem height_decode_pack (L N H i : PTm n) (h : Γ ⊢[PRAAx] boundedHeights L
   refine (decoded_height_at L N _ i hi).eqTrans ?_
   exact (congrAp2 remF (congrAp2 quoF same (places _ _ _)) (radix_at _ _ _)).eqSymm.eqTrans
     ((MixedRadix.decode all).eqTrans (vector_at _ _ _))
+
+/-- Decoding a packed canonical sequence recovers its entire sequence code. -/
+theorem height_decode_canonical (L N H : PTm n) (h : Γ ⊢[PRAAx] boundedHeights L N H)
+    (canonical : ∃ F : PTm 2, ∃ x : PTm n, Γ ⊢[PRAAx] H ≐ sequence F N x) :
+    Γ ⊢[PRAAx] decodedHeights L N (heightWord L N H) ≐ H := by
+  obtain ⟨F, x, q⟩ := canonical
+  refine (show Γ ⊢[PRAAx] decodedHeights L N (heightWord L N H) ≐ sequence F N x from ?_).eqTrans q.eqSymm
+  unfold decodedHeights
+  apply sequence_congr_bounded
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+  have hs : Γ.map Fm.shift ⊢[PRAAx] boundedHeights (Syn.shift L) (Syn.shift N) (Syn.shift H) := by
+    simpa only [Fm.shift, Syn.shift, subst_boundedHeights] using h.shift
+  have qs : Γ.map Fm.shift ⊢[PRAAx] Syn.shift H ≐ sequence F (Syn.shift N) (Syn.shift x) := by
+    simpa only [Fm.shift, Fm.subst_eq, Syn.shift, subst_sequence] using q.shift
+  have read := height_decode_pack (Γ := Δ) (Syn.shift L) (Syn.shift N) (Syn.shift H)
+    (var 0) hs.wk Prf.hyp0
+  have left : Δ ⊢[PRAAx]
+      entry (decodedHeights (Syn.shift L) (Syn.shift N)
+        (heightWord (Syn.shift L) (Syn.shift N) (Syn.shift H))) (var 0) ≐
+      inst2 digitBody (var 0) (data (heightRadix (Syn.shift L))
+        (heightWord (Syn.shift L) (Syn.shift N) (Syn.shift H))) :=
+    sequence_decode digitBody Prf.hyp0
+  have right := sequence_decode (Γ := Δ) F (x := Syn.shift x) Prf.hyp0
+  simpa only [Δ, Syn.shift, subst_data, subst_heightRadix, subst_heightWord] using
+    left.eqSymm.eqTrans (read.eqTrans ((entry_congr qs.wk (.eqRefl _)).eqTrans right))
 
 /-- Repacking a valid height ordinal returns that exact ordinal. -/
 theorem height_pack_decode (L N c : PTm n) (hc : Γ ⊢[PRAAx] lt c (heightSpace L N)) :

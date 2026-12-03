@@ -68,6 +68,21 @@ theorem vector_entry (v : Fin N → PTm k) (i : Fin N) :
   have tail := snd_pair (Γ := Γ) (num N) (vectorStack N v)
   exact (congrFst (congrAp2 _ depth tail)).eqTrans (stack_entry v i)
 
+/-- The finite code of a constant vector is the same literal sequence
+as the primitive-recursive constant body. -/
+theorem constant_vector_sequence (x : PTm k) :
+    Γ ⊢[PRAAx] vectorCode (fun _ : Fin N => x) ≐ sequence (var 1) (num N) x := by
+  have sameStack (m : ℕ) : Γ ⊢[PRAAx] vectorStack m (fun _ : Fin m => x) ≐ stack (var 1) (num m) x := by
+    induction m with
+    | zero => exact (stack_zero (var 1) x).eqSymm
+    | succ m ih =>
+      have push : Γ ⊢[PRAAx] stack (var 1) (num (m + 1)) x ≐
+          pairT x (stack (var 1) (num m) x) := by
+        simpa only [num, inst2, Syn.subst_var, Matrix.cons_val_one, Matrix.cons_val_zero] using
+          stack_succ (var 1) (num m) x
+      exact (congrPairT (.eqRefl x) ih).eqTrans push.eqSymm
+  exact congrPairT (.eqRefl _) (sameStack N)
+
 /-- The signed pair of an ordinary integer, in the native certificate format. -/
 def signedPair (z : ℤ) : PTm k := pairT (num z.toNat) (num (-z).toNat)
 
