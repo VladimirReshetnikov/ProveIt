@@ -91,12 +91,12 @@ theorem add_distances {x y u v A B D : PTm n}
   bound_congr (sum_difference x y u v).eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_sum_same _ _ _ _ _ hD h g)
 
-theorem corrected_coefficient_retimed (q J s j p : PTm n)
+private theorem corrected_coefficient_at_head (q J s j p : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
     (h0 : Γ ⊢[PRAAx] le (logStage (cutoff J s) j (headStage J s)) p)
     (h1 : Γ ⊢[PRAAx] le (logStage (cutoff J s) (monus j one) (headStage J s)) p) :
     Γ ⊢[PRAAx] distanceBounded (commonCoefficient q (cutoff J s) p (anchor J) j)
-      (correctedCoefficient q J s j) (retimingCost (anchor J)) (unit s) := by
+      (correctedCoefficient q J s j) (retimingCost (anchor J)) (unit (headStage J s)) := by
   let a := anchor J
   let t := headStage J s
   let N := cutoff J s
@@ -112,8 +112,38 @@ theorem corrected_coefficient_retimed (q J s j p : PTm n)
   have hs := distance_mul_left_one ht scale (coefficient_retimed q N p a (monus j one) t hq h1)
   have hb := boundary_retimed q N p a j t hq1 hN h0
   have total := add_distances ht (add_distances ht hd hs) hb
-  exact distance_radius_mono_den (unit_positive s)
-    (pw_le_pw_exp Common.one_le_two (le_add_right s _))
-    (distance_congr (.eqRefl _) (.eqRefl _) (by unfold retimingCost; ipra_ring) (.eqRefl _) total)
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold retimingCost; ipra_ring) (.eqRefl _) total
+
+theorem corrected_coefficient_retimed (q J s j p : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
+    (h0 : Γ ⊢[PRAAx] le (logStage (cutoff J s) j (headStage J s)) p)
+    (h1 : Γ ⊢[PRAAx] le (logStage (cutoff J s) (monus j one) (headStage J s)) p) :
+    Γ ⊢[PRAAx] distanceBounded (commonCoefficient q (cutoff J s) p (anchor J) j)
+      (correctedCoefficient q J s j) (retimingCost (anchor J)) (unit s) :=
+  distance_radius_mono_den (unit_positive s) (pw_le_pw_exp Common.one_le_two (le_add_right s _))
+    (corrected_coefficient_at_head q J s j p hq h0 h1)
+
+/-- The original head logarithm reserve absorbs the anchor-dependent
+coefficient retiming cost. -/
+theorem corrected_coefficient_retimed_paid (q J s j p : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
+    (h0 : Γ ⊢[PRAAx] le (logStage (cutoff J s) j (headStage J s)) p)
+    (h1 : Γ ⊢[PRAAx] le (logStage (cutoff J s) (monus j one) (headStage J s)) p) :
+    Γ ⊢[PRAAx] distanceBounded (commonCoefficient q (cutoff J s) p (anchor J) j)
+      (correctedCoefficient q J s j) (num 4) (unit s) := by
+  let A := anchor J
+  let B := GaussianRootSchedule.binaryLength A
+  have hA := anchor_positive (Γ := Γ) J
+  have cost : Γ ⊢[PRAAx] le (retimingCost A) (num 4*A) := by
+    have identity := natEq (eq_add_of_le hA)
+    unfold retimingCost
+    ipra_le 2*sl hA using linear_combination 2*identity
+  have bit : Γ ⊢[PRAAx] le A (unit B) := (GaussianRootSchedule.binary_length_correct A).andE₁
+  have scale : Γ ⊢[PRAAx] num 4*unit (headStage J s) ≐ (num 4*unit B)*unit s :=
+    (congrMul (.eqRefl (num 4)) (pw_add two s B)).eqTrans (by unfold unit; ipra_ring)
+  have pay : Γ ⊢[PRAAx] le (retimingCost A*unit s) (num 4*unit (headStage J s)) :=
+    le_congr (.eqRefl _) scale.eqSymm (mul_le_mul_right (unit s) (le_trans cost (mul_le_mul_left (num 4) bit)))
+  exact distance_radius_mono _ _ _ _ _ _ (unit_positive (headStage J s)) (unit_positive s) pay
+    (corrected_coefficient_at_head q J s j p hq h0 h1)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorCommonClock

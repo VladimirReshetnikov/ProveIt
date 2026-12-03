@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.RightGridVertexMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.PrincipalTaylorCommonClock
 import IPRADerivations.AnalyticNumberTheory.GRH.PrincipalTaylorPoleTable
 
@@ -17,8 +18,8 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
-open GaussianRationalAllCoefficientPerturbation (coefficientErrors evaluation_bound)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_den distance_triangle_same)
+open GaussianRationalAllCoefficientPerturbation (coefficientErrors coefficient_error_at evaluation_bound)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
 open QuarticTaylorCoefficientProgram (anchor subst_anchor logStage logCost subst_logStage)
@@ -26,7 +27,7 @@ open QuarticTaylorBudgets (termCountFor termCountFor_positive coefficientPrecisi
   subst_termCountFor subst_coefficientPrecisionFor anchor_positive)
 open PrincipalTaylorCoefficientProgram (cutoff headStage subst_cutoff subst_headStage)
 open PrincipalTaylorCommonClock
-  (commonCoefficient retimingCost subst_commonCoefficient subst_retimingCost corrected_coefficient_retimed)
+  (commonCoefficient retimingCost subst_commonCoefficient subst_retimingCost corrected_coefficient_retimed_paid)
 open PrincipalTaylorPoleTable (correctedTable subst_correctedTable corrected_lookup scheduled_value_error)
 open GeneratedVertexNormSamples (principalValue)
 
@@ -98,9 +99,9 @@ theorem lookup (q N p a d i : PTm n) (hi : Γ ⊢[PRAAx] le i d) :
 theorem table_length (q N p a d : PTm n) :
     Γ ⊢[PRAAx] length (table q N p a d) ≐ succ d := GaussianTaylorRows.table_length _ _ _ _ _
 
-theorem table_errors (q J k : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+theorem table_errors_paid (q J k : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] coefficientErrors (atSchedule q J k) (correctedTable q J k) (pred (termCountFor q J k))
-      (retimingCost (anchor J)) (unit (coefficientPrecisionFor q J k)) := by
+      (num 4) (unit (coefficientPrecisionFor q J k)) := by
   refine .allI (.impI ?_)
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
@@ -125,27 +126,47 @@ theorem table_errors (q J k : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   have row : Δ ⊢[PRAAx] entry (atSchedule (sh q) (sh J) (sh k)) i ≐
       commonCoefficient (sh q) N P (anchor (sh J)) j := lookup (sh q) N P (anchor (sh J)) d i hi
   have e := distance_congr row.eqSymm old.eqSymm (.eqRefl _) (.eqRefl _)
-    (corrected_coefficient_retimed (sh q) (sh J) s j P (Common.pos_of_one_le hq1) hc.andE₁ hc.andE₂)
+    (corrected_coefficient_retimed_paid (sh q) (sh J) s j P (Common.pos_of_one_le hq1) hc.andE₁ hc.andE₂)
   simpa only [sh,i,M,d,s,Δ,Syn.shift,subst_atSchedule,subst_correctedTable,PTm.subst_pred,
-    subst_termCountFor,subst_coefficientPrecisionFor,subst_unit,subst_retimingCost,subst_anchor] using e
+    subst_termCountFor,subst_coefficientPrecisionFor,subst_unit,PTm.subst_num,subst_anchor] using e
 
-theorem scheduled_retimed_error (q J k z : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+theorem table_errors (q J k : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+    Γ ⊢[PRAAx] coefficientErrors (atSchedule q J k) (correctedTable q J k) (pred (termCountFor q J k))
+      (retimingCost (anchor J)) (unit (coefficientPrecisionFor q J k)) := by
+  refine .allI (.impI ?_)
+  let sh (t : PTm n) := Syn.shift t
+  let i : PTm (n+1) := var 0
+  let d := pred (termCountFor (sh q) (sh J) (sh k))
+  let S := unit (coefficientPrecisionFor (sh q) (sh J) (sh k))
+  let C := retimingCost (anchor (sh J))
+  let Δ := le i d :: Γ.map Fm.shift
+  have hq1 : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
+  have cost : Δ ⊢[PRAAx] le (num 4) C := by
+    unfold C retimingCost
+    ipra_le 2*sl (zero_le (monus (anchor (sh J)) one))
+  have paid := table_errors_paid (sh q) (sh J) (sh k) hq1
+  have one := coefficient_error_at _ _ d (num 4) S i paid Prf.hyp0
+  simpa only [Δ,sh,i,d,S,C,Syn.shift,subst_atSchedule,subst_correctedTable,PTm.subst_pred,
+    subst_termCountFor,subst_coefficientPrecisionFor,subst_unit,subst_retimingCost,subst_anchor] using
+    GaussianRationalDistanceOrder.distance_radius_mono_same (unit_positive _) cost one
+
+theorem scheduled_retimed_error_paid (q J k z : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hz : Γ ⊢[PRAAx] bounded z (succ (anchor J)) one) :
     Γ ⊢[PRAAx] distanceBounded (evaluate (atSchedule q J k) z) (principalValue q J k z)
-      (retimingCost (anchor J)+one) (unit (succ k)) := by
+      (num 5) (unit (succ k)) := by
   let M := termCountFor q J k
   let d := pred M
   let R := succ (anchor J)
   let W := succ M*pw R M
   let l := strictBinaryLength W
   let s := coefficientPrecisionFor q J k
-  let C := retimingCost (anchor J)
+  let C : PTm n := num 4
   have hR : Γ ⊢[PRAAx] le one R := Common.one_le_succ _
   have hm : Γ ⊢[PRAAx] M ≐ succ d := Common.pos_of_one_le (termCountFor_positive q J k)
   have hC : Γ ⊢[PRAAx] length (atSchedule q J k) ≐ succ d := table_length _ _ _ _ _
   have hD : Γ ⊢[PRAAx] length (correctedTable q J k) ≐ succ d :=
     (GaussianTaylorRows.table_length _ _ _ _ _).eqTrans hm
-  have err := evaluation_bound _ _ z d R C (unit s) hC hD hR (unit_positive _) (table_errors q J k hq) hz
+  have err := evaluation_bound _ _ z d R C (unit s) hC hD hR (unit_positive _) (table_errors_paid q J k hq) hz
   have hd : Γ ⊢[PRAAx] le d M := le_congr (.eqRefl _) hm.eqSymm (le_succ_self d)
   have hW : Γ ⊢[PRAAx] le (succ d*pw R d) W :=
     le_mul_mono (le_congr hm (.eqRefl _) (le_succ_self M)) (pw_le_pw_exp hR hd)
@@ -156,6 +177,31 @@ theorem scheduled_retimed_error (q J k z : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     le_congr (by ipra_ring) (congrMul (.eqRefl C) (pw_add two (succ k) l).eqSymm)
       (mul_le_mul_left C (mul_le_mul_left (unit (succ k)) (le_trans hW hBin)))
   have study := distance_radius_mono _ _ _ _ _ _ (unit_positive _) (unit_positive _) pay err
-  exact distance_triangle_same _ _ _ _ _ _ (unit_positive _) study (scheduled_value_error q J k z hq hz)
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold C; ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ _ _ _ (unit_positive _) study (scheduled_value_error q J k z hq hz))
+
+theorem scheduled_retimed_error (q J k z : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hz : Γ ⊢[PRAAx] bounded z (succ (anchor J)) one) :
+    Γ ⊢[PRAAx] distanceBounded (evaluate (atSchedule q J k) z) (principalValue q J k z)
+      (retimingCost (anchor J)+one) (unit (succ k)) := by
+  have cost : Γ ⊢[PRAAx] le (num 5) (retimingCost (anchor J)+one) := by
+    unfold retimingCost
+    ipra_le 2*sl (zero_le (monus (anchor J) one))
+  exact GaussianRationalDistanceOrder.distance_radius_mono_same (unit_positive _) cost
+    (scheduled_retimed_error_paid q J k z hq hz)
+
+/-- The retiming cost at the exact original scorer stage fits inside
+`5/(8D)`, independently of the size of the integral Taylor anchor. -/
+theorem scorer_retimed_error (q J D z : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hD : Γ ⊢[PRAAx] le one D)
+    (hz : Γ ⊢[PRAAx] bounded z (succ (anchor J)) one) :
+    let k := PrincipalRightGridFormula.samplingPrecisionT D
+    Γ ⊢[PRAAx] distanceBounded (evaluate (atSchedule q J k) z) (principalValue q J k z)
+      (num 5) (num 8*D) := by
+  let k := PrincipalRightGridFormula.samplingPrecisionT D
+  have budget : Γ ⊢[PRAAx] le (num 8*D) (unit (succ k)) :=
+    le_congr (by ipra_ring) (pw_succ two k).eqSymm
+      (mul_le_mul_right two (RightGridVertexMargin.sampling_precision_payment D))
+  have positive := Common.one_le_mul (num 8) D (Common.one_le_succ (num 7)) hD
+  exact distance_radius_mono_den positive budget (scheduled_retimed_error_paid q J k z hq hz)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorCommonPoleTable
