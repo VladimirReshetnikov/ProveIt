@@ -92,25 +92,22 @@ private theorem leading_l1_bound (q J K : PTm n) (e : Fin n → ℕ)
   rw [hentry]
   exact ((norm_le_norm_sub_add _ _).trans (_root_.add_le_add herr htrue)).trans_eq (_root_.add_comm _ _)
 
-private theorem disk_payment (q J k : PTm n) (e : Fin n → ℕ)
-    (hq : 0 < termValue q e)
-    (h : naturalTerms.Holds (GaussianTaylorSplitCore.status (source q J (succ k)) (horizon q J (succ k)) ≐ one) e) :
-    let C := source q J (succ k)
-    let B := horizon q J (succ k)
+/-- The common rational split schedule pays the disk charge using the
+actual buffer horizon and an L1 bound on its selected leading value. -/
+theorem split_disk_payment_of_lead_bound (q J k C B : PTm n) (e : Fin n → ℕ)
+    (hlen : termValue (succ B) e = terms (termValue q e) (termValue J e) (termValue k e+1))
+    (hℓ : readRational (GaussianRationalL1.qL1 (GaussianTaylorSplitCore.lead C B)) e ≤
+      2*((magnitude (termValue q e) (termValue J e) : ℝ)+1)) :
     readRational (GaussianRationalL1.qL1 (GaussianTaylorSplitCore.lead C B)) e/
       (2 : ℝ)^(termValue (splitStage q J k) e)*
         ((anchor (termValue J e) : ℝ)+1)^(termValue (succ (GaussianTaylorSplitCore.degree C B)) e) ≤
       (1/2 : ℝ)^(termValue k e+1) := by
-  dsimp only
   let p := termValue q e
   let hgt := termValue J e
   let N := terms p hgt (termValue k e+1)
   let r : ℝ := (anchor hgt : ℝ)+1
   let M : ℝ := magnitude p hgt
   let l := termValue (QuarticTaylorBudgets.strictBinaryLength (diskCost q J k)) e
-  let K := succ k
-  let C := source q J K
-  let B := horizon q J K
   have hl := (Nat.lt_pow_succ_log_self (by decide : 1 < (2 : ℕ)) (termValue (diskCost q J k) e)).le
   rw [← QuarticTaylorBudgets.read_strictBinaryLength _ e,read_diskCost] at hl
   have hc : 2*(M+1)*r^N ≤ (2 : ℝ)^l := by
@@ -121,16 +118,10 @@ private theorem disk_payment (q J k : PTm n) (e : Fin n → ℕ)
   have hdeg : termValue (succ (GaussianTaylorSplitCore.degree C B)) e ≤ N := by
     have hd := (holds_le _ _ e).1 (naturalTerms_sound
       (GaussianRationalPolynomialDegree.degree_le (Γ := []) C B) e (by simp))
-    have hlen := StandardArithmetic.eval_eq e (source_length q J K)
-    have hlen' := StandardArithmetic.eval_eq e (PrincipalTaylorScheduledTable.scheduled_length q J K)
-    have hterms := QuarticTaylorBudgets.read_termCountFor q J K e
-    rw [eval_succ] at hlen
-    rw [source,hlen',hterms,eval_succ] at hlen
-    rw [eval_succ]
-    change N = termValue B e+1 at hlen
-    exact (Nat.succ_le_succ hd).trans_eq hlen.symm
+    change termValue (succ B) e = N at hlen
+    rw [← hlen,eval_succ,eval_succ]
+    exact Nat.succ_le_succ hd
   have hr : 1 ≤ r := le_add_of_nonneg_left (Nat.cast_nonneg _)
-  have hℓ := leading_l1_bound q J K e hq h
   have hproduct : readRational (GaussianRationalL1.qL1 (GaussianTaylorSplitCore.lead C B)) e*
       r^(termValue (succ (GaussianTaylorSplitCore.degree C B)) e) ≤ 2^l :=
     (mul_le_mul hℓ (pow_le_pow_right₀ hr hdeg) (pow_nonneg (zero_le_one.trans hr) _)
@@ -144,6 +135,21 @@ private theorem disk_payment (q J k : PTm n) (e : Fin n → ℕ)
   apply (div_le_div_iff₀ (by positivity) (by positivity)).2
   rw [_root_.one_mul]
   exact (mul_le_mul_of_nonneg_right hproduct (by positivity)).trans_eq (_root_.mul_comm _ _)
+
+private theorem disk_payment (q J k : PTm n) (e : Fin n → ℕ)
+    (hq : 0 < termValue q e)
+    (h : naturalTerms.Holds (GaussianTaylorSplitCore.status (source q J (succ k)) (horizon q J (succ k)) ≐ one) e) :
+    let C := source q J (succ k)
+    let B := horizon q J (succ k)
+    readRational (GaussianRationalL1.qL1 (GaussianTaylorSplitCore.lead C B)) e/
+      (2 : ℝ)^(termValue (splitStage q J k) e)*
+        ((anchor (termValue J e) : ℝ)+1)^(termValue (succ (GaussianTaylorSplitCore.degree C B)) e) ≤
+      (1/2 : ℝ)^(termValue k e+1) := by
+  have hs := StandardArithmetic.eval_eq e (source_length (Γ := []) q J (succ k))
+  have ht := StandardArithmetic.eval_eq e (PrincipalTaylorScheduledTable.scheduled_length (Γ := []) q J (succ k))
+  have hlen := hs.symm.trans ht
+  rw [QuarticTaylorBudgets.read_termCountFor,eval_succ] at hlen
+  exact split_disk_payment_of_lead_bound q J k _ _ e hlen (leading_l1_bound q J (succ k) e hq h)
 
 private theorem holds_one (u : PTm n) (e : Fin n → ℕ) :
     naturalTerms.Holds (u ≐ one) e ↔ termValue u e = 1 := Iff.rfl
