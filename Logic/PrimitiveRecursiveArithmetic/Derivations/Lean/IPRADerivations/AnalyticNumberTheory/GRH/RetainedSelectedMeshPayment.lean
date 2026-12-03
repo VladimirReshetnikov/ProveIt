@@ -41,7 +41,7 @@ def meshNumerator (y h q ordinal J k H B D : PTm n) : PTm n :=
   let R := roots (sndT T) q (fstT T) J k
   horizontalNumerator y h R B+leftNumeratorBudget y h J R D+rightNumerator y h q ordinal J k H R
 
-private theorem kernel_power_bounds (y h : ℕ) :
+theorem kernel_power_bounds (y h : ℕ) :
     let Y := (y+h : ℕ)
     let Z := (Y : ℝ)+1
     ((Y : ℝ)^3+(y : ℝ)^3 ≤ 2*Z^3) ∧ ((Y : ℝ)^4+(y : ℝ)^4 ≤ 2*Z^4) := by
