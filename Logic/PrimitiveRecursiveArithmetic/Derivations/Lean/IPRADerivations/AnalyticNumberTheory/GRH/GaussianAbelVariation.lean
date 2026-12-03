@@ -35,14 +35,14 @@ ipra_subst prefixRadius [Syn.subst_shift, Syn.shift_subst]
 def weightDifference (g : PTm 2) : PTm 2 :=
   qsub g (inst2 g (succ (var 0)) (var 1))
 
-private theorem weight_at (g : PTm 2) (i x : PTm n) :
+theorem weight_at (g : PTm 2) (i x : PTm n) :
     inst2 (weightDifference g) i x = qsub (inst2 g i x) (inst2 g (succ i) x) := by
   change Syn.subst ![i,x] (weightDifference g) = _
   simp only [weightDifference, subst_qsub, subst_inst2, ConciseIPRA.PTm.subst_succ,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   rfl
 
-private theorem prefix_at (c : PTm 2) (N x R E i : PTm n)
+theorem prefix_at (c : PTm 2) (N x R E i : PTm n)
     (h : Γ ⊢[PRAAx] prefixRadius c N x R E) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] bounded (sum c (succ i) x) R E := by
   have rule : Γ ⊢[PRAAx] lt i N ⟶ bounded (sum c (succ i) x) R E := by
