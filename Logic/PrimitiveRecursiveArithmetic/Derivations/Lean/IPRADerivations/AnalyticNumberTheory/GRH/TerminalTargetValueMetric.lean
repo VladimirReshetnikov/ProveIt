@@ -48,7 +48,7 @@ theorem value_metric_different (W p q i j : PTm k) (h : Γ ⊢[PRAAx] neg (p ≐
 def rationalWeylMetric (G : Matrix (Fin s) (Fin s) ℚ) : PTm k :=
   vectorCode fun i => vectorCode fun j => rationalCode (G i j)
 
-private theorem rational_weyl_metric_at (G : Matrix (Fin s) (Fin s) ℚ) (i j : Fin s) :
+theorem rational_weyl_metric_at (G : Matrix (Fin s) (Fin s) ℚ) (i j : Fin s) :
     ([] : List (Fm PTm k)) ⊢[PRAAx] cell (rationalWeylMetric G) (num i.val) (num j.val) ≐
       rationalCode (G i j) := by
   unfold rationalWeylMetric
