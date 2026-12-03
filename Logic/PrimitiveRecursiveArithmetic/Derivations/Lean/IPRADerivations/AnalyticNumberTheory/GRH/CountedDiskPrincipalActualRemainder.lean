@@ -2,6 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.CountedDiskPrincipalRemainderUpp
 import IPRADerivations.AnalyticNumberTheory.GRH.CountedDiskMercatorPhysicalQuery
 import IPRADerivations.AnalyticNumberTheory.GRH.CountedDiskPrincipalSelectedFactors
 import IPRADerivations.AnalyticNumberTheory.GRH.CountedDiskPrincipalSplitCenter
+import IPRADerivations.AnalyticNumberTheory.GRH.CountedDiskPrincipalSelectedMargin
+import IPRADerivations.AnalyticNumberTheory.GRH.CountedDiskUnitCenteredMean
 
 /-! # The literal returned principal remainder at the report scale -/
 
@@ -16,7 +18,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianRationalHorner (evaluate qzero canonical)
 open GaussianRationalMetric (bounded)
 open GaussianRationalLowerBounds (lower lower_congr)
-open GaussianCoefficientNameBounds (unit)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open CountedDiskBlaschkeRemainderPolynomial (remainderBuffer denominatorBuffer remainder_factorization)
 open CountedDiskBlaschkeCount (remainder_center_lower)
 open CountedDiskPrincipalSelectedFactors
@@ -25,15 +27,22 @@ open CountedDiskPrincipalSelectedFactors
 open CountedDiskPrincipalNormalizedRoots (packet chartLeading)
 open CountedDiskPrincipalSplitCenter (reference_center_lower report_split_success)
 open CountedDiskPrincipalSplitChart (reference reportSplitStage splitDegree)
-open CountedDiskPrincipalTaylorChart (vertexCenter)
+open CountedDiskPrincipalTaylorChart (vertexCenter vertexQuery vertex_query_bound)
 open CountedDiskRemainderNormMargin (normalization)
 open CountedDiskPrincipalRemainderUpperTransfer (report_remainder_lower)
 open CountedDiskMercatorPhysicalQuery (queryInput query_input_bound query_readback)
 open CountedDiskCauchyUnitCircle (unitCircleCap)
-open OneSidedReportScaleTerms (reportJT)
+open CountedDiskUnitCenteredMean (center_upper)
+open OneSidedReportScaleTerms (reportJT reportLT)
 open CountedGridResolutionTerm (resolutionT majorantT)
-open PrincipalRightGridFormula (denominatorT)
+open PrincipalRightGridFormula (firstT denominatorT denominator_positive denominator_le_of_active)
 open PrincipalTaylorPrescribedBudget (majorantBits)
+open PrincipalTaylorPrescribedAgreement (report_length_paid)
+open CountedDiskPrincipalReportMargin (separationPrecision)
+open CountedDiskRationalBlaschkeProduct (rootGuard)
+open PrincipalTaylorActiveAgreement (sample)
+open QuadraticRightBoxGrid (centeredVertex)
+open CountedDiskPrincipalSelectedMargin (report_raw_margin)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -122,5 +131,36 @@ theorem actual_report_margin (q y L j w : PTm n)
       evaluate G w := by
     ipra_congr (evaluate (var 0) (var 1) : PTm 2) with [.eqRefl _,query_readback w hw]
   exact lower_congr ev (.eqRefl _) (.eqRefl _) out
+
+/-- Feed the actual active vertex to the original raw margin receiver. -/
+theorem actual_raw_margin (q N y i j : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 100) N)
+    (hy : Γ ⊢[PRAAx] le (num 100) y) :
+    let J := reportJT q y
+    let L := reportLT N
+    let H := J+num 8
+    let D := resolutionT q L H
+    let S := denominatorT q L H D
+    let t := reportSplitStage q J L
+    let c := vertexCenter J S H j
+    let R := selectedRoots q J t c
+    let G := remainder q J t c
+    let M := majorantT q H
+    (Γ ⊢[PRAAx] le (firstT q L H D) i) →
+    (Γ ⊢[PRAAx] le i (two*S)) →
+    (Γ ⊢[PRAAx] le j (two*H*S)) →
+    (Γ ⊢[PRAAx] rootGuard R (length R) (vertexQuery S i) (unit (separationPrecision L))) →
+    (Γ ⊢[PRAAx] unitCircleCap G M) →
+    (Γ ⊢[PRAAx] lower (sample q J L i S j (S*H) S (centeredVertex J S H i j)) (num 23) (num 16*D)) := by
+  intro J L H D S t c R G M hl hr hj hsep hcap
+  have hL : Γ ⊢[PRAAx] le (num 8) L := report_length_paid N hN
+  have hS : Γ ⊢[PRAAx] le one S :=
+    denominator_positive q L H D hq (le_trans (Common.one_le_succ (num 7)) hL) (unit_positive _)
+  have w : Γ ⊢[PRAAx] canonical (vertexQuery S i) := GaussianRationalHorner.qmul_canonical _ _
+  have bw := vertex_query_bound S i hS (denominator_le_of_active q L H D i hl) hr
+  have margin := actual_report_margin q y L j (vertexQuery S i) hq hy hL w bw hj hcap
+  have budget := (GaussianRootSchedule.binary_length_correct (Γ := Γ) (two*M)).andE₁
+  have atCenter := center_upper G _ M (remainder_length q J t c) hcap
+  exact report_raw_margin q N y i j M hq hN hl hr hj hsep atCenter budget margin
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalActualRemainder

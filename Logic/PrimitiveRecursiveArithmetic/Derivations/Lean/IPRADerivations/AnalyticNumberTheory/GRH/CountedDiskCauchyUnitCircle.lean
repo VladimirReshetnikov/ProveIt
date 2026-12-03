@@ -35,6 +35,16 @@ def unitCircleCap (G M : PTm n) : Fm PTm n :=
 
 ipra_subst unitCircleCap [subst_canonical,Syn.subst_shift,Syn.shift_subst]
 
+/-- Instantiate the uniform cap at one original canonical unit query. -/
+theorem unit_cap_at (G M z : PTm n) (h : Γ ⊢[PRAAx] unitCircleCap G M)
+    (hu : Γ ⊢[PRAAx] canonical z ⋏ qnormSq z ≐ fraction one one) :
+    Γ ⊢[PRAAx] bounded (evaluate G z) M one := by
+  have rule : Γ ⊢[PRAAx] (canonical z ⋏ qnormSq z ≐ fraction one one) ⟶ bounded (evaluate G z) M one := by
+    simpa only [unitCircleCap,Fm.subst_imp,Fm.subst_and,Fm.subst_eq,subst_canonical,subst_bounded,
+      subst_evaluate,subst_qnormSq,subst_fraction,
+      Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,PTm.subst_succ,PTm.subst_zero] using h.allE z
+  exact rule.impE hu
+
 theorem cap_on_circle (G M a T : PTm n) (h : Γ ⊢[PRAAx] unitCircleCap G M) :
     Γ ⊢[PRAAx] circleCap G a T M := by
   refine .allI (.impI ?_)
@@ -51,11 +61,7 @@ theorem cap_on_circle (G M a T : PTm n) (h : Γ ⊢[PRAAx] unitCircleCap G M) :
     simpa only [Δ,A,Syn.shift,subst_sampleCount] using (Prf.hyp0 : Δ ⊢[PRAAx] _)
   have unit : Δ ⊢[PRAAx] canonical z ⋏ qnormSq z ≐ fraction one one :=
     orbit_entry_unit _ _ _ index (GaussianRationalDyadicOrbit.rotation_unit A P)
-  have useCap : Δ ⊢[PRAAx] (canonical z ⋏ qnormSq z ≐ fraction one one) ⟶ bounded (evaluate C z) E one := by
-    simpa only [unitCircleCap,Fm.subst_imp,Fm.subst_and,Fm.subst_eq,subst_canonical,subst_bounded,
-      subst_evaluate,subst_qnormSq,subst_fraction,
-      Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,PTm.subst_succ,PTm.subst_zero] using h'.allE z
-  simpa only [Δ,C,E,z,Z,A,P,Syn.shift,subst_samples] using useCap.impE unit
+  simpa only [Δ,C,E,z,Z,A,P,Syn.shift,subst_samples] using unit_cap_at C E z h' unit
 
 /-- Transfer the unit-circle cap to the actual inward orbit after
 multiplying its radius by 14/15. -/
