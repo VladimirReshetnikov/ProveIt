@@ -135,22 +135,29 @@ theorem weighted_phase_adjacent (K p q a b tpos tneg den n R : PTm k)
   exact distance_congr (.eqRefl _) (.eqRefl _) (by dsimp only [drop, w, D, A]; ipra_ring) (.eqRefl _)
     (distance_triangle_same _ _ _ _ _ _ hUD varyPhase sameDen)
 
-/-- With `a/b ≥ 1/2`, the literal root weight above `2^(2t)` is at most `2^-t` after normalization. -/
-theorem weight_half_plane_decay (K a b n t : PTm k) (hb : Γ ⊢[PRAAx] le one b)
-    (hab : Γ ⊢[PRAAx] le b (two*a)) (hn : Γ ⊢[PRAAx] le (unit (two*t)) n) :
+/-- At `n ≥ 2^(d*t)`, the literal normalized weight is at most
+`2^(-t)` when `b ≤ d*a`. -/
+theorem weight_relative_decay (K a b n d t : PTm k) (hb : Γ ⊢[PRAAx] le one b)
+    (hab : Γ ⊢[PRAAx] le b (d*a)) (hn : Γ ⊢[PRAAx] le (unit (d*t)) n) :
     Γ ⊢[PRAAx] le (unit t*rootWeight K a b n) (unit K) := by
   let w := rootWeight K a b n
   let S := unit t
-  have exps : Γ ⊢[PRAAx] le (t*b) ((two*t)*a) :=
+  have exps : Γ ⊢[PRAAx] le (t*b) ((d*t)*a) :=
     le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left t hab)
   have small : Γ ⊢[PRAAx] le (pw S b) (pw n a) :=
-    le_trans (le_congr (pw_pow two t b).eqSymm (pw_pow two (two*t) a).eqSymm
+    le_trans (le_congr (pw_pow two t b).eqSymm (pw_pow two (d*t) a).eqSymm
       (pw_le_pw_exp (le_succ_self one) exps)) (pw_le_pw a hn)
   have test : Γ ⊢[PRAAx] le (pw (S*w) b) (pw (unit K) b) :=
     le_congr ((pw_mul_bases S w b).eqTrans (mul_comm _ _)).eqSymm (pw_pow two K b).eqSymm
       (le_trans (mul_le_mul_left (pw w b) small) (rw_spec_le K a b n hb))
   have bs := Common.pos_of_one_le hb
   exact PowerCleared.pw_le_cancel (le_congr (congrAp2 powF bs (.eqRefl _)) (congrAp2 powF bs (.eqRefl _)) test)
+
+/-- With `a/b ≥ 1/2`, the literal root weight above `2^(2t)` is at most `2^-t` after normalization. -/
+theorem weight_half_plane_decay (K a b n t : PTm k) (hb : Γ ⊢[PRAAx] le one b)
+    (hab : Γ ⊢[PRAAx] le b (two*a)) (hn : Γ ⊢[PRAAx] le (unit (two*t)) n) :
+    Γ ⊢[PRAAx] le (unit t*rootWeight K a b n) (unit K) :=
+  weight_relative_decay K a b n two t hb hab hn
 
 /-- On the half-plane dyadic clock the actual weighted phase is at most `3·2^-t`. -/
 theorem weighted_phase_half_plane (K p a b tpos tneg den n t : PTm k)
@@ -160,6 +167,41 @@ theorem weighted_phase_half_plane (K p a b tpos tneg den n t : PTm k)
   bounded_radius_mono _ _ _ _ _ (unit_positive K) (unit_positive t)
     (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 3) (weight_half_plane_decay K a b n t hb hab hn)))
     (weighted_phase_bound K p a b tpos tneg den n h)
+
+/-- On a geometric shell above `B = 2^(d*t)`, the adjacent error is
+the cleared root drop times `3/2^K`, plus `9R/(2^t*B)` and the phase
+rounding allowance `2/2^(p+t)`. -/
+theorem weighted_phase_geometric_shell (K p a b tpos tneg den n R d t : PTm k)
+    (h : Γ ⊢[PRAAx] ComplexPhase.source n den)
+    (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one) (hRn : Γ ⊢[PRAAx] le R n)
+    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a)) (hn : Γ ⊢[PRAAx] le (unit (d*t)) n) :
+    let T := unit t
+    let B := unit (d*t)
+    let U := unit K
+    let V := unit p
+    let E := T*B*V
+    let drop := monus (rootWeight K a b n) (rootWeight K a b (succ n))
+    Γ ⊢[PRAAx] distanceBounded (weightedPhase K p a b tpos tneg den (succ n))
+      (weightedPhase K p a b tpos tneg den n) (num 3*drop*E+U*(num 9*R*V+two*B)) (U*E) := by
+  dsimp only
+  let T := unit t
+  let B := unit (d*t)
+  let U := unit K
+  let V := unit p
+  let w := rootWeight K a b (succ n)
+  have hT := unit_positive (Γ := Γ) t
+  have hB := unit_positive (Γ := Γ) (d*t)
+  have hU := unit_positive (Γ := Γ) K
+  have hV := unit_positive (Γ := Γ) p
+  have decay : Γ ⊢[PRAAx] le (T*w) U :=
+    weight_relative_decay K a b (succ n) d t hb hab (le_trans hn (le_succ_self n))
+  have decayB := Common.mul_le_mul hn decay
+  apply distance_radius_mono _ _ _ _ _ _
+    (positive_product _ _ hU (positive_product _ _ (positive_product _ _ h.andE₁ hV) hV))
+    (positive_product _ _ hU (positive_product _ _ (positive_product _ _ hT hB) hV)) _
+    (weighted_phase_adjacent K p p a b tpos tneg den n R h hR hRn)
+  let natCast := fun x => Groth.ι (IPRA.Q.mk Γ x)
+  ipra_le 9*natCast U*natCast R*(natCast V)^3*sl decayB + 2*natCast U*natCast n*natCast B*(natCast V)^2*sl decay
 
 /-- On a dyadic shell the adjacent error is the cleared root drop times `3/2^K`,
 plus `9R/2^(3t)` and the phase rounding allowance `2/2^(p+t)`. -/
@@ -176,23 +218,20 @@ theorem weighted_phase_shell (K p a b tpos tneg den n R t : PTm k)
       (weightedPhase K p a b tpos tneg den n) (num 3*drop*E+U*(num 9*R*V+two*T*T)) (U*E) := by
   dsimp only
   let T := unit t
+  let B := unit (two*t)
   let U := unit K
   let V := unit p
-  let w := rootWeight K a b (succ n)
-  have hT := unit_positive (Γ := Γ) t
-  have hU := unit_positive (Γ := Γ) K
-  have hV := unit_positive (Γ := Γ) p
-  have square : Γ ⊢[PRAAx] T*T ≐ unit (two*t) :=
+  let drop := monus (rootWeight K a b n) (rootWeight K a b (succ n))
+  have square : Γ ⊢[PRAAx] T*T ≐ B :=
     (pw_add two t t).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl _))
-  have hT2 := le_congr square.eqSymm (.eqRefl _) hn
-  have decay : Γ ⊢[PRAAx] le (T*w) U :=
-    weight_half_plane_decay K a b (succ n) t hb hab (le_trans hn (le_succ_self n))
-  have decay3 := Common.mul_le_mul hT2 decay
-  apply distance_radius_mono _ _ _ _ _ _
-    (positive_product _ _ hU (positive_product _ _ (positive_product _ _ h.andE₁ hV) hV))
-    (positive_product _ _ hU (positive_product _ _ (positive_product _ _ (positive_product _ _ hT hT) hT) hV)) _
-    (weighted_phase_adjacent K p p a b tpos tneg den n R h hR hRn)
-  let natCast := fun x => Groth.ι (IPRA.Q.mk Γ x)
-  ipra_le 9*natCast U*natCast R*(natCast V)^3*sl decay3 + 2*natCast U*natCast n*(natCast T)^2*(natCast V)^2*sl decay
+  have scaleEq : Γ ⊢[PRAAx] T*B*V ≐ T*T*T*V :=
+    (congrMul (congrMul (.eqRefl _) square.eqSymm) (.eqRefl _)).eqTrans (by ipra_ring)
+  have rowEq : Γ ⊢[PRAAx] two*B ≐ two*T*T :=
+    (congrMul (.eqRefl _) square.eqSymm).eqTrans (by ipra_ring)
+  exact distance_congr (.eqRefl _) (.eqRefl _)
+    (congrAdd (congrMul (.eqRefl (num 3*drop)) scaleEq)
+      (congrMul (.eqRefl U) (congrAdd (.eqRefl (num 9*R*V)) rowEq)))
+    (congrMul (.eqRefl U) scaleEq)
+    (weighted_phase_geometric_shell K p a b tpos tneg den n R two t h hR hRn hb hab hn)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexQuarticVariation

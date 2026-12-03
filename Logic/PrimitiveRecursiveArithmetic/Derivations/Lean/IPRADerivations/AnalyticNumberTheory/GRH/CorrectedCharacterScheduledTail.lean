@@ -49,6 +49,27 @@ theorem literal_cycle_correction_bound (q ordinal u : PTm n)
 
 /-- The checked corrected cutoff bound with the actual retained table
 and the exact modulus-dependent root precision. -/
+theorem literal_retained_window_geometric (J L q ordinal u K p a b tpos tneg den R d t S : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hOrdinal : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a)) (hd : Γ ⊢[PRAAx] le one den)
+    (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
+    (hRs : Γ ⊢[PRAAx] le R (q*J)) (ht : Γ ⊢[PRAAx] le (unit (d*t)) (q*J))
+    (hL : Γ ⊢[PRAAx] le (q*L) (S*unit (d*t))) (hP : Γ ⊢[PRAAx] le (d*t) p) :
+    let T := entry (block q) ordinal
+    let c := cycleSamplePrecision q u
+    let cap := two*(q*(pw (num 3) (num 8)+one))
+    Γ ⊢[PRAAx] bounded
+      (qsub (finiteValue (q*J+q*L) (sndT T) q (fstT T) c K p a b tpos tneg den)
+        (finiteValue (q*J) (sndT T) q (fstT T) c K p a b tpos tneg den))
+      (cap*(num 3+S*(num 9*R+two))) (unit t) :=
+  CorrectedCharacterWeightedTail.retained_aligned_window_geometric J L q ordinal
+    (cycleSamplePrecision q u) K p a b tpos tneg den R d t one (correctionDenominator q u) S
+    hq hOrdinal (correction_denominator_positive q u hq)
+    (correction_denominator_positive q u hq) (literal_cycle_correction_bound q ordinal u hq hOrdinal)
+    hb hab hd hR hRs ht hL hP
+
+/-- The checked corrected cutoff bound with the actual retained table
+and the exact modulus-dependent root precision. -/
 theorem literal_retained_window_dyadic (J L q ordinal u K p a b tpos tneg den R t S : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hOrdinal : Γ ⊢[PRAAx] lt ordinal (count q))
     (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (two*a)) (hd : Γ ⊢[PRAAx] le one den)
@@ -62,11 +83,8 @@ theorem literal_retained_window_dyadic (J L q ordinal u K p a b tpos tneg den R 
       (qsub (finiteValue (q*J+q*L) (sndT T) q (fstT T) c K p a b tpos tneg den)
         (finiteValue (q*J) (sndT T) q (fstT T) c K p a b tpos tneg den))
       (cap*(num 3+S*(num 9*R+two))) (unit t) :=
-  CorrectedCharacterWeightedTail.retained_aligned_window_dyadic J L q ordinal
-    (cycleSamplePrecision q u) K p a b tpos tneg den R t one (correctionDenominator q u) S
-    hq hOrdinal (correction_denominator_positive q u hq)
-    (correction_denominator_positive q u hq) (literal_cycle_correction_bound q ordinal u hq hOrdinal)
-    hb hab hd hR hRs ht hL hP
+  literal_retained_window_geometric J L q ordinal u K p a b tpos tneg den R two t S
+    hq hOrdinal hb hab hd hR hRs ht hL hP
 
 def tableData (T q K p a b tpos tneg den : PTm n) : PTm n :=
   pairT (pairT q T) (ComplexQuarticEvaluator.data K p zero a b tpos tneg den)
@@ -218,6 +236,48 @@ theorem literal_corrected_raw_cutoff_distance (start N q ordinal u K p a b tpos 
       (correction_denominator_positive q u hq) hd (literal_cycle_correction_bound q ordinal u hq hOrdinal))
 
 set_option maxHeartbeats 300000 in
+/-- The raw literal evaluator inherits the geometric band estimate at a common
+root clock covering both the band scale and the requested dyadic decay. -/
+theorem literal_raw_window_geometric (J L q ordinal u K p a b tpos tneg den R d t S : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hOrdinal : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a)) (hd : Γ ⊢[PRAAx] le one den)
+    (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
+    (hRs : Γ ⊢[PRAAx] le R (q*J)) (ht : Γ ⊢[PRAAx] le (unit (d*t)) (q*J))
+    (hL : Γ ⊢[PRAAx] le (q*L) (S*unit (d*t))) (hP : Γ ⊢[PRAAx] le (d*t) p)
+    (hClock : Γ ⊢[PRAAx] le ((d+one)*t) u) :
+    let T := entry (block q) ordinal
+    let c := cycleSamplePrecision q u
+    let cap := two*(q*(pw (num 3) (num 8)+one))
+    Γ ⊢[PRAAx] bounded
+      (qsub (rawFiniteValue (q*J+q*L) (sndT T) q (fstT T) c K p a b tpos tneg den)
+        (rawFiniteValue (q*J) (sndT T) q (fstT T) c K p a b tpos tneg den))
+      (cap*(num 3+S*(num 9*R+two))+num 3*S) (unit t) := by
+  dsimp only
+  let F := correctionDenominator q u
+  let z := GaussianRationalHorner.qzero (n := n)
+  have hF := correction_denominator_positive q u hq
+  have hT := unit_positive (Γ := Γ) t
+  have hpow : Γ ⊢[PRAAx] unit (d*t)*unit t ≐ unit ((d+one)*t) :=
+    (pw_add two (d*t) t).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl _))
+  have hPowLe : Γ ⊢[PRAAx] le (unit (d*t)*unit t) (unit u) :=
+    le_congr hpow.eqSymm (.eqRefl _) (GaussianExponentialReference.unit_monotone hClock)
+  have strong : Γ ⊢[PRAAx] le ((num 3*(q*L))*unit t) ((num 3*S)*F) := by
+    have hQN : Γ ⊢[PRAAx] le (unit u) F :=
+      le_congr (one_mul (unit u)) (.eqRefl _) (mul_le_mul_right (unit u) hq)
+    exact le_trans (le_congr (by ipra_ring) (by ipra_ring)
+      (Common.mul_le_mul (le_refl (num 3)) (mul_le_mul_right (unit t) hL)))
+      (mul_le_mul_left (num 3*S) (le_trans hPowLe hQN))
+  have correction := literal_corrected_raw_cutoff_distance (q*J) (q*L) q ordinal u K p a b tpos tneg den hq hOrdinal hd
+  have er := GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _ hF hT strong correction
+  have norm := literal_retained_window_geometric J L q ordinal u K p a b tpos tneg den R d t S
+    hq hOrdinal hb hab hd hR hRs ht hL hP
+  have dc := (GaussianReconstructionRoots.distance_zero_iff _ _ _ hT).iffMpr norm
+  exact (GaussianReconstructionRoots.distance_zero_iff _ _ _ hT).iffMp
+    (distance_congr (.eqRefl _) (.eqRefl _) (add_comm _ _) (.eqRefl _)
+      (GaussianRationalDistanceOrder.distance_triangle_same _ _ z _ _ _ hT
+        (GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ hT er) dc))
+
+set_option maxHeartbeats 300000 in
 /-- The raw literal evaluator inherits the dyadic band estimate at a common
 root clock that pays three times the band exponent. -/
 theorem literal_raw_window_dyadic (J L q ordinal u K p a b tpos tneg den R t S : PTm n)
@@ -233,30 +293,8 @@ theorem literal_raw_window_dyadic (J L q ordinal u K p a b tpos tneg den R t S :
     Γ ⊢[PRAAx] bounded
       (qsub (rawFiniteValue (q*J+q*L) (sndT T) q (fstT T) c K p a b tpos tneg den)
         (rawFiniteValue (q*J) (sndT T) q (fstT T) c K p a b tpos tneg den))
-      (cap*(num 3+S*(num 9*R+two))+num 3*S) (unit t) := by
-  dsimp only
-  let F := correctionDenominator q u
-  let z := GaussianRationalHorner.qzero (n := n)
-  have hF := correction_denominator_positive q u hq
-  have hT := unit_positive (Γ := Γ) t
-  have hpow : Γ ⊢[PRAAx] unit (two*t)*unit t ≐ unit (num 3*t) :=
-    (pw_add two (two*t) t).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl _))
-  have hPowLe : Γ ⊢[PRAAx] le (unit (two*t)*unit t) (unit u) :=
-    le_congr hpow.eqSymm (.eqRefl _) (GaussianExponentialReference.unit_monotone hClock)
-  have strong : Γ ⊢[PRAAx] le ((num 3*(q*L))*unit t) ((num 3*S)*F) := by
-    have hQN : Γ ⊢[PRAAx] le (unit u) F :=
-      le_congr (one_mul (unit u)) (.eqRefl _) (mul_le_mul_right (unit u) hq)
-    exact le_trans (le_congr (by ipra_ring) (by ipra_ring)
-      (Common.mul_le_mul (le_refl (num 3)) (mul_le_mul_right (unit t) hL)))
-      (mul_le_mul_left (num 3*S) (le_trans hPowLe hQN))
-  have correction := literal_corrected_raw_cutoff_distance (q*J) (q*L) q ordinal u K p a b tpos tneg den hq hOrdinal hd
-  have er := GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _ hF hT strong correction
-  have norm := literal_retained_window_dyadic J L q ordinal u K p a b tpos tneg den R t S
-    hq hOrdinal hb hab hd hR hRs ht hL hP
-  have dc := (GaussianReconstructionRoots.distance_zero_iff _ _ _ hT).iffMpr norm
-  exact (GaussianReconstructionRoots.distance_zero_iff _ _ _ hT).iffMp
-    (distance_congr (.eqRefl _) (.eqRefl _) (add_comm _ _) (.eqRefl _)
-      (GaussianRationalDistanceOrder.distance_triangle_same _ _ z _ _ _ hT
-        (GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ hT er) dc))
+      (cap*(num 3+S*(num 9*R+two))+num 3*S) (unit t) :=
+  literal_raw_window_geometric J L q ordinal u K p a b tpos tneg den R two t S
+    hq hOrdinal hb hab hd hR hRs ht hL hP (le_congr (by ipra_ring) (.eqRefl _) hClock)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CorrectedCharacterScheduledTail
