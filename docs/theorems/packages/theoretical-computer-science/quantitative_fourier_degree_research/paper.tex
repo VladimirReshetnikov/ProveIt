@@ -1,0 +1,291 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.02in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Quantitative Fourier-degree violations}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}\newcommand{\Pp}{\mathbb P}\newcommand{\Var}{\operatorname{Var}}\newcommand{\ind}{\mathbf 1}\newcommand{\RR}{\mathbb R}\newcommand{\degc}{\operatorname{deg}}
+\newcommand{\Mdim}{\mathcal M}
+\title{\textbf{Quantitative Violations of the Square-Root Fourier Degree Bound}\\[4pt]\large Fixed-batch amplification and a two-parameter dimension--degree law}
+\author{AI-assisted research note}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The recently reported disproof of the Gopalan--Servedio square-root bound constructs finite observations with arbitrarily large variance-to-degree ratio, but its batch sizes are chosen successively by qualitative central limit arguments. We give a uniform, quantitative amplification of that mechanism. Explicit constants $B>1$, $a>1$ and $r>1$ yield observations on $(Br)^k$ bits with cell degree at most $B^k$, retained variance at least $(Ba)^k$, and standardized fourth moment at most $8$. In particular, writing $\mathcal M(d,n)$ for the largest signed first-level Fourier sum of a Boolean function of degree at most $d$ on $n$ bits, we prove for every $n\ge d\ge1$
+\[
+ \mathcal M(d,n)\ge \tfrac16\sqrt d\,\min\{d^\varepsilon,(n/d)^\kappa\},
+ \qquad \varepsilon=\frac{\log a}{2\log B}>0,\quad
+ \kappa=\frac{\log a}{2\log r}>0.
+\]
+The same lower bound, up to a constant, holds at exact degree $d\ge3$. Thus along any sequence with $d\to\infty$, unbounded normalized violations are possible precisely when the dimension-to-degree budget ratio tends to infinity. The proof gives a certified, though extremely small, positive power exponent and an explicit polynomial dimension bound for a prescribed violation factor. No unverified recent theorem is necessary once the reporting construction is proved; the only quantitative external input is the classical Berry--Esseen theorem. We distinguish these refinements from two existing ProveIt notes on biased-coin testing.
+\end{abstract}
+
+\section{Statements and relation to the catalog}
+For $f:\{-1,1\}^n\to\{-1,1\}$ write $\widehat f(S)=\E[f(X)\prod_{i\in S}X_i]$, where $X$ is uniform. Its degree is its exact real multilinear degree, and put
+\[
+ L(f)=\sum_i\widehat f(\{i\})=\E\left[f(X)\sum_i X_i\right],\qquad
+ \Mdim(d,n)=\max_{\degc(f)\le d}L(f).
+\]
+Sign changes of coordinates show that maximizing the signed sum or the sum of absolute singleton coefficients gives the same value. The general bounds $L(f)\le \sqrt n$ and $L(f)\le\degc(f)$ follow respectively from Cauchy--Schwarz and the total-influence bound: $|\widehat f(\{i\})|\le\operatorname{Inf}_i(f)$ and $\sum_i\operatorname{Inf}_i(f)=\sum_S|S|\widehat f(S)^2\le\degc(f)$.
+
+OpenAI family 192 \cite{openai192} establishes that $L(f)/\sqrt{\degc(f)}$ is unbounded. Its finite-observation proof uses an exceptional reporting cell, with a cancellation identity that saves one coordinate in the degree count. It transfers a Gaussian gain to finite scores by a qualitative CLT. The paper explicitly does not give useful growth estimates for the dimension or the copy counts. The two local catalog packages \cite{coin,stat} already establish a nonquantitative biased-coin degree exponent, recursive Boolean amplification, sequential simulation lower bounds, and an explicit information-rich 20-bit partition. We do not claim those results anew.
+
+Our extension is a single quantitative observation compiler with a fixed copy count at every stage, plus a joint lower envelope in the dimension and degree. All constants below are rational or given by logarithms of specified positive rational numbers. Their magnitude is deliberately conservative; this is not a search for a minimal witness.
+
+\begin{definition}[Constants]\label{def:constants}
+Set
+\begin{align*}
+ m&=2^{48}+1, & h&=2^{-68}, & R&=11, & M&=2^{2020},\\
+ \eta&=2^{-241m-1}, & B&=mM, & r&=1+1/m, & a&=1+\eta/m,\\
+ \varepsilon&=\frac{\log a}{2\log B}, &&&
+ \kappa&=\frac{\log a}{2\log r}.
+\end{align*}
+All logarithms are natural. In particular $0<\varepsilon,\kappa<1/2$.
+\end{definition}
+
+\begin{theorem}[Two-parameter lower bound]\label{thm:main}
+For all integers $1\le d\le n$, there is a Boolean function on $n$ bits with degree at most $d$ such that
+\begin{equation}\label{eq:main}
+ L(f)\ge\frac16\sqrt d\min\left\{d^\varepsilon,(n/d)^\kappa\right\}.
+\end{equation}
+For $n\ge d\ge3$, the same conclusion holds with degree exactly $d$ and constant $1/24$ in place of $1/6$. One may in particular take
+\begin{equation}\label{eq:tiny}
+ \varepsilon>2^{-(241m+64)},\qquad \kappa>2^{-(241m+3)}.
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Exact qualitative boundary]\label{cor:boundary}
+For every sequence of integer budgets $n_j\ge d_j\ge1$,
+\[
+ \frac{\Mdim(d_j,n_j)}{\sqrt{d_j}}\longrightarrow\infty
+ \quad\Longleftrightarrow\quad d_j\longrightarrow\infty
+ \ \text{and}\ n_j/d_j\longrightarrow\infty.
+\]
+The equivalence also holds for exact degree once $d_j\ge3$ eventually. In particular, no matter how slowly $n_j/d_j$ tends to infinity, the best normalized ratio tends to infinity. For every fixed $\theta>0$ there is an explicit positive power improvement on $\sqrt d$ in dimension $\lceil d^{1+\theta}\rceil$ (take exponent $\min\{\varepsilon,\theta\kappa\}$).
+\end{corollary}
+
+The upper direction follows from $\Mdim(d,n)/\sqrt d\le\min\{\sqrt d,\sqrt{n/d}\}$. The lower direction will follow from Theorem~\ref{thm:main}. Note the distinction between this qualitative boundary and a sharp value for either exponent: the latter is not claimed.
+
+\section{A fixed reporting rule and its exact gain}
+\label{sec:report}
+For a finite observation $F$ of $N$ independent fair signs, write
+\[
+ H_N=\sum_{j=1}^N X_j,\qquad T_F=\E[H_N\mid F],\qquad v(F)=\E T_F^2.
+\]
+Its cell degree is the largest degree of its output indicators. Any function of its finite output has degree at most the cell degree. For independent observations on disjoint blocks, any function of their tuple has degree at most the sum of their cell degrees. This follows by expanding into products of indicators. We use these standard facts from \cite{openai192} and spell out the reporting rule to make the new proof self-contained.
+
+Let $U_0,U_1,\ldots,U_m$ be independent copies of a centered, variance-one, finite-valued random variable $U$. Write $t=U_0$, $z_j=U_j$ and $L=t+\sum_j z_j$ (here $L$ is a random sum, not the functional $L(f)$). For real centers
+\[
+ c_i=1-R+\frac{2R(i-1)}{m-1},\qquad I_i=[c_i-h,c_i+h],\quad 1\le i\le m,
+\]
+select $i(t)$ to minimize $|1+t-c_i|$ for $|t|\le R$, taking the smaller index at a tie. Outside $[-R,R]$ choose the middle index $i_0=(m+1)/2$, with center $1$. Define $P=\{z_j\in I_j\text{ for all }j\ne i(t)\}$, $C=\{z_j\in I_j\text{ for all }j\}$ and $A=P\setminus C$. (The symbol $C$ here denotes the all-pass event, not a violation factor.) Define $W$ by these three cases:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Event & Report \\
+\midrule
+$A$ & the exceptional tag $A$ only \\
+$C$ & $(C,z_1,\ldots,z_m)$ \\
+$P^c$ & $(P^c,t,i(t),(z_j)_{j\ne i(t)})$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}[Coordinate cost and prediction identity]\label{lem:report}
+Each output indicator of $W$ on a finite product alphabet is a linear combination of functions of at most $m$ coordinates. Suppose $q_i=\Pp(U\in I_i)>0$ for all $i$, with conditional means $\mu_i$ and variances $s_i^2$; put $Q=\prod_i q_i$, $S=\sum_i s_i^2$. Then
+\begin{equation}\label{eq:gain}
+ \Var(\E[L\mid W])\ge m+Q(1+S-J),\qquad
+ J=\E\left[\frac{(1+U-\mu_{i(U)})^2+S-s_{i(U)}^2}{q_{i(U)}}\right].
+\end{equation}
+\end{lemma}
+\begin{proof}
+The exceptional indicator has the pointwise identity
+\[
+ \ind_A=\sum_{i=1}^m\ind_{\{i(t)=i\}}\prod_{j\ne i}\ind_{I_j}(z_j)
+                 -\prod_{j=1}^m\ind_{I_j}(z_j).
+\]
+Every summand depends on at most $m$ coordinates. All-pass reports omit $t$. Ordinary reports omit $z_{i(t)}$: the reported failure of an unselected leaf already forces $P^c$. Thus every other indicator also has the claimed coordinate cost.
+
+Predict $L$ on $A$ by $b=\sum_j\mu_j-1$, on $C$ by $\sum_j z_j$, and on $P^c$ by $t+\sum_{j\ne i(t)}z_j$. On $C$ and $P^c$, the omitted variable has mean zero and variance one independently of the data specifying the event. These events contribute $\Pp(A^c)$ to the squared error of the predictor. Define $\Delta=\E[\ind_A(1-(L-b)^2)]$. Its total mean squared error is $1-\Delta$. Conditional expectation minimizes this error, so the retained variance is at least $m+\Delta$.
+
+For fixed $t$, the event $P$ has probability $Q/q_i$, where $i=i(t)$; conditional on it, the mean and variance of $L-b$ are $1+t-\mu_i$ and $1+S-s_i^2$. Consequently $\E[\ind_P(1-(L-b)^2)]=-QJ$. On $C$ the central variable is unrestricted, so the same expectation with $C$ in place of $P$ is $-Q(1+S)$. Subtraction yields $\Delta=Q(1+S-J)$, proving the claim.
+\end{proof}
+
+\section{Explicit robust Gaussian gain}
+The preceding identity uses the same cancellation as the original manuscript. Our quantitative step avoids bounding the difference of two exponentially rare exceptional-event expectations in absolute error. Instead we control the normalized loss $J$ and bound the rare-event probability $Q$ separately. This permits a fixed batch size with a comparatively short symbolic description.
+
+\begin{lemma}[Uniform gain near the normal law]\label{lem:robust}
+Let $G$ be standard normal and $U$ be a centered variance-one random variable with finite fourth moment at most $4$. Suppose the Kolmogorov distance between their distribution functions is at most $\delta=2^{-1000}$. With the constants of Definition~\ref{def:constants}, the reporting rule satisfies $J<1/2$ and $Q\ge 2^{-241m}$. In particular, for finite-valued $U$,
+\[
+ \Var(\E[L\mid W])\ge m+\eta.
+\]
+\end{lemma}
+\begin{proof}
+Write $q_i^G=\Pp(G\in I_i)$ and $\phi$ for the standard normal density. The distance assumption bounds the probability difference for every interval, including open or closed endpoints, by $2\delta$ (take left limits at atoms). Since $|z|<13$ on all the intervals, using $\sqrt{2\pi}<4$ and $e<4$ gives
+\begin{equation}\label{eq:qmin}
+ q_i^G\ge2h\phi(13)>2^{-238}>2^{-240},\qquad q_i\ge\tfrac34 q_i^G\ge 2^{-241}.
+\end{equation}
+Therefore $Q\ge 2^{-241m}$, $|\mu_i-c_i|\le h$ and $S\le mh^2<1$.
+
+\paragraph{Central part of $J$.} On $|t|\le R=11$, the numerator in \eqref{eq:gain} is bounded by
+\begin{equation}\label{eq:K0}
+ K_0=\left(\frac{R}{m-1}+h\right)^2+mh^2
+ < (144+257)2^{-96}<2^{-87}.
+\end{equation}
+For $z\in I_{i(t)}$, write $z=t+1+e_t$ with $|e_t|\le R/(m-1)+h<2^{-44}$. Since $|t+1|\le12$,
+\[
+ \frac{z^2-t^2}{2}=t+\tfrac12+(t+1)e_t+\tfrac12 e_t^2\le t+1.
+\]
+It follows that $\phi(t)/q^G_{i(t)}\le e^{t+1}/(2h)$ on this central range. Integrate to obtain
+\begin{equation}\label{eq:int}
+ \E\left[\frac{\ind_{\{|G|\le R\}}}{q^G_{i(G)}}\right]
+ \le \frac{e^{R+1}}{2h}<2^{85},
+\end{equation}
+where $e^2<8$ and $h=2^{-68}$ were used. Each central selector cell $E_i=\{t\in[-R,R]: i(t)=i\}$ is an interval, possibly half-open. By \eqref{eq:qmin},
+\begin{align*}
+ J_{\rm cent}&\le \frac43 K_0\sum_i\frac{\Pp(G\in E_i)+2\delta}{q_i^G}\\
+ &<\frac43\bigl(2^{-2}+2^{-87}\cdot 2^{-999}\cdot2^{49}\cdot2^{240}\bigr)
+ <\frac38.
+\end{align*}
+Here $m<2^{49}$. No total variation approximation of the whole product of $m+1$ variables is required.
+
+\paragraph{Tail part of $J$.} The fallback interval is centered at $1$, so its Gaussian probability is at least $2h\phi(2)$. When $|t|>11$, the numerator in $J$ is at most $(|t|+h)^2+S\le 2t^2$. For $T=2^{200}$, the tail integration identity for nonnegative random variables, the fourth moment bound, and the Kolmogorov distance give
+\begin{align*}
+ \E[U^2\ind_{\{|U|>R\}}]
+ &\le \E[G^2\ind_{\{|G|>R\}}]+2\delta T^2+4/T^2\\
+ &<\E[G^2\ind_{\{|G|>R\}}]+2^{-397}.
+\end{align*}
+Indeed $\E[U^2\ind_{\{|U|>R\}}]=R^2\Pp(|U|>R)+\int_R^\infty 2s\Pp(|U|>s)\,ds$. Up to $T$ the probability errors are at most $2\delta$, and beyond $T$ the integral is at most $4/T^2$. Integration by parts gives $\E[G^2\ind_{\{|G|>11\}}]\le 2(11+1/11)\phi(11)<24\phi(11)$. Hence
+\begin{align*}
+ J_{\rm tail}
+ &\le \frac{8}{3}\frac{\E[U^2\ind_{\{|U|>11\}}]}{q_{i_0}^G}\\
+ &<\frac{32}{h}e^{-58.5}+\frac83\,2^{-397+240}
+ <2^{-8}+2^{-155}<\frac1{128}.
+\end{align*}
+For the last estimate, $e^2>7$, $7^5>2^{14}$ and $7^4>2^{11}$ imply $e^{58}>7^{29}>2^{81}$. The elementary bounds $7<e^2<8$ follow, for example, from $8/3<e<11/4$ by the exponential series.
+
+Combining the two estimates yields $J<1/2$, as required. By Lemma~\ref{lem:report}, the retained variance is at least $m+Q/2\ge m+\eta$.
+\end{proof}
+
+\section{The invariant fourth moment and fixed-batch compiler}
+\begin{theorem}[Fixed-batch amplification]\label{thm:compiler}
+For every integer $k\ge0$ there is a deterministic finite observation $F_k$ on $N_k=((m+1)M)^k=(Br)^k$ independent signs with cell degree at most $D_k=B^k$ and score $T_k=\E[H_{N_k}\mid F_k]$ satisfying
+\begin{equation}\label{eq:invariant}
+ v_k=\E T_k^2\ge (Ba)^k,\qquad \E T_k^4\le 8v_k^2.
+\end{equation}
+All observations are generated by the same finite reporting rule and the same batch count $M$; only the normalization of the score and its conditional expectation depend on the current observation.
+\end{theorem}
+\begin{proof}
+Start with $F_0=X_1$ and $v_0=1$. Suppose a current observation $F$ has degree bound $D$, positive retained variance $v$, and standardized score $Z=T_F/\sqrt v$ satisfying $\E Z^4\le8$. We have $\E Z=0$ and $\E Z^2=1$. On $M$ independent blocks form $U=M^{-1/2}\sum_{j=1}^M Z_j$. Its cell degree is at most $MD$ and
+\[
+ \E U^4=3+(\E Z^4-3)/M\le4.
+\]
+The classical iid Berry--Esseen inequality (constant at most $1$, or use the much weaker constant $10$) \cite{shevtsova} gives
+\[
+ \sup_t |\Pp(U\le t)-\Pp(G\le t)|\le
+ \frac{10\E|Z|^3}{\sqrt M}\le 30\,2^{-1010}<2^{-1000},
+\]
+where Cauchy--Schwarz bounds $\E|Z|^3\le\sqrt8<3$. Thus \emph{every} such input law satisfies Lemma~\ref{lem:robust} with the very same batch count $M$.
+
+Take $m+1$ independent $U$ blocks, apply $W$, and define the output to be the resulting report $F'$. Lemma~\ref{lem:report} gives degree bound $mMD=BD$ by expanding the indicators of each $U$ in the original blocks. Let $L=\sum_{i=0}^m U_i$. Conditional on all $(m+1)M$ original observations, the conditional expectation of the total sign sum is $\sqrt{Mv}\,L$, by independence. Since $F'$ is a function of these observations, the tower property yields
+\[
+ T_{F'}=\sqrt{Mv}\,\E[L\mid F'],\qquad v'\ge Mv(m+\eta)=Bav.
+\]
+Jensen's inequality and the fourth-moment identity for independent centered variables show that, with $s=m+1$,
+\[
+ \E L^4=s\E U^4+3s(s-1)\le4s^2,
+ \qquad \frac{\E T_{F'}^4}{(v')^2}\le\frac{4s^2}{(m+\eta)^2}
+ \le4(4/3)^2<8.
+\]
+Thus the same kurtosis condition propagates, without any asymptotic choice of batch size. The degree bound is multiplied by $B$ and the number of bits by $(m+1)M=Br$ at each step. Induction proves \eqref{eq:invariant}.
+\end{proof}
+
+\begin{corollary}[Effective one-bit readout]\label{cor:readout}
+There are explicit Boolean functions $f_k$ on $N_k$ bits with degree at most $D_k$ and
+\begin{equation}\label{eq:readout}
+ L(f_k)\ge \frac1{\sqrt8}(Ba)^{k/2}=
+ \frac1{\sqrt8}D_k^{1/2+\varepsilon}.
+\end{equation}
+For every $C>0$ one can take $k=\lceil\log(16(C+1)^2)/\log a\rceil$ and obtain $L(f_k)> C\sqrt{\degc(f_k)}$. In particular the sufficient dimension is bounded by
+\begin{equation}\label{eq:dimension}
+ N_k\le Br\,[16(C+1)^2]^{\log(Br)/\log a}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+Set $f_k=\operatorname{sgn}(T_k)$, taking $+1$ at zero. The readout is a function of $F_k$ and hence has degree at most $D_k$. Conditional expectation gives $L(f_k)=\E|T_k|$. By H\"older, $\E Z^2\le(\E|Z|)^{2/3}(\E Z^4)^{1/3}$ for any $Z$, so the standardized score with second moment one and fourth moment at most eight has $\E|Z|\ge1/\sqrt8$. This proves \eqref{eq:readout}. The selected $k$ gives a ratio larger than $C$, and $k\le1+\log(16(C+1)^2)/\log a$ implies \eqref{eq:dimension}.
+\end{proof}
+
+\paragraph{Effectivity.} These functions are specified by finite deterministic operations. All score values and variances on a fair finite cube are rational. Each comparison of a normalized sum to a rational interval boundary or selector cut can be made by sign comparison and squaring rational quantities; ties have specified rules. One can enumerate the finite observations, compute their conditional means exactly, and iterate. This is an existence construction with explicit parameters, not a claim of computationally feasible truth tables. In particular a literal integer with $241m+1$ binary digits or a batch of $2^{2020}$ inputs need not be allocated to state or certify the bounds.
+
+\section{Filling the degree and dimension budgets}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix integer $n\ge d\ge1$. Choose
+\[
+ k=\left\lfloor\min\left\{\frac{\log d}{\log B},\frac{\log(n/d)}{\log r}\right\}\right\rfloor,
+ \qquad q=\left\lfloor\frac d{B^k}\right\rfloor\ge1.
+\]
+Take $q$ independent copies of $F_k$, and read out the sign of the sum of their scores. This uses $q(Br)^k\le dr^k\le n$ bits and degree at most $qB^k\le d$. Unused variables can be appended. The sum of scores has variance $qv_k$ and standardized fourth moment at most $3+5/q\le8$. Applying the readout bound once more gives
+\begin{align*}
+ L(f)&\ge \sqrt{qv_k/8}\ge \tfrac14\sqrt d\,a^{k/2}\\
+ &\ge \frac{1}{4\sqrt a}\sqrt d\min\{d^\varepsilon,(n/d)^\kappa\}\ge\tfrac16\sqrt d\min\{d^\varepsilon,(n/d)^\kappa\}.
+\end{align*}
+We used $qB^k\ge d/2$, the floor loss of at most one amplification stage, and $a<2$. This proves the at-most-degree assertion for every budget, not only powers of $B$.
+
+For exact degree $d\ge3$, apply the preceding construction with budgets $d-1,n-1$, obtaining $f$ with $L(f)>0$. Pad it to $n-1$ variables if needed, and take any subset $S$ of $d-1$ of those variables. Introduce one selector sign $z$ and put
+\[
+ g(x,z)=\tfrac{1+z}{2}f(x)+\tfrac{1-z}{2}\prod_{i\in S}x_i.
+\]
+This is Boolean and its coefficient at the monomial $z\prod_{i\in S}x_i$ equals $(\widehat f(S)-1)/2\ne0$: equality $\widehat f(S)=1$ would force $f$ to be that parity, with $L(f)=0$ since $|S|\ge2$. Thus $\degc(g)=d$. The old singleton sum is halved; the new singleton coefficient is $\E f/2$ and may be made nonnegative by reversing $z$. Therefore $L(g)\ge L(f)/2$. As $(n-1)/(d-1)\ge n/d$, $d-1\ge d/2$, and $\varepsilon<1/2$, the lower bound with $d-1,n-1$ loses at most a factor two when rewritten with $d,n$. This proves the constant $1/24$.
+
+Finally, $\eta/m>2^{-(241m+50)}$ and $\log(1+x)>x/2$ for $0<x<1$. Since $\log B<2069<2^{12}$, $\varepsilon>2^{-(241m+64)}$. Since $\log r<1/m$, $\kappa>\eta/4=2^{-(241m+3)}$. This completes the proof, including \eqref{eq:tiny}.
+\end{proof}
+
+\section{Consequences, limitations, and research directions}
+\subsection{An explicit bound on the biased-coin gate exponent}
+The local coin-degree note \cite{coin} defines the exponent
+\[
+ \beta=\sup_{g\ \text{odd Boolean},\ \degc(g)\ge2}
+       \frac{\log L(g)}{\log\degc(g)},
+\]
+where gates with $L(g)>0$ suffice for the supremum. It establishes $\beta>1/2$ using family 192 and derives the reciprocal degree exponent for biased-coin testing. We give an explicit lower bound on $\beta$; the reciprocal characterization itself is not new.
+
+\begin{proposition}
+With $\varepsilon$ from Definition~\ref{def:constants}, $\beta\ge1/2+\varepsilon$. Thus the reciprocal exponent in \cite{coin,stat} is at most $1/(1/2+\varepsilon)<2$.
+\end{proposition}
+\begin{proof}
+For the functions $f_k$ of Corollary~\ref{cor:readout}, use the odd lift $g_k(x,z)=z f_k(zx)$. It is odd under simultaneous reversal of all coordinates. Its degree is at most $D_k+1$: each Fourier monomial $\chi_S(x)$ is multiplied by $z^{|S|+1}$. The singleton coefficients in the original coordinates are unchanged, and the new singleton coefficient is $\E f_k$. Reverse the new coordinate if necessary to make it nonnegative, preserving oddness and degree. Hence $L(g_k)\ge L(f_k)$; for large $k$ this exceeds one, so $\degc(g_k)\ge2$. Consequently
+\[
+ \beta\ge\liminf_{k\to\infty}\frac{\log L(f_k)}{\log(D_k+1)}
+ \ge\tfrac12+\varepsilon.
+\]
+\end{proof}
+
+\subsection{Scope and quantitative limitations}
+The new main statements are Theorem~\ref{thm:compiler} (effective, uniform fourth-moment amplification) and Theorem~\ref{thm:main} (joint degree--dimension bound at both at-most and exact degree). The construction is inspired by and explicitly reuses the reporting cancellation of OpenAI family 192; its proof above is self-contained apart from standard probability facts, including quantitative Berry--Esseen. It does not require assuming a new result beyond those facts. The explicit constants are extremely conservative. For example $m=281474976710657$, and the exponent $241m+1$ in the gain is enormous. The theorem establishes positivity and a polynomial dependence, not a practically useful numerical bound, nor the smallest counterexample. It is not a claim of an optimal power law in $d$ or $n/d$; the upper envelope remains $\min\{d,\sqrt n\}$. The new proofs have not been formalized in Lean. The included Python checker verifies rational inequalities and small-instance identities, not the full infinite argument or an actual huge witness.
+
+A targeted novelty check inspected the main package index, web index, family 192's source, and both directly overlapping ProveIt packages. It also searched the public literature for quantitative versions of the Gopalan--Servedio violation. This did not establish bibliographic priority, nor did we audit all 258 local packages or 730 imported manuscripts. The two-variable envelope and explicit constants are the new deductions in this report; independent review is required before any priority or breakthrough claim.
+
+\subsection{Further research questions}
+\begin{enumerate}
+\item Optimize the selector grid, interval widths, and shift of the exceptional predictor to obtain a substantially larger certified $\eta$ and much smaller $m,M$. Can the explicit 20-bit partition of \cite{stat} be used in a stationary finite-alphabet amplifier instead of a Gaussian approximation?
+\item Determine the sharp joint exponent surface for $\Mdim(d,\lceil d^{1+\theta}\rceil)$. In particular, is the dimension cap $\sqrt n$ asymptotically attainable for some fixed $\theta>0$? The present lower envelope is far below it.
+\item Determine whether the fourth-moment invariant can be replaced by a stronger tail or entropy invariant giving exponentially improved normal-approximation constants. Can a uniform finite support score law be preserved exactly?
+\item Construct an explicit one-bit gate with reasonably small arity and $L(g)>\sqrt{\degc(g)}$, or rigorously improve the lower bound on $\beta$ to a useful decimal. Quantitative degree and query separations would then be numerically meaningful.
+\item Formalize the conditional-expectation and finite interval estimates, and connect to a formal Berry--Esseen bound. The finite indicator cancellation and rational inequalities are natural first targets.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{openai192} OpenAI, \emph{Unbounded Violations of the Square-Root Degree Bound}, September 26, 2026. See Sections 2--3 (finite observations and reporting rule), especially the Gaussian identity and amplification criterion. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Unbounded-Violations-of-the-Square-Root-Degree-Bound-September-26-2026}{Pinned source}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/87037bde26b00260f662d178963db07415363011/docs/theorems/web/openai/combinatorics/192-boolean-functions-violate-the-square}{ProveIt family 192 catalog}.
+\bibitem{coin} ProveIt research package, \emph{Beyond the square-root barrier: exact-degree coin discrimination and noise-resistant Boolean renormalization}, November 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/87037bde26b00260f662d178963db07415363011/docs/theorems/packages/theoretical-computer-science/coin_degree_research}{Pinned package}.
+\bibitem{stat} ProveIt research package, \emph{Exact degree versus statistical information: a finite certificate, optimal unknown-bias estimation, and sequential simulation lower bounds}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/87037bde26b00260f662d178963db07415363011/docs/theorems/packages/theoretical-computer-science/exact_degree_statistical_information}{Pinned package}.
+\bibitem{shevtsova} I. Shevtsova, \emph{On the absolute constants in the Berry--Esseen type inequalities for identically distributed summands}, 2011, \href{https://arxiv.org/abs/1111.6554}{arXiv:1111.6554}. The known iid constant below one is more than sufficient; the proof uses ten.
+\end{thebibliography}
+\end{document}

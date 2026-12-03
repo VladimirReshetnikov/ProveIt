@@ -1,0 +1,347 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,xcolor,geometry,fancyhdr}
+\usepackage{hyperref,xurl}
+\geometry{margin=0.95in,headheight=14pt}
+\definecolor{navy}{HTML}{17374A}
+\definecolor{teal}{HTML}{006C75}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,pdftitle={Gaussian parity correlations: sharp rigidity and hidden permanent complexity}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{navy}Gaussian parity correlations}\fancyhead[R]{\small\color{navy}Research manuscript}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\N}{\mathbb N}\newcommand{\E}{\mathbb E}\newcommand{\Prob}{\mathbb P}
+\newcommand{\per}{\operatorname{perm}}\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\op}{\mathrm{op}}\newcommand{\norm}[1]{\lVert#1\rVert}\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\q}{\mathsf q}\newcommand{\F}{\mathcal F}\newcommand{\Pp}{\mathcal P}
+\DeclareMathOperator{\sym}{Sym}\DeclareMathOperator{\TV}{TV}
+\title{\textbf{Gaussian parity correlations: sharp rigidity\\ and hidden permanent complexity}\\[4pt]\large Exact extremizers, quantitative stability, and hardness at near-independence}
+\author{Research note developed with AI assistance}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $(X,Y)$ be a centered Gaussian pair with $X,Y\sim N(0,I_n)$ and cross-covariance $B$. We prove that the correlation of the two sign parities has maximum absolute value $(2\arcsin(\rho)/\pi)^n$ over $\norm B_{\op}\le\rho$, with equality for $\rho>0$ exactly at $\rho$ times a signed permutation. An explicit stability inequality follows from an occupation-number argument for the permanent of a contraction. The degree-$n$ Taylor term of the correlation at independence is $(2/\pi)^n\per(B)$; its remainder is at most $\norm B_{\op}^{n+2}$. A positive bipartite-multigraph expansion gives further exact structure. These facts imply unconditional \#P-hardness of approximating a single parity-agreement probability to polynomially many bits, even for rational, strictly positive cross-covariances exponentially close to zero, with all cross-covariances comparable in the polynomial-query reduction. Accepting the quantitative real-permanent circuit lower bound in the ProveIt web catalog, exact evaluation by bounded-arity scalar $C^n$ circuits regular at independence requires $n^{\Omega((\log n)^{1/3})}$ gates. In contrast, a constant answer gives exponentially accurate absolute approximation, and the optimal parity-only statistical detection cost is explicitly exponential. The extremal, stability, series and bit-hardness results do not rely on the recent arithmetic-circuit premise.
+\end{abstract}
+\tableofcontents
+
+\section{The problem and the results}
+For a real $n\times n$ matrix $B$ with $\norm B_{\op}\le1$, let $(X,Y)$ be the centered Gaussian vector with covariance
+\begin{equation}\label{eq:cov}
+ \Sigma_B=\begin{pmatrix}I_n&B\\ B^{\mathsf T}&I_n\end{pmatrix}.
+\end{equation}
+It exists, since the Schur complement $I-B^{\mathsf T}B$ is positive semidefinite; for example, take $Y=B^{\mathsf T}X+(I-B^{\mathsf T}B)^{1/2}Z$ with independent standard $X,Z$. The two blocks separately have independent standard normal coordinates. We use $\sgn(0)=1$, which does not matter on their distributions. Define
+\[
+ f(x)=\prod_{i=1}^n\sgn(x_i),\qquad
+ \F_n(B)=\E[f(X)f(Y)],\qquad
+ \Pp_n(B)=\Prob(f(X)=f(Y))=\frac{1+\F_n(B)}2.
+\]
+Each parity bit is exactly unbiased. There is no additional unknown mean or variance, and the eigenvalues of $\Sigma_B$ lie in $[1-\norm B_{\op},1+\norm B_{\op}]$ (indeed they are $1\pm\sigma_i(B)$).
+Put $\q(\rho)=2\arcsin(\rho)/\pi$ for $0\le\rho\le1$.
+
+\begin{theorem}[Exact extremum and rigidity]\label{thm:ext}
+For every $n\ge1$ and $0\le\rho\le1$,
+\[
+ \max_{\norm B_{\op}\le\rho}\abs{\F_n(B)}=\q(\rho)^n.
+\]
+For $\rho>0$, equality holds if and only if $B=\rho P$ where $P$ is a signed permutation matrix. The sign of $\F_n(\rho P)$ is the product of the nonzero entries of $P$ (not the determinant sign). For $\rho=0$, only $B=0$ is feasible.
+\end{theorem}
+
+\begin{theorem}[Stability at the sharp extremum]\label{thm:stab}
+Suppose $0<\rho\le1$, $\norm B_{\op}\le\rho$ and $\abs{\F_n(B)}\ge(1-\epsilon)\q(\rho)^n$, with $0\le\epsilon\le1$. Define
+\[
+ K_n=2n+\binom n2,\qquad \Delta=2\epsilon\left(\frac{\arcsin\rho}{\rho}\right)^n.
+\]
+If $K_n\Delta<1/2$, there is a signed permutation $P$ satisfying
+\begin{equation}\label{eq:stable}
+ \norm{B-\rho P}_F^2\le 2\rho^2 K_n\Delta.
+\end{equation}
+Here $\norm{\cdot}_F$ is the Frobenius norm. In the weak-correlation regime $\rho\le n^{-1/2}/2$, the factor $(\arcsin\rho/\rho)^n$ is bounded by an absolute constant. In particular the stated local stability loss is polynomial in dimension in that regime.
+\end{theorem}
+
+\begin{theorem}[Permanent jet and positive graph series]\label{thm:jet}
+There are homogeneous polynomials $p_k(B)$ of degree $k$, all with nonnegative coefficients, such that for $\norm B_{\op}<1$,
+\begin{align}
+ \F_n(B)&=\sum_{j\ge0}p_{n+2j}(B),\label{eq:series}\\
+ p_n(B)&=(2/\pi)^n\per(B),\label{eq:leading}\\
+ \abs{\F_n(B)-(2/\pi)^n\per(B)}&\le\norm B_{\op}^{n+2}.\label{eq:remainder}
+\end{align}
+The last inequality also holds at $\norm B_{\op}=1$. For every fixed $A$, the restriction $t\mapsto\F_n(tA)$ is analytic for $\abs t\norm A_{\op}<1$. For $B\ge0$ entrywise the series is a sum of nonnegative terms and $\F_n(B)\ge(2/\pi)^n\per(B)$.
+\end{theorem}
+
+\begin{theorem}[High-precision hardness]\label{thm:bit}
+Let $n\ge2$, $L=10n\lceil\log_2(2n)\rceil$, $t=2^{-L}$, and $b=(n+1)L+n+10$. There is a deterministic polynomial-time Turing reduction from the $0$--$1$ permanent to approximating $\Pp_n(B)$ to absolute error $2^{-b}$ on rational matrices with every entry in $[t,2t]$. The reduction uses $n+1$ queries, and all matrices satisfy $\norm B_{\op}\le2nt$.
+
+A separate one-query reduction works with entries in $[t^2,t+t^2]$. Thus polynomial-bit approximation is \#P-hard even on either of these nearly independent Gaussian families, and in the first family all cross-covariances are strictly positive and within a factor of two.
+\end{theorem}
+
+\begin{definition}[Regular scalar circuit]\label{def:circuit}
+A real scalar circuit is a finite acyclic network of input variables, real constants and gates of arity at most a fixed $r\ge1$. Each gate may be an arbitrary scalar function, even nonuniform and depending on the dimension. A circuit is $C^n$-regular at $B=0$ if every gate is defined and $C^n$ on a neighborhood of its argument tuple produced by the evaluation at $B=0$. We count all non-input gates; arbitrary real constants are permitted. No comparisons or input-dependent branch selection are included in this model.
+\end{definition}
+
+\begin{theorem}[Smooth exact-computation lower bound, conditional]\label{thm:smooth}
+Accept the following assertion from the Anthropic statement catalog, AF-V05 \cite{anthropic}: for some $c>0$ and all sufficiently large $n$, every real arithmetic circuit for the $n\times n$ permanent uses more than $n^{c(\log_2 n)^{1/3}}$ gates. Then, for any fixed gate arity $r$, a $C^n$-regular scalar circuit computing $\Pp_n$ on all strictly positive matrices $B$ in any sufficiently small neighborhood of zero must have size
+\[
+ n^{\Omega((\log n)^{1/3})}.
+\]
+The neighborhood may shrink arbitrarily with $n$. The same bound holds for a circuit whose output $G$ satisfies $G(tA)-\Pp_n(tA)=o(t^n)$ as $t\downarrow0$ for every $A$ in any nonempty open subset of the positive matrices, with no uniform remainder required.
+\end{theorem}
+
+Theorems \ref{thm:ext}--\ref{thm:bit} are elementary consequences of Gaussian analysis, tensor algebra and classical \#P-completeness of the permanent \cite{valiant}. Theorem \ref{thm:smooth} uses the stated recent lower bound as a premise, not a theorem independently verified in this work. In particular no Boolean P-versus-NP separation follows merely from the arithmetic lower bound.
+
+\section{Gaussian chaos as a matrix tensor power}\label{sec:chaos}
+We give details of the elementary Gaussian expansion to avoid reliance on additional conjectural statements. Write $H_j$ for the probabilists' Hermite polynomials, determined by
+\[
+ \exp(ux-u^2/2)=\sum_{j\ge0}H_j(x)u^j/j!.
+\]
+For a multi-index $\alpha\in\N^n$, write $H_\alpha(x)=\prod_i H_{\alpha_i}(x_i)$, $\alpha!=\prod_i\alpha_i!$, $|\alpha|=\sum_i\alpha_i$. The polynomials $H_\alpha/\sqrt{\alpha!}$ form an orthonormal basis of $L^2(N(0,I_n))$. Orthogonality follows by multiplying generating functions and integrating. Completeness follows, for example, because any $L^2$ function orthogonal to all polynomials has vanishing Gaussian-weighted Laplace transform (entire by Cauchy--Schwarz and Gaussian exponential moments) and therefore vanishing Fourier transform; uniqueness of the Fourier transform implies the function vanishes. This is the classical Hermite expansion \cite{janson}.
+
+Let $V=\R^n$ with standard orthonormal basis $e_i$. In the symmetric part of $V^{\otimes k}$ use the orthonormal basis
+\[
+ u_\alpha=\sqrt{k!/\alpha!}\,\sym(e_1^{\otimes\alpha_1}\otimes\cdots\otimes e_n^{\otimes\alpha_n}),\qquad |\alpha|=k,
+\]
+where $\sym$ averages over all $k!$ permutations. If $f_k$ is the degree-$k$ Hermite component of $f$, let $v_k$ be its coefficient vector in this tensor basis. Thus $\norm{v_k}^2=\norm{f_k}_{L^2}^2$ and $\sum_k\norm{v_k}^2=1$.
+
+\begin{lemma}[Cross-chaos identity]\label{lem:cross}
+If $X,Y$ have covariance \eqref{eq:cov}, then
+\[
+ \E\left[\frac{H_\alpha(X)}{\sqrt{\alpha!}}\frac{H_\beta(Y)}{\sqrt{\beta!}}\right]
+ =\begin{cases}\langle u_\alpha,B^{\otimes k}u_\beta\rangle,&|\alpha|=|\beta|=k,\\0,&|\alpha|\ne|\beta|.\end{cases}
+\]
+Consequently $\F_n(B)=\sum_{k\ge0}\langle v_k,B^{\otimes k}v_k\rangle$, an absolutely convergent sum over $k$ for all contractions $B$.
+\end{lemma}
+\begin{proof}
+The joint Gaussian moment generating function gives
+\begin{equation}\label{eq:mgf}
+ \E[e^{s^\top X-\norm s^2/2}e^{u^\top Y-\norm u^2/2}]=e^{s^\top Bu}.
+\end{equation}
+The right side has equal degrees in $s,u$. Its bidegree $(k,k)$ term is $(s^\top Bu)^k/k!=\langle s^{\otimes k},B^{\otimes k}u^{\otimes k}\rangle/k!$. Expanding $s^{\otimes k}=\sum_{|\alpha|=k}\sqrt{k!/\alpha!}\,s^\alpha u_\alpha$ and comparing coefficients proves the identity. The convergence follows from $\abs{\langle v_k,B^{\otimes k}v_k\rangle}\le\norm B_{\op}^k\norm{v_k}^2$ and Parseval. The equality for $f$ follows by approximating with finite Hermite sums; the marginals of $X,Y$ are fixed so Cauchy--Schwarz controls the error also in the singular covariance case.
+\end{proof}
+
+\begin{lemma}[Hermite degrees of sign parity]\label{lem:sign}
+Let $d_a=\E[\sgn(G)H_a(G)]$, $G\sim N(0,1)$. Then $d_a=0$ for even $a$, and
+\[
+ d_{2j+1}=\sqrt{2/\pi}\,(-1)^j(2j-1)!!,\qquad j\ge0,
+\]
+where $(-1)!!=1$. In particular $v_k=0$ unless $k=n+2j$ with $j\ge0$, and
+\[
+ v_n=(2/\pi)^{n/2}v,\qquad v=\frac1{\sqrt{n!}}\sum_{\pi\in S_n} e_{\pi(1)}\otimes\cdots\otimes e_{\pi(n)}.
+\]
+\end{lemma}
+\begin{proof}
+Even-degree coefficients vanish by oddness. For odd $a$, symmetry and $(H_{a-1}\phi)'=-H_a\phi$ for the normal density $\phi$ give $d_a=2\int_0^\infty H_a(x)\phi(x)dx=2H_{a-1}(0)\phi(0)$. Evaluating the generating function at $x=0$ gives $H_{2j}(0)=(-1)^j(2j-1)!!$. The coefficient of $H_\alpha/\sqrt{\alpha!}$ in $f$ is $\prod_i d_{\alpha_i}/\sqrt{\alpha!}$ by independence. The minimum possible total degree is $n$, when every index is one. The tensor representing that monomial is the displayed unit vector $v$.
+\end{proof}
+
+\section{The sharp law and its equality cases}\label{sec:ext}
+The cross-chaos identity immediately gives
+\begin{equation}\label{eq:sharpstep}
+ \abs{\F_n(B)}\le\sum_{k\ge0}\rho^k\norm{v_k}^2=\F_n(\rho I_n),\qquad \norm B_{\op}\le\rho.
+\end{equation}
+For $B=\rho I_n$, all $n$ coordinate pairs are independent. In one pair, write the two coordinates as dot products of a planar isotropic Gaussian with unit vectors of angle $\theta=\arccos\rho$. Its angle is uniform, and the signs disagree on angular sectors of total length $2\theta$. Their correlation is $1-2\theta/\pi=\q(\rho)$. This includes $\rho=0,1$ by continuity or direct evaluation. Taking products proves the value of the maximum.
+
+To prove rigidity and stability, we need a quantitative fact about the permanent of any real contraction. Although the upper bound $\abs{\per C}\le1$ follows directly by a tensor inner product, the following estimate identifies its nearly extremizing matrices.
+
+\begin{lemma}[Near-unit permanent forces a near-permutation]\label{lem:rigidity}
+Let $C\in\R^{n\times n}$ with $\norm C_{\op}\le1$, and put $D=1-\abs{\per C}^2\in[0,1]$. If $K_nD<1/2$ for $K_n=2n+\binom n2$, there is a signed permutation $P$ with
+\[
+ \norm{C-P}_F^2\le2K_nD.
+\]
+In particular $\abs{\per C}=1$ if and only if $C$ is a signed permutation.
+\end{lemma}
+\begin{proof}
+The vector $v$ in Lemma~\ref{lem:sign} satisfies $\langle v,C^{\otimes n}v\rangle=\per C$: expanding the two sums over permutations gives $n!$ copies of the defining permanent sum, divided by $n!$. Thus $\abs{\per C}\le1$.
+
+Embed $C$ in the $2n\times n$ isometry
+\[
+ T=\begin{pmatrix}C\\(I-C^{\mathsf T}C)^{1/2}\end{pmatrix},\qquad T^{\mathsf T}T=I_n.
+\]
+The symmetric tensor $w=T^{\otimes n}v$ is a unit vector. Measure its coordinates in the standard tensor-product basis of $(\R^{2n})^{\otimes n}$, assigning each ordered label tuple probability equal to the squared coefficient. This is just a finite probability distribution, with no physical assumption. Let $N_i$ be the count of output label $i$. The event $E$ that every one of the first $n$ labels occurs once has probability $\abs{\per C}^2$: all $n!$ relevant ordered coefficients are $\per(C)/\sqrt{n!}$. Hence $\Prob(E^c)=D$.
+
+The one-factor reduced density matrix of $v$ is $I_n/n$: each label occurs equally often, and the cross terms vanish after summing over the other factors. Equivalently, by direct marginalization,
+\[
+ \E N_i=\sum_{j=1}^n T_{ij}^2.
+\]
+On $E$, $\sum_{i>n}N_i=0$; off $E$ it is at most $n$. Therefore
+\begin{equation}\label{eq:loss}
+ n-\norm C_F^2\le nD.
+\end{equation}
+For $n\ge2$, the two-factor reduced density of $v$ is the equally weighted mixture of the $\binom n2$ unit vectors $(e_j\otimes e_k+e_k\otimes e_j)/\sqrt2$, $j<k$. This follows by grouping the permutations according to their remaining labels: two ordered first pairs can share a remaining tuple precisely when their unordered pair is the same. Taking the probability that the first two output labels both equal $i$ and multiplying by $\binom n2$ yields
+\[
+ \E\binom{N_i}{2}=2\sum_{j<k}T_{ij}^2T_{ik}^2.
+\]
+For $n=1$ this identity also holds, with both sides zero. Write $r_i=\sum_j C_{ij}^2\le1$ for $i\le n$. The sum of the collision counts among the first $n$ labels vanishes on $E$ and is at most $\binom n2$ otherwise. Hence
+\begin{equation}\label{eq:coll}
+ \sum_{i=1}^n\left(r_i^2-\sum_j C_{ij}^4\right)\le\binom n2D.
+\end{equation}
+Since $1-r_i^2\le2(1-r_i)$, \eqref{eq:loss} and \eqref{eq:coll} give
+\[
+ \sum_i\left(1-\sum_j C_{ij}^4\right)\le K_nD.
+\]
+Set $m_i=\max_j C_{ij}^2$. As $\sum_jC_{ij}^4\le m_i r_i\le m_i$, we have $\sum_i(1-m_i)\le K_nD$. When $K_nD<1/2$, each row has a unique entry with square exceeding $1/2$. These entries occupy distinct columns, since each column has squared norm at most one. Let $P$ select their signs. Then
+\[
+ \norm{C-P}_F^2=\sum_i(r_i+1-2\sqrt{m_i})\le2\sum_i(1-m_i)\le2K_nD.
+\]
+At $D=0$ this forces $C=P$. Conversely a signed permutation has permanent of absolute value one.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:ext}]
+Assume $\rho>0$ and equality holds in \eqref{eq:sharpstep}. Each difference $\rho^k\norm{v_k}^2-\abs{\langle v_k,B^{\otimes k}v_k\rangle}$ is nonnegative. Their sum must vanish. By Lemma~\ref{lem:sign}, the degree-$n$ difference is
+\[
+ (2/\pi)^n\rho^n\big(1-\abs{\per(B/\rho)}\big).
+\]
+Lemma~\ref{lem:rigidity} forces $B/\rho$ to be a signed permutation. Conversely, reindexing $Y$ and flipping its coordinates changes $f(Y)$ only by the product of the flipped signs. It reduces the joint law to $B=\rho I_n$ and attains the asserted value with that sign.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stab}]
+The same nonnegative degree-$n$ difference is at most $\q(\rho)^n-\abs{\F_n(B)}\le\epsilon\q(\rho)^n$. Consequently
+\[
+ 1-\abs{\per(B/\rho)}\le\epsilon(\arcsin\rho/\rho)^n.
+\]
+As $1-u^2\le2(1-u)$ for $u\in[0,1]$, Lemma~\ref{lem:rigidity} applies with $D\le\Delta$ and gives \eqref{eq:stable}. For $0<\rho\le1/2$, $(1-x^2)^{-1/2}\le1+2x^2$ on $0\le x\le\rho$ (e.g. by squaring). Hence $\arcsin\rho/\rho\le1+2\rho^2/3$. If $\rho\le1/(2\sqrt n)$, its $n$-th power is at most $e^{1/6}$. The stability estimate is not asserted to have optimal dimension dependence.
+\end{proof}
+
+\section{Exact expansion and the permanent jet}\label{sec:series}
+From Lemmas~\ref{lem:cross}--\ref{lem:sign}, put $p_k(B)=\langle v_k,B^{\otimes k}v_k\rangle$. These are homogeneous polynomials, with $p_k=0$ for degrees other than $n+2j$. The leading term is \eqref{eq:leading} by the computation of $\langle v,B^{\otimes n}v\rangle$ in Lemma~\ref{lem:rigidity}. All remaining terms satisfy
+\[
+ \sum_{k\ge n+2}\abs{p_k(B)}\le\norm B_{\op}^{n+2}\sum_{k\ge n+2}\norm{v_k}^2\le\norm B_{\op}^{n+2}.
+\]
+This proves the uniform tail bound, including the boundary. For any fixed $A$, the series $\sum_k t^k p_k(A)$ converges absolutely for complex $|t|\norm A_{\op}<1$ and equals the real function on its real interval, establishing the asserted analytic ray expansion.
+
+Here is a stronger combinatorial description. For a matrix $M=(m_{ij})$ of nonnegative integers, let $r_i(M)=\sum_jm_{ij}$, $c_j(M)=\sum_i m_{ij}$, $|M|=\sum_{ij}m_{ij}$. The coefficient comparison in \eqref{eq:mgf} yields
+\[
+ \E[H_\alpha(X)H_\beta(Y)]=\alpha!\beta!\sum_{\substack{M:\,r(M)=\alpha\\c(M)=\beta}}\prod_{ij}\frac{B_{ij}^{m_{ij}}}{m_{ij}!}.
+\]
+The Hermite expansion of $f$ in the unnormalized polynomial basis has coefficients $\prod_i d_{\alpha_i}/\alpha!$. Substituting proves, degree by degree,
+\begin{equation}\label{eq:multi}
+ p_k(B)=\left(\frac2\pi\right)^n
+ \sum_{\substack{|M|=k\\ r_i(M),c_j(M)\text{ odd}}}
+ \frac{\prod_i(r_i(M)-2)!!\prod_j(c_j(M)-2)!!}{\prod_{ij}m_{ij}!}
+ \prod_{ij} B_{ij}^{m_{ij}} .
+\end{equation}
+Indeed the product of signs of the Hermite coefficients is $(-1)^{(k-n)/2+(k-n)/2}=1$ since $k-n$ is even. This proves coefficient positivity. The sum is over bipartite multigraphs with every vertex of odd degree. At the minimum $k=n$, every degree equals one; the graphs are exactly perfect matchings. For entrywise nonnegative contractions the sum is nonnegative termwise; for general signed $B$ convergence is asserted for the homogeneous-degree grouping, not for an arbitrary rearrangement of individual monomials. This completes Theorem~\ref{thm:jet}.
+
+\begin{remark}[Why the parity observable matters]
+For a single positive orthant, the constant Hermite term does not vanish, and lower-support diagrams may contaminate its degree-$n$ coefficient. The product of signs has exactly the needed minimum Hermite degree in each block. The present proof concerns parity agreement (a union of chambers), not the probability of one orthant or the solid angle of one convex cone.
+\end{remark}
+
+\section{Hardness of polynomial-bit approximation}\label{sec:bit}
+We now prove Theorem~\ref{thm:bit}. The source problem is counting perfect matchings in an arbitrary $n$ by $n$ bipartite $0$--$1$ adjacency matrix $A$, equivalently computing $\per A$; it is classically \#P-complete \cite{valiant}. The oracle accepts a rational covariance parameter $B$ and returns a rational $\widehat p$ with $\abs{\widehat p-\Pp_n(B)}\le 2^{-b}$. We may request a dyadic output with $O(b)$ bits, or round an oracle output of reasonable length with one extra bit of error. The reduction below uses the stated accuracy; a constant increase in $b$ accommodates such rounding. This is high-precision additive hardness, not relative approximation hardness or a claim about constant precision.
+
+Let $J$ be the all-one matrix. For a matrix $D$ whose entries lie in $[0,2]$, set $B=tD$ and $a=(2/\pi)^n t^n$. By the row/column norm bound, $\norm B_{\op}\le2nt<1$. Equations \eqref{eq:leading} and \eqref{eq:remainder} give
+\begin{equation}\label{eq:rounderr}
+ \abs{\frac{\F_n(tD)}{a}-\per D}\le 2^n(2n)^{n+2}t^2\le 2^{-L}.
+\end{equation}
+Here $2/\pi>1/2$, and the last bound follows from
+$n+(n+2)\log_2(2n)\le L$ for $n\ge2$. The oracle's contribution after scaling by $a^{-1}$ is at most
+\[
+ 2^{1-b}/a\le 2^{1-b+n+nL}=2^{-L-9}.
+\]
+The constant $a$ is computable to relative error at most $2^{-L-4}/(2^n n!+2)$ in polynomial bit time. Indeed $a$ is a rational dyadic factor times $(2/\pi)^n$; $\pi$ can be computed to the required $O(L+n\log n)$ bits using Machin's identity $\pi/4=4\arctan(1/5)-\arctan(1/239)$ and alternating rational series. Rational arithmetic and rounding at polynomially many bits suffice. Because $0\le\per D\le2^n n!$ and \eqref{eq:rounderr} holds, scaling by this approximation instead of $a$ adds less than $2^{-L-2}$ to the result. Thus the reduction obtains an approximation to $\per D$ with error less than $2^{1-L}$.
+
+\paragraph{One query, strict positivity.} Choose $D=A+tJ$. All entries belong to $[t,1+t]$. By expanding each product over a permutation,
+\[
+ 0\le\per(A+tJ)-\per(A)\le n!((1+t)^n-1)\le n! n 2^{n-1}t<1/8.
+\]
+The last inequality follows from $n!\le n^n$ and the specified $L$. Together with the oracle and normalization bounds, this gives $\per A$ by nearest-integer rounding. The entries of $B$ lie in $[t^2,t+t^2]$.
+
+\paragraph{Comparable positive correlations.} For $j=0,1,\ldots,n$ use $D_j=J+(j/n)A$ and $B_j=tD_j$. Every entry of $B_j$ is in $[t,2t]$. The polynomial $g(u)=\per(J+uA)$ has degree at most $n$ and coefficient $[u^n]g=\per A$. Its $n$-th finite difference satisfies
+\begin{equation}\label{eq:diff}
+ \per A=\frac{n^n}{n!}\sum_{j=0}^n(-1)^{n-j}\binom nj g(j/n).
+\end{equation}
+For completeness, the $n$-fold forward difference of a polynomial of degree less than $n$ vanishes, and that of $u^n$ with step $1/n$ is $n!/n^n$, by repeated differencing of the leading coefficient. Each $g(j/n)$ is approximated with error less than $2^{1-L}$. The total error in \eqref{eq:diff} is less than $(2n)^n 2^{1-L}<1/4$. Round to the nearest integer. Every rational query, precision request, and intermediate computation has polynomial bit size (in particular $b=O(n^2\log n)$). This completes both reductions.
+
+\section{Regular smooth circuits and arbitrarily weak dependence}\label{sec:smooth}
+We use the local Taylor-jet compilation method from the ProveIt research package on smooth computation \cite{smooth}. The crucial new point here is that the target is a Gaussian probability rather than a polynomial and that its permanent coefficient can be isolated by a single scaling variable.
+
+\begin{lemma}[Univariate jet compiler]\label{lem:compiler}
+For fixed arity $r$, a $C^n$-regular scalar circuit with $s$ gates and input variables $B_{ij}$ can be transformed into a real arithmetic circuit of size $O_r((s+1)(n+1)^{r+2}+n^2)$ that outputs the coefficient $[t^n]G(tA)$ of its Taylor jet at $t=0$, as a polynomial in the entries of $A$.
+\end{lemma}
+\begin{proof}
+At $B=0$ every gate has a fixed constant value independent of $A$. Replace the input $B_{ij}$ by the truncated formal series $tA_{ij}$ and every constant by its constant series. Propagate coefficient vectors of length $n+1$ in topological order. At a gate $g:\R^a\to\R$, $a\le r$, with base argument tuple $z$, use the Taylor polynomial
+\[
+ \sum_{|\alpha|\le n}\frac{\partial^\alpha g(z)}{\alpha!}\prod_{\ell=1}^a (U_\ell-z_\ell)^{\alpha_\ell}\pmod {t^{n+1}},
+\]
+where each $U_\ell$ is its input's coefficient vector. Taylor's theorem gives the remainder $o(\norm{h}^n)$ as $h\to0$; along each fixed $A$, $h=O(t)$ by regularity. Induction through the gates (or the chain rule for jets) shows that the resulting series agrees with the true Taylor jet. The derivative coefficients are arbitrary real constants, permitted in the arithmetic model. Multiplication of truncated length-$n+1$ series costs $O(n^2)$ operations. Precompute each input's powers up to $n$ in $O_r(n^3)$ operations. There are $O_r((n+1)^r)$ multi-indices; forming and summing each term takes $O_r((n+1)^2)$ operations. This is the claimed bound, including input wiring and final coefficient selection. No evaluation of the original nonlinear gates at variable $A$ is needed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:smooth}]
+By the parity expansion,
+\[
+ [t^n]\Pp_n(tA)=\tfrac12(2/\pi)^n\per A.
+\]
+This identity remains forced for any $G$ with the stated $o(t^n)$ error along positive rays: a polynomial of degree at most $n$ that is $o(t^n)$ has every coefficient zero. The output of Lemma~\ref{lem:compiler}, multiplied by $2(\pi/2)^n$, equals $\per A$ on the nonempty open subset in the theorem. Both sides are real polynomials in $A$, so they agree identically. The accepted AF-V05 lower bound implies
+\[
+ O_r((s+1)(n+1)^{r+2}+n^2)> n^{c(\log_2 n)^{1/3}}.
+\]
+For fixed $r$, the polynomial overhead can be absorbed into a smaller positive constant in the exponent. This yields the claimed lower bound for all sufficiently large $n$. In particular an exact circuit on a positive neighborhood of independence is covered. There is no requirement that the gates be chosen from a fixed library, but regularity at independence is indispensable to this proof.
+\end{proof}
+
+\section{Information, approximation, and geometric consequences}\label{sec:info}
+Because both parity bits are unbiased, their joint law is determined exactly by $\F_n(B)$: for $u,v\in\{-1,1\}$,
+\[
+ \Prob(f(X)=u,f(Y)=v)=\tfrac14(1+uv\F_n(B)).
+\]
+This gives the following information-theoretic companion to the computational hardness.
+
+\begin{corollary}[Exact maximum transmitted parity information]\label{cor:info}
+For $0\le\rho\le1$, the maximum mutual information in bits between the two parity bits over $\norm B_{\op}\le\rho$ is
+\[
+ 1-h_2\left(\frac{1+\q(\rho)^n}{2}\right),
+\]
+where $h_2(p)=-p\log_2 p-(1-p)\log_2(1-p)$. For $0<\rho\le1$, the maximizing matrices are exactly those of Theorem~\ref{thm:ext}. For fixed $0<\rho<1$ and $n\to\infty$, the maximum is asymptotic to $\q(\rho)^{2n}/(2\ln2)$.
+\end{corollary}
+\begin{proof}
+The conditional law given the first bit is a binary symmetric channel up to flipping the second bit. The mutual information is strictly increasing in $|\F_n(B)|$; use Theorem~\ref{thm:ext}. The expansion $1-h_2((1+x)/2)=x^2/(2\ln2)+O(x^4)$ follows by Taylor expansion at $x=0$.
+\end{proof}
+
+\begin{corollary}[Exact minimax constant approximation]\label{cor:constant}
+Over $\norm B_{\op}\le\rho$, the optimal constant approximation to $\Pp_n(B)$ under worst-case absolute error is $1/2$, with error exactly $\q(\rho)^n/2$. Over the restricted entrywise nonnegative domain, $\F_n(B)\ge0$ and the optimal constant is $1/2+\q(\rho)^n/4$, with error $\q(\rho)^n/4$.
+\end{corollary}
+\begin{proof}
+In the first case the endpoints $1/2\pm\q(\rho)^n/2$ are both attained by signed diagonal matrices. In the second case the endpoints $1/2$ and $(1+\q(\rho)^n)/2$ are attained by $B=0$ and $B=\rho I_n$. The midpoint of each interval uniquely minimizes the maximum endpoint distance (for a singleton it equals that point). The upper error follows from the sharp bound and, in the second case, coefficient positivity.
+\end{proof}
+
+\begin{proposition}[Parity-only observation complexity]\label{prop:sample}
+Fix $0<\rho<1$ and consider testing $B=0$ versus $B=\rho I_n$ from independent repetitions of just the pair of parity bits, not the Gaussian vectors or individual signs. The number of observations necessary and sufficient to achieve error at most $1/3$ under each hypothesis is $\Theta(\q(\rho)^{-2n})$, with absolute constants.
+\end{proposition}
+\begin{proof}
+Write $d=\q(\rho)^n$. The product of the two bits is a sign with expectation zero under the null and $d$ under the alternative. Threshold its empirical mean at $d/2$ and apply Hoeffding's inequality to get sufficiency with $O(d^{-2})$ observations. The one-pair likelihood ratio against the uniform null is $1+d uv$, so its chi-square divergence is exactly $d^2$. The divergence of $m$ independent pairs is $(1+d^2)^m-1\le e^{md^2}-1$. Total variation is at most half the square root of the chi-square divergence, by Cauchy--Schwarz. If both errors are at most $1/3$, the total variation must be at least $1/3$. Thus $m d^2\ge\log(1+4/9)$, proving necessity. The lower bound concerns this restricted observation model only.
+\end{proof}
+
+\begin{corollary}[Solid angles of two orthogonal hyperplane families]\label{cor:geometry}
+Take $2n$ oriented unit normal vectors in $\R^{2n}$ arranged in two internally orthonormal families with cross-Gram matrix $B$. The normalized spherical measure of the union of chambers in which the signs of all $2n$ linear forms have product $+1$ is $\Pp_n(B)$. Consequently Theorems~\ref{thm:ext}--\ref{thm:smooth} give the same extremal and covariance-parameter complexity statements for this solid-angle fraction.
+\end{corollary}
+\begin{proof}
+For a standard Gaussian vector in $\R^{2n}$, the dot products with the normals have covariance \eqref{eq:cov}. Its direction is uniform on the sphere and the signs depend only on direction. Every contraction occurs as a cross-Gram matrix: take the first normals to be the first $n$ coordinate vectors, and the second family to be the columns of the isometry $T$ in Lemma~\ref{lem:rigidity} with $C=B$. The complexity claims use the matrix $B$ as input, not a rational-coordinate representation of every normal. The region is generally nonconvex.
+\end{proof}
+
+\section{Source dependency and novelty assessment}\label{sec:scope}
+The repository's main catalog and its \texttt{web} collection were accessed through GitHub, including the Anthropic and OpenAI indices and the Hexagon catalog sources. We examined closely related packages rather than treating their broad conclusions as black boxes. Source file blob identifiers and access paths are recorded in \texttt{sources/provenance.json}; a changing branch was used for discovery, so these are individual file pins rather than a claim that all reads came from one atomic checkout.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.30\linewidth}p{0.62\linewidth}@{}}\toprule
+Source & Role in this manuscript\\\midrule
+Anthropic AF-V05 in \texttt{web/} \cite{anthropic} & Only recent theorem required as a premise. Supplies quantitative real arithmetic circuit lower bound for permanent.\\[2pt]
+Smooth computation package \cite{smooth} & Taylor-coefficient compilation idea; re-proved here for a Gaussian observable along a scalar ray.\\[2pt]
+Gaussian moment hierarchy \cite{moments} & Motivation: hard scalar inference near a Gaussian. Unlike that construction, our laws are exactly Gaussian.\\[2pt]
+Near-ball volume package \cite{volume} & Geometric and permanent-hardness motivation. Our region is a chamber union with two orthonormal normal families, not a smooth convex body.\\[2pt]
+Classical Gaussian analysis and Valiant \cite{janson,valiant} & Hermite basis and counting hardness; no recent conjectural result used in the extremal or bit-hardness proofs.\\\bottomrule
+\end{tabular}
+\end{center}
+
+The permanent as an ordinary Gaussian mixed moment is classical (Wick/Isserlis). The one-dimensional arcsine sign-correlation formula and the tensor-power action on Gaussian chaoses are also classical. Our contribution is the particular conjunction of the sharp all-matrix parity extremum, its exact equality classification and explicit stability estimate, the positive odd-degree multigraph expansion, and polynomial-bit and smooth-circuit transfers for the same one-bit observable. A targeted search for Gaussian parity correlations, Hermite sign moments, and permanent extremizers did not establish an exact prior match for this collection of claims. This is not an exhaustive literature or historical priority determination. The sharp bound itself is a short consequence of classical chaos contraction, and we do not claim that the underlying contraction principle is new.
+
+No Lean formalization was constructed. The finite verification code checks the graph coefficients, leading permanent, normalization bounds and occupation-number identities on rational examples, not the general analytic or complexity proofs. The manuscript does not claim an unrestricted real-RAM lower bound, a Boolean separation, an efficient exact evaluator, an optimal stability modulus, or hardness of constant-error approximation. The exact-circuit consequence is conditional on AF-V05 as requested; the other main theorems stand without it.
+
+\begin{thebibliography}{9}
+\bibitem{anthropic} ProveIt web catalog, Anthropic A4, AF-V01 and AF-V05, \emph{Arithmetic circuit lower bounds and VP versus VNP: statements}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/statements.md}{statement file}. Upstream snapshot \href{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336}{487d55985d80f85f6b749248c513ec43eae38336}. Accepted input, not independently certified.
+\bibitem{smooth} ProveIt research package, \emph{Exact smooth computation is almost nowhere cheap}, 2 December 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_complexity_research_2026-12-02_2/papers/smoothness_separation.tex}{manuscript}.
+\bibitem{moments} ProveIt research package, \emph{Gaussian moments with hard normalization}, 1 December 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/proveit_three_player_games_and_gaussian_moments_2026-12-01/isotropic_normalization/gaussian_moment_hierarchy.tex}{manuscript}.
+\bibitem{volume} ProveIt research package, \emph{Locality at the Ising threshold and exact volume near a ball}, 30 November 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/probability-and-statistical-mechanics/ising_locality_and_smooth_volume_2026-11-30}{package}.
+\bibitem{janson} S. Janson, \emph{Gaussian Hilbert Spaces}. Cambridge University Press, 1997. Classical Hermite chaos and Gaussian Hilbert space background.
+\bibitem{valiant} L. G. Valiant, The complexity of computing the permanent, \emph{Theoretical Computer Science} 8 (1979), 189--201. \href{https://doi.org/10.1016/0304-3975(79)90044-6}{doi:10.1016/0304-3975(79)90044-6}.
+\end{thebibliography}
+\end{document}

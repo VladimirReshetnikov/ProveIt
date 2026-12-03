@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\OO}{\mathcal O}\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\diag}{\operatorname{diag}}\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\ord}{\operatorname{ord}}\newcommand{\id}{\mathrm{id}}
+\title{The Higher-Order Obstruction Hierarchy\newline for Euclidean Ramsey Sets\\[4pt]\large Sharp moment laws and effective recognition on rational curves}
+\author{Research note generated with AI assistance}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the recently reported tensor-field characterization of finite Euclidean Ramsey configurations (OpenAI Math, family 172). We prove an exact, intrinsic hierarchy of jet obstructions to that characterization. No fixed number of diagonal derivatives suffices, even for configurations with coordinates algebraic over a single transcendental parameter. For each $b\ge1$, a family in $\R^{2b}$ of spherical configurations invariant under independent dihedral symmetries and permutations of coordinate planes has an exact moment classification: the first obstruction occurs at order $2k$, where $k$ is the first unequal moment of certain positive measures on squared angular frequencies. Every non-Ramsey configuration in this family fails by order $4b-2$, and this bound is attained for every $b$ by explicit algebraic radii and integer frequencies. Thus configurations can pass through order $4b-3$ and nevertheless fail to be Ramsey. Separately, for arbitrary full-span rational-function configurations over a real number field, a finite jet test of order at most $rD$ decides Ramsey-ness at every transcendental parameter, where $r$ is the generic tensor evaluation rank and $D$ bounds the degrees of row-cleared right coordinates. This yields an exact polynomial-field-operation algorithm in the expanded degree model. Both results follow from the imported characterization, not from additional conjectures. Priority is provisional.
+\end{abstract}
+\section{Problem and main results}
+A finite nonempty set $A\subset\R^d$ is Euclidean Ramsey if for every integer $c\ge2$ some Euclidean space $\R^N$ contains a monochromatic congruent copy of $A$ under every $c$-coloring of $\R^N$. Colorings may be arbitrary, and congruence preserves distances at the original scale. A singleton is Ramsey. We study sets of at least two points with full affine span.
+
+The source theorem \cite{classification} reduces Ramsey-ness to an exact tensor-field equation. It supplies a second-order derivation-style obstruction in examples on a circle. The related ProveIt frequency-threshold note \cite{frequency} also uses a second-order obstruction for sampled trigonometric moment curves. A natural question is whether bounded-order diagonal tests always suffice. A different question is whether an explicit finite-order bound can be computed from a rational parametrization, rather than using unbounded symbolic ideal calculations.
+
+Our answers are as follows. The precise jet test is given in Definition~\ref{def:jet}.
+\begin{itemize}
+\item \textbf{Unbounded intrinsic obstruction order.} For every $b\ge1$, there is an explicit spherical non-Ramsey set in dimension $2b$ satisfying every jet condition of order at most $4b-3$, but failing the condition of order $4b-2$. This holds at every real transcendental value of one parameter. For every positive $k$ an example has first failure at order $2k$ in dimension $2\lceil(k+1)/2\rceil$.
+\item \textbf{Exact classification of symmetric orbit unions.} A positive atomic measure on the squared angular frequencies of each seed orbit classifies the entire union. Equality of all such measures is equivalent to Ramsey-ness, and the first unequal moment gives the exact failure order. The bound $4b-2$ is sharp within this class, not asserted to be universal for all $2b$-dimensional sets.
+\item \textbf{Effective recognition of rational motions.} In a one-parameter configuration, the invariant factors of its evaluation matrix bound the required jet order. In particular, order $rD$ suffices, where $D$ is a row-cleared degree bound and $r$ is the generic rank. This gives a finite linear algebra algorithm, without the hypothesis that the coordinate field equals the chosen parameter field.
+\end{itemize}
+
+These conclusions concern solvability of the full tensor equations, with all correction coefficients allowed to vary. Merely differentiating a particular sphere matrix is not an adequate test: its residual may be removable by a correction. The group averaging argument below eliminates that issue for the sharp examples.
+
+\section{The intrinsic diagonal criterion}
+\begin{theorem}[Imported tensor classification, \cite{classification}]\label{thm:import}
+Let $A=\{a_1,\ldots,a_n\}$ be distinct points affinely spanning $\R^d$, $d\ge1$. Put $p_i=(1,a_i)^T$, $F=\Q((a_i)_j:i,j)$, $B_F=F\otimes_\Q F$, and let $\mu_F:B_F\to F$ be multiplication. Use superscripts $L,R$ for the two embeddings. Then $A$ is Ramsey if and only if some $P\in\Mat_{d+1}(B_F)$ satisfies
+\begin{equation}\label{eq:tensor}
+(p_i^L)^TPp_i^R=0\quad (1\le i\le n),\qquad
+\mu_F(P_{ab})=\delta_{ab}\quad (1\le a,b\le d).
+\end{equation}
+The constant row and column in the second condition are unrestricted.
+\end{theorem}
+We use this as a premise, not as a newly verified proof. Throughout, tensor products are over the indicated field and transpose is bilinear.
+
+Set $I_F=\ker\mu_F$, a maximal ideal of $B_F$, and $R_F=(B_F)_{I_F}$. Its maximal ideal is $J_F=I_F R_F$ and residue field is $F$. Write $M_F$ for the $n\times(d+1)^2$ matrix with $(i,(a,b))$ entry $p_{ia}^Lp_{ib}^R$.
+\begin{definition}[Intrinsic order-$q$ test]\label{def:jet}
+For an integer $q\ge0$, the order-$q$ test passes if the homogeneous evaluation equations in \eqref{eq:tensor} have a solution over $R_F/J_F^{q+1}$ with spatial block equal to $I_d$ after reduction modulo $J_F$. Thus order zero is the ordinary multiplied criterion; passing order $q$ does not require the higher coefficients of the spatial block to vanish.
+\end{definition}
+\begin{lemma}[Localization]\label{lem:local}
+The exact tensor equations hold over $B_F$ if and only if they hold over $R_F$, with the same prescribed residue.
+\end{lemma}
+\begin{proof}
+One direction is localization. For the converse, take a common denominator $s\in B_F\setminus I_F$ and write a local solution as $P=Z/s$. Each evaluation of $Z$ is zero in the localization, so there is a single $u\in B_F\setminus I_F$ annihilating all finitely many evaluations (multiply their individual annihilating denominators). Then $uZ$ solves the homogeneous equations in $B_F$ and has multiplied spatial block $\mu_F(us)I_d$. Multiply by $\mu_F(us)^{-1}\otimes 1$ to get the exact prescribed block. This argument works even if $B_F$ has zero divisors.
+\end{proof}
+\begin{lemma}[Separable extension invariance]\label{lem:extension}
+Suppose $F\subset E\subset\R$ is a finite separable field extension. The exact local test and every order-$q$ test for a matrix with coordinates in $F$ are unchanged by replacing $R_F$ and $J_F$ by $R_E$ and $J_E$.
+\end{lemma}
+\begin{proof}
+The map $B_F\to B_E$ is flat: choosing an $F$-basis of $E$ in both factors expresses $E\otimes_\Q E$ as a free $F\otimes_\Q F$-module. Localization gives a flat local map $R_F\to R_E$ (elements outside $I_F$ have nonzero multiplication in $E$). A flat local map is faithfully flat. Also
+\[
+R_E/J_F R_E\cong (E\otimes_F E)_{\ker(\mu:E\otimes_F E\to E)}\cong E.
+\]
+For the last isomorphism write $E=F(\alpha)$, with separable minimal polynomial $f$. Then $E\otimes_F E\cong E[X]/(f(X))$, and the linear factor $X-\alpha$ is coprime to the other factors; localization at the multiplication ideal retains exactly that factor. In particular $J_FR_E=J_E$ and the residue field extension is $F\subset E$.
+
+For clarity, exact descent is descent of \emph{linear solvability}, not of individual entries of an arbitrary solution. With $N=(d+1)^2$, consider the $R_F$-linear map
+\[
+R_F^N\longrightarrow R_F^n\oplus (R_F/J_F)^{d^2},\qquad
+x\longmapsto (M_Fx,\text{spatial residue of }x).
+\]
+The target is $(0,\operatorname{vec} I_d)$. Membership in the image is equivalent to vanishing of its class in the cokernel. Faithful flatness detects that vanishing after extension of scalars to $R_E$. The displayed identification of residue fields ensures that the extended map is exactly the test over $R_E$. The same argument applies to the maps over $R_F/J_F^{q+1}$ because base change is faithfully flat and $J_F^{q+1}R_E=J_E^{q+1}$. This proves both assertions.
+\end{proof}
+
+\begin{lemma}[A rational parameter gives a DVR]\label{lem:dvr}
+Let $K\subset\R$ be a finite extension of $\Q$ and $T$ transcendental over $K$. For $E=K(T)$ there is a residue-preserving isomorphism
+\[
+R_E\cong K(T)[S]_{(S-T)}=:\OO,
+\qquad J_E\cong (S-T)\OO.
+\]
+In particular $\OO$ is a discrete valuation ring with uniformizer $h=S-T$. The residue field is $K(T)$.
+\end{lemma}
+\begin{proof}
+The multiplication component of $K\otimes_\Q K$ is a direct factor isomorphic to $K$ by the same separability argument as above. Its identity idempotent has multiplication one, so is a unit (and hence one) in $R_E$. The differences $c^L-c^R$ for $c\in K$ vanish in that component. Consequently the absolute tensor ring localized at the diagonal is isomorphic to the similarly localized relative tensor product $E\otimes_K E$. The latter is the localization of $K[T,S]$ by the nonzero polynomials separately in $T$ and $S$; multiplication substitutes $S=T$. The diagonal localization inverts all polynomials with nonzero diagonal, giving $K(T)[S]_{(S-T)}$. Reduction modulo $h^{q+1}$ identifies the quotient with $K(T)[h]/(h^{q+1})$. The corresponding power-series completion is $K(T)[[h]]$.
+\end{proof}
+
+\section{An effective finite-order bound for rational curves}
+Fix a real number field $K$, and let $a_i(T)\in K(T)^d$ be rational-function points, $1\le i\le n$, pairwise distinct and affinely spanning over $K(T)$. We evaluate at a real transcendental $t$. All nonzero denominators and affine-span minors stay nonzero. The field $E=K(t)$ is isomorphic to $K(T)$ by evaluation; we use symbolic variables in the proof. For the right copy of each $p_i(S)=(1,a_i(S))^T$, choose a common nonzero denominator $q_i(S)\in K[S]$. Put
+\[
+\widetilde p_i(S)=q_i(S)p_i(S)\in K[S]^{d+1},\qquad
+D=\max_{i,a}\deg\widetilde p_{ia}.
+\]
+Zero polynomial entries do not contribute to the maximum. Form the row-cleared matrix
+\begin{equation}\label{eq:rowcleared}
+M(T,S)_{i,(a,b)}=p_{ia}(T)\widetilde p_{ib}(S),\qquad
+r=\rank_{K(T,S)} M(T,S).
+\end{equation}
+Clearing these denominators preserves the exact test and all jet tests, since each $q_i(S)$ is a unit in $\OO$. The rank is at least one when $n\ge1$.
+
+\begin{theorem}[Finite jet recognition]\label{thm:finite}
+For every transcendental real $t$, the set $A(t)=\{a_i(t)\}_{i=1}^n$ is Ramsey if and only if it passes the order-$rD$ test. Equivalently, solve the linear system
+\begin{equation}\label{eq:jetalg}
+M(T,T+h)\sum_{j=0}^{rD} h^j v_j=0\pmod{h^{rD+1}},\qquad
+(v_0)_{ab}=\delta_{ab}\quad(1\le a,b\le d)
+\end{equation}
+over $K(T)$. This test has polynomial field-operation cost in $n,d,D+1$ in an explicit-coefficient input model. In particular the answer is independent of the choice of transcendental real parameter.
+\end{theorem}
+\begin{proof}
+If some coordinate is nonconstant, $E/F$ is finite separable for the coordinate field $F$ of $A(t)$. Indeed for a nonconstant $f(t)\in F\cap K(t)$, $t$ is algebraic over $K(f(t))$, as witnessed by the nonzero equation $f(t)q(X)-p(X)=0$ when $f=p/q$. Thus $K(t)$ is finite over $\Q(f(t))$, and over its intermediate field $F$. Characteristic zero gives separability. Lemmas~\ref{lem:local}--\ref{lem:dvr} apply. If all coordinates are constant, then $F$ is a number field and $R_F=F$ by separability; the evaluation equations are ordinary equations after multiplication. Choosing constant denominators gives $D=0$, and the system is the same after field extension to $K(T)$ (ordinary linear algebra). More generally a nonminimal polynomial denominator changes neither the exact nor finite jet answer for a constant configuration.
+
+Now work over $\OO$; put $h=S-T$. By Smith normal form over this DVR there are invertible matrices $U,V$ over $\OO$ with
+\[
+UMV=\diag(h^{e_1},\ldots,h^{e_r},0,\ldots,0),
+\quad 0\le e_1\le\cdots\le e_r.
+\]
+Here the rectangular diagonal has the same size as $M$, and units have been absorbed into $U,V$. The ideal generated by all $r$-minors is $(h^{e_1+\cdots+e_r})$: invertible row and column operations preserve the determinantal ideal by Cauchy--Binet. Each nonzero $r$-minor of $M$ has $S$-degree at most $rD$, hence $h$-valuation at most $rD$. It follows that $e_r\le\sum e_i\le rD$.
+
+Suppose a truncated solution exists modulo $h^{rD+1}$. Lift its vector to any $v\in\OO^N$ with that truncation, where $N=(d+1)^2$. Write $w=V^{-1}v$. Since $UMv\equiv0$ modulo $h^{rD+1}$, for $i\le r$ we have $w_i\in h^{rD+1-e_i}\OO\subset h\OO$. Replace those first $r$ coordinates by zero and call the result $w'$. Then $M Vw'=0$, and $Vw'\equiv v$ modulo $h$. In particular its spatial residue is the required identity, so the exact criterion holds. Conversely any exact solution reduces to a solution of every jet system. This proves the equivalence, including the correct residue prescription.
+
+For the field-operation bound, compute the generic rank by Gaussian elimination over $K(T,S)$, or simply use the upper bound $r_*=\min(n,N)$ in place of $r$. In the latter algorithm no bivariate elimination is necessary. Form coefficients of $M(T,T+h)$ by polynomial translation and multiply out the truncated series. With $L=r_*D+1$, the resulting system has $NL$ unknowns and at most $nL+d^2$ equations over $K(T)$. Polynomial translation and dense elimination require polynomially many field operations, for example $O((N+n)^3L^3)$ for the elimination alone. Coefficients are exact rational functions over $K$. The input model explicitly lists polynomial coefficients and does not purport to give polynomial bit complexity in a succinctly encoded degree, such as binary exponents in sparse circuits. The generic rank can be computed by ordinary exact rational-function elimination if the smaller $L=rD+1$ is desired. Evaluation at any transcendental $t$ identifies the same symbolic fields and equations, proving independence.
+\end{proof}
+\begin{remark}[Smaller sufficient bounds]
+The proof actually shows that order $e_r$ suffices, and that any nonzero maximal-rank minor's valuation is an upper bound. If $r$ selected rows have degree bounds $D_1,\ldots,D_r$ and a nonzero minor, $\sum D_i$ suffices. If a maximal-rank minor is a unit, the order-zero test is exact. No bound on degree is asserted for arbitrary computable-real input or black-box evaluation.
+\end{remark}
+
+\section{Exact moment classification of symmetric orbit unions}
+We now construct a family showing that a fixed universal jet order cannot work. Let $b\ge1$ denote the number of coordinate planes in $\R^{2b}$. Write $G=(D_4)^b\rtimes S_b$ for the finite orthogonal group generated by independent quarter-turns and reflections in each coordinate plane and by all permutations of planes. Its matrices have rational entries. For a real parameter $T$, put
+\[
+z(T)=\frac{1+iT}{1-iT},\quad
+u_f(T)=\tfrac12(z(T)^f+z(T)^{-f}),\quad
+v_f(T)=\tfrac1{2i}(z(T)^f-z(T)^{-f}).
+\]
+Here $f$ is a nonnegative integer. Both $u_f,v_f$ belong to $\Q(T)$, with $u_f^2+v_f^2=1$. Choose $m\ge1$ seed motions
+\[
+a_\ell(T)=\big(\rho_{\ell j}u_{f_{\ell j}}(T),\rho_{\ell j}v_{f_{\ell j}}(T)\big)_{j=1}^b,
+\quad 1\le\ell\le m,
+\]
+where all radii $\rho_{\ell j}\ge0$ are real algebraic numbers, frequencies $f_{\ell j}$ are nonnegative integers, and the total squared radius $\sum_j\rho_{\ell j}^2=R^2>0$ is the same for each seed. We denote the set union (not multiset) by
+\[
+A(t)=\bigcup_{\ell=1}^m G a_\ell(t).
+\]
+All points lie on the sphere of radius $R$. Define the associated positive measures and their moments
+\begin{equation}\label{eq:measures}
+\nu_\ell=\sum_{j=1}^b\rho_{\ell j}^2\delta_{f_{\ell j}^2},\qquad
+m_{\ell,k}=\sum_{j=1}^b\rho_{\ell j}^2 f_{\ell j}^{2k}.
+\end{equation}
+At $k=0$ use $x^0=1$, even for $x=0$; hence $m_{\ell,0}=R^2$.
+
+\begin{theorem}[Moment classification and exact first obstruction]\label{thm:moment}
+For every real transcendental $t$, $A(t)$ has full affine span and the following are equivalent:
+\begin{enumerate}
+\item $A(t)$ is Euclidean Ramsey.
+\item The measures $\nu_1,\ldots,\nu_m$ are all equal.
+\item The moments $m_{\ell,k}$ are independent of $\ell$ for $0\le k\le 2b-1$.
+\item The intrinsic order-$(4b-2)$ test passes.
+\end{enumerate}
+If the measures are not all equal, let $k$ be the smallest positive index at which the moments are not all equal. Then $1\le k\le2b-1$, and the intrinsic order-$q$ test passes exactly when $q<2k$. In particular the first failure order is $2k$.
+\end{theorem}
+\begin{proof}
+A nonzero block in one seed can be moved to any plane by a permutation. Flipping its sign gives a difference of orbit points supported in that plane, and applying a quarter-turn gives an independent difference there. Therefore the affine difference space contains each of the coordinate planes and is all of $\R^{2b}$. These differences also prove the symbolic full-span assertion. Removing duplicate points does not affect the equations.
+
+Take $K$ to contain all radii. If all points are constant, their coordinate field is algebraic and the proof of Theorem~\ref{thm:finite} applies; all nonzero radii then have frequency zero (a nonzero frequency produces a nonconstant coordinate), so all measures are $R^2\delta_0$. Such a spherical set passes the multiplied test and is Ramsey by the imported criterion and the separability argument. Otherwise Lemmas~\ref{lem:extension} and \ref{lem:dvr} reduce the intrinsic test, exact or truncated, to $\OO$ or its quotient modulo $h^{q+1}$. In either case a solution $P$ can be averaged over the group:
+\begin{equation}\label{eq:avg}
+\overline P=\frac1{|G|}\sum_{g\in G}\widehat g^T P\widehat g,\qquad
+\widehat g=\diag(1,g).
+\end{equation}
+Every summand is a solution, since $g$ permutes the point equations symbolically and conjugates the spatial residue $I_{2b}$ to itself. The average still has that residue. It is invariant under every group element. A sign change of just one plane kills all cross-plane blocks and the constant-to-plane and plane-to-constant blocks. In each diagonal plane, commutation with a quarter-turn and with a reflection forces a scalar multiple of $I_2$. Permuting planes forces those scalars equal. Thus, over the exact or truncated ring, the invariant matrices have the form
+\[
+\overline P=\diag(C,B I_{2b}),\qquad B\equiv1\pmod h.
+\]
+In both rings $B$ is a unit. The equations for all orbit points are precisely the equations for the seeds:
+\begin{equation}\label{eq:seed}
+C+B S_\ell(T,S)=0,\qquad
+S_\ell(T,S)=\sum_{j=1}^b\rho_{\ell j}^2
+ (u_{f_{\ell j}}(T)u_{f_{\ell j}}(S)+v_{f_{\ell j}}(T)v_{f_{\ell j}}(S)).
+\end{equation}
+It follows that solvability is equivalent to equality of all $S_\ell$ in the relevant ring. Necessity uses the unit $B$; sufficiency takes $B=1,C=-S_1$. Thus all possible higher-order corrections and all unrestricted constant row/column coefficients have been accounted for.
+
+To determine the valuations, let $\Delta(h)$ be the formal Taylor series of $2(\arctan(T+h)-\arctan T)$, with coefficients in $K(T)$, defined algebraically by $\Delta(0)=0$ and $\Delta'(h)=2/(1+(T+h)^2)$. Its first coefficient $2/(1+T^2)$ is nonzero. The elementary angle addition identities, or formal differentiation with $z(T+h)/z(T)$, give
+\begin{equation}\label{eq:cos}
+S_\ell(T,T+h)=\sum_{j=1}^b\rho_{\ell j}^2\cos(f_{\ell j}\Delta(h))
+=\sum_{a\ge0}\frac{(-1)^a}{(2a)!}m_{\ell,a}\Delta(h)^{2a}.
+\end{equation}
+This equality is an identity of formal series; it can also be verified by the fact that it holds for real $T$ and small $h$, and all coefficients are rational functions of $T$. In particular, if a pair of measures first differs in moment $k$, the leading coefficient of their $S$-difference is
+\[
+\frac{(-1)^k(m_{\ell,k}-m_{\ell',k})}{(2k)!}
+\left(\frac{2}{1+T^2}\right)^{2k}\ne0,
+\]
+and its valuation is $2k$. Equal measures give equal $S$ even before taking series. Conversely equality of the series forces equality of all moments since substitution by a formal series with nonzero linear term is injective and has a formal inverse.
+
+For each pair, the signed difference of the measures is supported on at most $2b$ distinct numbers $x_1,\ldots,x_s$. The $s\times s$ matrix $(x_j^a)_{0\le a<s,1\le j\le s}$ is Vandermonde and invertible. Thus equality through moment $2b-1$ forces equality of the two measures. The masses already agree at moment zero, so a first unequal moment has index $1\le k\le2b-1$. Formula \eqref{eq:cos} and the equivalence \eqref{eq:seed} say that all equations pass modulo $h^{q+1}$ if and only if $q<2k$ when some pair first differs at $k$. They pass exactly if all measures coincide. Using Theorem~\ref{thm:import} and the descent lemmas completes the proof.
+\end{proof}
+
+\section{Sharp constructions and the unbounded hierarchy}
+\begin{lemma}[Barycentric moment cancellation]\label{lem:bary}
+Given $s\ge2$ distinct real numbers $x_1<\cdots<x_s$, set $c_i=1/\prod_{j\ne i}(x_i-x_j)$. Then
+\[
+\sum_{i=1}^s c_i x_i^a=0\ (0\le a\le s-2),\qquad
+\sum_{i=1}^s c_i x_i^{s-1}=1,
+\qquad \operatorname{sgn}(c_i)=(-1)^{s-i}.
+\]
+\end{lemma}
+\begin{proof}
+Apply Lagrange interpolation to the polynomial $X^a$ of degree at most $s-1$ and compare coefficients of $X^{s-1}$. The sign follows from the number of negative factors in the denominator.
+\end{proof}
+\begin{theorem}[Sharp high-order obstructions]\label{thm:sharp}
+For every $b\ge1$ there is an explicit two-seed orbit union in $\R^{2b}$ with equal total squared radius, which, at every transcendental real parameter, is non-Ramsey but passes the intrinsic jet test through order $4b-3$. It first fails at order $4b-2$. More generally every even failure order $2k$ with $k\ge1$ occurs in dimension $2\lceil(k+1)/2\rceil$. The sets may be rescaled to the unit sphere.
+\end{theorem}
+\begin{proof}
+For the first assertion take $s=2b$ in Lemma~\ref{lem:bary}, with $x_i=i^2$. Split the signed weights into their positive and negative parts. The two measures
+\[
+\nu_+=\sum_{c_i>0}c_i\delta_{i^2},\qquad
+\nu_-=\sum_{c_i<0}(-c_i)\delta_{i^2}
+\]
+have exactly $b$ atoms each, positive rational masses and equal nonzero total mass. Their moments agree through $2b-2$, and differ by exactly one at $2b-1$. Construct one seed for each measure, assigning a plane to each atom with radius $\sqrt{|c_i|}$ and frequency $i$. Their total squared radii agree. Theorem~\ref{thm:moment} gives exact first failure at order $2(2b-1)$. For arbitrary $k\ge1$, use $s=k+1$ distinct squares instead. Both sign classes have at most $\lceil(k+1)/2\rceil$ atoms. Pad the smaller with zero radii and arbitrary frequencies. The moments first differ at $k$. The same theorem gives the claimed ambient dimension and failure order. Finally all radii can be divided by the common algebraic positive radius $R$, multiplying all measures by $R^{-2}$ without changing which moments agree. This gives unit-sphere examples and leaves the proof intact.
+\end{proof}
+\begin{corollary}[No absolute truncation bound]\label{cor:unbounded}
+No finite $q$ suffices to characterize all Euclidean Ramsey configurations by the order-$q$ test. This remains true among full-affine-span sets with coordinate field of transcendence degree one and algebraic radii, contained in a unit sphere.
+\end{corollary}
+\begin{proof}
+Choose $b$ with $4b-2>q$ in Theorem~\ref{thm:sharp}. At least one coordinate is a nonconstant rational function of the parameter with algebraic coefficients and hence transcendental. All coordinates lie in a field of transcendence degree one. The descent argument proves the assertion for the intrinsic coordinate field, not only a larger parametrization field.
+\end{proof}
+\begin{remark}[Finite versus infinite dimension]
+The construction proves unbounded order as the ambient dimension increases. It does not prove that obstruction order can be arbitrarily large with dimension fixed. Indeed Theorem~\ref{thm:moment} proves the opposite within the specified orbit class. It also does not claim that a different test using a bounded number of derivatives together with additional global data cannot decide Ramsey-ness.
+\end{remark}
+
+\section{Examples and independent arithmetic checks}
+For $b=2$, take $x=(1,4,9,16)$. Multiplying the barycentric weights by $2520$ gives
+\[
+(c_1,c_2,c_3,c_4)\cdot2520=(-7,14,-9,2).
+\]
+So a concrete pair of seeds in $\R^4$ has frequency--squared-radius pairs $(2,14),(4,2)$ and $(1,7),(3,9)$. Both have squared radius $16$. Their zeroth, first, and second moments agree, but the third differs by $2520$. The full union of their $G$-orbits on a radius-four sphere passes every order through five and fails order six. Dividing coordinates by four gives a unit-sphere example. The numbers in this display can be checked without evaluating any transcendental real.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Planes $b$ & Ambient dimension & Last passing order & First failing order\\
+\midrule
+1&2&1&2\\
+2&4&5&6\\
+3&6&9&10\\
+4&8&13&14\\
+5&10&17&18\\
+10&20&37&38\\
+\bottomrule
+\end{tabular}
+\end{center}
+The accompanying Python script uses exact rational arithmetic to check the barycentric cancellation, compute the formal angle-series difference at a rational symbolic base $T=1/2$, and verify the leading coefficient through the first failure order for several dimensions. It also tests the finite-jet lemma on randomly generated small polynomial matrices by exact rational truncated-system ranks, independently comparing with the possible exact residues obtained using a polynomial kernel basis computed by local elimination. The rational base is merely a check of symbolic series identities: an actual algebraic parameter value is not asserted non-Ramsey. These finite checks are supporting evidence, not a formal proof of the universal statements.
+
+\section{Significance, prior work, and further questions}
+The result separates local geometric compatibility from exact Ramsey-ness even within one-dimensional analytic families. A failure may be invisible not only to the ordinary sphere equation and its first two derivatives, but also to every permitted correction through an arbitrarily large order. The proof supplies an explicit geometric mechanism and a sharp dimension-dependent obstruction order in the orbit class. The finite-jet theorem goes in the opposite direction: for a fixed explicitly given rational curve there is a computable, degree-sensitive upper bound and a finite linear algebra procedure.
+
+The imported paper \cite{classification} gives explicit circle examples, including three rotated squares, and a tensor criterion. The ProveIt note on sampled trigonometric moment curves \cite{frequency} gives a sharp cardinality threshold with an order-two argument and a local diagonal-ring reduction. The note on circle configurations \cite{circle} studies rational translates and diagonal determinants; a determinant of high valuation is not by itself a proof that \emph{all} lower-order jet systems are solvable. The anchored-sphere note \cite{anchored} studies generic and transcendence-degree thresholds; the recognition note \cite{recognition} gives polynomial certificates, ideal recognition, and Cauchy-name complexity. Our contribution is the sharp moment-law criterion for unions under plane permutations and dihedral symmetries, the explicit intrinsic higher-order hierarchy, and the uniform maximal-minor jet bound for arbitrary rational motions. The source and related notes were examined selectively, not exhaustively. Targeted external searches did not establish an earlier identical theorem, but absence from these sources is not proof of priority. No peer review or new Lean formalization is claimed.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item For a fixed ambient dimension $d$, is there a degree-independent bound on first jet failure among all one-parameter algebraic configurations? The orbit family shows that such a bound, if it exists, is at least $2d-2$ for even $d$. Can the general determinant bound be improved using the special evaluation-row tensor structure?
+\item Can one realize high-order failure with a small number of points, rather than a union under a large finite group? In particular, what is the least cardinality required for failure at order $2k$?
+\item Can the DVR argument be generalized to several algebraically independent parameters with an explicit degree bound via multivariate syzygies or effective Artin--Rees? Unlike a DVR, a higher-dimensional diagonal local ring has no one-variable Smith form.
+\item Can the field-operation algorithm be extended to an efficient bit-complexity theorem for sparse rational functions with large binary exponents, or to algebraic curve parametrizations specified by polynomial equations?
+\item Can a high-order failure certificate be translated directly into an explicit finite coloring that avoids the configuration, and can the number of colors be bounded in terms of the jet order and orbit data?
+\end{enumerate}
+\begin{thebibliography}{9}
+\bibitem{classification} OpenAI Math, \emph{A classification of finite Euclidean Ramsey configurations}, 23 September 2026, family 172, theorem \texttt{thm:classification}. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026}{Pinned original manuscript}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/combinatorics/172-classification-of-finite-euclidean}{ProveIt catalog entry}. Sole nonclassical imported theorem.
+\bibitem{frequency} ProveIt, \emph{Exact Euclidean Ramsey thresholds for sampled trigonometric moment curves}, 30 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_frequency_threshold}{Package and proof}.
+\bibitem{circle} ProveIt, \emph{Quadratic images and sharp thresholds for Ramsey sets on a circle}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey-circle}{Package}.
+\bibitem{anchored} ProveIt, \emph{Three free vertices on algebraic spheres}, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/anchored_spherical_ramsey}{Package}.
+\bibitem{recognition} ProveIt, \emph{The exact information complexity of Euclidean Ramsey recognition}, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_recognition_research}{Package}.
+\bibitem{palvolgyi} D. P\'alv\"olgyi, circle counterexamples to the spherical Ramsey conjecture, September 2026. \href{https://arxiv.org/html/2609.23327v1}{Preprint} (as cited in the ProveIt anchored-sphere package).
+\end{thebibliography}
+\end{document}

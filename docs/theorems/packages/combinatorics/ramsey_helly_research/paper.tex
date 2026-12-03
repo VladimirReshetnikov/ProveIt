@@ -1,0 +1,306 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={The sharp Helly number of Euclidean Ramsey configurations},pdfauthor={Research note}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Sph}{\mathbb S}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Frac}{\operatorname{Frac}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\title{The sharp Helly number of Euclidean Ramsey configurations\\[4pt]\large A generic one-parameter threshold, dense extremal sets,\\ and an effective finite-jet test}
+\author{Research note}
+\date{December 2, 2026}
+\begin{document}
+\setlength{\emergencystretch}{2em}
+\maketitle
+\begin{abstract}
+Assuming the tensor-field characterization of finite Euclidean Ramsey configurations (OpenAI, family 172), we prove that the exact Helly number for Ramsey-ness in $\R^d$, $d\ge2$, is $(d+1)^2$. Every non-Ramsey set contains a non-Ramsey subset of at most this size, and the bound is attained on the unit sphere by configurations whose coordinates are rational functions of a single transcendental parameter. The upper bound follows by passing to the integral local ring at the multiplication diagonal and selecting a row basis containing an affine basis. The lower bound follows from the independence of three families of functions on the tangent bundle of the sphere: quadratics, infinitesimal conformal pairings, and squared tangent speeds. It also proves the generic one-parameter threshold predicted in Will Strinz's open frontier F1, in a precise Zariski-open sense for rational-affine stereographic families and degree-bounded polynomial families. A single countable sequence of rational-affine trajectories gives dense extremal sets for \emph{every} transcendental parameter value; at algebraic parameters all finite subsets are Ramsey. Finally, for rational-function coordinate data of homogeneous degree at most $D$, a truncated linear system of order $(d+1)^2D+1$ decides the exact tensor criterion. The new arguments are written proofs, not a new Lean formalization. Historical priority is provisional.
+\end{abstract}
+
+\section{Statements and significance}
+A finite nonempty set $A$ in Euclidean space is \emph{Ramsey} if for every integer $c\ge2$ there exists $m$ such that every coloring $\R^m\to\{1,\dots,c\}$ has a monochromatic congruent copy of $A$. Congruence preserves distances at their original scale, and colorings need not be measurable. Subsets of Ramsey sets are Ramsey. We assume the exact tensor characterization from \cite{openai}, stated in Section~\ref{sec:criterion}; no further nonclassical theorem is needed.
+
+Define $H(d)$ to be the least integer $h$ such that every finite nonempty $A\subset\R^d$ is Ramsey whenever all its nonempty subsets of size at most $h$ are Ramsey. Equivalently, it is the maximum cardinality of an inclusion-minimal non-Ramsey configuration, if finite.
+\begin{theorem}[Sharp Helly number]\label{thm:helly}
+For every $d\ge2$, $H(d)=(d+1)^2$. The same exact bound holds when the class of configurations is restricted to subsets of the unit sphere $\Sph^{d-1}\subset\R^d$, or further to configurations with coordinate field $\Q(t)$ for a fixed transcendental real $t$. In dimension one, without the spherical restriction, $H(1)=3$.
+\end{theorem}
+In the coordinate-field restricted assertion, the local-to-global implication is understood as testing all subsets, regardless of whether a particular subset generates the full field. In our sharp examples every nonempty subset generates $\Q(t)$.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{rrrrrrr}
+\toprule
+$d$ & 2 & 3 & 4 & 5 & 6 & 10\\
+\midrule
+$H(d)$ & 9 & 16 & 25 & 36 & 49 & 121\\
+\bottomrule
+\end{tabular}
+\caption{The largest possible size of a minimal non-Ramsey set, not the smallest size of a non-Ramsey set.}\label{tab:helly}
+\end{table}
+For example, a set of a million points in $\R^3$ cannot be non-Ramsey unless one of its subsets of at most sixteen points already is. But sixteen cannot be lowered to fifteen, even for a one-parameter spherical family. This differs from the smallest possible size of a non-Ramsey spherical set: the ProveIt recognition note \cite{recognition} discusses the $d+5$ threshold for that different question.
+
+For $a,b\in\R^{d-1}$ let
+\begin{equation}\label{eq:chart}
+ \sigma(a)=\frac{(2a_1,\ldots,2a_{d-1},\|a\|^2-1)}{1+\|a\|^2},\qquad x_{a,b}(t)=\sigma(a+bt).
+\end{equation}
+The chart omits the north pole. Write $N=(d+1)^2$ throughout when $d\ge2$.
+\begin{theorem}[Generic one-parameter threshold]\label{thm:generic}
+Fix $d\ge2$ and $s\ge1$. There is a nonempty Zariski-open subset $\mathcal U_{d,s}\subset (\R^{d-1}\times\R^{d-1})^s$, defined over $\Q$, such that for every rational tuple $(a_i,b_i)_{i=1}^s$ in this open set and \emph{every} transcendental real $t$, the points $x_i(t)=x_{a_i,b_i}(t)$ are distinct, have coordinate field $\Q(t)$ individually, and satisfy
+\[
+ \{x_i(t): i\in I\}\text{ is Ramsey}\quad\Longleftrightarrow\quad |I|<N
+ \qquad(\varnothing\ne I\subseteq\{1,\dots,s\}).
+\]
+The assertion also holds for Zariski-generic rational coefficients of arbitrary polynomial stereographic trajectories of degree bounded by any fixed positive integer (with coordinate field a subfield of $\Q(t)$).
+\end{theorem}
+The general-position hypothesis in this theorem refers to rational \emph{coefficient data}, not to independently generic vertex coordinates, nor to every one-parameter curve in configuration space. For instance a common moving rotation of a fixed algebraic set can remain Ramsey at arbitrary cardinality. The theorem proves the generic one-parameter prediction in Strinz's frontier F1 \cite{frontier} for the specified classes, by exhibiting explicitly the nonzero polynomial minors defining general position.
+
+\begin{theorem}[Dense sets with an exact cardinality law]\label{thm:dense}
+For every $d\ge2$ there is one sequence of rational tuples $(a_i,b_i)_{i\ge1}$, $b_i\ne0$, such that for every real $t$ the set
+\[
+ X_t=\{\sigma(a_i+b_i t):i\ge1\}
+\]
+is dense in $\Sph^{d-1}$. If $t$ is transcendental then the trajectories give distinct vertices and every nonempty finite $Y\subset X_t$ is Ramsey if and only if $|Y|\le N-1$. If $t$ is algebraic, every nonempty finite $Y\subset X_t$ is Ramsey. In particular, arbitrarily small spherical caps contain maximal-size minimal non-Ramsey configurations at each transcendental $t$.
+\end{theorem}
+
+\begin{theorem}[Effective jet bound]\label{thm:jet}
+Let $t$ be transcendental and let a finite configuration affinely span $\R^d$, with coordinates given as rational functions of $t$ with rational coefficients. Suppose each augmented homogeneous vector has a representation
+\[
+ p_i(t)=\frac{1}{q_i(t)}(q_i(t),f_{i1}(t),\dots,f_{id}(t))^T,
+ \qquad q_i,f_{ij}\in\Q[T],\quad q_i\ne0,
+\]
+where every displayed polynomial has degree at most $D$. Put $N=(d+1)^2$, $L=ND+1$. Then its exact Ramsey-ness is decided by a finite linear system over $\Q(t)$: solve the tensor equations modulo $h^L$ after substituting the two copies of $t$ by $t$ and $t+h$, with identity spatial block modulo $h$. Clearing the row denominators before truncation is allowed. If $r$ is the rational-function rank of the resulting matrix, the smaller order $rD+1$ suffices.
+\end{theorem}
+The last theorem supplies an effective bound for the finite-jet question of \cite{frontier}, F2, on rational-function inputs. It does not assert that second-order tests decide arbitrary configurations. The proofs of the Helly number and generic law use only the main classification, local algebra, and elementary tangent-space calculations.
+
+\section{The tensor criterion and its diagonal local ring}\label{sec:criterion}
+\begin{theorem}[Imported criterion, OpenAI family 172]\label{thm:criterion}
+Suppose $A=\{x_1,\dots,x_s\}\subset\R^d$ has full affine span and distinct points. Set $p_i=(1,x_i)^T$, $F=\Q((x_i)_j:i,j)$, $B_F=F\otimes_{\Q}F$, and let $\mu_F:B_F\to F$ be multiplication. For $a\in F$ write $a^L=a\otimes1$ and $a^R=1\otimes a$. Then $A$ is Ramsey if and only if there exists $P\in\Mat_{d+1}(B_F)$ satisfying
+\begin{equation}\label{eq:criterion}
+ (p_i^L)^T Pp_i^R=0\quad(1\le i\le s),\qquad
+ \mu_F(P_{ab})=\delta_{ab}\quad(1\le a,b\le d).
+\end{equation}
+\end{theorem}
+We use both directions of this criterion, as supplied in \cite{openai,webcat}, and its elementary affine-span reduction only through congruence invariance of Ramsey-ness. In particular, the constant row and column of $\mu_F(P)$ are unconstrained. This distinction is essential for the row-basis upper bound. Define
+\[
+ \mathfrak m_F=\ker\mu_F,\qquad R_F=(B_F)_{\mathfrak m_F}.
+\]
+The residue field of $R_F$ is $F$. For a vector or matrix over $R_F$ an overbar denotes reduction to $F$. The images of $p_i^L,p_i^R$ in $R_F$ are denoted by the same symbols.
+\begin{lemma}[Diagonal localization is exact]\label{lem:local}
+The criterion in \eqref{eq:criterion} is equivalent to the same system over $R_F$, with the spatial block prescribed in the residue field.
+\end{lemma}
+\begin{proof}
+One direction is localization. Conversely take a local solution $P$. Choose a common denominator $s\in B_F\setminus\mathfrak m_F$ so that $P$ is represented by $P_0/s$ with $P_0$ over $B_F$. For each row equation the element $(p_i^L)^TP_0p_i^R$ vanishes in $R_F$, so it is killed in $B_F$ by some $u_i\notin\mathfrak m_F$. Take $u=\prod_i u_i$. Then $uP_0$ satisfies every homogeneous equation in $B_F$ and its multiplied spatial block equals $\mu_F(us)I_d$. Multiplying all its entries by $(\mu_F(us)^{-1})^L$ gives \eqref{eq:criterion}. No division by a possibly nonunit of the original tensor ring is used.
+\end{proof}
+
+\begin{lemma}[The diagonal component is integral]\label{lem:domain}
+For every finitely generated subfield $F\subset\R$, the ring $R_F$ is an integral domain.
+\end{lemma}
+\begin{proof}
+Choose a transcendence basis $t_1,\dots,t_k$ for $F/\Q$ and, by characteristic zero and the primitive element theorem, write $F=\Q(t_1,\dots,t_k)[\theta]$, where $\theta$ is finite separable over the rational function field. The case of a trivial extension can be represented by $\theta=0$ with polynomial $X$. Let $g(T,X)$ be the monic minimal polynomial, with coefficients in $\Q(T)$, and let $f(T,X)\in\Q[T,X]$ be obtained by clearing denominators by a nonzero $q(T)$. Over the left coefficient field $F$, the tensor ring has the presentation
+\[
+ B_F\simeq S^{-1}\bigl(F[T_1,\dots,T_k,X]/(f)\bigr),
+ \qquad S=\Q[T_1,\dots,T_k]\setminus\{0\}.
+\]
+Indeed the right factor first adjoins the rational function field by localization and then the root of $g$. All elements of $S$ are nonzero at $T=t$. The multiplication diagonal is evaluation at $(T,X)=(t,\theta)$; after localization at that point one has
+\[
+ R_F\simeq F[T,X]_{(T-t,X-\theta)}/(f).
+\]
+The derivative $\partial_X f(t,\theta)=q(t)\partial_X g(t,\theta)$ is nonzero by separability. Factor $f$ over the UFD $F[T,X]$. Exactly one irreducible factor vanishes at the point and it has multiplicity one: otherwise the product rule makes all first derivatives zero there. Every other factor is a unit in the displayed local polynomial ring. The single vanishing irreducible generates a prime ideal in the UFD, and remains prime upon localization. Thus the quotient is a domain. The proof also shows why treating $B_F$ itself as a domain without localization would be invalid (it can have several algebraic components).
+\end{proof}
+
+\begin{lemma}[Field extension and descent]\label{lem:extension}
+Let $F\subset E$ be subfields of $\R$, with $F$ finitely generated, and let $M$ be a matrix over $R_F$. Fix a coordinate projection $\pi:R_F^n\to R_F^j$ and a vector $c\in F^j$. There exists $v\in\ker M$ with $\overline{\pi(v)}=c$ if and only if the same holds over $R_E$ with residue value $c\in E^j$.
+\end{lemma}
+\begin{proof}
+The tensor ring $B_E$ is a free $B_F$-module: choose an $F$-basis of $E$ on each side and tensor the resulting direct sums over $\Q$. The map $B_F\to R_E$ factors through $R_F$ because every element with nonzero multiplication image in $F$ has nonzero image in $E$. Localizing the free module shows $R_E$ is flat over $R_F$. Write $K=\ker(M:R_F^n\to R_F^s)$. Flatness identifies $K\otimes_{R_F}R_E$ with the kernel over $R_E$. Consequently the image of that kernel under residue followed by $\pi$ is exactly the $E$-linear span of the image of $K$ in $F^j$: every tensor is a finite sum of $v\otimes a$, whose residue is $\overline{\pi(v)}\bar a$. Let this $F$-linear image be $U\subset F^j$. For $c\in F^j$, membership in $U\otimes_F E$ inside $E^j$ is equivalent to membership in $U$, by extending an $F$-basis of $U$ to one of $F^j$. This proves the equivalence. For the tensor criterion take $\pi$ to select the spatial block.
+\end{proof}
+This allows calculations over the natural rational parameter field even if the coordinate field is smaller. If $F$ is a number field, $R_F\simeq F$: in the proof of Lemma~\ref{lem:domain} take $k=0$ and the diagonal factor $X-\theta$. Thus every algebraic full-affine-span subset of the unit sphere is Ramsey, using $J=\diag(-1,1,\dots,1)$ as the local certificate. The same holds for any finite algebraic spherical subset by adjoining finitely many algebraic sphere points to span and then using heredity. This consequence is known; see \cite{strinz,anchored}.
+
+\section{The universal upper bound}
+The key is that homogeneous equations over the diagonal local domain have exactly the same solution kernel as any fraction-field row basis. The inhomogeneous conditions are kept in the residue field; we do not replace the entire criterion by generic fraction-field solvability.
+\begin{theorem}[A rank-sensitive obstruction bound]\label{thm:rank}
+Let a finite non-Ramsey set $A$ have affine dimension $d\ge1$ and choose a full-span representative in $\R^d$. Let $r$ be the rank over $\Frac(R_F)$ of the matrix with rows $p_i^L\otimes p_i^R$ (entries $p_{ia}^L p_{ib}^R$ in a fixed order). Then $A$ has a non-Ramsey subset of at most $r\le(d+1)^2$ points which still affinely spans $\R^d$.
+\end{theorem}
+\begin{proof}
+Pick $d+1$ affinely independent vertices, so their augmented vectors are linearly independent over $F$. The corresponding rows reduce modulo $\mathfrak m_F$ to $p_i\otimes p_i$. These are independent: dual linear forms $\ell_j$ with $\ell_j(p_i)=\delta_{ij}$ give independence upon evaluation by $\ell_j\otimes\ell_j$. Hence a square minor of these rows is a unit of $R_F$, so the rows are independent over its fraction field, which exists by Lemma~\ref{lem:domain}. Extend them to a row basis of the full evaluation matrix over that field. Let $A'$ be the vertices giving the selected $r$ rows. They include an affine basis.
+
+Suppose for contradiction $A'$ were Ramsey. Its own coordinate field $F'\subset F$ supplies, by Theorem~\ref{thm:criterion}, a solution in $B_{F'}$. The natural tensor-ring map to $B_F$ followed by localization gives a matrix over $R_F$ with identity spatial block in the residue field, annihilated by the selected rows. Since the other rows are their linear combinations over $\Frac(R_F)$, the matrix is annihilated by every row in that field, hence in $R_F$ by injectivity. Lemma~\ref{lem:local} and Theorem~\ref{thm:criterion} make $A$ Ramsey, a contradiction.
+\end{proof}
+For $A\subset\R^d$ whose affine dimension is $e<d$, take a congruent representative in $\R^e$ and use the same argument there, with $(e+1)^2\le(d+1)^2$. A singleton is Ramsey. This proves the upper bound in Theorem~\ref{thm:helly}. In particular a maximal-cardinality minimal non-Ramsey set must have full affine span and full fraction-field row rank. For $d=1$, any pair is Ramsey by the pigeonhole principle on a large equidistant simplex, and three distinct collinear points are non-Ramsey by the necessary sphericity theorem in \cite{openai}. Thus $H(1)=3$.
+
+\section{The sharp lower bound and the generic threshold}\label{sec:sharp}
+Set $J=\diag(-1,1,\dots,1)$, $p(x)=(1,x)^T$, and put
+\[
+ D_s=\binom{d+2}{2}-1,\qquad G=\binom{d+1}{2},\qquad N=D_s+G+1.
+\]
+Choose a rational basis $S_1,\dots,S_{D_s}$ of symmetric matrices complementary to $\Q J$ in $\Sym_{d+1}(\Q)$, and a rational basis $K_1,\dots,K_G$ of skew-symmetric matrices. An explicit choice is the spatial diagonal matrices $E_{aa}$ ($1\le a\le d$) and symmetric off-diagonal matrices $E_{ab}+E_{ba}$ ($0\le a<b\le d$), with skew matrices $E_{ab}-E_{ba}$ in the same pair order. Together with $J$ these form a basis of all matrices. The use of $D_s$ here is unrelated to the polynomial degree bound $D$ in Theorem~\ref{thm:jet}.
+
+For a point $x\in\Sph^{d-1}$ and velocity $v\in x^\perp$, write $w=(0,v)^T$ and introduce the following row of $N$ numbers:
+\begin{equation}\label{eq:tangentrow}
+ \mathcal L(x,v)=\left(
+ (p^TS_\alpha p)_\alpha,\ (p^TK_\beta w)_\beta,\ -\tfrac12\|v\|^2\right).
+\end{equation}
+Let $\mathcal L_0$ denote its first $N-1$ entries. We prove the exact rank statement predicted by the generic one-parameter heuristic, without relying on a dimension count alone.
+\begin{lemma}[Tangent evaluation spans all $N$ coordinates]\label{lem:span}
+The rows $\mathcal L(x,v)$, for $x=\sigma(a)$ and $v=D\sigma(a)b$ with $a,b\in\Q^{d-1}$ and $b\ne0$, span $\Q^N$. Their truncations $\mathcal L_0(x,v)$ span $\Q^{N-1}$. The same span statements over $\R$ hold even if $(a,b)$ ranges only over an arbitrary nonempty Euclidean-open subset of $\R^{2(d-1)}$.
+\end{lemma}
+\begin{proof}
+All entries of these rows are rational functions of $(a,b)$, with nonvanishing real denominators. By density, any linear relation on the rational data extends to every real $(a,b)$; a relation on any nonempty open subset also extends, by clearing denominators and the polynomial identity principle. The chart has full tangent rank because it has a differentiable inverse; its image is dense on the sphere. We may therefore test a relation on all $x\in\Sph^{d-1}$ and $v\perp x$ by continuity (the omitted point can be approached along tangent-bundle data).
+
+Such a relation is of the form
+\[
+ p(x)^TS p(x)+p(x)^TK(0,v)^T-\tfrac c2\|v\|^2=0,
+\]
+where $S$ belongs to the chosen symmetric complement and $K$ is skew. Replacing $v$ by $\lambda v$ gives a polynomial in $\lambda$ of degree at most two. Since $d\ge2$ admits a nonzero tangent, its quadratic coefficient gives $c=0$. The constant coefficient gives $p^TSp=0$ on the sphere. Evaluating at $\pm e_j$ and $(e_i+e_j)/\sqrt2$ shows that $S$ is a multiple of $J$: the linear block vanishes, spatial diagonal is constant and off-diagonal is zero. As $S$ lies in a complement, $S=0$.
+
+Write $K=\left(\begin{smallmatrix}0&b_0^T\\-b_0&C\end{smallmatrix}\right)$ with $C$ skew. The linear coefficient says $(b_0^T+x^TC)v=0$ for every $v\perp x$. Applying the equation at $x$ and $-x$ gives $b_0^Tv=0$ for all tangents and thus $b_0=0$. Then $C^Tx$ is orthogonal to all $v\perp x$, so is parallel to $x$; skew symmetry also makes it orthogonal to $x$, giving $C^Tx=0$ for every unit $x$. Hence $K=0$. No nontrivial relation exists. Projection yields the truncated span statement.
+\end{proof}
+
+\begin{lemma}[Simultaneously generic rows]\label{lem:genericrows}
+For every $s\ge N$, there is a nonempty Zariski-open set of rationally defined data $(a_i,b_i)_{i=1}^s$ with $b_i\ne0$ such that at $t=0$:
+\begin{enumerate}
+\item every $N$ rows $\mathcal L(\sigma(a_i),D\sigma(a_i)b_i)$ are independent;
+\item every $N-1$ truncated rows $\mathcal L_0$ are independent;
+\item every $d+1$ augmented position vectors $p(\sigma(a_i))$ are independent.
+\end{enumerate}
+This open set has rational points in every nonempty Euclidean-open set of coefficient space.
+\end{lemma}
+\begin{proof}
+For any particular $N$-subset, the determinant in (1) is a rational function not identically zero by Lemma~\ref{lem:span}: choose independent rows. The same argument applies to every $(N-1)$-subset in (2). For (3), sphere points in the chart affinely span $\R^d$, so the corresponding determinant is also not identically zero. Each condition $b_i\ne0$ is Zariski-open and nonempty (over real coefficient space, one can use $\sum_j b_{ij}^2\ne0$). Clearing all denominators yields a finite list of nonzero polynomial conditions. The product is a nonzero rational polynomial, and cannot vanish on an open ball. The complement of its zero set is Euclidean open and dense, so contains rational points in every nonempty open set. For $s<N$ one can impose the analogous full independence of all $s$ truncated rows and all subsets of at most $d+1$ position rows; alternatively take a generic projection of a larger tuple. The independence conditions are nonzero-minor conditions and are open by the same proof.
+\end{proof}
+
+\subsection{Diagonal rescaling of the tensor matrix}
+For rational data and a transcendental $t$ work over $E=\Q(t)$. Write $h=t^R-t^L$ and identify
+\begin{equation}\label{eq:dvr}
+ R_E=\Q(t)[h]_{(h)},
+\end{equation}
+where the left coordinate is $t$ and the right coordinate is $t+h$. In fact $E\otimes_{\Q}E$ is the localization of $\Q[T,U]$ at products of nonzero polynomials in each variable, and further localization at the diagonal gives exactly \eqref{eq:dvr}. Its residue field is $E$; it is a discrete valuation ring with uniformizer $h$.
+
+For $x_i=x_{a_i,b_i}$, let $p_i(u)=(1,x_i(u))^T$. The row equation for each matrix $P$ is $p_i(t)^TPp_i(t+h)=0$. In the chosen basis its columns are the evaluations on the $S_\alpha$, $K_\beta$, and $J$. Denote the three column blocks by $M_S$, $M_K$, $M_J$; they are defined over $R_E$. There is an exact factorization
+\begin{equation}\label{eq:scaled}
+ M=[M_S\;\;hB_K\;\;h^2 B_J],\qquad C=[M_S\;\;B_K\;\;B_J],
+\end{equation}
+with all entries of $C$ in $R_E$. Indeed skew symmetry gives a zero at $h=0$, and the sphere equations imply the exact identity
+\begin{equation}\label{eq:energy}
+ p_i(t)^TJp_i(t+h)=x_i(t)\cdot x_i(t+h)-1
+ =-\tfrac12\|x_i(t+h)-x_i(t)\|^2.
+\end{equation}
+All coordinates are regular in $h$ at zero. Hence the residue of $C$ consists precisely of the rows $\mathcal L(x_i(t),x_i'(t))$ in \eqref{eq:tangentrow}; no unknown higher-order term enters this residue. Evaluated at $t=0$, these are the rows in Lemma~\ref{lem:genericrows}. Since their determinants are nonzero there, the relevant minors are nonzero rational functions in $t$. For every transcendental real $t$, they therefore remain nonzero. The same applies to affine-span minors and distinctness. Each linear chart trajectory with $b_i\ne0$ generates $\Q(t)$: the inverse chart gives $a_i+b_it$ and a nonzero component of $b_i$ then recovers $t$.
+
+\begin{proposition}[A sharp order-two rank criterion]\label{prop:criterion}
+For any finite family of rational sphere trajectories, the following statements hold at a transcendental parameter value, with field extension to $E=\Q(t)$ allowed as in Lemma~\ref{lem:extension}.
+\begin{enumerate}
+\item If the truncated rows of $\bar C$ have full row rank, the corresponding configuration is Ramsey, provided it affinely spans the ambient space.
+\item If the full rows of $\bar C$ have column rank $N$, the configuration is non-Ramsey, provided it affinely spans.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For the first assertion solve for corrections to the matrix $J$. Put $P=J+\sum_\alpha u_\alpha S_\alpha+\sum_\beta v_\beta K_\beta$. The equations become
+\[
+ [M_S\;B_K]\binom{u}{hv}=-h^2 B_J.
+\]
+By the residue rank assumption, some square row-size minor is a unit in the local ring, so there is a solution for $(u,hv)$ with entries in $h^2R_E$ (take the other coefficients zero and solve the invertible subsystem). Therefore $u\in h^2R_E^{D_s}$ and $v\in hR_E^G$. It follows that $\bar P=J$, whose spatial block is the identity, and the equations hold exactly, not merely modulo a finite power. Apply Lemmas~\ref{lem:extension}, \ref{lem:local}, and Theorem~\ref{thm:criterion}.
+
+For the second assertion, an $N$-row minor of $C$ is a unit. The corresponding determinant of $M$ is $h^{G+2}$ times that unit. This is nonzero in the domain $R_E$, so the only solution of the homogeneous equations over its fraction field, or over $R_E$, is the zero matrix. No solution can have identity spatial block. The same criterion and field extension equivalence establish non-Ramsey-ness.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:generic} and the Helly lower bound]
+First take $s\ge N$ and rational data from Lemma~\ref{lem:genericrows}. Each $N$-subset has full affine span and the full-rank obstruction by Proposition~\ref{prop:criterion}. Each $(N-1)$-subset has full affine span and the positive truncated rank by that proposition. Heredity then handles every smaller subset, and a non-Ramsey subset obstructs every larger set. In particular, at $s=N$ we obtain inclusion-minimal non-Ramsey sets of exactly $N$ vertices for every transcendental $t$. This proves sharpness in all the classes of Theorem~\ref{thm:helly}.
+
+For $s<N$, impose full row rank of the $s$ truncated rows at $t=0$, independence of the augmented position vectors for subsets of size $\le d+1$, and $b_i\ne0$. These conditions are nonempty and Zariski-open as in Lemma~\ref{lem:genericrows}. For any rational tuple satisfying them, extend it to $N-1$ rational tuples whose truncated rows are independent and whose positions include an affine basis: choose further rows outside the span of those already selected by Lemma~\ref{lem:span}, and simultaneously choose position vectors outside the span whenever it is not already full. Each requirement excludes the zero set of a nonzero polynomial, so they can be met together. The resulting $(N-1)$-subset is Ramsey for all transcendental $t$; its subset is Ramsey as well. Distinctness follows from the affine conditions (or for $s=1$ is automatic).
+
+For polynomial stereographic trajectories of degree bounded by any fixed positive integer, the minors of positions and first tangent data at $t=0$ are the same rational functions of the constant and linear coefficients as above. The higher coefficients do not enter those minors. The same nonempty Zariski-open conditions apply, since affine trajectories are a specialization. Rational coefficients again imply nonvanishing at every transcendental $t$; Lemma~\ref{lem:extension} handles the possibly smaller coordinate fields. The same proof works if the polynomial charts are replaced by rational charts with a fixed degree budget allowing the affine charts and denominators nonzero at zero: the rational minors are nonzero by that specialization. This is a sufficient genericity statement, not a claim about each special subfamily of coefficient space.
+\end{proof}
+\begin{remark}[All dimensions, not just a numerical sample]
+The key difference between the generic one-parameter case and fully independent moving points is that the right-left coordinate difference has one uniformizer. All skew columns have a first-order factor, and the sphere column has a second-order factor; the tangent-bundle span lemma gives the full expected rank after dividing by those factors. The exact solve uses this rank and inverts a unit. Thus it does not merely predict the outcome of an infinitesimal obstruction.
+\end{remark}
+
+\section{A single dense extremal sequence}
+\begin{proof}[Proof of Theorem~\ref{thm:dense}]
+Begin with $N$ rational data satisfying Lemma~\ref{lem:genericrows}. At each subsequent stage we append a tuple $(a,b)$, $b\ne0$, so that all three conditions continue to hold for the enlarged finite set. For each old subset of $N-1$ full rows, its span has dimension $N-1$ (their truncations are independent), and by Lemma~\ref{lem:span} the full row map is not contained in that span. Excluding membership in any of these finitely many spans ensures the new $N$-row determinants do not vanish. Similarly exclude the spans of old $N-2$ truncated rows and of old $d$ augmented position vectors. The row and position span arguments ensure that each bad condition is the zero set of at least one nonzero rational polynomial after denominators are cleared. Thus admissible rational data exist in every nonempty open subset of coefficient space.
+
+Choose a sequence of open balls in chart space $\R^{d-1}$ such that every open ball with rational center and positive rational radius occurs infinitely often. At the $i$th stage after the initial block require $a_i$ to lie in the chosen ball and $0<\|b_i\|<1/i$. These constraints define a nonempty Euclidean-open set, and all determinant conditions can be met in it by rational data. One may make the choice effective by enumerating rational tuples and testing the exact minors and the prescribed rational-ball inequalities.
+
+For every real $t$, the chart parameters $a_i+b_i t$ are dense: for any target $y$ choose arbitrarily late indices with $a_i$ within any prescribed small ball about $y$, and $\|b_i t\|\le |t|/i\to0$. The chart image is dense on the unit sphere, proving density of $X_t$. For transcendental $t$ the finite rank conditions apply simultaneously to every finite collection of indices, by nonvanishing of rational functions at $t$. Distinctness follows as well. Extend each set of fewer than $N$ labels to an $(N-1)$-set and use Proposition~\ref{prop:criterion}; any set with at least $N$ labels contains a full-rank obstruction. If $t$ is algebraic, all coordinates are algebraic and lie on the unit sphere, so every finite subset is Ramsey by the number-field case following Lemma~\ref{lem:extension}. Finally any relatively open nonempty spherical cap contains infinitely many distinct points of the dense $X_t$; select exactly $N$ of them at a transcendental parameter. Every proper subset is Ramsey but the $N$-set is not.
+\end{proof}
+
+\section{An explicit finite-jet decision order}
+\begin{proof}[Proof of Theorem~\ref{thm:jet}]
+Put $E=\Q(t)$ and use Lemma~\ref{lem:extension} to compute over $R_E$ even if the true coordinate field is a proper subfield. The local ring is the DVR \eqref{eq:dvr}. Flatten the matrix unknowns into a vector of length $N$. With $u_i(T)=(q_i(T),f_{i1}(T),\dots,f_{id}(T))^T$, multiply the $i$th row equation by $q_i(t)q_i(t+h)$, a unit. This gives a matrix $A(h)$ with rows $u_i(t)\otimes u_i(t+h)$ over $E[h]$, of degree in $h$ at most $D$. The spatial-block requirement is the coordinate projection to $d^2$ specified entries modulo $h$.
+
+Let $r=\rk_{E(h)}A$. Smith normal form over the DVR gives invertible matrices $U,V$ over $R_E$ such that $UAV$ is rectangular diagonal, with its $r$ nonzero entries $h^{e_j}$, $0\le e_1\le\cdots\le e_r$, and zeros elsewhere (unit factors absorbed). The ideal generated by the $r\times r$ minors is $(h^{e_1+\cdots+e_r})$; this follows from the Cauchy--Binet formula in both directions for invertible row and column operations, and is immediate on the diagonal form. Some $r\times r$ minor is a nonzero polynomial in $h$ of degree at most $rD$. Its order at zero is at most its degree, so
+\[
+ e_j\le e_1+\cdots+e_r\le rD\qquad (1\le j\le r).
+\]
+For $r=0$ there are no nonzero diagonal entries; the assertion below holds with $L=1$.
+
+Necessity of the truncated test is immediate from exact solvability. Conversely suppose $v$ is a solution of $A(h)v=0$ modulo $h^L$, $L>rD$, with the required residue. Every truncated solution can be lifted arbitrarily to a vector $\tilde v$ over $R_E$. Put $w=V^{-1}\tilde v$. Then the diagonal equations give $h^{e_j}w_j\in h^L R_E$, so $w_j\in hR_E$ for every $j\le r$. Set those first $r$ entries to zero and keep all other entries. The resulting $w'$ satisfies the Smith equations exactly and $w'\equiv w\pmod h$. Thus $v'=Vw'$ is an exact kernel vector with the same entire residue as $\tilde v$, in particular the required spatial block. Descend to the true coordinate field and apply Lemma~\ref{lem:local} and Theorem~\ref{thm:criterion}. Taking $L=rD+1$ proves the result.
+\end{proof}
+In computational terms, write $v(h)=\sum_{k=0}^{L-1}v_kh^k$ and expand the equations coefficient by coefficient. There are $NL$ unknown scalar coefficients, at most $sL+d^2$ linear constraints, and all coefficients belong to the exact rational-function field $\Q(t)$. Gaussian elimination decides consistency, with at most $O((sL+d^2+NL)(NL)^2)$ field operations for a dense implementation. This is an algebraic-operation bound only, not a bit-complexity or numerical-oracle bound. It is independent of the choice of the transcendental value of $t$ for rational input formulas. The theorem is complementary to the general ideal-based recognition algorithm in \cite{recognition}: it supplies a direct uniform truncation bound in the rational one-parameter case.
+
+\section{Exact computational examples}
+The accompanying \texttt{verify.py} uses only Python's standard library. It constructs rational-affine stereographic data with integer coefficients and tests the scaled tangent matrix at $t=0$ modulo the prime $p=1\,000\,003$. Because every denominator is invertible modulo $p$, a nonzero modular determinant certifies nonzero rational determinant. The general proof above then certifies the behavior at \emph{every transcendental} $t$. The base value $0$ is algebraic and is not itself a non-Ramsey example.
+
+The data in \texttt{certificates.json} are concrete trajectories $a_i+b_it$ in dimensions two through six. They meet all requirements for a sharp $N$-point example: the full scaled determinant is nonzero, every deleted-row truncated determinant is nonzero, the remaining position rows affinely span, each $b_i\ne0$, and base positions are distinct. For these finite examples it is enough to check that each deletion has full affine span, not the stronger every-$d+1$ genericity condition used in the all-subsets construction.
+\begin{table}[htbp]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+$d$ & $N$ & full determinant modulo $p$ & nonzero deletion minors\\
+\midrule
+2 & 9  & 265263 & 9/9\\
+3 & 16 & 188120 & 16/16\\
+4 & 25 & 836267 & 25/25\\
+5 & 36 & 704443 & 36/36\\
+6 & 49 & 991858 & 49/49\\
+\bottomrule
+\end{tabular}
+\caption{Exact finite-field certificates, in the stated matrix-basis order.}\label{tab:cert}
+\end{table}
+To reproduce, run \texttt{python3 verify.py}; \texttt{python3 verify.py --generate} regenerates the recorded examples using a fixed seed and independently verifies them. These are exact finite examples conditional on the imported classification, not a proof by sampling of the all-dimensional theorem. The file \texttt{verification.txt} contains the actual replay output.
+
+\section{Prior work, significance, and remaining questions}
+\paragraph{Specific open prediction addressed.} The one-parameter paragraph of Strinz's frontier F1 \cite{frontier} predicts the generic $(d+1)^2$ threshold; it cites circle results and exact computations in a few dimensions but marks the general law as supported by samples. Theorems~\ref{thm:generic} and \ref{prop:criterion} prove this law for generic rational-affine and degree-bounded polynomial stereographic data in every dimension. The interpretation of ``general position'' is precise: a specified nonempty Zariski-open set of coefficient tuples, not an assertion about an arbitrary fixed rational curve. The proof works by direct span and minors, rather than by assuming the expected rank of the dual system. Strinz's F2 asks about a finite-order decision test, and his ledger SR-C33 already establishes existence of an unspecified finite order. The explicit degree-dependent bound of Theorem~\ref{thm:jet} is a separate, effective conclusion; it does not settle the universal order-three conjecture.
+
+\paragraph{Relation to ProveIt packages.} The main theorem index \cite{provecat} and web index \cite{webcat} were inspected, including the OpenAI, Anthropic and AxiomMath branches. Only family 172 supplies an essential imported result. The circle package \cite{circle} already constructs arbitrarily large circle families with the exact eight-versus-nine law, so the planar lower example by itself is not new. The frequency-threshold package \cite{frequency} obtains minimal examples on special trigonometric curves with size up to $4k^2+2k+3$ in dimension $d=2k$. Its method already uses the order-two diagonal behavior; here the general tangent-bundle evaluation proves the larger sharp universal value $4k^2+4k+1$ for $k\ge2$ (and agrees at $k=1$). The anchored-sphere package \cite{anchored} constructs minimal non-Ramsey sets of $\binom{d+2}{2}$ vertices by a different mechanism involving four free vertices; our maximal minimal examples instead use a single shared parameter and typically move all vertices. The recognition package \cite{recognition} gives other thresholds and a general polynomial ideal decision procedure. The elliptic package \cite{elliptic} gives structured Ramsey families, not the universal obstruction bound. These results are compatible. The original manuscript's nine independent-parameter circle example and twelve-point one-parameter example do not themselves give the universal Helly statement or its higher-dimensional sharpness.
+
+\paragraph{Status.} A targeted literature search for Euclidean Ramsey Helly bounds, minimal obstructions, and one-parameter thresholds located the specific prediction F1 and the above antecedents. No previous universal sharp Helly bound was identified in the consulted material. The work is offered as candidate new mathematics, not a certification of priority or independent expert review. The imported theorem is assumed correct as requested; no attempt is made to independently rebuild its Lean proof. All new proofs are given here; the finite computations are independently replayable in the accompanying script. No repository was modified.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Characterize the lower-cardinality minimal obstructions in dimension $d$: which integers between the smallest possible obstruction and $(d+1)^2$ occur, and which occur at fixed transcendence degree?
+\item Establish the optimal jet order in the rational-function case. Is the degree-dependent bound $ND+1$ substantially improvable for the particular tensor-evaluation matrices, or is there a genuinely higher-order obstruction to the order-three conjecture F2?
+\item Find a quantitative coloring obstruction from the full-rank case $\rk M=N$, including a bound on the number of colors in terms of dimension and algebraic degrees. Our Helly theorem concerns the all-color Ramsey property, not a fixed-color Ramsey dimension.
+\item Study the representable row matroid over the diagonal fraction field, including how its bases vary under conformal maps and arithmetic specialization. Are maximal minimal non-Ramsey sets characterized by generic local tangent rank after a suitable parametrization?
+\item Formalize the new local-ring and determinant arguments in Lean, using the existing family-172 statement as a dependency. The factorization proof of integrality and the Smith normal form test are natural independent lemmas.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\small\setlength{\itemsep}{2pt}
+\bibitem{openai} OpenAI, \emph{A classification of finite Euclidean Ramsey configurations}, September 23, 2026. Family 172, Theorem 1.1 (classification). \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026}{Pinned source}; \href{https://github.com/openai/math/blob/main/lean/docs/172.md}{Lean scope note}.
+\bibitem{provecat} ProveIt, \emph{Theorems}, research-package index, consulted December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Directory and index}.
+\bibitem{webcat} ProveIt, \emph{Web theorem catalog}, snapshot December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{Directory}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/combinatorics/172-classification-of-finite-euclidean/172.1-a-classification-of-finite-euclidean.md}{family 172 statement} (blob \texttt{29433da7d0712d0b2778f70900a8f2b2a465bef7}).
+\bibitem{frontier} W. Strinz, \emph{Spherical Ramsey sets: the open frontier}, version 1.1.1, F1 and F2. \href{https://github.com/wstrinz/spherical-ramsey/blob/main/FRONTIER.md}{FRONTIER.md} (blob \texttt{c1ed3ea99a0bda280c8d03a445c62578b8562994}); \href{https://doi.org/10.5281/zenodo.23407788}{Zenodo release}.
+\bibitem{strinz} W. Strinz, \emph{Spherical Ramsey sets}, \href{https://github.com/wstrinz/spherical-ramsey}{repository and ledger}; \emph{M\"obius invariance of the Ramsey property}, \href{https://github.com/wstrinz/mobius-ramsey}{repository}.
+\bibitem{circle} ProveIt, \emph{Quadratic images and sharp thresholds for Ramsey sets on a circle}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey-circle}{research package} (source blob \texttt{1ac9e03de20464d8417aa6b186065cecd4ce0fd0}).
+\bibitem{frequency} ProveIt, \emph{Exact Euclidean Ramsey thresholds for sampled trigonometric moment curves}, November 30, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_frequency_threshold}{research package} (source blob \texttt{c87fe610155a7cea036d2ae13e215b68ec8c7676}).
+\bibitem{anchored} ProveIt, \emph{Three free vertices on algebraic spheres}, December 1, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/anchored_spherical_ramsey}{research package}.
+\bibitem{recognition} ProveIt, \emph{The exact information complexity of Euclidean Ramsey recognition}, December 1, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey_recognition_research}{research package} (source blob \texttt{df8bac5f93cf685c2b51038f9d9342d42ef35eac}).
+\bibitem{elliptic} ProveIt, \emph{Elliptic Ramsey configurations, Fourier extrema, and structured permanents}, November 30, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/elliptic_ramsey_and_related_results}{research package}.
+\bibitem{pal} D. P\'alv\"olgyi, \emph{A cyclic non-Ramsey heptagon}, September 2026, \href{https://arxiv.org/abs/2609.23327}{arXiv:2609.23327}. The author's note distinguishes the unchecked appendix from the main claim.
+\end{thebibliography}
+\end{document}

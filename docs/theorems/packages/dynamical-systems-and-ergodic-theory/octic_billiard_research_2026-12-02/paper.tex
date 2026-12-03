@@ -1,0 +1,266 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,xcolor,xurl}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{pdftitle={The rational four-bounce problem for nearly spherical algebraic billiards},pdfauthor={Research note for the ProveIt theorem collection}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Z}{\mathbb Z}\newcommand{\Sph}{\mathbb S}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}\newcommand{\abs}[1]{\left|#1\right|}
+\DeclareMathOperator{\Hess}{Hess}\DeclareMathOperator{\Spec}{Spec}
+\title{The rational four-bounce problem for\\nearly spherical algebraic billiards\\[4pt]\large A sharp period spectrum and an everywhere local arithmetic obstruction}
+\author{Research note for the ProveIt theorem collection}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct centrally symmetric, strictly convex algebraic billiard tables of degree eight, arbitrarily close to the round ball, for which the existence of a rational four-bounce orbit is equivalent to rational polynomial solvability. Every table has a specified rational diameter, a real square orbit and algebraic square-orbit certificates over every $\Q_p$. Its entire primitive rational-impact period spectrum is either $\{2\}$ or $\{2,4\}$; every infinite all-rational trajectory is periodic, and every square uses the specified diameter as a diagonal. The construction is nonsingular over $\C$ and absolutely irreducible at every integer scale used. A rational similarity yields the stronger phase-space result: deciding whether a rational unit-speed periodic orbit with rational impacts and rational flight times exists is undecidable under the catalogued rational Hilbert-tenth theorem, even when all such orbits are squares with flight time exactly two. The reduction uses the ProveIt compact quadratic encoding, its octic elliptic gate, and a new homogeneous two-cap construction. We prove all transfer, geometry, and dynamical assertions explicitly. Historical priority and independent formal verification are not claimed.
+\end{abstract}
+\tableofcontents
+
+\section{Statement and significance}
+\begin{definition}
+Let $K\subset\R^D$ be a compact strictly convex body with smooth boundary. A billiard trajectory is a sequence of consecutive distinct boundary impacts joined by straight chords in $K$, obeying specular reflection (the normal component of velocity reverses and its tangent component is preserved). The primitive period is the least positive number of impacts after which the ordered trajectory repeats. A \emph{rational-impact} trajectory has all its impact coordinates in $\Q$. A \emph{rational unit-speed} trajectory also has rational unit velocities at its impacts. We exclude grazing and stationary trajectories. An unoriented periodic orbit is taken modulo cyclic shifts and reversal.
+\end{definition}
+Write $R(X)=\sum_i X_i^2$; over fields other than $\R$ this denotes the polynomial sum of squares, not a Hermitian norm. Let $\|r-1\|_{C^2_*}$ be the sum of the sup norms of the function, spherical gradient, and spherical Hessian operator norm.
+
+\begin{theorem}[Effective four-bounce universality]\label{thm:main}
+Given any nonempty finite list $q=(q_1,\ldots,q_s)$ of integral polynomials of degree at most two in $n\ge1$ variables and any rational $0<\epsilon\le1/2$, one can effectively construct an even dimension $D$ (equal to $n+16$ or $n+17$), an integer octic $H$, and a rational unit vector $N$, with these properties:
+\begin{enumerate}
+\item The affine hypersurface $H=0$ is smooth and geometrically integral over $\Q$. Its entire real locus is $\partial K$ for a compact centrally symmetric strictly convex body $K$ containing the unit ball. It has real-analytic radial function $r$, $\|r-1\|_{C^2_*}\le\epsilon$, and all principal curvatures in $[1-\epsilon,1+\epsilon]$. Any fixed finite $C^k$ tolerance may also be imposed.
+\item The diameter $N,-N$ is a rational two-bounce orbit. Every rational impact has norm one and outward unit normal equal to itself. There is a real square orbit with diagonal $N,-N$, regardless of $q$. There are algebraic square certificates with this diagonal over $\Q_p$ for every prime $p$ (defined precisely in Section~\ref{sec:local}).
+\item If $q$ has no common rational zero, then $N,-N$ is the entire rational boundary and the unique unoriented rational-impact periodic orbit. If $q$ has a common rational zero, there are infinitely many distinct unoriented rational-impact squares and nonaxial diameters. Every square uses $N,-N$ as opposite vertices.
+\item Every infinite forward trajectory all of whose impacts are rational is periodic. The only possible primitive periods are two and four. The rational-impact period spectrum is exactly $\{2\}$ or $\{2,4\}$ according as $q$ is insoluble or soluble over $\Q$.
+\end{enumerate}
+The geometric and dynamical construction does not require the recent undecidability theorem.
+\end{theorem}
+
+\begin{corollary}[Decidability boundary]\label{cor:degree}
+Accept the rational Hilbert-tenth theorem and its Turing-degree refinement in the web catalogue \cite{h10}. Then on the promised class of Theorem~\ref{thm:main}, existence of a rational-impact four-bounce orbit, existence of a nonaxial rational-impact orbit, and infinitude of rational-impact periodic orbits are undecidable, of Turing degree $0'$ in the promise-oracle sense. This holds for any fixed positive near-roundness tolerance. No total computable function of the input bit length bounds the height of some rational four-bounce orbit when one exists.
+\end{corollary}
+
+\begin{theorem}[Unit-speed phase space]\label{thm:phase}
+There is a variant with a table arbitrarily close to the sphere of radius $\sqrt2$, with the same degree, symmetry, convexity and complex smoothness properties. Every rational-impact orbit having rational unit velocities is a square, if it is periodic or has all future impacts rational. Each such square has rational flight times exactly $2$ at unit speed and total length $8$. Existence of any such periodic orbit is equivalent to rational solvability of $q$. The anchored square with unit velocities and these flight times has algebraic certificates over every completion of $\Q$, regardless of $q$.
+\end{theorem}
+
+The significance is a restriction of both the arithmetic input and the dynamical output: the decision problem is existential, not the prediction of a complicated orbit from an initial condition, and only four reflections are required. The real problem is always feasible, and in the negative case the rational-impact dynamics are completely explicit. Related work on Turing-complete billiards, e.g. Miranda and Ramos \cite{miranda}, concerns a different computational question and permits finitely piecewise smooth control walls. The present transfer does not simulate a machine by the billiard flow.
+
+\paragraph{Scope.} Dimension and coefficient heights can grow; we do not prove a planar or fixed-dimensional theorem. Smoothness is affine over $\C$, not smoothness of a projective compactification. The existence problem is about rational impacts (and, in Theorem~\ref{thm:phase}, rational velocities), not arbitrary real trajectories. The source theorem is accepted as requested rather than independently certified. The proposed novelty lies in the homogeneous cap gate, the exact rational billiard spectrum and the phase-space transfer, not in the earlier compact encoding or elliptic arithmetic gate.
+
+\section{The two catalog inputs}\label{sec:source}
+We use the negative answer to $\mathrm{H10}(\Q)$ and the degree statement from OpenAI family 004, as reproduced in the ProveIt \texttt{web} subdirectory \cite{h10}. In particular its listed quadratic-residual problem asks whether $\sum_i q_i^2$ has a rational zero, which is equivalent to the common-zero problem over $\Q$. The cited result asserts Turing degree $0'$, not a many-one equivalence with the halting set. From any ordinary polynomial one can also construct quadratic residuals by recording the value of each arithmetic-circuit gate ($v-u-w$, $v-uw$, $v-c$, etc.) and requiring the last output to vanish. This gives a computable many-one transformation from ordinary rational polynomial solvability.
+
+The two internal sources are the nearly round octic package \cite{round8}, which supplies a rank-zero elliptic gate, and the octic Hasse/fractal package \cite{hasse8}, which supplies a compact encoding without a forced rational point at infinity and uniform local witnesses. We restate the latter in a form convenient for homogenization and give its short proof. No assumptions about rational-point density are needed.
+
+If $n$ is odd, adjoin one new variable and the residual saying it is zero; thereafter denote the even variable count by $n$ (the original count is used in the dimension claim). Use coordinates
+\[
+ W=(t,x,u,\xi,b,c),\qquad x\in\R^n,\quad u,b,c\in\R^4,
+\]
+so $W$ has $d=n+14$ coordinates. Put
+\begin{align*}
+ Q_i(t,x)&=t^2q_i(x/t)\quad\text{(polynomial homogenization)},\\
+ A(W)&=t-\norm{x}^2-\norm{u}^2,\qquad B(W)=2t+2\xi^2-1,\\
+ P_0(W)&=\sum_i Q_i(t,x)^2+A(W)^2+B(W)^2+\norm{b}^2,\\
+ \mathcal W&=\{W:R(W)=1,\ P_0(W)=0\}.
+\end{align*}
+Here and in the formula for $P_0$ the squared norms are polynomial sums of squares. In particular $P_0$ is an integral polynomial of degree at most four and $P_0(0)=1$.
+
+\begin{lemma}[Compact rational encoding, from \cite{hasse8}]\label{lem:W}
+The map $W\mapsto x/t$ is defined on $\mathcal W(\Q)$ and maps onto the common rational zero set of $q$. Each fiber is infinite. There is a real point of $\mathcal W$ independent of the residuals, and there is a point of $\mathcal W(\Z_p)$ for every prime, computable to arbitrary precision and independent of the residuals.
+\end{lemma}
+\begin{proof}
+Over $\Q$, the sum of squares forces each residual to vanish. Hence $t=\norm{x}^2+\norm{u}^2\ge0$ and $t+\xi^2=1/2$. If $t=0$, then $\xi^2=1/2$, impossible over $\Q$. Thus $t>0$ and $Q_i=0$ decodes the original system.
+
+For a rational solution $a$, choose rational $\xi$ approaching $1/\sqrt2$ from below with $0<t=1/2-\xi^2$ and $t\norm a^2\le1$. Set $x=ta$ and $b=0$. By Lagrange's four-square theorem every nonnegative rational is a sum of four rational squares (apply the integer theorem to the numerator times the denominator). Choose $u$ with squared norm $t-t^2\norm a^2$ and $c$ with squared norm $1/2-t^2>0$. All equations hold. The infinitely many choices of $\xi$ give infinitely many lifts, each obtainable by terminating exact search once $a$ is given.
+
+For a real witness take $t=x=u=b=0$, $\xi=1/\sqrt2$, and $c=(1/\sqrt2,0,0,0)$. For a $p$-adic witness take $t=x=u=\xi=0$, $c=(1,1,0,0)$, and choose $b$ with $R(b)=-1$. For odd $p$, the two sets of squares and of $-1$ minus squares in $\mathbb F_p$ intersect by cardinality; the resulting sum of two squares has a nonzero coordinate. Lift that coordinate by the simple-root Hensel lemma. For $p=2$ take $b=(a,2,1,1)$ with $a^2=-7$, possible because $-7\equiv1\pmod8$. For example, lift an odd approximate root starting modulo $8$ by toggling $2^{j-1}$ to fix the square modulo $2^{j+1}$ at stage $j\ge3$; the corrections converge. These choices give $P_0=1+R(b)=0$ and $R(W)=2+R(b)=1$ over every $\Z_p$. We only use the sum-of-squares implication in the rational direction, not over nonordered fields.
+\end{proof}
+
+\section{The homogeneous two-cap construction}\label{sec:caps}
+Introduce two coordinates $z,e$ and a $d$-vector $Y$, with ambient dimension $D=d+2$. Set $X=(z,e,Y)$, $N=(1,0,0)$, and $R=R(X)$. Our new quartic is
+\begin{equation}\label{eq:P}
+\boxed{\begin{aligned}
+ P(X)={}&(5e)^4 P_0\left(\frac{12Y}{5e}\right)\\
+ &+\bigl(25e^2-144R(Y)\bigr)^2+z^2\bigl(e^2+R(Y)\bigr).
+\end{aligned}}
+\end{equation}
+The first expression means its expanded polynomial homogenization; explicitly a monomial $a_\alpha W^\alpha$ becomes $a_\alpha 12^{|\alpha|}5^{4-|\alpha|}e^{4-|\alpha|}Y^\alpha$. It is integral, homogeneous of degree four, and nonnegative over $\R$ (including at $e=0$ by continuity). The other two summands are nonnegative as well. The constants $12,5,13$ come from the Pythagorean triple $12^2+5^2=13^2$.
+
+\begin{lemma}[Exact cap encoding]\label{lem:cap}
+The rational common zeros of $R-1$ and $P$ are precisely
+\begin{equation}\label{eq:locus}
+ \{N,-N\}\ \sqcup\ \{v(w),-v(w):w\in\mathcal W(\Q)\},\qquad
+ v(w)=\left(0,\frac{12}{13},\frac5{13}w\right).
+\end{equation}
+The map $w\mapsto v(w)$ is injective, and the two signs have distinct $e$ coordinates. Over every field of characteristic zero, $w\in\mathcal W$ implies $v(w),-v(w)$ satisfy $R=1,P=0$.
+\end{lemma}
+\begin{proof}
+Over $\Q$ the last summand in \eqref{eq:P} forces $z=0$ or $e=Y=0$. In the latter case $R=1$ gives $z=\pm1$, and $P=0$ follows by homogeneity in $(e,Y)$. In the first case the middle summand gives $144R(Y)=25e^2$, and $R=1$ gives $e^2=144/169$. In particular $e\ne0$; then the first summand is zero precisely when $P_0(12Y/(5e))=0$. The same substitution gives $R(12Y/(5e))=1$. Solving for $(e,Y)$ gives \eqref{eq:locus}. Conversely direct substitution proves the displayed points satisfy both equations, even over arbitrary characteristic-zero fields. No positivity is needed for this latter direction.
+\end{proof}
+
+\begin{lemma}[Angular separation]\label{lem:angle}
+For two rational equatorial points $v,w$ in \eqref{eq:locus}, $\abs{v\cdot w}\ge119/169>1/2$. Every equatorial point is orthogonal to $N$. In particular the only possible orthogonal pairs in \eqref{eq:locus} are a pole and an equatorial point; no pair has dot product $\pm1/2$.
+\end{lemma}
+\begin{proof}
+The absolute value of the product of their $e$ coordinates is $144/169$, whereas the absolute value of the $Y$-coordinate dot product is at most $25/169$ by Cauchy--Schwarz. Apply the reverse triangle inequality. The pole statements are immediate.
+\end{proof}
+
+\section{An octic with exact rational contact and global regularity}
+\subsection{The elliptic gate and rational contact}
+We use the elementary rank-zero gate from \cite{round8,hasse8}:
+\begin{equation}\label{eq:gate}
+ u,v\in\Q,\qquad v^2=u^3+u\quad\Longrightarrow\quad u=v=0.
+\end{equation}
+For completeness, the sign forces $u\ge0$. For $u=a/b>0$ in lowest positive terms, the reduced fraction $v^2=a(a^2+b^2)/b^3$ implies $b=c^2$, and the coprime factors $a,a^2+c^4$ must be squares. This would give positive integers $s,c,t$ with $s^4+c^4=t^2$, excluded by Fermat's classical descent. Briefly, a primitive minimal solution $A^4+B^4=C^2$ has one even variable, say $B$. The primitive triple $(A^2,B^2,C)$ gives $A^2=U^2-V^2$, $B^2=2UV$, $C=U^2+V^2$, with coprime $U,V$ and $U$ odd by reduction modulo $4$. Then $U=S^2$, $V=2T^2$. Applying the primitive triple parametrization to $(A,2T^2,S^2)$ yields $T^2=LJ$, $S^2=L^2+J^2$ for coprime $L,J$; hence $L,J$ are squares and give a smaller positive solution with hypotenuse $S<C$, contradiction. The zero case in \eqref{eq:gate} is immediate.
+
+For a positive integer $M$ output
+\begin{equation}\label{eq:H}
+ \boxed{H(X)=2M^2(R^4-1)-P(X)^2.}
+\end{equation}
+The algebraic identity
+\begin{equation}\label{eq:ident}
+ \left(\frac{R-1}{R+1}\right)^3+\frac{R-1}{R+1}
+ -\left(\frac{P}{M(R+1)^2}\right)^2=\frac{H}{M^2(R+1)^4}
+\end{equation}
+shows that every rational zero has $R=1,P=0$, since $R+1>0$ and \eqref{eq:gate} applies. The converse holds over every characteristic-zero field. At any such contact point
+\begin{equation}\label{eq:normal}
+ \nabla H(X)=16 M^2 X.
+\end{equation}
+Indeed $\nabla R^4=8R^3 X$ and the gradient of $P^2$ vanishes at $P=0$. Thus rational boundary normals will be exactly radial, not merely approximately radial.
+
+\subsection{Explicit scale, convexity and curvature}\label{sec:geometry}
+Let $C=\max(1,\sum_\alpha |[X^\alpha]P|)$ and choose
+\begin{equation}\label{eq:M}
+ M=\left\lceil\frac{100CD}{\epsilon}\right\rceil,
+ \quad a=\frac{C^2}{2M^2},\quad \delta=Da\le\frac{\epsilon}{100}.
+\end{equation}
+We may increase $M$ freely. On the unit sphere $\abs P\le C$, $\norm{\nabla P}\le4C\sqrt D$, $\norm{\Hess P}_{\rm op}\le12CD$, by termwise differentiation and the operator norm bound by $D$ times the maximal absolute entry. Thus
+\[
+ \norm{\nabla(P^2)}\le8C^2\sqrt D,\qquad
+ \norm{\Hess(P^2)}_{\rm op}\le56C^2D.
+\]
+Write $L=2M^2 R^4-P^2$, a homogeneous degree-eight polynomial, so $H=L-2M^2$. Since $L(\omega)\ge2M^2(1-a)>0$ on the unit sphere, $H$ has degree exactly eight. Along any ray $r\omega$ its unique zero at positive radius is
+\begin{equation}\label{eq:radial}
+ r(\omega)=\left(1-\frac{P(\omega)^2}{2M^2}\right)^{-1/8}.
+\end{equation}
+Thus the entire real zero set is a radial graph, $1\le r\le1+a$ (use the derivative bound below). Its sublevel set is compact with interior containing the open unit ball. At a unit $\omega$,
+\[
+ \frac{\Hess L(\omega)}{16M^2}=I+6\omega\omega^T-E,
+ \qquad \norm E_{\rm op}\le7\delta.
+\]
+By homogeneity $\Hess L$ is positive definite away from the origin. On every nonconstant line segment the second derivative is strictly positive except possibly at one point, so $L$ is strictly convex. Its sublevel body is strictly convex, and centrally symmetric because $P$ is homogeneous of even degree. Euler's identity gives $X\cdot\nabla H=8L=16M^2$ on the zero set, proving real regularity (in fact complex regularity, as used below). The analytic implicit function theorem or \eqref{eq:radial} gives real analyticity.
+
+For the $C^2$ bound, the spherical gradient of $P$ has norm at most $4C\sqrt D$, and its spherical Hessian has norm at most $12CD+4C\le16CD$ (subtract the radial derivative times the spherical metric). Set $u=P^2/(2M^2)$ on the sphere. Then
+\[
+ 0\le u\le a,\quad \norm{\nabla_{\Sph}u}\le8a\sqrt D,\quad
+ \norm{\Hess_{\Sph}u}_{\rm op}\le64aD.
+\]
+The first two derivatives of $F(u)=(1-u)^{-1/8}$ have absolute values at most one for $0\le u\le1/4$. The chain rule gives $\abs{r-1}\le a$, $\norm{\nabla_{\Sph}r}\le8a\sqrt D$, and $\norm{\Hess_{\Sph}r}_{\rm op}\le64aD+64a^2D\le80aD$. Therefore $\|r-1\|_{C^2_*}\le89\delta\le\epsilon$.
+
+For curvature, let $v$ be a unit tangent vector at $r\omega$. From
+\[
+ \frac{\nabla L(\omega)}{16M^2}=\omega-g,\qquad \norm g\le a\sqrt D\le\delta,
+\]
+we get $|v\cdot\omega|\le a\sqrt D$. The second fundamental form with outward normal is $\Hess H$ on the tangent space divided by $\norm{\nabla H}$. Homogeneity and the above bounds place every normal curvature between
+\[
+ \frac{1-7\delta}{(1+\delta)^2}
+ \quad\text{and}\quad
+ \frac{1+7\delta+6\delta^2}{1-\delta}.
+\]
+For $\delta\le1/8$ these are at least $1-10\delta$ and at most $1+10\delta$, respectively (multiply by the positive denominators). This bounds all principal curvatures by $[1-\epsilon,1+\epsilon]$ under \eqref{eq:M}. For each fixed finite $k$, \eqref{eq:radial} gives effective $C^k$ convergence to one as $M\to\infty$: all spherical derivatives of the fixed polynomial $P$ are bounded by computable constants, and all derivatives of $F$ on $[0,1/4]$ are explicitly bounded. Repeated differentiation, for example on finitely many spherical coordinate charts bounded away from their coordinate singularities, gives a computable upper bound tending to zero. No change in degree is necessary.
+
+\subsection{Complex smoothness at every scale and absolute irreducibility}
+\begin{proposition}\label{prop:complex}
+For every positive integer $M$ in \eqref{eq:M} (indeed the smoothness assertion holds for every positive $M$), the affine hypersurface $H=0$ is nonsingular over $\C$ and absolutely irreducible.
+\end{proposition}
+\begin{proof}
+Euler's homogeneous identity gives $\sum_i X_i\partial_i H=8L=16M^2$ at every complex zero, so the gradient cannot vanish. This avoids the generic-scale search of the inhomogeneous source construction.
+
+For irreducibility, restrict $e=1,Y=0$. Since $P_0(0)=1$, formula \eqref{eq:P} gives $P=1250+z^2$ on this line. Hence
+\[
+ L(z,1,0)=2M^2(1+z^2)^4-(1250+z^2)^2.
+\]
+Let $k=\sqrt2M$ and temporarily put $w=z^2$. The factors $k(w+1)^2\pm(1250+w)$ are quadratic polynomials with discriminants $1\pm4k(1-1250)\ne0$, because $k$ is irrational. Their constant coefficients $k\pm1250$ are nonzero. They have no common root: such a root would satisfy $w=-1$ and $w=-1250$. Each therefore has two distinct nonzero roots, and substituting $w=z^2$ gives eight distinct simple complex roots of $L(z,1,0)$. In particular $L$ is not a square in $\C[X]$ or in its fraction field $F=\C(X)$ (a polynomial square in the fraction field is a polynomial square by unique factorization, since constants in $\C$ are squares).
+
+The homogenization of $H$ is $L-2M^2 Z^8$. As a polynomial in $Z$ over $F$, it is irreducible: if $Z^8-b$ for $b=L/(2M^2)$ were reducible, take a root $\alpha$. The field $F$ contains all eighth roots of unity, so $F(\alpha)/F$ is Galois with group a subgroup of the eighth roots of unity, acting by multiplication on $\alpha$. Reducibility gives group order $d_0<8$ dividing eight; then $\alpha^{d_0}\in F$ and $b=(\alpha^{d_0})^{8/d_0}$ is a square, contradiction. Gauss's lemma applies because the coefficient of $Z^8$ is a nonzero constant. If $H$ factored nontrivially, homogenizing its factors would factor $L-2M^2Z^8$ (total degrees add in a polynomial domain). Thus $H$ is absolutely irreducible. Smoothness plus irreducibility proves the claimed geometric integrality.
+\end{proof}
+
+\section{The exact rational billiard dynamics}\label{sec:dynamics}
+\begin{lemma}[Sphere recurrence]\label{lem:rec}
+Suppose $x,y$ are two consecutive rational impacts of this table. If the next impact is rational, it is $z=2c y-x$, where $c=x\cdot y$. For any infinite rational-impact orbit $x_j$, the scalar $c=x_j\cdot x_{j+1}$ is independent of $j$.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:ident} and \eqref{eq:normal} the impacts are unit vectors with radial normal. The incoming chord vector $y-x$ reflects to
+\[
+ (y-x)-2((y-x)\cdot y)y=(2c-1)y-x.
+\]
+The ray from $y$ in that direction reaches the unit sphere again at $2cy-x$ (check its squared norm equals one). Because $x\ne y$, $c<1$ and the ray initially points inward, so this is the unique distinct forward intersection with the unit sphere. The next rational boundary impact must be there. Its dot product with $y$ is $c$. Conversely, if $2cy-x$ belongs to the rational boundary then it is the next actual impact, since the open chord between two distinct boundary points of a strictly convex body is interior. This proves the recurrence and its converse on the indicated contact points.
+\end{proof}
+
+\begin{proposition}[Classification]\label{prop:class}
+Every infinite all-rational trajectory is a diameter or an axial square. Unoriented nonaxial diameters and unoriented squares are each in bijection with $\mathcal W(\Q)$.
+\end{proposition}
+\begin{proof}
+If $c=-1$ then $y=-x$ and the recurrence alternates two antipodal points. If $-1<c<1$, set $\theta=\arccos c$ and $u=(x_1-cx_0)/\sin\theta$. Then $x_0,u$ are orthonormal and solving the recurrence gives
+\[
+ x_j=\cos(j\theta)x_0+\sin(j\theta)u.
+\]
+If $\theta/(2\pi)$ is irrational, this orbit is dense in its great circle (the standard density of an irrational rotation). But the closure of the rational contact set lies in the closed set
+\[
+ \{N,-N\}\ \cup\ \{X:R(X)=1,\ z=0,\ e=\pm12/13\}.
+\]
+It contains no great circle: a circle with nonzero $z$ projection has nonpole points with $0<|z|<1$, and a circle in the equator has a point with $e=0$. Contradiction. Thus the orbit is periodic.
+
+Now $\zeta=\exp(i\theta)$ is a root of unity, and $2c=\zeta+\zeta^{-1}$ is both a rational number and an algebraic integer, hence an integer. The only possibilities in the nonantipodal case are $c=-1/2,0,1/2$. Lemma~\ref{lem:angle} rules out the two half-values. For $c=0$, the recurrence gives $x_2=-x_0$, $x_3=-x_1$, $x_4=x_0$, with four distinct vertices. Again Lemma~\ref{lem:angle} forces one of the first two vertices to be a pole, so the orbit is an axial square. Conversely for every $w\in\mathcal W(\Q)$ both $(v(w),-v(w))$ and $(N,v(w),-N,-v(w))$ are valid trajectories by \eqref{eq:normal} and the converse in Lemma~\ref{lem:rec}. Since the positive-$e$ point uniquely selects $w$, each correspondence is one-to-one modulo shifts and reversal.
+\end{proof}
+
+In particular the entire primitive rational-impact length spectrum (lengths rather than periods) is $\{4\}$ or $\{4,4\sqrt2\}$, since each diameter chord has length two and each square chord has length $\sqrt2$. This statement is not about the ordinary real length spectrum. The classification, combined with Lemmas~\ref{lem:W} and \ref{lem:cap}, proves the rational assertions in Theorem~\ref{thm:main}.
+
+\section{Local certificates and rational unit-speed phase space}\label{sec:local}
+For the real witness $w$ in Lemma~\ref{lem:W}, its $v(w)$ has norm one and is orthogonal to $N$. Formula \eqref{eq:normal} and convexity prove that $N,v(w),-N,-v(w)$ is an actual real square. For every $p$, the supplied $w\in\mathcal W(\Z_p)$ gives the same formula over $\Q_p$. Here there is no notion of a physical convex $p$-adic billiard. By an algebraic square certificate we mean four distinct field-valued points on $H=0$ forming the displayed antipodal and orthogonality pattern, and satisfying the bilinear specular equations with normals $\nabla H$. These equations use squared norm and dot product, not an order or a choice of square root. They hold since \eqref{eq:normal} is valid at all these points and each reflected chord equals the next chord. The normals have nonzero squared norm, so the usual reflection quotient is defined. This proves the remaining assertion of Theorem~\ref{thm:main}.
+
+Now exploit the even dimension. Take the rational similarity $T$ block diagonal with $D/2$ copies of
+\[
+ \begin{pmatrix}1&1\\1&-1\end{pmatrix},\qquad T^TT=2I,\qquad T^{-1}=T/2.
+\]
+Use the transformed table $K'=T K$ and polynomial $H'(p)=2^8 H(T^{-1}p)\in\Z[p]$. Invertible linear change preserves degree, absolute irreducibility and affine nonsingularity; as a Euclidean similarity it preserves specular reflection, central symmetry, strict convexity and analytic regularity. The radial error relative to radius $\sqrt2$ is exactly the old radial error under rotation, and curvatures scale by $1/\sqrt2$. Rational impacts in either table correspond via $T$.
+
+All rational-impact squares of $K'$ have chord length two, hence rational unit velocities: the outgoing velocity is $(p_{j+1}-p_j)/2$. All rational-impact diameters of $K'$ have chord length $2\sqrt2$, hence \emph{no} rational unit velocity, since their nonzero difference vector is rational and division by $2\sqrt2$ makes at least one nonzero coordinate irrational. Proposition~\ref{prop:class} now proves Theorem~\ref{thm:phase}, including its classification for infinite all-rational trajectories.
+
+The algebraic local statement can also be formulated as one explicit system of polynomial equations in four impacts $p_j$ and four velocities $v_j$ (indices modulo four). Write $p_*=TN$, $n_j=\nabla H'(p_j)$. Use
+\begin{align*}
+ &H'(p_j)=0,\quad p_{j+1}=p_j+2v_j,\quad v_j\cdot v_j=1,\\
+ &(n_j\cdot n_j)(v_j-v_{j-1})=-2(v_{j-1}\cdot n_j)n_j,\\
+ &p_0=p_*,\quad p_2=-p_0,\quad p_3=-p_1,\quad p_0\cdot p_1=0.
+\end{align*}
+For the given local square take $p_j=T x_j$ and $v_j=(p_{j+1}-p_j)/2$; all equalities hold over every completion, including $\Q_2$ and $\Q_{13}$, where the fractions are field elements (integrality is not asserted for the transformed square). Over $\Q$, the system has a solution exactly when $q$ has a rational zero. To see this without appealing to a possible degenerate polynomial solution, $H'=0$ at a rational point forces $R(p)=2$ and nonzero radial normal; unit velocity and the specified equations force the genuine four distinct vertices. Thus this is an effective Hasse-principle undecidability result for a concrete algebraic billiard phase system with unit speeds and fixed flight times.
+
+\section{Computability consequences and limitations}
+The map from a quadratic list and a tolerance to $H,N$ is a total effective transformation; its construction uses only polynomial operations and the explicit integer bound \eqref{eq:M}. By the source premise \cite{h10}, a decider for the four-bounce existence problem on the output class would decide $\mathrm{H10}(\Q)$. The nonaxial and infinitude questions are equivalent on that class by Proposition~\ref{prop:class} and Lemma~\ref{lem:W}. The rational square question is computably enumerable: enumerate rational $v$ with $H(v)=0$, $R(v)=1$, $v\cdot N=0$. More generally an algebraic phase system's finite rational witnesses can be enumerated. A halting oracle decides these searches. Therefore the stated Turing-degree conclusions follow from the source's degree refinement. On a syntactically indexed family (inputs are the quadratic residual lists and rational tolerances), these are ordinary decision sets of degree $0'$. On the polynomial-only class they are promise-oracle statements. The reduction is many-one from the rational polynomial problem; it does not promote the source's Turing reduction from the halting problem to a many-one reduction.
+
+For a rational tuple use height equal to the maximum of its absolute numerators and positive denominators in reduced coordinates. If a total computable height bound on some square existed in terms of the binary input length whenever one exists, finite enumeration of rational tuples up to that bound would decide the square question. This contradicts the premise, proving the height part of Corollary~\ref{cor:degree}. The same argument applies to unit-speed squares in $K'$ and to the equatorial rational point encoding a nonaxial diameter. No complexity bound on the least witness is claimed beyond this negative result.
+
+The following distinctions are important. (i) Real existence is guaranteed and decidable by real algebraic methods, so no real decision contradiction arises. (ii) The arithmetic exactness fails if one merely asks for approximate rational impacts: every real orbit can be approximated as a list of points, and we make no claim about approximate reflection feasibility. (iii) The constructed tables vary with the polynomial and dimension; this is not Turing completeness of one fixed billiard or undecidability of a given computable orbit. (iv) The proof is human-readable, not a checked Lean development. The companion code validates symbolic identities, coefficient bounds, explicit example squares, and finite local congruences, not the universal proof or the imported arithmetic theorem.
+
+\section{Worked example and reproducibility}
+Take $q_1(x_1,x_2)=x_1-1$, $q_2=x_2$. With $t=1/4$, $x=(1/4,0)$, $\xi=1/2$, $b=0$, take
+\[
+ u=(1/4,1/4,1/4,0),\qquad c=(1/2,1/4,1/4,1/4).
+\]
+Then $R(W)=1$, $P_0(W)=0$ and $x/t=(1,0)$. The rational square is the four points $\pm N,\pm v(W)$ in the indicated order. In the similar table, all coordinates and all unit velocities are rational. For the insoluble example replace $q_1$ by $x_1^2+1$; the theorem, rather than finite search, proves that only the poles are rational. The code tests the polynomial and geometric certificates for both examples; the local congruence checks use the residual-independent construction in Lemma~\ref{lem:W}.
+
+\paragraph{Novelty and related work.} The source catalogue's octic Hasse/fractal and near-round packages address rational points and closures, not the four-bounce dynamics of this two-cap construction. A targeted literature search on rational periodic billiards and undecidability located Turing-complete piecewise smooth billiards \cite{miranda} and results on long real periodic orbits of nearly circular billiards, but not the exact degree-eight, near-spherical, rational-impact period-spectrum theorem proved here. This is not an exhaustive literature review or a priority certificate. No claim is made to resolve an independently identified named conjecture in billiards. The transfer is a candidate new research contribution conditional on the explicitly accepted source premise for undecidability.
+
+\begin{thebibliography}{9}
+\bibitem{h10} OpenAI mathematics repository, family 004, \emph{Hilbert's tenth problem over the rational numbers}, Theorem 1.1 and degree-normal-form corollary; ProveIt web catalogue, snapshot read December 2, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/number-theory/004-hilberts-tenth-problem-over-q/004.1-hilberts-tenth-problem-over.md}. Upstream pinned commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{round8} ProveIt, \emph{Rational-point universality on nearly round algebraic spheres}, December 1, 2026, sections on the elliptic gate and octic equation. \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/number-theory/ai_math_research_extensions_2026-12-01/geometry/near_round_undecidability.tex}.
+\bibitem{hasse8} ProveIt, \emph{Undecidable Hasse principles and fractal rational-point closures on nearly round algebraic spheres of degree eight}, December 1, 2026, compact rational encoding and local witnesses. \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/number-theory/octic_hasse_and_fractal_closures/paper.tex}.
+\bibitem{miranda} E. Miranda and I. Ramos, \emph{Two-dimensional billiards are Turing complete}, Proc. Natl. Acad. Sci. 123 (2026), e2614500123. \url{https://doi.org/10.1073/pnas.2614500123}.
+\end{thebibliography}
+\end{document}
