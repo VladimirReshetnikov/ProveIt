@@ -121,7 +121,7 @@ theorem chart_contracts (H x S a b : PTm n)
   exact GaussianRationalMetric.bounded_of_cleared _ _ _ _ _ hCS h8
     (ofGaussian_represents _ _ hCS) clear
 
-private theorem complement (H x S a b : PTm n)
+theorem complement (H x S a b : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hx : Γ ⊢[PRAAx] le x (two*S)) :
     Γ ⊢[PRAAx] qsub qone (chart H x S a b) ≐ qmul (ofGaussian oneCode (scaleDenominator H)) (point x S a b) := by
   let C := scaleDenominator H
