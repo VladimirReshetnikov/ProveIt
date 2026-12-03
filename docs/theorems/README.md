@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 370 research packages as delivered,
+- [`packages/`](packages/) holds 377 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -72,23 +72,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (2494 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (2532 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 2381 results have a proof in their paper.
+- 2418 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
-- 108 are imported inputs: published or upstream results that a package
+- 109 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1948 results). The other 438 results
+statement or names its label (1978 results). The other 445 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 340 of them. A
+uses one of the package's imported inputs, and it did for 346 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -272,11 +272,11 @@ Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-g
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 186 packages in 9 subcategories.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 193 packages in 9 subcategories.
 
 #### Tensor rank and tensor conversion
 
-Directory: [`packages/theoretical-computer-science/tensor-rank-and-tensor-conversion/`](packages/theoretical-computer-science/tensor-rank-and-tensor-conversion/). 27 packages.
+Directory: [`packages/theoretical-computer-science/tensor-rank-and-tensor-conversion/`](packages/theoretical-computer-science/tensor-rank-and-tensor-conversion/). 28 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -302,6 +302,7 @@ Directory: [`packages/theoretical-computer-science/tensor-rank-and-tensor-conver
 | [tensor_dimension_hierarchies](RESULTS.md#tensor_dimension_hierarchies) | Dimension hierarchies for tensor conversion — Arbitrarily strong obstructions invisible to bounded coalitions and Euclidean tests, and exact wire-conversion rates | 6 |
 | [tensor_geometry_results_2026-12-01](RESULTS.md#tensor_geometry_results_2026-12-01) | An obstruction invisible to every growing-party coarsening — A sharp quantitative hierarchy for exact tensor conversion / Cyclic tensor conversion: planar optimization and sharp leading rates | 11 |
 | [tensor_order_universality](RESULTS.md#tensor_order_universality) | Universal asymptotic tensor orders invisible under every proper grouping — An application of Euclidean spectral prices | 4 |
+| [tensor_real_algebraic_completeness_2026-12-03](RESULTS.md#tensor_real_algebraic_completeness_2026-12-03) | Real-algebraic completeness of asymptotic tensor conversion — Sparse binary tensors indistinguishable by grouped basis permutations | 4 |
 | [tensor_spectrum_conversion_gap](RESULTS.md#tensor_spectrum_conversion_gap) | An unbounded gap beyond non-crossing tensor spectra — Sharp-order multipartite conversion costs invisible to every tripartite coarsening | 5 |
 | [tensor_three_cluster_research](RESULTS.md#tensor_three_cluster_research) | The three-cluster principle for planar tensor spectra — Exact weighted exponents, the odd-order circumradius question, and higher-dimensional decomposable hulls | 10 |
 | [tree_tensor_activation](RESULTS.md#tree_tensor_activation) | Exact tensor extraction on trees | 9 |
@@ -310,7 +311,7 @@ Directory: [`packages/theoretical-computer-science/tensor-rank-and-tensor-conver
 
 #### Fast matrix algorithms
 
-Directory: [`packages/theoretical-computer-science/fast-matrix-algorithms/`](packages/theoretical-computer-science/fast-matrix-algorithms/). 26 packages.
+Directory: [`packages/theoretical-computer-science/fast-matrix-algorithms/`](packages/theoretical-computer-science/fast-matrix-algorithms/). 28 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -320,10 +321,12 @@ Directory: [`packages/theoretical-computer-science/fast-matrix-algorithms/`](pac
 | [cycle_rank_path_statistics](RESULTS.md#cycle_rank_path_statistics) | The Cycle-Rank Law for Batched Path Matrix Statistics — Fractional matroid density, sharp tensor-rank loss, and a planar obstruction | 8 |
 | [displacement_rank_law](RESULTS.md#displacement_rank_law) | The Sharp Displacement-Rank Law for Implicit Matrix Products — Full-rank correction, determinant and inverse complexity, and heterogeneous chains | 3 |
 | [dynamic_pseudoinverse_results_2026-12-02](RESULTS.md#dynamic_pseudoinverse_results_2026-12-02) | Dynamic Pseudoinverses Through Rank Changes — A growing-nullity theorem, an exact complexity curve, and Laplacian queries across arbitrary component changes | 4 |
+| [exact_rectangular_matrix_exponents](RESULTS.md#exact_rectangular_matrix_exponents) | Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths under $`\omega = 9/4`$ | 7 |
 | [folded_rank_correction](RESULTS.md#folded_rank_correction) | From low-rank matrix-product verification to exact error correction — Online convolution decoding of optimal folded syndromes | 3 |
 | [four_cycle_research](RESULTS.md#four_cycle_research) | Sparse Four-Cycle Counting and All-Edge Sensitivity — A deterministic exponent of $`(13-\sqrt{19})/6`$ | 3 |
 | [gaussian_convolution_latency](RESULTS.md#gaussian_convolution_latency) | The latency exponent of exact convolution — A fixed Gaussian kernel, causal inversion, and arbitrary batching | 3 |
 | [low_rank_product_research](RESULTS.md#low_rank_product_research) | The Exact Complexity of Low-Rank Matrix Products — Deterministic rank-adaptive recovery, a heterogeneous chain law, and matching arithmetic lower bounds | 2 |
+| [matrix_sketch_rank_2026-12-03](RESULTS.md#matrix_sketch_rank_2026-12-03) | Sharp complexity of linear sketches of matrix products — A shape-sensitive compression theorem and rigidity of optimal measurement spaces | 5 |
 | [matrix_speedups_extended](RESULTS.md#matrix_speedups_extended) | Further Exact Matrix-Algorithm Speed-Ups from Rectangular Matrix Multiplication | 5 |
 | [model_checking_tropical_shapley_apsp_2026-12-01](RESULTS.md#model_checking_tropical_shapley_apsp_2026-12-01) | Model checking, max-plus systems, Shapley games and shortest paths below $`n^{5/2}`$ — Consequences of catalogued algorithmic theorems from three sources | 13 |
 | [online_matrix_latency_complexity](RESULTS.md#online_matrix_latency_complexity) | Preprocessing Cannot Defeat the Latency Cost of Exact Matrix Queries — Sharp streaming exponents, scalar readouts, and a rectangular latency transition | 4 |
@@ -343,12 +346,13 @@ Directory: [`packages/theoretical-computer-science/fast-matrix-algorithms/`](pac
 
 #### Multiplication in algebras and convolution
 
-Directory: [`packages/theoretical-computer-science/multiplication-in-algebras-and-convolution/`](packages/theoretical-computer-science/multiplication-in-algebras-and-convolution/). 12 packages.
+Directory: [`packages/theoretical-computer-science/multiplication-in-algebras-and-convolution/`](packages/theoretical-computer-science/multiplication-in-algebras-and-convolution/). 13 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
 | [asymptotic_complexity_research_2026-12-02](RESULTS.md#asymptotic_complexity_research_2026-12-02) | Hard Multiplication Invisible to One-Element Calculations — Exact complexity in commutative local algebras and polynomial coordinates on additive groups / Removing the degree restriction from subexponential quantum energy approximation / Three conditional advances in asymptotic complexity — Research derived from the ProveIt theorem collection / One coefficient at the Fourier complexity scale — A characteristic trichotomy, a quadratic threshold, and regular implicit computation | 14 |
 | [boolean_incidence_improvement](RESULTS.md#boolean_incidence_improvement) | Incidence-algebra multiplication below $`3.5^n`$ — Adaptive endpoint partitions of Boolean-lattice tensor powers | 4 |
+| [budgeted_tensor_sum_quiver_complexity_2026-12-03](RESULTS.md#budgeted_tensor_sum_quiver_complexity_2026-12-03) | A budgeted asymptotic sum theorem for matrix multiplication — Sharp output-sensitive complexity of radical products and truncated quiver algebras | 8 |
 | [characteristic_convolution](RESULTS.md#characteristic_convolution) | A characteristic-dependent complexity law for nonabelian convolution — Modular near-linearity, exact spectral exponents, and a polynomial-center separation | 4 |
 | [hidden_complexity_2026-12-02](RESULTS.md#hidden_complexity_2026-12-02) | Hidden complexity and a sharp convolution transition — Three asymptotic-complexity consequences of the ProveIt theorem collection | 8 |
 | [incidence_complexity](RESULTS.md#incidence_complexity) | Faster multiplication in incidence algebras of product posets — Two spectral decompositions, a certified Boolean-lattice exponent, and near-linear high-degree families | 4 |
@@ -362,16 +366,18 @@ Directory: [`packages/theoretical-computer-science/multiplication-in-algebras-an
 
 #### Arithmetic complexity of matrix functions
 
-Directory: [`packages/theoretical-computer-science/arithmetic-complexity-of-matrix-functions/`](packages/theoretical-computer-science/arithmetic-complexity-of-matrix-functions/). 21 packages.
+Directory: [`packages/theoretical-computer-science/arithmetic-complexity-of-matrix-functions/`](packages/theoretical-computer-science/arithmetic-complexity-of-matrix-functions/). 24 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
+| [affine_defect_arbitrary_spectra](RESULTS.md#affine_defect_arbitrary_spectra) | The affine-defect law for arbitrary spectra — Universal mixed-jet lower bounds and optimal rational matrix calculus | 4 |
 | [affine_defect_matrix_functions](RESULTS.md#affine_defect_matrix_functions) | The Affine-Defect Law for Matrix Functions on Fixed Spectral Orbits — Sharp arithmetic exponents, a two-branch cancellation gadget, and a square-root threshold | 5 |
 | [asymptotic_complexity_2026-12-02](RESULTS.md#asymptotic_complexity_2026-12-02) | One scalar attention loss retains the full rectangular matrix multiplication exponent / Every Expander Is Hard for Exact Gaussian Normalization Graph minors, smooth computation, and a universal $`N^{9/8}`$ lower bound | 12 |
 | [barrier_curvature_research](RESULTS.md#barrier_curvature_research) | Sharp arithmetic complexity of log-determinant curvature — Exact Hessians, spectral moments, and matrix-free queries | 4 |
 | [cyclic_spectral_complexity_2026-12-03](RESULTS.md#cyclic_spectral_complexity_2026-12-03) | Global spectral hardness invisible to every proper block spectrum — An exact girth threshold for individual characteristic coefficients and power traces | 7 |
 | [determinant_coefficient_complexity](RESULTS.md#determinant_coefficient_complexity) | One coefficient is as hard as the entire determinant series — A sharp arithmetic complexity law, a quadratic–cubic transition, and rectangular extensions | 6 |
 | [determinant_complexity_2026-12-02](RESULTS.md#determinant_complexity_2026-12-02) | One determinant coefficient retains two complexity scales — Sharp arithmetic bounds for well-conditioned polynomial matrices and heterogeneous batches | 3 |
+| [many_particle_complexity](RESULTS.md#many_particle_complexity) | One Many-Particle Overlap Retains Rectangular Matrix Multiplication Complexity — Sharp exponents on all fixed permutation-symmetry sectors, even on isospectral and orthogonal promises | 3 |
 | [pauli_observable_complexity](RESULTS.md#pauli_observable_complexity) | The Exact Cost of Pauli Observables — A symplectic classification, a sharp $`9/8`$ law, and typical hardness for dense amplitude data | 7 |
 | [planar_laplacian_complexity_2026-12-02](RESULTS.md#planar_laplacian_complexity_2026-12-02) | A sharp $`9/8`$ exponent for planar shifted Laplacians — Exact determinants, local Gaussian covariance, and rooted-forest statistics with positive bounded weights | 4 |
 | [principal_angle_complexity](RESULTS.md#principal_angle_complexity) | The Exact Complexity of Principal-Angle Invariants — A representation-dependent exponent, a complete spectral dichotomy, and lower bounds on every open subset of a Grassmannian | 3 |
@@ -384,6 +390,7 @@ Directory: [`packages/theoretical-computer-science/arithmetic-complexity-of-matr
 | [spectral_complexity_2026-12-03](RESULTS.md#spectral_complexity_2026-12-03) | Exact spectral statistics on every bounded-degree expander — Graph-minor contraction of analytic differentials, thermal entropy hardness, and near-linear deterministic approximation | 5 |
 | [spectral_moment_hiding_2026-12-03](RESULTS.md#spectral_moment_hiding_2026-12-03) | Spectral-moment hiding: the first unknown moment is as hard as matrix multiplication | 5 |
 | [stationary_variance_complexity_2026-12-02](RESULTS.md#stationary_variance_complexity_2026-12-02) | One Stationary Variance Is as Hard as Matrix Multiplication — Rank-one forcing, a fixed observed coordinate, and exact complexity arbitrarily close to a scalar matrix | 2 |
+| [sylvester_pole_rank](RESULTS.md#sylvester_pole_rank) | One entry of a rank-one Sylvester solution retains matrix-multiplication complexity — A pole-rank law for local resolvent statistics | 7 |
 | [trace_invariant_complexity](RESULTS.md#trace_invariant_complexity) | The Sharp Complexity Classification of Rational Matrix Invariants — Rational trace algebras, mixed jets, and well-conditioned correlation matrices | 4 |
 | [treewidth_inverse_research_2026-12-02](RESULTS.md#treewidth_inverse_research_2026-12-02) | The square-root treewidth transition for full Laplacian inversion — Sharp rectangular complexity, all-pairs resistances, and logarithm-free selected inversion | 5 |
 | [treewidth_laplacian_research](RESULTS.md#treewidth_laplacian_research) | A sharp treewidth law for exact Laplacian computation — Partition functions, inverse moments and marginal probabilities | 4 |
