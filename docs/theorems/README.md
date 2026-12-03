@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 283 research packages as delivered,
+- [`packages/`](packages/) holds 289 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -69,23 +69,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (2051 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (2084 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 1962 results have a proof in their paper.
+- 1991 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
-- 84 are imported inputs: published or upstream results that a package
+- 88 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1598 results). The other 369 results
+statement or names its label (1624 results). The other 372 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 285 of them. A
+uses one of the package's imported inputs, and it did for 288 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -376,7 +376,7 @@ Directory: [`packages/dynamical-systems-and-ergodic-theory/`](packages/dynamical
 
 ### Combinatorics
 
-Directory: [`packages/combinatorics/`](packages/combinatorics/). 18 packages.
+Directory: [`packages/combinatorics/`](packages/combinatorics/). 24 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -386,18 +386,24 @@ Directory: [`packages/combinatorics/`](packages/combinatorics/). 18 packages.
 | [elliptic_ramsey_and_related_results](RESULTS.md#elliptic_ramsey_and_related_results) | Elliptic Ramsey configurations, Fourier extrema, and structured permanents / A fixed rank-one perturbation of symmetric circulants encodes the permanent / Elliptic curves inside the moduli of Euclidean Ramsey sets / Small primes with prescribed character values and Hamming errors | 13 |
 | [equitable_spectral_design](RESULTS.md#equitable_spectral_design) | Equitable spectral designs at every large scale — Sharp binary circulants with prescribed nullspaces, and globally optimal designs from disconnected blocks | 9 |
 | [fractal_euclidean_ramsey](RESULTS.md#fractal_euclidean_ramsey) | Fractal Euclidean Ramsey Theory and Distance-Set Partition Regularity | 4 |
+| [independent_rotation_ramsey_2026-12-02](RESULTS.md#independent_rotation_ramsey_2026-12-02) | Independent rotations and a sharp sampling-dependent Euclidean Ramsey threshold | 5 |
+| [mixed_ramsey_research](RESULTS.md#mixed_ramsey_research) | Sharp logarithmic exponents for mixed multicolour Ramsey numbers | 2 |
 | [multiparameter_euclidean_ramsey](RESULTS.md#multiparameter_euclidean_ramsey) | The multiparameter Euclidean Ramsey phase diagram — Generic thresholds in dimensions two through six, and the sharp corank-one transition in every dimension | 4 |
 | [ramsey-circle](RESULTS.md#ramsey-circle) | Quadratic images and sharp thresholds for Ramsey sets on a circle | 10 |
 | [ramsey-multiplicity](RESULTS.md#ramsey-multiplicity) | Ramsey multiplicity from the Sidorenko exponent | 6 |
+| [ramsey_finite_core](RESULTS.md#ramsey_finite_core) | Finite cores and maximal Euclidean Ramsey families — Countability, cardinal extraction, and a sharp five-anchor classification on a circle | 9 |
 | [ramsey_five_anchor_rigidity](RESULTS.md#ramsey_five_anchor_rigidity) | Five-anchor rigidity for Euclidean Ramsey sets on a circle — An exact two-block classification, sharpness, and anchored minimal obstructions | 4 |
 | [ramsey_frequency_threshold](RESULTS.md#ramsey_frequency_threshold) | Exact Euclidean Ramsey thresholds for sampled trigonometric moment curves | 6 |
 | [ramsey_helly_research](RESULTS.md#ramsey_helly_research) | The sharp Helly number of Euclidean Ramsey configurations — A generic one-parameter threshold, dense extremal sets, and an effective finite-jet test | 7 |
 | [ramsey_jet_hierarchy](RESULTS.md#ramsey_jet_hierarchy) | The Higher-Order Obstruction Hierarchy for Euclidean Ramsey Sets — Sharp moment laws and effective recognition on rational curves | 5 |
 | [ramsey_metric_universality](RESULTS.md#ramsey_metric_universality) | Universality of Euclidean Ramsey metric cones — Linear sections, polyhedral realization, and spherical affine rigidity | 8 |
+| [ramsey_quantifier_gap](RESULTS.md#ramsey_quantifier_gap) | A polynomial separation between fixed and adaptive arithmetic Ramsey problems — Independent progressions in clique-free graphs on sparse random sets | 6 |
 | [ramsey_recognition_research](RESULTS.md#ramsey_recognition_research) | The exact information complexity of Euclidean Ramsey recognition — A second-jump threshold, local Borel completeness, and the six-dimensional locus of Ramsey circle configurations | 7 |
+| [ramsey_uniform_jet_bound](RESULTS.md#ramsey_uniform_jet_bound) | Degree-independent jet bounds for Euclidean Ramsey configurations — A uniform theorem for coordinate fields of transcendence degree one | 5 |
 | [sharp_common_core_research_2026-11-28](RESULTS.md#sharp_common_core_research_2026-11-28) | Sharp common-core stability — Optimal repair of near-extremal subspace arrangements | 5 |
 | [sparse_canonical_ramsey](RESULTS.md#sparse_canonical_ramsey) | Sparse Canonical Ramsey Theory from Quasipolynomial Szemerédi and Fixed-Base Sunflower Bounds | 8 |
 | [sparse_szemeredi_research](RESULTS.md#sparse_szemeredi_research) | Quantitative Sparse Szemerédi Theorems — A two-scale transfer, supersaturation, and weighted random Erdős recurrence | 7 |
+| [triforce_ramsey_research](RESULTS.md#triforce_ramsey_research) | The correction factor in many-color Ramsey multiplicity — An extraction theorem, the Ruzsa–Szemerédi problem, and quantitative simplex removal | 6 |
 
 ### Algebra
 

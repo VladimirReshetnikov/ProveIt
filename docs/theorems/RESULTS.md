@@ -20426,6 +20426,122 @@ Stated in the paper but not proved there:
 
 <sub>Also in `fractal_euclidean_ramsey.tex`, not listed: 3 catalog inputs, 1 lemma, 1 remark.</sub>
 
+### independent_rotation_ramsey_2026-12-02
+
+**Independent rotations and a sharp sampling-dependent Euclidean Ramsey threshold** — [`paper.tex`](packages/combinatorics/independent_rotation_ramsey_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/independent_rotation_ramsey_2026-12-02/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported tensor-field classification, family 172) `thm:input`.
+
+**Theorem** (Two phases: exact universal guarantee and sampling dependence) · `thm:main`
+
+> For $`k=2`$ the following assertions hold.
+>
+> **1\.** Every $`A_S`$ with $`1\le |S|\le18`$ is Ramsey.
+>
+> **2\.** For integers $`u,v`$ with $`v\ne0`$, the set $`A_{\lbrace u,u+v,\ldots,u+18v\rbrace }`$ is non-Ramsey, and every proper nonempty subset is Ramsey.
+>
+> **3\.** For every $`j\in\lbrace 1,\ldots,18\rbrace`$, the sample
+>
+> ```math
+> A_{\lbrace u,u+v,\ldots,u+19v\rbrace \setminus\lbrace u+jv\rbrace }
+> ```
+>
+> is Ramsey. Deleting either endpoint instead gives a non-Ramsey sample.
+>
+> Thus $`18`$ is the greatest number $`m`$ such that every sample of size $`m`$ is Ramsey, and $`19`$ is the first size at which Ramsey and non-Ramsey samples coexist on this very same orbit.
+
+*Proof uses an imported input. Sections on the local ring, evaluation columns and lifting lemma; assumes the imported tensor-field classification of OpenAI family 172.*
+
+**Theorem** (Many independent phases) · `thm:general`
+
+> For every $`k\ge2`$ and every nonempty finite integer sample $`S`$, one has
+>
+> ```math
+> |S|\le Q+5\quad\Longrightarrow\quad A_S\text{ is Ramsey},\qquad
+>  |S|\ge Q+4k\quad\Longrightarrow\quad A_S\text{ is non-Ramsey}.
+> ```
+>
+> In particular, if $`g_k`$ is the largest size for which *all* samples are Ramsey, and $`b_k`$ the largest size of *some* Ramsey sample, then
+>
+> ```math
+> 2k^2+2k+6\le g_k\le b_k\le 2k^2+6k.
+> ```
+>
+> For $`k=2`$ we have $`g_2=18`$ and $`19\le b_2\le20`$.
+
+*Proof uses an imported input. Same route as the main theorem with several phases; assumes the imported tensor-field classification of OpenAI family 172.*
+
+**Corollary** (Explicit spherical configurations) · `cor:explicit`
+
+> Take $`r_1=r_2=1/\sqrt2`$ and $`z=e^{i}`$, $`w=e^{i\sqrt2}`$. The $`19`$ points $`p_0,\ldots,p_{18}`$ lie on the unit sphere in $`\mathbb R^4`$ and are inclusion-minimal non-Ramsey. In contrast, the $`19`$ points $`p_0,\ldots,p_{17},p_{19}`$ are Ramsey. Both statements remain true after replacing the unit step by any nonzero integer step and shifting the starting point.
+
+**Corollary** (Arbitrarily small minimal obstructions and positive samples)
+
+> For any two phases and weights satisfying the hypotheses, every relatively open nonempty patch of the product torus $`\lbrace (r_1\cos\theta_1,r_1\sin\theta_1,r_2\cos\theta_2,r_2\sin\theta_2)\rbrace`$ contains both a minimal non-Ramsey sample of $`19`$ orbit points and a Ramsey sample of $`19`$ orbit points.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported tensor-field classification, family 172) · `thm:input`
+
+> Let distinct points $`u_1,\ldots,u_s`$ affinely span $`\mathbb R^d`$, with $`s\ge2`$, and let $`F=\mathbb Q((u_i)_j:i,j)`$, $`B=F\otimes_\mathbb Q F`$, $`\mu:B\to F`$ the multiplication map. Put $`v_i=(1,u_i)^T`$. Use $`L,R`$ for the two tensor embeddings. Then the configuration is Ramsey if and only if some $`P\in M_{d+1}(B)`$ satisfies
+>
+> ```math
+> (v_i^L)^TPv_i^R=0\quad(1\le i\le s),\qquad
+>  \mu(P_{ab})=\delta_{ab}\quad(1\le a,b\le d).
+> ```
+>
+> The constant row and column are not normalized.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
+
+### mixed_ramsey_research
+
+**Sharp logarithmic exponents for mixed multicolour Ramsey numbers** — [`paper.tex`](packages/combinatorics/mixed_ramsey_research/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/mixed_ramsey_research/README.md).
+
+**Theorem** (Mixed multicolour logarithmic exponent) · `thm:main`
+
+> For each fixed $`s\ge6`$, each fixed integer $`h\ge1`$, and each $`\varepsilon\gt 0`$, there are positive constants $`c=c(s,h,\varepsilon)`$, $`C=C(s,h)`$ and $`t_0`$ such that for all integers $`t\ge t_0`$,
+>
+> ```math
+> c\,\frac{t^{s+h-1}}{(\log t)^{s+h-2+\varepsilon}}
+>  \le R(s,\underbrace{3,\ldots,3}_{h},t)
+>  \le C\,\frac{t^{s+h-1}}{(\log t)^{s+h-2}}.
+> ```
+>
+> In particular the limit of
+>
+> ```math
+> \frac{(s+h-1)\log t-\log R(s,3,\ldots,3,t)}{\log\log t}
+> ```
+>
+> is $`s+h-2`$.
+
+*Proof uses an imported input. Upper bound by the He-Wigderson argument given in the paper; lower bound uses the imported flag and compression results of OpenAI family 170.2.*
+
+**Theorem** (One triangle-colour transfer) · `thm:transfer`
+
+> Let an independent-label model $`G`$ depend on a parameter tending to infinity, with order $`N`$, integer $`a\to\infty`$, and a fixed real $`u\gt 1`$. Suppose
+>
+> **(i)** $`N=a^{u+o(1)}`$ and $`\mathbb P(\alpha(G[N])\lt a)=1-o(1)`$;
+>
+> **(ii)** for every fixed $`B\gt 1`$, a fixed tuple of $`b=\lceil Ba\rceil`$ positions has probability at most $`b^{-(u-1-o(1))b}`$ of being independent in $`G`$.
+>
+> Choose a sufficiently large absolute constant $`B`$ and then a sufficiently large absolute constant $`C`$ as in Lemma \[lem:triangle\]. Put
+>
+> ```math
+> b=\lceil Ba\rceil,\qquad p=C\log b/b,\qquad N'=\left\lfloor\frac{N}{40p}\right\rfloor.
+> ```
+>
+> Adjoin an independent $`T_b`$\-label to every position, and let $`G'`$ be the union of $`G`$ and the triangle-free $`T_b`$ layer. Then $`\mathbb P(\alpha(G'[N'])\lt b)=1-o(1)`$ and $`N'=b^{u+1+o(1)}`$. If the labels of $`G`$ are uniform on their finite alphabet, so are those of $`G'`$, and $`G'`$ satisfies (ii) with $`u+1`$ and $`a`$ replaced by $`b`$.
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas, 1 remark.</sub>
+
 ### multiparameter_euclidean_ramsey
 
 **The multiparameter Euclidean Ramsey phase diagram — Generic thresholds in dimensions two through six, and the sharp corank-one transition in every dimension** — [`paper.tex`](packages/combinatorics/multiparameter_euclidean_ramsey/paper.tex)
@@ -20610,6 +20726,95 @@ Package notes: [`README.txt`](packages/combinatorics/ramsey-multiplicity/README.
 > ```
 
 <sub>Also in `paper.tex`, not listed: 1 lemma.</sub>
+
+### ramsey_finite_core
+
+**Finite cores and maximal Euclidean Ramsey families — Countability, cardinal extraction, and a sharp five-anchor classification on a circle** — [`paper.tex`](packages/combinatorics/ramsey_finite_core/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/ramsey_finite_core/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported classification, family 172 \[classification\]) `thm:input`.
+
+**Theorem** (Finite algebraic cores) · `thm:core`
+
+> Let $`d\ge1`$ and let $`X\subset\mathbb R^d`$ be nonempty and finitely Ramsey. There exists a nonempty finite $`B\subset X`$, with $`|B|\le N-1`$, such that
+>
+> ```math
+> X\subset \mathop{\mathrm{acl}}_{\mathbb R}(F_B)^d .
+> ```
+>
+> In particular $`X`$ is at most countable. Moreover, there is one normalized tensor certificate, with coefficients in the tensor square of a finite algebraic extension of $`F_B`$, which vanishes on every point of $`X`$ in the universal diagonal tensor ring defined below.
+
+**Theorem** (Cardinal-preserving anti-Ramsey extraction) · `thm:extract`
+
+> For every uncountable $`Y\subset\mathbb R^d`$, $`d\ge1`$, there is a subset $`Z\subset Y`$ with $`|Z|=|Y|`$ such that no $`N`$ distinct points of $`Z`$ form a Ramsey configuration. In fact no finite subset of $`Z`$ of size greater than $`N-1`$ is Ramsey.
+
+**Theorem** (Finite-rank closure and maximal extensions) · `thm:closure`
+
+> For any $`X\subset\mathbb R^d`$ set
+>
+> ```math
+> \mathop{\mathrm{cl}}(X)=\lbrace x\in\mathbb R^d:r(x)\in\mathop{\mathrm{span}}_L\lbrace r(y):y\in X\rbrace \rbrace .
+> ```
+>
+> This is a monotone, extensive, idempotent closure of finite character. If $`X`$ is finitely Ramsey, then $`\mathop{\mathrm{cl}}(X)`$ is finitely Ramsey and is countable. For nonempty $`X`$, a row basis $`B\subset X`$ satisfies $`|B|\le N-1`$ and $`\mathop{\mathrm{cl}}(B)=\mathop{\mathrm{cl}}(X)`$. Every inclusion-maximal finitely Ramsey family is a flat for this closure and is the zero set of a single normalized tensor certificate. If a finitely Ramsey $`X`$ has row rank $`N-1`$, then $`\mathop{\mathrm{cl}}(X)`$ is its unique inclusion-maximal finitely Ramsey extension. For $`d\ge2`$, the bound $`N-1`$ for the size of a row-spanning core is sharp, using the minimal-obstruction theorem in ProveIt \[helly\].
+
+**Theorem** (Exact five-anchor classification) · `thm:anchor`
+
+> Let $`S\subset\mathbb P^1(\mathbb R)`$ contain at least five distinct points of $`A_*`$. The following are equivalent:
+>
+> **1\.** $`c(S)`$ is finitely Ramsey.
+>
+> **2\.** Every cross-ratio of four distinct points of $`S\setminus A_*`$ belongs to $`\mathbb K`$ (vacuously if there are fewer than four).
+>
+> **3\.** There is a block $`B_*`$ with $`S\subset A_*\cup B_*`$.
+>
+> Consequently the inclusion-maximal finitely Ramsey subsets of the unit circle which contain at least five algebraic points are precisely
+>
+> ```math
+> c(A_*\cup g(A_*)),\qquad g\in\mathop{\mathrm{PGL}}_2(\mathbb R),\quad g(A_*)\ne A_*.
+> ```
+>
+> These are countably infinite and dense. If there are at least three nonalgebraic points of $`S`$, the block containing them is unique. The same characterization holds after applying a real projectivity to the anchor block.
+
+**Theorem** (Sharpness of five anchors) · `thm:four`
+
+> For every transcendental $`t\in\mathbb R`$ there exists a countably infinite finitely Ramsey circle family with exactly four algebraic projective parameters, for which every four nonalgebraic parameters have transcendental cross-ratio. In particular this family cannot be covered by finitely many blocks. Any maximal finitely Ramsey circle extension of it has exactly four algebraic projective parameters. Thus five is the least anchor count forcing the conclusion of Theorem \[thm:anchor\].
+
+**Proposition** (Certificate separation) · `prop:separate`
+
+> For every finitely Ramsey $`X\subset\mathbb R^d`$,
+>
+> ```math
+> \mathop{\mathrm{cl}}(X)=\bigcap_{P:\,P\text{ normalized},\ X\subset E_P} E_P.
+> ```
+>
+> For nonempty $`X`$ of rank $`N-1`$, all its normalized certificates have the same zero locus $`\mathop{\mathrm{cl}}(X)`$.
+
+**Corollary** (Size of the maximal-family space)
+
+> For every $`d\ge2`$ there are exactly $`2^{\aleph_0}`$ inclusion-maximal finitely Ramsey subsets of the unit sphere in $`\mathbb R^d`$. No such family is uncountable.
+
+**Corollary** (The anchored blocks form a triple design)
+
+> On the set $`\mathbb P^1(\mathbb R)\setminus A_*`$, take the sets $`g(A_*)\setminus A_*`$ with $`g(A_*)\ne A_*`$. Every unordered triple of distinct points belongs to exactly one of these infinite countable blocks. Two distinct maximal families containing $`A_*`$ consequently intersect outside $`A_*`$ in at most two points.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported classification, family 172 \[classification\]) · `thm:input`
+
+> Suppose a finite set $`A`$ of distinct points affinely spans $`\mathbb R^d`$, $`d\ge1`$. Write $`p(x)=(1,x)^T`$, $`F=F_A`$, and $`B_F=F\otimes_\mathbb Q F`$. Write $`z^\mathrm L=z\otimes1`$, $`z^\mathrm R=1\otimes z`$, and let $`\mu_F:B_F\to F`$ be multiplication. Then $`A`$ is Ramsey exactly when some $`P\in\mathop{\mathrm{Mat}}_{d+1}(B_F)`$ satisfies
+>
+> ```math
+> (p(x)^\mathrm L)^T Pp(x)^\mathrm R=0\quad(x\in A),\qquad
+>  \mu_F(P_{ij})=\delta_{ij}\quad(1\le i,j\le d).
+> ```
+>
+> No normalization is imposed on the constant row or column. A singleton is Ramsey.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 6 lemmas.</sub>
 
 ### ramsey_five_anchor_rigidity
 
@@ -20962,6 +21167,85 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
 
+### ramsey_quantifier_gap
+
+**A polynomial separation between fixed and adaptive arithmetic Ramsey problems — Independent progressions in clique-free graphs on sparse random sets** — [`paper.tex`](packages/combinatorics/ramsey_quantifier_gap/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/ramsey_quantifier_gap/README.md).
+
+**Theorem** (Dense arithmetic Ramsey supersaturation) · `thm:dense`
+
+> Assume \[eq:input\]. There are constants $`a\gt 0`$ depending only on the density input, and $`z_0\gt 1`$ depending also on $`k,q`$, such that for every palette as above and all $`x,N`$ with
+>
+> ```math
+> z=x^{\beta^t}\ge z_0,\qquad x\le\log N,
+> ```
+>
+> every $`A\subseteq[N]`$ with $`|A|\ge N\exp[-a x^{b_t}]`$, whose pairs are coloured with the stated forbidden-clique restrictions on $`A`$, satisfies
+>
+> ```math
+> B(A)\ge e^{-x}N^2.
+> ```
+>
+> The constants do not depend on the particular colouring or on the vector $`(s_i)`$ except through $`t`$ in the hypotheses and exponent.
+
+**Theorem** (Fixed-colouring sparse supersaturation) · `thm:sparse`
+
+> Assume \[eq:input\]; fix $`k,q,(s_i)`$ and $`0\lt \gamma\le1`$. Let $`\mathcal R=[N]_p`$ be obtained by independent vertex retention with probability $`p\in(0,1]`$. Set
+>
+> ```math
+> L=pN^{1/(k-1)},\qquad W=pN.
+> ```
+>
+> For some $`a_1,c,L_0\gt 0`$ depending only on the fixed data, put $`\delta(L)=\exp[-a_1(\log L)^{b_t}]`$. For every permitted deterministic colouring of $`[N]`$, whenever $`L\ge L_0`$,
+>
+> ```math
+> \mathbb P\left(\exists A\subseteq\mathcal R:\ |A|\ge\delta(L)W,\ B(A)\le L^{-\gamma}p^kN^2\right)
+>  \le e^{-c\delta(L)W}.
+> ```
+>
+> In particular the upper bound holds uniformly over choices made before sampling, even for a different deterministic colouring at every $`N`$.
+
+**Theorem** (Adaptive triangle-free obstruction) · `thm:adaptive`
+
+> Fix $`k\ge3`$; this assertion does not use \[eq:input\]. Suppose $`pN\to\infty`$ and $`p=o(N^{-2/(3k-4)})`$. With probability tending to one there is a triangle-free graph $`G`$ on $`[N]`$, chosen as a function of $`\mathcal R=[N]_p`$, and a set $`A\subseteq\mathcal R`$ of size $`(1-o(1))|\mathcal R|`$ such that every $`k`$\-AP in $`A`$ contains a $`G`$\-edge. Consequently $`A`$ has no independent $`k`$\-AP. More quantitatively, for a constant $`C_k`$ and any $`\eta\gt 0`$,
+>
+> ```math
+> \mathbb P(\text{no such pair }(G,A)\text{ with }|\mathcal R\setminus A|\le\eta W)
+>  \le \frac{C_k}{\eta}\left(N^2p^{3k-4}+Np^{\lceil3k/2\rceil-1}\right).
+> ```
+
+**Corollary** (Polynomial quantifier separation) · `cor:gap`
+
+> Let $`p=N^{-\theta}`$ for any fixed
+>
+> ```math
+> \frac{2}{3k-4}\lt \theta\lt \frac{1}{k-1}.
+> ```
+>
+> For each fixed clique bound $`s\ge3`$ and each fixed $`\epsilon\in(0,1)`$,
+>
+> ```math
+> \begin{aligned}
+> \sup_{G\ K_s\text{-free}}\mathbb P\big(&\exists A\subseteq\mathcal R:\ |A|\ge\epsilon|\mathcal R|,\\[-2pt]
+>  &\quad A\text{ contains no independent }k\text{-AP in }G\big)\longrightarrow0,\\
+>  \mathbb P\big(&\exists G\ K_3\text{-free},\ \exists A\subseteq\mathcal R:\ |A|\ge\epsilon|\mathcal R|,\\[-2pt]
+>  &\quad A\text{ contains no independent }k\text{-AP in }G\big)\longrightarrow1.
+> \end{aligned}
+> ```
+>
+> Here all graphs are on $`[N]`$, and the supremum in the first line is outside the probability. The negative statement even allows $`\epsilon=1-o(1)`$ with an appropriate deterministic rate. The width of \[eq:window\] is $`(k-2)/((k-1)(3k-4))\gt 0`$.
+
+**Corollary** (A clique-free reciprocal-sum theorem) · `cor:recip`
+
+> Assume \[eq:input\]. Let $`A\subseteq\mathbb N`$ have $`\sum_{n\in A}1/n=\infty`$. In every colouring of the pairs of $`A`$ with the above fixed forbidden-clique vector there are infinitely many blue $`k`$\-APs. In particular, every $`K_s`$\-free graph on such an $`A`$ contains infinitely many independent $`k`$\-APs.
+
+**Theorem** (Almost-sure weighted quantifier reversal) · `thm:infinite`
+
+> Fix $`k\ge3`$ and $`\theta`$ in \[eq:window\]. Under \[eq:input\], for every fixed $`K_s`$\-free graph $`G`$ on $`U`$, $`s\ge3`$, almost surely every $`A\subseteq R`$ of divergent mass has infinitely many independent $`k`$\-APs in $`G`$. More generally this holds with any fixed forbidden-clique palette and blue APs. In contrast, almost surely there exists a triangle-free graph $`G_R`$ on $`U`$ and a subset $`A\subseteq R`$ with $`\mathcal M(A)=\infty`$ containing no independent $`k`$\-AP in $`G_R`$. The second statement is unconditional.
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas, 2 remarks.</sub>
+
 ### ramsey_recognition_research
 
 **The exact information complexity of Euclidean Ramsey recognition — A second-jump threshold, local Borel completeness, and the six-dimensional locus of Ramsey circle configurations** — [`paper.tex`](packages/combinatorics/ramsey_recognition_research/paper.tex)
@@ -21040,6 +21324,68 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `paper.tex`, not listed: 6 lemmas.</sub>
+
+### ramsey_uniform_jet_bound
+
+**Degree-independent jet bounds for Euclidean Ramsey configurations — A uniform theorem for coordinate fields of transcendence degree one** — [`paper.tex`](packages/combinatorics/ramsey_uniform_jet_bound/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/ramsey_uniform_jet_bound/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported classification, \[classification\]) `thm:import`.
+
+**Theorem** (Uniform finite-order recognition) · `thm:main`
+
+> Suppose $`\mathop{\mathrm{trdeg}}_{\mathbb Q}F\le1`$. Define
+>
+> ```math
+> \boxed{\displaystyle \mathcal B(d)=\frac{((d+1)^2)!}{((d+1)!)^{d+1}}-1.}
+> ```
+>
+> Then $`A`$ is Ramsey if and only if the order-$`\mathcal B(d)`$ test passes. If $`F`$ is algebraic over $`\mathbb Q`$, order zero suffices.
+
+**Proposition** (Separated-tensor order bound) · `prop:sep`
+
+> In the setting of Lemma \[lem:dvr\], let $`z\ne0`$ in $`\mathcal O`$ have a separated expression
+>
+> ```math
+> z=\sum_{i=1}^s a_i^L b_i^R,\qquad a_i,b_i\in F.
+> ```
+>
+> If $`L=\dim_K\langle b_1,\ldots,b_s\rangle_K`$, then
+>
+> ```math
+> \mathop{\mathrm{ord}}_h z\le L-1\le s-1.
+> ```
+
+**Corollary** (Rank and span refinements) · `cor:rank`
+
+> Order $`H_m(r)-1`$ always suffices in the transcendence-degree-one case. More precisely, if $`r_0=r`$ then order zero suffices, and if $`r_0\lt r`$ any nonzero maximal-rank minor with row/column sets $`I,C`$ gives a sufficient order
+>
+> ```math
+> L(I,C)-r+r_0\ \le\ T(C)-r+r_0\ \le\ H_m(r)-r+r_0.
+> ```
+>
+> One can use $`r_* = \min(n,m^2)`$ in place of the unknown $`r`$ in the simpler bound $`H_m(r)-1`$.
+
+**Corollary** (Degree-independent arithmetic-operation recognition) · `cor:alg`
+
+> Fix $`d`$. Let a real number field $`K_0`$ and rational functions $`a_i(T)\in K_0(T)^d`$ be specified by arithmetic straight-line programs (SLPs) with total length $`L`$ using $`+,-,\times,/`$, with nonzero divisors in every division. Suppose the configurations are distinct and full-affine-span at a transcendental real parameter $`t`$. Their Ramsey verdict is independent of the choice of transcendental $`t`$. In the arithmetic model in which an exact operation in $`K_0(T)`$ has unit cost, recognition uses $`O_d(L+n)`$ field operations, including forming jets and solving the linear system. This is a field-operation statement, not a polynomial bit-complexity theorem.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported classification, \[classification\]) · `thm:import`
+
+> The set $`A`$ is Ramsey if and only if there is a vector $`v\in B^N`$ satisfying
+>
+> ```math
+> Mv=0,\qquad \mu(v_{ab})=\delta_{ab}\quad(1\le a,b\le d).
+> ```
+>
+> There is no residue prescription on the constant row or column.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 7 lemmas, 1 remark.</sub>
 
 ### sharp_common_core_research_2026-11-28
 
@@ -21295,6 +21641,98 @@ Package notes: [`README.md`](packages/combinatorics/sparse_szemeredi_research/RE
 > Assume \[eq:dense\] for every fixed $`k\ge3`$. If $`\log(1/p_j)=o(j)`$, then almost surely every $`A\subseteq R`$ with $`\mathcal M(A)=\infty`$ contains infinitely many APs of every finite length $`k\ge2`$.
 
 <sub>Also in `main.tex`, not listed: 3 lemmas, 1 remark.</sub>
+
+### triforce_ramsey_research
+
+**The correction factor in many-color Ramsey multiplicity — An extraction theorem, the Ruzsa–Szemerédi problem, and quantitative simplex removal** — [`paper.tex`](packages/combinatorics/triforce_ramsey_research/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/triforce_ramsey_research/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported input, OpenAI family 159 \[openai159\]).
+
+**Theorem** (Quantitative extraction from multiplicity) · `thm:extract`
+
+> For each $`r\ge3`$ there are constants $`a_r,b_r\gt 0`$ with the following properties. Define $`L=\max(1,\mathcal L_r(q))`$ and $`M=\max(1,\mathcal M_r(p))`$.
+>
+> ```math
+> \begin{aligned}
+> \mathcal D_r(\lfloor a_r q/L\rfloor)&\ge b_r/L
+>      &&\text{if }a_r q/L\ge2,\\
+>  \mathcal D_r(\lfloor a_r/(pM)\rfloor)&\ge b_r/M
+>      &&\text{if }a_r/(pM)\ge2.
+> \end{aligned}
+> ```
+>
+> Conversely, put $`D=\mathcal D_r(m)`$ and $`u_r=r!/r^r`$. For every $`m\ge1`$,
+>
+> ```math
+> p_m=u_r D/m,\qquad \mathcal M_r(p_m)\le C_r D^{-r}.
+> ```
+>
+> For all sufficiently large $`m`$ (uniformly in $`D`$), there is an explicitly specified integer
+>
+> ```math
+> q_m=\left\lceil K_r\frac mD\log\left(2\frac mD\right)\right\rceil,
+>  \qquad \mathcal L_r(q_m)\le C_r D^{-r}\left(\log\left(2\frac mD\right)\right)^{r+1}.
+> ```
+>
+> Constants depend only on $`r`$.
+
+**Theorem** (Equivalence of stretched-logarithmic corrections) · `thm:equiv`
+
+> Fix $`r\ge3`$ and $`0\lt \beta\le1`$. The following three statements are equivalent, allowing different positive constants in each:
+>
+> **1\.** $`\mathcal D_r(m)\le C\exp(-a(\log m)^\beta)`$ for all sufficiently large $`m`$;
+>
+> **2\.** $`\mathcal L_r(q)\ge c\exp(b(\log q)^\beta)`$ for all sufficiently large $`q`$;
+>
+> **3\.** $`\mathcal M_r(p)\ge c'\exp(b'(\log(1/p))^\beta)`$ for all sufficiently small $`p\gt 0`$.
+>
+> When $`r=3`$, these are also equivalent to the following fourth statement: there is a constant $`A\gt 0`$ such that every finite simple graph on $`n`$ vertices requiring at least $`\varepsilon n^2`$ edge deletions to become triangle-free has at least
+>
+> ```math
+> n^3\exp\bigl(-A(\log(2/\varepsilon))^{1/\beta}\bigr)
+> ```
+>
+> triangles, for all sufficiently small $`\varepsilon\gt 0`$.
+
+**Proposition** · `prop:triangle`
+
+> For each fixed $`0\lt \beta\le1`$, the bound $`\mathcal D_3(m)\le C\exp(-a(\log m)^\beta)`$ for large $`m`$ holds if and only if \[eq:TRL\] holds with some constant $`A`$.
+
+**Theorem** (Exact template law and quantitative barrier) · `thm:affine`
+
+> For every such $`A`$, the partite edge density and $`T_r`$ density of $`H_A`$ are
+>
+> ```math
+> p_{\rm part}=\rho/m,\qquad t_{\rm part}=P_r(A)/m^{r+2}.
+> ```
+>
+> Moreover $`H_A`$ is clean exactly when $`A`$ has no modular progression with nonzero difference. In that case $`D=\rho`$. For the ordinary symmetric host $`G_A`$ on its $`rm`$ vertices, put $`p_A=p(G_A)`$. Assuming the imported quantitative input, there are $`c,C\gt 0`$ depending only on $`r`$ and that input such that, for all large $`m`$ and all nonempty $`A`$,
+>
+> ```math
+> \frac{t(T_r,G_A)}{p_A^{r+1}}\ge C\exp\bigl(c(\log(1/p_A))^{\beta_r}\bigr).
+> ```
+
+**Corollary** (Uniform upper correction, all $`r`$) · `cor:upper`
+
+> For every fixed $`r\ge3`$ there is $`B_r`$ such that for all sufficiently large $`q`$,
+>
+> ```math
+> \mathcal L_r(q)\le\exp(B_r\sqrt{\log q}).
+> ```
+>
+> This conclusion needs no new AI theorem.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported input, OpenAI family 159 \[openai159\])
+
+> For each fixed integer $`r\ge3`$ there are $`C_r,c_r,\eta_r\gt 0`$ such that the largest nonconstant-$`r`$\-term-progression-free subset of $`[N]`$ has size at most $`C_rN\exp(-c_r(\log N)^{\eta_r})`$ for $`N\ge2`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 2 definitions, 3 lemmas.</sub>
 
 ## Algebra
 
