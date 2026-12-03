@@ -1,0 +1,325 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.93in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Research note}\rhead{\small ForkDistinct}\cfoot{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\OO}{\widetilde O}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\FD}{\textsc{ForkDistinct}}
+\hypersetup{pdftitle={ForkDistinct: fully persistent frequency-threshold range intersections},pdfsubject={Data structures, persistent collections, range searching}}
+\title{\textbf{ForkDistinct}\\[5pt]\large Fully persistent frequency-threshold range intersections\\with sublinear real-time queries and edits}
+\author{Research note for the ProveIt and Durable7 projects}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We design an exact, fully persistent index for counting the distinct keys shared by two arbitrary positional ranges in two independently chosen historical versions of an array. More generally, a query specifies the minimum frequency required in each range, independently; it can restrict the key interval, select a shared key by rank, and compute clipped multiset intersection. The main idea is a local predecessor-layer difference that converts a nonlinear frequency-threshold predicate into a signed vector sum, even under online branching assignments. A dynamically balanced Euler tape and a sparse Gram cache then give $\OO(\sqrt N)$ amortized assignments, $\OO(\sqrt N)$ worst-case queries, and $\OO(N)$ words of space, for fixed frequency cap and history budget $N$. A separate real-time variant achieves $O_\varepsilon(N^{\eta+\varepsilon})$ worst-case time for both edits and queries, with near-linear peak space, where $\eta=(5+2\sqrt{11})/19\approx0.61228$, assuming the catalogued exact rectangular matrix multiplication exponents. The square-exponent premise alone gives $13/21$; a completely elementary variant gives $2/3$. Balanced bulk loading takes $O_\varepsilon(N^{21/16+\varepsilon})$ time in near-linear peak space, or $O_\varepsilon(N^{(13-\sqrt7)/8+\varepsilon})$ with more temporary workspace. All reductions are proved, including exact integer arithmetic and worst-case scheduling. The new operation is distinct-key and frequency-filtered intersection, not the multiplicity-product join already studied in ProveIt. An executable specification checks the predecessor, cache, branching and delayed-publication invariants. The numerical matrix-multiplication consequences are conditional on the supplied research premises; no publication-priority claim is made.
+\end{abstract}
+
+\section{Problem and main results}
+A range of a database column, event log or token stream is often best viewed as a \emph{set} of categories rather than a bag of rows. For two historical windows, one may want to know how many customer IDs appear in both, how many services emitted at least three alerts in each, how their category sets differ, or which shared category is the $k$th in key order. These quantities are not ordinary equijoin cardinalities: a key appearing $a$ and $b$ times contributes $ab$ to a bag join, but contributes one to a distinct intersection and $\min(a,b)$ to a multiset intersection.
+
+This distinction is consequential for persistent collections. The ProveIt design catalogue~\cite{design} contains two ForkJoin designs for weighted equality and dominance joins, as well as range modes, Gram measures, and other snapshot comparisons. The first ForkJoin paper~\cite{forkjoin} explicitly excludes multiset intersection from its primitive and achieves a square-root update/query balance for multiplicity-product joins. We reuse its signed Euler-history viewpoint and the fast multiplication ideas in the theorem catalogue~\cite{catalog,rect,webcat}, but introduce a different representation for nonlinear frequency predicates. Durable7~\cite{durable} supplies the logical persistence model: an edit returns a new independent snapshot. The arena here also maintains a shared mutable acceleration index; readers do not get a concurrent or lock-free guarantee from this note.
+
+\begin{definition}[Interface and size]\label{def:api}
+Fix an array of length $n\ge1$, ordered integer keys in $[0,H)$, and a frequency cap $1\le K\le n$. Each \code{Assign(v,p,c)} creates a new version by replacing position $p$ of any retained version $v$ by $c$. Even a no-op may create a new child. All versions remain accessible. For a half-open positional interval $I=[l,r)\subseteq[1,n+1)$, define
+\[
+ m_{v,I}(c)=|\{p\in I:A_v[p]=c\}|,\qquad
+ F_k(v,I;c)=\ind\{m_{v,I}(c)\ge k\},\quad 1\le k\le K.
+\]
+For two independently specified versions, intervals, thresholds $k,j$, and a half-open key interval $J\subseteq[0,H)$, the primary query is
+\begin{equation}\label{eq:overlap}
+ C(v,I,k;w,I',j;J)=\sum_{c\in J} F_k(v,I;c)F_j(w,I';c).
+\end{equation}
+Let $U$ be a known upper bound on assignments, $N=2+n+U$, and
+\begin{equation}\label{eq:M}
+ M=2+n(K+1)+U(K+1)^2.
+\end{equation}
+Assume $H\le N^{O(1)}$ and a word RAM with sufficiently large $\Theta(\log M)$-bit words, including integer multiplication/division on a constant number of words. All answers must be exact, and queries may adapt to prior outputs. $\OO$ suppresses powers of $\log(2+M)$; $O_\varepsilon$ allows constants depending on a fixed positive exponent slack.
+\end{definition}
+
+\begin{theorem}[Online index; unconditional]\label{thm:dynamic}
+For $1\le t\le M$ there is a deterministic data structure for Definition~\ref{def:api} with the following bounds:
+\begin{align*}
+\text{point read or frequency of one specified key}&:\quad O(\log M)\ \text{worst case},\\
+\text{assignment from any version}&:\quad \OO((K+1)^2(1+M/t))\ \text{amortized},\\
+\text{threshold-overlap query}&:\quad \OO(t)\ \text{worst case},\\
+\text{space, including every version}&:\quad \OO(M+(M/t)^2)\ \text{words}.
+\end{align*}
+Initialization and a full bulk build may use the static builder of Theorem~\ref{thm:build}; subsequent assignments need no imported theorem. For fixed $K$ and $t=\lceil\sqrt M\rceil$ this is $\OO(\sqrt N)$ amortized edit and worst-case query time in $\OO(N)$ words, independent of version depth and distinct output size.
+\end{theorem}
+
+\begin{theorem}[Fast import; conditional]\label{thm:build}
+Suppose the catalogued balanced rectangular exponent is
+\begin{equation}\label{eq:rect}
+ R(h,d)=\begin{cases}2h,&0<d\le h/2,\\ h+d+h^2/(4d),&d\ge h/2.\end{cases}
+\end{equation}
+Here $R(h,d)$ is the exponent for multiplying an $L^h\times L^d$ matrix by an $L^d\times L^h$ matrix. Let $1/2\le a<1$, $h=1-a$ and $t$ be $M^a$ up to polylogarithmic factors. Given a complete, topologically listed branching history, \FD{} can be built, with no queries known, in
+\begin{equation}\label{eq:P}
+ O_\varepsilon(M^{P(a)+\varepsilon}),\qquad P(a)=1+\frac{1-a}{2}+\frac{(1-a)^2}{8a},
+\end{equation}
+using $\OO(M)$ peak space. At $a=1/2$, this is $O_\varepsilon(M^{21/16+\varepsilon})$. The same balanced bound follows from the square exponent $\omega\le9/4$ alone. Allowing peak space $O_\varepsilon(M^{(7+\sqrt7)/8+\varepsilon})$ improves balanced build time to $O_\varepsilon(M^{(13-\sqrt7)/8+\varepsilon})$, with retained space still $\OO(M)$. The builder supports further online assignments. For irrational parameters the stated bounds use rational approximants within the exponent slack.
+\end{theorem}
+
+\begin{theorem}[Real-time alternative]\label{thm:real}
+Under \eqref{eq:rect}, a separate implementation supports all point reads, assignments and overlap queries of Definition~\ref{def:api}, with $\OO(M)$ peak space, and worst-case edit and overlap-query time
+\[
+ O_\varepsilon(M^{\eta+\varepsilon}),\qquad
+ \eta=\frac{5+2\sqrt{11}}{19}=0.612276\ldots.
+\]
+With only $\omega\le9/4$, the exponent $13/21$ suffices; without either premise, $\OO(M^{2/3})$ suffices. Initialization uses one static build. The subsequent worst-case bounds are not amortized, are valid for adaptive operations, and require no lookahead into future edits.
+\end{theorem}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Xllll@{}}
+\toprule
+Index ($K$ fixed) & Edit & Count & Peak space & Build\\
+\midrule
+Persistent vector + scan & $\OO(1)$ & $\OO(n)$ & $\OO(N)$ & $\OO(N)$\\
+\FD{} dynamic, elementary & $\OO(N^{1/2})^*$ & $\OO(N^{1/2})$ & $\OO(N)$ & $\OO(N^{3/2})$\\
+\FD{} dynamic, fast import & $\OO(N^{1/2})^*$ & $\OO(N^{1/2})$ & $\OO(N)$ & $N^{21/16+\varepsilon}$\\
+\FD{} real-time, elementary & $\OO(N^{2/3})$ & $\OO(N^{2/3})$ & $\OO(N)$ & $\OO(N^{4/3})$\\
+\FD{} real-time, square MM & $N^{13/21+\varepsilon}$ & $N^{13/21+\varepsilon}$ & $\OO(N)$ & $N^{26/21+\varepsilon}$\\
+\FD{} real-time, rectangular MM & $N^{\eta+\varepsilon}$ & $N^{\eta+\varepsilon}$ & $\OO(N)$ & $N^{2\eta+\varepsilon}$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+{\small $^*$ Amortized; other edit and count entries are worst case. Builds are full-history upper bounds at the indicated parameter. $N^{x+\varepsilon}$ means $O_\varepsilon(N^{x+\varepsilon})$. The scan baseline constructs persistent occurrence maps or an array and does not index arbitrary cross-version intersections. In particular, it is not a lower bound for all known structures. For $U=O(n)$, the new balanced query costs improve on scanning two long ranges by a polynomial factor; when $U$ is very large the scan may be preferable.}
+
+\section{Linearizing thresholded range membership}
+\subsection{Predecessor layers}
+For a version $v$, position $p$, and $j\ge1$, write $\pi_j(v,p)$ for the position of the $j$th previous occurrence of $A_v[p]$, or $0$ if no such occurrence exists. Define $\pi_0(v,p)=p$. For every $0\le j\le K$, form one colored point
+\[
+ (j,p,\pi_j(v,p),A_v[p]).
+\]
+The first coordinate is a layer label, not an ordered geometric coordinate. Write $e_c$ for the unit vector indexed by key $c$. For layer $j$ let
+\begin{equation}\label{eq:layer}
+ B_j(v,I;J)=\sum_{\substack{l\le p<r,\ \pi_j(v,p)<l\\ A_v[p]\in J}}e_{A_v[p]}.
+\end{equation}
+\begin{lemma}[Threshold difference]\label{lem:diff}
+For all $1\le k\le K$,
+\begin{equation}\label{eq:diff}
+ \sum_{c\in J}F_k(v,I;c)e_c=B_k(v,I;J)-B_{k-1}(v,I;J).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix a key $c\in J$ and let its positions in $I$ be $p_1<\cdots<p_s$. At $p_i$ there are exactly $i-1$ earlier occurrences inside $I$. Thus $\pi_j(v,p_i)<l$ if and only if $j\ge i$ (also valid for $j=0$, when both sides are false). The coefficient in $B_j$ is $\min(j,s)$. Subtracting the coefficients for $k$ and $k-1$ yields $\ind\{s\ge k\}$. The argument includes the case of an empty range and the sentinel $0<l$. Keys outside $J$ have zero coefficients.
+\end{proof}
+
+For example, if a range contains $[a,a,b,a,c,b]$, the vectors $B_1,B_2,B_3$ have coefficients $(1,1,1)$, $(2,2,1)$, $(3,2,1)$ on $(a,b,c)$. Their successive differences are $(1,1,1)$, $(1,1,0)$ and $(1,0,0)$. An exact frequency band $[k,b]$ with $b+1\le K$ is the difference $F_k-F_{b+1}$. This gives an independently chosen band for each operand with a constant number of overlap calls. Unlike a simple multiplicity-weighted join, the linearized vector contains exactly one unit per qualifying key.
+
+\begin{lemma}[Local changes]\label{lem:local}
+A point assignment affects at most $1+2K$ positions in the predecessor representation and at most $2(1+2K)(K+1)$ signed point atoms. The signed atoms are computable from persistent occurrence sets in $\OO((K+1)^2)$ worst-case time.
+\end{lemma}
+\begin{proof}
+Let $p$ change from key $a$ to $b\ne a$. The only positions whose color or $j$th predecessor can change for $j\le K$ are $p$, the first $K$ occurrences of $a$ strictly following $p$, and the first $K$ occurrences of $b$ strictly following $p$. Removing or inserting one element of a sorted occurrence list cannot affect the predecessor of any position farther down than the next $j$ elements. For each affected position and layer, emit $-1$ times the old point and $+1$ times the new point if different. A no-op produces an empty atom list. Store each array by a path-copied binary segment tree and each key's positions by a path-copied order-statistic binary tree on $[1,n]$. A sparse binary trie on the key universe maps keys to their occurrence roots. There are $O(\log M)$ new nodes for each of a constant number of point-map and occurrence-tree edits; rank and select find the first $K$ successors and all needed predecessors in $O(\log M)$ per item. This also proves the one-key frequency and point-read bounds.
+\end{proof}
+
+The representation need not keep all layers of all snapshots explicitly. Only the root's $n(K+1)$ points and the local signed changes of Lemma~\ref{lem:local} are needed. This locality is the reason the threshold operation remains tractable under branching edits.
+
+\subsection{Euler-event tape}
+A version tree is rooted at the initial array. For every non-root version $v$ let $D_v$ denote its signed atom list. Construct a tape of events with the root's positive initial atoms at its start. A vertex's subtree is represented by its forward atoms, an entry marker $E_v$, the concatenated blocks of all its children, an exit marker $X_v$, and its inverse atoms. The root has no inverse atoms. Each atom and marker is a separate leaf. Markers carry no atom. Inserting a new child at $v$ consists of inserting its entire block immediately before $X_v$; its inverse atoms are therefore before the parent's inverse atoms.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{c|ccccccccccc}
+root & init & $E_0$ & $D_1$ & $E_1$ & $X_1$ & $-D_1$ & $D_2$ & $E_2$ & $X_2$ & $-D_2$ & $X_0$\\
+\end{tabular}
+
+\emph{A root with two child versions. At $E_2$, the first child's contributions cancel.}
+\end{center}
+
+\begin{lemma}[Snapshot-prefix invariant]\label{lem:euler}
+The signed sum of atoms before $E_v$, considered as a multiset of layer-labeled points, is precisely the predecessor representation of version $v$.
+\end{lemma}
+\begin{proof}
+A depth-first traversal from the root adds the delta of an edge on entry and subtracts it on exit. Before $E_v$, every finished subtree has net zero change, and exactly the path from the root to $v$ has its deltas still present. Telescoping those deltas, beginning with the initial atoms, gives exactly the multiset at $v$. Inserting a child before the parent's exit marker preserves this traversal property for every existing vertex. The tape has $O(M)$ leaves, including both signs of deltas and the markers, by Lemma~\ref{lem:local}.
+\end{proof}
+
+\section{Dynamic canonical cells and sparse Gram cache}
+\subsection{An editable prefix index}
+Use a full binary leaf-oriented tree over the tape order. Leaves retain their identity and have parent pointers; each version stores its entry and exit leaves. Maintain size (number of leaves) at internal nodes. After a leaf insertion, if a node has a child of size greater than $3/4$ of its own size, rebuild the highest such subtree as a perfectly balanced tree, preserving all its leaf objects. Before and after an insertion the height is $O(\log M)$, since each descent in a balanced tree reduces size by a factor at most $3/4$. The transient tree after one insertion has height at most one larger than the old height. A prefix ending at an entry leaf is represented by the disjoint left siblings encountered whenever the upward walk comes from a right child. There are $O(\log M)$ such nodes. No numerical timestamp labels or global relabeling are required.
+
+For each tape-tree node $z$, store a sparse dictionary of cells indexed by $(j,P,Q,J')$, where $j$ is a layer and $P,Q,J'$ are dyadic nodes in fixed binary interval trees covering the position, predecessor and key universes. Coordinates are padded to powers of two. The vector of a cell is
+\begin{equation}\label{eq:cell}
+ V_{z,j,P,Q,J'}=\sum_{(j',p,q,c,\sigma)\in z}
+ \sigma\,\ind\{j'=j,p\in P,q\in Q,c\in J'\}e_c.
+\end{equation}
+Here the notation $\in z$ means atoms at leaves below $z$; $\sigma\in\{-1,1\}$. Only nonzero vectors and nonzero entries are stored. All cell values are signed integers. An atom changes one coordinate in one cell for every combination of ancestors in the three fixed interval trees and the tape tree: $O(\log^4 M)$ cells. Each stored nonzero entry is supported by at least one atom-to-cell incidence. Consequently the total support size, denoted $L_{\rm act}$, is bounded by a known
+\begin{equation}\label{eq:L}
+ L=C_0 M(1+\log(2+M))^4=\OO(M)
+\end{equation}
+for a suitable constant (depending on the key-universe exponent). The bound also applies during rebuilding, up to a constant factor. Cell identifiers, entries and pointers occupy $O(1)$ words each. Sparse dictionaries can be deterministic balanced trees; no hash-table assumption is needed.
+
+To obtain $B_j(v,I;J)$, take the Cartesian product of the prefix cover at $E_v$, the dyadic cover of $I$, the cover of $[0,l)$ for predecessors, and the cover of $J$. By Lemma~\ref{lem:euler}, the resulting cell vectors sum to exactly \eqref{eq:layer}. This uses $O(\log^4 M)$ vectors; no vector is expanded into all its keys. By Lemma~\ref{lem:diff}, each thresholded operand is a signed list of at most twice that many cell handles. By bilinearity, \eqref{eq:overlap} is the signed sum of pairwise Gram entries between the two lists. The signs cancel algebraically even if neither operand's intermediate cells have nonnegative entries.
+
+\subsection{A dynamic Gram cache for sparse signed vectors}
+\begin{lemma}[Hysteretic Gram arena]\label{lem:gram}
+Let a mutable collection of sparse integer vectors have total support at most $L$. Allow creation of empty vectors, coordinate increments by one integer, and destruction of a vector. For a threshold $t\ge1$, the collection supports exact dot queries in $\OO(t)$ worst-case time, coordinate changes in $\OO(1+L/t)$ amortized time, and space $\OO(L+(L/t)^2)$ (plus empty-vector handles). Destruction of a vector of support $s$ costs $\OO(1+s+L/t)$ if heavy, and $\OO(1+s)$ otherwise. The initial collection may be supplied by the static builder of Section~\ref{sec:static}.
+\end{lemma}
+\begin{proof}
+Use a balanced dictionary for each vector. A light vector has support at most $2t$; a heavy vector has support at least $t$. A light vector becomes heavy on exceeding $2t$, and a heavy vector becomes light on falling below $t$. Store a symmetric table (including diagonal) of exact dots between all heavy vectors. There are at most $L/t$ heavy vectors. A query with a light operand scans that operand's support and looks up matching coordinates in the other; otherwise read the table. For a heavy vector $x$ changed by $\delta e_c$, update its table entries against every other heavy $y$ by $\delta y_c$ and its self-entry by $2\delta x_c+\delta^2$, using the old $x_c$. Apply the coordinate change, then handle any classification change. Light updates require no table edits unless they promote.
+
+A promotion costs $\OO(t(1+L/t))$, since the vector has at most $2t+1$ entries at the crossing and one can scan it against all heavy vectors. Every promotion since creation or previous demotion is preceded by at least $t$ support-increasing coordinate changes since it was empty, or since its support was below $t$. Charge these changes $\OO(1+L/t)$ each, disjointly for successive promotions of each vector. A demotion deletes one row/column at cost $\OO(1+L/t)$ and can be charged to the triggering change. Arbitrary destruction of a heavy vector also deletes that row/column, and deleting its dictionary costs $\OO(s)$. No positive potential is required for an initially light vector: in a static build classify every vector of support greater than $t$ as heavy, and all others as light, so the first future promotion of an initial light vector again has at least $t$ changes. The support bound limits table size, and all maintained scalar values are exact integers. This proves the claimed bounds.
+\end{proof}
+
+\subsection{Rebuilding cost and proof of the online theorem}
+\begin{lemma}[Total reconstruction work]\label{lem:rebuild}
+Starting from a balanced tree with freshly built cells, $b$ leaf insertions, excluding initialization, require $\OO(b)$ cell-coordinate work including all local subtree reconstructions, when each coordinate action is counted at unit cost and vector deletion is charged by support size plus one.
+\end{lemma}
+\begin{proof}
+A single ordinary leaf insertion adds one new internal node over the new leaf and the old target leaf, updates sizes and affected cells along its ancestors, and checks balance. The new internal node covers only two leaves. Its own cell construction therefore costs $\operatorname{polylog}(M)$. For a subtree of $s$ leaves, delete all old cell vectors of its nodes and build new balanced internal nodes from those same leaves. The sum of cell supports is $\OO(s)$, because each atom has only polylogarithmically many incidences. For the new tree, either propagate each atom to its new canonical cells, or compute each parent's cells by adding its children's sparse entries; both cost $\OO(s)$ coordinate actions. Outside ancestor cells have unchanged aggregate values, except for the inserted leaf already accounted for. An empty cell can be destroyed or created at constant additional handle cost. A heavy deletion also has its table-row cost, which is at most $\OO((s'+1)(1+L/t))$ for a deleted vector of support $s'$; this will be charged in the subsequent Gram analysis.
+
+To pay for a size-$s$ rebuild, consider the highest unbalanced node's lifetime since it was created or last reconstructed. It began with children of sizes differing by at most one. Child sizes can change only by insertions, since rebuilding descendants preserves the number of leaves in each child. Let $s_0$ be its initial size and $d=s-s_0$. If one child exceeds $3s/4$, then $\lceil s_0/2\rceil+d>3(s_0+d)/4$, so $d>s_0-2$ and, for $s_0\ge4$, $d=\Omega(s)$. The constant-size exceptions have at least one insertion and also cost $O(d)$. Deposit a polylogarithmic work credit at every ancestor of every inserted leaf. Each node lifetime is charged only once; rebuilding an ancestor can discard descendants' unused credits. There are $O(\log M)$ ancestors at insertion time. Thus all rebuilds are paid by $\OO(b)$ credits. The sum bound holds for every prefix, regardless of which version is forked next.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dynamic}]
+Represent versions by the roots from Lemma~\ref{lem:local}, and insert their forward and inverse atoms and two markers into the tape. Each assignment inserts $O((K+1)^2)$ leaves. Lemma~\ref{lem:rebuild} bounds total cell-coordinate operations over any prefix of assignments. Lemma~\ref{lem:gram} supplies the amortized cost per operation, including destruction and new empty cells, since cells rebuilt from scratch start empty. A static initial build classifies light vectors with the required support bound. Since $L=\OO(M)$, this gives the edit bound. For queries, each operand has polylogarithmically many cell handles; their pairwise Gram queries cost $\OO(t)$, regardless of the number of matching keys. Persistent roots take $\OO(N)$ words and the tape, cell dictionaries and cache use $\OO(M+(M/t)^2)$ words. During rebuilding one may destroy the old subtree cells before constructing new ones, preserving the stable leaf objects and all outside cells; space remains within a constant factor of this bound. All operations are sequential and an assignment publishes its new version handle only after the complete block is inserted.
+\end{proof}
+
+\section{Fast static construction}\label{sec:static}
+\subsection{Algebraic premise and exact integer computation}
+The main nonstandard hypothesis is the balanced rectangular exponent law~\eqref{eq:rect}, recorded in the ProveIt fast-matrix-algorithms package~\cite{rect}. The web catalogue's OpenAI family 379, in particular 379.6~\cite{web379}, records the square exponent $9/4$ over every field. We assume the supplied claimed results are correct, as stipulated. We do not require any conjectured fine-grained lower bound. The Anthropic thin-product oracle AF-F14~\cite{af} is important for other ProveIt designs but is not required for this one; in the near-linear-space balanced regime its large-outer-dimension promise would not be available for arbitrary heavy cells.
+
+\begin{lemma}[Word-RAM transfer]\label{lem:ram}
+For fixed rational $h,d>0$ and fixed slack $\epsilon>0$, the assumed arithmetic exponent over $\mathbb Q$ gives a deterministic word-RAM algorithm for the rectangular product of polynomially bounded signed integers in $O_\epsilon(L^{R(h,d)+\epsilon})$ operations and $O(L^{h+d}+L^{2h})$ words. The analogous statement holds for any square arithmetic upper exponent.
+\end{lemma}
+\begin{proof}
+Choose a sufficiently large fixed base size $b$, a perfect $q$th power where $q$ is a common denominator of $h,d$, so that $b^h,b^d$ are integers, and a fixed bilinear decomposition of the corresponding matrix multiplication tensor of rank at most $b^{R(h,d)+\epsilon/2}$. The existence of such a decomposition follows from the arithmetic exponent by bilinearization: in a formal circuit for a bilinear map retain the components of degrees $(0,0),(1,0),(0,1),(1,1)$ in the two input groups; the mixed part of each multiplication introduces at most two new rank-one products of linear forms, and all remaining contributions to outputs are linear combinations of these products. Fixed constant factors are absorbed by taking a large base. One may choose the base large enough that the rank bound also dominates the work of linear combinations of the input and output block arrays, up to exponent slack (their sizes are at most the output/input exponent). The same argument applies to square products.
+
+Clear the finitely many rational denominators once in the fixed decomposition, to write its identity as $DAB=\sum_i \gamma_i\alpha_i(A)\beta_i(B)$ with integer coefficients, using the usual block-output interpretation of $\gamma_i$. Recursing on tensor powers implements the scaled product $D^q AB$ after $q$ levels, where $q=O(\log L)$, then divides exactly by $D^q$. Input linear forms along any recursion path grow by at most a fixed multiplicative factor per level. Products at leaves and output accumulation, including partial sums, also grow by at most a fixed factor per level beyond the polynomial input bound. Thus every intermediate integer has $O(\log L)$ bits with a fixed, possibly large constant. Padding each dimension to the next power of its fixed base changes dimensions only by constants. A depth-first evaluation processes one subproduct at a time and accumulates its contributions to the output blocks; input forms, one recursive subproduct and output accumulator consume at most a geometric sum of input/output sizes. Recursion has the stated cost with slack. This avoids assuming that a field-operation bound with arbitrary varying field constants automatically gives word-RAM bit complexity.
+\end{proof}
+
+\subsection{Sparse Gram construction}
+From a topologically listed history, construct all occurrence roots and edge deltas, traverse the version tree to emit the tape, build a balanced tree and fill its canonical cells. Total work before the Gram table is $\OO(M)$: each leaf emits only polylogarithmically many contributions. Classify a cell heavy when its support exceeds $t$. Write $L$ for the known support budget~\eqref{eq:L}, $t=\lceil L^a\rceil$, and $m_h$ for the number of heavy cells. Then $m_h\le L/t\le L^h$ for $h=1-a$. Formally put the heavy vectors into the rows of a sparse matrix $X$; its column indices are keys and its nonzero entries total at most $L$. We require $XX^{\mathsf T}$, not a product of dense snapshots. We give three ways to build it.
+
+For the elementary method, simply compute every heavy-heavy entry using a sparse dot product; scanning each row against all other heavy rows costs $\OO(Lm_h)=\OO(L^{2-a})$. The matrix and sparse data fit in $\OO(M)$ space for $a\ge1/2$.
+
+For fast construction, let $r=\lceil L^\beta\rceil$ be a column-incidence threshold. A rare key occurs in at most $r$ heavy rows. Using its list of nonzero row coefficients, add the signed outer product to the Gram table. Summing $d_c^2$ over such keys with degrees $d_c\le r$ costs at most $r\sum_c d_c\le Lr$. The remaining common keys number at most $L/r$. Group them into chunks of at most $\lceil L^a\rceil$ columns. For each chunk make its dense $m_h\times L^a$ matrix, compute its product with its transpose by Lemma~\ref{lem:ram}, add to the table, and discard it. Input and output use $O(L)$ words, since $h+a=1$ and $2h\le1$. This streaming construction works with signed coefficients and zero-padded missing columns.
+
+\begin{lemma}[Streaming rectangular balance]\label{lem:balance}
+For $1/2\le a<1$ and $h=1-a$, set
+\[
+ \beta=\frac h2+\frac{h^2}{8a}.
+\]
+Under \eqref{eq:rect}, the rare-key and common-key contributions both take $O_\varepsilon(L^{1+\beta+\varepsilon})$ time, with $O(L)$ words of temporary matrix storage.
+\end{lemma}
+\begin{proof}
+Since $h\le a$, we have $0<\beta\le5h/8<h$ and $a\ge h/2$. Thus the common-column budget $L^{1-\beta}$ is at least a chunk's capacity $L^a$. The number of chunks is $O(L^{1-\beta-a})$, even if some chunks are empty or the actual number of common columns is smaller. Each product has exponent $R(h,a)=h+a+h^2/(4a)$. Dense filling and table addition are dominated by this cost. The common-key exponent, excluding arbitrarily small slack, is
+\[
+ 1-\beta-a+R(h,a)=1+h-\beta+\frac{h^2}{4a}=1+\beta.
+\]
+The rare-key exponent is $1+\beta$, as desired. The fixed rational shapes used in Lemma~\ref{lem:ram} can approximate any specified irrational $a$ to within slack; choose the complement $h=1-a$ exactly so the space constraint holds. The incidence lists, Gram table, and matrix workspace fit in $O(L)$ words.
+\end{proof}
+
+For a square kernel with arithmetic exponent $\omega\le3$, use chunks of at most $L^h$ common columns instead. Taking $\beta=(\omega-1)h/2$ gives cost exponent
+\begin{equation}\label{eq:squareP}
+ P_{\rm sq}(a)=1+\frac{\omega-1}{2}(1-a).
+\end{equation}
+Indeed $\beta\le h\le a$, so the number of chunks is bounded by $O(L^{1-\beta-h})$; multiplication contributes $L^{1-\beta-h+\omega h+\varepsilon}$ and rare keys contribute $L^{1+\beta}$. The matrix workspace is $O(L^{2h})\le O(L)$. For $\omega=9/4$, $P_{\rm sq}(1/2)=21/16$. This also gives an unconditional fast construction using, for example, Strassen's exponent $\log_2 7$, rather than importing either catalogue theorem.
+
+For the balanced threshold $a=h=1/2$, one may alternatively materialize the entire common-key matrix of inner dimension $L^{1-\beta}$. The exponent $1/2+1-\beta+1/(16(1-\beta))$ equals $1+\beta$ at
+\[
+ \beta=\frac{5-\sqrt7}{8},\qquad
+ 1+\beta=\frac{13-\sqrt7}{8}.
+\]
+The other quadratic root is outside the feasible balance regime. Peak matrix storage has exponent $1/2+1-\beta=(7+\sqrt7)/8$, while after freeing it only the sparse cells and heavy Gram table remain. Rational padding approximations give the indicated $\varepsilon$ slack. These computations establish Theorem~\ref{thm:build}. The exponents coincide with the analogous sparse Gram balances in the first ForkJoin design~\cite{forkjoin}; the new result is their applicability to the frequency-threshold compiler, not a new arithmetic exponent.
+
+\begin{corollary}[Transactional bulk import]
+At the balanced threshold, a transaction of $b$ assignments (whose parents may include earlier versions in the same transaction) can choose between ordinary insertion and one full rebuild. For fixed $K$, its cost is bounded, in the amortized sense for ordinary insertions, by
+\[
+ \min\{\OO(b\sqrt N),\ O_\varepsilon(N^{21/16+\varepsilon})\}.
+\]
+With the extra temporary workspace it may instead use the exponent $(13-\sqrt7)/8$. All intermediate version handles are usable after the transaction. Compared with applying the ordinary update bound to $b=\Theta(N)$ edits, the near-linear-space construction improves $N^{3/2}$ to $N^{21/16+\varepsilon}$.
+\end{corollary}
+\begin{proof}
+Construct the new persistent roots and version records in topological order, then either insert their atom blocks or reconstruct the entire tape and table from the history. The $O(b\operatorname{polylog}N)$ root work is covered by the selected bound. Rebuilding resets the cell potentials to the safe initial classification in Lemma~\ref{lem:gram} and all tape nodes are balanced; restarting the amortized proof incurs no outstanding debt. Choosing the path by the upper-bound formula gives the stated amortized batch guarantee, not a claim that every ordinary insertion has its amortized cost in isolation.
+\end{proof}
+
+\section{Worst-case real-time operation}\label{sec:real}
+The dynamic tape gives faster amortized operations but may have large individual promotions or subtree reconstructions. The following design instead uses only \emph{immutable} static canonical indexes, while preserving full logical persistence. Its crucial observation is that a frequency-threshold predicate can change only at keys edited since a sealed ancestor. The number of modified occurrences or predecessor-layer atoms is irrelevant to this correction.
+
+\begin{lemma}[Exact tail correction]\label{lem:tail}
+Suppose a static index is available for all versions with creation IDs at most $s$. For an arbitrary later version $v$, follow its parent chain until the first ancestor $\bar v$ with ID at most $s$, and collect the old and new keys of every edge followed in a set $T_v$. For two queried operands, let $T=T_v\cup T_w$. Then
+\begin{align}\label{eq:correct}
+ C(v,I,k;w,I',j;J)={}&C(\bar v,I,k;\bar w,I',j;J)\notag\\
+ &+\sum_{c\in T\cap J}\big[F_k(v,I;c)F_j(w,I';c)\\
+ &\hspace{56mm}-F_k(\bar v,I;c)F_j(\bar w,I';c)\big].\notag
+\end{align}
+If $m$ assignments have occurred, computing the correction costs $\OO(1+m-s)$ worst-case time using the persistent occurrence maps.
+\end{lemma}
+\begin{proof}
+An assignment changes the frequency of at most its old and new key in any positional interval. If $c\notin T$, both queried frequencies agree with their sealed-ancestor counterparts; hence the corresponding term of the difference is zero. Sum the remaining terms. Creation IDs strictly decrease on ancestor paths, so at most $m-s$ parent edges are traversed per operand. Deduplicate at most $4(m-s)$ encountered keys with a balanced dictionary, then evaluate each of the four frequency indicators with occurrence-set rank queries. This bound holds even when every recent version forks a different old version or the two paths overlap. No assumption of disjoint affected positions is needed.
+\end{proof}
+
+\begin{lemma}[Double-buffer publication]\label{lem:epoch}
+Assume a deterministic static builder of cost $P$ word operations and peak space $W=\OO(M)$, and a sealed-index query cost $\OO(t)$. For any integer epoch length $B\ge1$, the structure has worst-case assignment time $\OO(1+P/B)$, query time $\OO(t+B)$, and peak space $\OO(M)$, following one initial build.
+\end{lemma}
+\begin{proof}
+Maintain the persistent array and occurrence roots and parent/assignment records in append-only creation order (reserve addressable record and workspace arenas at initialization, or allocate them within the builder quota). The root records and the parent IDs do not change. A new assignment needs only polylogarithmic root edits and a constant-size record; computing its predecessor-layer changes can be deferred to a static builder. Initially, seal the root-only history. When the $jB$th assignment occurs, snapshot the prefix by its last ID and initiate a build for that entire prefix. During the next $B$ assignments, execute a fixed quota $\lceil P/B\rceil$ of its RAM instructions per assignment (or stop early if the builder has terminated). Any RAM algorithm can be paused between instructions with its program counter, registers and memory retained. The builder reads only the immutable prefix and its own workspace; recording the prefix needs no copying of the history. DFS adjacency, cells, and products are built within the quota. At assignment $(j+1)B$ the build is complete; atomically replace the active index with it, retire the old index, and begin the next prefix's build. Freeing memory may be implemented by resetting an arena allocation cursor, or included in the same linear-cost build budget. The previously active index and the new workspace coexist, requiring only $O(W)$ extra space. At all query times the sealed cutoff $s$ obeys $m-s\le2B$; before the first publication this is true as well. A query uses the active immutable index and Lemma~\ref{lem:tail}. No query must finish a pending rebuild, and no rebuild depends on future assignments. If the operation sequence stops early, the most recent active index plus its bounded tail is still sufficient.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:real}]
+Take $t=\lceil L^a\rceil$ and $B=\lceil L^a\rceil$, with $a\ge1/2$. By Lemmas~\ref{lem:balance} and~\ref{lem:epoch}, the exponents for edit and query are bounded respectively by $P(a)-a+\varepsilon$ and $a$ (polylogarithms are absorbed into slack). Balance them by $2a=P(a)$:
+\begin{align*}
+ 2a&=1+\frac{1-a}{2}+\frac{(1-a)^2}{8a},\\
+ 19a^2-10a-1&=0,\qquad a=\frac{5+2\sqrt{11}}{19}.
+\end{align*}
+The other root is negative; the positive root lies in $(1/2,2/3)$. Choosing a rational $a$ close enough to it and allowing small slack yields the claimed bounds. The elementary builder has exponent $2-a$; hence $a=2/3$ balances edit and query. With a square kernel of exponent $\omega$, \eqref{eq:squareP} gives $a=(\omega+1)/(\omega+3)$; inserting $9/4$ gives $13/21$. The initial root-only construction fits within the same static budget. Occurrence roots and all immutable version records fit within $\OO(M)$ space. These are worst-case guarantees for individual operations, not potential-based amortized estimates.
+\end{proof}
+
+\section{Additional operations and scope}
+The count of one thresholded set is obtained by self-intersection. Let $S=\{c\in J:F_k(v,I;c)=1\}$ and $T=\{c\in J:F_j(w,I';c)=1\}$. Their union size, difference size, symmetric difference size and Jaccard similarity are determined by $|S|,|T|,|S\cap T|$ (with a caller-specified convention for the empty union). By restricting $J$, the same calls give rank functions in key order for any of these sets. Binary search on the ordered key universe yields select in $O(\log H)$ calls, including a check that the requested rank is in range. For reporting $z$ qualifying keys, recursively count halves of the key universe, discarding empty halves. The visited nodes are $O(1+z\log H)$: every positive-count internal node lies on a root-to-reported-leaf path, and each has at most two children. This gives $\OO((z+1)t)$ reporting in the dynamic mode, or $\OO((z+1)M^{\eta+\varepsilon})$ in the real-time mode. For small ranges or large output, scanning with occurrence queries is an alternative and may be faster; it can be selected before the query.
+
+For multiset overlap, the identity
+\[
+ \sum_c\min\{m_{v,I}(c),m_{w,I'}(c),K\}
+ =\sum_{k=1}^K C(v,I,k;w,I',k;[0,H))
+\]
+gives exact intersection of multiplicities clipped at $K$, in $K$ overlap calls. This is the exact full multiset intersection when all multiplicities in the two ranges are at most $K$. It is not an unrestricted sublinear multiset-intersection theorem when $K$ grows as $n$; the explicit dependence in \eqref{eq:M} matters. Frequency bands and set differences can likewise compare keys occurring, for instance, exactly once in one range and at least three times in another. Fixed polynomially bounded integer weights $w(c)$ on keys can be incorporated by maintaining a second bilinear table with form $\sum_c w(c)x_c y_c$ (assume $w(c)$ is available in constant or polylogarithmic time). Promotions, updates, and the static product use the same formulas with a factor $w(c)$; the real-time correction is weighted termwise. Rank/select for cardinality continues to use the unweighted table. No arbitrary dynamic weight update is claimed.
+
+\section{Prior work, comparison and applications}
+\paragraph{Published starting points.} Persistence itself is classical~\cite{dsst}. Range intersection is an established operation on wavelet trees: Gagie, Navarro and Puglisi~\cite{gagie} describe listing common symbols, with instance-adaptive complexity depending on alternation. It is a very useful baseline for static reporting, and on easy or small-output instances can outperform our counting-based approach. Enumerating the answer to obtain its cardinality, however, necessarily visits $\Theta(n)$ symbols on a worst-case large intersection; a comparison of two long ranges can therefore have linear cost even for a scalar output. Our operation is an exact count without enumeration, and also allows independent frequency thresholds and fully branching historical versions. The predecessor method for ordinary distinct counting is related to colored orthogonal range counting~\cite{kaplan,chan}. Those single-range problems do not by themselves compute the intersection of color sets of two historical ranges. Set intersection, sparse dot-product caching, dyadic decompositions, and weight-balanced reconstruction are standard building blocks; the contribution here is the threshold-layer compiler, its online history composition, and a real-time schedule with explicit bounds.
+
+\paragraph{Repository boundary.} The ProveIt catalogue includes fast rectangular and sparse matrix multiplication, static fully persistent sparse products~\cite{persistent}, the AF-F14 selected-entry oracle, and numerous application packages. We inspected the web subdirectory (including the OpenAI theoretical-CS category, Anthropic fine-grained algorithms, and the Hexagon complexity catalogue), the main theoretical-CS index, the design-family index, both ForkJoin descriptions, and the Durable7 README. The closest existing designs are the ForkJoin papers~\cite{forkjoin,forkjoin2}: they count position pairs and support rich bag-semantics queries. Their primitive applied to frequencies $a,b$ gives $ab$, not $\ind\{a\ge k\}\ind\{b\ge j\}$. Simply changing multiplicative weights per occurrence cannot represent an arbitrary query-dependent first or $k$th occurrence in a range. The predecessor difference introduces the additional range coordinate needed for this reduction. The static sparse product reduction in~\cite{persistent} is also a useful precursor; it does not provide our future online assignments and per-query frequency thresholds. We do not claim novelty for the fast Gram construction in isolation, nor do we assert that no specialized static or dynamic algorithm has a better bound for a subproblem. A search of the cited range-intersection and colored-search literature is not an exhaustive priority review.
+
+\paragraph{Where the gain is useful.} For $K=O(1)$ and a moderate history $U=O(n)$, the online mode replaces $\OO(n)$ worst-case scan/count by $\OO(\sqrt n)$, at the cost of a slower edit; it keeps near-linear total words including every version. Compared with counting by enumerating a dense answer, the query exponent improves from one to one half. Compared with the elementary real-time static-rebuild implementation of this same interface, the catalogued rectangular premise lowers the simultaneous worst-case exponent from $2/3$ to $(5+2\sqrt{11})/19$ without increasing the space exponent. The square-root amortized mode and the real-time mode are different Pareto points. Faster bulk construction benefits snapshot import and large transactions. These are explicit same-interface improvements over stated algorithms, not an unconditional improvement in all costs or a universal lower bound. The model is most suitable when one needs many exact scalar queries; near-linear space here means words up to polylogarithms, not a succinct encoding in bits.
+
+Examples include historical customer or product cohorts (distinct keys, frequency filtering, rank by ID), alert-log comparison across branches (minimum occurrence thresholds), document or token windows (common terms and exact Jaccard similarity), and reproducible simulation histories. The arena design is portable in principle to Durable7's fixed-length vectors and order-statistic maps. Integration would require stable version-arena ownership, an explicit lifetime policy and a query API separating the two performance modes. It is not part of the current Durable7 library.
+
+\section{Executable specification and limitations}
+The accompanying standard-library Python code implements path-copy occurrence maps, exact predecessor deltas, stable-marker Euler tape insertion, balanced subtree rebuilding, sparse canonical cell dictionaries, hysteretic Gram caching, the static rare/common column split, and tail-corrected delayed publication. It uses Python dictionaries as functional substitutes for deterministic balanced dictionaries, classical arithmetic for the dense kernel, and synchronous construction with delayed publication to simulate the epoch protocol. It does not implement the assumed matrix multiplication algorithm, a production word-RAM backend, time-sliced builder, or weighted variant. The written proof gives these bounds; the reference code is not a performance measurement or machine-checked proof.\footnote{The actual test output is included in \texttt{test\_log.txt}; exponent checks are in \texttt{exponent\_log.txt}.}
+
+The verification exhaustively checks 15,309 threshold identities on ternary length-five arrays and 3,645 local deltas; runs 1,000 signed cache updates with explicit promotion and demotion checks; and tests 528 randomized pairs of historical range queries in both implementations, including empty ranges, different thresholds, key intervals, rank selection, union, symmetric difference, clipped multiplicities, and reconstruction of all live cells. These checks are evidence for exactness of the implemented reduction, not evidence of asymptotic speed. The bounds use a fixed history budget, polynomial universe, fixed positional length, and a single-threaded arena retaining all versions. No merge, deletion of handles, insertion/deletion of positions, or concurrency bound is established. The real-time scheduling and fast-build exponents are theorem-level guarantees subject to the stated model and imported arithmetic premises, not independently verified Lean formalizations. A next step is to investigate lower bounds for thresholded historical range overlap, data-adaptive sparse cell thresholds, and explicit memory-conscious implementations of the fast multiplication kernels.
+
+\begin{thebibliography}{99}\small
+\bibitem{design} ProveIt, \emph{Data structure designs}, 3 Dec. 2026, \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}.
+\bibitem{catalog} ProveIt, \emph{Theorem catalogue}, theoretical computer science and fast matrix algorithms, \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}.
+\bibitem{webcat} ProveIt, \emph{Web theorem catalogue}, snapshot 1 Dec. 2026, \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
+\bibitem{rect} ProveIt, \emph{Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths under $\omega=9/4$}, imported theorem A04 and the balanced rectangular law (source label \texttt{prop:rect-law}). \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/exact_rectangular_matrix_exponents}{Package and source}.
+\bibitem{web379} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 Nov. 2026, family 379.6. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{Pinned source}. Assumed premise in this note.
+\bibitem{af} J. Alman and V. Vassilevska Williams, \emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs}, Corollary 26, arXiv:2610.06783v1, \url{https://arxiv.org/abs/2610.06783v1}. Reviewed, not needed as a premise.
+\bibitem{forkjoin} ProveIt, \emph{ForkJoin: a fully persistent range-join index}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/range-query-indexes/ForkJoin_research}{Design package}.
+\bibitem{forkjoin2} ProveIt, \emph{ForkJoin: compressed range joins and persistent pair selection}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/range-query-indexes/forkjoin_research_2026-12-03}{Design package}.
+\bibitem{persistent} ProveIt, \emph{The static complexity of fully persistent sparse products}, 2 Dec. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research}{Package}.
+\bibitem{durable} Durable7, \emph{Persistent data structures and authenticated collections}, \url{https://github.com/VladimirReshetnikov/Durable7}.
+\bibitem{dsst} J. R. Driscoll, N. Sarnak, D. D. Sleator, R. E. Tarjan, Making data structures persistent, \emph{J. Comput. Syst. Sci.} 38 (1989), 86--124.
+\bibitem{gagie} T. Gagie, G. Navarro, S. J. Puglisi, New algorithms on wavelet trees and applications to information retrieval, \emph{Theor. Comput. Sci.} 426--427 (2012), 25--41. \url{https://doi.org/10.1016/j.tcs.2011.12.002}.
+\bibitem{kaplan} H. Kaplan, N. Rubin, M. Sharir, E. Verbin, Efficient colored orthogonal range counting, \emph{SIAM J. Comput.}, \url{https://doi.org/10.1137/070684483}.
+\bibitem{chan} T. M. Chan, Q. He, Y. Nekrich, Further results on colored range searching, SoCG 2020, Article 28. \url{https://doi.org/10.4230/LIPIcs.SoCG.2020.28}.
+\end{thebibliography}
+\end{document}

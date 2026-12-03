@@ -1,0 +1,1013 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\lo}{\mathrm{lo}}
+\newcommand{\hi}{\mathrm{hi}}
+\newcommand{\LT}{\mathcal{L}}
+\newcommand{\HT}{\mathcal{H}}
+\newcommand{\lh}{\lambda}
+\newcommand{\hh}{\eta}
+\newcommand{\precL}{\prec_{\!L}}
+\newcommand{\precH}{\prec_{\!H}}
+\newcommand{\preceqL}{\preceq_{\!L}}
+\newcommand{\succeqH}{\succeq_{\!H}}
+\newcommand{\tom}{t_{\mathrm{om}}}
+\newcommand{\op}[1]{\textup{\textsc{#1}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\definecolor{eim}{HTML}{1F5FA8}
+\definecolor{chg}{HTML}{B03A2E}
+\definecolor{mute}{HTML}{6B6B6B}
+
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
+  mathescape=true,xleftmargin=1.2em,aboveskip=4pt,belowskip=2pt}
+
+\title{Elastic Interval Maps\\[4pt]
+\large Stabbing queries on an editable line, at an edit cost\\ independent of the number of straddling intervals}
+\author{Claude (Fable 5.2, Anthropic)\\[2pt]
+\small written at the request of Vladimir Reshetnikov, in the context of the Durable7 library}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Text editors, spreadsheets, genome browsers and timeline editors all keep a set of
+intervals on a coordinate line that is itself edited: material is inserted into
+the line or removed from it, and every interval endpoint beyond the edit has to
+move. The interval trees used for this in practice shift the intervals that lie
+wholly beyond an edit lazily, but rewrite one by one the intervals that
+\emph{straddle} it, so an edit costs $\Omega(s)$ for $s$ straddlers, and $s$ can
+be as large as~$n$.
+
+This paper describes the \emph{elastic interval map}, a fully persistent
+structure in which opening or closing a gap in the line costs $O(\log n)$ in the
+worst case whatever $s$ is, interval insertion and removal cost $O(\log n)$
+plus order-maintenance insertions, and a stabbing or overlap query reports
+its $k$ answers in $O(\log n + k)$. The observation behind it is that a
+coordinate edit is a weakly monotone map of the line and therefore changes no
+order relation among endpoints. The structure separates what an edit can change
+(distances, kept as $O(\log n)$-path-local gaps) from what it cannot (order,
+kept as handles in an order-maintenance arena and indexed by two priority
+search trees), so that no stored quantity belongs to a straddling interval
+alone. A reference implementation, differential tests with seeded-defect
+checks, and operation-count measurements are included. All components are
+known; the contribution is the combination and its bounds, and the paper says
+where those bounds stop.
+\end{abstract}
+
+\section{Introduction}
+
+\paragraph{The problem.}
+A text buffer carries diagnostics, highlighted regions, folded blocks, tracked
+selections and bookmarks. Each is an interval of buffer positions, and each must
+keep denoting ``the same text'' while the user types. Typing $d$ characters at
+position~$p$ moves every endpoint beyond $p$ by~$d$; deleting a range pulls the
+endpoints inside it onto its start and moves the rest left. The same situation
+occurs when a row is inserted into a spreadsheet whose formulas reference
+ranges, when an indel shifts the coordinates of genome annotations, and when a
+clip is ripple-inserted into a timeline. Two kinds of operation meet in one
+structure: \emph{queries} (which intervals contain position~$q$? which overlap
+$[a,b]$?) and \emph{edits of the line itself}.
+
+\paragraph{The straddler cost.}
+The structure used for this in practice is an augmented interval tree with lazy
+offsets: a balanced search tree keyed by low endpoint, each node storing the
+maximum high endpoint below it, with a pending additive offset per subtree. When
+a gap opens at~$p$, a subtree lying wholly beyond $p$ is shifted in $O(1)$ by
+adding to its offset. An interval with $\lo < p \le \hi$, however, changes
+\emph{length}: its low endpoint stays and its high endpoint moves. No subtree
+offset expresses that, so each such interval is rewritten individually. GNU
+Emacs' overlay tree walks every node whose subtree maximum reaches the gap
+\cite{emacs-itree}; the interval tree of Visual Studio Code removes every
+interval that intersects the edit and inserts it again \cite{vscode-tree}.
+Either way an edit costs at least the number $s$ of straddling intervals, and
+$s$ is not small in general: enclosing syntactic regions nest around every
+edit position, one long selection or section spans most of a document, and a
+spreadsheet column referenced by $10^5$ formulas is straddled $10^5$ times by
+a row inserted into it.
+
+The cost is not an artefact of those implementations. Any structure that keeps,
+for each interval, its high endpoint or its length as a stored number must
+change $s$ stored numbers when a gap opens. To do better, nothing that is stored
+per interval may depend on the interval's length.
+
+\paragraph{The idea.}
+An edit maps the line to itself by a weakly monotone function. If one endpoint
+is at most another before the edit, it still is afterwards. So the \emph{order}
+of all low endpoints and the order of all high endpoints are invariants of the
+whole edit history, and a stabbing query is a statement about order alone:
+$I$ contains $q$ exactly when its low endpoint is among the lows at most~$q$
+and its high endpoint is among the highs at least~$q$.
+
+The elastic interval map therefore keeps two things apart.
+\emph{Order} is represented by handles in two shared order-maintenance lists,
+one for low and one for high endpoints, and is indexed by two priority search
+trees whose shape, heap arrangement and routing consult handles only.
+\emph{Distance} is represented by non-negative gaps at the leaves of those
+trees: a coordinate is a prefix sum of gaps. An edit rewrites the gaps on
+$O(\log n)$ root-to-leaf paths and nothing else. The high endpoint of a
+straddling interval moves because a gap somewhere before it grew, not because
+anything stored for that interval was touched.
+
+\paragraph{Results.}
+Let $n$ be the number of intervals in a version, $k$ the size of a query's
+answer, $s$ the number of intervals straddling an edit, and $\tom$ the cost of
+one insertion into an order-maintenance list with $O(1)$ comparison
+($\tom = O(1)$ in the worst case is achievable \cite{dietz-sleator}).
+Table~\ref{tab:bounds} states the bounds proved in Section~\ref{sec:analysis}
+next to those of the structures in use.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & lazy-offset & priority search tree & elastic interval map \\
+ & augmented tree & with stored endpoints & (this paper) \\
+\midrule
+insert, remove & $O(\log n)$ & $O(\log n)$ & $O(\log n + \tom)$ \\
+endpoints of a handle & $O(\log n)$ & $O(1)$ & $O(\log n)$ \\
+stab, overlap & $O(\log n + k\log\frac{n}{k})$ & $O(\log n + k)$ & $O(\log n + k)$ \\
+count stabbed & $O(\log n)$\,$^{a}$ & $O(\log n)$\,$^{a}$ & $O(\log n)$ \\
+open or close a gap & $\Omega(s)$;\; $O((s{+}1)\log n)$ & $\Omega(s)$ & $O(\log n)$ \\
+persistent & no & by path copying & yes, $O(\log n)$ nodes per update \\
+\bottomrule
+\end{tabular}
+\caption{Worst-case bounds. The first column is the design of
+\cite{emacs-itree,vscode-tree}; the second is McCreight's structure
+\cite{mccreight} with coordinates stored at the nodes, for which every
+straddler's stored high endpoint changes on an edit. In the last column
+``$O(\log n + k)$'' reports each interval with one endpoint; attaching the other
+endpoint is an $O(k)$ expected-time join (Section~\ref{sec:queries}).
+$^{a}$~With an additional rank structure over each endpoint order.}
+\label{tab:bounds}
+\end{table}
+
+\paragraph{What is and is not new.}
+Priority search trees \cite{mccreight}, order maintenance
+\cite{dietz-sleator,bender}, rank-balanced trees \cite{hst}, gap or weight
+encoding of positions \cite{ropes}, path-copying persistence \cite{dsst}, and
+the use of order maintenance to compare endpoints whose numeric values are
+awkward to keep \cite{gawrychowski} are all established. What I have not found
+in the literature or in the editor implementations I examined is their
+combination into an interval structure whose edit cost does not depend on the
+straddler count while stabbing stays output-sensitive, nor a persistent one.
+Section~\ref{sec:related} discusses the nearest neighbours, including one
+editor structure that attacks the same cost by other means, and
+Section~\ref{sec:limits} lists the limitations.
+
+\section{Model and operations}\label{sec:model}
+
+\paragraph{The line.}
+Coordinates are the non-negative elements $X$ of an ordered abelian group
+(integers or rationals) with unit-cost addition and comparison.
+
+\begin{definition}
+A map $f\colon X\to X$ is \emph{piecewise rigid with $b$ breakpoints} if it is
+weakly monotone and $X$ is the union of $b+1$ consecutive intervals on each of
+which $f$ is either a translation $x\mapsto x+c$ or a constant. An \emph{edit}
+is a pair $(f_L,f_H)$ of such maps with $f_L\le f_H$ pointwise. It replaces
+every stored interval $[\lo,\hi]$ by $[f_L(\lo),f_H(\hi)]$.
+\end{definition}
+
+The condition $f_L\le f_H$ keeps $\lo\le\hi$. Two families of edits are
+provided.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item \op{InsertGap}$(p,d)$ uses $\iota^{\ge}(x)=x+d\,[x\ge p]$ and
+$\iota^{>}(x)=x+d\,[x>p]$, which differ only at $x=p$. Mode \emph{before} is
+$(\iota^{\ge},\iota^{\ge})$: the gap opens before position $p$. Mode
+\emph{after} is $(\iota^{>},\iota^{>})$. Mode \emph{inside} is
+$(\iota^{>},\iota^{\ge})$: an interval that begins or ends at $p$ absorbs the
+gap.
+\item \op{DeleteGap}$(p,d)$ uses, for both endpoint kinds,
+$\delta(x)=x$ for $x\le p$, $\delta(x)=p$ for $p\le x\le p+d$, and
+$\delta(x)=x-d$ for $x\ge p+d$.
+\end{itemize}
+An interval \emph{straddles} an edit if the edit changes its length. For
+\op{InsertGap} these are the intervals with $\lo<p\le\hi$ (up to the tie rule).
+
+\paragraph{Intervals and versions.}
+A version $V$ is a finite set of intervals. Each interval has an identity, the
+\emph{handle} returned when it was inserted, and in each version that contains
+it a pair $\lo_V(I)\le\hi_V(I)$. The operations on a version are:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item \op{Insert}$(l,h)$, returning a new version and a handle;
+\op{Remove}$(I)$; \op{Endpoints}$(I)$;
+\item \op{Edit}$(f_L,f_H)$, in particular \op{InsertGap} and \op{DeleteGap};
+\item \op{Overlap}$(a,b)=\{I : \lo(I)\le b,\ \hi(I)\ge a\}$, with
+\op{Stab}$(q)=\op{Overlap}(q,q)$, and \op{Count}$(q)=|\op{Stab}(q)|$.
+\end{itemize}
+Every operation returns a new version and leaves its argument valid
+(\emph{full persistence}): any version may be queried or updated at any later
+time, and versions derived from a common ancestor are independent.
+
+\section{Order is invariant under edits}\label{sec:order}
+
+\begin{definition}
+A \emph{tie-broken order} of the low endpoints of $V$ is a strict total order
+$\prec$ on the intervals of $V$ such that $I\prec J$ implies
+$\lo_V(I)\le\lo_V(J)$. Likewise for high endpoints.
+\end{definition}
+
+\begin{lemma}[Invariance]\label{lem:inv}
+If $\prec$ is a tie-broken order of the low endpoints of $V$ and $f$ is weakly
+monotone, then $\prec$ is a tie-broken order of the low endpoints of the version
+obtained by applying $f$ to every low endpoint. The same holds for high
+endpoints.
+\end{lemma}
+\begin{proof}
+$I\prec J$ gives $\lo(I)\le\lo(J)$, hence $f(\lo(I))\le f(\lo(J))$.
+\end{proof}
+
+A deletion may make formerly distinct endpoints equal, and an insertion in mode
+\emph{inside} separates lows from highs at $p$. Neither disturbs the lemma,
+because low endpoints are only ever compared with low endpoints and high with
+high. This is why the structure keeps two orders rather than one order of all
+$2n$ endpoints: a single order would have to commit to the relative position of
+a low and a high endpoint that coincide, and \emph{inside} mode moves one and
+not the other.
+
+\begin{lemma}[Threshold]\label{lem:thr}
+Let $\precH$ be a tie-broken order of the high endpoints of $V$ and
+$q\in X$. If some interval has $\hi\ge q$, let $C$ be the $\precH$-least such
+interval. Then for every $I\in V$: $\hi(I)\ge q$ if and only if $I\succeqH C$.
+Symmetrically, if $D$ is the $\precL$-greatest interval with $\lo\le q$, then
+$\lo(I)\le q$ if and only if $I\preceqL D$.
+\end{lemma}
+\begin{proof}
+If $I\succeqH C$ then $\hi(I)\ge\hi(C)\ge q$. If $\hi(I)\ge q$ then $I\succeqH C$
+by minimality of $C$. The second statement is the mirror image.
+\end{proof}
+
+Consequently $\op{Overlap}(a,b)=\{I : I\preceqL D_b \text{ and } I\succeqH C_a\}$:
+a two-sided dominance query in a rank space that no edit changes. The numeric
+coordinates enter only in finding the two thresholds $D_b$ and $C_a$.
+Figure~\ref{fig:edit} shows an example.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.52cm,y=0.42cm,font=\small]
+  % before
+  \node[anchor=east] at (-0.6,3.2) {before};
+  \draw[mute] (0,0) -- (13,0);
+  \foreach \x in {0,2,4,6,8,10,12} {\draw[mute] (\x,0) -- (\x,-0.25) node[below,font=\scriptsize] {\x};}
+  \draw[very thick,eim] (2,4) -- (9,4) node[right,black] {$A$};
+  \draw[very thick,mute] (4,3) -- (5,3) node[right,black] {$B$};
+  \draw[very thick,eim] (4,2) -- (12,2) node[right,black] {$C$};
+  \draw[very thick,mute] (7,1) -- (8,1) node[right,black] {$D$};
+  \draw[chg,densely dashed] (6,-0.2) -- (6,4.8) node[above,font=\scriptsize] {$p=6$};
+  % after
+  \begin{scope}[yshift=-3.3cm]
+  \node[anchor=east] at (-0.6,3.2) {after};
+  \fill[chg!12] (6,-0.1) rectangle (10,4.6);
+  \draw[mute] (0,0) -- (17,0);
+  \foreach \x in {0,2,4,6,8,10,12,14,16} {\draw[mute] (\x,0) -- (\x,-0.25) node[below,font=\scriptsize] {\x};}
+  \draw[very thick,eim] (2,4) -- (13,4) node[right,black] {$A$};
+  \draw[very thick,mute] (4,3) -- (5,3) node[right,black] {$B$};
+  \draw[very thick,eim] (4,2) -- (16,2) node[right,black] {$C$};
+  \draw[very thick,mute] (11,1) -- (12,1) node[right,black] {$D$};
+  \node[chg,font=\scriptsize] at (8,4.95) {gap, $d=4$};
+  \end{scope}
+  \node[anchor=west,align=left,font=\small] at (18.2,1.2)
+   {lows:\ \ $A \precL B \precL C \precL D$\\[2pt] highs: $B \precH D \precH A \precH C$\\[6pt]
+    in both pictures};
+\end{tikzpicture}
+\caption{\op{InsertGap}$(6,4)$ in mode \emph{before}. $A$ and $C$ straddle the
+edit and grow; $D$ lies beyond it and moves; $B$ is untouched. The order of the
+low endpoints and the order of the high endpoints are the same before and
+after, so $\op{Stab}(q)$, read as ``lows up to a threshold, highs from a
+threshold'', needs no repair.}
+\label{fig:edit}
+\end{figure}
+
+\section{The structure}\label{sec:structure}
+
+A version is a pair of trees $(\LT,\HT)$ over the same intervals; all versions
+derived from one empty map share an \emph{arena}.
+
+\subsection{The arena}
+
+The arena holds two order-maintenance lists $\Lambda$ and $H$. An
+order-maintenance list supports inserting a new element immediately after a
+given one and comparing two elements in $O(1)$ \cite{dietz-sleator,bender}. It
+does so by assigning integer labels and occasionally rewriting them; the order
+it represents never changes.
+
+When an interval $I$ is inserted it receives two handles for life: $\lh(I)$ in
+$\Lambda$ and $\hh(I)$ in $H$. Write $I\precL J$ for
+$\lh(I)<\lh(J)$ in $\Lambda$ and $I\precH J$ for $\hh(I)<\hh(J)$ in $H$.
+The handles are placed as follows: $\lh(I)$ is inserted immediately after
+$\lh(P)$, where $P$ is the $\precL$-greatest interval of the current version
+with $\lo(P)\le l$ (after a sentinel if there is none); $\hh(I)$ likewise among
+the highs. A new endpoint thus goes after all existing equal ones.
+
+\begin{lemma}[Arena consistency]\label{lem:arena}
+In every version $V$, the arena order $\precL$ restricted to $V$ is a tie-broken
+order of the low endpoints of $V$, and $\precH$ of the high endpoints.
+\end{lemma}
+\begin{proof}
+By induction on the derivation of $V$. \op{Remove} restricts an order.
+\op{Edit} is Lemma~\ref{lem:inv}. For \op{Insert}$(l,h)$ into $V$, the relative
+order of existing handles is unchanged. Let $J\in V$. If $J\preceqL P$ then
+$J\precL I$ and $\lo(J)\le\lo(P)\le l$. Otherwise $\lh(J)$ comes after $\lh(P)$;
+as $\lh(I)$ is the immediate successor of $\lh(P)$, $I\precL J$, and
+$\lo(J)>l$ by the choice of $P$. Handles of other branches may lie anywhere in
+the list; they are not in $V$ and impose nothing.
+\end{proof}
+
+The last sentence is what makes one mutable arena compatible with persistence:
+versions never disagree about the order of two handles they both contain, so
+the arena is a monotone, shared fact rather than per-version state.
+
+\subsection{Gap-encoded priority search trees}
+
+Both trees are instances of one structure over \emph{records}. A record has a
+\emph{key handle}, a \emph{priority handle} and a payload. In $\LT$ the record
+of $I$ has key $\lh(I)$ and priority $\hh(I)$, and a \emph{later} priority is
+better. In $\HT$ it has key $\hh(I)$ and priority $\lh(I)$, and an
+\emph{earlier} priority is better.
+
+The tree is leaf-oriented and binary. Leaf $i$ in left-to-right order carries
+the record with the $i$-th key and a \emph{gap} $g_i\ge 0$; the coordinate of
+leaf $i$ is $x_i=g_1+\dots+g_i$. For a node $v$ let $\mathrm{base}(v)$ be the
+sum of the gaps of all leaves to the left of $v$'s subtree. A node stores:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+\item \code{rank}, for balance (Section~\ref{sec:balance});
+\item \code{cnt} and \code{sum}: the number of leaves below it and the sum of
+their gaps;
+\item \code{maxk}: the key handle of its last leaf, used for routing by handle;
+\item \code{slot}: a record or nothing, with \code{cpre}, the coordinate of that
+record's leaf minus $\mathrm{base}(v)$;
+\item \code{zero}: a flag meaning ``every gap below is $0$''.
+\end{itemize}
+A leaf stores its record, its gap, and a flag \code{here}.
+
+\paragraph{Heap invariant.}
+Every record is \emph{held} at exactly one place: in the slot of one internal
+node on the path from the root to its leaf, or at its leaf (\code{here}). The
+slot of $v$ holds the best record among those of $v$'s subtree that are not held
+by a proper ancestor of $v$, and is empty only if there is none. Hence held
+records are heap-ordered along every path, and an empty slot has nothing held
+below it. This is McCreight's priority search tree \cite{mccreight} in its
+leaf-oriented form, with two differences: priorities are compared through the
+arena, and the coordinate of a slot's record is not stored but cached
+\emph{relative to the subtree} that holds it.
+
+That relative cache is the point of the encoding. $\code{cpre}(v)$ depends only
+on gaps inside $v$'s subtree, so a change to one gap can invalidate \code{cpre}
+only at the ancestors of that leaf. And \code{sum} is a plain pull-up, so
+rotations need no rebasing.
+
+\paragraph{Laziness.}
+\code{zero} is the only lazy flag. A flagged node already has
+$\code{sum}=\code{cpre}=0$; its children have not been told. Updates push the
+flag one level down when they open a node; queries carry it along as a boolean.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  int/.style={draw,rounded corners=2pt,align=center,inner sep=2.5pt,minimum width=1.75cm},
+  lf/.style={draw,align=center,inner sep=2.5pt,minimum width=1.1cm},
+  held/.style={lf,fill=black!8}]
+  % L tree
+  \node[font=\small] at (2.25,2.75) {$\LT$: keys = lows, best = latest high};
+  \node[int] (lr) at (2.25,1.9) {slot $C$\quad cpre 4\\ sum \textcolor{chg}{7\,$\to$\,11}};
+  \node[int] (ll) at (0.9,0.55) {slot $A$\quad cpre 2\\ sum 4};
+  \node[int] (lrr) at (3.6,0.55) {slot $D$\ \ cpre \textcolor{chg}{3\,$\to$\,7}\\ sum \textcolor{chg}{3\,$\to$\,7}};
+  \node[lf] (la) at (0.25,-0.85) {$A$\\ gap 2};
+  \node[held] (lb) at (1.55,-0.85) {$B$\\ gap 2};
+  \node[lf] (lc) at (2.95,-0.85) {$C$\\ gap 0};
+  \node[lf] (ld) at (4.25,-0.85) {$D$\\ gap \textcolor{chg}{3\,$\to$\,7}};
+  \draw (lr)--(ll) (lr)--(lrr) (ll)--(la) (ll)--(lb) (lrr)--(lc) (lrr)--(ld);
+  % H tree
+  \begin{scope}[xshift=7.2cm]
+  \node[font=\small] at (2.25,2.75) {$\HT$: keys = highs, best = earliest low};
+  \node[int] (hr) at (2.25,1.9) {slot $A$\ \ cpre \textcolor{chg}{9\,$\to$\,13}\\ sum \textcolor{chg}{12\,$\to$\,16}};
+  \node[int] (hl) at (0.9,0.55) {slot $B$\quad cpre 5\\ sum \textcolor{chg}{8\,$\to$\,12}};
+  \node[int] (hrr) at (3.6,0.55) {slot $C$\quad cpre 4\\ sum 4};
+  \node[lf] (hb) at (0.25,-0.85) {$B$\\ gap 5};
+  \node[held] (hd) at (1.55,-0.85) {$D$\\ gap \textcolor{chg}{3\,$\to$\,7}};
+  \node[lf] (ha) at (2.95,-0.85) {$A$\\ gap 1};
+  \node[lf] (hc) at (4.25,-0.85) {$C$\\ gap 3};
+  \draw (hr)--(hl) (hr)--(hrr) (hl)--(hb) (hl)--(hd) (hrr)--(ha) (hrr)--(hc);
+  \end{scope}
+\end{tikzpicture}
+\caption{The two trees for the intervals of Figure~\ref{fig:edit}
+($A=[2,9]$, $B=[4,5]$, $C=[4,12]$, $D=[7,8]$), with the fields rewritten by
+\op{InsertGap}$(6,4)$ in red. Shaded leaves hold their own record; the other
+records are held in slots. In each tree exactly one gap changes, and \code{sum}
+and \code{cpre} are repaired on the path above it. The right subtree of $\HT$,
+which contains the high endpoints of both straddlers, is shared unchanged
+between the two versions.}
+\label{fig:trees}
+\end{figure}
+
+\subsection{Maintaining the heap}\label{sec:heap}
+
+Three procedures move records. Each takes and returns valid subtrees and runs in
+time proportional to the height.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item \code{push}$(t,r,c)$ stores a record $r$ that is currently held nowhere
+and whose leaf lies in $t$, where $c$ is its coordinate relative to
+$\mathrm{base}(t)$. At an internal node with an empty slot it places $r$ there.
+Otherwise it keeps the better of $r$ and the slot's record in the slot and
+continues with the other one into the child that contains its leaf; one arena
+comparison of the key handle with \code{maxk} of the left child selects the
+child, and $c$ is reduced by the left child's \code{sum} on going right.
+\item \code{pop}$(t)$ removes and returns the slot record of $t$ and refills
+the slot with the better of the two children's top records, recursively.
+\item \code{assemble}$(\mathit{rank},l,r,R)$ builds a node over valid subtrees
+$l,r$ given a set $R$ of at most three loose records belonging below it. The
+best of $R$ and the two tops goes to the slot (popping a child if needed); the
+remaining members of $R$ are pushed into their children.
+\end{itemize}
+
+\subsection{Balance}\label{sec:balance}
+
+The shape is a weak AVL tree \cite{hst} in external form: leaves have rank $0$;
+the rank of an internal node exceeds that of each child by $1$ or $2$; an
+internal node with two leaf children has rank $1$. Reading the internal nodes
+as the nodes of the original formulation, with ranks shifted by one and leaves
+as missing children, these are exactly the rank rules of \cite{hst}, and their
+bottom-up rebalancing applies unchanged: after an insertion or a deletion,
+ranks are promoted or demoted along the path and \emph{at most two rotations}
+are performed.
+
+Promotions and demotions do not move records. A rotation dismantles two or
+three nodes; their slot records become loose and the new nodes are built
+bottom-up with \code{assemble}, the loose records being handed to the topmost
+one. A constant number of \code{assemble} calls per update therefore suffices,
+which is the reason for choosing a balance scheme with $O(1)$ rotations in the
+worst case: in a priority search tree a rotation costs $\Theta(\text{height})$,
+not $\Theta(1)$.
+
+\subsection{Insert, remove, endpoints}
+
+\op{Insert}$(l,h)$ computes, in each tree, the index at which the new leaf goes
+(the number of leaves with coordinate at most $l$ in $\LT$, at most $h$ in
+$\HT$), creates the two handles next to the handles of the preceding leaves,
+and inserts a leaf in each tree. A new leaf with coordinate $x$ between
+neighbours $x_{i-1}\le x\le x_i$ receives gap $x-x_{i-1}$ and its successor's
+gap is reduced by the same amount. No other coordinate changes, so no
+\code{cpre} on the path needs repair. After rebalancing, the new record is
+stored by one \code{push} from the root.
+
+\op{Remove}$(I)$ locates the leaf by handle, takes the record out of the slot
+that holds it (a \code{pop} at that node), hands the leaf's gap to its successor
+so that again no other coordinate moves, unlinks the leaf and rebalances.
+Handing over a gap changes the gap of two leaves; at each ancestor, \code{cpre}
+is adjusted if the slot's record lies at or after the changed leaf, which one
+arena comparison decides.
+
+\op{Endpoints}$(I)$ descends $\LT$ by $\lh(I)$ and $\HT$ by $\hh(I)$, summing
+the \code{sum} fields of the left siblings passed.
+
+\subsection{Edits}\label{sec:edits}
+
+\op{Edit}$(f_L,f_H)$ applies $f_L$ to $\LT$ and $f_H$ to $\HT$ with the
+procedure of Figure~\ref{fig:remap}. It receives a subtree, its old base
+$b_o$ and its new base $b_n$, and returns a subtree in which every leaf has
+coordinate $f(x)$. The interval $E=[b_o,\,b_o+\code{sum}]$ contains the
+coordinates of all leaves of the subtree and of the leaf just before it. If $f$
+translates all of $E$ by the amount by which the base moved, the subtree is
+returned as it is. If $f$ is constant on $E$ and equal to the new base, all
+gaps become zero and the subtree is returned with the \code{zero} flag. Only
+otherwise are the children visited.
+
+\begin{figure}[t]
+\begin{lstlisting}
+remap(t, b$_o$, b$_n$):               $\triangleright$ t with every coordinate x replaced by f(x)
+    E $\gets$ [b$_o$, b$_o$ + t.sum]
+    if f translates E by c and c = b$_n$ - b$_o$:  return t           $\triangleright$ rigid
+    if f is constant c on E and c = b$_n$:    return zeroed(t)   $\triangleright$ collapse
+    if t is a leaf:  return leaf(t.rec, gap = f(b$_o$ + t.gap) - b$_n$)
+    l $\gets$ remap(t.left,  b$_o$,              b$_n$)
+    r $\gets$ remap(t.right, b$_o$ + t.left.sum, b$_n$ + l.sum)
+    return node(l, r, slot = t.slot, cpre = f(b$_o$ + t.cpre) - b$_n$)
+
+report(t, base, a, b, $\theta$):         $\triangleright$ coordinate in [a,b], priority no worse than $\theta$
+    if top(t) is absent or worse than $\theta$:  return        $\triangleright$ heap order prunes
+    x $\gets$ base + t.cpre;  if a $\le$ x $\le$ b:  output (t.slot, x)
+    m $\gets$ base + t.left.sum;  e $\gets$ base + t.sum
+    if m $\ge$ a and base $\le$ b:  report(t.left,  base, a, b, $\theta$)
+    if e $\ge$ a and m $\le$ b:     report(t.right, m,    a, b, $\theta$)
+\end{lstlisting}
+\caption{The two procedures that carry the bounds, for an unflagged internal
+node (leaves and the \code{zero} flag are handled in the obvious way). Neither
+reads anything that is stored per interval other than the slot and leaf
+records it passes.}
+\label{fig:remap}
+\end{figure}
+
+\subsection{Queries}\label{sec:queries}
+
+\op{Count}$(q)$ is the number of leaves of $\LT$ with coordinate at most $q$
+minus the number of leaves of $\HT$ with coordinate less than $q$, two descents
+guided by \code{sum}.
+
+For \op{Overlap}$(a,b)$, a descent in $\HT$ finds the first leaf with
+coordinate at least $a$; its key handle is the threshold $\theta_H=\hh(C_a)$ of
+Lemma~\ref{lem:thr}. Then \code{report} of Figure~\ref{fig:remap} is run on
+$\LT$ with coordinate range $[0,b]$ and priority threshold $\theta_H$. It
+outputs every answer together with its \emph{low} endpoint. Symmetrically, the
+last leaf of $\LT$ with coordinate at most $b$ gives $\theta_L=\lh(D_b)$, and
+\code{report} on $\HT$ with range $[a,\infty)$ and threshold $\theta_L$ outputs
+every answer with its \emph{high} endpoint.
+
+Each tree knows one endpoint. A caller that needs only identities, payloads or
+one endpoint uses one tree. For both endpoints the two outputs, which list the
+same intervals, are joined on identity: $O(k)$ expected time with a hash table,
+or $O(k)$ worst case with one scratch word per handle when queries on a version
+are not concurrent. I do not know how to report both endpoints from a single
+tree within these bounds; the far endpoint of an answer is a prefix sum at an
+unrelated position of the other order.
+
+\section{Analysis}\label{sec:analysis}
+
+Throughout, $h$ is the height of a tree with $n$ leaves.
+
+\begin{lemma}[Height]\label{lem:height}
+$h\le 2\log_2 n$.
+\end{lemma}
+\begin{proof}
+Let $N(r)$ be the least number of leaves below a node of rank $r$. $N(0)=1$,
+$N(1)=2$, and $N(r)\ge 2N(r-2)$ since both children have rank at least $r-2$.
+So $N(r)\ge 2^{\lceil r/2\rceil}$ and the root has rank at most $2\log_2 n$.
+Ranks strictly decrease along every path.
+\end{proof}
+
+\begin{lemma}[Updates]\label{lem:upd}
+Inserting or removing a leaf, including all heap maintenance, takes $O(h)$ time
+and creates $O(h)$ nodes.
+\end{lemma}
+\begin{proof}
+\code{push} and \code{pop} follow one path downward and do $O(1)$ work per
+level, so \code{assemble} costs $O(h)$. Insertion walks one path, performs
+$O(1)$ work per level for rank changes, at most two rotations costing $O(1)$
+calls of \code{assemble}, and one final \code{push}. Removal performs one
+\code{pop}, two gap changes along one path each, one \code{push} when the leaf
+is unlinked, and again at most two rotations. That each procedure re-establishes
+the invariants of Section~\ref{sec:structure} follows by induction on the
+height from the definition of the slot as the best record not held above; the
+only non-local invariant, \code{cpre}, is rebased by the \code{sum} of a left
+sibling whenever a record moves between a node and its right child.
+\end{proof}
+
+\begin{lemma}[Edits]\label{lem:remap}
+For a piecewise rigid map with $b$ breakpoints, \code{remap} is correct, visits
+$O((b+1)\,h)$ nodes and creates at most that many.
+\end{lemma}
+\begin{proof}
+\emph{Correctness.} The procedure maintains: $b_o$ is the old coordinate of the
+leaf preceding the subtree and $b_n$ its new coordinate, or both are $0$ if
+there is no such leaf. In the rigid case every leaf of the subtree and its
+predecessor move by the same amount $c$, so every gap and every \code{cpre}
+inside is unchanged. In the collapse case every leaf lands on $b_n$, so every
+gap and \code{cpre} is $0$. Otherwise the new gap of a leaf is
+$f(x)-b_n\ge 0$ by monotonicity, the right child's bases are the old and new
+coordinate of the last leaf on the left, and the new \code{cpre} is the new
+coordinate of the slot's leaf minus the new base.
+
+\emph{Cost.} Call a visited node \emph{resolved} if one of the two tests
+succeeds. A resolved node costs $O(1)$ and is not opened. Suppose $E$ lies
+inside one piece of $f$. If the subtree has a predecessor leaf, that leaf's
+coordinate $b_o$ is in $E$, so it was moved by the same translation, or onto
+the same constant, and the corresponding test succeeds. If it has none, the
+node is on the leftmost path. Hence an unresolved node either is on the
+leftmost path or has an $E$ that meets two pieces. At a fixed depth the
+intervals $E$ of different nodes overlap only in endpoints, so each breakpoint
+is responsible for at most one unresolved node per depth, given the half-open
+conventions of the tests. There are thus at most $b+1$ unresolved nodes per
+depth, each with two children.
+\end{proof}
+
+For \op{InsertGap} and \op{DeleteGap}, $b\le 2$. The cost does not involve the
+number of straddling intervals, nor the number of endpoints inside a deleted
+range.
+
+\begin{lemma}[Reporting]\label{lem:report}
+\code{report} outputs exactly the records with coordinate in $[a,b]$ and
+priority no worse than $\theta$, and visits at most $6(h+1)+2k$ nodes for $k$
+outputs.
+\end{lemma}
+\begin{proof}
+\emph{Correctness.} A subtree is abandoned only if its interval $E$ misses
+$[a,b]$, or if its top record is worse than $\theta$, in which case so is
+everything held below it by the heap invariant.
+
+\emph{Cost.} Call a visited node \emph{boundary} if its $E$ is not contained in
+$[a,b]$. Such a node was visited because $E$ meets $[a,b]$, so $E$ contains $a$
+or $b$ in the half-open sense used above, and there are at most two such nodes
+per depth. Every other visited node has $E\subseteq[a,b]$; it is a child of a
+boundary node or of a node that produced an output, and it either produces an
+output or is abandoned at once. So there are at most $2(h+1)$ boundary nodes
+and at most $2\cdot 2(h+1)+2k$ others.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+With an order-maintenance structure that compares in $O(1)$ and inserts in time
+$\tom$, the elastic interval map supports, on a version with $n$ intervals:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+\item \op{Insert} and \op{Remove} in $O(\log n+\tom)$ time, \op{Endpoints} in
+$O(\log n)$;
+\item \op{Edit} with $b$ breakpoints in $O((b+1)\log n)$ time; in particular
+\op{InsertGap} and \op{DeleteGap} in $O(\log n)$, independently of the number
+of intervals that straddle the edit or lie inside a deleted range;
+\item \op{Count} in $O(\log n)$; \op{Overlap} and \op{Stab} in $O(\log n+k)$
+time when each of the $k$ answers is reported with one endpoint, and in
+$O(\log n+k)$ expected time with both;
+\item full persistence: every update creates $O(\log n)$ nodes
+($O((b+1)\log n)$ for an edit) and modifies none; a version reaches $4n-2$
+nodes; the arena holds two handles per interval ever inserted.
+\end{enumerate}
+The tree bounds are worst-case. With the structure of Dietz and Sleator
+\cite{dietz-sleator}, $\tom=O(1)$ in the worst case as well.
+\end{theorem}
+\begin{proof}
+(a) Lemmas~\ref{lem:height} and~\ref{lem:upd}, plus two descents to find the
+indices and the neighbouring handles, and two arena insertions.
+Lemma~\ref{lem:arena} guarantees that leaf order, arena order and coordinate
+order agree, which the routing by handle and the placement of the new leaf rely
+on. (b) Lemma~\ref{lem:remap}; by Lemma~\ref{lem:inv} the edit preserves the
+agreement just mentioned, and it changes no handle, so both heaps remain valid
+without being touched. (c) By Lemma~\ref{lem:arena} the arena orders are
+tie-broken orders of $V$, so Lemma~\ref{lem:thr} applies: the answers are the
+records of $\LT$ with coordinate at most $b$ and priority no worse than
+$\theta_H$. Lemma~\ref{lem:report} gives the cost. (d) No procedure assigns to
+a field of an existing node.
+\end{proof}
+
+\paragraph{How far from optimal.}
+Edits and endpoint look-ups cannot both be made sublogarithmic.
+
+\begin{proposition}\label{prop:lb}
+A structure supporting \op{InsertGap}, \op{DeleteGap} and \op{Endpoints} on $n$
+intervals solves dynamic partial sums over $n$ non-negative integers with $O(1)$
+of these operations per partial-sums operation. Consequently, under the
+conditions of the amortized $\Omega(\log n)$ cell-probe lower bound for partial
+sums \cite{patrascu-demaine}, the three operations cannot all run in
+$o(\log n)$ amortized time.
+\end{proposition}
+\begin{proof}
+Dynamic partial sums asks to maintain $A[1..n]$ under $A[i]\gets v$ and to
+return $\sum_{j\le i}A[j]$. Store the degenerate
+intervals $[x_i,x_i]$ with $x_i=i+\sum_{j\le i}A[j]$, which are strictly
+increasing. A prefix sum is one \op{Endpoints}. An assignment $A[i]\gets v$ reads $x_{i-1}$ and $x_i$ to learn
+$A[i]$ and then raises or lowers it. To raise $A[i]$ by $\Delta$, call \op{InsertGap}$(x_i,\Delta)$ in mode \emph{before}; to
+lower it, call \op{DeleteGap}$(x_i-\Delta,\Delta)$, which moves $x_i$ and
+everything beyond it and, because $x_i-x_{i-1}>\Delta$, nothing else.
+\end{proof}
+
+The query bound is that of a static priority search tree. Whether insertion can
+avoid the order-maintenance structure, or whether both endpoints can be
+reported in $O(\log n+k)$ deterministically without a per-handle scratch word, I
+leave open.
+
+\section{Implementation and measurements}\label{sec:experiments}
+
+\paragraph{Implementation.}
+The reference implementation is about 850 lines of Python, comments included: \code{om.py} (the
+arena), \code{pst.py} (the gap-encoded tree), \code{eim.py} (the map), a
+brute-force model, and a lazy-offset baseline. All tree functions are pure. The
+arena is the one-level tag-range relabelling algorithm of Bender et
+al.~\cite{bender}, which is simple but only amortized
+(Section~\ref{sec:limits}); the paper's worst-case statement is against the
+abstract interface.
+
+\paragraph{Tests.}
+The map is compared with a brute-force model over 12{,}800 random updates
+(all three gap modes, deletions that collapse many endpoints, empty intervals,
+heavy ties), with every structural invariant of Section~\ref{sec:structure}
+checked after each update and all query kinds probed. Retained versions are
+re-verified after the run, and independent futures are grown from them, which
+exercises persistence and the shared arena under branching. Statement coverage
+of \code{pst.py} is 99\%. Because a passing suite shows little by itself,
+\code{tests/mutation\_check.py} seeds thirteen defects, each removing one
+mechanism of the design (the \code{cpre} repairs, the rebasing in rotations,
+the rank rules, the heap displacement, the threshold handle, the successor gap
+hand-over, label uniqueness). Twelve are caught with the expected failure; the
+thirteenth is an equivalent mutant for the shipped edits and is documented as
+such.
+
+\paragraph{Measurements.}
+The claims are about operation counts, so counts are what is measured: nodes
+allocated per update, which is also the space a new version costs, and nodes
+inspected per query. The baseline is a treap keyed by low endpoint with
+subtree-maximum augmentation and lazy offsets, the design of
+\cite{emacs-itree,vscode-tree}. Figure~\ref{fig:exp} shows the results.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{eim_experiments.png}
+\caption{Operation counts of the reference implementation.
+\textbf{a}~One gap insertion near the middle of the line, $n=16{,}384$
+intervals of which $s$ contain the edit point; mean of 200 edits.
+\textbf{b}~Nodes allocated by one update against $n$; mean of 300 updates of
+each kind applied to the same version, with interval lengths log-uniform.
+\textbf{c}~One stabbing query, $n=32{,}768$, the $k$ answers scattered uniformly
+in low-endpoint order; mean of 5 instances. Queries with $k=0$ inspect $0$ and
+$1$ nodes and are not shown. The baseline is a mutable lazy-offset augmented
+treap; its counts are nodes visited.}
+\label{fig:exp}
+\end{figure}
+
+\emph{Edits against straddlers (panel a).} With $n=16{,}384$ and $s$ ranging
+from $0$ to $n$, a gap insertion allocates between 14 and 34 nodes in the
+elastic map. The baseline visits between 19 nodes at $s=0$ and 16{,}384 at
+$s=n$, growing as $s$ plus a logarithmic term. Median wall-clock time per edit
+stays between 18 and 29\,\textmu s for the elastic map and rises from
+4\,\textmu s to 4.1\,ms for the baseline; the two cross near $s=64$. Below
+that, the simpler mutable structure is faster.
+
+\emph{Updates against $n$ (panel b).} From $n=2^{8}$ to $2^{16}$ the mean
+number of nodes allocated grows linearly in $\log n$: by about 2.0 per doubling
+for a gap insertion (18.4 to 34.5, one node per level of each tree), 6.1 for a
+gap deletion (24.9 to 73.3), 4.0 for an interval insertion (45.1 to 77.2) and
+8.0 for a removal (69.7 to 134.0). The largest single update at $n=2^{16}$
+allocated 152 nodes. Tree height went from 11 to 20, against the bound
+$2\log_2 n=16$ to~$32$.
+
+\emph{Stabbing (panel c).} Reporting with one endpoint inspects about $2k$ nodes
+in this workload ($2k+1$ exactly up to $k=1024$), and with both endpoints about
+$3.6k$ plus two boundary paths.
+The baseline, whose augmentation is a pull-up maximum, inspects 19.5 nodes per
+answer at $k=64$ and 4.7 at $k=4096$, the $k\log(n/k)$ shape. When the answer
+is a constant fraction of $n$ the baseline inspects \emph{fewer} nodes
+(30{,}549 against 57{,}617 at $k=n/2$): it has $n$ nodes and the elastic map
+has $4n-2$.
+
+\emph{Arena.} For random insertion positions the arena wrote exactly one label
+per insertion and never relabelled. Under $2^{16}$ insertions at one fixed
+position, and under $2^{16}$ appends, it wrote 12.0 and 11.6 labels per
+insertion on average, and 43{,}496 and 42{,}939 labels in the worst single
+insertion. That last figure is the $\Theta(M)$ worst case of the simple arena,
+not of the structure.
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Interval structures.}
+The centred interval tree \cite{deberg} and McCreight's priority search
+tree \cite{mccreight} answer stabbing queries in $O(\log n+k)$; the augmented
+search tree of the textbooks \cite{clrs} is simpler and not output-sensitive in
+the worst case. Purely functional interval trees are usually finger trees with
+a maximum-endpoint measure \cite{hinze-paterson}, which is again a pull-up
+augmentation. External-memory and stabbing-semigroup variants are studied in
+\cite{arge-vitter,agarwal-stabbing}. None of these considers edits of the
+coordinate line.
+
+\paragraph{Editors.}
+GNU Emacs stores overlays in a red--black tree ordered by start with a
+subtree limit and a lazy offset; its gap insertion visits the nodes whose limit
+reaches the gap one by one \cite{emacs-itree}. Its source also notes that the
+tree has no useful order on end positions and suggests keeping one, which is
+half of the present structure. Visual Studio Code's interval tree keeps lazy
+deltas and, on an edit, removes and re-inserts all intersecting nodes
+\cite{vscode-tree}. Neovim's \emph{marktree} \cite{neovim-marktree} is the
+nearest neighbour in intent: a B-tree of marks with positions relative to the
+parent, so that text changes are path-local, augmented with a per-node set of
+the identifiers of mark pairs that span the node, in the manner of a segment
+tree. That removes the per-straddler work on an edit as well. The sets are
+sorted arrays that are copied or redistributed when nodes split, merge or
+rotate; a pair is recorded at up to logarithmically many nodes; and no
+worst-case bound is claimed. The structure is mutable.
+
+\paragraph{Order maintenance.}
+The problem and its $O(1)$ solutions are due to Dietz and Sleator
+\cite{dietz,dietz-sleator}; Bender et al.\ gave simpler algorithms
+\cite{bender}, and a worst-case constant-time algorithm assembled from
+published components has recently been machine-verified \cite{firsov}. Using
+order maintenance to compare interval endpoints without consulting their
+values is a known device in dynamic geometry, e.g.\ \cite{gawrychowski}, and
+order-maintenance lists underlie the classical construction of full
+persistence \cite{dsst}. Here the device is used for a different reason:
+the numeric values are not merely inconvenient but deliberately absent from the
+index, so that edits cannot invalidate it.
+
+\paragraph{Sums and lower bounds.}
+Representing positions by subtree weights is the idea behind ropes
+\cite{ropes}. That prefix sums under updates cost $\Omega(\log n)$ is due to
+P\u{a}tra\c{s}cu and Demaine \cite{patrascu-demaine}, following Fredman and
+Saks \cite{fredman-saks}.
+
+\paragraph{Durable7.}
+The library that prompted this work \cite{durable7} ships a persistent
+\code{IntervalTree} and \code{PersistentIntervalMap} built on a measured finger
+tree. Its documentation states that their stabbing bound,
+$O(\log n+\sum_i\log\mathit{gap}_i)$, cannot be made output-sensitive without
+``the extremal point materialized at internal nodes'', i.e.\ a different
+container. The slot of Section~\ref{sec:structure} is that materialization.
+The same library shares an append-only arena between the versions of its
+ancestry-based queue and deque, which is the precedent for sharing an
+order-maintenance arena here.
+
+\section{Where the guarantees stop}\label{sec:limits}
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=3pt]
+\item \textbf{The arena is shared mutable state.} A version is immutable, but
+comparing two handles reads labels that a concurrent insertion elsewhere may
+be rewriting. A multi-threaded port needs a reader--writer discipline around
+relabelling (a sequence lock suffices, since relabelling preserves order and a
+torn read can be retried). Versions built from different empty maps do not
+share an arena and cannot be combined.
+\item \textbf{The shipped arena is amortized.} It performs $O(\log M)$ label
+writes per insertion amortized over the $M$ handles ever created, and
+$\Theta(M)$ in the worst single insertion (measured above). The amortization
+is over the arena's own history, which is linear however the versions branch,
+so repeating an expensive insertion on a retained version does not re-pay it:
+each repetition is a new arena insertion and is charged like any other. A
+worst-case statement needs \cite{dietz-sleator} or \cite{firsov}.
+\item \textbf{Handles are not reclaimed.} The reference arena keeps two
+handles per interval ever inserted. Reclamation is possible, because order
+maintenance supports deletion, once no retained version contains the interval;
+it needs reference counting or the host's weak references.
+\item \textbf{Each tree knows one endpoint.} Both endpoints require the join of
+Section~\ref{sec:queries}. Reading the endpoints of one handle costs
+$O(\log n)$, where a structure with stored endpoints answers in $O(1)$ and pays
+for straddlers instead.
+\item \textbf{Tie rules are per endpoint kind, not per interval.} All low
+endpoints at the edit position behave alike, and all high endpoints alike.
+Per-interval stickiness would let an edit reorder equal endpoints, which
+Lemma~\ref{lem:inv} excludes. The fourth combination of the two rules (lows
+move, highs stay) is not offered because it inverts an empty interval at $p$.
+\item \textbf{Only monotone edits are cheap.} Moving a block of the line
+elsewhere is not monotone. It has to be expressed as removal and re-insertion
+of the intervals that have an endpoint in the block.
+\item \textbf{Collapsed intervals remain.} After \op{DeleteGap}, intervals that
+lay inside the removed range are empty intervals at $p$ and are still reported
+there. Purging them is the caller's decision.
+\item \textbf{Constants.} A version has $4n-2$ tree nodes; an update allocates
+tens to low hundreds of nodes (Figure~\ref{fig:exp}b). For workloads with few
+straddlers per edit and no need for old versions, a mutable lazy-offset tree is
+smaller and faster (Figure~\ref{fig:exp}a,~c).
+\item \textbf{Query shapes.} The heaps prune ``high at least'' in $\LT$ and
+``low at most'' in $\HT$. Intervals \emph{contained in} $[a,b]$ need the
+opposite heaps, i.e.\ two more trees of the same kind.
+\end{enumerate}
+
+\section{Extensions}
+
+The separation of order from distance is not specific to intervals. Any
+comparison-based index over positions on the line becomes elastic when its
+comparisons go through arena handles and positions are recovered from a gap
+tree: sorted maps keyed by position, range trees over the two endpoint orders,
+and, with one arena pair per axis, rectangles in a spreadsheet whose rows and
+columns are inserted independently. Since the trees are ordinary balanced
+trees over handles, splitting a version at a coordinate and concatenating two
+versions whose arenas agree are plausible $O(\log n)$ operations; the heap
+slots along the cut would be repaired exactly as in a rotation. I have not
+implemented or verified either.
+
+\section{Conclusion}
+
+An interval structure pays for straddlers when it stores, per interval,
+something that an edit changes. The elastic interval map stores per interval
+only two positions in orders that edits preserve, and keeps all metric
+information in gaps that an edit changes on $O(\log n)$ paths. The result is a
+persistent structure with $O(\log n)$ edits, $O(\log n)$ updates up to one
+order-maintenance insertion, and $O(\log n+k)$ stabbing. The price is a shared
+arena, a second tree, and endpoints that are computed rather than read.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{agarwal-stabbing}
+P.~K. Agarwal, L.~Arge, H.~Kaplan, E.~Molad, R.~E. Tarjan, and K.~Yi.
+\newblock An optimal dynamic data structure for stabbing-semigroup queries.
+\newblock \emph{SIAM Journal on Computing}, 41(1):104--127, 2012.
+
+\bibitem{arge-vitter}
+L.~Arge and J.~S. Vitter.
+\newblock Optimal external memory interval management.
+\newblock \emph{SIAM Journal on Computing}, 32(6):1488--1508, 2003.
+
+\bibitem{bender}
+M.~A. Bender, R.~Cole, E.~D. Demaine, M.~Farach-Colton, and J.~Zito.
+\newblock Two simplified algorithms for maintaining order in a list.
+\newblock In \emph{Algorithms -- ESA 2002}, LNCS 2461, pages 152--164.
+  Springer, 2002.
+
+\bibitem{ropes}
+H.-J. Boehm, R.~Atkinson, and M.~Plass.
+\newblock Ropes: an alternative to strings.
+\newblock \emph{Software: Practice and Experience}, 25(12):1315--1330, 1995.
+
+\bibitem{clrs}
+T.~H. Cormen, C.~E. Leiserson, R.~L. Rivest, and C.~Stein.
+\newblock \emph{Introduction to Algorithms}, chapter ``Augmenting data
+  structures''.
+\newblock MIT Press, 3rd edition, 2009.
+
+\bibitem{dietz}
+P.~F. Dietz.
+\newblock Maintaining order in a linked list.
+\newblock In \emph{Proc.\ 14th ACM Symposium on Theory of Computing (STOC)},
+  pages 122--127, 1982.
+
+\bibitem{dietz-sleator}
+P.~F. Dietz and D.~D. Sleator.
+\newblock Two algorithms for maintaining order in a list.
+\newblock In \emph{Proc.\ 19th ACM Symposium on Theory of Computing (STOC)},
+  pages 365--372, 1987.
+
+\bibitem{dsst}
+J.~R. Driscoll, N.~Sarnak, D.~D. Sleator, and R.~E. Tarjan.
+\newblock Making data structures persistent.
+\newblock \emph{Journal of Computer and System Sciences}, 38(1):86--124, 1989.
+
+\bibitem{durable7}
+V.~Reshetnikov.
+\newblock Durable7: persistent data structures and authenticated collections.
+\newblock \url{https://github.com/VladimirReshetnikov/Durable7}; field guide
+  chapters ``Intervals'' and ``Ancestry as a Sequence''. Accessed 3 December
+  2026.
+
+\bibitem{deberg}
+M.~de~Berg, O.~Cheong, M.~van~Kreveld, and M.~Overmars.
+\newblock \emph{Computational Geometry: Algorithms and Applications}, chapter
+  ``More geometric data structures''.
+\newblock Springer, 3rd edition, 2008.
+
+\bibitem{emacs-itree}
+GNU Emacs.
+\newblock \code{src/itree.c}: interval tree for overlays (functions
+  \code{itree\_insert\_gap}, \code{itree\_delete\_gap}).
+\newblock Free Software Foundation, 2017--2024. Read 3 December 2026 from a
+  mirror of the master branch.
+
+\bibitem{firsov}
+D.~Firsov.
+\newblock Order maintenance in worst-case constant time, verified.
+\newblock arXiv:2610.38616, 2026.
+
+\bibitem{fredman-saks}
+M.~L. Fredman and M.~E. Saks.
+\newblock The cell probe complexity of dynamic data structures.
+\newblock In \emph{Proc.\ 21st ACM Symposium on Theory of Computing (STOC)},
+  pages 345--354, 1989.
+
+\bibitem{gawrychowski}
+P.~Gawrychowski and K.~Pokorski.
+\newblock Sublinear dynamic interval scheduling (on one or multiple machines).
+\newblock In \emph{49th International Colloquium on Automata, Languages, and
+  Programming (ICALP)}, LIPIcs 229, pages 67:1--67:19, 2022.
+
+\bibitem{hst}
+B.~Haeupler, S.~Sen, and R.~E. Tarjan.
+\newblock Rank-balanced trees.
+\newblock \emph{ACM Transactions on Algorithms}, 11(4):30:1--30:26, 2015.
+
+\bibitem{hinze-paterson}
+R.~Hinze and R.~Paterson.
+\newblock Finger trees: a simple general-purpose data structure.
+\newblock \emph{Journal of Functional Programming}, 16(2):197--217, 2006.
+
+\bibitem{mccreight}
+E.~M. McCreight.
+\newblock Priority search trees.
+\newblock \emph{SIAM Journal on Computing}, 14(2):257--276, 1985.
+
+\bibitem{neovim-marktree}
+Neovim.
+\newblock \code{src/nvim/marktree.c}: mark tree with per-node \code{intersect}
+  sets.
+\newblock \url{https://github.com/neovim/neovim}. Read 3 December 2026 from the
+  default branch.
+
+\bibitem{patrascu-demaine}
+M.~P\u{a}tra\c{s}cu and E.~D. Demaine.
+\newblock Logarithmic lower bounds in the cell-probe model.
+\newblock \emph{SIAM Journal on Computing}, 35(4):932--963, 2006.
+
+\bibitem{vscode-tree}
+Microsoft.
+\newblock Visual Studio Code, \code{src/vs/editor/common/model/intervalTree.ts}
+  (method \code{acceptReplace}).
+\newblock \url{https://github.com/microsoft/vscode}. Read 3 December 2026 from
+  the default branch.
+
+\end{thebibliography}
+
+\end{document}

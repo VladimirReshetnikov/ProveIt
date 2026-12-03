@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.91in,top=.8in,bottom=.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array,tabularx,xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Affine equivalence in editable point sequences},pdfsubject={Data structures for exact affine matching and outlier registration},pdfauthor={OpenAI}}
+\definecolor{ink}{HTML}{183C48}
+\usepackage{titlesec}
+\titleformat{\section}{\large\sffamily\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{ink}}{}{0em}{}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\sffamily Affine equivalence in editable point sequences}\rhead{\small\sffamily December 2026}\cfoot{\small\thepage}
+\setlength{\headheight}{15pt}\setlength{\parindent}{0pt}\setlength{\parskip}{.43em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}\newcommand{\newt}{\mathsf{new}}
+\newcommand{\spanof}{\operatorname{span}}\newcommand{\ED}{\operatorname{ED}}
+\newcommand{\lcp}{\operatorname{lcp}}\newcommand{\lce}{\operatorname{lce}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\smalltitle}[1]{\textbf{#1.}\enspace}
+\begin{document}
+\thispagestyle{plain}
+{\color{ink}\sffamily\bfseries\fontsize{25}{29}\selectfont Affine equivalence in editable\\[2pt] point sequences\par}
+\vspace{.45em}
+{\large A canonical encoding with rank-bounded changes at a join}\par
+{\small Research manuscript \hfill December 3, 2026}\par
+\vspace{.35em}\hrule\vspace{.55em}
+\textbf{Abstract.}
+Two ordered samples have the same affine shape if one invertible affine map takes every point of the first to its partner in the second. We encode a sample by the coefficients of each point in the most recent independent frame of its past. On concatenating two samples, the number of code symbols that change is exactly the dimension of the intersection of their homogeneous spans. This identity yields persistent logarithmic-time edits and constant-time whole-version shape comparisons in fixed dimension, including for samples with repeated points or arbitrarily long low-rank stretches. The update bound matches a joint cell-probe lower bound. A deterministic static index answers arbitrary affine longest-common-extension queries in constant time and linear space. We also obtain bounded-outlier registration and a reduction of edits with interval recalibrations to ordinary edit distance, with sharp constants in both directions.
+\section{The query and its cost}
+A trajectory exporter may change its origin and mix coordinate axes midway through a recording. A versioned drawing may reuse a long stroke in a new frame. Given starting positions in two such tracks, how long do the samples agree under \emph{one} change of coordinates? Which correspondences prevent them from agreeing any further? The coordinates and the affine map are exact. Correspondences follow the supplied order.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule Operation in fixed dimension & Time \\ \midrule
+Split or join versions, splice an existing track, transform an interval & $O(\log H)$ w.h.p.\\
+Affine equality or longest matching prefix of two whole versions & $O(1)$ worst case\\
+Affine longest common extension from arbitrary version offsets & $O(\log H)$ w.h.p.\\
+Same offset query in a static, linear-space collection & $O(1)$ deterministic\\
+Minimum partition into $s$ aligned affine pieces (static) & $O(s+1)$ deterministic\\
+\bottomrule
+\end{tabularx}\end{center}
+Here $H$ accounts for both the lengths of the tracks and the history of operations. The dynamic results use the exact string collection of Gawrychowski et al.\ \cite{gkk}; randomness controls running time. A lazy coordinate rope followed by exact pointwise verification can inspect all $m$ points of an aligned interval. Our representation removes that scan even on a successful match. Section~\ref{sec:prior} discusses competing query models and the scope of this comparison.
+\newpage
+\section{A canonical sequence of dependencies}
+Fix a field $\F$ and $d\ge1$. A track $X=(x_0,\ldots,x_{n-1})$ has points in $\F^d$. Write $v_i=(x_i,1)\in\F^D$, $D=d+1$, $V(X)=\spanof\{v_i\}$, and $r(X)=\dim V(X)$. The empty track has rank zero. Write $X\sim Y$ if their lengths agree and $y_i=Mx_i+b$ for every $i$, with $M$ invertible. Every such map acts linearly on lifts and preserves the last coordinate.
+ 
+For a finite list of indexed vectors, its \emph{forward basis} scans from left to right and retains a vector exactly when it increases the span. Its \emph{backward basis} applies the same rule from right to left. Both remember the original indices. To encode position $i$, take the backward basis $B_i$ of $v_0,\ldots,v_{i-1}$. If $v_i$ is outside its span, put $E(X)_i=\newt$. Otherwise use the unique expansion
+\[
+  v_i=\sum_{j\in B_i} c_jv_j,\qquad
+  E(X)_i=\big((i-j,c_j): j\in B_i,\ c_j\ne0\big)
+\]
+in increasing order of backward distance. Each dependency is nonempty because the last coordinate is one, and its coefficients sum to one. Omitting zeros is essential when a basis gains older vectors. The $\newt$ positions are precisely the forward basis. Computing a prefix never depends on a future point.
+\begin{theorem}[Complete affine invariant]\label{th:complete}
+$E(X)=E(Y)$ if and only if $X\sim Y$. Consequently the literal longest common prefix of the codes equals the longest prefix admitting a single affine bijection.
+\end{theorem}
+\begin{proof}
+An affine bijection preserves independence, the two greedy index orders and all coefficients. Conversely, inductively map the span of the old lifts in $X$ isomorphically to the matching span in $Y$, sending all paired columns to one another. A shared dependency gives the required image by linearity. At a shared $\newt$ extend the map by sending the independent new column to its independent partner. The resulting isomorphism preserves the last-coordinate functional because every generating column has last coordinate one. For nonempty tracks, choose $x_0,y_0$ as origins. The induced bijection between the spans of $x_i-x_0$ and $y_i-y_0$ extends by basis completion to an invertible linear map of $\F^d$. Restoring the origins gives the desired affine map. Any affine bijection works for empty tracks. Apply the same argument to each prefix.
+\end{proof}
+\smalltitle{Example over $\F_7$} Let $A=(0,1)$ and $B=(3,3,5,3)$. In the table, $s:c$ denotes coefficient $c$ at backward distance $s$.
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+Point of $B$ & $3$ & $3$ & $5$ & $3$\\\midrule
+Code inside $B$ & $\newt$ & $1{:}1$ & $\newt$ & $2{:}1$\\
+Code after $A$ & $(1{:}3,2{:}5)$ & $1{:}1$ & $(1{:}2,3{:}6)$ & $2{:}1$\\\bottomrule
+\end{tabular}\end{center}
+The two $\newt$ symbols acquire coordinates. The copies still refer to earlier occurrences at the same distances. An arbitrary number of repeated $3$'s could precede the $5$, placing the second change arbitrarily far from the join.
+\newpage
+\section{Exactly what a cut changes}
+A useful feature of the backward basis is that an added left context is scanned last.
+\begin{theorem}[Join identity]\label{th:seam}
+With $\operatorname{Ham}$ denoting Hamming distance between equal-length token strings,
+\[
+\operatorname{Ham}\big(E(AB),E(A)E(B)\big)
+=r(A)+r(B)-r(AB)=\dim\big(V(A)\cap V(B)\big).
+\]
+All changed symbols come from forward-basis positions of $B$.
+\end{theorem}
+\begin{proof}
+At a position of $B$, the backward scan first examines precisely its preceding $B$-points, retaining their backward basis, then extends that list using $A$. If the point was dependent inside $B$, its old expansion extended by zero coefficients is the unique expansion in the larger basis. The surviving offsets are unchanged. If it was independent, its symbol either stays $\newt$ or becomes a dependency. The global forward scan encounters $r(AB)-r(A)$ new independent columns in $B$, compared with $r(B)$ in isolation. Subtraction and the dimension formula prove the identity.
+\end{proof}
+\begin{corollary}[Local decoding]\label{cor:reset}
+Inside a slice beginning at $s$, a raw token at $i\ge s$ becomes $\newt$ precisely when it already was $\newt$ or its largest nonzero backward distance exceeds $i-s$. In every other case it is copied literally. In particular, equal raw token runs at different positions describe affinely equivalent point slices.
+\end{corollary}
+\begin{proof}
+The local backward basis is the initial part of the global backward basis gathered before passing $s$. An expansion belongs to its span exactly when every coefficient on the later, older basis vectors vanishes. Equal runs are decoded with identical offsets from their respective left boundaries.
+\end{proof}
+\smalltitle{Why use the most recent frame?} Normalization to a fixed first frame also solves static whole-track equality. It can change a linear number of stored coefficients after one edit. Over $\F_5$ consider $(0,1,2,2,\ldots,2)$ and replace the first point by $3$. In the original frame $(0,1)$ every trailing $2$ has coordinates $(4,2)$. In the new frame $(3,1)$ it has coordinates $(3,3)$. An eager array of these coefficients rewrites every trailing entry. The example isolates a representation cost. More elaborate indexes can exploit structure in these edits.
+ 
+\smalltitle{Sharpness and empty cases} Two copies of the same full affine frame give $D$ changes. Transverse homogeneous spans give zero changes, and a constant nonempty right operand contributes at most one. The intersection in the theorem is a linear intersection of lifts. For example, parallel coordinate flats can share homogeneous directions even when their affine intersection is empty. Empty operands give zero on both sides.
+\newpage
+\section{The persistent index}
+A version stores two handles. The coordinate handle is a leaf-oriented, joinable balanced tree with subtree lengths, forward and backward bases, and a lazy affine tag. The second handle names the ordinary string $E(X)$ in a shared persistent dynamic-string collection.
+ 
+\smalltitle{Summary composition} To obtain the forward basis of a concatenation, scan the two forward summaries consecutively, shifting right indices. A locally skipped vector was already in the span of earlier local vectors, so it is skipped also with left context. Reverse the order for the backward summary. An affine tag transforms the stored points in both summaries, preserves their indices, and composes with the old tag. Path copying and pushing tags on descent preserve all old versions. Standard AVL joins cost proportional to the height difference plus one. Splitting rebuilds a single search path using joins, whose height differences telescope to $O(\log(n+2))$.
+ 
+\smalltitle{Join} For each forward-basis position $j$ of $B$, get the backward summary of $B[0:j]$ from the coordinate tree. Extend it by scanning the backward summary of $A$, using global offsets throughout. Solve for the lifted point $B_j$ in this basis, patch its token if dependent, then join the two token strings. A prefix summary takes one tree descent. A single token replacement takes a constant number of ordinary string splits and joins. At most $D$ candidates are examined, however far from the boundary they occur.
+ 
+\smalltitle{Split, splice and change of frame} Cut both handles at the same position. The left token handle is already canonical. In the right token handle set each of the right coordinate tree's forward-basis positions to $\newt$. Theorem~\ref{th:seam} proves this is sufficient. Splicing a retained track takes a constant number of splits and joins, including a splice from an unrelated version. To recalibrate an interval, isolate it, tag its coordinate root, reuse its entire token handle and rejoin. A whole-track recalibration needs just the tag change.
+ 
+\smalltitle{Cost model} For word-time bounds, fix $d$, use word-represented field elements with exact unit-cost arithmetic including division, and word-sized positions. A fixed finite field suffices. The algebraic statements also hold over $\mathbb Q$ and $\mathbb R$ with exact field operations. Rational bit complexity depends on coefficient growth. Let $H\ge2$ bound the maximum expanded length, total explicitly supplied symbols and number of public operations so far, including queries. For fixed $d$ the number of temporary handles is $O(H)$ and their total expanded length is polynomial in $H$. A word of $\Theta(\log H)$ bits, enlarged by a constant factor as needed, suffices when field elements fit. Token tuples receive collision-free integer IDs in a comparison dictionary with $O_d(\log H)$ insertion time. Initial tokens can be ranked in a batch.
+ 
+\begin{theorem}\label{th:dynamic}
+In this model, a split, concatenation, splice from a retained version, interval recalibration, or comparison of two arbitrary slices takes $O_d(\log H)$ time with high probability. Whole-handle affine equality and affine LCP take $O(1)$ worst-case time. The answers are exact.
+\end{theorem}
+\begin{proof}
+The preceding algorithms use $O(D)$ string edits and coordinate operations per split or join. For slices, isolate their self-contained codes before taking a literal LCP. Apply the persistent exact-string theorem of \cite{gkk}, with its Las Vegas restart convention for a fixed operation sequence. Empty handles are handled separately. The high-probability bound concerns runtime, including over a history under the backend's guarantees.
+\end{proof}
+\newpage
+\section{Cost refinements and static queries}
+\smalltitle{Space and dimension} For $n$ initial points, a streaming backward basis produces all tokens in $O_d(n)$ field operations. A bottom-up coordinate tree needs $O_d(n)$ words. With comparison-based symbol interning the combined initialization takes $O_d(n\log H)$ time and at most this much space, including the string backend. For $u$ further edits and slice queries, $O_d((n+u)\log H)$ words is a conservative high-probability bound from total construction time. Query-created handles are charged here. No space proportional to a product of version lengths is needed. If $d$ varies, incremental Gaussian elimination merges two summaries in $O(D^3)$ field operations. Examining $D$ potential repairs gives the conservative bound $O(D^4\log H)$ with $O(D)$-word tokens, allowing an identifier per tuple. These dimension-dependent bounds count unit-cost field operations and word accesses.
+ 
+\smalltitle{A matching joint lower bound} In the logarithmic-word cell-probe model, Theorem 7.1 of the full version of \cite{gkk} gives an $\Omega(\log h)$ amortized bound for at least one of split, concatenate and equality on dynamic ordinary strings of polynomial length and history size in $h$. Take a word-sized prime field large enough to label the hard instance's alphabet injectively. Fix $u\ne0$ and replace each letter $a$ by the three-point block $(0,u,a u)$. An affinity relating two nonempty encoded tracks fixes $0$ and $u$ and therefore fixes their line pointwise. Thus affine equality is ordinary equality. Splits at $3i$ and joins preserve the encoding, singleton construction has constant length, and discarded versions can be ignored. Sizes stay polynomial in $h$ and $\log H=O(\log h)$. This transfers the lower bound even in dimension one, for this family of fields. It bounds the maximum of the three costs and permits constant-time equality.
+ 
+\begin{theorem}[Static affine extension]\label{th:static}
+A static collection of nonempty tracks of total length $n$, in fixed dimension, admits $O_d(n)$ words of indexing and deterministic $O_d(n\log(n+2))$ preprocessing. An arbitrary bounded affine longest-common-extension query takes at most $D+1$ ordinary constant-time LCE queries and $O(D+1)$ extra word operations when tokens cache their largest distance.
+\end{theorem}
+\begin{proof}
+Encode each track separately, intern all tokens by sorting, concatenate the resulting integer strings, and build a suffix array, inverse ranks, adjacent LCPs and a constant-time range-minimum index. Cap every query at the two track ends or the requested limit. Prefix doubling with radix sorting takes $O(n\log(n+2))$ time. The adjacent LCPs can be formed by a linear scan in text order, reusing the preceding matched length minus one. The range minimum between two ranks is their literal LCE. Empty tracks may share an endpoint, with one offset word per track if empty handles are explicitly listed.
+ 
+Start with $h=0$. Jump over a common raw run using a literal LCE. At the first unequal tokens, test whether both decode to $\newt$ by Corollary~\ref{cor:reset}, using $h$ as the local offset. If so, advance by one and repeat. Otherwise return $h$. Identical raw tokens always decode identically. Unequal raw tokens can decode identically only by becoming $\newt$ on both sides. Each successful one-symbol advance consumes a distinct forward-basis position of the first slice, so there are at most $D$ such advances.
+\end{proof}
+\smalltitle{From the static proof to code} The implementation stores a monotone-stack bit mask at each position of a half-logarithmic block of LCP values. The lowest surviving bit inside a query interval gives its minimum position. A sparse table on complete-block minima uses $O((n/\log n)\log n)$ words. These two pieces implement the range-minimum bound, with no randomized comparisons.
+\newpage
+\section{Registration with missing or corrupted correspondences}
+Here $X$ and $Y$ are two equal-length, index-aligned slices. A common use of an indexed comparison is to recover the places where a model breaks down.
+ 
+\smalltitle{Fewest coordinate changes} Repeatedly take the longest affinely matching prefix, emit its endpoints and restart at the next position. A single pair always matches. To see optimality, take a minimum partition and move its first cut to the greedy cut, deleting any pieces consumed in full. Any leftover suffix of an old piece still matches with its old map. The new partition uses at most the old number of pieces. Induction proves optimality, giving $O_d((s+1)\log H)$ dynamic or $O_d(s+1)$ frozen time for $s$ pieces. A witness map for each piece follows from paired forward-basis points and ambient completion.
+ 
+\smalltitle{A small certificate of failure} Suppose an affine LCP stops just before position $h$ in both tracks. Let $J$ be the forward basis indices of the matched prefix. No affine bijection explains the pairs at $J\cup\{h\}$. Indeed, on the affine hull of the prefix the pairs at $J$ already force the images of every point. Any bijection satisfying these pairs and the next one would extend the match. Thus failure has a certificate with at most $d+2$ correspondences. If the query permits up to $k$ corrupted pairs, branch on which member of the certificate to delete from both tracks. Acceptance at an equal pair returns a set of outlier indices. This gives $O_d((d+2)^k\log H)$ time with the persistent backend.
+ 
+\begin{theorem}[Bounded outliers]\label{th:outliers}
+Let $r=r(X)$ for the queried source slice. After static indexing, one can decide whether a single invertible affinity explains all but $k$ pairs, and return the exceptional indices, in $O_d((k+1)^{r+1})$ time and with $O_d(n)$ index words. The corresponding persistent query costs $O_d((k+1)^{r+1}\log H)$ w.h.p. for fixed $d,k$; the operation-count bound in backend primitives holds for all $k$.
+\end{theorem}
+\begin{proof}
+Return all indices if $k\ge |X|$. Otherwise extract a forward basis of the remaining source points, remove its positions and repeat for $k+1$ rounds or until exhaustion. The union $S$ contains at most $r(k+1)$ positions. For any deletion set $Z$ of size at most $k$,
+\[
+ \spanof X_{S\setminus Z}=\spanof X_{[0,|X|)\setminus Z},
+\]
+where spans refer to lifts. Indeed, if any points are unsampled, all $k+1$ rounds ran and one of the disjoint bases avoids $Z$. Every unsampled point was present at that round and lies in its span. A true inlier basis therefore occurs among the subsets $J\subseteq S$ with $1\le |J|\le r$. Enumerate them, discarding choices for which the selected lifts on either side are dependent.
+ 
+Each remaining candidate prescribes an injective affine map $T$ from the affine hull of $X_J$ onto the affine hull of $Y_J$. Verify the candidate by finding its next violation up to $k+1$ times. A point outside its domain counts as a violation. For the actual inlier basis all inliers belong to the domain and pass this test. Conversely, any accepted partial map extends by basis completion to a global affine bijection on the retained pairs.
+\end{proof}
+\newpage
+\subsection{Implementing the bounded-outlier query}
+\smalltitle{Persistent verifier} Prepend the ordered source and target anchor frames $X_J,Y_J$ to the two remaining tails. Their affine LCP, less the frame length, gives the first index at which an extension becomes impossible. The first forward-basis index beyond the anchors on the source side gives the first index outside the candidate domain. The smaller of these two stopping offsets is the first violation, with both capped at the tail length. Skip it and restart on the remaining tails with the same anchors. Prefixing the anchors on every restart keeps one map fixed over the retained positions. Each jump and each removed sample costs $O_d(\log H)$, so the number of candidate subsets times $k+1$ gives the stated cost.
+ 
+\smalltitle{Static verifier} Store coordinates and the forward basis of each suffix. Construct these lists from right to left by prepending one point to the next suffix summary. Truncating at the right endpoint of a slice selects its forward basis. A peeled slice with $t$ deleted positions splits into at most $t+1$ ordinary intervals, whose summaries can be merged in order. Across $k+1$ rounds the sampling work is $O_d((k+1)^2)$, maintaining the holes in sorted order. This is within the bound since $r\ge1$ on nonempty inputs.
+ 
+To test a candidate in a tail, take its unrestricted affine LCP of length $h$. Some affine bijection $U$ explains these first $h$ positions. Check the candidate $T$ only on the at most $D$ forward-basis pairs of that prefix, in order. Until the first failing basis pair, every dependent pair lies in the already certified domain and $U$ agrees there with $T$. Thus the first failing basis pair, if any, is the first violation. If they all pass and the tail continues, the next position violates $T$ since otherwise a global extension of $T$ would also explain that position. This locates a violation in $O_d(1)$ time. At most $k+1$ jumps are needed per candidate. For fixed $k,d$, the static query bound is independent of the number of aligned points.
+ 
+\smalltitle{Interpretation} A long track lying on a line in three-space may determine the image of the line exactly, while leaving the action in normal directions unconstrained. Enumerating just full-dimensional frames would miss this case. The proof enumerates frames down to one point. It can also compare two versions of the same stroke when all but a few corresponding control points have been recalibrated consistently. In the supplied example, $x_i=(i,i^2)$ over $\F_{101}$ for $0\le i<16$. Apply $(a,b)\mapsto(2a+b+8,a+3b+1)$ and add one to the first output coordinate at indices 3 and 12. A one-outlier query fails and the two-outlier query returns exactly $\{3,12\}$. A predicate with a numerical tolerance would define a different registration problem.
+ 
+\section{Edits and interval recalibration}
+Allow four unit-cost operations on a track: insert, delete or substitute one point, or apply an invertible affine map to one contiguous interval. A global change of coordinates is free. Write $\delta(X,Y)$ for the minimum total cost. Equivalently take shortest-path distance on the affine orbits, with edges for single paid operations; conjugation by a global change transports interval actions, and point edits transport as well. This is a metric on orbits, and paid edits may overlap in arbitrary ways. Put $e(X,Y)=\ED(E(X),E(Y))$, using ordinary unit-cost insertions, deletions and substitutions of tokens.
+\newpage
+\begin{theorem}[Sharp distortion]\label{th:metric}
+For all tracks over any field, in every dimension $d\ge1$,
+\[
+                     \tfrac12\,\delta(X,Y)\ \le\ e(X,Y)\ \le\ 2(d+1)\,\delta(X,Y).
+\]
+Each constant is attained.
+\end{theorem}
+\begin{proof}
+A free global map fixes the full code. A point edit costs one ordinary token edit for the position in question, followed by at most $D$ substitutions in the common suffix. Indeed, only the forward-basis positions of the suffix can differ between two left contexts. Backward distances inside the suffix are unaffected by a shift of its starting position. For an interval action, decompose the track as $AMB$. The prefix $A$ is unchanged. The isolated middle has the same code and the same forward-basis indices before and after transformation. Thus only its at most $D$ forward-basis positions can differ in context. The same observation costs at most $D$ further substitutions in $B$. Since $D+1\le 2D$, the triangle inequality gives the upper bound.
+ 
+For the reverse bound, take an optimal token alignment with $e$ edits. Its unchanged pairs form at most $e+1$ maximal matching runs. For each nonempty run Corollary~\ref{cor:reset} supplies a single affine bijection between its paired point runs. Use one such bijection globally for free. On each remaining run apply its map composed with the inverse of that global map. These source intervals are disjoint. At most $e$ interval actions suffice. Now perform the at most $e$ point edits from the alignment. This works even with no matching run. Hence $\delta\le 2e$.
+ 
+For upper sharpness choose an ordered full affine frame $F$ of length $D$ and a translation $t$ by a nonzero vector. Compare $X=FFF$ and $Y=F\,t(F)\,F$. In $X$ the first $D$ tokens are $\newt$, and all $2D$ later tokens equal $c=((D,1))$ since each preceding window of $D$ is a cyclic ordering of the frame. In $Y$ the points $D$ apart differ on both transitions, so token $c$ never occurs. One ordinary edit changes its count by at most one. Thus $e=2D$ and $\delta=1$.
+ 
+For lower sharpness take $X=(0,0,0)$ and $Y=(0,0,u,u)$ with $u\ne0$. Their codes are $(\newt,a,a)$ and $(\newt,a,\newt,a)$ for $a=((1,1))$, giving $e=1$. A single paid edit would have to insert one point, leaving three equal points. No representative of $Y$ has three. An insertion and a substitution suffice, giving $\delta=2$.
+\end{proof}
+\smalltitle{A consequence of the theorem catalog} Assume ProveIt's web entry OpenAI~121.1 \cite{openai121}. For fixed rational $0<\varepsilon<1$, it computes an upper estimate $\widehat e\le(1+\varepsilon)e$ with probability at least $2/3$ in worst-case expected time $N^{1+o(1)}$ on explicit integer-symbol strings of total length $N$. Its success event includes $e\le\widehat e$. In fixed dimension, sort the tokens from both tracks together and relabel them in $[1,N]$ in $O_d(N\log(N+2))$ time. Under the word-field assumptions of the index this fits the time budget. Returning $2\widehat e$ yields
+\[
+    \delta\le2\widehat e\le4(d+1)(1+\varepsilon)\,\delta .
+\]
+Equal orbits give zero deterministically. This is a distance estimate. The persistent data structure and the sharp inequalities were proved independently of the catalog assumption.
+\newpage
+\section{Comparison, verification, and further questions}\label{sec:prior}
+\smalltitle{Prior work} Baker's predecessor encoding \cite{baker} records previous occurrences for matching under consistent renaming. Restriction to substrings also underlies the general framework for substring-consistent equivalences \cite{scer}. Our local decoding rule fits this tradition. The coordinates of a point on its backward greedy basis give both a complete affine invariant and an exact formula for the effect of a join. Scalar shift-and-scale matching has efficient static all-alignments algorithms, including with wildcards \cite{butman}. Ch\'avez et al.\ investigate affine matching of polygon collections \cite{polygons}. Olsson, Enqvist and Kahl study largest consistent correspondence sets in a geometric tolerance model \cite{registration}. Our outlier theorem concerns exact queries in preindexed subtracks. Muthukrishnan and \c Sahinalp \cite{blocks} consider numerical transformations on blocks and use ratios of scalar differences for scale-invariant parsing. Their nearest-neighbor problem and operation set differ from the orbit metric in Theorem~\ref{th:metric}.
+ 
+\smalltitle{The supplied designs} Durable7 provides persistent collections and motivates sharing old versions \cite{durable}. ProveIt's Acted Persistent Finger Tree already implements lazy interval actions. Its Content-Defined Fingerprint Rope compares literal strings via fingerprints. OrbitRope evaluates offset correlations of dictionary fragments under actions, and the static substring Hamming oracles count literal disagreements \cite{design}. An affine recalibration can change every raw coordinate and leave our entire code unchanged. None of those interfaces directly answers exact equality under an unknown invertible affine map. A possible Monte Carlo comparison stores positional polynomial hashes of coordinates, determines a candidate map on a basis and tests the transformed hash. Its agreement test can collide. The exact backend here also supplies the first failure position without a binary search. Our asymptotic improvement is over explicit normalization and scan-based exact comparisons with edits. Literature review and the joint lower bound establish the scope of the result; historical priority for the entire interface remains open.
+ 
+\smalltitle{Reproducible evidence} The archive includes a prime-field implementation with two persistent AVL trees. Edits perform the sparse repairs of the proof. For dynamic LCP the reference scans exact tokens. The fast dynamic-string component is a published theoretical backend. The frozen implementation includes suffix sorting, LCP construction and word-block range minima, and realizes the stated static query bound. Exhaustive tests over $\F_3$ in one dimension and $\F_2^2$ covered 705 words and 3,598 cut positions. An independent group-action oracle checked shape classes. Further tests exercised 720 branching edits and 165,520 frozen offset queries. For the metric, breadth-first search compared 7,474 ordered pairs of affine orbits to exact token edit distance. For endpoints of length at most $L$, point edits give $\delta\le L$ and visiting length $P$ costs at least $2P-2L$ indels. Thus a length cap of $\lfloor3L/2\rfloor$ preserves a shortest path. Reproduction commands and outlier tests are listed in the README.
+ 
+\smalltitle{Further research questions} Can the exponential dependence on $r$ in basis enumeration be reduced while keeping outlier-query time independent of track length? Can comparable recourse and exact comparisons be obtained for projective transformations, whose homogeneous scale may vary at each position? For the interval-edit metric, is there a different embedding whose distortion is independent of dimension? The extremal examples in Theorem~\ref{th:metric} settle this question only for the present encoding.
+\newpage
+\section*{Timing the static query}
+The scalar benchmark draws 16,384 samples over $\F_{1009}$ and places a recalibrated copy after a 19-sample prefix in a second track. It requests the affine LCP of 256 pairs of matching windows at each length. The direct scan fits an unknown scale and offset from the first two distinct source values and verifies the rest. The frozen index handles the same queries. Numbers are median microseconds per query across seven batches on one x86-64 Python 3.12 run.
+\begin{center}
+\begin{tabular}{@{}rrr@{}}\toprule
+Window length & Direct scan ($\mu$s) & Frozen index ($\mu$s)\\\midrule
+128 & 11.14 & 0.93\\
+1,024 & 93.66 & 0.94\\
+8,192 & 767.60 & 0.95\\\bottomrule
+\end{tabular}
+\end{center}
+Building the index for both tracks, including tokenization, took 1.474 seconds. The table isolates the workload of repeatedly confirming long matches. An early disagreement shortens the direct scan, and a one-off query has to absorb the build cost. The archive includes the seed, code and recorded output.
+
+\begin{thebibliography}{10}\small
+\bibitem{gkk} P. Gawrychowski, A. Karczmarz, T. Kociumaka, J. Łącki, and P. Sankowski.
+Optimal dynamic strings. SODA, 2018. \href{https://doi.org/10.1137/1.9781611975031.99}{Proceedings}.
+\href{https://arxiv.org/abs/1511.02612}{Full paper}, especially Sections 6--8 and Appendix A.
+\bibitem{baker} B. S. Baker. Parameterized pattern matching: algorithms and applications. \emph{Journal of Computer and System Sciences} 52, 1996. \href{https://www.sciencedirect.com/science/article/pii/S0022000096900033}{Article}.
+\bibitem{scer} Y. Matsuoka, T. Aoki, S. Inenaga, H. Bannai, and M. Takeda. Generalized pattern matching and periodicity under substring consistent equivalence relations. \emph{Theoretical Computer Science}, 2016. \href{https://doi.org/10.1016/j.tcs.2016.02.017}{Article}.
+\bibitem{butman} A. Butman, P. Clifford, R. Clifford, M. Jalsenius, N. Lewenstein, B. Porat, E. Porat, and B. Sach. Pattern matching under polynomial transformation. \emph{SIAM Journal on Computing} 42, 2013. \href{https://doi.org/10.1137/110853327}{Article}.
+\bibitem{polygons} E. Ch\'avez, A. C. Ch\'avez C\'aliz, and J. L. L\'opez-L\'opez. Affine invariants of generalized polygons and matching under affine transformations. \emph{Computational Geometry} 58 (2016), 60--69. \href{https://www.sciencedirect.com/science/article/pii/S0925772116300621}{Article}.
+\bibitem{registration} C. Olsson, O. Enqvist, and F. Kahl. A polynomial-time bound for matching and registration with outliers. CVPR, 2008. \href{https://iacl.ece.jhu.edu/proceedings/cvpr2008/papers/417.pdf}{Paper}.
+\bibitem{blocks} S. Muthukrishnan and S. C. \c Sahinalp. Approximate nearest neighbors and sequence comparison with block operations. STOC, 2000. \href{https://doi.org/10.1145/335305.335353}{Proceedings}.
+\bibitem{durable} V. Reshetnikov, \emph{Durable7}, persistent collections and authenticated structures. \href{https://github.com/VladimirReshetnikov/Durable7}{Repository}.
+\bibitem{design} V. Reshetnikov, \emph{ProveIt}, data structure designs. See the persistent collections, inner-product indexes, and substring Hamming oracle papers. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}{Design catalog}.
+\bibitem{openai121} \emph{An Almost-Linear Approximation Scheme for Edit Distance}, September 2026. ProveIt, web theorem catalog, family 121, statement 121.1. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/121-almost-linear-approximation-of-edit}{Catalog entry}.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/An-Almost-Linear-Approximation-Scheme-for-Edit-Distance-September-24-2026}{Pinned source}.
+\end{thebibliography}
+\end{document}

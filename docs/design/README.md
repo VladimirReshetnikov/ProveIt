@@ -35,11 +35,12 @@ these designs.
 | [`weighted-product-indexes/`](weighted-product-indexes/) | entries of A·diag(w)·B and pairwise vector statistics under updates | 3 |
 | [`polynomial-products/`](polynomial-products/) | coefficients of products of persistent polynomials, group-algebra elements and linear factors | 3 |
 | [`quantile-indexes/`](quantile-indexes/) | quantiles and range queries over all pairwise sums or two-edge paths | 2 |
-| [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions, modes and set intersections over ranges of persistent arrays | 7 |
-| [`persistent-collections/`](persistent-collections/) | persistent sequences, strings, interval sets and priority search queues with richer operations than the classical structures they extend | 4 |
+| [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions, modes and set intersections over ranges of persistent arrays | 8 |
+| [`persistent-collections/`](persistent-collections/) | persistent sequences, strings, interval sets, interval maps over an edited line, and priority search queues, with richer operations than the classical structures they extend | 5 |
 | [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability, partition counts and marginals over a tree under factor or clause edits | 3 |
 | [`subgraph-counting/`](subgraph-counting/) | four-clique and four-cycle counts of a graph under persistent edge edits | 2 |
-| [`string-indexes/`](string-indexes/) | comparisons between substrings or windows of fixed texts | 2 |
+| [`string-indexes/`](string-indexes/) | comparisons between substrings, windows or point sequences, exactly or up to an affine map | 3 |
+| [`distance-indexes/`](distance-indexes/) | exact shortest-path distances and betweenness scores in fixed graphs and tree products | 2 |
 
 ## Linear algebra
 
@@ -246,7 +247,7 @@ or pairwise statistics between mutable vectors. All three assume AF-F14.
 
 ## Range-query indexes
 
-All seven answer aggregate queries between ranges of a fixed-length array
+All eight answer aggregate queries between ranges of a fixed-length array
 under point assignments, on persistent version histories. The two ForkJoin
 documents are different designs with the same name. BranchOrder and
 BranchOrderJoin solve the same range-order problem with the same full-batch
@@ -305,6 +306,19 @@ exponent, by different rebuilding identities.
   - O(n^(3/4)) amortized updates and O(n^(3/4)·log n) worst-case queries.
   - Purely combinatorial and unconditional: no fast matrix multiplication
     and no imported theorem.
+- [`forkdistinct_research_2026-12-03/`](range-query-indexes/forkdistinct_research_2026-12-03/paper.tex):
+  **ForkDistinct**, frequency-threshold range intersections: the number of
+  distinct keys shared by two ranges of two versions, each with its own
+  minimum frequency. Also supports key-interval restriction, rank selection
+  and clipped multiset intersection.
+  - A local predecessor-layer difference turns the nonlinear threshold
+    predicate into a signed vector sum.
+  - Unconditionally: Õ(√N) amortized assignments, Õ(√N) worst-case
+    queries and Õ(N) space, for a fixed frequency cap.
+  - A real-time variant reaches O(N^(η+ε)) worst case for edits and queries,
+    with η = (5+2√11)/19 ≈ 0.6123, under the rectangular exponents.
+    Exponent 13/21 follows from the square exponent alone, and 2/3 from an
+    elementary variant.
 - [`branchorder_research_2026-12-03/`](range-query-indexes/branchorder_research_2026-12-03/paper.tex):
   **BranchOrder**, persistent range-order statistics with atomic bulk
   patches.
@@ -320,7 +334,7 @@ exponent, by different rebuilding identities.
 ## Persistent collections
 
 These extend classical persistent structures from the Durable7 suite with
-operations those structures lack. All four are unconditional (they import
+operations those structures lack. All five are unconditional (they import
 no theorem) and include tested reference implementations.
 
 - [`acted_persistent_finger_tree/`](persistent-collections/acted_persistent_finger_tree/paper/apft_paper.tex):
@@ -341,6 +355,18 @@ no theorem) and include tested reference implementations.
   - O(log n) worst-case insertion, deletion, stabbing, windowed Klee
     measure, peak overlap, longest free gap and first-fit slot search.
   - O(1) global aggregates.
+- [`elastic-interval-map/`](persistent-collections/elastic-interval-map/paper/elastic-interval-map.tex):
+  the **elastic interval map**, a persistent interval set on a coordinate
+  line that is itself edited, as in text editors, spreadsheets, genome
+  browsers and timelines.
+  - Opening or closing a gap costs O(log n) worst case, however many
+    intervals straddle the edit (interval trees pay Ω(s) for s straddlers).
+  - Interval insertion and removal cost O(log n) plus order-maintenance
+    insertions. Stabbing and overlap queries report k answers in
+    O(log n + k).
+  - The key observation: a coordinate edit changes distances but no order
+    among endpoints. Distances are stored as path-local gaps, and order as
+    handles in an order-maintenance arena.
 - [`monotone_psq/`](persistent-collections/monotone_psq/paper/monotone_psq_paper.tex):
   the **Persistent Monotone-Action Priority Search Queue** (MonotonePSQ),
   which unifies Durable7's keyed priority search queue with its
@@ -398,8 +424,22 @@ edge edits applied to any retained version.
 
 ## String indexes
 
-Both index a static text and compare substrings or windows chosen at query
-time.
+These compare substrings, windows or editable point sequences chosen at query
+time, exactly or up to an affine change of frame.
+
+- [`affine_tracks/`](string-indexes/affine_tracks/affine_tracks.tex):
+  **affine equivalence in editable point sequences**: do two samples have
+  the same shape up to one invertible affine map?
+  - Each point is encoded by its coefficients in the most recent
+    independent frame of its past. Concatenation changes exactly as many
+    code symbols as the dimension of the intersection of the two
+    homogeneous spans.
+  - Persistent O(log) edits and O(1) whole-version shape comparison in fixed
+    dimension. The edit bound matches a cell-probe lower bound.
+  - A static index answers affine longest-common-extension queries in O(1)
+    with linear space. Bounded-outlier registration is also supported.
+  - The core is unconditional. One consequence uses the catalogued
+    almost-linear edit-distance approximation (OpenAI 121.1).
 
 - [`substring_hamming_oracles/`](string-indexes/substring_hamming_oracles/paper.tex):
   **exact Hamming distance oracles for arbitrary substrings** of two fixed
@@ -417,3 +457,28 @@ time.
   - With AF-F14: Õ(n²/t^(937/437)) preprocessing and Õ(t) queries for
     t = n^τ, 0 < τ ≤ 437/18437. Majdoddin's refinement (AF-F12) gives the
     denominator exponent 898/403.
+
+## Distance indexes
+
+Both preprocess fixed weighted structures so that exact shortest-path
+quantities can be queried below the cost of recomputing them.
+
+- [`geodesic_group_index/`](distance-indexes/geodesic_group_index/geodesic_group_index.tex):
+  **subcubic queries for exact group betweenness**: the fraction of
+  shortest-path traffic, under arbitrary demands, that visits a query set
+  of k vertices. All k leave-one-out scores come at the same cost.
+  - A finite inverse in the distance algebra sums ordered chains of marks
+    without counting a path twice.
+  - For positive polynomial integer lengths: O(k^2.9981532·polylog n)
+    deterministic queries with the catalogued weighted-equality algorithm
+    (AF-F16). Õ(k^2.999773929) holds for positive real lengths. The
+    classical bound is O(k³).
+- [`tree_distance_oracles/`](distance-indexes/tree_distance_oracles/tree_distance_oracles.tex):
+  **exact distance queries in products of weighted trees**: each record
+  names one vertex in each of d trees, and a query returns the summed tree
+  distance between two stored records.
+  - A tree-distance matrix factors as rank O(B) plus a correction with
+    O(N²/B) entries. The factorization is unconditional.
+  - With AF-F14, for 2 ≤ d ≤ N^(1/40): O(N²/d^0.06) words and O(d^0.424)
+    worst-case queries. The same index answers exact tree-transport queries
+    between stored histograms.

@@ -1,0 +1,343 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.93in,top=.82in,bottom=.88in,headheight=14pt,headsep=15pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,graphicx,tikz}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{RGB}{30,52,74}
+\definecolor{accent}{RGB}{0,103,101}
+\definecolor{light}{RGB}{236,245,243}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textsf{\textcolor{ink}{Geodesic group queries}}}
+\fancyhead[R]{\small\textsf{\textcolor{ink}{Algorithms and data structures}}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.2pt plus 1pt minus .5pt}
+\setlength{\abovedisplayskip}{6pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\st}{\mathbin{\star}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Ot}{\widetilde O}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\Prv}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/a850e03ac428f8e55afcbb0c75592216d53f553c/#1}{#2}}
+\hypersetup{pdftitle={Subcubic queries for exact group betweenness},pdfauthor={OpenAI}}
+\begin{document}
+\thispagestyle{plain}
+{\small\sffamily\bfseries\color{accent} RESEARCH NOTE \hfill DECEMBER 3, 2026}
+\vspace{9pt}\hrule height .5pt\vspace{14pt}
+{\LARGE\bfseries\color{ink} Subcubic queries for exact group betweenness\par}
+\vspace{3pt}
+{\large An all-pairs index for shortest paths through marked vertices\par}
+\vspace{8pt}
+
+\textbf{Abstract.}
+Given a fixed graph and a query set of $k$ vertices, what fraction of shortest-path traffic visits the set? We give a quadratic-space index for the exact score, with arbitrary traffic demands, and compute the score after removing each of the $k$ vertices in the same asymptotic time. The index stores the contribution of the part of a path outside its first and last selected marks. Inside the query set, a finite inverse in the distance algebra sums ordered chains of marks without counting a path twice.
+
+For positive polynomial integer lengths, the deterministic query uses
+$O(k^{2.9981532}\operatorname{polylog} n)$ operations under the catalogued weighted equality algorithm. A second deterministic bound of $\Ot(k^{2.999773929})$ depends only on the group size and permits positive real lengths. The classical exact comparison costs $O(k^3)$ operations. Exact rational arithmetic and word-sized modular computation have distinct cost guarantees. A separate construction uses ordinary matrix multiplication whenever $p$ supplied distance potentials certify the metric. It gives $O(p k^{\log_2 7})$ exact arithmetic operations by Strassen alone, including on fixed-dimensional rectangular grids of arbitrary diameter.
+
+\section{The query and its cost}
+
+Let $G$ be a directed graph on $n$ vertices with positive edge lengths. Write $\sigma_{st}$ for the number of shortest directed paths from $s$ to $t$. Set a demand $b_{st}$ for each reachable ordered pair with $s\ne t$. The endpoint-excluding group score is
+\[
+ {\cal B}(S)=\sum_{\substack{s,t\notin S\\s\ne t,\ \sigma_{st}>0}}
+ b_{st}\,
+ \frac{\#\{P:s\leadsto t\text{ shortest},\ V(P)\cap S\ne\varnothing\}}{\sigma_{st}} .
+\]
+For the endpoint-inclusive convention remove the restriction $s,t\notin S$. Unit demands give the usual unnormalized group score for ordered pairs. In a symmetric undirected instance division by two gives the unordered sum.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular}{@{}p{.41\linewidth}p{.25\linewidth}p{.25\linewidth}@{}}
+\toprule
+Index or setting & Build & One exact group query\\
+\midrule
+Puzis--Elovici--Dolev \cite{ped,brandes} & $O(n^3)$ & $O(k^3)$\\
+Polynomial integer lengths, AF-F16 & $\Ot(n^\alpha)$ & $O(k^\alpha\operatorname{polylog}n)$\\
+Positive real lengths, AF-F16 and C11 & $\Ot(n^\beta)$ & $\Ot(k^\beta)$\\
+Supplied cover by $p$ potentials, Strassen & $O(p n^{\log_2 7})$ & $O(p k^{\log_2 7})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $\alpha=2.9981532$ and $\beta=2.999773929$. Bounds use $k+1$ for empty sets. The first three rows retain $O(n^2)$ scalar or distance cells. The last also retains the $p$ potentials in $O(pn)$ cells. The comparison counts scalar operations for exact rational scores. A rational can occupy many machine words.
+
+\newpage
+\section{The distance algebra and the stored response}
+
+Separate a length $\ell_e>0$, which determines shortest paths, from a coefficient $x_e$ in a commutative ring $R$, which determines the mass of a path. Define
+\[
+ D_{ij}=\dist(i,j),\qquad Z_{ij}=\sum_{P:i\leadsto j\ {\rm shortest}}\ \prod_{e\in P}x_e .
+\]
+On the diagonal $D_{ii}=0$ and $Z_{ii}=1$ for the empty path. An unreachable pair has $D_{ij}=\infty$ and $Z_{ij}=0$. For a fixed matrix $W$ let $F=\sum W_{st}Z_{st}$. To obtain rational betweenness take $R=\Q$, set all $x_e=1$, and put $W_{st}=b_{st}/\sigma_{st}$ for reachable distinct pairs and zero elsewhere. For general $W$ the straight mass query allows diagonal demands as well.
+
+For each $i\in S$ the query supplies a multiplier $1+\delta_i$. We evaluate
+\begin{equation}
+ F_S(\delta)=\sum_{s,t}W_{st}
+ \sum_{P:s\leadsto t\ {\rm shortest}} \ \prod_{e\in P}x_e
+ \prod_{i\in S\cap V(P)}(1+\delta_i).
+ \label{eq:objective}
+\end{equation}
+A mark at an endpoint counts once. Setting every $\delta_i=-1$ gives the mass avoiding $S$. Fractional multipliers can describe the probability that a path passes every selected inspection point undetected, under independent inspections. The lengths and paths are held fixed throughout a query.
+
+On matrices supported on reachable ordered pairs, use the distance algebra of Asao and Ivanov \cite{asao},
+\begin{equation}
+ (A\st B)_{ij}=
+ \sum_{h:\ D_{ih}+D_{hj}=D_{ij}<\infty}A_{ih}B_{hj}.
+ \label{eq:product}
+\end{equation}
+The identity is the ordinary diagonal identity. The product is associative. Indeed, a contribution indexed by $i,h,u,j$ survives either bracketing exactly when the three finite segment lengths sum to $D_{ij}$. The triangle inequality forces each intermediate equality. Any surviving chain with distinct consecutive vertices has strictly increasing distance from its initial vertex, so it has no repeated vertex. These arguments apply after restricting the index set to $S$ and retaining the distances measured in $G$. Paths between consecutive marks can pass through vertices outside $S$.
+
+For a pair $(i,j)$, store the total contribution of a prefix ending at $i$ and a suffix starting at $j$ that could be joined by a shortest $i$--$j$ segment:
+\begin{equation}
+ H_{ij}=
+ \sum_{\substack{s,t:\ D_{si}+D_{ij}+D_{jt}=D_{st}<\infty}}
+ W_{st}Z_{si}Z_{jt}.
+ \label{eq:H}
+\end{equation}
+The summand omits the mass of the middle segment. In particular $H_{ij}$ is meaningful even when $Z_{ij}=0$ by cancellation. Write $\ip{A}{B}=\sum_{ij}A_{ij}B_{ij}$, a bilinear pairing. For every supported matrix $X$,
+\begin{equation}
+ \ip{H}{X}=\ip{W}{Z\st X\st Z}.
+ \label{eq:adjoint}
+\end{equation}
+Expansion on both sides proves the identity. The retained index consists of $D,Z,H,W$, the number $F$, and the row and column sums of $B_{st}=W_{st}Z_{st}$. Section~\ref{sec:build} gives a construction that avoids enumerating the four indices in \eqref{eq:H}.
+
+\newpage
+\section{Compressing a query to its marked vertices}
+
+In the restricted algebra on $S$ put $K_{ij}=Z_{ij}$ for $i\ne j$ and $K_{ii}=0$. Set $\Delta=\diag(\delta_i:i\in S)$. Matrix products and powers in this section use $\st$. Define
+\begin{equation}
+ C=\Delta\st (I-K\st\Delta)^{-1}
+   =\Delta\st\sum_{r=0}^{k-1}(K\st\Delta)^{\st r}.
+ \label{eq:C}
+\end{equation}
+A product of $k$ strict segments vanishes in a $k$-vertex restriction, so this inverse exists over every commutative ring. In particular it exists when a multiplier is zero.
+
+\begin{theorem}[Marked-vertex response]\label{thm:main}
+For all demands, arc coefficients and query multipliers,
+\[
+                     F_S(\delta)=F+\ip{H|_{S\times S}}{C}.
+\]
+If one product in the restricted distance algebra costs $T(k)\ge k^2$, the mass and all $k$ values obtained by individually resetting a multiplier to one cost $O(T(k)\log(2+k))$ operations, provided product evaluation uses a coefficient-independent arithmetic program. The retained index occupies $O(n^2)$ cells between queries.
+\end{theorem}
+\begin{proof}
+Expand the last product in \eqref{eq:objective} as a sum over subsequences of selected vertices of the path. The empty choice contributes $F$. In a nonempty choice, the path order uniquely specifies a tuple $v_0,\ldots,v_r$ of different vertices. Split the path at these vertices. Each segment is geodesic. Conversely, whenever the sum of the segment distances is $D_{st}$, independent shortest paths between successive split points concatenate to a shortest walk. Positivity makes this walk simple. This is a bijection, including the cases $v_0=s$, $v_r=t$, and $r=0$. A segment is allowed to contain other marked vertices that were left unselected in this particular term of the expansion.
+
+Summing the interior segments and their $\delta$ factors gives the $r$th summand of \eqref{eq:C}. Summing the exterior segments gives $H_{v_0v_r}$. This proves the scalar identity. To evaluate the inverse, initialize $P=K\st\Delta$, $Y=I$. Replace $(P,Y)$ by $(P\st P,Y+P\st Y)$, using the old values in both components, until the covered number of powers is at least $k$. Then $C=\Delta\st Y$.
+
+Every term of \eqref{eq:objective} is multilinear in the marks. Consequently
+\[
+ F_{S\setminus\{v\}}=F_S(\delta)-\delta_v\,\partial_{\delta_v}F_S(\delta).
+\]
+Reverse accumulation computes all these partials in a constant multiple of the arithmetic-program length \cite{bs}. An addition sends its adjoint to both inputs and a multiplication sends it to each input times the other input. The distance tests and memory addresses are fixed once the group and distances are known.
+\end{proof}
+
+\textbf{Endpoint conventions.}
+Let $r_v,c_v$ be the row and column sums of $B$. The full baseline mass with both endpoints outside $S$ is
+\[
+ T(S)=F-\sum_{v\in S}(r_v+c_v)+\sum_{i,j\in S}B_{ij}.
+\]
+The outside-endpoint score is $T(S)-F_S(-\mathbf1)$ since every avoiding path already has both endpoints outside. The inclusive score is $F-F_S(-\mathbf1)$. For all one-member removals together, compute the row and column sums of $B|_{S\times S}$ once. The correction to $T(S)$ upon removing $v$ is $r_v+c_v+B_{vv}-\sum_{j\in S}(B_{vj}+B_{jv})$. Thus endpoint correction adds $O(k^2)$ work in total.
+
+\newpage
+\section{Building the index and evaluating products}\label{sec:build}
+
+Let $P(x)$ bound a product \eqref{eq:product} on $x$ indices. Given $D$, form a matrix $E$ whose $(i,j)$ entry sums the coefficients of arcs $i\to j$ whose length equals $D_{ij}$. A geodesic decomposes uniquely into its edges. Therefore
+\[
+                  Z=I+E+E^{\st2}+\cdots+E^{\st(n-1)} .
+\]
+Use the doubling algorithm above. For $H$, form the scalar program $X\mapsto\ip{W}{Z\st X\st Z}$. Its derivative in $X_{ij}$ is $H_{ij}$ by \eqref{eq:adjoint}. One reverse pass through its two products gives all entries at once. This build takes $O(P(n)\log(2+n))$ operations in addition to distances. Discard temporary program tapes and lookup tables after the build. The quadratic space bound describes the stored index. A reverse pass can temporarily store a tape proportional to its running time.
+
+\subsection*{Polynomial integer lengths}
+
+The ProveIt weighted-threshold theorem \cite{weight} gives, with $\alpha=2.9981532$, a deterministic $\Ot(r^\alpha)$ algorithm for
+\[
+ \mathrm{Eq}_{ij}=\sum_{h:A_{ih}+B_{hj}=T_{ij}} U_{ih}V_{hj}
+\]
+on $r\times r$ polynomially bounded integer arrays. Its optimal-path theorem supplies all distances for positive polynomial-in-$n$ integer lengths within the same build bound. Taking costs $A=B=T=D$ implements \eqref{eq:product}. Missing entries have zero labels and unreachable outputs are zeroed. The control part of each product ignores all path coefficients and multipliers.
+
+\begin{lemma}[Coefficient lift and distance size]\label{lem:lift}
+For costs of $L$ bits and $r\ge2$, the weighted equality construction uses
+$O(r^\alpha (1+L)\operatorname{polylog}(2+r))$ coefficient-ring and control operations, with cost keys occupying a constant number of $O(L+\log r)$-bit words.
+\end{lemma}
+\begin{proof}
+In the pivot computation of \cite{weight}, block length $d=\lfloor r^{.027}\rfloor$ and a prime in $[d/2,d]$ determine which triples are scanned for true witnesses. A nonzero cost discrepancy has $O(1+L/\log d)$ prime factors in that interval. Averaging over its $\Omega(d/\log d)$ primes gives $O(r^3(L+\log d)/d)$ false triples for the chosen prime. This replaces the original $O(r^3\log r/d)$ estimate. Sorting, residue computations and equality tests use the cost keys, irrespective of coefficient size. Constant small $d$ is handled by direct evaluation.
+
+In the aggregation stage of \cite{weight}, light matches contribute individual products $U_{ih}V_{hj}$. For frequent matches the coefficient arrays enter only through selected thin matrix products. In the construction of Alman and Vassilevska Williams \cite[\S4.3, Theorem 30]{av}, each encoding is a signed linear form, each leaf multiplies a left and a right encoding, and each stored box or output is a sum. Indices depend on position and shape. Thus each output is an integer-coefficient bilinear polynomial. Correctness on pairs of standard basis inputs determines every coefficient, so the same program computes the product over $R$. Its query and build operation counts carry over. This also justifies reverse accumulation over the coefficient part of the product.
+\end{proof}
+
+For graph distances $L=O(\log n)$ this gives the integer row of the table on page 1. For every fixed $\varepsilon>0$ and $k\ge n^\varepsilon$ all logarithms can be taken in $k$. Over $\Q$ the complexity counts rational operations. For unnormalized demands over $\Z/m\Z$, $2\le m\le n^{O(1)}$, it is a word-RAM bound. Modular normalization requires each divisor used to be a unit. Exact rational normalization uses ordinary division during the build.
+
+\newpage
+\section{A group-size bound for arbitrary positive lengths}\label{sec:real}
+
+A restricted query can involve distances much larger than any polynomial in $k$, even on a long unweighted path. We give a magnitude-independent construction of the pivot certificates needed for \eqref{eq:product}. Its input consists of a directed distance table on $r$ indices, coefficient arrays, and the reachability mask. We count exact addition, subtraction and comparison of distance keys alongside coefficient operations and ordinary control. Indexing an entry of the full, retained graph table uses one address operation. The restricted algebra is built from $O(r^2)$ such reads.
+
+\begin{lemma}[Minimizers give tight pivots]\label{lem:tiles}
+Assume a deterministic square min-plus product with an attaining index costs $O(t^{3-\eta})$ on finite real inputs. For middle blocks of length $d$, a certificate supplying one tight pivot per pair and block whenever it exists costs $O(r^3d^{-\eta}+r^3/d)$ for $1\le d\le r$.
+\end{lemma}
+\begin{proof}
+Partition each of the three axes into blocks of length $d$. For each triple of blocks $(I,J,K')$, compute
+$\min_{h\in J}(D_{ih}+D_{hj})$ and an attaining $h$ for $i\in I,j\in K'$. A tight pivot exists exactly when this minimum equals finite $D_{ij}$, since every finite candidate is at least $D_{ij}$. Replace infinity and padding costs by $2M+1$, where $M$ is the maximum finite distance in the restriction, taking $M=0$ if necessary. Costs are nonnegative, so a padded candidate cannot equal a finite target. There are $O((r/d)^3)$ calls, and writing their results takes $O(r^3/d)$.
+\end{proof}
+
+\begin{theorem}[Magnitude-independent exact query]\label{thm:real}
+Under AF-F16 and the deterministic real min-plus witness theorem C11, positive real lengths admit $\Ot(n^\beta)$ build and $\Ot(k^\beta)$ worst-case query, where
+\[
+        \beta=3-.027(3-2.991627)=2.999773929 .
+\]
+These bounds include all individual removals and are independent of distance and coefficient magnitudes in the specified operation model.
+\end{theorem}
+\begin{proof}
+C11 is Liu's min-plus witness bound \cite{liu}. With $d=\lfloor r^{.027}\rfloor$, Lemma~\ref{lem:tiles} costs $O(r^\beta)$. Use the reusable aggregation lemma of \cite{weight} on these pivots. To see why arbitrary real costs suffice, let $u$ be the pivot for $(i,j)$ in its middle block. Then $h$ in the same block is tight exactly when
+\[
+                         D_{ih}-D_{iu}=D_{uj}-D_{hj}.
+\]
+The lemma only sorts these keys and matches equal keys. Use the finite sentinel throughout and zero labels on missing entries. Light keys are enumerated, and frequent keys provide coordinates of a thin product over $R$, as in Lemma~\ref{lem:lift}. For these parameters the aggregation costs $\Ot(r^3d^{-.1})=\Ot(r^{2.9973})$. This is below the pivot cost. Taking powers in the restricted algebra and differentiating their scalar readout gives the asserted query.
+
+For the build, compute the distances by ordinary min-plus doubling with zero diagonal in $O(n^{2.991627}\log n)$ time. Here we are computing distance values. A finite missing-edge sentinel greater than $(n-1)$ times the largest edge length is sufficient, and distances at least the sentinel are marked unreachable. Then use Section~\ref{sec:build} for the coefficient tables. In particular, the adjoint construction only requires circuits for the tight product, for which the triangle lower bound always holds.
+\end{proof}
+On a repeatedly queried \emph{fixed} set $S$, the pivot certificate can be cached. Its $O(k^3/d)$ entries then support fresh multiplier vectors in $\Ot(k^{2.9973})$ operations each. This optional, group-specific storage is additional to the global index.
+
+\newpage
+\section{Faster queries from distance potentials}\label{sec:charts}
+
+A potential $\phi:V\to\mathbb R$ is feasible if
+$\phi(v)-\phi(u)\le \ell_{uv}$ on every arc. Summing along a path gives
+$\phi(j)-\phi(i)\le D_{ij}$ for every reachable pair. Say that $\phi$ certifies $(i,j)$ when equality holds and $D_{ij}$ is finite. For a supported matrix $A$, let $\rho_\phi(A)$ keep certified entries and set all others to zero.
+
+\begin{lemma}[Ordinary multiplication on certified pairs]\label{lem:chart}
+For every feasible $\phi$, $\rho_\phi(A\st B)=\rho_\phi(A)\rho_\phi(B)$ with ordinary multiplication on the right.
+\end{lemma}
+\begin{proof}
+If $(i,h)$ and $(h,j)$ are certified, their distances sum to $\phi(j)-\phi(i)\le D_{ij}$, and triangle inequality gives the reverse inequality. Thus $(i,j)$ is reachable and certified, and $h$ is a valid intermediate. Conversely, for a certified $(i,j)$ and tight $h$, the two nonnegative gaps $D_{ih}-(\phi(h)-\phi(i))$ and $D_{hj}-(\phi(j)-\phi(h))$ sum to zero. Both vanish. This identifies the summands, including at an uncertified output where the ordinary product is zero.
+\end{proof}
+
+\begin{theorem}[Certified metrics]\label{thm:chart}
+Suppose each reachable ordered pair has a certificate among $p$ supplied feasible potentials. An exact group query and all its individual removal scores take $O(p k^{\log_2 7})$ coefficient and control operations, without AF-F16 or C11. More generally one may use $O_\epsilon(p k^{\omega_R+\epsilon})$ with an applicable algebraic matrix-multiplication exponent over $R$. On a simple graph the build with Strassen costs $O(p n^{\log_2 7})$, retaining $O(n^2+pn)$ cells.
+\end{theorem}
+\begin{proof}
+Assign one certifying potential to each reachable pair, breaking ties by index. For a query, sort the marks by each potential. Any certified off-diagonal $(i,j)$ has $\phi(j)>\phi(i)$ by positivity, so $K_\phi=\rho_\phi(K)$ is strictly upper triangular in this order. By Lemma~\ref{lem:chart}, the matrix
+\[
+                       C_\phi=\Delta(I-K_\phi\Delta)^{-1}
+\]
+is $\rho_\phi(C)$. Read each needed $C_{ij}$ from the chart assigned to $(i,j)$ and use its single copy in the pairing with $H$. A unit upper triangular matrix with diagonal blocks $U,V$ and off-diagonal block $B$ has inverse with diagonal blocks $U^{-1},V^{-1}$ and off-diagonal block $-U^{-1}BV^{-1}$. Recursive bisection and Strassen multiplication \cite{strassen} cost $O(k^{\log_2 7})$ per chart, including padding. No division is needed. Reversing this coefficient computation gives the gradient at the same order.
+
+For the build, keep just the arcs satisfying $\ell_{uv}=\phi(v)-\phi(u)$ in each chart. Every path of such arcs is shortest. Every shortest path for a certified pair uses only such arcs. In potential order this graph is acyclic. Its weighted path matrix is a unit triangular inverse. Compute its Boolean reachability by the same block decomposition: the off-diagonal block is the Boolean product of the left closure, crossing arcs and right closure. Each Boolean product uses integer Strassen on zero-one inputs followed by a nonzero test. The first chart reaching $(i,j)$ supplies $Z_{ij}$ and $D_{ij}=\phi(j)-\phi(i)$. The union of these reachability relations contains only genuine reachable pairs. It is complete exactly when it contains the endpoints of every arc and is transitive. One Boolean square verifies the latter condition, independently of cancellation in $R$.
+
+Finally compute $H$ by transposing the two products in \eqref{eq:adjoint} with their chart assignments, or explicitly sum the matrices $\rho_\phi(Z)^{\mathsf T}W^\phi\rho_\phi(Z)^{\mathsf T}$, masking each result to its $\phi$-certified pairs. Here $W^\phi$ contains only demands assigned to $\phi$. Each possible pair of outer endpoints contributes once. Processing charts sequentially gives the stated cost.
+\end{proof}
+
+\textbf{Two explicit covers.} On an undirected obstacle-free rectangular grid with positive constant length $a_i$ along coordinate $i$, the $2^h$ signed coordinate sums $\phi_\epsilon(v)=\sum_{i=1}^h\epsilon_i a_i v_i$ certify the weighted Manhattan metric. In two dimensions, four charts suffice for arbitrary side lengths, arbitrary demands and ties of any multiplicity. On a graded directed network with $\ell_{uv}=\phi(v)-\phi(u)>0$ on every arc, one chart suffices even for a network of unbounded depth and exponentially many shortest paths.
+
+\newpage
+\section{Queries with an incomplete potential cover}\label{sec:partial}
+
+Four signed coordinate potentials remain feasible when streets are removed from a rectangular grid. They certify every pair for which some shortest route still has its Manhattan length. The pairs forced to take a detour need another calculation. A useful parameter is the number of endpoints needed to account for these exceptions.
+
+Give each marked vertex a left copy and a right copy. Draw an edge $i_Lj_R$ if $(i,j)$ is reachable and no supplied potential certifies it. Let $c_S$ be the minimum size of a vertex cover of this bipartite graph. Compute the full index $D,Z,H$ once by any of the preceding general constructions. Store the first certifying potential for each reachable pair, or an uncovered flag. This step takes $O(pn^2)$ operations once feasibility has been checked.
+
+\begin{corollary}[Exceptional endpoints]\label{cor:partial}
+With $p\ge1$ feasible potentials, an exact query and its $k$ removal scores cost
+\[
+        O\bigl(p k^{\log_2 7}+(1+c_S) k^2\bigr).
+\]
+The procedure needs no supplied cover of the exceptional pairs.
+\end{corollary}
+\begin{proof}
+Use the ordinary triangular inverses of Section~\ref{sec:charts} and read every certified pair from its assigned potential. Scan the remaining pairs to construct a greedy maximal matching. Every edge has an endpoint in the matching, and each disjoint matched edge must meet a minimum cover. The matching endpoints therefore form a cover of at most $2c_S$ vertices. Assign each exceptional pair to one of its selected endpoints.
+
+For a selected left endpoint $i_L$, compute row $i$ of $C$. Initialize $C_{ii}=\delta_i$. Process all other reachable $j\in S$ in increasing $D_{ij}$ and compute
+\[
+ C_{ij}=\delta_j
+    \sum_{\substack{h\in S,\ h\ne j\\D_{ih}+D_{hj}=D_{ij}}} C_{ih} Z_{hj}.
+\]
+Every term on the right belongs to an earlier distance. This is \eqref{eq:C} grouped by the penultimate mark. Add $H_{ij}C_{ij}$ only for assigned pairs. A selected right endpoint is handled by the same calculation in the transposed distance and path-mass tables. Reversing a marked chain preserves its scalar product over $R$. Each row or column, including one reverse differentiation pass, costs $O(k^2)$. Chart assignment and matching do not depend on the multipliers.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=1.1cm,y=.61cm,thick]
+\foreach \y in {0,2} {\draw[ink!58] (0,\y)--(4,\y);}
+\draw[ink!58] (0,1)--(1,1) (2,1)--(4,1);
+\foreach \x in {0,...,4} {\draw[ink!58] (\x,0)--(\x,2);}
+\foreach \x in {0,...,4} {\foreach \y in {0,...,2} {\fill[ink!70] (\x,\y) circle (1.75pt);}}
+\foreach \x/\lab in {1/u,2/v,3/w,4/z} {
+  \fill[accent] (\x,1) circle (3.6pt);
+  \node[anchor=south west,inner sep=2pt,fill=white,text=accent] at (\x,1) {$\lab$};}
+\node[text=black!70] at (1.5,1) {$\times$};
+\end{tikzpicture}
+\end{center}
+\textbf{A missing street.} Take unit-length undirected edges and the marked vertices shown. Only pairs between $u$ and a mark to its right lose their Manhattan-length routes. All exceptional ordered pairs meet $u_L$ or $u_R$, so $c_S=2$. The same two endpoints suffice if the grid and marked row are extended arbitrarily far to the right. The square-grid query bound survives this obstruction.
+
+\newpage
+\section{Examples, verification and scope}
+
+\textbf{Two marks can cover the same half of the traffic.}
+Let the only paths from $s$ to $t$ be $s\to a\to b\to t$, with all lengths one, and $s\to c\to t$, with lengths one and two. Put unit traffic on $(s,t)$ and unit arc coefficients. Both routes are shortest, so $W_{st}=1/2$. If $a,b$ have multipliers $x,y$, the surviving mass is
+\[
+                  F_{\{a,b\}}=\frac{1+xy}{2}
+             =1+\frac{\delta_a+\delta_b+\delta_a\delta_b}{2}.
+\]
+Here $H_{aa}=H_{bb}=H_{ab}=1/2$ and $Z_{ab}=1$. At $x=y=0$, the group covers exactly $1/2$, as does either singleton. The quadratic term is necessary to recover this result. An endpoint convention has no effect on this example because $s,t$ are unmarked.
+
+\textbf{What is verified by computation.}
+The accompanying Python reference builds the response by two explicit adjoint sums. It evaluates $C$ independently by processing each row in increasing distance from its first mark, then reverses the row computation for all partials. An independent checker enumerates all simple paths on small directed graphs and filters them by minimum length. It also computes \eqref{eq:C} with dense masked-products and binary doubling. The tests include disconnected pairs, ties, zero and negative coefficients, diagonal demands, and rational and modular normalization. A directed diamond returns exactly $1/2$ for an interior vertex when it carries one of two equally short routes.
+
+The general checks cover 123 graphs, 2,487 multiplier queries and 4,370 group scores, including every one-member removal. The potential-cover implementation builds all tables by triangular inversion and Strassen multiplication. Its 268 queries across 26 graph/coefficient instances agree with the general reference. The partial-cover implementation agrees on 330 further queries, including an obstructed grid. The general reference uses cubic loops. The general exponents follow from the reductions and imported algorithms.
+
+\textbf{Comparison and model.}
+Puzis, Elovici and Dolev \cite{ped} gave an exact group index with cubic preprocessing, quadratic retained space and cubic work per group. Their presentation includes paths touching group endpoints and describes the conversion for connected, uniformly weighted traffic. Brandes \cite{brandes} also records the cubic group-size bound. Dinler and Tural \cite{dinler} obtain quadratic-time upper and lower bounds for group scores after preprocessing. Theorems~\ref{thm:main}--\ref{thm:chart} evaluate the exact score. The claimed improvement is relative to the specified cubic algorithm. The theorem catalog supplies the numerical exponents for the general-metric bounds. The group compression, adjoint build and certificate algorithm here are the steps that turn those inputs into an index.
+
+Exact rational cells can grow large. For a direct word-RAM specialization of ordinary centrality, suppose unit-traffic demands on distinct pairs and all positive $\sigma_{st}$ divide a known $Q\le n^{O(1)}$. Work modulo $m>n(n-1)Q$ with $m=n^{O(1)}$ and $m>Q$. Recover each count from its residue, then put $W_{st}=Q/\sigma_{st}$ on reachable distinct pairs. The covered numerator is an integer between zero and $n(n-1)Q$, so one residue recovers it exactly. Divide by $Q$ once. For arbitrary multiplicities the rational-operation claim remains applicable and bit cost depends on operand sizes.
+
+\textbf{Further research questions.}
+Can an index discover a small family of potentials that also keeps the exceptional endpoint cover small across future groups? Can it evaluate the residual rows faster on sparse shortest-path graphs? Finally, what space--query tradeoff is possible below quadratic retained space for sparse traffic demands? The adjoint $H$ can be dense even when the initial demand matrix is sparse.
+
+\newpage
+\section*{Sources and reproducibility}
+The ProveIt inputs below are pinned to commit \texttt{a850e03ac428}. The entry AF-F16 supplies the parameterized selected-entry product, and C11 supplies attaining indices for real min-plus products. Of the prior structures in \Prv{docs/design/README.md}{the design inventory}, the closest path indexes concern quantiles and aggregate statistics of two-edge paths. The response index here is for a fixed graph, changes the marked set at query time, and allows geodesics of arbitrary length.
+
+\begin{thebibliography}{10}\small\raggedright
+\bibitem{ped} R. Puzis, Y. Elovici and S. Dolev.
+\emph{Fast algorithm for successive computation of group betweenness centrality}.
+Physical Review E 76 (2007), 056709, Sections II--III.
+\href{https://doi.org/10.1103/PhysRevE.76.056709}{doi:10.1103/PhysRevE.76.056709}.
+\bibitem{brandes} U. Brandes.
+\emph{On variants of shortest-path betweenness centrality and their generic computation}.
+Social Networks 30 (2008), 136--145, Section 3.6.
+\href{https://www.uni-konstanz.de/algo/publications/b-vspbc-08.pdf}{Author's paper}.
+\bibitem{dinler} D. Dinler and M. K. Tural.
+\emph{Faster computation of successive bounds on the group betweenness centrality}.
+Networks 71 (2018), 358--380.
+\href{https://doi.org/10.1002/net.21817}{doi:10.1002/net.21817}.
+\bibitem{asao} Y. Asao and S. O. Ivanov.
+\emph{Magnitude homology is a derived functor}. 2024, Sections 5.1--5.2, equations (5.1) and (5.4).
+\href{https://arxiv.org/abs/2402.14466}{arXiv:2402.14466}.
+\bibitem{weight} ProveIt research collection.
+\emph{Deterministic weighted threshold products below cubic time}. December 2, 2026.
+The main algorithm, reusable aggregation lemma and optimal-path theorem.
+\Prv{docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/weighted_threshold_research/paper.tex}{Pinned paper source}.
+\bibitem{av} J. Alman and V. Vassilevska Williams.
+\emph{Truly subquadratic 3SUM and truly subcubic APSP via triangles in sparse lopsided graphs}.
+2026, Sections 2.3 and 4.3--4.4.
+\href{https://arxiv.org/html/2610.06783v1}{arXiv:2610.06783v1}.
+\Prv{docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{ProveIt web catalog AF-F16}.
+\bibitem{liu} Y. Liu.
+\emph{Faster deterministic min-plus matrix multiplication}. November 30, 2026, Theorem 1.1.
+\href{https://hexagonmath.org/pdf/2611.01425v1}{Hexagon 2611.01425v1}.
+\Prv{docs/theorems/web/hexagon_complexity_catalog.tex}{ProveIt web complexity catalog C11}.
+\bibitem{bs} W. Baur and V. Strassen.
+\emph{The complexity of partial derivatives}. Theoretical Computer Science 22 (1983), 317--330.
+\href{https://doi.org/10.1016/0304-3975(83)90110-X}{doi:10.1016/0304-3975(83)90110-X}.
+\bibitem{strassen} V. Strassen. \emph{Gaussian elimination is not optimal}.
+Numerische Mathematik 13 (1969), 354--356.
+\href{https://doi.org/10.1007/BF02165411}{doi:10.1007/BF02165411}.
+\end{thebibliography}
+\end{document}

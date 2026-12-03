@@ -1,0 +1,252 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.88in,top=.84in,bottom=.86in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{RGB}{28,72,89}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,pdftitle={Exact distance queries in products of weighted trees},pdfauthor={AI-assisted research manuscript}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\color{ink}Exact distance queries in products of weighted trees}\rhead{\small December 2026}\cfoot{\thepage}
+\renewcommand{\headrulewidth}{.25pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Cost}{\operatorname{cost}}
+\newcommand{\ee}{\varepsilon}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{flushleft}
+{\small\sffamily\color{ink} DATA STRUCTURES \enspace / \enspace METRIC ALGORITHMS}\par\medskip
+{\fontsize{25}{28}\selectfont\bfseries Exact distance queries in products\par of weighted trees}\par\smallskip
+{\large A centroid factorization with sparse, exact corrections}\par\medskip
+{\small AI-assisted research manuscript \quad $\cdot$ \quad 3 December 2026}
+\end{flushleft}
+\begin{abstract}
+A catalog record specifies one vertex in each of $d$ weighted trees. We preprocess two catalogs of $N$ records so that a query returns the sum of tree distances between two specified records. For $2\le d\le N^{1/40}$, the deterministic index uses $O(N^2/d^{0.06})$ words and answers an exact query in $O(d^{0.424})$ worst-case time. Its construction takes $O(N^2/d^{0.06})$ operations plus the time to read the trees. A second choice processes $\lfloor N^2/d\rfloor$ online queries, including construction, in $O(N^2/d^{2/15})$ operations on compact trees. The algorithm factors a tree-distance matrix as a rank-$O(B)$ matrix plus a correction with $O(N^2/B)$ entries. This factorization is unconditional, and a path attains the correction bound up to constants over the reals. The numerical oracle bounds use the thin integer-product theorem of Alman and Vassilevska Williams catalogued in ProveIt. The same index answers exact tree-transport queries between stored histograms. An executable table variant gives independent, data-dependent bounds when groups of features repeat.
+\end{abstract}
+
+\section{The query and its cost}
+Think of a record with several hierarchical fields. Two values of a field may share a distant ancestor or belong to neighboring branches. The distance of the two records is the sum of the lengths of the paths joining corresponding values. A direct index stores each tree and uses one lowest-common-ancestor query per field. Another index stores the distance between every pair of records. We study the intermediate regime where many pairs will be requested and their identities are revealed online.
+
+Formally, write $x_i=(x_{i1},\ldots,x_{id})$ and $y_j=(y_{j1},\ldots,y_{jd})$. Coordinate $t$ lies in a fixed tree $T_t$ with nonnegative integer edge lengths. At query time the input is a pair of integer IDs $(i,j)$, and the output is
+\begin{equation}
+ M_{ij}=\sum_{t=1}^d \dist_{T_t}(x_{it},y_{jt}). \label{eq:target}
+\end{equation}
+The two catalogs may coincide, and records and coordinate values may repeat. Use $N$ as an upper bound on either catalog size. Let $V=\sum_t |V(T_t)|$. The word RAM has $\Theta(\log N)$-bit words, with a constant sufficient for the input magnitude. Assume $V$, all edge lengths, and $d$ are polynomially bounded in $N$. All exponents below apply to exact integer arithmetic in this model.
+
+\newpage
+\begin{theorem}[Indexed distances]\label{th:main}
+Assume AF-F16 of the ProveIt web catalog \cite{catalog,avw}. For $2\le d\le N^{1/40}$, either row of the following table is achievable. Here $P$ is the index construction cost after an additive $O(V)$ input pass, $S$ is retained space in words, and $Q$ is worst-case time per adaptive query.
+\[
+\begin{array}{lcc}
+\toprule
+ &P,\ S & Q \\
+\midrule
+\text{Short queries} & O(N^2/d^{0.06}) & O(d^{0.424}) \\
+\text{Many queries} & O(N^2/d^{2/15}) & O(d^{13/15})\\
+\bottomrule
+\end{array}
+\]
+The same bounds hold for $\sum_t \dist_{T_t}(x_{it},y_{jt})^p$ for every fixed positive integer $p$, with constants depending on $p$.
+\end{theorem}
+For the second row, choose $m=\lfloor N^2/d\rfloor$ queries. Its total work is
+\[
+ O(V+N^2/d^{2/15}+m d^{13/15})=O(V+N^2/d^{2/15}).
+\]
+The direct coordinate scan uses $\Theta(md)=\Theta(N^2)$ for this workload, even with constant-time single-tree distances. An explicit table of all $N^2$ answers requires $\Omega(N^2)$ word writes for two full catalogs. For $d=\lfloor N^{1/40}\rfloor$ and compact trees, the new total is $O(N^{2-1/300})$. All three methods see the same records and receive the same query IDs. For fewer requests the direct scan can use much less total work, and an already materialized table serves each request in constant time.
+
+\subsection*{What has to be represented}
+In one tree, every path crossing a separator vertex $c$ has length $\dist(u,c)+\dist(v,c)$. That sum has rank at most two on a rectangular set of pairs. A separator can have arbitrarily many branches, and two values in the same branch may have a path that misses $c$. Adding a rank-two term for every pair of branches would destroy the rank bound. Instead, we add a term on the entire component of $c$. A smaller component subtracts its inherited contribution only when the recursion reaches it. This leaves a bounded collection of small components where individual corrections suffice.
+\begin{center}
+\input{distance_figure.tex}
+\end{center}
+\noindent\small\textbf{Figure 1.} Both catalogs list the 16 leaves of a weighted binary tree in left-to-right order. Three separators produce six features. The four $4\times4$ diagonal blocks contain all 64 corrections. The first two panels share a scale from 0 (white) to 12 (blue). Rust represents a negative correction, down to $-10$.\normalsize
+
+\newpage
+\section{Factoring one tree}
+Color the occurrences of $x$ red and the occurrences of $y$ blue. Give each vertex mass equal to the number of occurrences there, counting both colors. Let $m\le2N$ be the total mass and fix an integer $K\ge1$. Call a connected component \emph{heavy} if its mass is greater than $K$. In a heavy component $C$, choose a weighted centroid $c_C$, remove it, and recurse on its nonempty-mass components. A centroid exists because following an incident component of mass greater than half can never cross the same edge back. All children have at most half the mass of $C$. Occurrences at $c_C$ take part in its features and end their recursion there. Components of mass at most $K$ are stopped.
+
+\begin{lemma}[Number of separators]\label{le:count}
+The number $h$ of heavy components is at most $\max(0,2m/K-1)$.
+\end{lemma}
+\begin{proof}
+For a heavy component of mass $s$ give it potential $2s/K-1$, and assign zero potential to every stopped component. Suppose it has $a$ heavy children of masses $s_j$. The difference between its potential and the sum of theirs is $2(s-\sum_j s_j)/K+a-1$. If $a\ge2$, this is at least one. If $a=1$, then $s_1\le s/2$, giving a difference at least $s/K>1$. If $a=0$, the difference is $2s/K-1>1$. Summing down the recursion proves the bound.
+\end{proof}
+
+For heavy $C$ let $h_C(u)=\dist(u,c_C)$, and let $h_{P}(u)$ denote distance to its parent separator, taking $h_P=0$ at the root. Put $g_C(u)=h_C(u)-h_P(u)$. The two red features and their two blue partners are
+\begin{equation}
+ \one_C(u)\big(g_C(u),1\big),
+ \qquad \one_C(v)\big(1,g_C(v)\big). \label{eq:features}
+\end{equation}
+Membership is tested at the vertex of the occurrence. For a stopped component $L$ with parent separator $c_P$, emit for every red--blue pair inside $L$ the correction
+\begin{equation}
+ \dist(u,v)-h_P(u)-h_P(v).\label{eq:repair}
+\end{equation}
+At a stopped root the inherited functions are zero. With a parent, a nonzero correction shortens the detour through that parent. Components with terminals of only one color emit nothing.
+
+\begin{theorem}[Factorization]\label{th:factor}
+The one-tree distance matrix has an integer decomposition $M_T=XY+S$ of width $2h$. If $m\le2N$, the construction emits at most $mK/4$ correction events. Each row and column contains at most $K$ possibly corrected entries.
+\end{theorem}
+\begin{proof}
+Fix a pair. Its common heavy components form a chain. Summing the dot products in \eqref{eq:features} telescopes to $h_C(u)+h_C(v)$ at its last common heavy component. If the pair separates there, or if one endpoint equals $c_C$, the path goes through $c_C$ and the sum is exact. Otherwise both occurrences land in one stopped component, where \eqref{eq:repair} supplies the difference. With no common heavy component the stopped root provides the whole answer. For a stopped component with $a$ red and $b$ blue occurrences, $ab\le(a+b)^2/4\le K(a+b)/4$. These occurrence sets are disjoint, and a given occurrence is in at most one of them.
+\end{proof}
+
+\newpage
+\section{Constructing the index}
+Choose an integer $1\le B\le N$ and set $K=\lceil N/B\rceil$. By Lemma~\ref{le:count} and Theorem~\ref{th:factor}, one tree needs fewer than $8B$ features and $O(N^2/B)$ events. Concatenating red features horizontally and blue features vertically sums the $d$ products in one multiplication. Write
+\[
+ M=XY+S,\qquad X\in\Z^{N\times D},\quad Y\in\Z^{D\times N},\quad
+ D=8dB,\qquad E=O(dN^2/B).
+\]
+Here $E$ counts events \emph{before} coalescing repeated pairs. Pad unused features and catalog rows with zeros. Padding gives a prescribed width even when a particular input needs few separators. A query returns the selected entry of $XY$ plus the value in the sparse correction dictionary.
+
+\paragraph{Time to expose the features.}
+In $O(V+Nd)$ time prune unoccupied leaves and suppress unoccupied degree-two vertices, summing edge lengths along contracted paths. Each remaining branching vertex can be charged to a terminal or a leaf, so there are $O(N)$ vertices per tree. A single occupied vertex is retained. Root distances and a linear-space lowest-common-ancestor index give $O(1)$ distance evaluations \cite{lca}. Each recursion level scans disjoint components. A postorder mass computation and a walk to the centroid cost linear time in their size. After contraction, $O(dN\log(2N))$ work finds the centroids, lists the occurrences, and fills their nonzero features. Dense zero-initialization costs $O(ND)$. Each emitted event takes constant time.
+
+\paragraph{Sparse correction lookup.}
+Stably counting-sort the events by column, then by row, using $O(E+N)$ time and space. Sum adjacent entries with the same pair and drop zeros. For each row partition the column IDs into consecutive buckets of $D$ IDs, storing offsets into its sorted corrections. The directory costs $O(N+N^2/D)$ words and initialization time, and there are at most $D$ distinct corrections in a bucket. Binary search therefore costs $O(\log(2D))$ even when $d$ grows very slowly. This implements deterministic lookup after deterministic construction.
+
+\begin{proposition}[Transfer from integer products]\label{prop:transfer}
+If building a width-$D$ integer product index takes $P_0(N,D)$ time and space with entry time $Q_0(N,D)$, construction takes
+\[
+ O\big(V+dN\log(2N)+ND+E+N^2/D+P_0(N,D)\big).
+\]
+Retained space is $O(ND+E+N+N^2/D+P_0(N,D))$, and query time is $O(Q_0(N,D)+\log(2D))$.
+\end{proposition}
+\begin{proof}
+The preceding construction accounts for all passes. After building the product index the uncompressed trees and the temporary event list can be released. The stored numeric features are signed differences of path lengths or indicators, so the magnitude assumption of the integer-product theorem holds. The memory needed while reading an uncompressed forest is bounded separately by $O(V+Nd)$.
+\end{proof}
+
+\paragraph{Plain AF-F14 instance.}
+Using $P_0=O(N^2/D^{0.063})$ and $Q_0=O(D^{0.437})$ for $N\ge D^{18}$ already gives, with $B=\lceil d^{1.1}\rceil$, $O(V+N^2/d^{0.1})$ build time, $O(N^2/d^{0.1})$ space and $O(d^{0.9177})$ queries. Corollary~31 of the same source permits more useful choices.
+
+\newpage
+\section{Numerical tradeoffs and range of dimensions}
+Let $H(z)=-z\log z-(1-z)\log(1-z)$ with natural logarithms. AF-F16 \cite{catalog,avw} supplies a family of static integer-product oracles. For $c>10$ and $0<\theta<0.9$ define
+\begin{align*}
+ \gamma&=\frac{\theta\log((c-1)/9)}{\log 4},&
+ q&=\frac{H(\theta)+\theta\log 9}{\log 4},\\
+ R_c(\gamma)&=\frac{\log 4}{c\log 10-\tfrac12 cH(1/c)-(c-1)\log 3+\gamma\log 4}.
+\end{align*}
+For fixed $\ee<R_c(\gamma)$ and $2\le D\le N^\ee$, it gives $P_0=O(N^2\log^2(D)/D^\gamma)$ time and space and $Q_0=O(D^q\log D)$. The power of this theorem here is that the inner dimension can encode more coordinates than the original records contain, while a query can still use fewer operations than a coordinate scan.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Take $B=\lceil d^{a-1}\rceil$, so $D=\Theta(d^a)$ with padding. The sparse-event term becomes $O(N^2/d^{a-2})$. In the stated range, $D\le N^\ee$ eventually whenever $a/40<\ee$. The finite initial range is absorbed into constants. The following strict bounds are sufficient.
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & $c$ & $\theta$ & $a$ & $\ee < R_c(\gamma)$ & $a\gamma$ exceeds & $a q$ below\\
+\midrule
+Short queries & 23 & $1/22$ & 2.061 & .0517 & .06040 & .42339\\
+Many queries & 22 & $5/48$ & 2.1335 & .054 & .13582 & .86649\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the first row, $a-2=.061>.06$ and $a q<.424$. In the second, $a-2=.1335>2/15$ and $a q<13/15$. The strict gaps absorb the logarithms. The time to form the feature arrays and the directory is within both budgets because $D=O(N^{.054})$ and $d\le N^{1/40}$. Proposition~\ref{prop:transfer} now gives the bounds for distances. The fixed-power extension in Section~\ref{sec:powers} changes $D$ by only a constant factor. The accompanying certificate bounds all logarithms with rational intervals.
+\end{proof}
+
+\begin{corollary}[Arbitrarily small fixed query exponent]\label{cor:small}
+Fix $0<\delta<\log(4)/(10\log(10))$ and $\eta>0$. For $2\le d\le N^\delta$, some $\sigma=\sigma(\delta,\eta)>0$ gives $O(V+N^2/d^\sigma)$ build, $O(N^2/d^\sigma)$ retained space, and $O(d^\eta)$ query time under AF-F12.
+\end{corollary}
+\begin{proof}
+Choose $a>2$ and $\ee$ with $a\delta<\ee<\log(4)/(5\log(10))$. AF-F12 permits any $q>0$, with some $\gamma>0$, so choose $q<\eta/a$. Choose $\sigma$ strictly below $a-2$ and $a\gamma$, and sufficiently small that $ND+dN\log(2N)=O(N^2/d^\sigma)$ and $\sigma<a$. This is possible since $a\delta<1$. Substitute in Proposition~\ref{prop:transfer}. All constants may depend on the two fixed exponents.
+\end{proof}
+As an independent substitution, Majdoddin's Corollary~9.1(a) \cite{majd} reports $(\gamma,q)=(.092,.403)$ without logarithms when $N\ge D^{18}$. Taking $B=\lceil d^{1.2}\rceil$ gives $O(N^2/d^{.2})$ retained space and $O(d^{.8866})$ queries whenever the width condition holds. Its general theorem also extends the admissible $\delta$ in Corollary~\ref{cor:small} to $\log(4)/(10\log(5))$. Theorem~\ref{th:main} uses only the ProveIt input.
+
+\newpage
+\section{Applications and additional queries}\label{sec:powers}
+\subsection*{Transport between histograms on the same tree}
+Suppose $N$ histograms record nonnegative, polynomially bounded integer masses at the vertices of a common tree with $d$ edges. Give the edges nonnegative integer lengths $w_e$ and assume all histograms have the same total mass. The query asks for the minimum cost of moving one stored histogram to another along the tree. Root the tree and let $s_e(\mu)$ be the total mass of $\mu$ in the subtree below edge $e$. The tree transport identity \cite{evans} is
+\begin{equation}
+ \Cost(\mu,\nu)=\sum_e w_e\,|s_e(\mu)-s_e(\nu)|.\label{eq:transport}
+\end{equation}
+To see equality, the imbalance of the subtree must cross its unique boundary edge, giving the lower bound. Processing leaves toward the root passes each net surplus upward or fills each net deficit from its parent. These signed flows conserve mass, use each edge in just one direction, and decompose into shipments between surplus and deficit vertices. They attain the lower bound. For normalized probability histograms of common positive mass $m_0$, divide this cost by $m_0$.
+
+Compute all subtree masses by postorder in $O(Nd)$ time for full catalogs. For each edge, sort the observed distinct masses $u_1<\cdots<u_k$ and make a path with successive lengths $w_e(u_{j+1}-u_j)$. Distance in this coordinate is exactly the corresponding summand of \eqref{eq:transport}. The $d$ paths have $O(Nd)$ vertices in total, even for very large polynomially bounded masses. Comparison sorting costs $O(Nd\log(2N))$, already covered by Theorem~\ref{th:main}. Thus the fast-query index replaces a scan of $d$ subtree imbalances by $O(d^{.424})$ work per requested pair under that theorem's size assumptions. Ordinary integer Manhattan distance follows by taking each numeric coordinate on its own sorted path.
+
+\subsection*{Powered distances and sparse changes to a query}
+For a fixed integer $p\ge1$, replace a separator's active value by $(h_C(u)+h_C(v))^p$. On its component square this is a sum of $p+1$ rank-one terms by the binomial theorem. Subtract the analogous inherited polynomial on the same square, with inherited value zero at the root. These differences telescope along the same common chain. At a stopped component, subtract the inherited polynomial value from the true $p$th power. The width is at most $2(p+1)h$ and the event bound stays $mK/4$. Polynomially bounded lengths and fixed degree keep every factor within the integer-product model. This returns the $p$th power of the product $\ell_p$ distance exactly. Taking $p=1$ recovers the two-feature formula. Even powers on paths alone also have a direct binomial expansion in the two scalar coordinates.
+
+A query may specify temporary changes at $k$ distinct coordinate positions of its two records, presented as a merged list with both replacements if applicable. First query the original pair. For each changed coordinate, subtract its old contribution and add its new one. Retaining the coordinate arrays and original trees with their lowest-common-ancestor indexes costs an additional $O(Nd+V)$ words and gives $O(Q+k)$ query time. For example, moving mass across one edge of a transport tree changes only that edge's subtree-mass coordinate. Its corrected absolute difference can be computed directly from \eqref{eq:transport}, including a new mass value absent from the compressed path.
+
+\newpage
+\section{Why a path needs this many corrections}
+For a real matrix $A$, write $R_A(r)$ for the smallest number of entries one must change to obtain rank at most $r$. For $r\ge8$, choosing $B=\lfloor r/8\rfloor$ in Theorem~\ref{th:factor} gives $R_{M_T}(r)=O(N^2/(r+1))$ for $8\le r\le N$. The zero matrix yields this asymptotic bound for smaller $r$. A unit path already forces the same order at low rank. This measures the cost of representing the matrix by a single low-rank part plus explicit entry corrections. A single path still admits ordinary $O(1)$ distance queries.
+
+\begin{theorem}[Path lower bound]\label{th:rigid}
+Let $A_{ij}=|i-j|$ on $[N]^2$. Over the reals, for $0\le r$ and $r+1\le N/16$,
+\[
+ R_A(r)\ge \frac{N^2}{256(r+1)} .
+\]
+\end{theorem}
+\begin{proof}
+Let $m=2(r+1)$ and $h=\lfloor N/(4m)\rfloor$. Select $m$ consecutive disjoint blocks of $4h$ positions and divide each into four equal quarters. In block $j$, choose independently one uniform position from each quarter, in order $x_j^-,y_j^-,x_j^+,y_j^+$. Sample the $2m$ rows indexed by the $x$'s and the $2m$ columns indexed by the $y$'s. Take the difference of the two rows within each block and likewise of each pair of columns. The resulting $m\times m$ matrix is diagonal. Indeed, for different blocks $|x-y|$ is affine on the whole rectangle and its mixed difference vanishes. For the same block its mixed difference is $-2(x_j^+-y_j^-)$ up to the chosen signs, which is nonzero. The sampled matrix has rank at least $m$.
+
+If $L$ has rank at most $r$, its sample also has rank at most $r$. At least $m-r$ entries in every sample must differ between $A$ and $L$, since changing one entry can change rank by at most one. If $s$ entries differ globally, each is sampled with probability at most $1/h^2$, because row and column choices are independent. Thus $s\ge(m-r)h^2$. Since $N/(4m)\ge2$, we have $h\ge N/(8m)$, giving the displayed constant.
+\end{proof}
+There is also a short deduction from Pudl\'ak and Vav\v{r}\'in's exact rigidity result for the triangular zero--one matrix \cite{pv}. Consecutive row differences of $A$ give, after a column restriction, $2T-J$, where $T$ is triangular and $J$ is all ones. Rank $r$ and $s$ errors for $A$ give rank at most $r+1$ and at most $2s$ errors for $T$. The argument uses characteristic different from two. In characteristic two, $|i-j|=i+j$ has rank at most two.
+
+\paragraph{Even powers on branching trees.}
+For any fixed $p$, attach a pendant path of length $p-1$ to each vertex $i$ of a spine. Use its positions $c=0,\ldots,p-1$ as red records and use spine positions $j$ as blue records. Entries are $(|i-j|+c)^p$. Taking the $(p-1)$st forward difference in $c$ yields $p!\,|i-j|$ plus a constant. This row transformation cannot increase rank, and each erroneous input entry contributes to just one output position. Subtract the constant matrix and apply Theorem~\ref{th:rigid} at rank $r+1$. For $N$ rows, using a spine with $\lfloor N/p\rfloor$ vertices and repeating records as needed, the resulting example needs $\Omega_p(N^2/(r+1))$ corrections for $r+2\le\lfloor N/p\rfloor/16$. This matches the single-tree upper bound for every fixed degree.
+
+\newpage
+\section{A table backend for repeated feature values}
+The centroid representation also admits an exact implementation for moderate inputs with repeated coordinate patterns. Its bounds depend on the data and have no thin-dimension hypothesis. Partition the feature columns of $X$ and matching rows of $Y$ into $g$ consecutive groups. For group $t$, intern the distinct projections of the red and blue records using equality of all feature entries in that group. Let their counts be $a_t,b_t$. A record stores the ID of its projection in each group. Build a table of inner products between representative projections on the two sides.
+
+\begin{proposition}[Projection tables]\label{prop:tables}
+Let $C=\sum_t a_tb_t$, and write $S_i$ for the list of nonzero corrections in row $i$. After the factors and corrections have been constructed, this representation retains $O(N(g+1)+C+|\supp S|)$ words. Its deterministic query time is $O(g+\log(2+|S_i|))$.
+\end{proposition}
+\begin{proof}
+The dot product splits as the sum of the $g$ group dot products. Each ID pair addresses one table cell. Keep the corrections for row $i$ sorted by column ID and binary-search this list. The query needs no hash lookups. Once the tables are complete, the representative projections can be discarded. If the actual width is zero the whole answer comes from the correction list.
+\end{proof}
+
+For groups of widths $w_t$, elementary dense arithmetic builds the tables in $O(\sum_t w_ta_tb_t)$ operations after identification of distinct projections. For example, deterministic lexicographic sorting of dense projections suffices for identification in $O(ND\log(2N))$ operations. The reference builder uses sparse signatures and Python dictionaries to assign IDs. It counts $C$ before allocating the tables and enforces a caller-supplied limit on this count. The IDs and correction lists have their own storage costs.
+
+\paragraph{A family with cheap exact queries.}
+Consider $d$ unit-edge stars. In each coordinate every record is located at a leaf, and each leaf occurs at most once per catalog. With $K=2$ and full catalogs of $N\ge3$, the central vertex is a weighted centroid. The coarse contribution is always two and each coincident leaf contributes a correction of $-2$. Given $d$ such coordinates, a row has at most $d$ corrected column IDs. One group has just one possible signature per side. Thus an $O(Nd)$-space implementation answers a query in $O(\log(2+d))$ time, for any ratio of $N$ to $d$. Constructing postings for coincident leaves gives the same special-case result directly. The projection backend recovers it from the general representation.
+
+The bound extends to nonconstant group contributions. Let $N=2^m$ and use $g=m$ equally sized groups, with $d$ a multiple of $m$. In the stars of group $t$, let the edge length at the leaf of record $i$ be one plus bit $t$ of $i$. This can be realized by bijections on both sides, freely permuting leaves within each weight class. There are at most two projected signatures per side per group and at most $Nd$ correction events. Proposition~\ref{prop:tables} gives $O(\log N)$ queries and $O(Nd+N\log N)$ words when $d=\Theta(\sqrt N)$. Distinct record IDs have distinct complete signatures.
+
+\paragraph{A finite example with nonconstant coarse distances.}
+The included example has two catalogs of 128 distinct records and 64 weighted star coordinates. All 128 whole feature vectors on each side are distinct. In each of eight groups there are four distinct red projections and four distinct blue projections. The tables therefore need only $8\cdot4\cdot4=128$ scalar entries. There are 6,720 coalesced nonzero corrections and two arrays of $128\cdot8$ group IDs. All 16,384 pair answers agree with direct distances. Each query reads eight group answers and searches one correction list. These are actual representation sizes and operation counts for this example.
+
+\newpage
+\section{Predecessors, verification, and open questions}
+Matou\v{s}ek's dominance product partitions sorted coordinates into blocks \cite{matousek}. Alman and Vassilevska Williams, Lemma~37 and Corollary~38 \cite{avw}, already combine a thin product for cross-block dominance with direct within-block contributions for specified pairs. Graf, Labib and Uzna\'nski reduce all-pairs Manhattan and other coordinatewise distances to Hamming distance and sparse matrix multiplication \cite{graf}. These precedents make paths a natural starting point. In a branching tree one separator can serve arbitrarily many child components. Equations~\eqref{eq:features}--\eqref{eq:repair} exploit that fact to obtain linear width in $B$ and $O(N^2/B)$ corrections independent of degree, depth, and terminal multiplicity.
+
+Ducoffe studies spaces embedded in Cartesian products of trees and uses centroid decompositions for distance problems such as computing eccentricities \cite{ducoffe}. Here a query requests one pair and the analysis tracks the cost as the number of factors grows. At bounded $d$ the linear-space coordinate scan already takes constant time. The illustrated exponent savings concern a thin, growing dimension and large collections. In particular $d\le N^{1/40}$ is a stringent size condition. The estimates describe arithmetic work and storage at scale and supply no finite-machine crossover.
+
+ProveIt's \emph{Batched Tree-Path Matrix Statistics} studies an offline family of paths with vector-valued edges. Its landmark Gram and ForkJoin designs use compressed products for historical inner products or range joins \cite{repo}. Those are related algorithmic tools. One could also expand all the centroid features, classify them by frequency, and use sparse-product methods on the resulting $O(d\log N)$ incidences per record. The stopped recursion proves the sharper structural statement with no depth factor. The contribution claimed here is the explicit arbitrary-tree factorization, its sharp single-factor scale, and the consequent bounds for the named-pair query and its transport application. The comparisons on page~2 establish a strict improvement against two specified ways of serving the same workload. Priority among all possible data structures remains open.
+
+\paragraph{Reproducible checks.}
+The Python reference constructs the actual two factors and coalesced corrections. It uses binary-lifting lowest common ancestors and evaluates the coarse entry by a sparse dot product or the projection tables of Proposition~\ref{prop:tables}. The fast thin-product backend is imported in the theorem. The verifier checks \textbf{183,608} exact entries for powers 1 through 4 against independent Floyd--Warshall tables over 208 catalog instances, including repeated points, zero-length edges, branching, and asymmetric inputs. Six finite-field rank checks exercise path examples. A separate transport verifier compares \textbf{940} queries with exhaustive minimum-cost matching. The exponent script uses exact rational endpoints for logarithm bounds, and the figure script regenerates Figure~1 from the index.
+
+\paragraph{Further research questions.}
+Can the input trees be exploited inside the thin-product recursion to admit larger $d$ at the same query exponent? What is the worst-case rigidity of a sum of $d$ independently labeled tree-distance matrices? The proof gives $O(d^2N^2/r)$ corrections when the rank budget $r$ can be divided among the factors. The path obstruction settles the single-factor case. A further algorithmic question is how to insert a new record or a new version with few changed coordinates while preserving the query bound and avoiding a rebuild of both catalogs.
+
+\newpage
+\begin{thebibliography}{99}
+\bibitem{avw} J. Alman and V. Vassilevska Williams. \emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs}. 2026. Theorem~24, Corollaries~26 and 31, and Lemma~37.
+\href{https://arxiv.org/html/2610.06783v1}{arXiv:2610.06783v1}.
+\bibitem{catalog} V. Reshetnikov, \emph{ProveIt web theorem catalog}. Anthropic, fine-grained algorithms, entries AF-F12, AF-F14 and AF-F16. Snapshot \texttt{a850e03}, accessed 3 December 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/a850e03ac428f8e55afcbb0c75592216d53f553c/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Pinned theorem statements}.
+\bibitem{lca} M. A. Bender and M. Farach-Colton. The LCA problem revisited. \emph{LATIN 2000}, 88--94. \href{https://doi.org/10.1007/10719839_9}{doi:10.1007/10719839\_9}.
+\bibitem{ducoffe} G. Ducoffe. Isometric embeddings in trees and their use in distance problems. \emph{MFCS 2021}, 43:1--43:16. \href{https://doi.org/10.4230/LIPIcs.MFCS.2021.43}{doi:10.4230/LIPIcs.MFCS.2021.43}.
+\bibitem{evans} S. N. Evans and F. A. Matsen. The phylogenetic Kantorovich--Rubinstein metric for environmental sequence samples. \emph{Journal of the Royal Statistical Society, Series B} 74(3), 569--592, 2012. \href{https://arxiv.org/abs/1005.1699}{arXiv:1005.1699}.
+\bibitem{graf} D. Graf, K. Labib and P. Uzna\'nski. Brief announcement: Hamming distance completeness and sparse matrix multiplication. \emph{ICALP 2018}, 109:1--109:4.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2018.109}{doi:10.4230/LIPIcs.ICALP.2018.109}.
+\bibitem{majd} R. Majdoddin. \emph{Thin matrix products up to $D\le N^{0.172}$ and lossless reductions for 3SUM, Exact Triangle and APSP, with 3SUM over abelian groups and a dichotomy for coordinatewise problems}. 2026. Theorem~A and Corollary~9.1.
+\href{https://arxiv.org/html/2610.17420v1}{arXiv:2610.17420v1}.
+\bibitem{matousek} J. Matou\v{s}ek. Computing dominances in $E^n$. \emph{Information Processing Letters} 38(5), 277--278, 1991. \href{https://doi.org/10.1016/0020-0190(91)90071-O}{doi:10.1016/0020-0190(91)90071-O}.
+\bibitem{pv} P. Pudl\'ak and Z. Vav\v{r}\'in. Computation of rigidity of order $n^2/r$ for one simple matrix. \emph{Commentationes Mathematicae Universitatis Carolinae} 32(2), 213--218, 1991.
+\href{https://dml.cz/handle/10338.dmlcz/116958}{DML-CZ:10338.dmlcz/116958}.
+\bibitem{repo} V. Reshetnikov, \emph{ProveIt}, snapshot \texttt{a850e03}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/a850e03ac428f8e55afcbb0c75592216d53f553c/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/tree_path_complexity}{Exact Complexity of Batched Tree-Path Matrix Statistics}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/a850e03ac428f8e55afcbb0c75592216d53f553c/docs/design}{Data structure designs and comparators}.
+\end{thebibliography}
+\end{document}
