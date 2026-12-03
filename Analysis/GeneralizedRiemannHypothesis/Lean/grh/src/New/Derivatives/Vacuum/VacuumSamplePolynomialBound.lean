@@ -19,13 +19,13 @@ namespace New
 
 open NumberField Space Polynomial Module Real IntermediateField
 
-/-- A bounded degree and a bound on all conjugates give a bounded monic
-integer polynomial for an integral complex number. -/
-theorem exists_monic_polynomial_of_conjugate_bound {z : ℂ} (hz : IsIntegral ℤ z)
+/-- A bound on all conjugates bounds the coefficients of the integer
+minimal polynomial. -/
+theorem minpoly_int_bounds_of_conjugate_bound {z : ℂ} (hz : IsIntegral ℤ z)
     (D B : ℕ) (hB : 0 < B) (hd : (minpoly ℚ z).natDegree ≤ D)
     (hNorm : ∀ σ : ℂ ≃+* ℂ, ‖σ z‖ ≤ B) :
-    ∃ F : ℤ[X], F.Monic ∧ F.natDegree ≤ D ∧ aeval z F = 0 ∧
-      ∀ i, (F.coeff i).natAbs ≤ (2 * B)^D := by
+    (minpoly ℤ z).natDegree ≤ D ∧
+      ∀ i, ((minpoly ℤ z).coeff i).natAbs ≤ (2 * B)^D := by
   let K := ℚ⟮z⟯
   have hIntQ : IsIntegral ℚ z := hz.tower_top
   have : NumberField K := { to_finiteDimensional := IntermediateField.adjoin.finiteDimensional hIntQ }
@@ -48,7 +48,7 @@ theorem exists_monic_polynomial_of_conjugate_bound {z : ℂ} (hz : IsIntegral �
   have hChoose : ((finrank ℚ K).choose (finrank ℚ K / 2) : ℝ) ≤ (2 : ℝ)^D := by
     exact_mod_cast (Nat.choose_le_two_pow (finrank ℚ K) _).trans
       (Nat.pow_le_pow_right (by decide : 0 < 2) hDim)
-  refine ⟨F, hF, hdF, minpoly.aeval ℤ z, fun i => ?_⟩
+  refine ⟨hdF, fun i => ?_⟩
   have hCoeff := NumberField.Embeddings.coeff_bdd_of_norm_le hArch i
   rw [← hEq, hFQ, coeff_map, eq_intCast, Int.norm_cast_rat, Int.norm_eq_abs, ← Int.cast_abs, Int.abs_eq_natAbs, max_eq_left h1] at hCoeff
   have hAbs : ((F.coeff i).natAbs : ℝ) ≤ ((2 * B : ℕ) : ℝ)^D := by
@@ -58,6 +58,16 @@ theorem exists_monic_polynomial_of_conjugate_bound {z : ℂ} (hz : IsIntegral �
         mul_le_mul (pow_le_pow_right₀ h1 hDim) hChoose (by positivity) (by positivity)
       _ = _ := by push_cast; rw [← mul_pow, mul_comm]
   exact_mod_cast hAbs
+
+/-- A bounded degree and a bound on all conjugates give a bounded monic
+integer polynomial for an integral complex number. -/
+theorem exists_monic_polynomial_of_conjugate_bound {z : ℂ} (hz : IsIntegral ℤ z)
+    (D B : ℕ) (hB : 0 < B) (hd : (minpoly ℚ z).natDegree ≤ D)
+    (hNorm : ∀ σ : ℂ ≃+* ℂ, ‖σ z‖ ≤ B) :
+    ∃ F : ℤ[X], F.Monic ∧ F.natDegree ≤ D ∧ aeval z F = 0 ∧
+      ∀ i, (F.coeff i).natAbs ≤ (2 * B)^D := by
+  obtain ⟨hDegree, hCoeff⟩ := minpoly_int_bounds_of_conjugate_bound hz D B hB hd hNorm
+  exact ⟨minpoly ℤ z, minpoly.monic hz, hDegree, minpoly.aeval ℤ z, hCoeff⟩
 
 namespace Parameters
 
@@ -72,6 +82,32 @@ theorem RankOneVacuumFourierWitness.isIntegral_rankVacuumSample
     {ε : n → ℤˣ} (V : Space (P.E s) n ε) [V.IsStd] (x : n → 𝔸f (P.E s)) :
     IsIntegral ℤ ((c ^ Fintype.card n • V.vacElem) (finVec x)) :=
   isIntegral_int_of_forall_padicPlace_norm_le_one fun _ _ _ => W.norm_iota_rankVacuumSample_le_one V x
+
+/-- The rank-one archimedean estimate gives the exponential integer
+bound for an actual rank sample at every complex conjugate. -/
+theorem norm_rankVacuumSample_le {n : Type} [Fintype n] [DecidableEq n]
+    {ε : n → ℤˣ} (V : Space (P.E s) n ε) [V.IsStd] (x : n → 𝔸f (P.E s))
+    (C : ℕ) (hC : ∀ (σ : Gal(ℂ/P.K)) (y : Unit → 𝔸f (P.E s)),
+      ‖σ (c * (stdSpace (P.E s) Unit).vacElem (finVec y))‖ ≤ rexp (C * P.q₁ s ^ 2))
+    (σ : ℂ ≃+* ℂ) :
+    ‖σ ((c ^ Fintype.card n • V.vacElem) (finVec x))‖ ≤
+      ((3 : ℕ) ^ (C * P.q₁ s ^ 2 * Fintype.card n) : ℕ) := by
+  let y := (c ^ Fintype.card n • V.vacElem) (finVec x)
+  let A := C * P.q₁ s ^ 2 * Fintype.card n
+  change ‖σ y‖ ≤ ((3^A : ℕ) : ℝ)
+  obtain ⟨τ, hτ⟩ := P.exists_algEquiv_norm_eq σ
+  rw [hτ y]
+  have hProd : y = ∏ i : n, c * (stdSpace (P.E s) Unit).vacElem (finVec fun _ : Unit => x i) := by
+    simp [y, vacElem_apply_eq_prod_lineTheta, IsStd.signs_eq_one V, IsStd.point_eq_one,
+      finVec, signedSpace, vecAtPoint, Finset.prod_mul_distrib]
+  rw [hProd, map_prod, norm_prod]
+  calc
+    _ ≤ ∏ _i : n, rexp (C * P.q₁ s ^ 2) :=
+      Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun i _ => hC τ (fun _ : Unit => x i))
+    _ = rexp A := by simp [A, ← exp_nat_mul, mul_comm]
+    _ ≤ ((3^A : ℕ) : ℝ) := by
+      rw [Nat.cast_pow, ← mul_one (A : ℝ), exp_nat_mul]
+      exact pow_le_pow_left₀ (exp_pos _).le exp_one_lt_three.le _
 
 /-- For the same measurable finite samples, there are monic integer
 polynomials with bounded degrees and coefficients. The integer
@@ -107,21 +143,8 @@ theorem RankOneVacuumFourierWitness.exists_polynomials_for_rankVacuumSamples
       (L.val.restrictScalars ℚ) L.val.injective a
     rw [heq]
     exact (minpoly.natDegree_le a).trans hDimQ
-  have hNorm (j : J) (σ : ℂ ≃+* ℂ) : ‖σ (y j)‖ ≤ B := by
-    obtain ⟨τ, hτ⟩ := P.exists_algEquiv_norm_eq σ
-    rw [hτ (y j)]
-    have hProd : y j = ∏ i : n, c * (stdSpace (P.E s) Unit).vacElem (finVec fun _ : Unit => x j i) := by
-      simp [y, vacElem_apply_eq_prod_lineTheta, IsStd.signs_eq_one V, IsStd.point_eq_one,
-        finVec, signedSpace, vecAtPoint, Finset.prod_mul_distrib]
-    rw [hProd, map_prod, norm_prod]
-    calc
-      _ ≤ ∏ _i : n, rexp (C * P.q₁ s ^ 2) :=
-        Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun i _ => hC τ (fun _ : Unit => x j i))
-      _ = rexp A := by simp [A, ← exp_nat_mul, mul_comm]
-      _ ≤ B := by
-        change rexp (A : ℝ) ≤ ((3^A : ℕ) : ℝ)
-        rw [Nat.cast_pow, ← mul_one (A : ℝ), exp_nat_mul]
-        exact pow_le_pow_left₀ (exp_pos _).le exp_one_lt_three.le _
+  have hNorm (j : J) (σ : ℂ ≃+* ℂ) : ‖σ (y j)‖ ≤ B :=
+    norm_rankVacuumSample_le V (x j) C hC σ
   choose F hF using fun j => exists_monic_polynomial_of_conjugate_bound
     (W.isIntegral_rankVacuumSample V (x j)) D B (Nat.pow_pos (by decide)) (hMin j) (hNorm j)
   exact ⟨F, hF⟩
