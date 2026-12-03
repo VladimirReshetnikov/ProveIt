@@ -34,7 +34,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem weight_times_power (p a N j z : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+theorem weight_times_power (p a N j z : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] qmul (weight p a j N) (power z j) ≐
       qmul (reciprocal a N) (qmul (inverseFactorial j) (power (qmul (negativeLog p N) z) j)) := by
   let D := pw N a
