@@ -44,6 +44,39 @@ ipra_subst strictBinaryLength [GaussianRootSchedule.subst_binaryLength]
 ipra_subst termCount [LeanProofs.IPRA.PTm.subst_num,qchP,QuarticTaylorCoefficientProgram.subst_anchor]
 ipra_subst coefficientPrecision [QuarticTaylorCoefficientProgram.subst_anchor]
 
+section ObjectPositivity
+
+variable {Γ : List (Fm PTm n)}
+
+/-- Every successful strict binary-length search has a positive exponent. -/
+theorem strictBinaryLength_positive (x : PTm n) : Γ ⊢[PRAAx] le one (strictBinaryLength x) := by
+  let b := strictBinaryLength x
+  have hpow : Γ ⊢[PRAAx] le two (pw two b) :=
+    le_trans (le_add_right two (monus x (succ zero)))
+      (Prf.andE₁ (binary_length_correct (two+monus x (succ zero))))
+  refine .orE (lt_or_eq_of_le (zero_le b)) Prf.hyp0 ?_
+  have hb : (zero ≐ b) :: Γ ⊢[PRAAx] b ≐ zero := Prf.hyp0.eqSymm
+  have hval := (congrAp2 powF hb (.eqRefl two)).eqTrans (pw_zero two)
+  exact not_succ_le_self one _ (le_congr (.eqRefl _) hval hpow.wk)
+
+/-- The literal integer anchor is positive in iPRA. -/
+theorem anchor_positive (J : PTm n) : Γ ⊢[PRAAx] le one (anchor J) := by
+  have h12 : Γ ⊢[PRAAx] le one (num 12 : PTm n) := Common.one_le_succ (num 11)
+  have hbase : Γ ⊢[PRAAx] le one (J+num 12) := le_trans h12 (le_add_left (num 12) J)
+  exact Common.one_le_mul _ _
+    (GaussianFactorBudget.power_positive two (num 10) Common.one_le_two)
+    (GaussianFactorBudget.power_positive (J+num 12) two hbase)
+
+/-- The scheduled Taylor table always has at least one retained term. -/
+theorem termCount_positive (m J k : PTm n) : Γ ⊢[PRAAx] le one (termCount m J k) := by
+  unfold termCount
+  exact Common.one_le_mul _ _
+    (Common.one_le_mul _ _
+      (GaussianFactorBudget.power_positive two (num 7) Common.one_le_two) (anchor_positive J))
+    (le_trans (strictBinaryLength_positive _) (le_add_left _ k))
+
+end ObjectPositivity
+
 private theorem read_binaryLength_success (x : PTm n) (e : Fin n → ℕ) :
     termValue x e ≤ 2^termValue (binaryLength x) e := by
   have h := naturalTerms_sound
