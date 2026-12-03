@@ -18,17 +18,19 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qadd qmul qzero)
 open GaussianRationalMetric (qsub bounded distanceBounded)
-open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qmul_congr)
+open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qmul_congr qzero_add qone_canonical qadd_sub_cancel)
 open GaussianRationalReciprocal
-  (qone reciprocal power bound_congr bounded_power bounded_product_one_left)
+  (qone reciprocal power power_zero subst_qone subst_power bound_congr bounded_power bounded_product_one_left)
 open GaussianRationalLowerBounds (lower reciprocal_identity_of_lower)
 open GaussianRationalOrbitMoments (powerBody powerSum telescope)
-open GaussianRationalConjugation (point point_bound point_sub)
+open GaussianRationalConjugation (point point_bound point_sub point_add point_congr point_one subst_point)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianRationalPowerDifference (bounded_sum_same)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianNameArithmetic (sum_difference sum_difference_cancel_right)
+open GaussianRationalSumAlgebra (qadd_associative qadd_swap_tail shuffle_four)
+open GaussianRationalFiniteSum (sum subst_sum)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -36,12 +38,78 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def geometricValue (z : PTm n) : PTm n := qmul (reciprocal (qsub z qone)) (qsub qzero qone)
 
 private def symmetricValue (a : PTm n) : PTm n := qsub (qadd a (point a)) qone
+ipra_subst symmetricValue
 
 /-- Rational form `1/(1-z)+1/(1-conj(z))-1` of the Poisson kernel. -/
 def kernelValue (z : PTm n) : PTm n := symmetricValue (geometricValue z)
 
 /-- Both halves of the finite Fourier sum have degrees below `m`. -/
 def finiteValue (z m : PTm n) : PTm n := symmetricValue (powerSum z m)
+ipra_subst finiteValue
+
+/-- The two signs of one Fourier frequency at the same query. -/
+def pairedPower (z j : PTm n) : PTm n := qadd (power z j) (point (power z j))
+ipra_subst pairedPower
+
+private theorem power_sum_succ (z m : PTm n) :
+    Γ ⊢[PRAAx] powerSum z (succ m) ≐ qadd (powerSum z m) (power z m) := by
+  have row : inst2 powerBody m z = power z m := by
+    simp only [powerBody, inst2, subst_power, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  simpa only [powerSum, row] using (GaussianRationalFiniteSum.sum_succ (Γ := Γ) powerBody m z)
+
+theorem finite_value_one (z : PTm n) : Γ ⊢[PRAAx] finiteValue z one ≐ qone := by
+  have first : Γ ⊢[PRAAx] powerSum z one ≐ qone :=
+    (power_sum_succ z zero).eqTrans
+      ((qadd_congr (GaussianRationalFiniteSum.sum_zero powerBody z) (power_zero z)).eqTrans (qzero_add qone qone_canonical))
+  exact (qsub_congr (qadd_congr first ((point_congr first).eqTrans point_one)) (.eqRefl qone)).eqTrans
+    (qadd_sub_cancel _ _ qone_canonical)
+
+/-- Advancing the truncated kernel adds the omitted frequency with both signs. -/
+theorem finite_value_succ (z m : PTm n) :
+    Γ ⊢[PRAAx] finiteValue z (succ m) ≐ qadd (finiteValue z m) (pairedPower z m) := by
+  let a := powerSum z m
+  let b := power z m
+  have row := power_sum_succ (Γ := Γ) z m
+  have split : Γ ⊢[PRAAx] qadd (qadd a b) (qadd (point a) (point b)) ≐
+      qadd (qadd a (point a)) (qadd b (point b)) :=
+    (qadd_associative (qadd a b) (point a) (point b)).eqSymm.eqTrans (shuffle_four a b (point a) (point b))
+  exact
+    (qsub_congr (qadd_congr row ((point_congr row).eqTrans (point_add a b))) (.eqRefl qone)).eqTrans
+      ((qsub_congr split (.eqRefl qone)).eqTrans
+        (qadd_swap_tail (qadd a (point a)) (qadd b (point b)) (GaussianRationalMetric.qnegative qone)))
+
+def positiveBody : PTm 2 := pairedPower (var 1) (succ (var 0))
+
+private def positiveExpansion (z m : PTm n) : Fm PTm n :=
+  finiteValue z (succ m) ≐ qadd qone (sum positiveBody m z)
+
+ipra_subst positiveExpansion
+
+private theorem positive_expansion_zero (z : PTm n) : Γ ⊢[PRAAx] positiveExpansion z zero :=
+  (finite_value_one z).eqTrans
+    ((qadd_congr (.eqRefl qone) (GaussianRationalFiniteSum.sum_zero positiveBody z)).eqTrans
+      (GaussianReciprocalHorner.qadd_zero_right qone qone_canonical)).eqSymm
+
+private theorem positive_expansion_step (z m : PTm n) (h : Γ ⊢[PRAAx] positiveExpansion z m) :
+    Γ ⊢[PRAAx] positiveExpansion z (succ m) := by
+  have read : inst2 positiveBody m z = pairedPower z (succ m) := by
+    simp only [positiveBody, inst2, subst_pairedPower, ConciseIPRA.PTm.subst_succ,
+      Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  have sumRead := GaussianRationalFiniteSum.sum_succ (Γ := Γ) positiveBody m z
+  rw [read] at sumRead
+  exact (finite_value_succ z (succ m)).eqTrans
+    ((qadd_congr h (.eqRefl _)).eqTrans
+      ((qadd_associative _ _ _).eqTrans (qadd_congr (.eqRefl _) sumRead.eqSymm)))
+
+/-- Exact separation of the constant term from all positive-frequency pairs. -/
+theorem finite_positive_expansion (z m : PTm n) :
+    Γ ⊢[PRAAx] finiteValue z (succ m) ≐ qadd qone (sum positiveBody m z) := by
+  change Γ ⊢[PRAAx] positiveExpansion z m
+  have all : Γ ⊢[PRAAx] .all (positiveExpansion (Syn.shift z) (var 0)) := by
+    ipra_qfind [subst_positiveExpansion]
+    · exact positive_expansion_zero z
+    · exact positive_expansion_step _ _ Prf.hyp0
+  simpa only [subst_positiveExpansion, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE m
 
 /-- Isolate the first omitted power before estimating any distances. -/
 theorem geometric_error_identity (z m B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
