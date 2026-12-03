@@ -79,6 +79,42 @@ theorem read_rightErrorStage (J Y : PTm n) (e : Fin n → ℕ) :
   rw [read_strictBinaryLength]
   simp only [eval_mul,eval_succ,eval_pw,eval_zero,Nat.zero_add,Nat.reduceAdd]
 
+/-- A uniform pointwise comparison at the literal right-edge stage pays
+for the corresponding smoothed integral with error strictly below one. -/
+theorem right_error_of_pointwise (J Y : PTm n) (e : Fin n → ℕ) {y h T : ℝ}
+    (hy : 0 < y) (hh : 0 < h) (hY : (termValue Y e : ℝ) = y+h)
+    (hT : 0 ≤ T) (hTJ : T ≤ (termValue J e : ℝ)+1) (g : ℂ → ℂ)
+    (hg : ∀ t : ℝ, |t| ≤ T → ‖g (eulerPoint t)‖ ≤
+      (1/2 : ℝ)^(termValue (rightErrorStage J Y) e)) :
+    ‖∫ t in -T..T, g (eulerPoint t)*smoothingKernel y (termValue Y e) h (eulerPoint t)‖ < 1 := by
+  let s := rightErrorStage J Y
+  let eps := (1/2 : ℝ)^(termValue s e)
+  let B := (termValue Y e : ℝ)^2
+  have hlen : |T-(-T)| = 2*T := by
+    rw [abs_of_nonneg (by linarith)]
+    ring
+  have hr : ∀ t ∈ Ι (-T) T,
+      ‖g (eulerPoint t)*smoothingKernel y (termValue Y e) h (eulerPoint t)‖ ≤ eps*B := by
+    intro t ht
+    rw [uIoc_of_le (neg_le_self hT)] at ht
+    rw [norm_mul]
+    exact mul_le_mul (hg t (abs_le.2 ⟨ht.1.le,ht.2⟩)) (kernel_norm_right hy hh hY t)
+      (norm_nonneg _) (by positivity)
+  have hB : 2*((termValue J e : ℝ)+1)*B < (2 : ℝ)^(termValue s e) := by
+    have h := Nat.lt_pow_succ_log_self (by decide : 1 < (2 : ℕ))
+      (2*(termValue J e+1)*(termValue Y e)^2)
+    rw [read_rightErrorStage]
+    dsimp only [B]
+    exact_mod_cast h
+  have hpay : eps*B*(2*T) < 1 := by
+    have hT' := mul_le_mul_of_nonneg_right hTJ (show 0 ≤ 2*B by positivity)
+    dsimp only [eps]
+    rw [div_pow, one_pow, div_mul_eq_mul_div, MulOneClass.one_mul, div_mul_eq_mul_div]
+    apply (div_lt_iff₀ (by positivity)).2
+    nlinarith only [hT',hB]
+  exact ((intervalIntegral.norm_integral_le_of_norm_le_const hr).trans_eq
+    (congrArg (fun r : ℝ => eps*B*r) hlen)).trans_lt hpay
+
 /-- The right-side comparison error is strictly below one for the same
 Euler line, smoothing kernel, and literal precision used on the contour. -/
 theorem report_right_error
@@ -107,50 +143,25 @@ theorem report_right_error
   let lead := readGaussian (leading m J k) e
   let P := reportPolynomial m J k e
   let F := (character (termValue m e) hm).LFunction
-  let K := smoothingKernel y (termValue Y e) h
-  let eps := (1/2 : ℝ)^(termValue s e)
-  let B := (termValue Y e : ℝ)^2
-  have hlen : |T-(-T)| = 2*T := by
-    rw [abs_of_nonneg (by linarith)]
-    ring
-  have hr : ∀ t ∈ Ι (-T) T, ‖(phi ids α lead 0 (eulerPoint t)+
-      deriv F (eulerPoint t)/F (eulerPoint t))*K (eulerPoint t)‖ ≤ eps*B := by
-    intro t ht
-    rw [uIoc_of_le (neg_le_self hT)] at ht
-    have hb : ComplexQuarticBoxCover.InBox (termValue L e) (termValue H e) (eulerPoint t) := by
-      refine ⟨?_,?_,?_⟩
-      · rw [eulerPoint_re]
-        exact (cutoff_lt_two _ hL).le
-      · rw [eulerPoint_re]
-        norm_num
-      · rw [eulerPoint_im]
-        exact (abs_le.2 ⟨ht.1.le,ht.2⟩).trans hTH
-    have hcmp := (certified_log_derivative m J L H D s e hm hL hD hHJ hc hb).2
-    have hϕ : phi ids α lead 0 (eulerPoint t) =
-        -(P.derivative.eval (eulerPoint t)/P.eval (eulerPoint t)) := by
-      rw [phi,zero_div,AddZeroClass.add_zero,logDeriv_apply]
-      change -(deriv (fun w => P.eval w) (eulerPoint t)/P.eval (eulerPoint t)) =
-        -(P.derivative.eval (eulerPoint t)/P.eval (eulerPoint t))
-      rw [Polynomial.deriv]
-    have hnorm :
-        ‖phi ids α lead 0 (eulerPoint t)+deriv F (eulerPoint t)/F (eulerPoint t)‖ ≤ eps := by
-      rw [hϕ,neg_add_eq_sub,norm_sub_rev]
-      exact hcmp
-    rw [norm_mul]
-    exact mul_le_mul hnorm (kernel_norm_right hy hh hY t) (norm_nonneg _) (by positivity)
-  have hB : 2*((termValue J e : ℝ)+1)*B < (2 : ℝ)^(termValue s e) := by
-    have h := Nat.lt_pow_succ_log_self (by decide : 1 < (2 : ℕ))
-      (2*(termValue J e+1)*(termValue Y e)^2)
-    rw [read_rightErrorStage]
-    dsimp only [B]
-    exact_mod_cast h
-  have hpay : eps*B*(2*T) < 1 := by
-    have hT' := mul_le_mul_of_nonneg_right hTJ (show 0 ≤ 2*B by positivity)
-    dsimp only [eps]
-    rw [div_pow, one_pow, div_mul_eq_mul_div, MulOneClass.one_mul, div_mul_eq_mul_div]
-    apply (div_lt_iff₀ (by positivity)).2
-    nlinarith only [hT',hB]
-  exact ((intervalIntegral.norm_integral_le_of_norm_le_const hr).trans_eq
-    (congrArg (fun r : ℝ => eps*B*r) hlen)).trans_lt hpay
+  apply right_error_of_pointwise J Y e hy hh hY hT hTJ
+    (fun z => phi ids α lead 0 z+deriv F z/F z)
+  intro t ht
+  have hb : ComplexQuarticBoxCover.InBox (termValue L e) (termValue H e) (eulerPoint t) := by
+    refine ⟨?_,?_,?_⟩
+    · rw [eulerPoint_re]
+      exact (cutoff_lt_two _ hL).le
+    · rw [eulerPoint_re]
+      norm_num
+    · rw [eulerPoint_im]
+      exact ht.trans hTH
+  have hcmp := (certified_log_derivative m J L H D s e hm hL hD hHJ hc hb).2
+  have hϕ : phi ids α lead 0 (eulerPoint t) =
+      -(P.derivative.eval (eulerPoint t)/P.eval (eulerPoint t)) := by
+    rw [phi,zero_div,AddZeroClass.add_zero,logDeriv_apply]
+    change -(deriv (fun w => P.eval w) (eulerPoint t)/P.eval (eulerPoint t)) =
+      -(P.derivative.eval (eulerPoint t)/P.eval (eulerPoint t))
+    rw [Polynomial.deriv]
+  rw [hϕ,neg_add_eq_sub,norm_sub_rev]
+  exact hcmp
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedRightEdgeError
