@@ -80,18 +80,15 @@ def kernelDenominator (u v : PTm n) : PTm n := normSq (sub (circleNumerator u v)
 def kernelNumerator (u v : PTm n) : PTm n := monus (normSq (circleNumerator u v)) (normSq (queryNumerator u v))
 def kernel (u v : PTm n) : PTm n := fraction (kernelNumerator u v) (kernelDenominator u v)
 
-/-- On the actual rational radius-14 circle and for a radius-12
-query the computed Poisson denominator is positive and the coefficient
-is at most 13. Both input points use their original rational codes. -/
-theorem rational_kernel_bounds (u v : PTm n)
+/-- The radius hypotheses at the common denominator of the original points. -/
+theorem cleared_radii (u v : PTm n)
     (hu : Γ ⊢[PRAAx] qnormSq u ≐ fraction (num 196) one)
     (hv : Γ ⊢[PRAAx] bounded v (num 12) one) :
-    Γ ⊢[PRAAx] le one (kernelDenominator u v) ⋏ rationalLE (kernel u v) (fraction (num 13) one) := by
+    Γ ⊢[PRAAx] normSq (circleNumerator u v) ≐ num 196*((rawDen u*rawDen v)*(rawDen u*rawDen v)) ⋏
+      le (normSq (queryNumerator u v)) (num 144*((rawDen u*rawDen v)*(rawDen u*rawDen v))) := by
   let E := rawDen u*rawDen v
   let U := circleNumerator u v
   let V := queryNumerator u v
-  let D := kernelDenominator u v
-  let A := kernelNumerator u v
   have hE : Γ ⊢[PRAAx] le one E :=
     positive_product _ _ (raw_den_positive u) (raw_den_positive v)
   have repU : Γ ⊢[PRAAx] represents u U E := represents_rescale _ _ _ _ (raw_represents u)
@@ -112,6 +109,25 @@ theorem rational_kernel_bounds (u v : PTm n)
   have hV : Γ ⊢[PRAAx] le (normSq V) (num 144*(E*E)) :=
     le_congr (by ipra_ring) (by ipra_ring)
       (bounded_to_cleared v V E (num 12) one hE (le_refl one) repV hv)
+  exact .andI hU hV
+
+/-- On the actual rational radius-14 circle and for a radius-12
+query the computed Poisson denominator is positive and the coefficient
+is at most 13. Both input points use their original rational codes. -/
+theorem rational_kernel_bounds (u v : PTm n)
+    (hu : Γ ⊢[PRAAx] qnormSq u ≐ fraction (num 196) one)
+    (hv : Γ ⊢[PRAAx] bounded v (num 12) one) :
+    Γ ⊢[PRAAx] le one (kernelDenominator u v) ⋏ rationalLE (kernel u v) (fraction (num 13) one) := by
+  let E := rawDen u*rawDen v
+  let U := circleNumerator u v
+  let V := queryNumerator u v
+  let D := kernelDenominator u v
+  let A := kernelNumerator u v
+  have hE : Γ ⊢[PRAAx] le one E :=
+    positive_product _ _ (raw_den_positive u) (raw_den_positive v)
+  have oneE : Γ ⊢[PRAAx] le one (E*E) := positive_product _ _ hE hE
+  have hU : Γ ⊢[PRAAx] normSq U ≐ num 196*(E*E) := (cleared_radii u v hu hv).andE₁
+  have hV : Γ ⊢[PRAAx] le (normSq V) (num 144*(E*E)) := (cleared_radii u v hu hv).andE₂
   have hD : Γ ⊢[PRAAx] le one D := le_trans
     (positive_product _ _ (Common.one_le_succ (num 3)) oneE) (denominator_lower U V E hU hV)
   have cap : Γ ⊢[PRAAx] le (normSq U) (normSq V+num 13*D) := numerator_le_thirteen U V E hU hV
