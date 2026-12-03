@@ -77,7 +77,7 @@ theorem harmonic_log_bounded (n Q : PTm k)
   exact bounded_radius_mono _ _ _ _ _ hF (le_refl one)
     (le_congr (Common.mul_one_right d).eqSymm (.eqRefl _) cap) near
 
-private theorem negative_unit_bounded : Γ ⊢[PRAAx]
+theorem negative_unit_bounded : Γ ⊢[PRAAx]
     bounded (ofGaussian (code (-(ZT.ofNat (one : PTm k))) (ZT.ofNat zero)) one) one one := by
   have h : Γ ⊢[PRAAx] normSq (code (-(ZT.ofNat (one : PTm k))) (ZT.ofNat zero)) ≐ one*one := by
     apply deriveNat
@@ -103,7 +103,7 @@ theorem summand_factor (C p q a j n : PTm k) : Γ ⊢[PRAAx]
     summand C p q a j n ≐ qmul (entry C (rem n q)) (weight p a j n) :=
   .eqRefl _
 
-private theorem reciprocal_bounded_one (D : PTm k) (hD : Γ ⊢[PRAAx] le one D) :
+theorem reciprocal_bounded_one (D : PTm k) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] bounded (ofGaussian oneCode D) one one :=
   bounded_radius_mono_den (le_refl one) hD
     (bounded_of_same_denominator hD (ofGaussian_represents _ _ hD)
