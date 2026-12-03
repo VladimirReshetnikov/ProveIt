@@ -136,19 +136,18 @@ theorem chart_query_in_source (J S H j w : PTm n)
     (le_congr (Common.mul_one_right _).eqSymm (mul_comm _ _) cap)
     (chart_query_radius J S H j w hS hH hj hw)
 
-/-- The chart's pole multiplier admits a bound in report height,
-independent of the much larger Taylor anchor. -/
-theorem pole_multiplier_bound (J S H j w : PTm n)
-    (hS : Γ ⊢[PRAAx] le one S) (hj : Γ ⊢[PRAAx] le j (two*(H*S)))
-    (hw : Γ ⊢[PRAAx] bounded w one one) :
-    Γ ⊢[PRAAx] bounded (regularizingFactor (anchor J) (chartPoint (vertexCenter J S H j) w))
-      (H+num 3) one := by
+private def centerPoleCode (S H j : PTm n) : PTm n :=
+  code (ZT.ofNat S) ⟨j,S*H⟩
+
+private theorem pole_chart_value (J S H j w : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
+    Γ ⊢[PRAAx] regularizingFactor (anchor J) (chartPoint (vertexCenter J S H j) w) ≐
+      qadd (ofGaussian (centerPoleCode S H j) S) (qmul circleRadius w) := by
   let A := anchor J
   let c := vertexCenter J S H j
   let V := vertexNumerator J S H (two*S) j
   let b := radiusPoint (monus A one) one
   let B := radiusNumerator (monus A one)
-  let W := code (ZT.ofNat S) ⟨j,S*H⟩
+  let W := centerPoleCode S H j
   let g := ofGaussian W S
   let U := qmul circleRadius w
   have hA : Γ ⊢[PRAAx] le one A := le_trans Common.one_le_two (anchor_lower J)
@@ -156,13 +155,13 @@ theorem pole_multiplier_bound (J S H j w : PTm n)
   have sumEq : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (add (scale S B) V) W := by
     apply equal_of_values
     · rw [re_add, re_scale]
-      dsimp only [B, V, W, radiusNumerator, vertexNumerator]
+      dsimp only [B, V, W, radiusNumerator, vertexNumerator, centerPoleCode]
       rw [eval_re_code, eval_re_code, eval_re_code]
       simp only [ZT.toZ, ZT.ofNat]
       ipra_simps
       linear_combination -𝔞 S*bal
     · rw [im_add, im_scale]
-      dsimp only [B, V, W, radiusNumerator, vertexNumerator]
+      dsimp only [B, V, W, radiusNumerator, vertexNumerator, centerPoleCode]
       rw [eval_im_code, eval_im_code, eval_im_code]
       simp only [ZT.toZ, ZT.ofNat]
       ipra_simps
@@ -175,11 +174,25 @@ theorem pole_multiplier_bound (J S H j w : PTm n)
           (represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _) (one_mul _) rb)
           (centered_vertex_represents J S H (two*S) j hS)))
       (ofGaussian_represents _ _ hS)
+  have e : Γ ⊢[PRAAx] regularizingFactor A (chartPoint c w) ≐ qadd g U :=
+    (qadd_associative b c U).eqSymm.eqTrans
+      (GaussianRationalSyntheticDivision.qadd_congr shift (.eqRefl _))
+  exact e
+
+/-- The original adjacent-radius estimate remains available at all heights. -/
+theorem pole_multiplier_bound (J S H j w : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hj : Γ ⊢[PRAAx] le j (two*(H*S)))
+    (hw : Γ ⊢[PRAAx] bounded w one one) :
+    Γ ⊢[PRAAx] bounded (regularizingFactor (anchor J) (chartPoint (vertexCenter J S H j) w))
+      (H+num 3) one := by
+  let W := centerPoleCode S H j
+  let g := ofGaussian W S
+  let U := qmul circleRadius w
   have hG : Γ ⊢[PRAAx] bounded g (H+one) one := by
     apply bounded_of_cleared _ _ _ _ _ hS (le_refl one) (ofGaussian_represents _ _ hS)
     have addY := mul_le_mul_right (Γ := Γ) (S*S) (zero_le H)
     ipra_le 𝔞 j*sl hj + 2*sl addY using
-      dsimp only [W]
+      dsimp only [W,centerPoleCode]
       simp only [normSq_code, ZT.toZ, ZT.ofNat]
       ipra_simps
       ring
@@ -190,9 +203,45 @@ theorem pole_multiplier_bound (J S H j w : PTm n)
     exact bounded_radius_mono U (num 15*one) (num 8*one) two one
       (le_congr (.eqRefl _) (Common.mul_one_right _).eqSymm hd) (le_refl one)
       (le_congr (by ipra_ring) (by ipra_ring) (le_succ_self (num 15))) u
-  have e : Γ ⊢[PRAAx] regularizingFactor A (chartPoint c w) ≐ qadd g U :=
-    (qadd_associative b c U).eqSymm.eqTrans
-      (GaussianRationalSyntheticDivision.qadd_congr shift (.eqRefl _))
-  exact bound_congr e.eqSymm (by ipra_ring) (.eqRefl _) (bounded_sum_one hG hU)
+  exact bound_congr (pole_chart_value J S H j w hS).eqSymm (by ipra_ring) (.eqRefl _)
+    (bounded_sum_one hG hU)
+
+/-- At report height at least eight, the actual multiplier has norm at
+most H+2. The real unit component costs at most one eighth in radius. -/
+theorem pole_multiplier_sharp (J S H j w : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le (num 8) H)
+    (hj : Γ ⊢[PRAAx] le j (two*(H*S))) (hw : Γ ⊢[PRAAx] bounded w one one) :
+    Γ ⊢[PRAAx] bounded (regularizingFactor (anchor J) (chartPoint (vertexCenter J S H j) w))
+      (H+two) one := by
+  let W := centerPoleCode S H j
+  let g := ofGaussian W S
+  let U := qmul circleRadius w
+  let E := num 8*H+one
+  have h8 : Γ ⊢[PRAAx] le one (num 8) := Common.one_le_succ (num 7)
+  have source : Γ ⊢[PRAAx] le (normSq W) ((S*S)+(H*S)*(H*S)) := by
+    ipra_le 𝔞 j*sl hj using
+      dsimp only [W,centerPoleCode]
+      simp only [normSq_code,ZT.toZ,ZT.ofNat]
+      ipra_simps
+      ring
+  have base : Γ ⊢[PRAAx] le (num 63) (num 128) :=
+    le_of_eq_add (d := num 65) (by ipra_ring)
+  have pad : Γ ⊢[PRAAx] le (num 63) (num 16*H) :=
+    le_trans base (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 16) hH))
+  have extra := mul_le_mul_right (S*S) pad
+  have gcap : Γ ⊢[PRAAx] bounded g E (num 8) := by
+    apply bounded_of_cleared _ _ _ _ _ hS h8 (ofGaussian_represents _ _ hS)
+    ipra_le 64*sl source + sl extra using
+      dsimp only [E]
+      ipra_simps
+      ring
+  have ucap : Γ ⊢[PRAAx] bounded U (num 15) (num 8) :=
+    bound_congr (.eqRefl _) (Common.mul_one_right _) (Common.mul_one_right _)
+      (bounded_product circleRadius w (num 15) (num 8) one one h8 (le_refl one)
+        (radius_bounded _ _ h8) hw)
+  have cap := bounded_sum_same _ _ _ _ _ h8 gcap ucap
+  exact bounded_radius_mono _ _ _ _ _ h8 (le_refl one)
+    (le_congr (by dsimp only [E]; ipra_ring) (.eqRefl _) (le_refl _))
+    (bound_congr (pole_chart_value J S H j w hS).eqSymm (.eqRefl _) (.eqRefl _) cap)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalBoundaryGeometry
