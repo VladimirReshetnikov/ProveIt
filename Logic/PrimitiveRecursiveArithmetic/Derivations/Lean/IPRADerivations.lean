@@ -853,6 +853,7 @@ import IPRADerivations.AnalyticNumberTheory.SumReindex
 import IPRADerivations.AnalyticNumberTheory.Smooth
 import IPRADerivations.AnalyticNumberTheory.EulerDomination
 import IPRADerivations.AnalyticNumberTheory.FactorVector
+import IPRADerivations.AnalyticNumberTheory.RationalPrimeProductFormula
 import IPRADerivations.AnalyticNumberTheory.FactorTrace
 import IPRADerivations.AnalyticNumberTheory.GoldbachGeometric
 import IPRADerivations.AnalyticNumberTheory.CanonicalPowers
@@ -4255,6 +4256,7 @@ import IPRADerivations.Analysis.Names.Rates.Moduli.GaussianRationalModulus
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianCoordinateRadius
 import IPRADerivations.Analysis.Names.Rates.Moduli.GaussianModulusAggregateMap
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalScalarDeterminantGaussianEmbedding
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeProduct
 
 import IPRADerivations.Analysis.Polynomials.Coefficients.Norms.GaussianCoefficientNormEntries
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.GaussianEuclideanResidualRadius
