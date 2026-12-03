@@ -293,7 +293,7 @@ private theorem factors_of_word (F d m u : PTm n) (h : Γ ⊢[PRAAx] fillingVali
     ((term_split F' (Syn.shift d) (var 0) a valid Prf.hyp0).eqTrans (qmul_congr l.eqSymm r.eqSymm))
   simpa only [Δ, F', m', u', L, R, data, Syn.shift, subst_choiceData, multiply_body_at] using e
 
-private def actionSummand : PTm 2 :=
+def actionSummand : PTm 2 :=
   qmul (choiceProduct leftFillingTerm (fstT (var 1)) (fstT (sndT (var 1))) (var 0) (sndT (sndT (var 1))))
     (choiceProduct rightFillingTerm (fstT (var 1)) (fstT (sndT (var 1))) (var 0) (sndT (sndT (var 1))))
 
@@ -301,7 +301,7 @@ private def actionSummand : PTm 2 :=
 def summedFillingAction (F d : PTm n) : PTm n :=
   gsum actionSummand (pw (fillingRadix F d) d) (tupleData (fillingRadix F d) d F)
 
-private theorem separated_read (F d m u : PTm n) :
+theorem separated_read (F d m u : PTm n) :
     Γ ⊢[PRAAx] inst2 actionSummand u (tupleData m d F) ≐
       qmul (choiceProduct leftFillingTerm m d u F) (choiceProduct rightFillingTerm m d u F) := by
   change Γ ⊢[PRAAx] Syn.subst ![u, tupleData m d F] actionSummand ≐ _
