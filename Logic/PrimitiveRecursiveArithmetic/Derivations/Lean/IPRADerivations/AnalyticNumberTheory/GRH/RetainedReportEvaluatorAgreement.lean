@@ -32,8 +32,8 @@ open RetainedLocalComparisonSchedule
   (scale degreeStage scale_lower outerShell outerRadius outerPrecision suffixPrecision outer_bounds outer_mean_guards)
 open RetainedWideEvaluatorAgreement (rowInputs weight_rows_at_anchor_radius)
 open RetainedExponentialFoldComparison
-  (comparisonCostWithTail taylorPrefixDistance names_against_common_rows_with_tail)
-open RetainedTaylorCommonSampling (logClock)
+  (comparisonCostWithTail prefixComparisonCost taylorPrefixDistance observation_against_taylor_of_prefix)
+open RetainedTaylorCommonSampling (logClock rootClock)
 open RetainedOuterWindowRootBudget (meanPrecision)
 open RetainedTaylorOuterSuffix (suffixCost)
 open RawCharacterPrunedSampling (shortCutoff)
@@ -51,7 +51,7 @@ ipra_subst source [RawCharacterCauchyName.subst_source]
 def comparisonCost (q J R : PTm n) : PTm n :=
   comparisonCostWithTail q R (num 15) (suffixCost q J)
 
-ipra_subst comparisonCost [comparisonCostWithTail,suffixCost,
+ipra_subst comparisonCost [comparisonCostWithTail,prefixComparisonCost,suffixCost,
   RawCharacterPrunedSampling.comparisonCost,RawCharacterCofinalTail.subst_cost,
   RawCharacterPrecision.subst_rowCost,RawCharacterWeightPrecision.subst_rowWeightCost,
   RetainedTaylorCommonSampling.errorCost,CharacterRootPhaseCutoffs.productBudget,
@@ -75,13 +75,26 @@ private theorem outer_and_integral_radius (J z : PTm n)
     le_congr (Common.mul_one_right _).eqSymm eqBlock (radius_numerators J).andE₂.andE₁
   exact .andI h1 (bounded_radius_mono _ _ _ _ _ h128 (le_refl one) cap h1)
 
-theorem same_precision (q ordinal J a b tpos tneg den R s : PTm n)
-    (h : Γ ⊢[PRAAx] source q ordinal J a b tpos tneg den R) :
-    Γ ⊢[PRAAx] distanceBounded
-      (ap2 RawCharacterGrowingWeightName.nameF s (rawData q ordinal a b tpos tneg den R))
+/-- Common raw weight clock used for the full inner-disk comparison. -/
+def prefixWeightClock (q J b s R : PTm n) : PTm n :=
+  let k := degreeStage q J s R
+  let P := outerPrecision q J s R
+  P+rawClock (observationClockAtRadius P (outerRadius q J s R) (anchor J) (termCountFor q J k)) b
+
+/-- The common Taylor receiver uses the literal raw prefix at the common
+root and weight clocks. It applies to any raw name that reaches that prefix. -/
+theorem same_precision_of_raw_prefix (q ordinal J a b tpos tneg den R s rawSample Rcost : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (GeneratedExponentTables.count q))
+    (hb : Γ ⊢[PRAAx] le one b) (hDen : Γ ⊢[PRAAx] le one den)
+    (hz : Γ ⊢[PRAAx] bounded (centeredQuery J a b tpos tneg den) (innerNumerator J) (num 128))
+    (clocks : RetainedLocalComparisonSchedule.OuterBounds Γ q J s R)
+    (hRawPrefix : Γ ⊢[PRAAx] distanceBounded rawSample
+      (RawCharacterPrunedSampling.shortPrefix (shortCutoff q (outerShell q J s R)) q ordinal
+        (rootClock q J (degreeStage q J s R)) (prefixWeightClock q J b s R) (outerPrecision q J s R)
+        a b tpos tneg den) Rcost (unit s)) :
+    Γ ⊢[PRAAx] distanceBounded rawSample
       (ap2 RetainedTaylorEvaluationName.nameF s (taylorData q ordinal J a b tpos tneg den))
-      (comparisonCost q J R) (unit s) := by
-  let u := scale q J s R
+      (prefixComparisonCost Rcost (num 15) (suffixCost q J)) (unit s) := by
   let k := degreeStage q J s R
   let t := outerShell q J s R
   let H := shortCutoff q t
@@ -91,23 +104,18 @@ theorem same_precision (q ordinal J a b tpos tneg den R s : PTm n)
   let P := outerPrecision q J s R
   let M := termCountFor q J k
   let j := logClock q J k
-  let C := rawClock (observationClockAtRadius P B A M) b
-  let K := P+C
+  let K := prefixWeightClock q J b s R
   let r := suffixPrecision q J s R
   let N := cutoff q J (coefficientPrecisionFor q J k)
   let v := meanPrecision N r
-  have hRaw := h.andE₁
-  have hRad := outer_and_integral_radius J z h.andE₂
-  have hTaylor := taylor_source q ordinal J a b tpos tneg den R h
-  have lo := scale_lower (Γ := Γ) q J s R
-  have hDegree : Γ ⊢[PRAAx] le M (unit (num 21*u)) :=
-    RetainedLocalTermCountBound.term_count_upper q J u lo.andE₁ lo.andE₂.andE₁ lo.andE₂.andE₂.andE₁
-  have clocks := outer_bounds q J s R hRaw.andE₁ hDegree
-  have mean := outer_mean_guards q J s R hRaw.andE₁ clocks.taylorCutoff
+  have hRad := outer_and_integral_radius J z hz
+  have hTaylor : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q ordinal J z :=
+    .andI (Common.pos_of_one_le hq) (.andI ho (.andI (qsub_canonical _ _) hz))
+  have mean := outer_mean_guards q J s R hq clocks.taylorCutoff
   have hInputs : Γ ⊢[PRAAx] rowInputs H B M P K b den j A :=
     .andI clocks.cap (.andI (termCountFor_positive q J k)
-      (.andI hRaw.andE₂.andE₂.andE₁ (.andI hRaw.andE₂.andE₂.andE₂.andE₂.andE₁
-        (.andI (le_add_left C P) (.andI clocks.mesh clocks.factorial)))))
+      (.andI hb (.andI hDen
+        (.andI (le_add_left _ P) (.andI clocks.mesh clocks.factorial)))))
   have hphase : Γ ⊢[PRAAx] le (CharacterRootPhaseCutoffs.phasePrecisionFloor s) (RetainedTaylorEvaluationName.clock s) :=
     le_of_eq_add (d := num 17) (by unfold RetainedTaylorEvaluationName.clock CharacterRootPhaseCutoffs.phasePrecisionFloor; ipra_ring)
   have fold : Γ ⊢[PRAAx] taylorPrefixDistance q ordinal J s k H z (suffixCost q J) :=
@@ -115,9 +123,32 @@ theorem same_precision (q ordinal J a b tpos tneg den R s : PTm n)
       hTaylor.andE₁ hTaylor.andE₂.andE₁ (le_trans hphase clocks.taylorStage)
       hTaylor.andE₂.andE₂.andE₁ hRad.andE₁ clocks.taylorCutoff clocks.suffix
       mean.andE₁ mean.andE₂ clocks.suffixPayment
-  exact names_against_common_rows_with_tail q ordinal J s k t z K P a b tpos tneg den R (num 15) (suffixCost q J)
-    hRaw hTaylor clocks.taylorStage clocks.rawCutoff clocks.start fold clocks.root (le_add_right P C)
-    (le_refl P) (weight_rows_at_anchor_radius H B M P K j J a b tpos tneg den hInputs hRad.andE₂)
+  exact observation_against_taylor_of_prefix q ordinal J s k H z K P a b tpos tneg den rawSample Rcost (num 15) (suffixCost q J)
+    hTaylor clocks.taylorStage hRawPrefix fold
+    (weight_rows_at_anchor_radius H B M P K j J a b tpos tneg den hInputs hRad.andE₂)
+
+theorem same_precision (q ordinal J a b tpos tneg den R s : PTm n)
+    (h : Γ ⊢[PRAAx] source q ordinal J a b tpos tneg den R) :
+    Γ ⊢[PRAAx] distanceBounded
+      (ap2 RawCharacterGrowingWeightName.nameF s (rawData q ordinal a b tpos tneg den R))
+      (ap2 RetainedTaylorEvaluationName.nameF s (taylorData q ordinal J a b tpos tneg den))
+      (comparisonCost q J R) (unit s) := by
+  let u := scale q J s R
+  let t := outerShell q J s R
+  let k := degreeStage q J s R
+  let P := outerPrecision q J s R
+  let K := prefixWeightClock q J b s R
+  have hRaw := h.andE₁
+  have lo := scale_lower (Γ := Γ) q J s R
+  have hDegree : Γ ⊢[PRAAx] le (termCountFor q J k) (unit (num 21*u)) :=
+    RetainedLocalTermCountBound.term_count_upper q J u lo.andE₁ lo.andE₂.andE₁ lo.andE₂.andE₂.andE₁
+  have clocks := outer_bounds q J s R hRaw.andE₁ hDegree
+  have hK : Γ ⊢[PRAAx] le P K := le_add_right _ _
+  have raw := RawCharacterPrunedSampling.name_against_prefix s t q ordinal (rootClock q J k) K P a b tpos tneg den R
+    hRaw clocks.rawCutoff clocks.start clocks.root hK (le_refl P)
+  exact same_precision_of_raw_prefix q ordinal J a b tpos tneg den R s _ _
+    hRaw.andE₁ hRaw.andE₂.andE₁ hRaw.andE₂.andE₂.andE₁ hRaw.andE₂.andE₂.andE₂.andE₂.andE₁
+    h.andE₂ clocks raw
 
 /-- The original evaluators agree at independent precisions throughout the
 report inner disk for every admissible rational raw query. -/

@@ -144,8 +144,11 @@ open RetainedTaylorCommonSampling (rootClock logClock errorCost exponentialData)
 open QuarticTaylorCoefficientProgram (anchor)
 open QuarticTaylorBudgets (coefficientPrecisionFor termCountFor termCountFor_positive)
 
+def prefixComparisonCost (R E T : PTm n) : PTm n :=
+  R+pw (num 3) (num 8)*E+(T+errorCost+one)
+
 def comparisonCostWithTail (q R E T : PTm n) : PTm n :=
-  RawCharacterPrunedSampling.comparisonCost q R+pw (num 3) (num 8)*E+(T+errorCost+one)
+  prefixComparisonCost (RawCharacterPrunedSampling.comparisonCost q R) E T
 
 def comparisonCost (q R E : PTm n) : PTm n :=
   comparisonCostWithTail q R E (pw (num 3) (num 8))
@@ -160,6 +163,53 @@ def taylorPrefixDistance (q ordinal J s k H z : PTm n)
     (sum (rowSumBody cell) H (pairT M (exponentialData q ordinal J k z)))
     (evaluate (NonprincipalExponentTaylorTable.scheduledTable (sndT T) q (fstT T) J k) z)
     (Tcost+errorCost) (unit s)
+
+/-- Compare a raw observation to the actual Taylor name using the two
+estimates at a fixed common prefix. Each name keeps its own sampling clock. -/
+theorem observation_against_taylor_of_prefix
+    (q ordinal J s k H z K p a b tpos tneg den rawSample Rcost E Tcost : PTm n)
+    (hTaylor : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q ordinal J z)
+    (hk : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock s) k)
+    (hRawPrefix : Γ ⊢[PRAAx] distanceBounded rawSample
+      (RawCharacterPrunedSampling.shortPrefix H q ordinal (rootClock q J k) K p a b tpos tneg den)
+      Rcost (unit s))
+    (hTaylorFold : Γ ⊢[PRAAx] taylorPrefixDistance q ordinal J s k H z Tcost)
+    (hRows : Γ ⊢[PRAAx] weightRows H K p a b tpos tneg den
+      (anchor J) (logClock q J k) (pred (termCountFor q J k)) z E
+      (unit (RawCharacterPrunedSampling.inputPrecision s H))) :
+    Γ ⊢[PRAAx] distanceBounded rawSample
+      (ap2 RetainedTaylorEvaluationName.nameF s (RetainedTaylorEvaluationName.data q ordinal J z))
+      (prefixComparisonCost Rcost E Tcost) (unit s) := by
+  let P := RawCharacterPrunedSampling.inputPrecision s H
+  let M := termCountFor q J k
+  let R₀ : PTm n := pw (num 3) (num 8)
+  let T := entry (block q) ordinal
+  let x := exponentialData q ordinal J k z
+  let f := rowSumBody cell
+  let c := rootClock q J k
+  have hq : Γ ⊢[PRAAx] q ≐ succ (pred q) := hTaylor.andE₁
+  have hb : Γ ⊢[PRAAx] lt ordinal (count q) := hTaylor.andE₂.andE₁
+  have cmp := raw_prefix_against_taylor_fold H q ordinal c K p a b tpos tneg den
+    (anchor J) (logClock q J k) (pred M) z E (unit P) hq hb (unit_positive P) hRows
+  have countEq : Γ ⊢[PRAAx] M ≐ succ (pred M) := Common.pos_of_one_le (termCountFor_positive q J k)
+  have xFold : Γ ⊢[PRAAx] sum f H (pairT (succ (pred M)) x) ≐ sum f H (pairT M x) :=
+    GaussianRationalFiniteSum.sum_index_congr f (.eqRefl H) (congrPairT countEq.eqSymm (.eqRefl x))
+  have hPow : Γ ⊢[PRAAx] unit P ≐ unit s*unit (binaryLength H) :=
+    pw_add two s (binaryLength H)
+  have pay : Γ ⊢[PRAAx] le ((H*(R₀*E))*unit s) ((R₀*E)*unit P) :=
+    le_congr (by ipra_ring) (congrMul (.eqRefl _) hPow.eqSymm)
+      (mul_le_mul_left (R₀*E) (mul_le_mul_left (unit s) (binary_length_correct (Γ := Γ) H).andE₁))
+  have fold := distance_radius_mono _ _ _ _ _ _ (unit_positive P) (unit_positive s) pay
+    (distance_congr (.eqRefl _) xFold (.eqRefl _) (.eqRefl _) cmp)
+  have e := RetainedTaylorEvaluationName.scheduled_at (Γ := Γ) q ordinal J k z
+  have later := RetainedTaylorEvaluationName.later_observation s k q ordinal J z hTaylor hk
+  have tail : Γ ⊢[PRAAx] distanceBounded
+      (evaluate (NonprincipalExponentTaylorTable.scheduledTable (sndT T) q (fstT T) J k) z)
+      (ap2 RetainedTaylorEvaluationName.nameF s (RetainedTaylorEvaluationName.data q ordinal J z)) one (unit s) :=
+    distance_congr e (RetainedTaylorEvaluationName.sample_at s q ordinal J z).eqSymm (.eqRefl _) (.eqRefl _) later
+  exact distance_triangle_same _ _ _ _ _ _ (unit_positive s)
+    (distance_triangle_same _ _ _ _ _ _ (unit_positive s) hRawPrefix fold)
+    (distance_triangle_same _ _ _ _ _ _ (unit_positive s) hTaylorFold tail)
 
 /-- Combine the original raw prefix estimate, common row bounds and
 a Taylor prefix estimate at the same cutoff. -/
@@ -184,38 +234,11 @@ theorem names_against_common_rows_with_tail (q ordinal J s k t z K p a b tpos tn
       (ap2 RetainedTaylorEvaluationName.nameF s (RetainedTaylorEvaluationName.data q ordinal J z))
       (comparisonCostWithTail q R E Tcost) (unit s) := by
   let H := RawCharacterPrunedSampling.shortCutoff q t
-  let P := RawCharacterPrunedSampling.inputPrecision s H
-  let M := termCountFor q J k
-  let R₀ : PTm n := pw (num 3) (num 8)
-  let T := entry (block q) ordinal
-  let x := exponentialData q ordinal J k z
-  let f := rowSumBody cell
   let c := rootClock q J k
-  have hq : Γ ⊢[PRAAx] q ≐ succ (pred q) := hTaylor.andE₁
-  have hb : Γ ⊢[PRAAx] lt ordinal (count q) := hTaylor.andE₂.andE₁
   have raw := RawCharacterPrunedSampling.name_against_prefix s t q ordinal c K p a b tpos tneg den R
     hRaw hst hStart hRoot hK hp
-  have cmp := raw_prefix_against_taylor_fold H q ordinal c K p a b tpos tneg den
-    (anchor J) (logClock q J k) (pred M) z E (unit P) hq hb (unit_positive P) hRows
-  have countEq : Γ ⊢[PRAAx] M ≐ succ (pred M) := Common.pos_of_one_le (termCountFor_positive q J k)
-  have xFold : Γ ⊢[PRAAx] sum f H (pairT (succ (pred M)) x) ≐ sum f H (pairT M x) :=
-    GaussianRationalFiniteSum.sum_index_congr f (.eqRefl H) (congrPairT countEq.eqSymm (.eqRefl x))
-  have hPow : Γ ⊢[PRAAx] unit P ≐ unit s*unit (binaryLength H) :=
-    pw_add two s (binaryLength H)
-  have pay : Γ ⊢[PRAAx] le ((H*(R₀*E))*unit s) ((R₀*E)*unit P) :=
-    le_congr (by ipra_ring) (congrMul (.eqRefl _) hPow.eqSymm)
-      (mul_le_mul_left (R₀*E) (mul_le_mul_left (unit s) (binary_length_correct (Γ := Γ) H).andE₁))
-  have fold := distance_radius_mono _ _ _ _ _ _ (unit_positive P) (unit_positive s) pay
-    (distance_congr (.eqRefl _) xFold (.eqRefl _) (.eqRefl _) cmp)
-  have e := RetainedTaylorEvaluationName.scheduled_at (Γ := Γ) q ordinal J k z
-  have later := RetainedTaylorEvaluationName.later_observation s k q ordinal J z hTaylor hk
-  have tail : Γ ⊢[PRAAx] distanceBounded
-      (evaluate (NonprincipalExponentTaylorTable.scheduledTable (sndT T) q (fstT T) J k) z)
-      (ap2 RetainedTaylorEvaluationName.nameF s (RetainedTaylorEvaluationName.data q ordinal J z)) one (unit s) :=
-    distance_congr e (RetainedTaylorEvaluationName.sample_at s q ordinal J z).eqSymm (.eqRefl _) (.eqRefl _) later
-  exact distance_triangle_same _ _ _ _ _ _ (unit_positive s)
-    (distance_triangle_same _ _ _ _ _ _ (unit_positive s) raw fold)
-    (distance_triangle_same _ _ _ _ _ _ (unit_positive s) hTaylorFold tail)
+  exact observation_against_taylor_of_prefix q ordinal J s k H z K p a b tpos tneg den _ _ E Tcost
+    hTaylor hk raw hTaylorFold hRows
 
 theorem names_against_common_rows_of_taylor_prefix (q ordinal J s k t z K p a b tpos tneg den R E : PTm n)
     (hRaw : Γ ⊢[PRAAx] RawCharacterCauchyName.source q ordinal a b tpos tneg den R)

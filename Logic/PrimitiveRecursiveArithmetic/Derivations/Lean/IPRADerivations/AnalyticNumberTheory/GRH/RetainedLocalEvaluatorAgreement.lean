@@ -162,7 +162,7 @@ def comparisonCost (q R : PTm n) : PTm n :=
   RetainedExponentialFoldComparison.comparisonCost q R (num 15)
 
 ipra_subst comparisonCost [RetainedExponentialFoldComparison.comparisonCost,
-  RetainedExponentialFoldComparison.comparisonCostWithTail,
+  RetainedExponentialFoldComparison.comparisonCostWithTail,RetainedExponentialFoldComparison.prefixComparisonCost,
   RawCharacterPrunedSampling.comparisonCost,RawCharacterCofinalTail.subst_cost,
   RawCharacterPrecision.subst_rowCost,RawCharacterWeightPrecision.subst_rowWeightCost,
   RetainedTaylorCommonSampling.errorCost,CharacterRootPhaseCutoffs.productBudget,

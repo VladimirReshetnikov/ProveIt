@@ -29,7 +29,7 @@ open RightGridVertexTranslation (centered_vertex_inner_disk)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem equivalent_inner_radius (J z : PTm n)
+theorem equivalent_inner_radius (J z : PTm n)
     (h : Γ ⊢[PRAAx] bounded z (monus (num 64*anchor J) one) (num 64)) :
     Γ ⊢[PRAAx] bounded z (innerNumerator J) (num 128) := by
   let A := anchor J
