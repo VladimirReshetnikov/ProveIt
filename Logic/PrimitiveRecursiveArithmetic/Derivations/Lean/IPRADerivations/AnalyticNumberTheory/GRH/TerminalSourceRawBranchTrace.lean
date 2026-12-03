@@ -39,6 +39,20 @@ set_option maxHeartbeats 320000
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+/-- The two trace claims for an actual raw member and coefficient degree. -/
+def rawBranchTraceLawsAt (D U S r c i e : PTm n) : Fm PTm n :=
+  let p := profile S r c
+  let d := columnCount p
+  let F := familyAt S (succ r) c
+  let P := rawFibreMarking D U F d
+  let A := entry (diagramPolynomials D P d (length F)) i
+  let b := diagramRadix D d
+  let w := rawBranchWord S r c i
+  let project := degreeRowProjection b e (diagramLabelCount D) r (exponentRadix p)
+  let upper := upperRowCode p w
+  ((coefficientSupported A b d e ⟶ (project ≐ upper) ⟶ topChoices p w (traceOrdinals A b d e)) ⋏
+    (lt upper project ⟶ exponentCoefficient (fillingPolynomial A b d) (fillingHorizon A b d) e ≐ qzero))
+
 /-- At any open raw member and degree, a supported top projection
 chooses the last position of each restored row. Above that projection,
 the actual marked product's coefficient vanishes. -/
@@ -48,19 +62,12 @@ theorem raw_branch_trace_laws_at (D U S r c i e : PTm n)
     (valid : Γ ⊢[PRAAx] fillingValid D (columnCount (profile S r c)))
     (shape : Γ ⊢[PRAAx] tableDiagramShape D U (profile S r c))
     (coverage : Γ ⊢[PRAAx] rawFibreCoverage D U (familyAt S (succ r) c) (columnCount (profile S r c))) :
-    let p := profile S r c
-    let d := columnCount p
-    let F := familyAt S (succ r) c
-    let P := rawFibreMarking D U F d
-    let A := entry (diagramPolynomials D P d (length F)) i
-    let b := diagramRadix D d
-    let w := rawBranchWord S r c i
-    let project := degreeRowProjection b e (diagramLabelCount D) r (exponentRadix p)
-    let upper := upperRowCode p w
-    Γ ⊢[PRAAx]
-      ((coefficientSupported A b d e ⟶ (project ≐ upper) ⟶ topChoices p w (traceOrdinals A b d e)) ⋏
-        (lt upper project ⟶ exponentCoefficient (fillingPolynomial A b d) (fillingHorizon A b d) e ≐ qzero)) := by
-  intro p d F P A b w project upper
+    Γ ⊢[PRAAx] rawBranchTraceLawsAt D U S r c i e := by
+  let p := profile S r c
+  let d := columnCount p
+  let F := familyAt S (succ r) c
+  let P := rawFibreMarking D U F d
+  let w := rawBranchWord S r c i
   let R := markedSourceRows D P U d i
   have layout := raw_branch_layout D U S r c i hc hi valid shape coverage
   refine .andI (.impI (.impI ?_)) (.impI ?_)
