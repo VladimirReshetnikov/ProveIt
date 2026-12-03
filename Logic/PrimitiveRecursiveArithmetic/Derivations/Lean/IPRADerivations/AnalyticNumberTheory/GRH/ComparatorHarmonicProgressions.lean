@@ -303,6 +303,27 @@ private theorem harmonic_allowance_le {Δ : List (Fm PTm 2)} :
   exact le_trans (add_le_add_left _ hN)
     (le_congr (congrAdd (.eqRefl _) (.eqRefl _)) endEq hDS)
 
+/-- Transfer a harmonic column at the literal report allowance to the
+corresponding dyadic column with its full row-count reserve. -/
+theorem report_floor_gap_of_harmonic {Δ : List (Fm PTm 3)}
+    (h : Δ ⊢[PRAAx] harmonicProgressionGap (Syn.shift comparatorWeightPrecision)
+      (Syn.shift (cutoffTm (var 0))) (var 0) (Syn.shift (comparatorHarmonicAllowance (var 0)))) :
+    Δ ⊢[PRAAx] progressionFloorGap (Syn.shift comparatorWeightPrecision)
+      (Syn.shift (cutoffTm (var 0))) (var 0) (Syn.shift (progressionFloorAllowance (var 0))) := by
+  let D := Syn.shift comparatorWeightPrecision
+  let y := Syn.shift (cutoffTm (var 0 : PTm 2))
+  let C := Syn.shift (comparatorHarmonicAllowance (var 0))
+  have e := progression_floor_gap_of_harmonic D y (var 0) C h
+  have allowance := Order.shift_le (harmonic_allowance_le (Δ := []))
+  have cap : Δ ⊢[PRAAx] le (D*C+num 4*(retainedCount y+retainedCount (num 2*y)))
+      (Syn.shift (progressionFloorAllowance (var 0))) := by
+    have a := allowance.weaken (show ([] : List (Fm PTm 3)) ⊆ Δ from by simp)
+    simpa only [D,y,C,show ∀ a b : PTm 2, Syn.shift (a+b) = Syn.shift a+Syn.shift b from
+      fun _ _ => PTm.subst_add _ _ _, show ∀ a b : PTm 2, Syn.shift (a*b) = Syn.shift a*Syn.shift b from
+      fun _ _ => PTm.subst_mul _ _ _, show ∀ k : ℕ, Syn.shift (num k : PTm 2) = num k from
+      fun _ => PTm.subst_num _ _, shift_retainedCount] using a
+  exact .andI (le_trans e.andE₁ (add_le_add_left _ cap)) (le_trans e.andE₂ (add_le_add_left _ cap))
+
 /-- Uniform signed harmonic estimates on each actual divisor progression
 suffice for the original closed GRH formula. The precision and price come
 from the literal comparator, including the reserve for the row errors. -/
@@ -313,23 +334,8 @@ theorem grh_of_comparator_harmonic_progressions
           (var 0) (Syn.shift (comparatorHarmonicAllowance (var 0))))) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
   apply grh_of_comparator_progression_gaps
-  refine .impI (.allI (.impI ?_))
-  let A := largeRange ⋏ sieveLargeRange
-  let J : Fm PTm 3 := dvd (var 0) (Syn.shift (degreeTm (var 1)))
-  let Δ := J :: [A].map Fm.shift
-  let D := Syn.shift comparatorWeightPrecision
-  let y := Syn.shift (cutoffTm (var 0 : PTm 2))
-  let C := Syn.shift (comparatorHarmonicAllowance (var 0))
-  have gap := Prf.impE (Prf.impE h.wk (Prf.hyp0 : [A] ⊢[PRAAx] A)).allOpen.wk (Prf.hyp0 :
-    Δ ⊢[PRAAx] dvd (var 0) (Syn.shift (degreeTm (var 1))))
-  have e := progression_floor_gap_of_harmonic D y (var 0) C gap
-  have allowance := (Order.shift_le (harmonic_allowance_le (Δ := [A]))).wk (ψ := J)
-  have cap : Δ ⊢[PRAAx] le (D*C+num 4*(retainedCount y+retainedCount (num 2*y)))
-      (Syn.shift (progressionFloorAllowance (var 0))) := by
-    simpa only [D,y,C,show ∀ a b : PTm 2, Syn.shift (a+b) = Syn.shift a+Syn.shift b from
-      fun _ _ => PTm.subst_add _ _ _, show ∀ a b : PTm 2, Syn.shift (a*b) = Syn.shift a*Syn.shift b from
-      fun _ _ => PTm.subst_mul _ _ _, show ∀ k : ℕ, Syn.shift (num k : PTm 2) = num k from
-      fun _ => PTm.subst_num _ _, shift_retainedCount] using allowance
-  exact .andI (le_trans e.andE₁ (add_le_add_left _ cap)) (le_trans e.andE₂ (add_le_add_left _ cap))
+  refine .impI ?_
+  have comps := Prf.impE h.wk Prf.hyp0
+  exact .allI (.impI (report_floor_gap_of_harmonic (Prf.impE comps.allOpen.wk Prf.hyp0)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComparatorHarmonicProgressions
