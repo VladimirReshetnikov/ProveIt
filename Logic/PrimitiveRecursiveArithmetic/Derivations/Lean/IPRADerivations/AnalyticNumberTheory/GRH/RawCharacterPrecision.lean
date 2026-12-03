@@ -130,7 +130,7 @@ private theorem cycle_sample_floor (q u : PTm n) :
   unfold RetainedCharacterDyadicCycle.cycleSamplePrecision phasePrecisionFloor RetainedCharacterDyadicCycle.cyclePrecision
   exact add_le_add_right (num 526) (le_add_left _ _)
 
-private theorem cutoff_work (q t : PTm n) :
+theorem cutoff_work (q t : PTm n) :
     Γ ⊢[PRAAx] le ((q*ComplexQuarticDyadicTail.dyadic t)*unit t) (unit (cutoffClock q t)) := by
   have hq := le_trans (le_succ_self q) (RationalClosure.succ_le_two_pow (Γ := Γ) q)
   have add_first := pw_add (Γ := Γ) two q (two*t)

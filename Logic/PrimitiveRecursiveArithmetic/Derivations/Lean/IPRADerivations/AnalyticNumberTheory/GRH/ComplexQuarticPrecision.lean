@@ -38,16 +38,17 @@ private theorem difference_of_scales (S w W z : PTm k)
     ring
 
 /-- After the two dyadic denominators are aligned, nested root weights
-change the normalized class contribution by at most `2^-K`. -/
-theorem weighted_class_precision {m b : PTm k} (K r a n : PTm k)
-    (hm : Γ ⊢[PRAAx] Primes.prime (qchP m)) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] distanceBounded (weightedClass (K+r) m a b n) (weightedClass K m a b n) one (unit K) := by
+change a scaled Gaussian numerator with L1 norm at most one by at most `2^-K`. -/
+theorem scaled_weight_precision (z K r a b n : PTm k)
+    (hb : Γ ⊢[PRAAx] le one b) (hz : Γ ⊢[PRAAx] le (GaussianL1.norm1 z) one) :
+    Γ ⊢[PRAAx] distanceBounded
+      (ofGaussian (scale (rootWeight (K+r) a b n) z) (unit (K+r)))
+      (ofGaussian (scale (rootWeight K a b n) z) (unit K)) one (unit K) := by
   let S := unit r
   let D := unit K
   let E := unit (K+r)
   let w := rootWeight K a b n
   let W := rootWeight (K+r) a b n
-  let z := classCode m n
   let δ := monus W (S*w)
   let U := scale W z
   let V := scale S (scale w z)
@@ -58,7 +59,7 @@ theorem weighted_class_precision {m b : PTm k} (K r a n : PTm k)
   have hnorm : Γ ⊢[PRAAx] le (GaussianL1.norm1 (sub U V)) S :=
     le_congr ((GaussianL1.norm1_equal (difference_of_scales S w W z nested.andE₁)).eqTrans
       (GaussianL1.norm1_scale δ z)).eqSymm (.eqRefl _)
-      (le_trans (le_congr (.eqRefl _) (Common.mul_one_right δ) (mul_le_mul_left δ (class_norm n hm))) hδ)
+      (le_trans (le_congr (.eqRefl _) (Common.mul_one_right δ) (mul_le_mul_left δ hz)) hδ)
   have hsq := le_trans (GaussianL1.normSq_le_norm1_square (Γ := Γ) (sub U V))
     (Common.mul_le_mul hnorm hnorm)
   have de : Γ ⊢[PRAAx] E ≐ D*S := pw_add two K r
@@ -71,6 +72,13 @@ theorem weighted_class_precision {m b : PTm k} (K r a n : PTm k)
   refine le_congr (.eqRefl _) ?_ (mul_le_mul_left (D*D) hsq)
   exact (by ipra_ring : Γ ⊢[PRAAx] (D*D)*(S*S) ≐ (one*one)*((D*S)*(D*S))).eqTrans
     (congrMul (.eqRefl _) (congrMul de.eqSymm de.eqSymm))
+
+/-- After the two dyadic denominators are aligned, nested root weights
+change the normalized class contribution by at most `2^-K`. -/
+theorem weighted_class_precision {m b : PTm k} (K r a n : PTm k)
+    (hm : Γ ⊢[PRAAx] Primes.prime (qchP m)) (hb : Γ ⊢[PRAAx] le one b) :
+    Γ ⊢[PRAAx] distanceBounded (weightedClass (K+r) m a b n) (weightedClass K m a b n) one (unit K) :=
+  scaled_weight_precision (classCode m n) K r a b n hb (class_norm n hm)
 
 /-- An integer radius obtained from the zeroth actual phase sample. -/
 def phaseRadius (n tpos tneg den : PTm k) : PTm k :=
