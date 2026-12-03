@@ -25,24 +25,24 @@ open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pac
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def scale (V i : PTm n) : PTm n := V*unit i
-private def clipped (M V i : PTm n) : PTm n := monus M (monus M (scale V i))
+def scale (V i : PTm n) : PTm n := V*unit i
+def clipped (M V i : PTm n) : PTm n := monus M (monus M (scale V i))
 
 ipra_subst scale
 ipra_subst clipped
 
-private theorem scale_next (V i : PTm n) : Γ ⊢[PRAAx] scale V (succ i) ≐ scale V i+scale V i :=
+theorem scale_next (V i : PTm n) : Γ ⊢[PRAAx] scale V (succ i) ≐ scale V i+scale V i :=
   (congrMul (.eqRefl V) (pw_succ two i)).eqTrans (by unfold scale unit; ipra_ring)
 
-private theorem clipped_done (M V i : PTm n) (h : Γ ⊢[PRAAx] le M (scale V i)) :
+theorem clipped_done (M V i : PTm n) (h : Γ ⊢[PRAAx] le M (scale V i)) :
     Γ ⊢[PRAAx] clipped M V i ≐ M :=
   (congrMonus (.eqRefl _) h).eqTrans (monus_zero _)
 
-private theorem clipped_active (M V i : PTm n) (h : Γ ⊢[PRAAx] le (scale V i) M) :
+theorem clipped_active (M V i : PTm n) (h : Γ ⊢[PRAAx] le (scale V i) M) :
     Γ ⊢[PRAAx] clipped M V i ≐ scale V i :=
   Common.monus_monus_of_le h
 
-private theorem clipped_upper (M V i : PTm n) : Γ ⊢[PRAAx] le (clipped M V i) (scale V i) := by
+theorem clipped_upper (M V i : PTm n) : Γ ⊢[PRAAx] le (clipped M V i) (scale V i) := by
   refine (le_total M (scale V i)).orE ?_ ?_
   · exact le_congr (clipped_done M V i Prf.hyp0).eqSymm (.eqRefl _) Prf.hyp0
   · exact le_congr (clipped_active M V i Prf.hyp0).eqSymm (.eqRefl _) (le_refl _)
