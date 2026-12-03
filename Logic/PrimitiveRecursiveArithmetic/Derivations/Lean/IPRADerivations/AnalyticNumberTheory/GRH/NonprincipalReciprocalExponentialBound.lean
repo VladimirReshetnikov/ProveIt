@@ -4,11 +4,11 @@ import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.Gaussia
 import IPRADerivations.Analysis.Polynomials.Coefficients.NamedCoefficients.GaussianCoefficientNameBounds
 
 /-!
-# Finite exponential at a reciprocal radius
+# Finite exponential at a radius below one
 
 The actual Gaussian rational Taylor sum inherits the cleared natural
-geometric majorant. In particular, radius `1/(r+1)` yields radius
-`(r+1)/r` at every finite degree.
+geometric majorant. A radius `A/(A+B)` with positive gap `B`
+yields radius `(A+B)/B` at every finite degree.
 -/
 
 set_option autoImplicit false
@@ -32,91 +32,101 @@ open GaussianRationalReciprocal (bound_congr bounded_product bounded_power power
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def clearedNumerator (r j : PTm n) : PTm n := Ee j (pairT one r)
-private def clearedDenominator (r j : PTm n) : PTm n := fact j * pw (succ r) j
-private def clearedBound (z r j : PTm n) : Fm PTm n :=
-  bounded (scalarSum z j) (clearedNumerator r j) (clearedDenominator r j)
+private def clearedNumerator (A B j : PTm n) : PTm n := Ee j (pairT A B)
+private def clearedDenominator (A B j : PTm n) : PTm n := fact j * pw (A+B) j
+private def clearedBound (z A B j : PTm n) : Fm PTm n :=
+  bounded (scalarSum z j) (clearedNumerator A B j) (clearedDenominator A B j)
 
 ipra_subst clearedBound [clearedNumerator,clearedDenominator,Products.fact]
 
-private theorem pair_sum (r : PTm n) : Γ ⊢[PRAAx]
-    fstT (pairT one r) + sndT (pairT one r) ≐ succ r :=
-  (congrAdd (fst_pair one r) (snd_pair one r)).eqTrans (by ipra_ring)
+private theorem pair_sum (A B : PTm n) : Γ ⊢[PRAAx]
+    fstT (pairT A B) + sndT (pairT A B) ≐ A+B :=
+  congrAdd (fst_pair A B) (snd_pair A B)
 
-private theorem cleared_den_positive (r j : PTm n) : Γ ⊢[PRAAx]
-    le one (clearedDenominator r j) :=
-  positive_product _ _ (factorial_positive j) (power_positive _ _ (Common.one_le_succ r))
+private theorem cleared_den_positive (A B j : PTm n) (hD : Γ ⊢[PRAAx] le one (A+B)) :
+    Γ ⊢[PRAAx] le one (clearedDenominator A B j) :=
+  positive_product _ _ (factorial_positive j) (power_positive _ _ hD)
 
-private theorem cleared_den_succ (r j : PTm n) : Γ ⊢[PRAAx]
-    clearedDenominator r (succ j) ≐ (succ j * succ r) * clearedDenominator r j := by
-  exact (congrMul (fact_succ j zero) (pw_succ (succ r) j)).eqTrans (by
+private theorem cleared_den_succ (A B j : PTm n) : Γ ⊢[PRAAx]
+    clearedDenominator A B (succ j) ≐ (succ j * (A+B)) * clearedDenominator A B j := by
+  exact (congrMul (fact_succ j zero) (pw_succ (A+B) j)).eqTrans (by
     unfold clearedDenominator
     ipra_ring)
 
-private theorem cleared_num_succ (r j : PTm n) : Γ ⊢[PRAAx]
-    clearedNumerator r (succ j) ≐ (succ j * succ r) * clearedNumerator r j + one :=
-  (Ee_succ j (pairT one r)).eqTrans
-    (congrAdd (congrMul (congrMul (.eqRefl _) (pair_sum r)) (.eqRefl _))
-      ((congrAp2 powF (.eqRefl (succ j)) (fst_pair one r)).eqTrans
-        (pw_base_one (succ j))))
+private theorem cleared_num_succ (A B j : PTm n) : Γ ⊢[PRAAx]
+    clearedNumerator A B (succ j) ≐ (succ j * (A+B)) * clearedNumerator A B j + pw A (succ j) :=
+  (Ee_succ j (pairT A B)).eqTrans
+    (congrAdd (congrMul (congrMul (.eqRefl _) (pair_sum A B)) (.eqRefl _))
+      (congrAp2 powF (.eqRefl (succ j)) (fst_pair A B)))
 
-private theorem reciprocal_term_bound (z r j : PTm n)
-    (hz : Γ ⊢[PRAAx] bounded z one (succ r)) : Γ ⊢[PRAAx]
-    bounded (qmul (inverseFactorial j) (power z j)) one (clearedDenominator r j) := by
+private theorem term_bound (z A B j : PTm n) (hD : Γ ⊢[PRAAx] le one (A+B))
+    (hz : Γ ⊢[PRAAx] bounded z A (A+B)) : Γ ⊢[PRAAx]
+    bounded (qmul (inverseFactorial j) (power z j)) (pw A j) (clearedDenominator A B j) := by
   have hf : Γ ⊢[PRAAx] bounded (inverseFactorial j) one (fact j) :=
     bounded_of_same_denominator (factorial_positive j) (inverse_factorial_represents j)
       (le_congr ComplexLogarithmRemainder.normSq_one.eqSymm (one_mul one).eqSymm (le_refl one))
   have h := bounded_product _ _ _ _ _ _ (factorial_positive j)
-    (power_positive (succ r) j (Common.one_le_succ r)) hf
-    (bounded_power z one (succ r) j (Common.one_le_succ r) hz)
-  exact bound_congr (.eqRefl _) ((congrMul (.eqRefl one) (pw_base_one j)).eqTrans (one_mul one))
-    (.eqRefl _) h
+    (power_positive (A+B) j hD) hf (bounded_power z A (A+B) j hD hz)
+  exact bound_congr (.eqRefl _) (one_mul (pw A j)) (.eqRefl _) h
 
-private theorem cleared_step (z r j : PTm n)
-    (hz : Γ ⊢[PRAAx] bounded z one (succ r)) (ih : Γ ⊢[PRAAx] clearedBound z r j) :
-    Γ ⊢[PRAAx] clearedBound z r (succ j) := by
-  let c := succ j * succ r
-  let U := clearedNumerator r j
-  let D := clearedDenominator r j
-  let E := clearedDenominator r (succ j)
+private theorem cleared_step (z A B j : PTm n) (hD : Γ ⊢[PRAAx] le one (A+B))
+    (hz : Γ ⊢[PRAAx] bounded z A (A+B)) (ih : Γ ⊢[PRAAx] clearedBound z A B j) :
+    Γ ⊢[PRAAx] clearedBound z A B (succ j) := by
+  let c := succ j * (A+B)
+  let U := clearedNumerator A B j
+  let D := clearedDenominator A B j
+  let E := clearedDenominator A B (succ j)
   have budget : Γ ⊢[PRAAx] le (U*E) ((c*U)*D) :=
-    le_congr (congrMul (.eqRefl U) (cleared_den_succ r j).eqSymm)
+    le_congr (congrMul (.eqRefl U) (cleared_den_succ A B j).eqSymm)
       (by ipra_ring) (le_refl (U*(c*D)))
-  have old := bounded_radius_mono _ _ _ _ _ (cleared_den_positive r j)
-    (cleared_den_positive r (succ j)) budget ih
-  have sum := bounded_sum_same _ _ _ _ _ (cleared_den_positive r (succ j)) old
-    (reciprocal_term_bound z r (succ j) hz)
-  exact bound_congr (scalar_sum_succ z j).eqSymm (cleared_num_succ r j).eqSymm (.eqRefl _) sum
+  have old := bounded_radius_mono _ _ _ _ _ (cleared_den_positive A B j hD)
+    (cleared_den_positive A B (succ j) hD) budget ih
+  have sum := bounded_sum_same _ _ _ _ _ (cleared_den_positive A B (succ j) hD) old
+    (term_bound z A B (succ j) hD hz)
+  exact bound_congr (scalar_sum_succ z j).eqSymm (cleared_num_succ A B j).eqSymm (.eqRefl _) sum
 
-private theorem cleared_bound (z r j : PTm n) (hz : Γ ⊢[PRAAx] bounded z one (succ r)) :
-    Γ ⊢[PRAAx] clearedBound z r j := by
-  have hz' : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift z) one (succ (Syn.shift r)) := by
-    simpa only [Fm.shift,GaussianRationalMetric.subst_bounded,Syn.shift,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hz.shift
-  have all : Γ ⊢[PRAAx] .all (clearedBound (Syn.shift z) (Syn.shift r) (var 0)) := by
+private theorem cleared_bound (z A B j : PTm n) (hD : Γ ⊢[PRAAx] le one (A+B))
+    (hz : Γ ⊢[PRAAx] bounded z A (A+B)) : Γ ⊢[PRAAx] clearedBound z A B j := by
+  have hD' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift A+Syn.shift B) := by
+    simpa only [Fm.shift,subst_le,Syn.shift,PTm.subst_add,ConciseIPRA.PTm.subst_succ,
+      ConciseIPRA.PTm.subst_zero] using hD.shift
+  have hz' : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift z) (Syn.shift A) (Syn.shift A+Syn.shift B) := by
+    simpa only [Fm.shift,GaussianRationalMetric.subst_bounded,Syn.shift,PTm.subst_add] using hz.shift
+  have all : Γ ⊢[PRAAx] .all (clearedBound (Syn.shift z) (Syn.shift A) (Syn.shift B) (var 0)) := by
     ipra_qfind (le_QF _ _) [subst_clearedBound]
-    · exact bound_congr (scalar_sum_zero z).eqSymm (Ee_zero (pairT one r)).eqSymm
-        ((congrMul (fact_zero zero) (pw_zero (succ r))).eqTrans (one_mul one)).eqSymm qone_bounded
-    · exact cleared_step _ _ _ hz'.wk Prf.hyp0
+    · exact bound_congr (scalar_sum_zero z).eqSymm (Ee_zero (pairT A B)).eqSymm
+        ((congrMul (fact_zero zero) (pw_zero (A+B))).eqTrans (one_mul one)).eqSymm qone_bounded
+    · exact cleared_step _ _ _ _ hD'.wk hz'.wk Prf.hyp0
   ipra_simpa_inst [subst_clearedBound] using Prf.allE j all
+
+/-- At radius `A/(A+B)` every finite exponential sum has radius at most
+`(A+B)/B`, where `B` is a positive natural number. -/
+theorem geometric_scalar_sum_bounded (z A B j : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B) (hz : Γ ⊢[PRAAx] bounded z A (A+B)) :
+    Γ ⊢[PRAAx] bounded (scalarSum z j) (A+B) B := by
+  let x := pairT A B
+  have hD := le_trans hB (le_add_left B A)
+  have maj := exp_majorant (Γ := Γ) j x
+  have weak := le_trans (le_add_right (sndT x * Ee j x) (fact j * pw (fstT x) (succ j))) maj
+  have budget : Γ ⊢[PRAAx] le (clearedNumerator A B j*B) ((A+B)*clearedDenominator A B j) := by
+    apply le_congr _ _ weak
+    · exact (congrMul (snd_pair A B) (.eqRefl _)).eqTrans (by
+        unfold x clearedNumerator
+        ipra_ring)
+    · exact (congrMul (.eqRefl _) (congrAp2 powF (.eqRefl (succ j)) (pair_sum A B))).eqTrans
+        ((congrMul (.eqRefl _) (pw_succ (A+B) j)).eqTrans (by
+          unfold clearedDenominator
+          ipra_ring))
+  exact bounded_radius_mono _ _ _ _ _ (cleared_den_positive A B j hD) hB budget
+    (cleared_bound z A B j hD hz)
 
 /-- The finite exponential at a point of radius at most `1/(r+1)`
 is bounded by `(r+1)/r`, with no restriction on the degree. -/
 theorem reciprocal_scalar_sum_bounded (z r j : PTm n)
     (hr : Γ ⊢[PRAAx] le one r) (hz : Γ ⊢[PRAAx] bounded z one (succ r)) :
     Γ ⊢[PRAAx] bounded (scalarSum z j) (succ r) r := by
-  let x := pairT one r
-  have maj := exp_majorant (Γ := Γ) j x
-  have weak := le_trans (le_add_right (sndT x * Ee j x) (fact j * pw (fstT x) (succ j))) maj
-  have budget : Γ ⊢[PRAAx] le (clearedNumerator r j*r) (succ r*clearedDenominator r j) := by
-    apply le_congr _ _ weak
-    · exact (congrMul (snd_pair one r) (.eqRefl _)).eqTrans (by
-        unfold x clearedNumerator
-        ipra_ring)
-    · exact (congrMul (.eqRefl _) (congrAp2 powF (.eqRefl (succ j)) (pair_sum r))).eqTrans
-        ((congrMul (.eqRefl _) (pw_succ (succ r) j)).eqTrans (by
-          unfold clearedDenominator
-          ipra_ring))
-  exact bounded_radius_mono _ _ _ _ _ (cleared_den_positive r j) hr budget (cleared_bound z r j hz)
+  have e : Γ ⊢[PRAAx] one+r ≐ succ r := by ipra_ring
+  exact bound_congr (.eqRefl _) e (.eqRefl _)
+    (geometric_scalar_sum_bounded z one r j hr (bound_congr (.eqRefl _) (.eqRefl _) e.eqSymm hz))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalReciprocalExponentialBound
