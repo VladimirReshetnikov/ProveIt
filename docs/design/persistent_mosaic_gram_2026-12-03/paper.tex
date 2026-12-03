@@ -1,0 +1,349 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\hypersetup{colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue,pdftitle={Persistent Mosaic Gram},pdfauthor={AI-assisted research note}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\scshape Research note}\rhead{\small Persistent Mosaic Gram}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathcal R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\dotop}{\operatorname{Dot}}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\len}{\lvert J\rvert}
+\newcommand{\g}{0.063}
+\newcommand{\q}{0.437}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\op}[1]{\textsf{#1}}
+\title{\textbf{Persistent Mosaic Gram}\\[5pt]\large Compressed range products across online, branching vector versions}
+\author{AI-assisted research note for ProveIt and Durable7}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We design \emph{Persistent Mosaic Gram} (PMG), an immutable collection of fixed-length vectors derived online from a preprocessed dictionary of $N$ vectors in dimension $D$. A version supports point assignments, affine range actions, painting a range from an affine image of a dictionary row, and coordinate-aligned range copying from any other retained version. Updates take worst-case $O(\log D)$ time and fresh words; whole-vector affine actions, forks, and whole-vector copies take $O(1)$. Queries return exact cross-version inner products on arbitrary coordinate intervals. Assuming the recent thin-product entry oracle of Alman and Vassilevska Williams (ProveIt AF-F14), for $2\le D\le N^{1/18}$, PMG uses $O(N^2D^{1-\g}/b+ND)$ preprocessing time and words for grid spacing $1\le b\le D$. A query between two affine dictionary fragments takes $O(\min\{D, b+D^{\q}\})$ time, more precisely with a bound sensitive to interval length, and general queries are sensitive to a structural pair-refinement frontier. At static space $O(N^2D^{1/2})$, arbitrary interval products of two dictionary fragments take $O(D^{\q})$ rather than $\Theta(D^{1/2})$ for a space-matched sampled explicit prefix-table scheme. At subquadratic static space $O(N^2/D^{\g})$, full dot products of two versions obtained by arbitrarily many branching point edits and whole affine actions take $O(D^{\q}+k\log D)$, where $k$ counts distinct coordinates touched in their two histories since their anchors. These are conditional algorithmic bounds, not universal data-structure lower bounds or priority claims. All reductions are proved; a runnable reference implementation tests the new structural algorithms with exact substitute backends.
+\end{abstract}
+
+\section{Problem and contributions}
+A large collection of reference vectors is often stable, while derived vectors change frequently: simulation trajectories, versioned feature vectors, speculative parameter arrays, and fixed-shape numerical configuration states. A conventional persistent sequence can preserve snapshots and support range actions, but a product of \emph{two independently chosen versions} is not a unary monoid aggregate. Two cached sums and two cached squared norms, for example, do not determine their inner product.
+
+The key idea is to separate the changing information from the expensive algebraic preprocessing. We index only a fixed dictionary of numerical rows, not the eventual collection of version roots. Each dynamic version is a mosaic of coordinate-aligned affine fragments of those rows. Range copying can reuse whole persistent subtrees from either operand. An interval product between two fragments reduces to one base-row Gram query and two unary prefix queries. Compressed base-row prefix Gram indices replace explicit quadratic matrices at sampled boundaries. A second query algorithm evaluates a pair of anchor rows once and corrects the exceptional regions. Neither algorithm needs the future version history.
+
+This differs from the ProveIt paper \emph{The static complexity of fully persistent sparse products}~\cite{hist}, which compiles known histories and also gives an adaptive cross-version index after those histories are fixed. Here the expensive index is built before any edit history is known, and versions can continue to be created or combined between queries. The fixed dictionary and fixed coordinate axis are essential restrictions. In particular, the present result is not a fully dynamic algorithm for arbitrary insertion of new independent dictionary rows.
+
+The main improvements are:
+\begin{enumerate}
+\item A polynomial saving in the time and space for constructing sampled pair-prefix indices, even compared with an optimal algorithm that writes all entries of those samples.
+\item A space-matched polynomial saving in worst-case arbitrary-interval query time for the ordinary sampled-prefix-plus-fringe scheme (Theorem~\ref{thm:comparison}). The same PMG versions, edits, and moment summaries can be used on both sides of the comparison.
+\item A fully online, branching sparse-edit regime with subquadratic static space, sublinear exact full-dot query time, logarithmic update time, and no dependence on the number of past versions in the query bound (Theorem~\ref{thm:sparse}).
+\end{enumerate}
+
+\section{Model, interface, and imported theorem}
+Fix $N,D$ with $2\le D\le N^{1/18}$ and a modulus $2\le m\le N^c$ for a fixed constant $c$. Write $\R=\Z/m\Z$. The static dictionary is $A\in\R^{N\times D}$, with row $A_i$ indexed by $i\in[N]$ and coordinate $t\in[0,D)$. Intervals are half-open with integral endpoints. The model is a deterministic RAM with sufficiently large $\Theta(\log N)$-bit words for a polynomially bounded operation horizon. More generally one can take address words of size $\Theta(\log(N+T+2))$ for $T$ retained operation records; the algebraic values still occupy $O(\log N)$ bits. Integer multiplication and remainder on a fixed number of such words cost $O(1)$ word operations. This is the same polynomial-magnitude word model as the imported theorem. We count words, not bits or cache misses.
+
+A version is an immutable handle to a vector $x\in\R^D$. All handles from this dictionary remain legal inputs, including to updates; any update returns a version without mutating its inputs. The public surface is:
+\begin{center}
+\begin{tabular}{@{}p{0.35\linewidth}p{0.60\linewidth}@{}}
+\toprule
+Operation & Semantics \\
+\midrule
+$\op{Base}(i)$, $\op{Fork}(x)$ & Reference row $A_i$, or alias an existing handle.\\
+$\op{Get}(x,t)$ & Return $x_t$.\\
+$\op{Set}(x,t,z)$ & Replace $x_t$ by $z$.\\
+$\op{Paint}(x,J,i,a,b)$ & For $t\in J$, replace $x_t$ by $aA_{it}+b$.\\
+$\op{Affine}(x,J,a,b)$ & For $t\in J$, replace $x_t$ by $ax_t+b$.\\
+$\op{Copy}(x,y,J)$ & Replace $x_t$ by $y_t$ for $t\in J$; leave $y$ unchanged.\\
+$\op{Moments}(x,J)$ & Return $(\sum_{t\in J}x_t,\sum_{t\in J}x_t^2)$.\\
+$\dotop(x,y,J)$ & Return $\sum_{t\in J}x_ty_t$ in $\R$.\\
+$\op{AnchorDot}(x,y,J)$ & Same result via an alternative differential algorithm.\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $a,b,z$ are arbitrary elements of $\R$. A copy is aligned: coordinate $t$ in the source becomes coordinate $t$ in the destination. The length never changes. A full-range copy is aliasing. In a fixed-shape API this also supports checkpoint, rollback, and selective range acceptance by retaining appropriate handles. No guarantee of reference equality for every logically redundant update is made. Empty intervals are no-ops or return zero. Cross-dictionary copies and dot products are outside the contract. Queries and updates may be chosen adaptively based on all prior results, with no amortization over a single version path.
+
+\paragraph{Imported premise T (thin-product entry index).}
+We adopt AF-F14, Corollary 26 of Alman--Vassilevska Williams~\cite{avw,af}. For $N\ge D^{18}\ge1$ and integer matrices $X\in\Z^{N\times D}$, $Y\in\Z^{D\times N}$ with entries of magnitude $N^{O(1)}$, deterministic preprocessing in $O(N^2/D^{\gamma})$ time and words permits exact, online entry queries $(XY)_{ij}$ in $O(D^q)$ word operations, where
+\[
+\gamma=\g,\qquad q=\q.
+\]
+The catalog also records AF-F12 (Theorem 24), a more general thin-regime tradeoff with logarithmic factors. We use AF-F14 for the concrete exponents. No claim that the new result is Lean-verified follows from the source's certification scope. No square-matrix exponent assumption is needed for our main results.
+
+We apply T only to nonnegative representatives of elements of $\R$. The exact integer entry of the resulting product is at most $D(m-1)^2=N^{O(1)}$, so reducing the answer modulo $m$ is legitimate. In particular $m$ need not be prime; no inversions are used.
+
+\section{The shared sampled Gram index}\label{sec:grid}
+For every pair of rows define the prefix and interval Gram entries
+\begin{align*}
+G_{ij}(t)&=\sum_{0\le s<t}A_{is}A_{js}, &G_{ij}(J)&=G_{ij}(r)-G_{ij}(l),\
+S_i(J)&=\sum_{t\in J}A_{it},& Z_i(J)&=\sum_{t\in J}A_{it}^2,
+\end{align*}
+where $J=[l,r)$. All values in these definitions are in $\R$. Ordinary unary prefix arrays store every $S_i$ and $Z_i$ prefix in $O(ND)$ time and words. In particular the diagonal Gram entry on an arbitrary interval is available in $O(1)$.
+
+For an integer spacing $1\le B\le D$, let
+\[
+\mathcal G_B=\{0,B,2B,\ldots,\lfloor D/B\rfloor B\}\cup\{D\}.
+\]
+The grid is implicit; division, ceiling, and a test for $D$ suffice to find neighbors in $O(1)$.
+
+\begin{lemma}[Compressed sampled-prefix index]\label{lem:grid}
+Assume T. The fixed dictionary has a deterministic index with preprocessing time and static space
+\begin{equation}\label{eq:space}
+P_B=O\left(ND+\frac{N^2}{D^\gamma}\left\lceil\frac DB\right\rceil\right).
+\end{equation}
+For any $i,j$ and any $J=[l,r)$ of length $s$, its exact interval Gram entry can be answered in
+\begin{equation}\label{eq:rangecost}
+O\bigl(1+\min\{s,D^q+B\}\bigr)
+\end{equation}
+time. For endpoints on the grid, the bound improves to $O(1+\min\{s,D^q\})$. Both diagonal and empty interval queries take $O(1)$.
+\end{lemma}
+\begin{proof}
+For each positive grid point $u$, form the $N\times D$ integer matrix
+\[
+X^{(u)}_{it}=\begin{cases}\operatorname{rep}(A_{it}),&t<u,\\0,&t\ge u,\end{cases}
+\qquad Y_{tj}=\operatorname{rep}(A_{jt}),
+\]
+where $\operatorname{rep}$ takes representatives from $[0,m)$. Keep one T index for $(X^{(u)},Y)$. Its entry $(i,j)$ reduced modulo $m$ is $G_{ij}(u)$. The inner dimension in \emph{every} call is $D$, not $u$. This matters for the uniform saving, including short prefixes; zero padding is legal. There are exactly $\lceil D/B\rceil$ positive grid points. Construct them serially, with the dictionary and ordinary unary arrays shared. Forming each input costs $O(ND)$, dominated by $N^2/D^\gamma$ because $D^{1+\gamma}\le N$. Each call meets the thinness and word-magnitude hypotheses. The total and peak construction space satisfy \eqref{eq:space}. There is no index for zero, whose prefix is known.
+
+Let $u$ be the smallest grid point at least $l$ and $v$ the largest at most $r$. If $u<v$, use
+\begin{equation}\label{eq:griddecode}
+G_{ij}(J)=G_{ij}(v)-G_{ij}(u)+\sum_{t=l}^{u-1}A_{it}A_{jt}+\sum_{t=v}^{r-1}A_{it}A_{jt}.
+\end{equation}
+The two fringes have total length at most $2B$. If $u\ge v$ there is no positive-length sampled middle and the whole interval has length at most $2B$; scan it. In either case the algorithm can instead scan the entire interval if its length is smaller than the available upper bound for the oracle work plus fringes. This gives \eqref{eq:rangecost}; on-grid endpoints eliminate both fringes. Correctness is telescoping, and all indices are independent of future requests.
+\end{proof}
+
+The saving comes from not materializing pair-prefix matrices. Simply constructing a product faster while retaining its $N^2$ entries at every sample cannot achieve \eqref{eq:space}. The elementary reduction is reusable for any exact entry oracle with a favorable preprocessing/query tradeoff.
+
+\section{Mosaic representation and persistent operations}\label{sec:tree}
+Use the fixed binary interval tree on $[0,D)$, splitting $[l,r)$ at $\lfloor(l+r)/2\rfloor$ when $r-l>1$. Its height is at most $h=\lceil\log_2 D\rceil$. Only nodes needed by a version are represented. A \emph{uniform} node over an interval $I$ denotes the restriction of a base row to $I$, not necessarily a numerically constant sequence. A node may also be a branch with two immutable child views for the two fixed halves of $I$.
+
+To retain sharing under lazy tags, distinguish a \emph{core} from a \emph{view}. A core stores its interval, either a dictionary row identifier or two child views, and the two moments of its core sequence $z$,
+\[
+M_1=\sum_{t\in I}z_t,\qquad M_2=\sum_{t\in I}z_t^2.
+\]
+A view $(C,a,b)$ denotes the sequence $az+b$ for core $C$. A uniform view therefore has a symbolic label $(i,a,b)$, representing $aA_{it}+b$ on $I$. We use $(1,0,b)$ as a canonical constant label if the multiplier is zero (the row identifier is irrelevant). If a nonuniform core is viewed with multiplier zero it is also treated as uniform. Equal labels need not be the only way two sequences can be equal; no costly semantic equivalence test is performed. One core pointer plus two ring elements is a constant-size view. An additional affine tag $(c,e)$ composes as
+\begin{equation}\label{eq:compose}
+(c,e)\circ(a,b)=(ca,cb+e).
+\end{equation}
+The view moments are computed in constant time from $C$:
+\begin{equation}\label{eq:moments}
+\sum (az+b)=aM_1+b|I|,\qquad
+\sum(az+b)^2=a^2M_2+2abM_1+b^2|I|.
+\end{equation}
+The formulas are polynomial identities over any commutative ring.
+
+\paragraph{Split and join.}
+To descend a uniform view, create two virtual child views with the same label over the halves. Their core moments are unary prefix differences. For a branch, compose the outer affine tag with each child view using \eqref{eq:compose}. No old object is modified. To join the resulting children, either collapse them to one uniform view when their effective symbolic labels agree, or create a branch core with the sums of their logical moments, and an identity view. This is constant work. In a query the temporary views can be passed by value or allocated on the recursion stack. In an update only the reachable new views and cores are retained.
+
+\begin{lemma}[Persistent action algebra]\label{lem:persist}
+The structural operations have the following worst-case bounds, independent of how many versions are alive:
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Operation & Time & New retained words \\
+\midrule
+Base, fork, whole-vector affine/paint/copy & $O(1)$ & $O(1)$\\
+Point read, interval moments & $O(\log D)$ & $0$\\
+Point assignment, affine/paint/aligned copy of a range & $O(\log D)$ & $O(\log D)$\\
+Whole-vector moments & $O(1)$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+After $T$ returned operations, retaining every handle uses at most $O(P_B+T\log D)$ words, counting the static index. No query or edit changes the dictionary or its Gram indices.
+\end{lemma}
+\begin{proof}
+The initial root for row $i$ is a uniform core with its two moments from the unary prefixes. A full-range affine action creates a new view with \eqref{eq:compose} and keeps the core; a full paint uses a new uniform core and a full copy returns the source handle. A point assignment is a length-one paint with zero multiplier.
+
+For a proper interval update, recursively visit the fixed tree. On a disjoint node return the original destination view. On a fully covered node return an updated view, a fresh uniform paint view, or the corresponding source view for copy. Otherwise split both required views, recurse only on the two halves, and join the destination results. At each depth at most two nodes intersect a boundary without being fully covered. At most four children of such nodes are visited at the next depth. Thus only $O(h+1)$ constant-work calls occur. Copy uses the same interval tree in both operands, including when they have unrelated lazy tags; it needs no alignment search. By induction on the interval, the returned view denotes the requested pointwise operation, and its moments are valid by \eqref{eq:moments}. All old pointers and nodes remain valid. This is ordinary path copying, extended here to a limited two-parent operation; it does not assert a general confluent-persistence transformation.
+
+A point read follows one path, stopping early at a uniform view. A moment query returns cached moments on fully covered nodes, zero outside, and uses at most the two boundary paths as above; a partial uniform node can also be evaluated directly from unary prefixes. Each query uses $O(h)$ temporary stack space and retains no nodes. The proof bounds each operation separately, so neither branching nor repeated replay can invalidate it. Adding the $O(\log D)$ fresh words per operation and one constant-size handle per version gives the total.
+\end{proof}
+
+\section{The cross-version product algorithms}\label{sec:dot}
+\subsection{Direct pair refinement}
+If the two views over a query fragment $J$ are uniform with labels $(i,a,b)$ and $(j,c,e)$, then
+\begin{equation}\label{eq:bilinear}
+\boxed{\ \dotop_J=acG_{ij}(J)+aeS_i(J)+bcS_j(J)+be|J|.\ }
+\end{equation}
+A diagonal pair or a vanishing coefficient $ac$ needs no expensive Gram call. Crucially, two distinct dictionary rows can be compared on an arbitrarily chosen interval; neither needs to have been a version at index-construction time.
+
+A second stopping rule applies to two views of the same core, even if that core is highly fragmented. For a fully covered interval, views $(C,a,b)$ and $(C,c,e)$ have product
+\begin{equation}\label{eq:shared}
+acM_2+(ae+bc)M_1+be|I|.
+\end{equation}
+A constant view and any other view over a fully covered node use the constant times the other view's sum. Shared cores remain recognizable under different whole-range tags, because tags are stored outside the core. These optimizations are independent of T.
+
+\paragraph{Query rule.} Visit the two roots together on their common coordinate tree. Ignore disjoint intervals. If both effective views are uniform, use \eqref{eq:bilinear} on the intersection with $J$, even if the intersection is proper. If the current interval is fully covered and the cores are the same or either view is constant, use the appropriate constant-work rule. Otherwise split both views and add the two child answers. A length-one nonempty interval is always covered by the uniform rule. All operations are read-only. No memoization, random hashing, or version-distance assumption is needed.
+
+\begin{definition}[Pair-refinement frontier]
+For a particular pair of version roots and interval $J$, prune the simultaneous tree walk at exactly the stopping rules above. Let $K$ be the number of nonempty terminal intervals, counting a terminal only once. Let $\mathcal F$ be the subset of their intersections with $J$ which stop at two uniform labels of distinct rows and with nonzero product of multipliers. Thus the remaining terminals cost only constant work. The terminal intersections are disjoint and cover $J$. This is a \emph{structural}, not a semantic, measure of fragmentation.
+\end{definition}
+
+\begin{theorem}[Online Mosaic Gram index]\label{thm:main}
+Assume T and $2\le D\le N^{1/18}$. For any grid spacing $B$, PMG supports all operations of Section 2 with the preprocessing, space and update bounds of Lemmas~\ref{lem:grid}--\ref{lem:persist}. The direct cross-version query has worst-case time
+\begin{equation}\label{eq:maincost}
+O\left(1+\log D+K+\sum_{H\in\mathcal F}\min\{|H|,D^q+B\}\right).
+\end{equation}
+In particular it is always $O(D)$ for nonempty intervals, is $O(\log D+K(D^q+B))$ on a small frontier, and costs $O(1+\min\{|J|,D^q+B\})$ if the two versions are uniform on the root. On a shared core and a full-range query it costs $O(1)$. If all expensive terminal boundaries lie on the grid, replace $D^q+B$ by $D^q$ in \eqref{eq:maincost}. A full-range query with $K=1$ does not incur a logarithmic traversal cost.
+\end{theorem}
+\begin{proof}
+For any two uniform terminal views, expand their pointwise product and sum; this gives \eqref{eq:bilinear}. The nonuniform shared-core formula is the same expansion with a single core sequence replacing the dictionary rows. Other constant terminals are exact by linearity. Every recursion step partitions the original query interval into two disjoint pieces, so induction on tree height proves correctness, even after an arbitrary sequence of edits, copies, and queries. The tree invariants are guaranteed by Lemma~\ref{lem:persist}.
+
+Delete disjoint calls from the recursion tree. Every internal node has one or two intersecting children; a node with only one intersecting child must contain a query boundary. There are at most $2h$ such nodes. There are at most $K-1$ nodes with two intersecting children. Reinstating the disjoint calls adds at most $2h$ nodes. The overhead is thus $O(1+h+K)$, or $O(1)$ if the root is a terminal. Each expensive terminal invokes Lemma~\ref{lem:grid} and two unary prefixes; its cost is the corresponding summand plus constant work. All other terminals cost $O(1)$. This proves \eqref{eq:maincost}. Since $K\le |J|\le D$ and $\sum_{H\in\mathcal F}|H|\le|J|$, the worst case is $O(D)$ including boundary paths. If grid-aligned, the improved estimate follows from the same lemma.
+
+The bound uses only the two supplied version roots and the static dictionary; it is unchanged when the next requested update or query is chosen adaptively.
+\end{proof}
+
+\begin{remark}[Fragmentation and shared history]
+The frontier can be exponentially smaller than the represented coordinate length, or as large as that length. It is not the number of edits made to create either version. If a version has one point update of an older version, comparing them by the shared-core rule takes $O(\log D)$: each off-path sibling is a shared core or a restriction of the same uniform label. More generally the off-boundary subtrees survive a range edit, but two different nonuniform fragments in a copied range can still force an extensive refinement. We do not promise a logarithmic query for all unrelated versions. The sparse-anchor algorithm below avoids scanning large unmodified regions even when the two base rows are distinct.
+\end{remark}
+
+\subsection{Anchor correction and persistent sparse edits}
+Every version handle stores an anchor label $L=(i,a,b)$. Initially $L=(i,1,0)$. A whole-vector affine action transforms its anchor by the same action; a full paint uses the new label; a full copy adopts the source handle. All proper-range updates retain the destination anchor. These choices are cheap and make no assumptions about future operations. For any version $x$, write $x^0_t$ for its anchor value. The anchor is an auxiliary representation choice, not a claim that all coordinates equal it.
+
+The alternative query starts with the baseline $\dotop(x^0,y^0,J)$ computed by \eqref{eq:bilinear}. It then walks the pair tree, now using the following rules: disjoint nodes contribute zero; whenever both effective labels are uniform, identical to their respective anchors, contribute zero; when both are uniform but at least one differs, contribute the actual pair product on the intersecting interval minus the anchor pair product there, both evaluated by \eqref{eq:bilinear}; otherwise descend. The rule does not rely on a cheap semantic equality oracle. It ends with disjoint terminal intersections and the identity
+\begin{equation}\label{eq:anchor}
+\dotop(x,y,J)=\dotop(x^0,y^0,J)+\sum_{H\in\mathcal E}\bigl(\dotop(x,y,H)-\dotop(x^0,y^0,H)\bigr),
+\end{equation}
+where $\mathcal E$ is the set of terminal intersections not symbolically equal to the anchor pair. Thus it is correct for \emph{all} versions, even if their anchors are poor. The same scan-or-oracle selection ensures worst-case $O(D)$ time. The direct and anchor algorithms offer different instance-sensitive guarantees; a caller can select either. If desired in the abstract RAM, interleave their steps and take the first completed result, obtaining the smaller bound up to constants. The reference prototype exposes the two algorithms separately.
+
+\begin{theorem}[Sparse-edit product at subquadratic static space]\label{thm:sparse}
+Use $B=D$. Let $x$ and $y$ each be obtained from a dictionary row by any branching sequence of point assignments and whole-vector affine actions. The two histories may be arbitrarily long and start at different rows. Let $k$ be the size of the union of coordinates that were point-assigned on the two root-to-version histories; repeated changes to the same coordinate count once. Then the full-vector anchor product costs
+\begin{equation}\label{eq:sparsecost}
+O\bigl(D^q+k\log D+1\bigr)
+\end{equation}
+worst-case time, with static preprocessing and words $O(N^2/D^\gamma+ND)$ and worst-case $O(\log D)$ update time and fresh space. The bound also holds for a full-vector operation followed by point assignments if that operation establishes a new uniform anchor (e.g. full paint). No version tree is preprocessed.
+\end{theorem}
+\begin{proof}
+With $B=D$, the only stored positive prefix is at $D$. The full anchor pair product is available in $O(D^q+1)$ time, regardless of how many edits have followed its initialization.
+
+For one history let $P$ be the set of coordinates point-assigned since its initial anchor. Inductively, all structural branch nodes lie on the union of the fixed root-to-leaf paths to $P$. A point edit splits only nodes on such a path and may collapse some branches. A whole affine action changes only a view and its anchor, and creates no structural branch. Further, on a subtree disjoint from $P$, the effective view is uniform with the current anchor label: it starts so, no point assignment there can disturb it, and composing the same whole affine map with the view and anchor preserves label equality, including canonical zero multipliers. This invariant is representation-level and holds over composite moduli as well. For two versions the union of branch paths is contained in the union of paths for $P_x\cup P_y$; there are at most $kh$ branch nodes. The simultaneous correction walk has $O(1+kh)$ calls. In an exceptional uniform terminal all its coordinates must belong to $P_x\cup P_y$, since if any coordinate of that interval is untouched both effective labels there equal the anchor labels. More explicitly, the point-update induction maintains equality of the effective symbolic label at every untouched coordinate, so a terminal label different from the anchor cannot contain an untouched one. The total length of exceptional terminals is therefore at most $k$. Evaluating both actual and baseline products by direct scans on those terminals costs $O(k)$ (and the adaptive choice in Lemma~\ref{lem:grid} costs no more). Adding the baseline, visits and corrections proves \eqref{eq:sparsecost}. The other claims follow from Lemmas~\ref{lem:grid}--\ref{lem:persist}.
+\end{proof}
+
+The sparse theorem shows why a static dictionary kernel can serve a growing family of versions without rebuilding. For instance with at most $D^{0.4}$ distinct point-edited coordinates per pair, $k\log D=o(D^{\q})$, and queries take $O(D^{\q})$, even if those coordinates have been edited millions of times. It does not bound $k$ by the Hamming distance between the final version and its anchor: semantic cancellations not detected by the representation do not improve the promised cost.
+
+\section{Asymptotic comparison and parameter laws}\label{sec:compare}
+We compare with two standard implementations of the same range-product surface. A state-only persistent range sequence with the same moment summaries can scan the overlapping coordinates or traverse the pair of trees; for two unrelated dense dictionary rows its scan costs $\Theta(D)$ for a full dot. The reference alternative with a sampled pair-prefix table stores all $N(N+1)/2$ distinct symmetric Gram entries at each positive sample, answering arbitrary intervals by two table reads and direct fringes. This is the standard block-prefix strategy applied to all row pairs; it can use the identical mosaic tree and anchor logic. Neither baseline purports to be a universal lower bound on the problem. In particular, a full explicit Gram table is faster than our oracle on grid-aligned dot queries and may be preferable when its space is affordable.
+
+\begin{theorem}[Matched-space separation]\label{thm:comparison}
+Assume T. Fix $0\le\sigma\le1/2$ and let the static space budget be $O(N^2D^\sigma)$ words. Choose
+\begin{equation}\label{eq:chooseB}
+B=\left\lceil D^{1-\gamma-\sigma}\right\rceil.
+\end{equation}
+PMG achieves the budget with the same-order construction time, logarithmic persistent updates, and arbitrary interval-dot queries between two root-uniform fragments in worst-case time
+\begin{equation}\label{eq:improve}
+O\left(D^{1-\gamma-\sigma}\right).
+\end{equation}
+The sampled explicit prefix-table plus direct-fringe implementation at this budget has worst-case $\Theta(D^{1-\sigma})$ interval query time with uniform spacing, and an $\Omega(D^{1-\sigma})$ worst-case direct-fringe cost even if samples may be nonuniform and chosen separately for every pair. Hence the exponent saving against that scheme is $\gamma=0.063$ in $D$ throughout the interval of budgets. The improvement is for arbitrary intervals, not for every individual query.
+\end{theorem}
+\begin{proof}
+Since $\sigma\le1/2$ and $\gamma+q=1/2$, we have $1-\gamma-\sigma\ge q$. The spacing in \eqref{eq:chooseB} is at most $D$, and $D/B=O(D^{\gamma+\sigma})$. Substitute into \eqref{eq:space} to get $P_B=O(N^2D^\sigma)$, with $ND$ dominated. By Lemma~\ref{lem:grid}, $D^q+B=O(D^{1-\gamma-\sigma})$, proving \eqref{eq:improve}. The structural work is constant for two root-uniform versions. For an explicit uniform grid with spacing $B_0$, static space is $\Theta(N^2\lceil D/B_0\rceil)$, and arbitrary interval query time is $O(B_0)$ and worst-case $\Theta(B_0)$ for the direct-fringe algorithm. At the given budget take $B_0=\Theta(D^{1-\sigma})$.
+
+For separate, nonuniform samples, averaging over the $\Theta(N^2)$ unordered distinct pairs leaves some pair with only $O(D^\sigma)$ positive samples. Grant it both endpoints $0,D$ for free. Consecutive samples have a gap of length $\Omega(D/(D^\sigma+1))=\Omega(D^{1-\sigma})$. A prefix ending halfway across that gap is at distance $\Omega(D^{1-\sigma})$ from any sample; a direct fringe from a stored prefix must evaluate at least that many coordinate products. Equivalently an interval contained well inside the gap forces a direct-fringe scan. This is a statement about the defined explicit interpolation scheme, not an information-theoretic lower bound for representations storing other summaries or using other query algorithms.
+\end{proof}
+
+\begin{corollary}[Two useful design points]\label{cor:points}
+The following choices show strict polynomial savings on an unbounded thin family of dimensions:
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Static word budget & Explicit grid worst case & PMG worst case \\
+\midrule
+$O(N^2)$ & $\Theta(D)$ & $O(D^{0.937})$\\
+$O(N^2D^{0.25})$ & $\Theta(D^{0.75})$ & $O(D^{0.687})$\\
+$O(N^2D^{0.5})$ & $\Theta(D^{0.5})$ & $O(D^{0.437})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are bounds for the arbitrary interval query on two uniform affine base rows. All three settings have the same worst-case update and version-storage costs $O(\log D)$. At spacing $B=D$ a separate design point has subquadratic space $O(N^2/D^{0.063})$ (including $ND$) and the sparse-edit bound of Theorem~\ref{thm:sparse}.
+\end{corollary}
+\begin{proof}
+Set $\sigma=0,1/4,1/2$ in Theorem~\ref{thm:comparison} and use $D^{1+\gamma}\le N$. For the last design point apply Theorem~\ref{thm:sparse}.
+\end{proof}
+
+At the same sample spacing $B$, Lemma~\ref{lem:grid} also saves a factor $D^\gamma$ in both preprocessing and index storage relative to an explicit grid (ignoring the dominated dictionary and unary arrays). The explicit grid's construction must write $\Theta(N^2\lceil D/B\rceil)$ distinct \emph{locations}, even if computed by an ideal thin matrix multiplication routine with output-optimal work. The compressed grid instead spends $O(N^2\lceil D/B\rceil/D^\gamma)$ time. Its query cost has an extra $D^q$ term compared with the table. For $B\ge D^q$ this does not worsen the worst-case fringe exponent. For on-grid queries a table can be better, as already noted.
+
+\paragraph{Scaling in the total dictionary size.}
+Take $D=\lfloor N^{1/18}\rfloor$ and let $N$ grow. At static budget $N^2D^{1/2}$ the old range-query exponent in $N$ is $1/36\approx0.0277778$, while the new one is $0.437/18\approx0.0242778$. The ratio is $N^{0.0035+o(1)}$. In the sparse setting the static index exponent is $2-0.063/18=1.9965$, with full-query exponent $0.437/18$ when $k\log D=O(D^{0.437})$. The savings in $N$ are small but polynomial, and the gap in the coordinate dimension is more informative for this lopsided problem. The data structure is not advertised as a practical win at finite $D$; the constants and extreme thinness of the imported theorem matter.
+
+\section{Extensions and reusable transfer principle}
+\begin{proposition}[Backend transfer]\label{prop:transfer}
+Suppose a deterministic exact entry oracle for the relevant thin products uses preprocessing and space $O(N^2D^{-g}L)$ and query time $O(D^u L')$, where $g>0$, $u>0$, and $L,L'$ are polylogarithmic factors in the input size. Suppose $ND$ is dominated by the per-oracle preprocessing bound. Then the PMG construction has static time and space $O(ND+N^2\lceil D/B\rceil D^{-g}L)$, query bound \eqref{eq:maincost} with $D^q$ replaced by $D^uL'$, and sparse full-query bound $O(D^uL'+k\log D+1)$ at $B=D$. In particular AF-F12 supplies further tradeoffs for $D\le N^\eps$, $\eps<\log 4/(5\log 10)$, at any fixed positive query exponent $u$, with some positive $g$ and logarithmic factors.
+\end{proposition}
+\begin{proof}
+Only Lemma~\ref{lem:grid} invokes an entry oracle. Substitute the stated preprocessing and query bounds into its proof. The structural and differential reductions are independent of the backend. For AF-F12, if its saving is larger than needed, decrease it to a positive $g<1/\eps-1$ to ensure the input-materialization domination $ND\le N^2/D^g$. The source supplies the other hypotheses on the same integer representatives. The logarithmic factors are inherited, not discarded.
+\end{proof}
+
+\begin{corollary}[Distances and exact integer results]
+The same complexity bounds apply to squared Euclidean distance of bounded-integer versions on any query interval, via $\|x-y\|^2=\sum x^2+\sum y^2-2\dotop(x,y,J)$, with an additional $O(\log D)$ for unary range moments. For exact signed integer dot queries, suppose every logical coordinate value of every queried version is the residue of an actual integer of magnitude at most $M\le N^{O(1)}$. Choose $m> 2DM^2$ (and $m>2DM$ if first moments are to be decoded too). If updates are interpreted in the integers and the bound holds for the desired queried values, the signed representative of the modular dot answer is the true integer answer. To decode squared distances as nonnegative integers, use $m>4DM^2$ as well. No primality requirement arises.
+\end{corollary}
+\begin{proof}
+The distance identity and reduction modulo $m$ are polynomial identities. A dot product has absolute magnitude at most $DM^2$; the chosen modulus makes its signed lift unique. First moments have magnitude at most $DM$ and squared distances at most $4DM^2$. The modulus remains polynomially bounded. The claim is conditional on a coordinate magnitude promise, not an algorithm for detecting integer overflow of arbitrarily long affine histories. Storing residues prevents growth of internal tags.
+\end{proof}
+
+A fixed coordinate weighting $w_t\in\R$ is another direct extension. Replace the Gram prefixes by $\sum_{t<u}w_t A_{it}A_{jt}$, the unary prefixes by weighted first and second moments, and store $\sum_{t\in I}w_t$ in place of $|I|$ in the algebraic formulas (ordinary length still controls recursion). Use $X^{(u)}_{it}=\operatorname{rep}(w_t A_{it})$ for $t<u$. All proofs apply. This supports fixed weighted quadratic losses and signed weights; per-query arbitrary weights are not indexed.
+
+For Boolean dictionary rows, base labels with unit multiplier, constants zero/one, and copies preserve Boolean values. Taking a modulus greater than $D$ returns the exact intersection count of two versions' sets on an interval. Sizes follow from first moments, and symmetric difference size from the distance identity. This is a restricted exact range set-intersection data structure with online versions, not a reporting algorithm and not a replacement for fully dynamic general set-intersection structures.
+
+\section{Relationship to prior work and limitations}
+\paragraph{Source selection.}
+We inspected the ProveIt main theorem index, its \texttt{web} catalog and its OpenAI theoretical-CS and Anthropic fine-grained algorithm sections, including AF-F03, AF-F12, AF-F14 and AF-F15. We also checked the separate Hexagon complexity catalog and OpenAI family 379 synopsis, the internal fixed-history product and weighted orthogonal path-query manuscripts, and Durable7's README, collection catalog, range-action contract, and checkpoint/run-delta proposal. The specific imported input is AF-F14~\cite{af,avw}. Family 379's reported matrix multiplication results~\cite{open379} and the broader Hexagon catalog~\cite{hex} were considered but are not needed to prove our bounds. The internal orthogonal-path query paper~\cite{rangequantile} handles different static filters and a different parameter regime. The fixed-history index~\cite{hist} is the closest catalogued task; its requirement that all version updates precede preprocessing is exactly what PMG avoids, by restricting the initial data to a fixed dictionary and storing online transformations of it.
+
+\paragraph{Persistent sequence literature.}
+Path copying and full persistence are classical~\cite{driscoll}; specialized and general forms of confluent persistence have long been studied~\cite{fiat}. Durable7's \op{RangeUpdateSequence} already has logarithmic range actions, unary measures and immutable edits~\cite{durablerange}. Its \op{PersistentRunDeltaVector} illustrates how auxiliary interval information can improve relational queries between snapshots~\cite{durabledelta}. PMG does not improve the base sequence operations and does not implement the whole general-purpose sequence API. The new synthesis is an immutable fixed-coordinate dictionary mosaic, an interval Gram index with a compressed sampled-prefix tradeoff, a pair-refinement query, and an anchor correction that permits online edits. Static full-product queries are already available from T itself. The strict improvement is the parameterized \emph{arbitrary interval} separation in Theorem~\ref{thm:comparison} and the persistent operation mix, not a claim to have invented persistence, prefix sums, affine lazy propagation, or thin matrix multiplication.
+
+\paragraph{Boundary of the claim.}
+We did not identify a published implementation of this exact API and tradeoff in the targeted review. This is not a comprehensive prior-art search or proof of historical novelty. The sampled explicit-prefix comparator is an explicit, reproducible standard construction, not a claim that every known range-query data structure obeys its lower bound. Faster or differently compressed range indices might improve PMG, and the backend transfer makes that possible. Existing algorithms for different models (dynamic set intersection reporting, mutable matrix products, arbitrary shifting or insertion into sequences) do not imply a like-for-like result without reductions. In particular, the following are outside the guarantee:
+\begin{itemize}
+\item replacing or appending arbitrary new dictionary rows without rebuilding;
+\item arbitrary coordinate shifts, length-changing splices, or general confluent merges;
+\item sublinear queries for all maximally fragmented, unrelated versions;
+\item small-space optimality, practical wall-clock acceleration, or formal verification of the new proofs.
+\end{itemize}
+The backend T is adopted as correct, in accordance with the source premise. All new statements using it are implications from that premise. The structural algorithms and identities themselves hold without T, with the cost of whatever exact Gram backend is installed.
+
+\section{Reproducibility and reference implementation}
+The archive includes \texttt{mosaic.py}, an immutable Python reference implementation with a pluggable sampled-prefix backend. It implements the direct and anchor-correction walks, immutable views, lazy affine composition, unary moments, range paint, aligned copy, and exact modular arithmetic. It accepts non-power-of-two lengths. Two correctness backends are included: an explicit sampled prefix table and an on-demand prefix scan. Neither implements the fast Alman--Vassilevska Williams algebraic kernel. They validate the transfer and semantics; they do not empirically validate the imported polynomial exponents. The interface a fast backend must implement is exactly \texttt{prefix(i,j,t)} on grid endpoints. A production word-RAM implementation would invoke the T constructor separately for each positive grid point, retain the returned oracle handles, and use its query bound for the scan-or-oracle selection.
+
+Run \texttt{python test\_mosaic.py} with Python 3.10 or newer. The deterministic test suite checks the new reductions and representation against dense reference arrays. It includes random old-version branching, range paints, point assignments, affine maps over prime and composite moduli, aligned copies between independently tagged roots, empty intervals, and lengths including 1, 3, and 17. It verifies both query paths and unary moments. It also exhaustively checks every pair of length-four binary dictionary rows and their one-point-edit variants on every interval. The run included 69,120 randomized assertions and 622,080 exhaustive assertions, all passing. These counts are regression evidence, not proof.
+
+A separate operation-count probe fixes three distinct edited coordinates in both operands and uses the one-sample explicit substitute backend. The reported counts measure the new anchor walk only:
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$D$ & Edited coordinates & Recursive visits & Backend calls & Fringe coordinates scanned\\
+\midrule
+64 & 3 & 31 & 1 & 3\\
+256 & 3 & 43 & 1 & 3\\
+1,024 & 3 & 55 & 1 & 3\\
+4,096 & 3 & 67 & 1 & 3\\
+16,384 & 3 & 79 & 1 & 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+The logarithmic growth of the visits and constant number of backend calls are consistent with Theorem~\ref{thm:sparse}. A targeted probe also checks the one-visit shared-core case under two different whole affine tags, and a copy between nonuniform, differently tagged source and destination roots. These operation counts intentionally exclude the internals of the substitute backend and Python allocation costs; the thin-dimension condition is not imposed on the small correctness fixtures. No measured speedup over Durable7 is claimed.
+
+\paragraph{Integration sketch.} A Durable7 implementation can expose a shared immutable dictionary/index object plus small version handles. Use a fixed interval tree rather than a rotating implicit-key AVL tree: the synchronized coordinate partition is a correctness and complexity invariant for the two-root walk. Each language can represent the immutable core with existing sharing facilities; the two ring coefficients belong to the view rather than being pushed destructively. To maintain the contract in every port, test adversarial persistent replay, point-sparse versions derived from different dense rows, copies between tagged roots, and backend-call counts independently of elapsed-time measurements. The index is not authenticated by this design, and byte-level serialization across languages is a separate task.
+
+\section{Conclusion}
+The expensive object in a cross-version product query is not necessarily the family of versions. When all dynamic fragments come from a fixed dictionary, a compressed static pair-prefix kernel can be reused indefinitely. The combination of persistent affine views, aligned subtree copying, and two complementary query walks gives a worst-case online data structure with an explicit polynomial range-query improvement at equal static space, and a subquadratic-space sparse-edit regime. The theorem depends only on an exact thin-product entry index and therefore inherits any further improvement to that backend. The most important open step is to obtain a comparable online guarantee without the fixed-dictionary restriction, while preserving exactness and worst-case persistent replay bounds.
+
+\begin{thebibliography}{99}\small
+\bibitem{avw} J. Alman and V. Vassilevska Williams, \emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs}, arXiv:2610.06783v1, October 5, 2026. Theorem 24, Corollary 26, Theorem 30. \url{https://arxiv.org/abs/2610.06783v1}; \url{https://arxiv.org/html/2610.06783v1}.
+\bibitem{af} ProveIt, \emph{A2. Thin matrix products, 3SUM, APSP, and related algorithms: statements}, AF-F03, AF-F12, AF-F14--15. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Catalog statement file}. Catalog snapshot December 1, 2026; upstream Anthropic snapshot 487d55985d80f85f6b749248c513ec43eae38336.
+\bibitem{hist} ProveIt, \emph{The static complexity of fully persistent sparse products}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research/paper.tex}{Source manuscript}, Theorem ``Adaptive historical-entry index'' (label \texttt{thm:index}).
+\bibitem{rangequantile} ProveIt, \emph{Exact All-Pairs Orthogonal Path Queries and Bottleneck Quantiles from Rectangular Matrix Multiplication}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/weighted_range_quantile_research/manuscript.tex}{Source manuscript}.
+\bibitem{open379} ProveIt, \emph{OpenAI 379. Euclidean tensor geometry and its applications to complexity and combinatorics}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/README.md}{Catalog synopsis}. Catalog pins OpenAI to 3344da59991ed94f9ba711217b29c1d760badfa6.
+\bibitem{hex} ProveIt, \emph{A Catalog of Important Asymptotic Complexity Results on Hexagon}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/hexagon_complexity_catalog.tex}{LaTeX catalog}. Context only.
+\bibitem{driscoll} J. R. Driscoll, N. Sarnak, D. D. Sleator, R. E. Tarjan, ``Making data structures persistent,'' \emph{Journal of Computer and System Sciences} 38(1), 86--124, 1989. \href{https://doi.org/10.1016/0022-0000(89)90034-2}{doi:10.1016/0022-0000(89)90034-2}.
+\bibitem{fiat} A. Fiat, H. Kaplan, ``Making data structures confluently persistent,'' \emph{Journal of Algorithms} 48, 16--58, 2003. \href{https://doi.org/10.1016/S0196-6774(03)00044-0}{doi:10.1016/S0196-6774(03)00044-0}.
+\bibitem{durablerange} Durable7, \emph{Range-Update Sequence Contract}, July 15, 2026. \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/src/CSharp/docs/FingerTree/range-update-sequence.md}{C\# reference contract}. Also \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/reference/data-structure-catalog.md}{collection catalog}.
+\bibitem{durabledelta} Durable7, \emph{Persistent Run-Delta Vector: Branchable Checkpoints With Run-Sensitive Change Discovery}, July 29, 2026. \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/proposals/persistent-run-delta-vector-2026-07-29.md}{Design proposal}.
+\end{thebibliography}
+\end{document}

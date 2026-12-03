@@ -1,0 +1,28 @@
+# Source and novelty audit
+
+Repository directories and files were fetched through the GitHub connector on 2026-12-03. These are selective source inspections, not an exhaustive review of every package, theorem, or external paper. Blob identifiers below identify the inspected file contents, independent of future branch changes.
+
+| Source | Blob identifier / inspected scope | Relevance |
+|---|---|---|
+| [ProveIt theorem catalog](https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems) and [README](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/README.md) | `f899b9363c19f6536bd95c0d1d66e40dbb6a55f9` (README; CS package titles selected by keywords) | Candidate topics, especially dynamic inversion, persistent sparse products, and rectangular multiplication. |
+| [Local exact rectangular exponents paper](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/exact_rectangular_matrix_exponents/exact_rectangular_matrix_exponents.tex) | `6096ecba029f3947a73e111daf87ddf713a3b4f8` (imported A04 theorem, balanced formula, dynamic inversion proof, references) | Main conditional input: rectangular multiplication upper bound. Its single-scale dynamic inverse exponent is (1+sqrt(3))/2; not a fully persistent branching structure. |
+| [Persistent sparse products package](https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research) | `f9b81f6e26129ded9a8ae2f5733096378aa72842` (README) | Offline cross-version dot products and triangle traces, not online branching matrix inversion. |
+| [Web catalog README](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/README.md) | `7c6887e3d6f9ab18c41c51a935a7d66ac425dd01` | Catalog structure and Hexagon catalog descriptions. |
+| [OpenAI CS index](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/README.md) | `40b5c60b1e36e1288be84d5cc0bc0a0b2b353067` | Family 107 and related algorithmic results. |
+| [OpenAI family 107 README](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/README.md) | `af6e1b356b16e71df4f48c36dcfad0907cc6c7a7` | Distinguishes complex, characteristic-zero, and fixed-field statements. |
+| [OpenAI 107.1](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/107.1-an-upper-bound-of-9-4-for-the-matrix.md) | `a724fc011f4ff461bb242f47c2955148c99787ce` (statement and introduction) | Square exponent at most 9/4 over C. The separate square-only corollary does not need the exact rectangular formula. |
+| [Anthropic fine-grained algorithms README](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/README.md) | `72880a51f6123ded2b31dc7c9f5ce474ef269673` | Word-RAM model and thin-products query context. |
+| [Anthropic statements](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md) | `d7324932a038d53bf3eb03702dede6b15c693127` (AF-F01--F18 portions including F03, F12, F14) | Static preprocessing versus online updates; not used as a premise. |
+| [Durable7 README](https://github.com/VladimirReshetnikov/Durable7/blob/main/README.md) | `a8e25464f331843ffff78c4a2b03df86ef592d43` | Full persistence, nine-port parity, explicit complexity auditing, no-op identity and amortization under persistent replay. |
+| [Durable7 proposal directory](https://github.com/VladimirReshetnikov/Durable7/tree/main/docs/proposals) | Directory names inspected | Existing checkpoint-differential, ancestry, action and contextual structures; no listed matrix inverse proposal. |
+
+## External prior work checked
+
+- [van den Brand, Nanongkai, Saranurak, Dynamic Matrix Inverse: Improved Algorithms and Matching Conditional Lower Bounds, FOCS 2019](https://arxiv.org/abs/1905.05067): abstract and search results checked. Multi-level ephemeral dynamic inversion is prior art; this manuscript does not claim to beat the best ephemeral result under the same assumptions.
+- [Driscoll, Sarnak, Sleator, Tarjan, Making Data Structures Persistent, JCSS 1989](https://doi.org/10.1016/0022-0000(89)90034-2): abstract and bibliographic record checked. General full-persistence transformations are prior art.
+- Literature searches for combinations of fully persistent, matrix inverse, determinant, branching versions, and Woodbury did not identify a directly comparable fully persistent structure with the same interface and bound. This is a limited search, not proof of priority. The explicit snapshot and catalog single-scale baselines are definite comparisons, not an assertion of beating every existing algorithm.
+- Bunch–Hopcroft fast inversion and Strassen multiplication are standard background results cited in the manuscript.
+
+## Scope
+
+The rectangular formula is assumed as requested from the local theorem package. The inspected OpenAI 107.1 statement alone does not establish that exact formula or an all-field bound. The new structural results are proved independently of those numeric bounds. No external source was modified; no claim of new Lean verification or publication priority is made. The prototype uses ordinary exact prime-field arithmetic, not the imported asymptotically fast kernels.

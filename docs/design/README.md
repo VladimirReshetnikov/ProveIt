@@ -43,6 +43,16 @@ checked or formalized any of these designs.
     O(n^1.31+ε) amortized updates, O(n^(12991/9920)) worst-case entry
     queries, O(1) determinant queries, and O(n² + U·n^(37/31)) space.
   - With only the square and dual bounds, the exponent is 43/32.
+- [`midpoint_inverse_forests/`](midpoint_inverse_forests/paper.tex):
+  **midpoint inverse forests**, a third fully persistent dynamic inverse.
+  - An online midpoint-marking lemma charges every checkpoint to disjoint
+    version-tree edges, and a Schur-complement suffix identity rebases old
+    versions without replaying their history.
+  - Under the catalogued rectangular bounds, four scales give
+    O(n^(21/16)+ε) amortized updates, O(n^(21/16)) worst-case inverse-entry
+    queries, O(1) determinant queries, and O(n² + T·n^(6/5)) space.
+  - Also gives an unconditional subquadratic bound via Strassen
+    multiplication, and exponent 7/5 from the square 9/4 bound alone.
 - [`dynamic_pseudoinverse_results_2026-12-02/`](dynamic_pseudoinverse_results_2026-12-02/paper.tex):
   **dynamic pseudoinverses through rank changes**, for positive semidefinite
   matrices under constant-support rank-one updates.
@@ -68,6 +78,34 @@ checked or formalized any of these designs.
     online structure.
   - With the catalogued thin-product theorem AF-F14: O(D^0.437) worst-case
     queries, O(N/D^0.437) amortized updates, and O(N²/D^0.937) space.
+- [`compressed_weighted_intersection_research/`](compressed_weighted_intersection_research/paper.tex):
+  **fully persistent compressed weighted-intersection indices**: exact entry
+  queries to X·diag(w)·Y under a fully persistent weight vector w.
+  - A deterministic compiler turns a static linear-query index (build time P,
+    query time Q) into a branching structure with Õ(P/K + 1) worst-case
+    updates, Õ(Q) + O(min{D, 2K}) queries and constant-time forks.
+  - With AF-F14, for D ≤ N^(1/18): Õ(N²/D^0.063) preprocessing,
+    Õ(N²/D^(1/2)) worst-case updates and Õ(D^0.437) queries. A certified
+    choice in the oracle's tradeoff improves the update denominator to
+    D^0.5042.
+- [`BranchGram/`](BranchGram/paper.tex): **BranchGram**, a fully persistent
+  inner-product index with compressed checkpoints, for a growing tree of
+  integer vectors.
+  - A midpoint-promotion rule keeps a marked ancestor within 2k edges of
+    every version.
+  - Combined with AF-F14 Gram-product slabs: O(D^0.437 + k·log(D+1) +
+    log(N+2)) worst-case queries, and batch checkpoint integration without
+    materializing Gram entries.
+- [`persistent_mosaic_gram_2026-12-03/`](persistent_mosaic_gram_2026-12-03/paper.tex):
+  **Persistent Mosaic Gram**, immutable vectors built online from a
+  preprocessed dictionary of N vectors.
+  - Supported updates: point assignments, affine range actions, painting a
+    range from a dictionary row, and range copying from any retained
+    version.
+  - Updates take O(log D) worst-case time, and exact cross-version interval
+    inner products are answered.
+  - With AF-F14 and D ≤ N^(1/18), queries between two dictionary fragments
+    take O(min{D, b + D^0.437}).
 - [`quantile_product_research/`](quantile_product_research/quantile_product.tex):
   a **truly subcubic index for weighted quantiles of pairwise matrix sums**,
   i.e. of the n candidate sums A_ik + B_kj for every pair (i,j).
@@ -80,6 +118,19 @@ checked or formalized any of these designs.
   - Assumes the catalogued rectangular exponent.
   - O(n^(4−2r+r²/4)+ε) preprocessing and Õ(n^r) queries.
   - One query per ordered pair costs O(n^(8−2√7)+ε) in total.
+
+## Persistent polynomial products
+
+- [`BranchConv_research/`](BranchConv_research/paper.tex): **BranchConv**,
+  fully persistent polynomial-product indexes for two coefficient arrays of
+  length n.
+  - Point assignments and additions are allowed on any historical version.
+    Queries return a product coefficient or a polynomially weighted interval
+    sum.
+  - Given a resumable multiplication kernel of cost M(n):
+    O(1 + M(n)/b + log(b+1)) worst-case updates and O(b) queries.
+  - With the catalogued formal convolution bound (OpenAI 379.4):
+    O(√n·(1+log n)^(1/4+ε)) worst-case updates and queries.
 
 ## Persistent satisfiability
 

@@ -1,0 +1,226 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\scshape BranchGram}\rhead{\small Research note}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\OO}{\widetilde O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\get}{\operatorname{get}}
+\newcommand{\anc}{\operatorname{anchor}}
+\newcommand{\depth}{\operatorname{depth}}
+\newcommand{\G}{\mathcal G}
+\title{\textbf{BranchGram: A Fully Persistent Inner-Product Index with Compressed Checkpoints}\\[5pt]\large Online branching, exact similarity queries, and sub-output-size batch indexing}
+\author{Independent research note for the ProveIt collection}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We design an exact deterministic data structure for a growing tree of integer vectors: a point assignment may fork \emph{any} existing version, and a subsequent query may request the inner product of \emph{any} two versions. No future edits or queries are known. A midpoint-promotion rule maintains a marked ancestor within $2k$ edges of every version while promoting at most $N/(k+1)$ non-root checkpoints after $N$ edits, even on adversarial branching histories. We combine this rule with the recently catalogued thin-product entry index of Alman and Vassilevska Williams (AF-F14) by storing compressed Gram-product slabs and a small explicit frontier. For dimension $D$, let $\beta=0.437$, $\gamma=0.063$, $B=\lceil D^{18}\rceil$, and let $A$ denote the number of promoted checkpoints. Queries take $O(D^\beta+k\log(D+1)+\log(N+2))$ worst-case word time; total space is $O(N\log(D+1)+A^2/D^\gamma+A\min(A,B))$. A batch creating $B$ checkpoints at an empty frontier can be integrated in $\OO(m+(A+B)B/D^\gamma)$ time, for $m$ supplied edits, without materializing the corresponding Gram entries. This saves a polynomial factor over explicit checkpoint tables, which must write $\Omega((A+B)B)$ entries. Choosing $k=\lceil D^\beta\rceil$ and $N\ge D^{18.5}$ gives $\OO(N/D^{0.437})$ amortized single-fork time, $\OO(D^{0.437})$ query time, and $\OO(N+N^2/D^{0.937})$ words. The improvement is a concrete online/batched tradeoff, not a universal lower bound or a claim to beat every conceivable persistent data structure. We prove the new reduction and provide a reference implementation and adversarial tests; the numerical acceleration assumes the catalogued theorem.
+\end{abstract}
+
+\section{Problem and contribution}
+Durable7~\cite{durable} emphasizes that immutable collection versions may be forked at arbitrary old handles; a bound established only along a single update lineage can be invalidated by repeated persistent replay. Its fixed-length vectors, differential indexes, and ancestry-based collections motivate a new operation: exact cross-snapshot similarity. A version is an integer vector $x_v\in\mathbb Z^D$; initially $x_0=0$. Every subsequent version is created by assigning a single coordinate of some previous version. The parent remains usable, and two queries can refer to unrelated branches.
+
+The interface has the following semantics (IDs are stable and never reused):
+\begin{center}
+\begin{tabular}{@{}p{.29\linewidth}p{.64\linewidth}@{}}
+\toprule
+Operation & Result \\
+\midrule
+$\textsf{fork}(v,i,z)$ & New version equal to $x_v$ except coordinate $i$ is set to $z$. \\
+$\textsf{get}(v,i)$ & The exact value at coordinate $i$. \\
+$\textsf{inner}(u,v)$ & The exact integer $\sum_{i=1}^{D}x_u[i]x_v[i]$. \\
+$\textsf{distance}^2(u,v)$ & Exact squared Euclidean distance. \\
+$\textsf{batch}(E)$ & A finite ordered list of forks, with valid old or earlier-in-batch parent IDs, committed before any next query. Returns all new IDs. \\
+\bottomrule
+\end{tabular}
+\end{center}
+All old versions are retained. We allow zero, negative, and repeated assignments, including no-ops; a no-op still creates a distinct historical node. This differs from an API that preserves handle identity on no-op updates. In the bit-vector case, the inner product is the cardinality of the intersection of two historical sets; norms recover Hamming distance, union cardinality, and Jaccard similarity (an exact rational, with an explicit convention for an empty union). Weighted sparse sets, integer feature vectors, and historical configuration comparison are other examples.
+
+The direct persistent-vector solution copies a logarithmic path per edit and scans $D$ entries per query; the full Gram-table solution stores one entry per pair of versions. The new data structure occupies a different point of the update--query--space tradeoff. Crucially, it is not an offline compiler: queries are online and may depend on all previous answers, and future version branches need not be known. The \emph{batch} primitive is optional and requires no future queries to be supplied; it merely makes several forks one public operation.
+
+\paragraph{Relation to the collection.} The local note \emph{The static complexity of fully persistent sparse products}~\cite{persistent} compiles fixed histories into a static sparse product and, for thin histories, supports adaptive future entry queries. That note is not an online growing-history data structure. We use the same thin-product input theorem but replace its offline history expansion by online midpoint checkpoints, persistent point access and a compressed block directory. The rectangular-exponent survey~\cite{rect} is useful for understanding why a dense Gram materialization is often output-size limited; our construction avoids producing those entries at all. We inspected the main CS package index, the web catalog, its Anthropic fine-grained statements and the OpenAI CS directory, and Durable7's README and proposal inventory. Section~\ref{sec:prior} specifies the limits of this comparison.
+
+\section{Model and imported primitive}
+Fix a dimension $D\ge2$, integer parameter $k\ge1$, and a capacity for the history $N_{\max}\ge1$. Use a sequential deterministic word RAM with word width $w=\Theta(\log(N_{\max}+D+2))$, with a sufficiently large fixed constant for addresses and integer arithmetic. All assigned values have absolute magnitude at most $D^c$ for a fixed constant $c$. Products and sums appearing below fit in a constant number of words: each vector dot product has magnitude at most $D^{2c+1}$, and an edit path used in a correction has length $O(k)$, with $k\le D$ in the interesting regime. We restrict $1\le k\le D$ henceforth. A larger polynomial bound in $N_{\max}$ can be handled by signed digit splitting in base $D$ and independent digit-pair indexes, incurring at most polylogarithmic factors; the explicit non-soft bounds below use the stated $D^c$ promise. We do not assume real-RAM arithmetic, arbitrary precision at unit cost, hashing, or approximate inner products. The model counts word time, including construction, and word space, including every retained version.
+
+\begin{theorem}[Imported thin-product index, AF-F14~\cite{alman,catalog}]\label{thm:af}
+Let $P\ge D^{18}$ and let $X\in\mathbb Z^{P\times D}$, $Y\in\mathbb Z^{D\times P}$ have entries of magnitude $P^{O(1)}$. Put $\beta=0.437$, $\gamma=0.063$. There is a deterministic data structure using $O(P^2/D^\gamma)$ preprocessing time and words of space, after which any entry of $XY$ can be returned exactly in $O(D^\beta)$ word operations.
+\end{theorem}
+This is Corollary 26 (also Theorem 3) of the cited paper, recorded in the web catalog. We adopt its correctness and numerical complexity as requested; none of our proofs depends on re-proving its recursive tensor identity. In particular, its storage and preprocessing bound are both needed. We call it on equal-sized immutable row blocks, not on a changing matrix. The more general AF-F12 tradeoff is considered in Section~\ref{sec:variants}. Throughout, $\OO$ suppresses only polylogarithmic factors in $N+D+2$ (or the specified capacity, when measuring word-level implementations).
+
+\section{Online checkpoint coverage}\label{sec:cover}
+The version tree grows by adding a child to an arbitrary existing node. Store its depth, parent, changed coordinate, signed difference $\delta_v=x_v[i_v]-x_{p(v)}[i_v]$, immutable point-tree root, and squared norm. The root is a permanently marked checkpoint. Other marks are maintained by the following rule; they are allowed to be at historical nodes.
+
+\begin{definition}[Midpoint promotion]
+Let $a$ be the deepest previously marked ancestor of a new node $v$. If $\depth(v)-\depth(a)\le2k$, do nothing. Otherwise, mark the ancestor $m$ obtained by walking exactly $k$ parent edges upward from $v$. Record $a$ as the promotion parent of $m$ and record the edge differences on the path $a\rightsquigarrow m$. The chronological promotion ID of $m$ is the next unused checkpoint ID.
+\end{definition}
+
+\begin{lemma}[Coverage, disjoint charging and promotion path]\label{lem:cover}
+After any number $N$ of forks, each historical node is within $2k$ edges of its deepest marked ancestor. Every promotion creates one previously unmarked checkpoint whose promotion parent is exactly $k+1$ edges above it. If $A$ non-root checkpoints have been promoted, then $(k+1)A\le N$.
+\end{lemma}
+\begin{proof}
+Initially only the root exists and the claim holds. The parent of a new node is covered by induction, so before any promotion the gap of the new node is at most $2k+1$. If a promotion is necessary, the gap is exactly $2k+1$, and the chosen midpoint is strictly between the old deepest mark and the new node, at distance $k+1$ from the old mark. Thus it is not already marked. The new node is at distance $k$ from the new mark. Adding a mark cannot worsen the nearest-mark distance of any other historical node. This proves coverage and the path statement.
+
+For a promotion at $m$ witnessed by $v$, charge the $k+1$ nodes on the inclusive path from $m$ to $v$. These are non-root nodes. We show that charge sets never intersect. Consider an earlier marked midpoint $m_1$ and a later midpoint $m_2$ with a common charged node $z$. Both are ancestors of $z$ and hence comparable. If $m_2$ is an ancestor of (or equals) $m_1$, the earlier mark $m_1$ is on the path from $m_2$ to the later witness, contradicting the fact that the later midpoint is strictly below its deepest old marked ancestor. If $m_1$ is a strict ancestor of $m_2$, the later deepest old marked ancestor has depth at least $\depth(m_1)$. Thus $\depth(m_2)\ge\depth(m_1)+k+1$, whereas the earlier charge set has depth at most $\depth(m_1)+k$. Both cases are impossible. There are only $N$ non-root nodes, proving $(k+1)A\le N$.
+\end{proof}
+
+\paragraph{Why the midpoint matters.} In a tree with a path of length $2k$ and arbitrarily many children at its endpoint, a policy that marks the new leaf when its depth exceeds the bound would mark every child. Our rule marks their common ancestor on the first overflow. All the remaining children are covered. The charging proof handles the general case, not just this example. A mark changes auxiliary indexing metadata only; no historical vector or logical handle changes.
+
+\subsection{A worst-case logarithmic marked-ancestor index}
+For a rigorous fast implementation, maintain a mutable Euler event sequence containing an enter and an exit event for every version. A new leaf's adjacent enter/exit pair is inserted immediately before its parent's exit event. Give marked enter events weight $+1$, their exits weight $-1$, and all other events weight zero. Use a deterministic balanced order-statistic sequence tree (e.g. an AVL split/join tree) with stable event handles. Store subtree sizes, weight sums, and minimum prefix sums over nonempty prefixes. Store parent pointers in this auxiliary tree, not in the persistent point trees. Concatenating aggregates $(s,m)$ and $(s',m')$ yields $(s+s',\min(m,s+m'))$, with the empty aggregate handled separately. Hence insertion, changing a mark's two weights, and computing the absolute prefix at a given handle take $O(\log(N+2))$ time.
+
+Let $P_j$ denote the sum through event $j$, with $P_0=0$. If the enter event of $v$ has index $t$, $h=P_t$ is the number of marked ancestors including $v$ if marked. In particular $h\ge1$. Find the largest $r<t$ such that $P_r<h$. It exists, because $P_0=0$. Then event $r+1$ must be a marked enter, since weights are in $\{-1,0,1\}$, and its prefix is $h$. Its corresponding exit cannot have occurred at or before $t$: the balance would then drop below $h$ at some point after $r$. This enter is the innermost marked ancestor. For the search, partition the prefix through $t-1$ into $O(\log N)$ canonical subtrees and singleton events of the sequence tree, compute the starting sum of each, and inspect them from right to left for an absolute minimum below $h$. Descend in the rightmost successful subtree, preferring the right child when its absolute minimum is below $h$. If none succeeds use $r=0$. This is one $O(\log N)$ search, not a binary search over event positions; it also gives the successor event in $O(\log N)$. Thus nearest-mark queries and event updates are worst-case logarithmic. Standard deterministic sequence balancing suffices; no randomized treap is required.
+
+Only on promotion do we walk $O(k)$ extra parent edges to find the midpoint and its promotion-parent path. By Lemma~\ref{lem:cover} their total cost and storage are $O(N)$ over the entire branching history. Marking may occur retroactively; the Euler index finds the new ancestor for all descendants without rewriting their stored handles.
+
+\section{Compressed Gram directory}\label{sec:gram}
+Let $g_j$ be the vector of checkpoint $j$, with $g_0=0$. The Gram function $G(i,j)=\ip{g_i}{g_j}$ is symmetric. Store all non-root checkpoint IDs in promotion order, not depth or preorder. Set
+\[
+B=\lceil D^{18}\rceil.
+\]
+The first $B$ IDs form slab 1, the next $B$ form slab 2, and so on. A slab is sealed when complete; after a public operation at most $B-1$ checkpoint IDs are unsealed. The directory contains one independent static thin-product index for every unordered pair of sealed slabs, including a slab with itself. For slabs $s,t$, use the $B\times D$ matrix of their checkpoint rows on the left and the transpose of the other on the right. The input magnitude bound of Theorem~\ref{thm:af} holds because $B\ge D$. Retrieve checkpoint roots from their version records and materialize their coordinates by a traversal of the persistent point tree in $O(D)$ time per row. We need not retain dense copies. Transposing or arranging a slab's inputs costs $O(BD)$, which is $O(B^2/D^\gamma)$. Each sealed pair therefore costs $O(B^2/D^\gamma)$ time and words. All previously sealed pair indexes are immutable and never rebuilt.
+
+For every unsealed checkpoint $j$, store an explicit pending row $(G(1,j),\ldots,G(j,j))$. A query uses the row of the later checkpoint if that checkpoint is pending, the appropriate slab-pair index if both are sealed, and zero if either is checkpoint 0. Directory access can use dynamically growing triangular arrays indexed by integer slab IDs; amortized resizing overhead is absorbed in the construction bound and lookup is worst-case constant. On completing a slab, build its pair indexes with every sealed slab and itself, then release the pending rows for that slab. Use a separate word-array arena for the pending rows of each slab so releasing a completed frontier requires no traversal or clearing of its individual integer cells. Query semantics at public-operation boundaries are unchanged. There is no conflict between replacing this shared auxiliary directory and retaining old vectors: it represents the same mathematical Gram entries before and after replacement. If desired, a publication lock can make this replacement atomic for sequentially consistent readers; concurrent operation bounds are not claimed.
+
+\subsection{Incremental pending rows}
+Suppose the new checkpoint $j$ has promotion parent $a$ and stored path $L_j$ of $k+1$ signed coordinate differences. For any earlier checkpoint $i$, the exact identity is
+\begin{equation}\label{eq:pending}
+ G(i,j)=G(i,a)+\sum_{e\in L_j}\delta_e\,g_i[c_e].
+\end{equation}
+The earlier Gram entry is already queryable, even if $a$ and/or $i$ is pending. Repeated changes of a coordinate are harmless because the differences telescope. The diagonal is the norm of $g_j$, stored in the version record. Using point-tree lookups of cost $O(\log(D+1))$, an explicit row of length $j$ is generated in $O(j(D^\beta+(k+1)\log(D+1)))$ word time, with $O(j)$ words of retained output. This avoids scanning $D$ coordinates for every old checkpoint. The number of stored path edges is $O(Ak)=O(N)$. In a strict RAM implementation all version-indexed and checkpoint-indexed metadata can be kept in direct-address arrays, avoiding hash-table assumptions.
+
+\subsection{Batch insertion without dense frontier work}\label{sec:batch}
+The batch operation receives valid fork commands. It processes version creation and midpoint promotion in the given order but does \emph{not} immediately generate explicit rows for newly promoted checkpoints. When a slab fills, its indexes are built directly from immutable version roots. These builds do not require any previous Gram entries; hence missing pending rows do not matter. All old pending rows of the completed slab can be dropped. At the end of the batch, generate the still-missing pending rows in increasing promotion-ID order using \eqref{eq:pending}. The promotion parent always has a smaller ID. Thus when a pending row is generated every earlier pair is queryable, either through an old row, a newly completed slab, or a row already generated in this final pass. Existing pending rows not sealed in this batch are retained, not regenerated. This procedure works for arbitrary branching inside and across the batch, not just a path. No external queries are permitted mid-operation; a caller who wants an intervening query can call a smaller batch or individual fork.
+
+In the special case of a singleton fork, use the same algorithm. Most forks do not promote; a promoting fork either generates a pending row or completes a slab. A batch that fills slabs and leaves no new pending rows has completely bypassed explicit row generation for all newly promoted checkpoints in that operation.
+
+\section{Answering arbitrary version pairs}
+For query versions $u,v$, use the marked-ancestor index to find checkpoints $a,b$ with vectors $g_a,g_b$. Write $L_u,L_v$ for the downward edge paths from those ancestors to $u,v$ respectively. Each contains at most $2k$ edges. We use the asymmetric bilinear expansion
+\begin{align}
+ \ip{x_u}{x_v}
+ &=\ip{g_a}{g_b}+\ip{x_u-g_a}{x_v}+\ip{g_a}{x_v-g_b} \notag\\
+ &=G(a,b)+\sum_{e\in L_u}\delta_e x_v[c_e]
+       +\sum_{f\in L_v}\delta_f g_a[c_f].\label{eq:query}
+\end{align}
+The two sums contain at most $4k$ terms total. There is no quadratic cross term to evaluate separately: it is included in the first correction, which evaluates the full current $x_v$, rather than $g_b$. Evaluate each coordinate via a deterministic path-copied balanced binary point tree over the fixed interval $[1,D]$. The tree stores zero implicitly if desired; each assignment copies at most $O(\log(D+1))$ nodes, access has the same bound, and materialization costs $O(D)$ by traversal. The two version trees need not share a recent ancestor; the formula only requires each version's own checkpoint. Norm updates use $\|x_v\|^2=\|x_{p(v)}\|^2+z^2-x_{p(v)}[i_v]^2$. Squared distance follows from $\|x_u-x_v\|^2=\|x_u\|^2+\|x_v\|^2-2\ip{x_u}{x_v}$.
+
+\begin{theorem}[Online fully persistent index]\label{thm:main}
+Assume Theorem~\ref{thm:af}. At any public-operation boundary after $N$ forks and $A$ non-root promotions, BranchGram supports arbitrary pairwise inner-product and squared-distance queries in worst-case time
+\begin{equation}\label{eq:Q}
+ O\bigl(\log(N+2)+D^\beta+k\log(D+1)\bigr).
+\end{equation}
+Point access takes $O(\log(D+1))$. The total work of any sequence of $N$ forks (individual or batched, excluding query work) is at most
+\begin{equation}\label{eq:T}
+ O\left(N\log(N+D+2)+A^2\bigl(D^\beta+k\log(D+1)\bigr)+A^2/D^\gamma\right).
+\end{equation}
+Peak words of space through that prefix are at most
+\begin{equation}\label{eq:S}
+ O\left(1+N\log(D+1)+A^2/D^\gamma+A\min(A,B)\right).
+\end{equation}
+All bounds hold on adversarial adaptive operation sequences; $A\le N/(k+1)$. The update bound is total/amortized, not worst-case per individual fork.
+\end{theorem}
+\begin{proof}
+The correctness and query bound follow from \eqref{eq:query}, the directory invariant, Lemma~\ref{lem:cover}, and logarithmic access and ancestry search. Each fork costs $O(\log(D+1)+\log(N+2))$ plus charged promotion work. All promotions together cost $O(N)$ for path extraction. Each explicit pending row is constructed at most once, with the cost proved for \eqref{eq:pending}. Summing $j$ for $1\le j\le A$ gives the second term of \eqref{eq:T}. The number of sealed slabs is at most $\lfloor A/B\rfloor$. There are at most $\lfloor A/B\rfloor(\lfloor A/B\rfloor+1)/2$ sealed-pair builds, each costing $O(B^2/D^\gamma)$. If there are no sealed slabs this contribution vanishes; otherwise it is $O(A^2/D^\gamma)$. This accounts for all work, including materializing slab inputs and releasing pending rows (at most their construction cost).
+
+Point-tree nodes and version records use $O(1+N\log(D+1))$ words, including the initially implicit zero tree, the event sequence, and promotion paths. The sealed directory and its indexes use $O(A^2/D^\gamma)$ words. At most $\min(A,B)$ pending rows of length at most $A$ are live, including during a slab completion. Temporary slab materialization and workspace are bounded by $O(B^2/D^\gamma)$ whenever a slab is constructed, at which time $A\ge B$. The batch can stream its valid input and emit or retain its version IDs in $O(N)$ words. Row paths and all scalar temporaries are already accounted for. This proves \eqref{eq:S}. None of the analysis uses future operations, assumes a single timeline, or amortizes against a potential stored in replayable versions.
+\end{proof}
+
+\section{A polynomial speedup for batch updates}\label{sec:speedup}
+\begin{theorem}[Direct slab integration]\label{thm:bulk}
+At the start of a batch suppose $A$ checkpoints exist, all sealed. A batch of $m$ forks produces exactly $h>0$ new checkpoints, where $h$ is divisible by $B$. Then the entire batch, not merely its index-building phase, costs
+\begin{equation}\label{eq:bulk}
+ O\left(m\log(N+D+2)+\frac{h(A+h)}{D^\gamma}\right)
+\end{equation}
+word time, plus $O(kh)$ promotion-path work (which is itself dominated by the second term, since $h\ge B$ and $k\le D$). Here $N$ is the history size at the end of the batch. In particular, whenever $m=O(hk)$, the bound is $\OO(hk+h(A+h)/D^\gamma)$, and the amortized cost per fork on a path batch with $m=\Theta(hk)$ is $\OO(1+(A+h)/(kD^\gamma))$.
+\end{theorem}
+\begin{proof}
+There are $h/B$ newly sealed slabs. The number of pair indexes whose later slab is new equals
+\[
+ \frac{h}{B}\frac{A}{B}+\frac{h}{2B}\left(\frac hB+1\right).
+\]
+Multiplying by $O(B^2/D^\gamma)$ gives $O(h(A+h)/D^\gamma)$ since $h\ge B$. There are no newly retained pending rows, and none were generated during the batch. Version-tree work costs $O(m\log(N+D+2))$; promotion-path work is $O(kh)$, which need not be charged solely to the current batch if earlier branches supplied its charged nodes. On a path, after an initial threshold, promotions occur exactly every $k+1$ forks, so the stated nonempty batch regime is achievable. Dividing by $m=\Theta(hk)$ gives the per-fork expression.\end{proof}
+For general batches, let $p$ be the original pending count, $h$ the number of new promotions, $c=\lfloor(p+h)/B\rfloor$, and $r=(p+h)\bmod B$. There are $c$ newly sealed slabs. If $h_{\rm tail}$ newly created checkpoints remain pending at the end ($h_{\rm tail}\le\min(h,r)$), add $O(h_{\rm tail}(A+h)(D^\beta+k\log(D+1)))$ for those rows. The slab-build cost is $O(c B(A+h)/D^\gamma)$ by counting new unordered pairs; the base edit cost and $O(kh)$ promotion work are as in Theorem~\ref{thm:bulk}. This accounts explicitly for partial slabs and permits alternating batch and individual calls.
+
+\subsection{Comparison with a materialized Gram index}
+Use exactly the same midpoint rule and point trees, but retain every checkpoint-pair Gram entry explicitly as one word. This is a natural classical materialization strategy using the heavy--light table principle familiar from dynamic set-intersection and view-maintenance work. The number of new unordered non-root checkpoint-pair entries after $h$ new checkpoints is $Ah+h(h+1)/2$. Any implementation of this explicit table has to write those words even if an arbitrarily fast matrix multiplication routine is available. Thus the indexing cost alone is $\Omega(h(A+h))$. In a full-slab batch with $m=\Theta(hk)$, $1\le k\le D$, and $h\ge D^{18}$, we have $(A+h)/D^\gamma\gg k\log(N+D+2)$ in polynomial-scale regimes (e.g. $D=N^\delta$ for a fixed positive $\delta$). Therefore \eqref{eq:bulk} improves the \emph{total batch time} by a factor $\widetilde\Omega(D^\gamma)$ over this materialized strategy. The query times match up to polylogarithmic factors if $k\ge D^\beta$, and BranchGram retains fewer words when its frontier is small relative to its compressed core. This is an output-size separation for a specified class of data structures, not a cell-probe lower bound for all solutions.
+
+\section{A numerical regime and tradeoff}\label{sec:tradeoff}
+Take $k=\lceil D^\beta\rceil$, $N\ge D^{18.5}$, and suppose $D$ grows as a fixed positive power of $N$. Using $A\le N/(k+1)$ in \eqref{eq:T}--\eqref{eq:S} gives
+\begin{align*}
+ U_{\rm amortized}&=\OO(1+N/D^{0.437}),\\
+ Q_{\rm worst\ case}&=\OO(D^{0.437}),\\
+ S&=\OO(N+N^2/D^{0.937}).
+\end{align*}
+Indeed $2\beta+\gamma=0.937$, and $A\min(A,B)\le (N/k)B=O(N^2/(k^2D^\gamma))$ in this regime since $18+\beta+\gamma=18.5$. The space result is a worst-case upper bound at a prefix, not a lower bound on actual space: a shallow branching history may have very few marks. Before the threshold, use the unsimplified \eqref{eq:S}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.28\linewidth}p{.19\linewidth}p{.18\linewidth}p{.25\linewidth}@{}}
+\toprule
+Strategy & Amortized fork & Query & Words of space \\
+\midrule
+Persistent point tree, scan & $\OO(1)$ & $O(D)$ & $\OO(N)$ \\
+Explicit full version Gram table & $\OO(N)$ & $O(1)$ & $\Theta(N^2)+\OO(N)$ \\
+Explicit midpoint table, $k$ & $\OO(N/k+1)$ & $\OO(k)$ & $\OO(N+N^2/k^2)$ \\
+BranchGram, $k=D^{.437}$ & $\OO(N/D^{.437}+1)$ & $\OO(D^{.437})$ & $\OO(N+N^2/D^{.937})$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The explicit full version table can generate its new row in $O(N\log(D+1))$ by copying the parent's Gram row and correcting one coordinate; the explicit midpoint table uses \eqref{eq:pending} without an oracle. The latter two are constructed comparison algorithms, not assertions about a specific library's API. The scan is linear by materializing both vectors, not $D$ independent logarithmic lookups. For Boolean vectors, packed-bit scans can improve logarithmic factors; the polynomial comparison on integer inputs is unaffected.
+
+At the same worst-case space budget $\OO(N+N^2/D^{0.937})$, an explicit midpoint table using this policy can choose a larger checkpoint spacing $k'=\lceil D^{0.4685}\rceil$ (on a path it must store $\Theta((N/k')^2)$ entries). Its path-enumeration query bound is $\OO(D^{0.4685})$ instead of $\OO(D^{0.437})$, while its amortized update upper bound is $\OO(N/D^{0.4685}+1)$, no worse than BranchGram's update budget. Thus BranchGram gives a polynomial query improvement for these baselines at the same declared space and update budgets, not dominance over the explicit table's actual faster update bound at its larger spacing. The stronger batch integration result of Theorem~\ref{thm:bulk} compares the same spacing directly.
+
+For a concrete asymptotic family, set $D=\lfloor N^{1/20}\rfloor$ as $N\to\infty$. Then $N\ge D^{18.5}$, and the exponent ledger is
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Operation/resource & Exponent of $N$ (polylogs suppressed) \\
+\midrule
+BranchGram single-fork amortized & $0.97815$ \\
+BranchGram exact adaptive query & $0.02185$ \\
+BranchGram space & $1.95315$ \\
+Explicit midpoint table at matched space, query & $0.023425$ \\
+Persistent point-tree scan, query & $0.05000$ \\
+Full-slab batch per fork at $A=\Theta(N/k)$ & $0.95315$ \\
+Explicit midpoint batch per fork, output lower bound & $0.95630$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two rows assume a path batch of $\Theta(Bk)$ forks with $h=B$ and empty frontier initially. This family exists by choosing a prefix ending immediately after sealing an integer number of slabs, since $Bk=N^{0.92185+o(1)}=o(N)$. The displayed decimal savings are small but strictly polynomial. Conversely, $B$ is extraordinarily large at realistic dimensions. These are asymptotic bounds, not performance recommendations or measured speedups.
+
+\section{Extensions and practical design}\label{sec:variants}
+\paragraph{General imported tradeoff.} AF-F12 asserts that for each fixed $q>0$ and $0<\eta<\log4/(5\log10)$, some $\gamma_q>0$ gives $O(P^2\log^2D/D^{\gamma_q})$ preprocessing and $O(D^q\log D)$ queries when $D\le P^\eta$. Choose $B=\lceil D^{1/\eta}\rceil$, $k=\lceil D^q\rceil$ with $q<1$, and use the identical compiler. The same proofs with polylogs yield $\OO(1+N/D^q)$ amortized fork time, $\OO(D^q)$ query time, and $\OO(N+N^2/D^{2q+\gamma_q})$ space when $N\ge D^{1/\eta+q+\gamma_q}$ (and $\gamma_q$ can be decreased if needed to ensure slab materialization is dominated). Batch integration saves $D^{\gamma_q}$ up to logs. This is an adjustable tradeoff, not a uniform claim as $q\to0$: constants and $\gamma_q$ depend on the chosen parameters.
+
+\paragraph{Exact net-change variant.} Durable7's differential vectors suggest replacing path corrections by sparse differences between persistent roots. Deterministic hash-consing can be implemented with an exact balanced dictionary keyed by leaf value or child IDs and interval shape, so equal subtrees have equal canonical IDs. A point update then costs $O(\log(D+1)\log(ND+2))$; comparing two roots and recursing only into unequal children lists $s$ differing coordinates in $O(1+s\log(D+1))$ node visits. This follows because every visited unequal internal node lies on at least one root-to-differing-leaf path; equal siblings add only a constant factor. Replace the two sums in \eqref{eq:query} by these exact net differences, using one coordinate access per changed entry. The resulting query can select the shorter of a path walk and a net-difference walk (or stop the latter at the path budget and fall back), improving cancellation-heavy cases without worsening the soft worst-case bound. This optional extension is separate from the executable reference; it is not a claim that hashing alone certifies equality.
+
+\paragraph{Capacity, deletion, concurrency.} The analysis is for a growing tree retaining all versions. Garbage collection of arbitrary historical versions, confluent merges with multiple parents, concurrent writers, external-memory I/O, and durable crash recovery are not covered. For a production implementation, small frontiers and small $D$ should use direct scan or an ordinary checkpoint Gram table; dispatch can be explicit and measurable. The point tree can be backed by a Durable7-style fixed-length persistent vector. The mutable index is an accelerator external to immutable snapshots, not an authenticated Merkle digest of them. A production API should specify version identity, overflow checks, resource-failure behavior, and publication of batch results before offering concurrency guarantees. For the theoretical model all commands are legal and enough memory is available.
+
+\section{Prior art and novelty boundary}\label{sec:prior}
+Persistence via node/path copying is standard (Driscoll, Sarnak, Sleator and Tarjan~\cite{driscoll}). The new checkpoint rule is a simple online covering argument, not a claim that marked-ancestor structures or tree decompositions themselves are new. Dynamic set intersection has a substantial literature: Kopelowitz, Pettie and Porat~\cite{kpp} give fast reporting, witness, and space/update/query tradeoffs for an ephemeral dynamic set family; their reporting interface has unavoidable output costs and is not the same as exact signed historical dot products. Static set-disjointness and set-intersection preprocessing tradeoffs are studied by Kopelowitz and Vassilevska Williams~\cite{kvw}. The classical explicit pair-table idea is not original. AF-F14 already gives an efficient static thin-product entry index, and the local ProveIt note~\cite{persistent} already applies it to fixed histories. Our contribution is a proof that an \emph{online} arbitrary-branching history can keep a small covering family and combine sealed indexes with a live frontier, including a bulk operation that avoids all new explicit pair writes when full slabs close. The output-size lower bound concerns materialized tables only; other compressed schemes may improve these bounds. We found no exact match for the combined interface in the inspected materials and targeted literature search, but cannot certify priority over every publication, unpublished result, or concurrent submission. The numerical acceleration is conditional on the accepted input theorem; coverage, correction identities, and the black-box compiler are independent of its truth.
+
+\section{Reproducibility and further questions}
+The accompanying \texttt{branchgram.py} implements path-copy point trees, version histories, midpoint promotion, checkpoint paths, the pending Gram rows, direct slab construction, and exact queries. The deterministic AVL Euler sequence in \texttt{euler.py} implements the logarithmic marked-ancestor index and is checked against independent parent walks and AVL aggregate invariants. The slab interface deliberately uses a dense exact implementation. Thus the reference exercises the new invariants and semantics but does \emph{not} realize the imported asymptotic speedup. \texttt{verify.py} uses a separate naive dense-vector oracle, signed and no-op assignments, arbitrary historical parents, singleton and mixed-size batches, repeated boundary forks, and full-slab batches. The captured output is in \texttt{verification.txt}. These tests check identities and the disjoint charging invariant, including that aligned batches generate zero pending entries; they are not proof of the imported theorem or benchmarks of its kernel. The included exponent ledger can be regenerated using \texttt{exponents.py}.
+
+The most promising next research questions are: (1) find a dynamic thin-product primitive that replaces explicit pending rows, so that the speedup for full-slab batches also applies to arbitrary individual promotions; (2) derive smaller practical slab thresholds from sharper tensor decompositions; (3) obtain lower bounds for exact persistent inner products in a word-RAM or cell-probe model that distinguish branching from an ephemeral set family; (4) extend the midpoint cover to confluent histories with a carefully specified merge semantics; (5) integrate the actual thin-product kernel with the implemented Euler index, then use counting probes on repeated branching before considering a Durable7 port.
+
+\begin{thebibliography}{10}
+\bibitem{alman} J. Alman and V. Vassilevska Williams. \emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs}. arXiv:2610.06783v1, 5 Oct. 2026. Section 4, Theorems 24, 30 and Corollary 26. \url{https://arxiv.org/html/2610.06783v1}.
+\bibitem{catalog} ProveIt web catalog. Anthropic, A2: Thin matrix products, 3SUM, APSP, and related algorithms; AF-F12 and AF-F14. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Catalogued statements}. Git blob \texttt{d7324932a038d53bf3eb03702dede6b15c693127}, inspected 3 Dec. 2026.
+\bibitem{persistent} ProveIt. \emph{The static complexity of fully persistent sparse products}, 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research}{Package and source}. Git blob of \texttt{paper.tex}: \texttt{1692636e81854ec0bdc317f1c8acbf4ff18827d6}.
+\bibitem{rect} ProveIt. \emph{Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths under $\omega=9/4$}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/exact_rectangular_matrix_exponents}{Package and source}. Consulted for context; not a premise of the main theorem.
+\bibitem{durable} Durable7. \emph{Persistent data structures and authenticated collections}. \url{https://github.com/VladimirReshetnikov/Durable7}. README Git blob \texttt{a8e25464f331843ffff78c4a2b03df86ef592d43}; see also \href{https://github.com/VladimirReshetnikov/Durable7/tree/main/docs/proposals}{design studies}.
+\bibitem{driscoll} J. R. Driscoll, N. Sarnak, D. D. Sleator, and R. E. Tarjan. Making data structures persistent. \emph{Journal of Computer and System Sciences} 38(1):86--124, 1989.
+\bibitem{kpp} T. Kopelowitz, S. Pettie, and E. Porat. Dynamic set intersection. WADS 2015; arXiv:1407.6755, \url{https://arxiv.org/abs/1407.6755}.
+\bibitem{kvw} T. Kopelowitz and V. Vassilevska Williams. Towards optimal set-disjointness and set-intersection data structures. ICALP 2020, Article 74. \url{https://doi.org/10.4230/LIPIcs.ICALP.2020.74}.
+\end{thebibliography}
+\end{document}

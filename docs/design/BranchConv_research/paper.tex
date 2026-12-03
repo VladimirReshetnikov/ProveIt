@@ -1,0 +1,330 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,enumitem,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\K}{\mathbb K}
+\newcommand{\N}{\mathbb N}
+\newcommand{\BC}{\textnormal{\textsc{BranchConv}}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\get}{\operatorname{get}}
+\newcommand{\rng}{\operatorname{Range}}
+\newcommand{\add}{\operatorname{Add}}
+\newcommand{\coeff}{\operatorname{Coeff}}
+\newcommand{\cross}{\operatorname{CrossRange}}
+\newcommand{\cost}{\mathcal M}
+\newcommand{\lgp}{\ell_n}
+\DeclareMathOperator{\depth}{depth}
+\title{\textbf{BranchConv: Fully Persistent Polynomial-Product Indexes}\\[3pt]
+\large Faster dynamic convolution, weighted interval queries, and branch-safe rebuilding}
+\author{Research note prepared for the ProveIt / Durable7 projects}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We design a deterministic fully persistent data structure for two length-$n$ coefficient arrays over a field. Both arrays admit point assignments and additions on arbitrary historical versions. A query returns an individual coefficient of their product, or the sum of coefficients in an arbitrary interval weighted by a query-supplied polynomial of bounded degree. The structure also permits mixing the two operands of different versions sharing a materialized checkpoint. Given a resumable static polynomial multiplication kernel of cost $M(n)\ge n$, it has worst-case update time $O(1+M(n)/b+\log(b+1))$, range and coefficient query time $O(b)$, and point lookup time $O(\log(b+1))$, for $1\le b\le n$. After $u$ updates its total allocated space is $O(M(n)+u(1+M(n)/b+\log(b+1)))$ in a sparse-allocation RAM model. The proof uses two checkpoint-relative sparse differences and a memoized job whose progress is monotone across branches; a weighted ordered sweep evaluates the quadratic interaction of the differences in linear rather than quadratic time. Assuming ProveIt's catalogued formal convolution upper bound (OpenAI item 379.4), we obtain $O_\epsilon(\sqrt n(1+\log n)^{1/4+\epsilon})$ worst-case updates and queries for every $\epsilon>0$, in the exact arithmetic model with supplied circuit descriptions. This improves the classical FFT rebuilding bound $O(\sqrt{n\log n})$ by an unbounded logarithmic factor. We isolate a weaker uniform exact-complex variant, a bounded-integer nonuniform word-RAM specialization, and a restricted rebuilding lower bound. The data-structure lemmas are independent of the recent results; the faster numerical bounds are conditional on them. A tested exact reference implementation accompanies the paper.
+\end{abstract}
+
+\section{Introduction and contributions}
+Dynamic convolution has a simple but unforgiving interface. Changing one coefficient of either factor can change linearly many product coefficients. Storing all product coefficients explicitly gives constant-time reads but expensive writes; storing only the factors gives the opposite trade-off. A global rebuilding algorithm can balance the two. Clifford, Gr\o nlund, Larsen and Starikovskaya~\cite{cgls} showed that dynamic inner product between a changing pattern and a changing text of comparable lengths has worst-case update and query time $O(\sqrt{n\log n})$, using an FFT and a buffer of pending changes. Their Theorem~1 already gives an abstract square-root rebuilding bound for alignment queries. Thus merely substituting a faster multiplication kernel in that theorem is not the main novelty of this note.
+
+We ask for a stronger contract that is natural for the persistent collection library Durable7~\cite{durable}: \emph{any} old snapshot may be read or updated, both operands are mutable through new versions, and the query can sum an arbitrarily long interval of convolution coefficients. For example, a versioned weighted multiset of integers can ask how many ordered pairs, one from each of two multisets, have sum in $[l,r]$. A whole interval need not be expanded into individual queries. Bounded-degree weighting also gives truncated first and second moments of this sum distribution. A naive computation of the interaction between two sparse change buffers takes quadratic time in their sizes, and a naive periodic rebuild is expensive on repeated branches from a version at the end of an epoch.
+
+Our contributions are as follows.
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item A linear-time ordered repair formula for all interval moments, with deterministic sparse maps and no hashing assumption. It covers any field, including small characteristic.
+\item A two-checkpoint state machine with a shared resumable computation for each checkpoint. Each operation obeys its worst-case bound even under arbitrary replay or a bushy version tree. There is no amortized credit assigned to a version that can be spent repeatedly.
+\item A conditional improvement of the logarithmic exponent of the update/query bound, from $1/2$ to $1/4+\epsilon$, using the new formal convolution circuit theorem~\cite{fourier}. We also transfer the result to the classical dynamic inner-product interface and give a precise comparison with the known FFT algorithm.
+\item A restricted optimality statement: fresh formal-circuit rebuilds and explicit sparse scans cannot do better than the limiting exponent $1/4$. This is not a lower bound for general dynamic or persistent algorithms.
+\end{enumerate}
+The main theorem is an upper bound in an explicitly specified RAM/circuit model. We do not claim world priority, a practical speedup, or an unconditional new bound for uniform word-RAM dynamic inner product. The source survey is targeted; the imported theorems are taken as correct as requested, not independently proved here.
+
+\section{Problem and cost model}
+Fix $n\ge2$, a field $\K$, and a nonnegative constant $d$. The input is a pair $a,b\in\K^n$. All array indices are zero-based. Write
+\[
+ c_k=(a*b)_k=\sum_{i+j=k}a_i b_j,\qquad 0\le k\le 2n-2.
+\]
+The following operations use a version handle $v$ (and sometimes another handle $w$). All assignments return new versions and preserve their parent and every previously returned version. There is no merge operation.
+\begin{center}
+\begin{tabular}{@{}lp{0.67\linewidth}@{}}
+\toprule
+Operation & Meaning\\\midrule
+$\add(v,s,i,\delta)$ & Add $\delta$ to coordinate $i$ of operand $s\in\{0,1\}$.\\
+$\operatorname{Set}(v,s,i,x)$ & Replace that coordinate by $x$.\\
+$\get(v,s,i)$ & Read a single input coordinate.\\
+$\coeff(v,k)$ & Read product coefficient $c_k$.\\
+$\rng(v,l,r,P)$ & Return $\sum_{k=l}^r P(\bar k)c_k$, where $P\in\K[X]$, $\deg P\le d$.\\
+$\cross(v,w,l,r,P)$ & Same interval query for $a^{(v)}*b^{(w)}$; requires an identical materialized base checkpoint.\\\bottomrule
+\end{tabular}
+\end{center}
+Here $\bar i=i\cdot1_{\K}$; $0\le l\le r\le2n-2$. The polynomial $P=1$ gives ordinary interval sum, and $l=r=k$ gives a coefficient. The handles include a constant-time identity of the published base, not an ancestry search. All queries are online; future updates, branches and queries are unknown. We allow a no-op update to create a new logical version, counting it as one update. A field with equality can instead return the old handle for a no-op and count only effective updates.
+
+\paragraph{Exact arithmetic and memory.}
+A field operation on exact scalar registers and access to a word-sized address each cost one unit. Discrete comparisons, pointer arithmetic and bounded-degree polynomial arithmetic are accounted for. We use a sequential RAM with fresh cells allocatable and writable in constant time, plus read-only arrays supporting unit-cost random access. A job can reserve a disjoint address interval in constant time without initializing it, and only initialized cells count as allocated space. Equivalently this is a sparse-address RAM; the maximum address is polynomial in $n+u+2$ for $u$ updates, so addresses need $O(\log(n+u+2))$ bits. A dense preallocation implementation would need additional reserved memory and must not charge an entire job's allocation to one update. We count cells ever allocated (including completed scratch) and thus need not assume a particular garbage collector or real-time reclamation policy.
+
+Let $M(n)\ge n$ be an integer upper bound for the time of a static multiplication kernel computing all $2n-1$ output coefficients. Its computation must be resumable at constant-cost steps, and can access arrays in the same RAM. A fixed topologically ordered arithmetic circuit with $s$ binary gates qualifies with $M(n)=O(s+n)$: each step reads the gate descriptor, loads two values, evaluates the gate and writes one cell. Initialization and reading outputs are linear. Its description and scalar constants occupy $O(M(n))$ cells and are supplied or computed separately as specified. Thus a nonuniform gate count is not being silently converted into a uniform algorithm-construction bound. If the static routine is an ordinary uniform RAM program, the job stores its program counter and registers and runs the program stepwise. For fixed $d$, constant factors may depend on $d$ and on the kernel's promised exponent.
+
+Classical persistence techniques and lazy memoization are discussed in~\cite{dsst,okasaki}. The only permitted mutations shared by versions are private rebuild-job progress and publication of a completed immutable result. The user-facing semantics are fully persistent. This is a sequential specification; lock-free concurrency, failure-atomic allocation and cross-process serialization are not proved. For a purely functional implementation without a shared memo or an equivalent cost-preserving mechanism the stated worst-case theorem does not automatically follow.
+
+\section{Weighted interval repair in linear time}
+\subsection{Dense base and sparse deviations}
+A materialized base consists of arrays $a^0,b^0,c^0=a^0*b^0$ together with the prefix moments
+\begin{equation}\label{eq:prefix}
+ H_{z,t}(q)=\sum_{0\le j<q} \bar j^{\,t} z_j,
+ \qquad t=0,\ldots,d,\quad 0\le q\le |z|,
+\end{equation}
+for $z\in\{a^0,b^0,c^0\}$. All such arrays are immutable and require $O_d(n)$ cells, with $O_d(n)$ construction work after $c^0$ is known. Also precompute $\bar i$ for $0\le i\le2n-2$ by successive field additions, using $O(n)$ cells. In this way index-to-field conversion does not cost an extra logarithm. We use the convention $\bar i^0=1$, including $i=0$.
+
+Represent a version by
+\begin{equation}\label{eq:bilinear}
+ a=a^0+x,\qquad b=b^0+y,\qquad
+ a*b=c^0+x*b^0+a^0*y+x*y.
+\end{equation}
+The deviations $x,y$ are stored in path-copied deterministic AVL search trees keyed by modified coordinates. The associated value is the net additive deviation. It is harmless to keep an entry whose deviation has become zero (as the reference does); only the number of recorded keys is relevant. Missing keys have value zero. If $s$ keys are stored, a coordinate lookup and modification cost $O(\log(s+1)+1)$ and ordered traversal costs $O(s+1)$, with iterator stack space $O(1+\log(s+1))$. This follows from the AVL height bound and from visiting each tree edge at most twice. Copying a search path and constant-sized rotation neighborhoods preserves every older root and allocates $O(1+\log(s+1))$ nodes per write. No full copy of a length-$n$ array occurs on the update's main path.
+
+For a coefficient weight polynomial $P(X)=\sum_{t=0}^d p_tX^t$, define
+\[
+ P(\bar i+X)=\sum_{t=0}^d p^{(i)}_t X^t,\qquad
+ p^{(i)}_t=\sum_{j=t}^d p_j\binom jt\bar i^{\,j-t}.
+\]
+This needs only $O((d+1)^2)$ field operations and no division; the binomial coefficients are interpreted in $\K$. For a dense base vector $z$ let $H_z[L,R]$ denote the vector of its moments on the inclusive interval $[L,R]$, intersected with $[0,|z|-1]$. It is computed by two prefix-array reads per component, or zero if empty.
+
+\begin{lemma}[Dense--sparse repair]\label{lem:mixed}
+The weighted interval sum of $x*z$, with $z$ a dense base vector of length $n$ and $x$ a sparse deviation with $s$ stored keys, is computable in $O_d(s+1)$ time and $O_d(1+\log(s+1))$ auxiliary cells.
+\end{lemma}
+\begin{proof}
+For each stored key $i$, the contribution of $x_i$ is exactly
+\begin{equation}\label{eq:mixed}
+ x_i\sum_{l-i\le j\le r-i} z_j P(\overline{i+j})
+ =x_i\langle p^{(i)},H_z[l-i,r-i]\rangle.
+\end{equation}
+The moment vector is available by \eqref{eq:prefix}, and the shift of the polynomial costs $O_d(1)$. Traverse the sparse map once, summing these terms. Each key uses constant work for fixed $d$ and the ordered iterator needs only logarithmic stack space.
+\end{proof}
+
+\begin{lemma}[Ordered quadratic repair]\label{lem:cross}
+Let $x,y$ have $s_x,s_y$ stored keys. For any $l,r,P$ as above, the weighted interval sum of $x*y$ can be computed in $O_d(1+s_x+s_y)$ time, using $O_d(1+\log(s_x+s_y+1))$ extra cells.
+\end{lemma}
+\begin{proof}
+For an integer threshold $h$ define
+\[
+ G(h)=\sum_{i+j\le h} x_i y_j P(\overline{i+j}).
+\]
+Sweep the keys of $x$ in \emph{decreasing} index order. Independently traverse the keys of $y$ in increasing order, accumulating the $d+1$ moments $Y_t=\sum_{j\le h-i}\bar j^{\,t}y_j$. Since $i$ decreases, the threshold $h-i$ never decreases, so no $y$ entry is removed or revisited. When the iterator reaches the next index larger than $h-i$, the complete contribution at $i$ is
+\[
+ x_i\sum_{t=0}^d p^{(i)}_t Y_t.
+\]
+Summing computes $G(h)$. The desired answer is $G(r)-G(l-1)$. At most two sweeps of each tree are made. The proof uses only integer ordering of keys, not an ordering or positivity assumption on the field. Two iterator stacks and a constant number of field registers suffice. This includes the case of repeated writes and cancellations because each stored key already has the net deviation.
+\end{proof}
+
+\begin{corollary}[Read-only interval query]\label{cor:query}
+If a version's total number of stored deviation keys is $s$, its coefficient and weighted interval queries take $O_d(1+s)$ worst-case time and $O_d(1+\log(s+1))$ temporary space. The same bound holds with $s=s_{x,v}+s_{y,w}$ when the left operand comes from $v$ and the right operand from $w$ and the two versions share exactly the same base.
+\end{corollary}
+\begin{proof}
+Use \eqref{eq:bilinear}. The base term is a dot product of $p$ with $H_{c^0}[l,r]$; use Lemma~\ref{lem:mixed} twice and Lemma~\ref{lem:cross} once for the remaining terms. For the cross-version case the bilinear identity is unchanged with $x=x^{(v)}$ and $y=y^{(w)}$. No query advances a job or materializes another checkpoint.
+\end{proof}
+
+\section{Two-checkpoint scheduling on a version tree}
+\subsection{The invariant}
+Choose a block length $1\le b\le n$ (here $b$ denotes a block length, not the second operand). The root version has depth zero; every update increases depth by one along its branch. Let $v$ have depth $h=eb+r$, where $0\le r<b$. Define $q_j$ to be the unique ancestor on that branch of depth $jb$ whenever it exists. These names are for the proof; the implementation stores direct pointers, not ancestor-search tables. For a version below the first boundary ($e=0$), store:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item the completed root base $S_0$;
+\item deviations $D=(x,y)$ relative to that base, with at most $r$ recorded keys in total;
+\item no pending job and empty tail $E$.
+\end{itemize}
+For $e\ge1$, store:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item the published base $S_{e-1}$ of ancestor $q_{e-1}$;
+\item deviations $D$ relative to $S_{e-1}$, of total size at most $b+r$;
+\item a pointer $J_e$ to the rebuild job for the inputs at $q_e$;
+\item tail deviations $E$ relative to $q_e$, with at most $r$ recorded keys.
+\end{itemize}
+Every checkpoint version at a block boundary owns its own job record. The record captures an immutable base and two immutable deviation roots of total size at most $b$. It reconstructs both dense operands, calls the static kernel, and builds all prefix moments. It is not yet required to have a result. It may have already finished when read by a child of an earlier version, because a different branch has helped complete it.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Latex, every node/.style={font=\small}, x=1cm,y=1cm]
+\node[draw,rounded corners,align=center,fill=blue!7] (a) at (0,0) {$q_{e-1}$\\published base};
+\node[draw,rounded corners,align=center,fill=orange!10] (b) at (3.5,0) {$q_e$\\start job $J_e$};
+\node[draw,rounded corners,align=center,fill=green!10] (c) at (7,0) {$q_{e+1}$\\promote $J_e$};
+\node[draw,rounded corners,align=center] (v) at (5.25,1.45) {$v$\\$D,E,J_e$};
+\node[draw,rounded corners,align=center] (w) at (7,1.45) {branch $w$};
+\draw[->,thick] (a)--node[above] {$b$ edges} (b);
+\draw[->,thick] (b)--node[below] {$b$ edges} (c);
+\draw[->] (b)--(v);\draw[->] (v)--(w);
+\draw[->,dashed,blue!60!black] (v.south west) to[bend right=15] node[above left] {help} (b.north);
+\draw[->,dashed,blue!60!black] (w.south) to[bend left=10] (b.east);
+\node[align=center,text width=10cm] at (3.5,-1.2) {All descendants in the epoch share one frozen input to the job.\\Only job progress is mutable. Versions retain their own differences.};
+\end{tikzpicture}
+\caption{Checkpoint geometry (schematic). Branch work may complete $J_e$ early, but its result is logically promoted only at a boundary.}
+\label{fig:schedule}
+\end{figure}
+
+\subsection{The transition}
+A job is a deterministic computation with a private mutable program counter and scratch arrays. It costs at most $W=O_d(M(n))$ constant-time steps, including copying and materializing the two inputs. In particular, a resumable in-order traversal uses single push/pop/visit microsteps; the entire traversal takes $O(b)$ steps. Allocate arrays one cell at a time as part of the job, rather than doing a linear-time allocation when the job starts. Publishing the base is an ownership transfer of its already-built arrays, not a copy. The bound $W$ is known from the supplied program bound or the circuit's explicit gate count. All versions that share a job use the same allowance
+\[
+ L=\lceil W/b\rceil.
+\]
+The operation below is written for point additions. Assignment first obtains the old value and subtracts it. Coordinate validation and returning a version record cost constant time.
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item Path-copy the appropriate tree in $D$ to add the requested delta. If $J$ exists, also add the same delta in $E$, and execute up to $L$ remaining steps of $J$ (zero if completed).
+\item If the new depth is not a multiple of $b$, return the new version with unchanged base and job pointers and the two new roots.
+\item At the first boundary, create a new job capturing the root base and the new $D$. Keep that base and $D$ in the child version, and set $E=0$.
+\item At any later boundary the old job must be complete. Let its immutable output become the new base, and let the new $D$ be the updated $E$. Create a fresh job capturing this new base and $D$; reset $E=0$. Return this version.
+\end{enumerate}
+In step~4, the job for the new checkpoint starts with no work performed. Subsequent edges pay for that job. Step~1 must not skip the advance just because the input update is small or cancels an earlier update, unless it elects not to create a logical child at all. A completed result is never invalidated by a later update. The state transition uses at most two persistent tree writes, one job advance, and constant-time pointer changes.
+
+\begin{lemma}[Branch-safe deadlines]\label{lem:deadlines}
+The above invariant holds for every version in an arbitrary online version tree. Every promotion occurs after the relevant job has finished, even if previously returned versions are updated arbitrarily often and queries are interleaved adversarially.
+\end{lemma}
+\begin{proof}
+At depth zero the invariant is immediate. Assume it for the parent. Until the next boundary, $D$ receives one more coordinate change and $E$ receives the same change when it exists. Their sizes increase by at most one, and the represented operands change by exactly the requested delta. On the first boundary, $D$ contains at most $b$ keys; creating a job capturing it is correct, and the new tail is zero.
+
+Consider a later boundary on some root-to-child path. The pending job was created at the previous checkpoint $q_e$, and all $b$ edges from $q_e$ to the child have advanced that identical job by $L$ steps, or found it complete. Because the job's input is frozen, steps performed on other branches can only advance the same deterministic computation; they can neither change the desired output nor undo progress. If the job has not yet completed, along those $b$ edges it must have performed at least $bL\ge W$ steps, a contradiction. This counting concerns real steps along a path, not reusable credits. Once the job is complete, its arrays are immutable and are precisely the state at $q_e$. The updated $E$ contains exactly the additive differences between the child and $q_e$, on at most $b$ stored keys. Replacing $D$ with it preserves the operands and reestablishes the invariant with $r=0$. The new job captures the child's own input, not the inputs of its siblings. Queries do not affect the invariant. The induction follows in creation order, regardless of which parent is chosen.
+\end{proof}
+
+\section{Main data-structure theorem and bounds}
+\begin{theorem}[Persistent rebuilding and interval-moment index]\label{thm:main}
+Under the model in Section~2 and a static kernel of time $M(n)\ge n$, for every $1\le b\le n$ and fixed $d$, \BC\ can be initialized in $O_d(M(n))$ time and cells (after any nonuniform circuit description is supplied). It supports the following deterministic worst-case bounds:
+\begin{align*}
+ T_{\mathrm{add}}=T_{\mathrm{set}}&=O_d(1+M(n)/b+\log(b+1)),\\
+ T_{\mathrm{get}}&=O(1+\log(b+1)),\\
+ T_{\mathrm{coeff}}=T_{\mathrm{range}}=T_{\mathrm{cross}}&=O_d(b).
+\end{align*}
+After $u$ updates, counting every allocated cell and keeping all historical roots, total allocated storage is
+\begin{equation}\label{eq:space}
+ O_d\big(M(n)+u(1+M(n)/b+\log(b+1))\big).
+\end{equation}
+Query workspace is $O_d(1+\log(b+1))$ and may be reused. The model is fully persistent for observable operations and uses sequential memoization, not a future-update oracle.
+\end{theorem}
+\begin{proof}
+Initialization builds the root arrays and their prefix moments. The static program takes $M(n)$ steps and allocates at most that many cells, and $O_d(n)$ extra steps suffice for the moments. Lemma~\ref{lem:deadlines} gives total deviation size below $2b$ for every stored version, and tail size below $b$. A coordinate read needs one base access and one AVL search. Each update performs at most two map modifications at $O(1+\log(b+1))$ cost each, advances a job by at most $L=O_d(1+M(n)/b)$ steps, and does $O(1)$ record creation and publication. All these are worst-case bounds. By Corollary~\ref{cor:query}, any query reads at most $O(b)$ keys (at most $4b$ for a mixed pair of versions), plus a constant number of prefix moments per key. No query has to wait for a pending job.
+
+For space, every update allocates a constant number of version and job records, $O(1+\log(b+1))$ AVL nodes, and at most a constant number of initialized cells per executed job step. If a job is shared by many versions, its work and allocations occur only once. The worst case can involve $\Theta(u)$ pending jobs, but each newly created job has constant initialized storage until it is advanced. The global circuit descriptor is stored once. This proves \eqref{eq:space} even when no scratch is reclaimed. Iterator space follows from the proof of Lemma~\ref{lem:cross}. The address-interval reservation convention ensures a paused job does not incur $\Theta(M(n))$ initialized cells when created. Each interval has length $O_d(M(n))$, and there are at most $u+1$ intervals. For the kernels below the maximum address is polynomial as required.
+\end{proof}
+
+\paragraph{Parameter selection.}
+If $n\le M(n)\le n^2$, take $b=\min(n,\lceil\sqrt{M(n)}\rceil)$. Both update and interval query costs are $O_d(\sqrt{M(n)})$, and space is $O_d(M(n)+u\sqrt{M(n)})$. More generally, to target query cost $O(b)$ one obtains update cost $O(M(n)/b+\log(b+1))$. This makes the product of the two time upper bounds $O(M(n)+b\log(b+1))$. There is no amortization hidden in the tradeoff; it holds for each operation. The ordinary point read remains logarithmic even when the range query is slower.
+
+\section{Consequences of recent convolution results}
+\subsection{A quarter-logarithm bound}
+We use the following result as an accepted premise, in the exact form stated in the supplied ProveIt web catalog~\cite{catalog,fourier}. It is not inferred from a matrix multiplication exponent.
+
+\begin{quote}
+\textbf{Catalog premise F (OpenAI 379.4).} For every field $\K$, every $\alpha>1/2$, and every $n\ge2$, there exists a binary division-free arithmetic circuit of size $O_\alpha(n(1+\log n)^\alpha)$ computing all coefficients of a formal polynomial product of two length-$n$ inputs. Conversely every such circuit requires $\Omega(n\sqrt{\log n})$ gates. The same estimates hold for any number of independent products, with cost proportional to that number.
+\end{quote}
+The upper statement is the manuscript's Theorem \texttt{thm:conv}, and the lower statement is its Corollary \texttt{cor:conv-exponent}. The imported theorem is about arithmetic circuits with allowed constants over the base field. We supply the circuit as a read-only list of gates and scalar constants, including output wiring, and charge for loading that list in preprocessing. We do not assert a uniform near-linear construction of this list from $n$ alone.
+
+\begin{corollary}[Quarter-logarithm persistent convolution]\label{cor:quarter}
+Assuming F, for any fixed $\epsilon>0$ and degree bound $d$, there is a deterministic nonuniform exact-arithmetic implementation of \BC\ with initialization time and space $O_{\epsilon,d}(n(1+\log n)^{1/2+2\epsilon})$, worst-case updates and coefficient, interval and same-base cross-version queries
+\begin{equation}\label{eq:quarter}
+ O_{\epsilon,d}\big(\sqrt n\,(1+\log n)^{1/4+\epsilon}\big),
+\end{equation}
+and total space after $u$ updates
+\[
+ O_{\epsilon,d}\left(n(1+\log n)^{1/2+2\epsilon}
+ +u\sqrt n\,(1+\log n)^{1/4+\epsilon}\right).
+\]
+\end{corollary}
+\begin{proof}
+Use F with $\alpha=1/2+2\epsilon$ and the circuit interpreter to set $M(n)=O_{\epsilon}(n(1+\log n)^{1/2+2\epsilon})$. Balance Theorem~\ref{thm:main} with $b=\lceil\sqrt{M(n)}\rceil$ (clamped to $n$ on a finite initial range). Constants may depend on the fixed $\epsilon$ and $d$. The point-read bound becomes $O(\log n)$.
+\end{proof}
+For every fixed $0<\epsilon<1/4$, the ratio of the classical $\sqrt{n\log n}$ scale to \eqref{eq:quarter} grows like $(\log n)^{1/4-\epsilon}$. For example $\epsilon=1/16$ gives the bound $O(\sqrt n(1+\log n)^{5/16})$, saving a factor of order $(\log n)^{3/16}$ against the classical scale. This compares asymptotic bounds, not measured running times; no useful finite crossover is implied. A radix-two FFT with padding over $\mathbb C$ gives $M(n)=O(n\log n)$, and plugged into the same theorem reproduces the classical scale even for the new range and branch semantics. Table~\ref{tab:comparison} fixes the kernel and the model to avoid comparing unlike interfaces.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.36\linewidth}>{\raggedright\arraybackslash}p{.28\linewidth}>{\raggedright\arraybackslash}p{.27\linewidth}@{}}
+\toprule
+Method & Balanced update / query & Scope\\\midrule
+Explicit product, incremental point corrections & $O(n)$ / $O(1)$ & coefficient/range prefix (ephemeral)\\
+Classical dynamic inner product~\cite{cgls} & $O(\sqrt{n\log n})$ & ephemeral alignment queries\\
+\BC, classical FFT & $O(\sqrt{n\log n})$ & full persistence and range moments\\
+\BC, premise F & $O_\epsilon(\sqrt n\lgp^{1/4+\epsilon})$ & full persistence, advised exact arithmetic\\
+\BC, premise U below & $O(\sqrt n\lgp^{1/2-5\cdot10^{-14}})$ & full persistence, uniform specified-root RAM\\\bottomrule
+\end{tabular}
+\caption{Time comparison; $\lgp=1+\log n$. Space and computational-model qualifications differ. In particular the classical ephemeral algorithm uses linear working space, while our all-versions bound is \eqref{eq:space}.}
+\label{tab:comparison}
+\end{table}
+
+\subsection{A uniform exact-complex variant}
+The catalog also includes an earlier, weaker but explicitly uniform theorem (item 130.1)~\cite{uniform}. Its convolution corollary gives a single deterministic exact complex arithmetic algorithm for length-$n$ polynomial multiplication of time $O(n(\log n)^{1-10^{-13}})$ including scalar preparation, schedule construction, and indexing. It receives a specified root of unity of polynomial order; arbitrary complex field operations cost one. Denote this accepted premise by U. The input root depends only on $n$, not on version data. The job can run this program step by step rather than interpreting a supplied nonuniform circuit. Thus Theorem~\ref{thm:main} gives the uniform specified-root bound in Table~\ref{tab:comparison}. It is a strict asymptotic improvement in that exact-complex RAM model, not an improvement for numerically stable FFTs, integer bit operations, or for uniform finite-field programs. The root operation or supplied root remains part of initialization. The two imported results are logically separate: the stronger exponent uses F; the uniform claim uses U.
+
+\subsection{Bounded integers and dynamic pattern matching}
+For a standard word-RAM specialization take input integers of magnitude at most $H=n^{O(1)}$, with $H\ge1$, promised throughout the update sequence. For unweighted range queries, the absolute value of any answer is at most $n^2H^2$. Choose a prime $p>2n^2H^2$ with $p=n^{O(1)}$ (Bertrand's postulate), as part of the nonuniform advice. Perform the computation over $\mathbb F_p$ and return the unique signed representative in $(-p/2,p/2)$. Each field element fits a constant number of $O(\log(n+u+2))$-bit words. Standard word multiplication and modular reduction of a constant number of words cost $O(1)$ word operations in the specified RAM with multiplication and division. If the weight coefficients are also bounded polynomially and $d$ is fixed, replace $n^2H^2$ by a bound on $n^2H^2\sum_{t=0}^d|p_t|(2n)^t$ and choose a correspondingly larger prime once. Input-coordinate reads and assignments are decoded in the same way. This argument relies on the arbitrary-field formal circuit in F and advice for the modulus and circuit, not on exact floating-point arithmetic. It also works directly modulo any fixed prime without decoding.
+
+\begin{corollary}[Dynamic inner product]\label{cor:dynip}
+For a length-$m$ pattern $A$ and text $T$ with $m\le n\le 2m$, both admitting point substitutions, the inner product at any alignment, and the sum or bounded-degree moment of inner products across any interval of valid alignments, can be answered in the bound \eqref{eq:quarter} with $n=\Theta(m)$ and arbitrary branching histories. For polynomially bounded integers this is a nonuniform word-RAM bound; in particular it beats the published FFT rebuilding scale for the exact inner-product operation under this qualification.
+\end{corollary}
+\begin{proof}
+Pad the reversed pattern $a_i=A_{m-1-i}$ for $0\le i<m$ by zeros to length $n$, and set $b=T$. Then
+\[
+ (a*b)_{m-1+j}=\sum_{i=0}^{m-1} A_i T_{j+i}\quad(0\le j\le n-m).
+\]
+A substitution changes one coordinate of one operand. An interval of alignments is an interval of product coefficients shifted by $m-1$; a weight $P(j)$ becomes $P(k-(m-1))$ without changing its degree. Apply Corollary~\ref{cor:quarter} and the modular specialization above.
+\end{proof}
+Theorem~1 and Lemma~3 of~\cite{cgls} (STACS 2018) already yield the classical nonpersistent square-root bound, using ordinary FFT preprocessing. Their proof readily accepts a faster uniform static backend if one is available. Hence the ephemeral coefficient-only improvement is a consequence of the new convolution theorem and classical rebuilding. Our additional contribution is the persistence, the range and moment queries, and their simultaneous worst-case implementation. The known conditional $n^{1/2-o(1)}$ barrier for dynamic inner product concerns a different lower-bound framework; we make no claim to disprove any online matrix--vector conjecture.
+
+\paragraph{Other applications.}
+For a constant alphabet, the number of matching symbols at an alignment is a sum of a constant number of convolutions of zero-one indicator arrays. Keep one index for each symbol, and update the affected indicator coefficients for a substitution. A single user version holds the constant number of new operand handles, so this remains fully persistent with a constant-factor cost. Subtracting from the pattern length gives Hamming distance; subtracting the summed matches from the known interval length times the pattern length gives the total Hamming distance over an interval. These are also nonuniform word-RAM claims for the sharper exponent. In a different application, for nonnegative integer arrays $a,b$ the coefficient $c_k$ counts ordered pairs of values with sum $k$, with multiplicity. The unweighted prefix query is their cumulative distribution function. A quantile of the pair-sum multiset can be obtained by binary search on this nondecreasing function, with $O(b\log n)$ worst-case time in the ordered-integer specialization (not in an unordered field). No claim is made about counting distinct attainable sums.
+
+\section{A restricted sharp logarithmic exponent}
+The lower part of premise F can be used carefully. It is a lower bound for computing a complete \emph{formal} convolution, not a dynamic data-structure lower bound. The following result isolates exactly the architecture to which it applies.
+\begin{definition}[Fresh circuit/scan architecture]
+A rebuilding index with block length $b\le n$ is called fresh circuit/scan if (i) on each new checkpoint it evaluates, from its two dense inputs and prescribed scalar constants, a fixed division-free formal circuit for the full product, with all its gates executed, with no reuse of previous input-dependent gate values; (ii) on a straight update path it starts that computation at the checkpoint and completes it in the following $b$ updates; and (iii) its range repair actually scans each recorded key of at least the nonempty deviation tree on a query at a checkpoint with $b$ distinct modified keys. This includes the implementation above without special-case skipping. All operations have unit gate or key-visit cost. This is a deliberately restricted class.
+\end{definition}
+\begin{proposition}[Sharp exponent in the fresh circuit/scan class]\label{prop:lower}
+Assuming the lower bound in F, every index in this class has worst-case update and query costs $U,Q$ satisfying
+\[
+ U=\Omega\left(\frac{n\sqrt{\log n}}{b}\right),\qquad Q=\Omega(b).
+\]
+Consequently $\max(U,Q)=\Omega(\sqrt n(\log n)^{1/4})$. Within this class the limiting balanced logarithmic exponent is exactly $1/4$ under F, in the infimum sense.
+\end{proposition}
+\begin{proof}
+On a straight path with no off-path help, a fresh checkpoint computation has to execute at least $c n\sqrt{\log n}$ formal gates by F. There are at most $b$ update operations in which it does so. If each costs at most $U$, their total work is at most $bU$. This proves the update inequality. Since $b\le n$, there is a path performing $b$ changes at distinct keys of the same operand, starting with zero deviations and choosing nonzero changes. The first checkpoint still answers from its preceding base; more generally the architecture requires an explicit scan at such a checkpoint. The required scan takes at least $b$ visits. The maximum is at least the geometric mean of the two lower bounds, giving the displayed exponent. Corollary~\ref{cor:quarter} approaches it from above for every fixed $\epsilon>0$. This does not prove the endpoint upper bound with $\epsilon=0$.
+\end{proof}
+An adaptive algorithm might reuse old gate values, materialize only selected coefficients, or use a more powerful query index in place of a scan. The imported formal-circuit lower bound alone rules out none of those options. It also says nothing about the amortized cost of a real-world implementation with a small actual alphabet and repeated patterns. We explicitly avoid interpreting Proposition~\ref{prop:lower} as a cell-probe or general dynamic lower bound.
+
+\section{Design and reproducibility notes}
+\paragraph{Why it fits Durable7.}
+The public library has checkpoint-differential maps and vectors, immutable version handles, and persistent balanced ordered collections~\cite{durable,durablecat}. The sparse deviation roots here can reuse an ordered-map substrate with a net additive delta policy. A completed base is an immutable dense value plus precomputed prefix arrays. A pending job is more like a memoized suspension: its internal mutation changes only future computation effort, not any answer. This aligns with the library's documented concern that a bound must survive persistent replay. The new structure is distinct from a checkpoint-differential vector: it indexes a bilinear function of two factors, permits interval moments, and supplies its own branch-safe refresh schedule. The repository was inspected, not modified. No claim is made that existing implementations already supply the constant-time sparse RAM allocation, resumable fast circuits, or synchronized job publication.
+
+\paragraph{Reference implementation.}
+The accompanying \texttt{branchconv.py} implements path-copied AVL deviations, two-checkpoint transitions, a shared job, and exact coefficient and range queries, including same-base mixed versions. The rebuild uses a deliberately simple schoolbook backend over Python integers or residues. The generator yields after a logical work unit, not after an audited primitive RAM step; Python lists and big integers do not satisfy the abstract worst-case RAM cost model. The fast F and U kernels are not implemented. The reference is a correctness and schedule model, not a benchmark or a numerical implementation of the faster bound. The code uses net changes with possible zero records; it does not expose user mutation of the private base lists as an operation.
+
+The deterministic standard-library regression suite \texttt{verify.py} checks explicit polynomial products against each version's answer, random weighted intervals through degree three, AVL invariants, block lengths from one through the full array length, and long and branching histories, with integer and modular inputs. It also tests two different checkpoint jobs from siblings, the completion of a shared job under replay, and the classical pattern-reversal reduction. Actual output is in \texttt{verification.json}. In the recorded run, 214,400 interval queries, 17,920 coefficient queries, 1,469 mixed-version queries, and 720 pattern alignment queries passed; 10,096 updates in the branching tests stayed within their logical rebuild budgets. The maximal budget fraction was 1.0, with 4,380 checkpoint promotions. These counts certify the finite tests only. The proofs of the schedule, repair identities and model-specific complexity bounds are in the paper, not in a Lean formalization.
+
+\paragraph{Source audit and priority.}
+We inspected the ProveIt top-level theorem index and the \texttt{web/} index, its OpenAI theoretical-CS list, the exact statements of 379.4 and 130.1, the Anthropic thin-product entries, and selected ProveIt local fast-matrix packages. In particular the local \texttt{persistent\_triangle\_research} package addresses offline cross-version sparse products and static preprocessed histories; the local \texttt{gaussian\_convolution\_latency} package addresses causal streams and deadlines. Neither is the same task as two arbitrary mutable operands with fully persistent online interval queries. We also inspected the Durable7 README and collection catalog. This establishes a meaningful connection and a limited nonduplication check, not an exhaustive search of all manuscripts. The direct prior-art comparison is with the lazy rebuilding theorem of~\cite{cgls}. Exact inspected links and blob identifiers are in \texttt{SOURCES.md}. We make no claim of verified publication priority.
+
+\section{Further research questions}
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item Can the stronger convolution circuits of F be constructed and scheduled uniformly in their size, including finite-field constant preparation? A positive answer would remove the main uniformity qualification in Corollary~\ref{cor:dynip}.
+\item Can an implementation of F reach $O(n\sqrt{\log n})$ gates, or can a persistent index attain the balanced endpoint $O(\sqrt n(\log n)^{1/4})$ without such a full rebuild? Proposition~\ref{prop:lower} only addresses fresh formal circuits.
+\item Can cross-version interval queries be made comparably fast when operands do not share a published base? One would need an index for products of different dense checkpoints; enumerating their pairs is potentially quadratic in the number of checkpoints.
+\item Can unfinished jobs be reclaimed safely with real-time reference counting, or can shared mutable memoization be replaced by a purely functional scheduler without losing the logarithmic improvement? A nine-language Durable7 port would require an explicit concurrency and allocation contract.
+\item Can a hierarchy of repair indexes yield better asymmetric tradeoffs, especially for heavily skewed read/write workloads, without extra log factors or a large increase in space? Is there a genuine lower bound for weighted interval queries in a dynamic word-RAM or cell-probe model?
+\item Can one exploit a fixed support envelope or preknown coefficients to use the catalog's thin-product entry-query results instead of full multiplication, possibly obtaining polynomial rather than logarithmic savings on structured workloads?
+\end{enumerate}
+
+\section*{Conclusion}
+The new design makes a bilinear index fully persistent without either copying a dense array on every write or charging a checkpoint rebuild to a single unfortunate branch. Its ordered sweep treats a long interval as one query, even when both inputs have changed. Under the supplied formal-convolution theorem its worst-case balanced time improves the logarithmic factor of the traditional dynamic inner-product rebuilding approach, while delivering a more expressive interface. The proof is conditional precisely where the imported arithmetic results enter; the persistence and range-query mechanisms are unconditional given a resumable static kernel. The nonuniform advice, exact arithmetic, allocation and sequential memoization assumptions are necessary parts of the result.
+
+\begin{thebibliography}{9}
+\bibitem{cgls} R. Clifford, A. Gr\o nlund, K. G. Larsen, and T. Starikovskaya. Upper and lower bounds for dynamic data structures on strings. \emph{STACS 2018}, LIPIcs 96, 22:1--22:14. \href{https://doi.org/10.4230/LIPIcs.STACS.2018.22}{doi:10.4230/LIPIcs.STACS.2018.22}. See Theorem 1 and Lemma 3.
+\bibitem{fourier} OpenAI. \emph{The logarithmic exponent of finite Fourier transforms}, 24 November 2026. Catalog entry 379.4, especially the formal polynomial multiplication theorem and independent formal convolutions corollary. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.4-the-logarithmic-exponent-of-finite.md}{Catalog statement}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026}{pinned upstream source}.
+\bibitem{uniform} OpenAI. \emph{An explicit power saving for the exact discrete Fourier transform}, 25 September 2026. Catalog entry 130.1, exact convolution corollary. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/130-exact-fourier-transforms-below/130.1-an-explicit-power-saving-for-the-exact.md}{Catalog statement}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/An-explicit-power-saving-for-the-exact-discrete-Fourier-transform-September-25-2026}{pinned upstream source}.
+\bibitem{catalog} V. Reshetnikov. ProveIt theorem collection, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{main theorem index} and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog}, accessed for this note.
+\bibitem{durable} V. Reshetnikov. Durable7, \href{https://github.com/VladimirReshetnikov/Durable7}{repository and README}.
+\bibitem{durablecat} Durable7. \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/reference/data-structure-catalog.md}{Data-structure catalog}, section on ancestry, checkpoints and actions.
+\bibitem{dsst} J. R. Driscoll, N. Sarnak, D. D. Sleator and R. E. Tarjan. Making data structures persistent. \emph{J. Comput. Syst. Sci.} 38 (1989), 86--124. \href{https://doi.org/10.1016/0022-0000(89)90034-2}{doi:10.1016/0022-0000(89)90034-2}.
+\bibitem{okasaki} C. Okasaki. \emph{Purely Functional Data Structures}. Cambridge University Press, 1998. Background on persistence and memoized lazy computation.
+\end{thebibliography}
+\end{document}

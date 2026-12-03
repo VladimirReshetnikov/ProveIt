@@ -1,0 +1,407 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.93in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{xurl}
+\definecolor{ink}{RGB}{20,54,77}
+\definecolor{muted}{RGB}{80,91,102}
+\definecolor{pale}{RGB}{239,245,248}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted} Compressed weighted-intersection index}
+\fancyhead[R]{\small\color{muted} Research note \quad\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{inputthm}[theorem]{Imported theorem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\tO}{\widetilde O}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\CW}{\ensuremath{\mathsf{CWII}}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\Build}{\mathsf{Build}}
+\newcommand{\Query}{\mathsf{Query}}
+\newcommand{\Set}{\mathsf{Set}}
+\newcommand{\Diff}{\mathsf{Difference}}
+\hypersetup{pdftitle={Fully persistent compressed weighted-intersection indices},pdfauthor={AI-assisted research note}}
+\title{\vspace{-1.2em}\textbf{\color{ink} Fully persistent compressed\\weighted-intersection indices}\\[0.35em]
+\large Worst-case online updates below the dense-checkpoint tradeoff}
+\author{AI-assisted research note}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+Let $X\in\Z^{N\times D}$ and $Y\in\Z^{D\times N}$ be fixed, with polynomially bounded entries. We maintain a fully persistent integer weight vector $w$ and answer exact entry queries to $X\operatorname{diag}(w)Y$; every version may be updated and every query may be adaptive. We give a deterministic compiler from a static linear-query index with build time $P$ and query time $Q$ to a branching online data structure with worst-case point updates in $\tO(P/K+1)$ time, entry queries in $\tO(Q)+O(\min\{D,2K\})$ time, constant-time forks, and $\tO(P+VP/K+V)$ retained space after $V$ updates. Its core is a one-epoch-lagged, resumable checkpoint builder with immutable, cancellation-aware delta maps. A frozen build can be advanced and shared by siblings without any dependence on future edits. A strictly immutable simulation is also possible.
+
+Applying the imported thin-product index of Alman and Vassilevska Williams (catalogued as AF-F14 in ProveIt) gives, for $D\le N^{1/18}$, preprocessing $\tO(N^2/D^{0.063})$, worst-case update $\tO(N^2/D^{1/2})$, and query $\tO(D^{0.437})$. A certified choice in their more general tradeoff improves the update denominator to $D^{0.5042}$ and the preprocessing denominator to $D^{0.0672}$ at the same query exponent. This strictly improves the time and space exponents of explicit dense-table checkpointing at matched query latency, even when the dense refresh uses fast rectangular multiplication. It applies to dense supports without an intersection-size cap. The numerical speedups depend on the supplied static theorem; the compiler and correctness proof do not. We do not claim an unrestricted dynamic lower bound, historical priority, or a practical implementation of the imported fast kernel.
+\end{abstract}
+
+\section{Problem, guarantees, and context}\label{sec:intro}
+
+An application maintains a shared set of $D$ feature weights. Two immutable libraries of $N$ vectors each are given in advance. Their cross-similarity under the current weights is
+\begin{equation}\label{eq:f}
+ F_w(i,j)=\sum_{k=1}^D X_{ik}w_kY_{kj},\qquad i,j\in[N].
+\end{equation}
+A change to just one $w_k$ can change all $N^2$ answers. The trivial persistent solution stores the vector and spends $\Theta(D)$ operations per query. At the opposite extreme, explicitly maintaining the matrix of all answers gives constant-time queries, but a dense change costs $\Theta(N^2)$ scalar writes. A standard intermediate construction batches changes and keeps a dense checkpoint plus a small residual. We ask whether the checkpoint itself can be compressed while remaining useful in an online, branching history.
+
+The query object is not a general dynamic matrix product: \emph{both} libraries $X,Y$ remain fixed, and all changes are diagonal weights. The weights may be signed and may vanish or reappear. There is no restriction on how many coordinates contribute to an answer. A version is a handle, not a timestamp in a linear log; the caller may retain all handles, update any handle, and query any handle. We call the resulting structure the \emph{compressed weighted-intersection index} (\CW).
+
+\paragraph{Main bounds.} Write $P_0=N^2/D^{0.063}$ and $Q_0=D^{0.437}$. For $D\le N^{1/18}$ the imported theorem supplies the static checkpoint kernel. Theorem~\ref{thm:compiler} turns that kernel into a worst-case fully persistent index. Taking $K=\lceil D^{0.437}\rceil$ yields the concrete bounds below; Corollary~\ref{cor:refined} proves the refined version. All table entries suppress polylogarithmic factors except where marked $O(1)$; the input occupies $O(ND)$ words. The update-space column is a bound on total additional retained space charged to an update, not a claim of constant physical allocation.
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}
+\toprule
+Method & Initial build & Point update & Entry query & Extra space/update\\
+\midrule
+Persistent weight vector, scan & $ND$ & $\log D$ & $D$ & $\log D$\\
+Eager dense table & $N^2$ & $N^2$ & $1$ & $N^2$\\
+Dense buffered checkpoint & $N^2$ & $N^2/D^{.437}$ & $D^{.437}$ & $N^2/D^{.437}$\\
+\rowcolor{pale}\CW, direct corollary & $N^2/D^{.063}$ & $N^2/D^{.500}$ & $D^{.437}$ & $N^2/D^{.500}$\\
+\CW, refined parameters & $N^2/D^{.0672}$ & $N^2/D^{.5042}$ & $D^{.437}$ & $N^2/D^{.5042}$\\
+\bottomrule
+\end{tabularx}
+\caption{Deterministic worst-case bounds in the thin regime. Dense checkpointing is granted near-output-optimal full multiplication, and is deamortized by the same schedule. The table compares implementations, not universal lower bounds.}\label{tab:main}
+\end{table}
+
+The comparison is meaningful when $D$ grows as a fixed power of $N$; logarithmic factors cannot consume a polynomial improvement. There is a tradeoff: the structure is designed for query-heavy workloads, not for updates alone. The vector scan remains attractive when few pairs are queried. Our comparison with dense buffering is made at the same query exponent, and Section~\ref{sec:comparison} also compares optimally tuned worst-case cost guarantees.
+
+\paragraph{Source selection.} We reviewed the local ProveIt theorem index, its \texttt{web} vendor and complexity catalogs, and Durable7's collection catalog and persistence design studies \cite{proveit,webcat,hexcat,durable,delta,run}. The closest local results are a static/offline compiler for cross-version sparse products \cite{ptriangle} and a thin-product witness index with a bounded-support dynamic extension \cite{witness}. The first assumes the history is supplied for the relevant fast online-query corollary; the second reports overflow outside its cap. The present problem has a different update model and admits online updates with arbitrary dense support. The decisive imported theorem is AF-F14/AF-F12/AF-F16 from the \texttt{web/anthropic} catalog \cite{afcat,avw}. No claim about the exact square matrix multiplication exponent is needed. In particular, we do not conflate a complex-field arithmetic exponent with integer word-RAM running time.
+
+\section{Model and the static kernel}\label{sec:model}
+
+\paragraph{Model.} Assume $N,D\ge 1$, $D\le N^{O(1)}$, and all input entries and every supplied weight have absolute value at most $N^C$ for a fixed constant $C$ (replace $N$ by $N+2$ for tiny sizes). Use a deterministic word RAM with word length $\Theta(\log(N+V+R+2))$, large enough for addresses and a fixed number of words for all polynomially bounded integers. Here $V$ and $R$ count effective point edits and vector replacements in the retained operation history. As usual one may restrict histories to polynomial length in $N$ and take $\Theta(\log N)$-bit words. Multiplication, addition, comparison and random access to the fixed arrays are constant-time word operations with a suitable fixed word constant. The notation $\tO$ hides fixed powers of $\log(N+V+R+2)$; static bounds may use $\log D$ as well. The RAM program is uniform and deterministic. We analyze a sequential public API. There is no concurrency, confluent merge, authentication, or floating-point error guarantee.
+
+\begin{definition}[Versioned API]\label{def:api}
+The index exposes the following operations on a common pair $(X,Y)$.
+\begin{itemize}
+\item $\mathsf{Initialize}(X,Y,w)$ returns a ready root version. $\mathsf{ReplaceWeights}(w')$ returns an independent ready root for the same libraries without modifying existing versions.
+\item $\Set(v,k,z)$ returns a version with $w_k=z$ and all other weights preserved. If the weight is already $z$, it returns $v$ itself; this does not count as an effective edit.
+\item $\Query(v,i,j)$ returns $F_{w(v)}(i,j)$. $\Diff(u,v,i,j)$ returns $F_{w(v)}(i,j)-F_{w(u)}(i,j)$.
+\item $\mathsf{Fork}(v)$ and snapshots are handle copies. Rollback to a retained handle is a handle selection.
+\end{itemize}
+All successful operations preserve the abstract contents of their inputs. Indices are checked and versions from other libraries are rejected. The analysis counts one handle for each retained effective edit or replacement; extra user-created aliases cost one word each.
+\end{definition}
+
+\begin{inputthm}[Alman--Vassilevska Williams; AF-F14]\label{thm:af14}
+Suppose $N\ge D^{18}$ and $A\in\Z^{N\times D}, B\in\Z^{D\times N}$ have entries of absolute value $N^{O(1)}$. Deterministic preprocessing in time and space
+\[
+ P(N,D)=O(N^2/D^{0.063})
+\]
+permits arbitrary subsequent exact entry queries to $AB$ in time $Q(N,D)=O(D^{0.437})$ on word-sized integers. This is Corollary~26 of \cite{avw}, also AF-F03 and AF-F14 of \cite{afcat}.
+\end{inputthm}
+
+\begin{inputthm}[General and explicit tradeoffs; AF-F12, AF-F16]\label{thm:afgeneral}
+For any fixed $0<\varepsilon<\ln4/(5\ln10)$ and $q>0$, there is a constant $\gamma>0$ so that, for $2\le D\le N^\varepsilon$, the static index has build time and space $O(N^2\log^2D/D^\gamma)$ and query time $O(D^q\log D)$. More explicitly, let $c>10$, $0<\theta<0.9$ and define
+\begin{align}
+ H(x)&=-x\ln x-(1-x)\ln(1-x),\\
+ \gamma&=\frac{\theta\ln((c-1)/9)}{\ln4},\qquad
+ q=\frac{H(\theta)+\theta\ln9}{\ln4},\label{eq:gq}\\
+ R_c(\gamma)&=\frac{\ln4}{c\ln10-\tfrac c2 H(1/c)-(c-1)\ln3+\gamma\ln4}.
+ \label{eq:R}
+\end{align}
+The same bounds hold when $\varepsilon<R_c(\gamma)$. These are Theorem~24 and Corollary~31 of \cite{avw}.
+\end{inputthm}
+
+Both results are used as accepted premises, as requested. Their queries access precomputed encodings and stored sums and do not require alteration of the checkpoint data (see Theorem~30 of \cite{avw}). For a general black-box program, any per-query scratch can instead be simulated in a disposable overlay. No future query set is part of the input to either theorem.
+
+\paragraph{Weighted specialization.} For a fixed checkpoint vector $b$, run the static index on
+\begin{equation}\label{eq:scale}
+ A=X\operatorname{diag}(b),\qquad B=Y.
+\end{equation}
+Then querying $(i,j)$ returns $F_b(i,j)$. Entries of $A$ remain polynomially bounded: a product of two $N^{O(1)}$ integers is $N^{O(1)}$. Forming $A$ costs $O(ND)$; in our regimes $ND\le N^2/D^{0.063}$ and $ND\le N^2/D^{0.0672}$. No finite-field reconstruction or real-number computation is being assumed. In the general parameter statement we may decrease $\gamma$ to at most $1$, ensuring $ND\le N^2/D^\gamma$ for $D\le N^\varepsilon$ with $\varepsilon<0.121$. These observations justify treating the build time including the scaling step as $P$.
+
+\section{The fork-safe checkpoint compiler}\label{sec:compiler}
+
+We first give an abstract compiler. It uses linearity in the edited weights, not any internals of the fast matrix multiplication algorithm. The result is also useful for other linear query families.
+
+\begin{definition}[Static linear-query index]
+Let $\mathcal J$ be a fixed query set. Each query $a\in\mathcal J$ has coefficients $g_a(k)$ for $k\in[D]$ available in constant time from immutable input storage of size $S_0$. The answer is $f_w(a)=\sum_k g_a(k)w_k$. Suppose a deterministic static index for any frozen $w$ has build time and space at most $P$, including reading or making its input, with $P\ge D$, and worst-case query time at most $Q\ge1$. Its build is a word-RAM program with polynomial address range, and its completed state may be read by subsequent queries. All arithmetic is exact and uses a constant number of words.
+\end{definition}
+For \eqref{eq:f}, $g_{(i,j)}(k)=X_{ik}Y_{kj}$ and $S_0=O(ND)$. The compiler assumes only this interface.
+
+\begin{theorem}[Worst-case fully persistent compiler]\label{thm:compiler}
+For any integer $1\le K\le D$, a static linear-query index as above gives a deterministic fully persistent online index with
+\begin{align*}
+ T_{\rm init}=T_{\rm replace}&=\tO(P),\\
+ T_{\rm update}&=\tO(1+P/K),\\
+ T_{\rm query}(v)&=\tO(Q)+O(s_v),\qquad s_v\le \min\{D,2K-1\},\\
+ T_{\rm fork}&=O(1).
+\end{align*}
+Here $s_v$ is the smaller support of the available exact net-change maps defined below. If two versions share a ready checkpoint, their difference can be computed in $O(1+s_u^*+s_v^*)$ time, where the starred sizes refer to that common checkpoint; otherwise two ordinary queries suffice. After $V$ effective point edits and $R$ vector replacements the total retained space, including all construction jobs, is
+\begin{equation}\label{eq:space}
+ S_0+\tO\bigl((R+1)P+V(1+P/K)\bigr).
+\end{equation}
+An individual operation has the stated worst-case bound on any version tree. No amortization over a preferred branch or knowledge of future edits or queries is required. The construction can use internally memoized jobs, or immutable path-copied job states with the same displayed bounds.
+\end{theorem}
+
+\subsection{The invariant: a ready base and a frozen active build}
+
+A logical version consists of six fields:
+\begin{equation}\label{eq:version}
+ v=(W,C,J,M,L,t).
+\end{equation}
+Here $W$ is a persistent weight map, $C$ a ready checkpoint, and $J$ a possibly incomplete job. The immutable vector underlying a checkpoint/job $H$ is denoted $b_H$. Two persistent ordered maps $M,L$ store nonzero signed net changes. The integer $t\in\{0,\ldots,K-1\}$ is the number of effective edits since the beginning of the current epoch along the version's own path. The invariant is
+\begin{align}
+ M[k]&=W[k]-b_C[k],& \abs{\supp M}&\le\min(D,K+t),\label{eq:mapM}\\
+ L[k]&=W[k]-b_J[k],& \abs{\supp L}&\le t.\label{eq:mapL}
+\end{align}
+An absent coordinate means zero. At epoch start $b_J$ is the current vector, hence $L$ is empty. In the first epoch $C=J$ is already complete, so both bounds are conservative. Thereafter the ready checkpoint is the start of the \emph{previous} epoch; the active job is frozen at the start of the current epoch. Importantly, $J$ does not build the version currently being edited.
+
+We implement $W,M,L$ by ordinary persistent balanced search trees keyed by $[D]$, with zero values absent, cached cardinality, and an inorder iterator. Lookup, insertion, and deletion cost $O(\log(D+2))$ time and new nodes; traversing the nonzero entries costs $O(1+s)$ for $s$ entries, with a logarithmic iterator stack. A persistent fixed-length vector is also suitable for $W$. The exact map, rather than a chronological edit log, eliminates repeated edits and cancellations. The idea is closely related to Durable7's checkpoint-relative delta maps \cite{delta,run}; the new use is to correct a compressed algebraic checkpoint.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,font=\small,box/.style={draw=ink,rounded corners=2pt,align=center,minimum height=12mm,inner sep=5pt},every node/.style={text=ink}]
+\node[box,fill=pale] (b) {ready base $C$\\vector at previous start};
+\node[box,right=18mm of b,fill=pale] (j) {frozen job $J$\\current epoch start};
+\node[box,right=18mm of j] (w) {current $W$\\phase $t<K$};
+\draw[->,thick] (b)--node[above] {$\le K$ edits} (j);
+\draw[->,thick] (j)--node[above] {$t$ edits} (w);
+\draw[<->] ([yshift=-1.1cm]b.south)--node[below] {$M=W-b_C$ (at most $K+t$ dirty coordinates)} ([yshift=-1.1cm]w.south);
+\draw[<->] ([yshift=-.35cm]j.south)--node[below] {$L=W-b_J$} ([yshift=-.35cm]w.south);
+\end{tikzpicture}
+\caption{A checkpoint lags by one epoch. Only the frozen job is advanced; the exact residual maps belong to each immutable version. At the next boundary $J$ becomes the ready base and a new job freezes the boundary vector.}\label{fig:epoch}
+\end{figure}
+
+\subsection{Resumable construction and the work budget}
+
+Let $P_*$ be an upper bound on the number of primitive steps of the static build program on any admissible frozen vector, including formation of its scaled input. Thus $P_*=O(P)$; if only an asymptotic theorem is known, take a sufficiently large certified program constant. Fix the per-edit logical step budget
+\begin{equation}\label{eq:budget}
+ B=\left\lceil\frac{P_*}{K}\right\rceil.
+\end{equation}
+A job is a suspended deterministic computation with a frozen input root and a program counter, not a call that must run to completion. Its constructor stores $O(1)$ metadata and starts with empty scratch memory. It does not allocate or clear a full $P$-word workspace or copy the vector. Input scaling and copying, if required by the kernel, are ordinary steps of the suspended computation. A completed job publishes a pointer to its completed read-only index; publication is not a second copy.
+
+\begin{lemma}[Resumability with controlled space]\label{lem:resume}
+A deterministic word-RAM build of at most $P_*$ logical steps, operating on a frozen input of the above form, can be started in $O(1)$ metadata time, resumed for at most $B$ logical steps in $\tO(1+B)$ time, and represented with $\tO(1+h)$ allocated words after $h$ executed steps. Its completed query program can be executed in $\tO(Q)$ time.
+\end{lemma}
+\begin{proof}
+Keep the program counter and a fixed number of registers in a small job record (a register file, if needed, is part of simulated memory). Represent the job's address space by a binary trie on word addresses; a missing cell has the program's prescribed zero/uninitialized interpretation, with input cells read from the frozen input or initialized by the build. Each simulated read/write takes $O(\log(N+V+R+2))$ steps, and each first access or write can allocate at most that many trie nodes. Reads of $W$ take $O(\log(D+2))$ time; fixed arrays are directly accessible. No memory is reserved in proportion to $P_*$ before execution. Thus a pause, budgeted resume, and retained memory satisfy the asserted bounds. The static query program can use the completed read-only memory and a fresh temporary overlay for scratch writes. Its reads and writes have the same logarithmic overhead; its scratch is freed afterwards. When the original kernel has directly usable segmented arrays, the simulation may be unnecessary; we do not rely on that implementation detail.\end{proof}
+
+There are two valid ways to share a job. In the memoized realization, $J$ is a reference to a sequentially mutable internal job object; its progress only increases, and its frozen input never changes. Advancing it on behalf of one branch is exactly the same deterministic computation as advancing it on behalf of another branch. No abstract version contents change. A ready job is never modified again. In a strictly functional realization, each version holds a job state with a persistent address trie and a counter; resume path-copies the written cells and returns a new state. The proof of Lemma~\ref{lem:resume} then charges $O(\log(N+V+R+2))$ new nodes per write, even if siblings repeat work. This is the standard idea of persistence \cite{dsst} applied to a suspended machine rather than to the output alone. Unlike an informal claim of amortization, both realizations have an explicit per-operation budget.
+
+\subsection{Operations and proof of the invariant}
+
+Initialization or a whole-vector replacement builds a ready index for the new vector $w$, then returns $(W,C,C,\varnothing,\varnothing,0)$. The earlier versions are untouched. Fork returns the handle itself.
+
+On $\Set(v,k,z)$ read $a=W[k]$. If $z=a$, return $v$ without any work on the job. Otherwise let $d=z-a$ and perform the following. Here $\mathsf{add}(T,k,d)$ adds $d$ to the stored value, deleting a zero result. The symbol $\mathsf{advance}$ returns the advanced job state in the functional realization, and the same object in the memoized one.
+
+\begin{center}
+\begin{minipage}{0.94\linewidth}
+\hrule\vspace{4pt}
+\textbf{Algorithm 1.} \textsc{Set}$(W,C,J,M,L,t;k,z)$, effective edit
+\begin{enumerate}[leftmargin=1.6em,label=\arabic*.]
+\item $d\gets z-W[k]$; $W'\gets W[k\leftarrow z]$.
+\item $M'\gets\mathsf{add}(M,k,d)$; $L'\gets\mathsf{add}(L,k,d)$.
+\item $J'\gets\mathsf{advance}(J,B)$ (stop early if complete).
+\item If $t+1<K$, return $(W',C,J',M',L',t+1)$.
+\item Otherwise, assert $J'$ is ready. Start a fresh zero-work job $H$ frozen at $W'$. Return $(W',J',H,L',\varnothing,0)$.
+\end{enumerate}
+\hrule
+\end{minipage}
+\end{center}
+
+\begin{lemma}[Completion on every root-to-version path]\label{lem:ready}
+The ready assertion in Algorithm~1 always holds, including after replay of an old parent with arbitrarily many siblings.
+\end{lemma}
+\begin{proof}
+At an epoch start the job is either already ready or has executed zero steps. Along any path with $t$ subsequent effective edits, its progress is at least $\min(tB,P_J)$, where $P_J\le P_*$ is its actual total work. Induct on $t$: if ready, it remains ready; otherwise each edit executes $\min(B,\text{remaining})$ steps. In the memoized realization, other branches can only increase progress, and in the immutable realization the progress is part of the selected version. After $K$ effective edits, $KB\ge P_*$, so the job has finished. No bound on the number of branches was used.\end{proof}
+
+\begin{lemma}[Net-change invariant]\label{lem:inv}
+For every returned version, \eqref{eq:mapM}--\eqref{eq:mapL} hold with $C$ ready and $0\le t<K$.
+\end{lemma}
+\begin{proof}
+At initialization and replacement both maps are empty. For a non-boundary edit the two frozen vectors stay the same, so adding $d$ to both maps gives the exact new differences. Each support grows by at most one. At a boundary, the old $J'$ is ready by Lemma~\ref{lem:ready} and its frozen vector is the start of the epoch just ended. Therefore $L'=W'-b_{J'}$ is the exact difference from the new base; its support is at most $K$. The new active job freezes $W'$, so its difference map is empty. This proves the invariant by induction on the creation of versions, not on a linear update order. No-op edits change nothing.\end{proof}
+
+A query selects $C,M$, or, if $J$ is ready, $J,L$, whichever available map is smaller (ties arbitrary). For the selected pair $(H,T)$ return
+\begin{equation}\label{eq:query}
+ \mathsf{StaticQuery}(H,a)+\sum_{(k,d)\in T}g_a(k)d.
+\end{equation}
+The query is read-only; it never forces an unfinished job. Equation~\eqref{eq:query} is correct by linearity and the invariant. The support bound is independent of how many queries were asked, how often the same coordinate was changed, or whether cancellations occurred. In particular, a sibling that finishes a job can only offer another correct choice to earlier handles. The signed net differences stay polynomially bounded, as do the answers and partial sums (the sum has at most $D$ terms).
+
+\begin{proof}[Proof of Theorem~\ref{thm:compiler}]
+Lemmas~\ref{lem:ready} and \ref{lem:inv} establish correctness of edits, and \eqref{eq:query} establishes correctness of adaptive queries. Map edits take $O(\log(D+2))$ time and space; the scheduled job work takes $\tO(1+B)=\tO(1+P/K)$ by Lemma~\ref{lem:resume}. Boundary publication and fresh job creation take constant metadata work. Query work is $\tO(Q)+O(s_v)$, with $s_v\le\min(D,2K-1)$. If both versions have a ready checkpoint $H$ in common, with residual maps $T_u,T_v$, the static answer cancels, giving
+\[
+ f_{w(v)}(a)-f_{w(u)}(a)
+ =\sum_{(k,d)\in T_v}g_a(k)d-\sum_{(k,d)\in T_u}g_a(k)d.
+\]
+There are at most two candidate ready checkpoints per version, so finding a common one by identity takes constant time. If $u=v$, return zero immediately. Otherwise the fallback uses two queries.
+
+For space, sum the actual work executed on \emph{all} jobs, including jobs whose branches were abandoned before completion. The initial and replacement builds cost at most $(R+1)P_*$ steps, and each of the $V$ effective point edits executes at most $B$ steps. The number of job descriptors is $O(V+R+1)$. Lemma~\ref{lem:resume} bounds their memory by the sum of executed work times a logarithmic factor. In the immutable realization, each path copy is charged to the specific edit that created it, so repeated work on siblings is included, not hidden. The persistent map nodes, version handles, and initial vectors contribute $\tO((R+1)D+V)$, absorbed since $P\ge D$. Add the common immutable arrays to obtain \eqref{eq:space}. Per-query scratch is temporary; retaining user copies of answers is not part of index space. This proves all the worst-case bounds.\end{proof}
+
+\paragraph{Why a simple amortized rebuild is insufficient.} Suppose instead a checkpoint is rebuilt in a single operation after every $K$ edits. Its nominal average cost $P/K$ along a long chain gives no worst-case guarantee: even on a chain, a boundary operation takes $P$. If the rebuilt snapshot includes the boundary edit, replaying a parent just before a boundary with many different last edits can force a separate build on every child. A purely lazy promise without a per-edit advancement budget can also require $P$ work when first forced. The frozen-job schedule avoids both issues. Sharing identical progress reduces actual work across branches, but is not necessary for the worst-case theorem.
+
+\section{Numerical consequences of the thin-product theorem}\label{sec:exponents}
+
+\begin{corollary}[Concrete thin regime]\label{cor:main}
+Assume Imported Theorem~\ref{thm:af14}. For $1\le D\le N^{1/18}$, the \CW{} data structure has deterministic preprocessing and replacement time $\tO(N^2/D^{0.063})$, worst-case point update $\tO(N^2/D^{1/2})$, and worst-case entry query $\tO(D^{0.437})$. With $V$ effective updates and $R$ replacements, retained space is
+\[
+ \tO\left((R+1)\frac{N^2}{D^{0.063}}+V\frac{N^2}{D^{1/2}}\right).
+\]
+All operations are fully persistent; forks take $O(1)$ time.
+\end{corollary}
+\begin{proof}
+Use \eqref{eq:scale}, Theorem~\ref{thm:compiler}, and $K=\lceil D^{0.437}\rceil$. Since $0.063+0.437=0.500$, $P/K=O(N^2/D^{1/2})$. We have $1\le K\le D$ for integral $D\ge1$. The correction costs $O(K)$, at most the target query exponent. The input and the additive terms in \eqref{eq:space} are absorbed by the displayed bounds.\end{proof}
+
+\begin{corollary}[A continuum of update/query tradeoffs]\label{cor:general}
+Fix $0<\varepsilon<\ln4/(5\ln10)$ and $0<\beta<1$. Assume Imported Theorem~\ref{thm:afgeneral}. There exists a constant $\gamma>0$ such that for $2\le D\le N^\varepsilon$ the preprocessing, update, and query bounds, respectively, are
+\begin{equation}\label{eq:curve}
+ \tO(N^2/D^\gamma),\qquad \tO(N^2/D^{\gamma+\beta}),\qquad \tO(D^\beta).
+\end{equation}
+The space guarantee is \eqref{eq:space} with these values of $P$ and $P/K$. This improves the dense-buffer update bound at every fixed sublinear query exponent in this range, for $D=N^{\Omega(1)}$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:afgeneral} with $q=\beta$; decrease the resulting $\gamma$ to at most $1$ if necessary. Use $K=\lceil D^\beta\rceil$. Theorem~\ref{thm:compiler} and the input-size check in Section~\ref{sec:model} imply \eqref{eq:curve}. The dense-buffer comparison is proved in Section~\ref{sec:comparison}.\end{proof}
+
+The constants of this general corollary can depend on $\varepsilon,\beta$ and the input magnitude exponent. No uniform positive lower bound on the saving $\gamma$ is claimed as $\beta\downarrow0$ or $\varepsilon$ approaches the edge of the static theorem's range.
+
+\begin{corollary}[Certified refinement at the same query exponent]\label{cor:refined}
+For $D\le N^{1/18}$, the explicit tradeoff of Imported Theorem~\ref{thm:afgeneral} permits
+\begin{equation}\label{eq:refined}
+ P=\tO(N^2/D^{0.0672}),\qquad
+ T_{\rm update}=\tO(N^2/D^{0.5042}),\qquad
+ T_{\rm query}=\tO(D^{0.437}),
+\end{equation}
+with the corresponding improvement in retained space. The exponents $0.0672$ and $0.5042$ are conservative certified constants, not numerical optima.
+\end{corollary}
+\begin{proof}
+Take $c=107/5$ and $\theta=57/500$ in \eqref{eq:gq}--\eqref{eq:R}. Rational interval arithmetic, detailed in Appendix~\ref{app:cert}, proves
+\begin{align*}
+ 0.067292618001 &\le\gamma\le0.067292618002,\\
+ 0.436617976975 &\le q\le0.436617976976,\\
+ 0.055591663525 &\le R_c(\gamma)\le0.055591663526.
+\end{align*}
+Thus $1/18<R_c(\gamma)$, $\gamma>0.0672$, and $q<0.437$. Use the static bound with the weaker exponent $0.0672$, and again choose $K=\lceil D^{0.437}\rceil$. The compiler gives \eqref{eq:refined}. The case $D=1$ may be handled directly.\end{proof}
+
+For orientation, put $D=\lfloor N^{1/18}\rfloor$. Ignoring the soft logarithmic factors, the refined preprocessing exponent in $N$ is $2-0.0672/18=1.996266\ldots$, the update exponent is $2-0.5042/18=1.971988\ldots$, and the query exponent is $0.437/18=0.024277\ldots$. A matched dense buffered index has update exponent $2-0.437/18=1.975722\ldots$. The numerical difference in $N$ is small but strictly positive. This is an asymptotic, not a practical wall-clock, speedup.
+
+\section{Comparison at matched latency and workload}\label{sec:comparison}
+
+\paragraph{The dense baseline.} The conventional buffered approach is to store all $N^2$ checkpoint answers explicitly and evaluate a short correction on demand. It can also be made fully persistent and worst-case by the same two-epoch schedule. Classical rectangular matrix multiplication for thin shapes supplies near-output-linear dense construction on bounded integers; Coppersmith's first algorithm already covers $D\le N^{0.172}$ in $N^2\operatorname{polylog}N$ time in this setting (see \cite{cop82,avw}). Alternatively, the dense-output lower bound alone suffices for the separation below; we do not need an upper-bound theorem to prove that writing all cells costs $\Omega(N^2)$. With $K$-edit buffering the dense baseline has
+\begin{equation}\label{eq:dense}
+ P_{\rm dense}=\tO(N^2),\quad
+ U_{\rm dense}=\tO(N^2/K),\quad Q_{\rm dense}=O(K).
+\end{equation}
+It benefits from the same cancellation-aware maps and branch-safe deamortization, so the comparison does not pit a worst-case bound against an unnecessarily slow naive amortized implementation. Its initial space is $\Theta(N^2)$, and using the compiler it has total retained space $\tO((R+1)N^2+VN^2/K)$.
+
+\begin{proposition}[Explicit-checkpoint barrier]\label{prop:barrier}
+Within the following conventional fixed-epoch strategy class, the product of worst-case update and query costs is $\Omega(N^2)$: each epoch freezes one new snapshot; the strategy constructs a fresh explicit table with a scalar cell for each pair, completes it within the next $K$ effective edits, and answers by a table lookup plus literal enumeration of the dirty coordinate corrections. Assume $1\le K\le D$; no precomputation of future frozen tables is credited. The assertion holds even on a single update chain.
+\end{proposition}
+\begin{proof}
+Building an explicit new output table requires $\Omega(N^2)$ word writes when all cells change. Such instances exist: choose nonzero positive entries in both factors and change weights positively at distinct coordinates. In this strategy class the work must be performed within $K$ edits, so the maximum update work is $\Omega(N^2/K)$. At phase $K-1$ of an epoch, $K-1$ distinct edited coordinates can all be dirty relative to the epoch-start checkpoint. In particular this is possible in the initial epoch, with the only frozen snapshot being the initial one. Literal correction enumeration costs $\Omega(K)$ in the worst case (including constant lookup cost when $K=1$). Multiplying the worst-case guarantees proves the assertion. The two witnesses need not be the same operation or input, which is appropriate for a bound on worst-case guarantees.\end{proof}
+
+This is deliberately a representation/strategy barrier, not a cell-probe lower bound for dynamic matrix-vector multiplication. A compressed algebraic representation is not in this class. Nor does the barrier rule out other specialized summaries or algorithms for restricted $X,Y$. It explains why replacing a dense checkpoint with the thin-product index yields a new tradeoff: for the same target query $D^\beta$, \eqref{eq:curve} lowers the update bound by a factor $D^\gamma$, up to polylogarithms, below the best guarantee in the indicated class. Preprocessing improves by the same polynomial factor relative to an explicit table. This improvement is not due to a new square-matrix multiplication exponent; even an ideal dense-output kernel must write its output.
+
+\paragraph{A matched-workload statement.} Let $\lambda>0$ be the relative weight of a query in a cost objective measuring $U+\lambda Q$ for worst-case per-operation guarantees. For the dense class the minimum of $N^2/K+\lambda K$ over positive $K$ is at least $2N\sqrt\lambda$ by the arithmetic--geometric mean inequality. With a compressed index whose $P=\tO(N^2/D^\gamma)$ and $Q=\tO(D^\beta)$, choose $K=\lceil D^\beta\rceil$ and
+\begin{equation}\label{eq:lambda}
+ \lambda=N^2/D^{\gamma+2\beta}.
+\end{equation}
+The compressed guarantee and the dense-class lower bound, respectively, are
+\[\tO(N^2/D^{\gamma+\beta}),\qquad \Omega(N^2/D^{\beta+\gamma/2}).\]
+Thus the gap is a factor $D^{\gamma/2}$, up to logarithms, even when the dense epoch length is optimized for this cost objective rather than fixed to the compressed one. This compares guarantee envelopes, not the actual elapsed time of every sequence. At the refined parameters, $\gamma=0.0672,\beta=0.437$, the objective uses $\lambda=N^2/D^{0.9412}$, and the factor is $D^{0.0336}$. Here the dense minimizing epoch $D^{\beta+\gamma/2}$ is inside $[1,D]$.
+
+For the direct scan baseline $U=O(\log D)$ and $Q=\Theta(D)$, the query contribution at \eqref{eq:lambda} is $\Theta(N^2D^{1-\gamma-2\beta})$. At the refined constants this is $\Theta(N^2D^{0.0588})$, much larger than the compressed guarantee. Conversely, when $\lambda$ is small, scanning is cheaper. The analysis demonstrates a concrete workload regime rather than universal dominance.
+
+\section{Further extensions and possible uses}\label{sec:extensions}
+
+\subsection{Blocking beyond the thin regime}
+
+\begin{theorem}[Coordinate-block extension]\label{thm:block}
+Let the full coordinate dimension be $d$, possibly larger than the thin dimension allowed by the static theorem. Choose a block width $B_0\le d$ in the allowed thin range, and $L_0=\lceil d/B_0\rceil$. Suppose on blocks of width $B_0$ the compressed index has $P_b=\tO(N^2/B_0^\gamma)$ and query $\tO(B_0^\beta)$ as in \eqref{eq:curve}. Then a fully persistent index on the full dimension admits
+\begin{align*}
+ T_{\rm init}=T_{\rm replace}&=\tO(L_0N^2/B_0^\gamma),\\
+ T_{\rm update}&=\tO(N^2/B_0^{\gamma+\beta}+\log(L_0+2)),\\
+ T_{\rm query}&=\tO(L_0 B_0^\beta),\qquad T_{\rm fork}=O(1).
+\end{align*}
+Total retained space is $O(Nd)$ plus $\tO((R+1)L_0 P_b+V(P_b/B_0^\beta+1))$, with an additional $O(V\log(L_0+2))$ persistent-handle overhead (absorbed by the tilde). Last-block zero padding is allowed.
+\end{theorem}
+\begin{proof}
+Split the sum \eqref{eq:f} into disjoint consecutive coordinate blocks and build the corresponding index for each. A persistent balanced array of block handles represents the version. An edit changes exactly one block and path-copies the handle array, while leaving all other block jobs and their weights unchanged. Each block maintains its own phase and independent frozen job. A query sums the answers of all $L_0$ handles; traversing the handles costs $O(L_0)$, absorbed by the query bound. Fork copies the array root. The space analysis counts the work performed on precisely one block per edit; initialization and replacement build all blocks.\end{proof}
+
+This gives a dimension/query tradeoff without assuming a thick-product oracle. At matched query latency $L_0B_0^\beta$ in a sublinear-query regime, the dense global-buffer bound is on the order of $N^2/(L_0B_0^\beta)$; the compressed block construction improves its update exponent whenever $B_0^\gamma/L_0$ is polynomially large. Outside that range, the construction is a different tradeoff and need not dominate the dense baseline. A block count greater than one should be chosen for a reason, not silently advertised as a universal gain.
+
+\subsection{Applications and a potential Durable7 interface}
+
+\textbf{Weighted intersections.} Take $X_{ik}$ and $Y_{kj}$ to be indicators of membership in two set families. An update changes the weight or activity of a feature or middle-layer vertex. The query returns the exact weighted intersection; Boolean activation is the special case $w_k\in\{0,1\}$. Dense supports, negative weights, and cancellations are allowed. No witness list is required or returned. This is useful when enumerating all contributing coordinates would exceed the desired latency.
+
+\textbf{Tripartite graph paths.} Fix the two layers of a weighted directed tripartite graph. Equation~\eqref{eq:f} returns the weighted total of two-edge paths through the middle layer. Setting a middle weight to zero deactivates it for all pairs at once. With fixed outer edges, a speculative branch can activate a different collection of middle vertices without copying the outer graph.
+
+\textbf{Gram and kernel readouts.} If $Y=X^\top$, the same index answers entries of the version-dependent weighted Gram matrix. For nonnegative $w$, this matrix is positive semidefinite. Independent hypotheses about feature selection or regularization weights can be maintained as separate versions. The theorem returns exact entries, not floating-point approximations, eigensystems, or all pairwise answers in sub-output time.
+
+\textbf{Integration boundary.} Durable7 already provides immutable persistent vectors, ordered maps, delta-index concepts, and memoized suspensions \cite{durable,delta,run,remediation}. A suitable experimental facade would expose creation and weight replacement, plus \texttt{SetWeight(version,k,z)}, \texttt{GetEntry(version,i,j)} and \texttt{Difference(u,v,i,j)}. The static kernel must be supplied as a resumable stepper; wrapping a blocking multiplication call in an async or lazy thunk would not earn the worst-case guarantee. A strict port can path-copy job state; a memoized port may share deterministic progress internally with appropriate synchronization if a separate concurrency design is desired. Neither a language port nor a change to Durable7's public contract is made by this report.
+
+\section{Related work, scope, and verification}\label{sec:scope}
+
+\paragraph{Static versus dynamic.} The fast static query index in \cite{avw} is the algorithmic input, not a new result here. The imported theorem alone supports future queries on \emph{one} fixed product, and does not give point edits to its coefficients. The local ProveIt persistent sparse-products paper \cite{ptriangle} already derives fast online queries after two complete branching histories are supplied and reduces various offline triangle tasks to masked products. Our fixed libraries and globally shared mutable diagonal form a different online workload: the branching history is not given at build time, and every answer must be available before the next operation. The local witness-index study \cite{witness} handles dynamic coefficient changes cheaply within a fixed support envelope when the witness cap is respected, returning overflow otherwise. Our query is an exact scalar even if all $D$ coordinates contribute; we pay for changes to a compressed numerical checkpoint instead of identifying witnesses. For sparse intersections, that prior witness method may be much preferable.
+
+\paragraph{Dynamic and persistent methods.} Full persistence and path copying are classical \cite{dsst}. Buffered algebraic updates occur, for example, in dynamic attention maintenance \cite{attention}. Dynamic set intersection, as in \cite{setintersection}, addresses changing memberships and reporting/witnesses rather than precisely the global diagonal-weight ADT. Dynamic matrix-vector problems with general matrices and other update models have a substantial lower-bound literature; the coefficient family here is $g_{ij}(k)=X_{ik}Y_{kj}$, not an unrestricted $N^2\times D$ matrix. We do not infer any contradiction to a general dynamic lower bound. Our specific contributions are the compressed-checkpoint transfer for dense-support weighted queries, the worst-case fork-safe construction and its space accounting, the parameterized improvement below the explicit-table frontier, and the same-latency certified parameter refinement. The targeted source review did not establish an exhaustive priority claim or a globally best bound for this specialized ADT. Prior art may contain a different structure with stronger tradeoffs.
+
+\paragraph{Evidence supplied.} The accompanying Python reference implements immutable AVL weight and residual maps, the six-field version invariant, the frozen deterministic build job, exact queries and shared-base differences. Its dense mock kernel performs one multiply-add per logical build step; the reference is intended to validate the scheduler, not the advanced thin-product algorithm. The fixed-seed regression suite checks 6,501 effective branching updates, 1,111 no-ops, 88 replacements, 231,550 entry queries, and 38,500 difference queries against direct exact sums. It additionally replays 80 siblings sharing a single job, and 60 children of a boundary parent: the first group executes exactly one job's worth of work, and the second creates new jobs without executing them. A separate AVL stress test performs 10,000 edits and checks historical roots, cancellation, and ownership. Tests verify per-edit logical budgets and that read-only queries never advance jobs. They are finite tests, not a proof of the static theorem or a benchmark of the asymptotic bounds.
+
+\paragraph{What remains.} A production implementation of the compressed AF-F14/AF-F16 kernel needs a resumable low-level implementation, resource accounting including allocation, and actual complexity probes across dimensions. The threshold for benefiting from the imported highly asymptotic kernel may be impractically large. The compiler itself is a complete written reduction with a deterministic simulation argument. No Lean/Rocq formalization, full kernel implementation, concurrency guarantee, or claim that all known data structures have been surpassed is made. A natural further question is whether the static index's linear encodings can be updated directly, lowering the update bound beyond the rebuild-based tradeoff for this special coefficient family.
+
+\appendix
+\section{Rational certificate for Corollary~\ref{cor:refined}}\label{app:cert}
+
+For a positive rational $x\in[1,2]$, put $t=(x-1)/(x+1)$, so $0\le t\le1/3$. Using the power series for $\operatorname{artanh}$ gives
+\begin{equation}\label{eq:logcert}
+ \ln x=2\sum_{j=0}^{m-1}\frac{t^{2j+1}}{2j+1}+E_m,\qquad
+ 0\le E_m\le \frac{2t^{2m+1}}{(2m+1)(1-t^2)}.
+\end{equation}
+The bound is a geometric series after replacing every later denominator by $2m+1$. Any positive rational is scaled by a power of $2$ into $[1,2)$ and the corresponding integer multiple of the interval for $\ln2$ is added back. Use $m=40$ and exact rational endpoint arithmetic for addition, subtraction, multiplication and division (denominators are certified not to contain zero). Applying \eqref{eq:logcert} to the rational arguments in \eqref{eq:gq}--\eqref{eq:R} yields the enclosures in Table~\ref{tab:certificate}; the decimal endpoints are rounded outwards. The accompanying \texttt{certificate.py} implements these calculations using Python's \texttt{Fraction} and checks the inequalities directly on rational endpoints, not on displayed decimals.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Certified interval & Needed inequality\\
+\midrule
+$\gamma$ & $[0.067292618001,\;0.067292618002]$ & $\gamma>0.0672$\\
+$q$ & $[0.436617976975,\;0.436617976976]$ & $q<0.437$\\
+$R_c(\gamma)$ & $[0.055591663525,\;0.055591663526]$ & $R_c(\gamma)>1/18$\\
+\bottomrule
+\end{tabular}
+\caption{Exact-rational interval certificate, $c=107/5$, $\theta=57/500$.}\label{tab:certificate}
+\end{table}
+
+\section{Reproduction and artifact boundaries}
+
+Run \texttt{python3 verify.py} to reproduce the finite exact semantic tests, \texttt{python3 certificate.py} to verify the inequalities, and \texttt{latexmk -pdf -halt-on-error paper.tex} to compile the report. No third-party Python packages are required. The mock kernel uses arbitrary-precision Python integers and dense outputs; it is deliberately not a speed benchmark. \texttt{sources.md} identifies the source paths, blob hashes, and scope of the targeted novelty audit. The entire proof of the compiler is in Sections~\ref{sec:model}--\ref{sec:compiler}; the only recent theorem assumptions for the concrete exponents are the static input theorems in that model section. This is a research proposal and mathematical reduction, not a change to either repository.
+
+\begin{thebibliography}{99}\small
+\bibitem{avw} J. Alman and V. Vassilevska Williams. \emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs}. arXiv:2610.06783v1, 5 October 2026. In particular Theorems 24, 30 and Corollaries 26, 31. \url{https://arxiv.org/html/2610.06783v1}.
+\bibitem{afcat} ProveIt. \emph{A2. Thin matrix products, 3SUM, APSP, and related algorithms: statements}. AF-F03, AF-F12, AF-F14--AF-F16. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Catalogued statements}.
+\bibitem{proveit} ProveIt. \emph{Theorem package index}. Inspected 3 December 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}.
+\bibitem{webcat} ProveIt. \emph{Web theorem catalog}, including Anthropic and OpenAI TCS indices. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
+\bibitem{hexcat} ProveIt. \emph{A Catalog of Important Asymptotic Complexity Results on Hexagon}. 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/hexagon_complexity_catalog.tex}{LaTeX catalog}.
+\bibitem{ptriangle} ProveIt. \emph{The static complexity of fully persistent sparse products}. 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research}{Research package}.
+\bibitem{witness} ProveIt. \emph{Complete witnesses below quadratic preprocessing: Deterministic thin-product reporting, output-sensitive queries, and dynamic weights on a fixed support envelope}. 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/arithmetic-complexity-of-matrix-functions/proveit_asymptotic_complexity_2026-12-01_2/witness_index/paper.tex}{Paper source}.
+\bibitem{durable} Durable7. \emph{Persistent data structures and authenticated collections}. \url{https://github.com/VladimirReshetnikov/Durable7}; \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/reference/data-structure-catalog.md}{data structure catalog}.
+\bibitem{delta} Durable7. \emph{Checkpoint-Differential Ordered Map: the PersistentDeltaMap C\# Prototype}. 25 July 2026. \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/proposals/persistent-delta-map-2026-07-25.md}{Design study}.
+\bibitem{run} Durable7. \emph{Persistent Run-Delta Vector: Branchable Checkpoints With Run-Sensitive Change Discovery}. 29 July 2026. \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/proposals/persistent-run-delta-vector-2026-07-29.md}{Design study}.
+\bibitem{remediation} Durable7. \emph{Complexity-Parity Remediation -- Live Status}. 7 August 2026. \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/reviews/complexity-parity-remediation-status-2026-08-07.md}{Review report}.
+\bibitem{cop82} D. Coppersmith. Rapid multiplication of rectangular matrices. \emph{SIAM J. Comput.} 11(3):467--471, 1982. 
+\bibitem{dsst} J. R. Driscoll, N. Sarnak, D. D. Sleator, R. E. Tarjan. Making data structures persistent. \emph{J. Comput. Syst. Sci.} 38(1):86--124, 1989. \url{https://www.cs.cmu.edu/~sleator/papers/Persistence.htm}.
+\bibitem{attention} J. van den Brand, Z. Song, T. Zhou. Algorithm and hardness for dynamic attention maintenance in large language models. arXiv:2304.02207, 2023. \url{https://arxiv.org/abs/2304.02207}.
+\bibitem{setintersection} T. Kopelowitz, S. Pettie, E. Porat. Dynamic set intersection. \emph{WADS}, 2015. \url{https://web.eecs.umich.edu/~pettie/papers/DynamicSetIntersection.pdf}.
+\end{thebibliography}
+\end{document}

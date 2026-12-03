@@ -1,0 +1,312 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor,fancyhdr,hyperref}
+\definecolor{navy}{RGB}{24,59,85}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Midpoint Inverse Forests: Fully Persistent Dynamic Matrix Inversion with Subquadratic Cost}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{navy} MIDPOINT INVERSE FORESTS}\fancyhead[R]{\small Research manuscript}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\MM}{\mathsf M}
+\newcommand{\inv}{^{-1}}
+\newcommand{\op}{\operatorname}
+\title{\textbf{Midpoint Inverse Forests}\\[5pt]\large Fully persistent dynamic matrix inversion\\ with balanced exponent $21/16$}
+\author{AI-assisted mathematical research manuscript}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We introduce a data structure for online branching histories of nonsingular matrices. A user may change one entry of any historical $n\times n$ matrix, read any entry of any historical inverse, or read any historical determinant. The difficulty is that ordinary amortized rebuilding of a dynamic inverse is not valid under unrestricted persistent replay. We prove an online midpoint-marking lemma that charges every checkpoint to a disjoint set of version-tree edges, and a Schur-complement suffix identity that permits exact rebasing of an old version without replaying its history. A multiscale hierarchy then stores dense inverse checkpoints, immutable rectangular low-rank corrections, and small per-version Schur inverses. Assuming the exact rectangular matrix multiplication upper bounds reported in the ProveIt catalog, four scales yield $O_\epsilon(n^{21/16+\epsilon})$ amortized update time, $O(n^{21/16})$ worst-case inverse-entry query time, $O(1)$ determinant queries, and $O(n^2+Tn^{6/5})$ retained field elements and words after $T$ accepted updates. The construction also gives an unconditional subquadratic bound using Strassen multiplication and a $7/5$ exponent using only the web catalog's square $9/4$ bound. The new proofs concern persistence and data-structure organization, not the imported matrix multiplication claims. Exact prime-field implementations and adversarial branching regression tests accompany the paper.
+\end{abstract}
+\thispagestyle{plain}
+
+\section{Problem and contribution}
+\label{sec:intro}
+Dynamic matrix inverse is a fundamental algebraic primitive in dynamic graph algorithms, linear algebra, and optimization \cite{Sankowski,BNS}. A persistent variant is natural for speculative computation: a solver may keep thousands of hypothetical changes to a base matrix, then branch again from any earlier solution. A dense snapshot implementation applies the Sherman--Morrison update in $\Theta(n^2)$ field operations and retains $\Theta(n^2)$ entries for every nontrivial version. A shared update log avoids the quadratic storage but may require arbitrarily long historical replay.
+
+The question is whether fast matrix multiplication and persistence can coexist without forcing a new expensive checkpoint for every branch. A linear-time amortization argument is inadequate. If an ephemeral structure performs a full rebuild on its $k$th update, forking repeatedly from the state just before the rebuild repeats that cost each time. Durable7's documentation explicitly identifies analogous hazards in persistent finger-tree amortization \cite{Durable}. We solve this problem for matrix inverses by moving a checkpoint \emph{backward} to an already existing ancestor when a new version exposes a long unmarked path. The checkpoint itself is an auxiliary index on a fixed matrix, not a new user-visible version.
+
+Our result has three independent ingredients:
+\begin{enumerate}
+\item An online covering theorem for an arbitrarily branching version tree: with scale $h$, all vertices are within $2h-1$ parent edges of a marked ancestor, and at most $T/h$ nonroot marks ever appear after $T$ insertions.
+\item A rebase theorem for Woodbury corrections: when an ancestor is retroactively marked, a descendant's small inverse can be converted to the new base by taking its trailing principal block. This is essential for updates from old handles; merely bounding the distance to a checkpoint would not suffice.
+\item A multiscale materialization theorem: the inverse at a checkpoint is represented by a short chain of rectangular factors. Extracting selected rows and columns uses rectangular multiplication, so intermediate checkpoints are much cheaper than dense snapshots.
+\end{enumerate}
+
+\begin{theorem}[Four-scale bound]\label{thm:main}
+Assume that over the working field $\F$, for every fixed $x\ge y\ge z>0$ and $\epsilon>0$, rectangular matrix multiplication admits the arithmetic bound
+\begin{equation}\label{eq:catalog}
+\MM(n^x,n^y,n^z) = O_\epsilon\!\left(n^{x+y+\frac{((x+y)z-xy)_+^2}{4xyz}+\epsilon}\right),
+\end{equation}
+with permutation symmetry of the exponent. Then there is a deterministic fully persistent data structure for the interface in Section~\ref{sec:model}, initialized in $O_\epsilon(n^{9/4+\epsilon})$ field operations, such that
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Operation & Complexity \\
+\midrule
+Single-entry update, any version & $O_\epsilon(n^{21/16+\epsilon})$ amortized \\
+Inverse entry, any version & $O(n^{21/16})$ worst case \\
+Determinant, any version & $O(1)$ worst case \\
+Retained space after $T$ accepted updates & $O(n^2+Tn^{6/5})$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+No future versions or query pairs are known at initialization. The update bound holds over any finite operation sequence including adversarial choices of historical parents, with no bound on the depth or branching factor.
+\end{theorem}
+
+The imported hypothesis is the \emph{upper-bound} part of the rectangular law stated in the local ProveIt paper \cite{Rect}. We do not require its matching lower bounds. The directly inspected OpenAI web entry 107.1 asserts a square bound $9/4$ over $\mathbb C$, not the full all-field rectangular formula \cite{OpenAI}. Accordingly Section~\ref{sec:square} gives a separate result from the weaker square-only assumption and an unconditional Strassen instantiation. All new structural arguments are independent of the correctness of the imported exponents. The main theorem is conditional in exactly the sense requested by the research premise.
+
+\section{Interface, model, and semantics}\label{sec:model}
+Fix a field $\F$, dimension $n$, and an invertible matrix $A_0\in\F^{n\times n}$. An arena owns a growing rooted version tree. A successful operation
+\[
+ \mathsf{add}(v,i,j,\delta)\quad\text{creates }w\text{ with }A_w=A_v+\delta e_i e_j^\top.
+\]
+If the proposed matrix is singular the operation returns failure and publishes no vertex. If $\delta=0$ it returns the original handle. The query operations are $\mathsf{inverseEntry}(v,i,j)=(A_v^{-1})_{ij}$ and $\mathsf{det}(v)=\det A_v$. All handles remain valid, and any handle may be the parent of the next update. There is no merge operation and no modification of the version tree's edges. An optional assignment operation is discussed in Section~\ref{sec:applications}.
+
+We use the unit-cost arithmetic RAM: field operations and random-access operations on a field element or a machine word are charged at unit cost, and words can address the allocated storage. In fixed finite fields one may interpret these as word-RAM bounds with constant-cost field operations (or for growing fields when field operations have the stipulated cost). Over $\mathbb Q$ or $\mathbb R$ they are not bit-complexity or floating-point stability bounds. Counts include writing retained output arrays, reading input entries, following parent pointers, and storing version metadata. Each vertex has a fixed-size array of per-level mark flags and optional checkpoint pointers, separate from its immutable logical record. Parent and checkpoint references can be direct arena pointers, giving constant-time access; no dictionary search is needed. The notation $\MM(a,b,c)$ includes the time for multiplication of an $a\times b$ matrix by a $b\times c$ matrix and ordinary input/output access. All exponents below are for fixed choices of scales, and an arbitrary positive $\epsilon$ absorbs the slack in imported arithmetic exponents. Rectangular dimensions can be rounded up or padded by constant factors. Standard fast inversion and determinant computation by rank-revealing block elimination use $O_\epsilon(n^{\omega+\epsilon})$ field operations when square multiplication has exponent at most $\omega$ \cite{BH}.
+
+The data structure is logically fully persistent, not physically pure: the arena may add a memoized index to an existing historical node. Its matrix, version record, and observations never change. New immutable checkpoints can be shared by later branches; old query representations are not rewritten. The stated bounds assume a sequential arena and no deletion of handles. A concurrent implementation would require synchronization around publication; a reclaiming implementation would require a separate lifetime analysis. ``Retained space'' means persistent records after an operation, not the workspace of a fast multiplication algorithm. We state a separate workspace bound in Section~\ref{sec:complexity}.
+
+\section{An online checkpoint lemma}\label{sec:cover}
+\begin{lemma}[Midpoint covering and disjoint charges]\label{lem:cover}
+For any positive integer $h$, a rooted tree grown by arbitrary leaf insertions can maintain a monotonically increasing set of marked vertices, initially only the root, with the following properties after every insertion:
+\begin{enumerate}
+\item Every vertex has a marked ancestor at distance at most $2h-1$ (distance zero is allowed).
+\item At most one mark is added per insertion, and each added mark is charged to $h$ distinct nonroot vertices. The charge sets are pairwise disjoint. In particular, after $T$ insertions there are at most $\lfloor T/h\rfloor$ nonroot marks.
+\item Discovering the nearest marked ancestor of any old vertex, and deciding whether the new insertion triggers a mark, costs $O(h)$ parent-pointer steps and mark tests.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $w$ be the newly attached leaf and $a$ its nearest marked ancestor before adding a mark. Its parent had distance at most $2h-1$, so $d(a,w)\le 2h$. If $d(a,w)<2h$, do nothing. Otherwise mark the midpoint $m$ at distance $h$ below $a$, and charge to the $h$ vertices strictly below $m$ on the path to $w$ (including $w$). The nearest-mark distance of $w$ is now $h$; distances of all old vertices can only decrease. The path is obtained by a bounded climb, proving the search claim.
+
+Suppose the charge set of a later mark $m'$ intersects the charge set of $m$ at a vertex $x$. Let $a'$ be the nearest marked ancestor of the later triggering leaf before marking. Because $m$ was already marked and is an ancestor of $x$, it is also an ancestor of that leaf. Hence $a'$ is $m$ or a descendant of $m$. As $m'$ is $h$ edges below $a'$, every charged vertex of $m'$ is strictly deeper than $\mathrm{depth}(m)+h$. But every charged vertex of $m$ has depth at most that value. This is impossible. Thus charges are disjoint and there are at most $T/h$ added marks. No assumption about the sequence of parents is used.
+\end{proof}
+
+\paragraph{Why the midpoint matters.} If we mark the triggering leaf instead, a long shared unmarked prefix can be reused by arbitrarily many siblings, invalidating the intended amortized bound. Marking the midpoint covers that shared prefix for future descendants while charging a suffix below the new mark. In a chain, markers eventually appear at roughly $h$-edge intervals. In a star with $h>1$, no nonroot checkpoint is needed. The bound is global over the whole version tree rather than per root-to-leaf path.
+
+\section{Algebra of immutable corrections}\label{sec:algebra}
+Let $a$ be an ancestor of $v$ and suppose the path from $a$ to $v$ consists of $t$ edits $(i_s,j_s,\delta_s)$ in chronological order. Set
+\[
+ U=[e_{i_1}\;\cdots\;e_{i_t}],\qquad V=[\delta_1 e_{j_1}\;\cdots\;\delta_t e_{j_t}],\qquad G=A_a^{-1}.
+\]
+Then $A_v=A_a+UV^\top$ and
+\begin{equation}\label{eq:woodbury}
+ H=I_t+V^\top G U,\qquad
+ A_v^{-1}=G-GUH^{-1}V^\top G,\qquad \det A_v=\det A_a\det H.
+\end{equation}
+These are the Woodbury identity and the matrix determinant lemma. They hold for repeated coordinates, arbitrary nonzero increments, and any characteristic. Since all published matrices are nonsingular, $H$ and every leading principal submatrix of $H$ are nonsingular. This last fact follows by applying the determinant lemma to each prefix of the update path. Empty corrections use the empty identity.
+
+\begin{lemma}[Suffix rebasing]\label{lem:rebase}
+Suppose $a'$ lies on the path from $a$ to $v$, after its first $s$ edits. Let $H$ be as in \eqref{eq:woodbury} and $H'=I_{t-s}+V_2^\top A_{a'}^{-1}U_2$, where subscript $2$ denotes the suffix. Then
+\[
+ H'^{-1}=(H^{-1})_{s+1:t,\,s+1:t}.
+\]
+In particular, given the old small inverse, rebasing requires only extracting a trailing principal submatrix and discarding the corresponding prefix of the edit list.
+\end{lemma}
+\begin{proof}
+Partition $U=[U_1\;U_2]$, $V=[V_1\;V_2]$ and
+\[
+ H=\begin{pmatrix}P&Q\\ R&S\end{pmatrix},\quad P=I_s+V_1^\top G U_1,\quad Q=V_1^\top G U_2,\quad R=V_2^\top G U_1,\quad S=I+V_2^\top G U_2.
+\]
+By the determinant lemma $P$ is invertible. By Woodbury,
+$A_{a'}^{-1}=G-GU_1P^{-1}V_1^\top G$. Hence $H'=S-RP^{-1}Q$. The bottom-right block of $H^{-1}$ is precisely the inverse of that Schur complement, as follows by block Gaussian elimination. The cases $s=0$ and $s=t$ are immediate with the empty matrix convention.
+\end{proof}
+
+\begin{lemma}[Bordering and singularity detection]\label{lem:border}
+Let a local inverse $K=H^{-1}$ for $t$ edits relative to base inverse $G$ be stored. On proposing one further edit $(i,j,\delta)$, define
+\[
+ c_r=\delta_rG_{j_r,i},\qquad d_r=\delta G_{j,i_r},\qquad e=1+\delta G_{j,i},
+ \quad x=Kc,\quad y=d^\top K,\quad \sigma=e-d^\top x.
+\]
+The new matrix is singular if and only if $\sigma=0$. Otherwise the new local inverse and determinant are
+\begin{equation}\label{eq:border}
+ K_+=\begin{pmatrix}K+xy/\sigma&-x/\sigma\\-y/\sigma&1/\sigma\end{pmatrix},\qquad \det A_{\rm new}=\sigma\det A_v.
+\end{equation}
+If an entry of $G$ costs $q_G$, this requires $O((t+1)q_G+(t+1)^2)$ time and $O((t+1)^2)$ new retained elements.
+\end{lemma}
+\begin{proof}
+The new $H$ is $\left(\begin{smallmatrix}H&c\\d^\top&e\end{smallmatrix}\right)$. Its Schur complement is $\sigma$, so its determinant is $\det(H)\sigma$. Equation~\eqref{eq:border} follows from the block inverse formula. Only $2t+1$ entries of $G$ and a constant number of dense small matrix-vector products and outer products are needed. A rejected operation adds no version or checkpoint.
+\end{proof}
+
+\section{The multiscale midpoint inverse forest}\label{sec:algorithm}
+Choose a fixed number $\ell+1$ of marking levels with integer scales
+\[
+ n\ \gtrsim\ h_0\ge h_1\ge\cdots\ge h_\ell\ge 1.
+\]
+Run Lemma~\ref{lem:cover} independently at each scale on the same version tree. At level zero, the root and every later mark store a dense inverse. At each positive level $r$, a mark $m$ stores an immutable triple $(a,L,R)$, where $a$ was the nearest level-$(r-1)$ marked ancestor at construction time and
+\begin{equation}\label{eq:factor}
+ A_m^{-1}=A_a^{-1}-LR,\qquad L\in\F^{n\times t},\quad R\in\F^{t\times n},\qquad t<2h_{r-1}.
+\end{equation}
+The two factors are stored explicitly; the root at every positive level has an empty correction referring to the preceding root. A factor can have rank smaller than $t$; no compression or numerical rank decision is needed. Every reference drops exactly one level, so recursive expansion reaches a dense checkpoint in at most $\ell$ steps, regardless of version depth or later checkpoint insertions. The chain gives an entry of any marked inverse in $O(1+\sum_{r=0}^{\ell-1}h_r)=O(h_0)$ time for fixed $\ell$. Notice the distinction between a checkpoint's immutable base and the current nearest marked ancestor of a node.
+
+\paragraph{Materializing a mark.} For a level-zero mark $m$, use the nearest previous level-zero ancestor (before inserting this new mark), construct $H$ from that dense inverse using the path edits, invert $H$, compute $L=GU$ and $R=H^{-1}V^\top G$, and store the dense $G-LR$. The path has $h_0$ edits by the midpoint rule. At level $r>0$, find $a$ at level $r-1$ and the path of $t<2h_{r-1}$ edits. Let $G=A_a^{-1}$. Expanding its existing factors expresses it as
+\begin{equation}\label{eq:sum}
+ G=C-\sum_{j=1}^{r-1}L_jR_j,
+\end{equation}
+where $C$ is dense and every width is $O(h_0)$. The signs are all minus because each chain edge is a Woodbury correction, even though individual factors need not have positive entries. The crucial operation is to form $GU$ and $V^\top G$ \emph{without forming $G$}. For example,
+\[
+ GU=C U-\sum_j L_j(R_jU),\qquad V^\top G=V^\top C-\sum_j(V^\top L_j)R_j.
+\]
+As $U,V$ have one nonzero per column, the expressions inside the parentheses are column or row gathers, with scalings where needed. The remaining products have dimensions at most $n\times O(h_0)\times O(h_{r-1})$ or their transposes. Construct $H=I+V^\top(GU)$ by gathering rows of $GU$. Then store $L=GU$, $R=H^{-1}(V^\top G)$. Since $t\le O(h_{r-1})\le O(h_0)\le O(n)$, both the inversion of $H$ and the last rectangular multiplication are bounded by the cost of a constant number of the same padded rectangular products (plus the usual exponent slack). This construction proves \eqref{eq:factor}. Storing both factors, rather than just an implicit formula for $GU$, is what makes the next level cheap.
+
+\paragraph{Ordinary version records.} Each successful nonroot version $v$ stores its parent and edit, depth, a finest-level marked ancestor $b_v$, the chronological edits from $b_v$ to $v$, their local inverse $K_v$, and the determinant $D_v$. At creation the path has at most $2h_\ell$ edits, and remains a valid path forever. The root has an empty local inverse. An inverse-entry query uses \eqref{eq:woodbury} with this \emph{stored} base, requiring one base entry and two length-$t$ lists of base entries, followed by a scalar bilinear form with $K_v$. Thus it costs $O(h_0h_\ell+h_\ell^2)=O(h_0h_\ell)$, with no checkpoint publication or amortization. A determinant query simply reads $D_v$.
+
+\paragraph{Update and publication protocol.} To add an edit to $v$, climb to its current nearest finest mark $b$. The recorded mark $b_v$ was marked before and has never been removed, so $b$ lies on the path from $b_v$ to $v$ (possibly at either endpoint). Compute $s=\mathrm{depth}(b)-\mathrm{depth}(b_v)$ and take the suffix of the old edit list and trailing block of $K_v$ by Lemma~\ref{lem:rebase}. Use Lemma~\ref{lem:border} to extend this record relative to $b$. If the edit is singular, return failure. Otherwise allocate a new version with the extended record and determinant. Now process marking levels in increasing order, using the new version as the triggering leaf at each level. Materialize any selected midpoint as described above. The version record can retain its original base even if a new midpoint is added during the same operation. A finer-level mark may use a coarser mark published earlier in the same operation. All marks refer only to accepted versions. The implementation does not depend on prediction of subsequent edits or on how often an earlier parent is reused.
+
+\begin{theorem}[Correctness]\label{thm:correct}
+Every published version record and checkpoint represents the exact matrix specified by its path from the root; every supported query and accepted/rejected update has the specified semantics.
+\end{theorem}
+\begin{proof}
+Induct on operations. Initially all checkpoint records and the version record are correct. The update's newly selected base is an ancestor of the parent, and the suffix identity establishes the exact local representation relative to that base. Bordering detects singularity and constructs the new inverse and determinant correctly. No mark is created for a rejected edit. For an accepted edit, mark discovery satisfies Lemma~\ref{lem:cover}; materializing marks in level order uses only correct existing coarser checkpoint records or earlier level-zero records. Equations~\eqref{eq:woodbury}--\eqref{eq:sum} establish correctness of each new checkpoint. No old version record or old checkpoint is overwritten, and adding a marker cannot invalidate their algebraic identities. The query formulas are therefore exact for every historical handle. This completes the induction.
+\end{proof}
+
+\section{Complexity theorem and optimization}\label{sec:complexity}
+\begin{theorem}[General hierarchy bound]\label{thm:general}
+For fixed $\ell$ and radii $1\le h_\ell\le\cdots\le h_0\le n$ up to constant factors, the data structure has the following bounds, where fast matrix operations are understood with any needed exponent slack:
+\begin{align}
+ U & = O\left(h_0h_\ell+\frac{\MM(n,h_0,n)}{h_0}
+       +\sum_{r=1}^{\ell}\frac{\MM(n,h_0,h_{r-1})}{h_r}\right),\label{eq:update}\\
+ Q & = O(h_0h_\ell),\label{eq:query}\\
+ S(T)& =O\left(n^2+T\left[h_\ell^2+\frac{n^2}{h_0}
+           +\sum_{r=1}^{\ell}\frac{nh_{r-1}}{h_r}\right]\right).\label{eq:space}
+\end{align}
+Here $U$ is amortized time per attempted update, $Q$ is worst-case inverse-entry query time, and $S(T)$ is retained space after $T$ accepted updates. Determinant queries cost $O(1)$.
+\end{theorem}
+\begin{proof}
+Each attempted edit costs $O(h_0h_\ell+h_\ell^2)$ locally, including a possible rebase, copying the local block, and reading the needed base entries. Searching all levels for marker triggers costs $O(\sum h_r)=O(h_0)$ per accepted update. A level-zero mark costs $O(\MM(n,h_0,n))$ to materialize, including the smaller inverse and intermediate products. A level-$r$ mark costs $O(\MM(n,h_0,h_{r-1}))$, by the extraction argument in Section~\ref{sec:algorithm}. One can equivalently include an explicit term for fast square inversion of dimension $O(h_{r-1})$, bounded by the padded shape's exponent. There are at most $T/h_r$ nonroot marks at level $r$ by the disjoint charge lemma. Summing costs proves \eqref{eq:update}, even when the history contains rejected attempts or repeated queries. The query argument was already worst case, not amortized.
+
+Each version consumes $O(h_\ell^2)$ elements and words, including its edit suffix, pointers, and determinant. A level-zero checkpoint consumes $O(n^2)$ elements; a positive-level checkpoint consumes $O(nh_{r-1})$. The root arrays take $O(n^2)$ in total. Summing over marks proves \eqref{eq:space}. All ordinary query workspace is $O(h_\ell^2)$ or less, and temporary arithmetic storage during checkpoint construction can be bounded by its arithmetic time by allocating one cell per intermediate value and freeing the temporary workspace after publication. In particular, a conservative peak-space bound under \eqref{eq:catalog} is $S(T)+O_\epsilon(n^{9/4+\epsilon})$, also covering initialization. We do not need to assume a particular space-efficient fast-multiplication kernel to claim the retained-space bound.
+\end{proof}
+
+For optimization put $h_r=\lceil n^{a_r}\rceil$, $a_0=\mu$, and write $f(x,y,z)$ for the exponent in \eqref{eq:catalog}, symmetrically extended to any permutation. For $1/2\le\mu\le 1$ and $0<a\le\mu$,
+\begin{align}
+ f(1,\mu,1)-\mu &=1+\frac{1}{4\mu},\label{eq:coarse}\\
+ f(1,\mu,a)&=1+\mu+\frac{((1+\mu)a-\mu)_+^2}{4\mu a}.\label{eq:middle}
+\end{align}
+These follow directly from the rectangular law stated in \cite{Rect}. Thus the update exponent is bounded by the maximum of the local/query exponent $\mu+a_\ell$, the coarse term \eqref{eq:coarse}, and the intermediate terms $f(1,\mu,a_{r-1})-a_r$. The retained-space exponent is the maximum of $2a_\ell$, $2-\mu$, and $1+a_{r-1}-a_r$.
+
+\subsection{The four-scale rational solution}
+Use the exact rational scales
+\[
+ (a_0,a_1,a_2,a_3)=\left(\frac45,\frac{13}{20},\frac59,\frac{41}{80}\right).
+\]
+The following table is computed by substitution into \eqref{eq:coarse} and \eqref{eq:middle}. The accompanying script verifies each comparison using rational arithmetic.
+\begin{center}
+\small\begin{tabular}{@{}lrr@{}}
+\toprule
+Term & Time exponent & Retained-space exponent\\
+\midrule
+Dense checkpoint (level 0) & $21/16=1.3125$ & $6/5=1.2000$\\
+First correction (level 1) & $131/100=1.3100$ & $23/20=1.1500$\\
+Second correction (level 2) & $245281/187200<1.311$ & $197/180<1.095$\\
+Third correction (level 3) & $131/100=1.3100$ & $751/720<1.044$\\
+Ordinary update/query & $21/16=1.3125$ & $41/40=1.0250$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The ordinary local square exponent $2a_3=41/40$ is smaller than $a_0+a_3=21/16$. The table and Theorem~\ref{thm:general} prove Theorem~\ref{thm:main}. The retained bound has no $\epsilon$ loss. A rare dense rebuild still has larger worst-case cost; the theorem does not claim worst-case update latency $n^{21/16}$.
+
+\subsection{Two levels: a simpler implementation point}
+With one intermediate correction scale $a_1=\nu$, the exponent becomes
+\[
+ \max\left\{\mu+\nu,\ 1+\frac1{4\mu},\ 1+\mu+\frac{\mu^2}{4}-\nu\right\}.
+\]
+For fixed $\mu\in[1/2,1]$ the first and third expressions balance at $\nu=1/2+\mu^2/8$, when $\nu\le\mu$. Equating the balanced increasing term to the decreasing coarse term yields the unique root in $[1/2,1]$ of
+\[
+ \mu^3+8\mu^2-4\mu-2=0.
+\]
+Numerically, $\mu\approx0.75799680$ and $\nu\approx0.57181989$. The resulting exponent is approximately $1.32981670$; the retained-space exponent is $2-\mu\approx1.24200320$. Simpler rational choices $\mu=3/4$, $\nu=9/16$ give $4/3$. These are proven upper bounds, not lower bounds on all two-level or multi-level algorithms.
+
+\section{Weaker assumptions and comparisons}\label{sec:square}
+\subsection{Only square multiplication is needed for a saving}
+Let square multiplication have exponent at most $w\in[2,3)$. Tiling by $n^\mu\times n^\mu$ squares gives
+\[
+ f(1,\mu,1)\le2+(w-2)\mu,\qquad f(1,\mu,\mu)\le1+(w-1)\mu.
+\]
+Choose two scales $\mu=3/(6-w)$ and $\nu=(1+(w-2)\mu)/2$; they satisfy $0<\nu\le\mu<1$. Substitution into the general hierarchy theorem gives
+\begin{corollary}[Square-only bound]\label{cor:square}
+With only square exponent upper bound $w<3$, a deterministic fully persistent inverse index achieves balanced exponent at most $(3+w)/(6-w)$, up to arbitrary exponent slack, and constant-time determinant queries. In particular, assuming web catalog entry 107.1 over $\mathbb C$, $w=9/4$ gives exponent $7/5$ and retained space $O(n^2+Tn^{6/5})$. Using classical Strassen multiplication ($w=\log_2 7$) unconditionally gives a balanced exponent below $1.82$ over any field.
+\end{corollary}
+\begin{proof}
+The time terms from \eqref{eq:update} are $\mu+\nu$, $2+(w-3)\mu$, and $1+(w-1)\mu-\nu$. By the chosen scales all equal $(3+w)/(6-w)$. For $w=9/4$ the scales are $4/5,3/5$, giving the stated space bound by \eqref{eq:space}. For Strassen the numerical exponent is approximately $1.819$. No rectangular hypothesis beyond square blocking is used.
+\end{proof}
+
+\subsection{Comparison with existing approaches}
+The paper \cite{Rect} gives a single-scale Woodbury update/query exponent $(1+\sqrt3)/2$ under the same rectangular law. We can make that single-scale scheme fully persistent using Lemmas~\ref{lem:cover} and \ref{lem:rebase}; it is precisely Theorem~\ref{thm:general} with $\ell=0$ and $h_0=\lceil n^\mu\rceil$. Its time exponent is $\max\{2\mu,1+1/(4\mu)\}$ and its retained-space exponent is $\max\{2\mu,2-\mu\}$. Balancing gives $\mu=(1+\sqrt3)/4$, and both time and retained-space exponents are $(1+\sqrt3)/2=1.3660254\ldots$. The multiscale version lowers both. The difference in time exponent from the four-scale bound is approximately $0.0535254$; it is a polynomial improvement, not just a logarithmic saving.
+\begin{center}
+\small\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Representation (all versions kept)& Update & Entry query & Added space/accepted edit\\
+\midrule
+Explicit inverse copies & $n^2$ & $1$ & $n^2$\\
+Single-scale midpoint, same law & $n^{1.36603+\epsilon}$ & $n^{1.36603}$ & $n^{1.36603}$\\
+Two-scale midpoint, same law & $n^{1.32982+\epsilon}$ & $n^{1.32982}$ & $n^{1.24201}$\\
+Four-scale midpoint, same law & $n^{21/16+\epsilon}$ & $n^{21/16}$ & $n^{6/5}$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The entries are exponents rounded upward where decimal notation is used; update and added retained space are amortized, entry query is worst case, and all rows support constant-time determinants. Initialization is excluded from added space. An explicit snapshot has a faster individual query; the new method is a tradeoff, not a strict improvement in every cell. The exact one- and two-scale values are given above, and the four-scale fractions are exact for this analysis.
+
+Ephemeral dynamic inverse already has sophisticated multi-level methods \cite{Sankowski,BNS}. Our contribution is not the discovery of Woodbury batching, nor a claim to the best possible ephemeral exponent. Those methods deserve comparison in any eventual publication; here the essential additional requirement is arbitrary online branching, immutable historical queries, and a bound on retained space. General persistence transformations \cite{DSST} for linked data structures do not by themselves supply the needed global amortization for a rebuild on a replayed branch or preserve a dense RAM table's random-access cost without accounting for representation changes. The midpoint lemma supplies this global amortization directly. We do not claim a literature-wide optimality or priority theorem for fully persistent inversion.
+
+The ProveIt package on fully persistent sparse products \cite{Triangle} studies a different task: cross-version dot products and triangle traces via static/offline reductions; its reported online entry queries use preprocessed fixed version histories. This work instead accepts unknown future updates online and maintains inverse/determinant queries. The Anthropic thin-product data structure \cite{Anthropic} is likewise a static preprocessing theorem for arbitrary later entry queries. It is a useful contrast, but its exponent is not used to infer a dynamic theorem here. Durable7 supplies the persistence semantics and design motivation, not an existing matrix-inverse index. Its current catalog was inspected to avoid attributing a nonexistent implementation.
+
+\section{Consequences and deployment boundary}\label{sec:applications}
+\paragraph{Historical adjugate and speculative checks.} The identity
+\[\operatorname{adj}(A_v)_{ij}=\det(A_v)(A_v^{-1})_{ij}\]
+shows that exact adjugate entries cost the same as inverse-entry queries. A hypothetical additive edit is nonsingular iff $1+\delta(A_v^{-1})_{ji}\ne0$, and its determinant (including zero) is obtained by multiplying that expression by the stored determinant. These read-only queries need no new checkpoint. A hypothetical modification on $k$ entries has rank at most $k$. Test it by computing a $k\times k$ determinant from $k^2$ inverse entries. This costs $O(k^2Q+k^{w+\epsilon})$ time. Such a proposal may be singular; no inverse of a singular historical matrix is asserted. This is useful for exploratory algorithms and branching algebraic search.
+
+\paragraph{Assignment and original entries.} A standard immutable point-update segment tree on the $n^2$ flattened coordinates supports $\mathsf{getOriginal}(v,i,j)$ in $O(\log n)$ and retains $O(\log n)$ nodes per assignment. Store its root pointer in each version; a set operation computes the increment from the old value and calls the additive interface. This does not change any polynomial exponents. The reference focuses on additive updates; the optional point-map layer is a standard independent extension.
+
+\paragraph{Durable7 integration.} A candidate collection is an arena plus version handles, with a pure observable API and immutable numeric records. Suggested method names are \texttt{AddEntry}, \texttt{TrySetEntry}, \texttt{InverseEntry}, and \texttt{Determinant}. The arena's mutable checkpoint cache must not be serialized as part of version identity. A successful no-op returns the original handle, failed singular updates are atomic, and historical handles remain readable. Start with one prime-field port and explicit counters for marker creation, retained field elements, local matrix sizes, and base entry evaluations. The existing library is not modified by this research package. Exact fast arithmetic kernels, ownership, reclamation, thread safety, and nine-language parity remain engineering work.
+
+\section{Verification and reproducibility}
+Two Python 3 references are included. \texttt{reference.py} implements two scales with a specialized first factor. \texttt{hierarchy.py} implements an arbitrary fixed hierarchy with explicit left/right factors. Both use tuples for immutable records, modular exact arithmetic over a prime field, and direct matrix multiplication or Gauss--Jordan elimination rather than the asymptotic imported kernels. They model the algebra, marking, and rebasing invariants; they are not performance benchmarks and do not establish the imported multiplication bounds.
+
+\texttt{verify.py} tests chains, stars, combs, random branching, repeated updates from an old handle, singular rejection, zero edits, characteristic two, and equal radii. It independently reconstructs the full matrix of every version and inverts it by pivoted Gauss--Jordan. \texttt{verify\_hierarchy.py} also checks entries of every materialized checkpoint and verifies the four-scale exponents with exact rational arithmetic. The tests compare every coordinate for the tested versions, not just a random sample of coordinates; historical versions are revisited throughout the run and all versions are checked at the end. Each marker's charged nodes are tested for disjointness, the global cardinality bound is checked, and nearest-ancestor radii are sampled after operations. The charge sets in the references are diagnostic instrumentation; the theoretical structure need not store them.
+\begin{center}
+\small\begin{tabular}{@{}lrr@{}}
+\toprule
+Test metric & Two-scale reference & General hierarchy\\
+\midrule
+Accepted nonzero updates & 1,954 & 1,997\\
+Rejected singular edits & 360 & 234\\
+Zero edits & 546 & 319\\
+Exact inverse-entry checks & 212,636 & 267,500\\
+Suffix rebases & 795 & 1,232\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both suites passed. These finite checks are supplementary to the proofs, not substitutes for them; no Lean or Rocq formalization is supplied. Run \texttt{make verify} to reproduce them. See \texttt{sources.md} for source paths and blob identifiers, and the two verification logs for per-case results.
+
+\section{Further research questions}
+\begin{enumerate}
+\item \textbf{Sharper multiscale optimization.} With a fixed coarse scale $\mu$ and target exponent $\tau$, choose successive $a_r$ satisfying $a_r\ge f(1,\mu,a_{r-1})-\tau$, and stop once $a_r\le\tau-\mu$. Characterize the infimum achievable by this recurrence and the number of levels needed for an exponent within $\epsilon$ of it. The rational four-scale solution is a feasible point, not a global optimization certificate.
+\item \textbf{Worst-case update latency.} The disjoint suffix proof gives aggregate credit for a retrospective mark, but does not make the mark's dense inverse available before its publication. Can a hierarchy of provisional factors and scheduled multiplication steps deamortize all branching updates while keeping the stated space?
+\item \textbf{Rank changes.} Extend the interface to singular matrices, rank, or a field-appropriate generalized inverse. The current rebasing proof uses invertible prefix Schur blocks. Rank-changing dynamic methods in the ProveIt catalog suggest avenues, but singular prefixes cannot be handled merely by substituting a pseudoinverse for an inverse.
+\item \textbf{Persistence lower bounds.} Establish a time/retained-space tradeoff for exact historical inverse queries when the next version parent is adaptively chosen. A reduction for an ephemeral single active matrix need not capture the cost of branching histories.
+\item \textbf{Practical kernels.} Compare dense, sparse, and blocked reference implementations, then adapt the levels to measured costs without compromising the branch-safe amortization. Develop formal verification of the midpoint and suffix lemmas and a verified implementation interface.
+\end{enumerate}
+
+\section{Conclusion}
+A dynamic inverse can be made genuinely online and fully persistent without paying for a dense copy or an expensive chronological rebuild at every fork. The two decisive operations are marking a midpoint of a newly exposed path and rebasing a correction by extracting a trailing block of its stored inverse. Multi-level rectangular materialization makes the resulting checkpoints cheaper. Under the catalogued rectangular bounds, a four-scale midpoint inverse forest attains a balanced time exponent $21/16$ and retained-space exponent $6/5$ per accepted version, while determinant queries remain constant time. Even classical multiplication algorithms give a subquadratic fully persistent solution through the same structural theorem. The main limitations are amortized rather than worst-case update latency, the nonsingularity promise for accepted versions, and unestablished literature-wide optimality.
+
+\begin{thebibliography}{99}\small
+\bibitem{Rect} ProveIt, \emph{Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths under $\omega=9/4$}, theorem package, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/exact_rectangular_matrix_exponents/exact_rectangular_matrix_exponents.tex}{Source}. The imported theorem states the assumed rectangular law; the unified balanced proposition gives the balanced formula. We use the stated upper bounds only.
+\bibitem{OpenAI} OpenAI, \emph{An Upper Bound of 9/4 for the Matrix Multiplication Exponent}, October 2, 2026; ProveIt web catalog family 107.1. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/107.1-an-upper-bound-of-9-4-for-the-matrix.md}{Catalog statement}. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026}{Pinned manuscript directory}.
+\bibitem{Triangle} ProveIt, \emph{The static complexity of fully persistent sparse products}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/persistent_triangle_research}{Package}.
+\bibitem{Anthropic} J.~Alman and V.~Vassilevska Williams, \emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs}, arXiv:2610.06783, 2026, as catalogued in ProveIt web A2, AF-F03, AF-F12 and AF-F14. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Statements}.
+\bibitem{Durable} Durable7, \emph{Persistent data structures and authenticated collections}, repository README and proposal index. \href{https://github.com/VladimirReshetnikov/Durable7}{Repository}.
+\bibitem{Sankowski} P.~Sankowski, Dynamic transitive closure via dynamic matrix inverse, FOCS 2004, pp.~509--517.
+\bibitem{BNS} J.~van den Brand, D.~Nanongkai and T.~Saranurak, Dynamic Matrix Inverse: Improved Algorithms and Matching Conditional Lower Bounds, FOCS 2019. \href{https://arxiv.org/abs/1905.05067}{arXiv:1905.05067}.
+\bibitem{DSST} J.~R.~Driscoll, N.~Sarnak, D.~D.~Sleator and R.~E.~Tarjan, Making data structures persistent, \emph{J. Comput. Syst. Sci.} 38 (1989), 86--124. \href{https://doi.org/10.1016/0022-0000(89)90034-2}{DOI}.
+\bibitem{BH} J.~R.~Bunch and J.~E.~Hopcroft, Triangular factorization and inversion by fast matrix multiplication, \emph{Math. Comp.} 28 (1974), 231--236.
+\bibitem{Strassen} V.~Strassen, Gaussian elimination is not optimal, \emph{Numer. Math.} 13 (1969), 354--356.
+\end{thebibliography}
+\end{document}

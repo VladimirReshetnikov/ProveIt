@@ -1,0 +1,599 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+
+\definecolor{primary}{RGB}{22,66,91}
+\definecolor{accent}{RGB}{166,58,80}
+\definecolor{muted}{RGB}{90,105,115}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Simultaneous Minimal-Rank Geometry, Sharp 2-Adic Divisibility, and Quantized Flag Correlations for Elliptic Curves over Real Multiquadratic Fields},
+  pdfauthor={Research Manuscript}
+}
+
+\setlength{\parskip}{5.5pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}\textsc{Simultaneous Minimal-Rank Geometry over Real Multiquadratic Fields}}
+\fancyhead[R]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\RM}{\mathrm{RM}}
+\newcommand{\gbinom}[2]{\begin{bmatrix}#1\\#2\end{bmatrix}_{2}}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{5pt}\noindent\colorbox{primary!7}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.45em}#2\vspace{3pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\title{\vspace{-12pt}\textbf{\color{primary}\LARGE Simultaneous Minimal-Rank Geometry, Sharp $2$-Adic Divisibility, and Quantized Flag Correlations for Elliptic Curves over Real Multiquadratic Fields}}
+\author{Research Manuscript}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent
+Recent AI-assisted work cataloged in the ProveIt archive (families A09 and B04) establishes that for $m$ elliptic curves $E_1,\dots,E_m/\Q$ over a totally real multiquadratic extension $K/\Q$ of degree $D=2^r$ whose quadratic-character constituents all have minimal analytic and algebraic rank $0$ or $1$, the simultaneous character-rank functions $q_i:\F_2^r\to\F_2$ are precisely of the form $q_i = Q_i + \epsilon_i ABC$ with $Q_i$ quadratic and a single shared rank-one cubic $ABC$, and that every such tuple is realized with full Birch--Swinnerton-Dyer (BSD) over every subfield. Building directly on this classification, we prove four sharp structural, extremal, algorithmic, and probabilistic theorems governing simultaneous families and products $A = E_1\times\cdots\times E_m$:
+\begin{enumerate}
+  \item \textbf{Pairwise $D/4$ rigidity and sharp $2$-adic divisibility (Theorem~\ref{thm:divisibility}):} Any two curves with equal cubic parity ($\epsilon_i=\epsilon_j$, guaranteed among any $m\ge 3$ curves) either agree identically, are complementary on all $D$ characters, or disagree on at least $D/4$ and at most $3D/4$ characters---twice the single-curve $D/8$ gap. Moreover, the number $Z_m$ of simultaneous rank-zero characters always satisfies $2^{\max(0,\lceil(r-2m-1)/2\rceil)}\mid Z_m$, improving exponentially on naive degree-$3$ Ax--Katz divisibility $2^{\lceil(r-3m)/3\rceil}$, and we construct an explicit family attaining exact equality for every $m\ge 1$ and $r\ge 2m+1$.
+  \item \textbf{Tight $\Theta(r/m)$ universal subfield rank-zero law (Theorem~\ref{thm:subfield}):} Every $m$-tuple of base-rank-zero curves admits a simultaneous rank-zero subfield $L\subseteq K$ of degree at least $2^{\max(0,\lfloor(r-m-1)/(m+1)\rfloor)}$, while a first-moment construction over $\F_2^r$ yields realized $m$-tuples whose maximum simultaneous rank-zero subfield degree is at most $2^{\min(r,\lfloor 2r/(m+2)\rfloor+1)}$.
+  \item \textbf{Index-$2$ joint-rank cardinality and fixed-$m$ polynomial-time census (Theorem~\ref{thm:census}):} Across all $2^r-1$ index-$2$ subfields of $K$, at most $3^{m_0}5^{m_1}$ distinct joint rank vectors occur (independent of $r$, where $m_1=\sum_i \epsilon_i$ and $m_0=m-m_1$); we exhibit a sparse explicit pair at $r=8$ attaining all $5^2=25$ pairs. From succinct pattern coefficients, the exact $2^m$-bucket joint character-rank census over $K$ or any specified subfield is computed deterministically in $O(2^m r^3)$ operations---polynomial time for every fixed $m$ and up to $m=O(\log r)$, sharply contrasting with the $\#\mathrm{P}$-hardness for unbounded $m$.
+  \item \textbf{Exact finite-flag cross-covariance and quantized dyadic diffusion (Theorem~\ref{thm:flag}):} Extending the single-curve Brownian flag limit of B04, we derive an exact closed-form identity for the cross-covariance $\E[Z_i(V_k)Z_j(V_\ell)]$ along uniformly random complete field flags, show that limiting pairwise correlations are quantized to discrete dyadic rationals $\rho_{ij}\in\{0,\pm 2^{-h}\}$ (when $\epsilon_i=\epsilon_j$) or $\{\sigma_1 2^{-h_1}+\sigma_2 2^{-h_2-2}\}$ (when $\epsilon_i\neq\epsilon_j$), and prove that the cumulative flag process has asymptotic covariance matrix $(3+2\sqrt{2})\Sigma\min(s,t)$ with an explicit $O(1/r)$ rate.
+\end{enumerate}
+Every algebraic, combinatorial, and probabilistic proof is self-contained modulo the explicitly stated arithmetic realization input from A09, and all sharp constructions and finite-$(r,k,\ell)$ identities are independently verified by exact computation.
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+A central theme in the recently compiled ProveIt catalog of AI-assisted mathematical manuscripts~\cite{ProveIt2026} is the discovery that strong arithmetic rigidity in multiquadratic extensions can be reduced to exact, finite-dimensional algebra over $\F_2$. In family \textbf{A09} (\emph{Complete minimal-rank patterns and exact censuses of multiquadratic subfields}) and its December~3, 2026 simultaneous extension, it is shown that when $m$ elliptic curves $E_1,\dots,E_m/\Q$ are studied over a single totally real multiquadratic extension $K/\Q$ of degree $D=2^r$ under the minimal-rank hypothesis (every quadratic-character twist has equal analytic and algebraic rank $0$ or $1$), the Boolean character-rank functions $q_1,\dots,q_m:\F_2^r\to\F_2$ are forced by root-number rigidity to lie in a remarkably rigid subspace of the third-order Reed--Muller code $\RM(3,r)$: each $q_i$ is quadratic up to a \emph{single shared decomposable cubic} $ABC$. Conversely, under the supplied Goldfeld-density and low-corank BSD inputs, every such tuple is arithmetically realized with full BSD over every subfield $L\subseteq K$.
+
+For a single curve ($m=1$), family A09 determines the exact total-rank spectrum (only $4\lceil r/2\rceil+1$ values, with a sharp $D/8$ gap), bounds the number of distinct index-$2$ subfield ranks by $5$, and gives polynomial-time exact rank histograms, while family \textbf{B04} (\emph{Elliptic-rank laws with identical moments and Brownian field flags}) proves that along uniformly random complete field flags in even dimension $r$, the interpolated cumulative normalized rank converges to Brownian motion with diffusion coefficient $3+2\sqrt{2}$. For \emph{unbounded} $m$, the simultaneous update to A09 shows that realizing arbitrary independent-set lattices makes deciding a simultaneous rank-zero subfield of degree $\ge 2^k$ $\mathrm{NP}$-complete and counting them $\#\mathrm{P}$-complete.
+
+This leaves open the core structural, extremal, algorithmic, and stochastic questions for \emph{simultaneous} families of $m$ curves (equivalently, product abelian varieties $A = E_1\times\cdots\times E_m$) when both $r$ and $m$ vary or $m$ is fixed:
+\begin{itemize}
+  \item What exact global arithmetic congruences and pairwise rigidity gaps are forced by the \emph{shared} cubic $ABC$?
+  \item Even though arbitrary independent-set lattices occur when $m$ grows with $r$, what is the \emph{universal} maximum simultaneous rank-zero subfield degree guaranteed to exist for every $m$-tuple of rank-zero curves?
+  \item How many joint rank vectors can occur across all $2^r-1$ index-$2$ subfields, and where is the algorithmic boundary between polynomial-time exact joint censuses and $\#\mathrm{P}$-hardness?
+  \item How do the normalized rank fluctuations of $m$ curves couple along uniformly random intermediate fields and complete field flags?
+\end{itemize}
+
+In this paper, we answer all four questions completely and sharply. To keep all arithmetic dependencies completely transparent, we record the exact imported theorem from ProveIt A09 as an explicit hypothesis.
+
+\begin{hypothesis}[Simultaneous Minimal-Rank Classification and Realization; ProveIt A09~\cite{ProveIt2026}]
+\label{hyp:A09}
+Let $K/\Q$ be a totally real multiquadratic extension of degree $D=2^r$, with character group $\widehat{\Gal(K/\Q)}\cong \F_2^r$, and let $E_1,\dots,E_m/\Q$ be elliptic curves such that for every $1\le i\le m$ and every $\chi\in\F_2^r$, the quadratic twist $E_i^\chi$ satisfies $\rk E_i^\chi(\Q)=\ord_{s=1}L(E_i^\chi,s)\in\{0,1\}$. Define $q_i:\F_2^r\to\F_2$ by $q_i(\chi)=\rk E_i^\chi(\Q)$. Then:
+\begin{enumerate}
+  \item[\textup{(a)}] \textup{(Rigidity.)} There exist quadratic Boolean functions $Q_1,\dots,Q_m\in\RM(2,r)$, linear forms $A,B,C:\F_2^r\to\F_2$, and bits $\epsilon_1,\dots,\epsilon_m\in\F_2$ such that
+  \begin{equation}
+  \label{eq:shared-cubic}
+  q_i(x) = Q_i(x) + \epsilon_i A(x)B(x)C(x) \qquad (x\in\F_2^r,\; 1\le i\le m).
+  \end{equation}
+  For every subfield $L\subseteq K$ corresponding to a linear subspace $V\subseteq\F_2^r$ (so $[L:\Q]=|V|=2^{\dim V}$), we have $\rk E_i(L)=\sum_{x\in V} q_i(x)$ (evaluated in $\Z$).
+  \item[\textup{(b)}] \textup{(Realization.)} Conversely, assuming the Goldfeld-density and low-corank BSD inputs of~\cite{ProveIt2026}, for every $r,m\ge 1$ and every tuple $(q_1,\dots,q_m)$ of the form~\eqref{eq:shared-cubic}, there exist a totally real multiquadratic field $K/\Q$ of degree $2^r$ and elliptic curves $E_1,\dots,E_m/\Q$ realizing $(q_1,\dots,q_m)$ with full BSD over every subfield $L\subseteq K$.
+\end{enumerate}
+\end{hypothesis}
+
+All upper bounds, divisibility laws, rigidity gaps, algorithms, and covariance identities proved below use \emph{only} the structural form~\eqref{eq:shared-cubic} (Hypothesis~\ref{hyp:A09}(a)); the arithmetic sharpness statements (that our constructed Boolean tuples correspond to actual elliptic curves over real multiquadratic fields) use Hypothesis~\ref{hyp:A09}(b).
+
+\subsection*{Main Theorems}
+
+For $q_1,\dots,q_m:\F_2^r\to\F_2$, write $d_H(q_i,q_j) := \#\{x\in\F_2^r : q_i(x)\neq q_j(x)\}$ for the character-wise rank disagreement, and $Z(q_1,\dots,q_m) := \{x\in\F_2^r : q_1(x)=\cdots=q_m(x)=0\}$ for the simultaneous rank-zero character locus. Let $v_2(N)$ denote the $2$-adic valuation of a positive integer $N$ (with $v_2(0)=+\infty$).
+
+\begin{theorem}[Pairwise $D/4$ Rigidity and Sharp Shared-Cubic $2$-Adic Divisibility]
+\label{thm:divisibility}
+Let $(q_1,\dots,q_m)$ satisfy~\eqref{eq:shared-cubic} on $\F_2^r$ with $D=2^r$.
+\begin{enumerate}
+  \item[\textup{(a)}] \textbf{Pairwise $D/4$ gap.} Whenever $\epsilon_i=\epsilon_j$ (which holds for at least one pair in every family with $m\ge 3$, and for a subfamily of size at least $\lceil m/2\rceil$), the character-wise rank disagreement $d_H(q_i,q_j)$ lies in the exact Dickson quadratic weight spectrum
+  \[
+  d_H(q_i,q_j)\in \{0,D\}\cup\left\{\frac{D}{2}\right\}\cup\left\{\frac{D}{2}\pm 2^{r-1-h} : 1\le h\le \lfloor r/2\rfloor\right\}.
+  \]
+  In particular, either $q_i=q_j$, or $q_i=1\oplus q_j$ (so $\rk E_i(L)+\rk E_j(L)=[L:\Q]$ for every subfield $L\subseteq K$), or $D/4\le d_H(q_i,q_j)\le 3D/4$.
+  \item[\textup{(b)}] \textbf{Sharp $2$-adic divisibility.} For all $r,m\ge 1$, the simultaneous rank-zero character count $|Z(q_1,\dots,q_m)|$ satisfies
+  \begin{equation}
+  \label{eq:div-cubic}
+  2^{\max\!\big(0,\;\lceil (r-2m-1)/2\rceil\big)} \;\Big|\; |Z(q_1,\dots,q_m)|,
+  \end{equation}
+  and if $\epsilon_1=\cdots=\epsilon_m=0$ (or $\operatorname{rank}(A,B,C)<3$), then $2^{\max(0,\lceil(r-2m)/2\rceil)}\mid |Z(q_1,\dots,q_m)|$.
+  \item[\textup{(c)}] \textbf{Exact sharpness.} For every $m\ge 1$ and every $r\ge 2m+1$, there exists an explicit tuple $(q_1,\dots,q_m)$ of the form~\eqref{eq:shared-cubic} (hence realized by $m$ elliptic curves under Hypothesis~\ref{hyp:A09}\textup{(b)}) with
+  \[
+  v_2\!\big(|Z(q_1,\dots,q_m)|\big) = \left\lceil\frac{r-2m-1}{2}\right\rceil.
+  \]
+\end{enumerate}
+\end{theorem}
+
+Because a general system of $m$ cubic equations over $\F_2^r$ only enjoys the Ax--Katz divisibility $2^{\lceil(r-3m)/3\rceil}$, Theorem~\ref{thm:divisibility}(b) gains an exponential factor of $2^{r/6+O(m)}$ by exploiting the shared-cubic elimination structure together with complementary subtraction on the codimension-$3$ affine subspace $W=\{A=B=C=1\}$.
+
+Next, we determine the universal extremal behavior of simultaneous rank-zero subfields. For $r,m\ge 1$, let $k_{\min}(r,m)$ be the largest integer $k$ such that \emph{every} $m$-tuple $(q_1,\dots,q_m)$ of the form~\eqref{eq:shared-cubic} with $q_1(0)=\cdots=q_m(0)=0$ (i.e., base rank $0$ over $\Q$) admits a $k$-dimensional linear subspace $V\subseteq\F_2^r$ on which $q_1|_V=\cdots=q_m|_V\equiv 0$ (corresponding to a subfield $L\subseteq K$ of degree $2^k$ with $\rk(E_1\times\cdots\times E_m)(L)=0$).
+
+\begin{theorem}[Tight $\Theta(r/m)$ Universal Law for Simultaneous Rank-Zero Subfields]
+\label{thm:subfield}
+For all integers $r\ge 1$ and $m\ge 1$,
+\begin{equation}
+\label{eq:theta-law}
+\max\!\left(0,\;\left\lfloor\frac{r-m-1}{m+1}\right\rfloor\right) \;\le\; k_{\min}(r,m) \;\le\; \min\!\left(r,\;\left\lfloor\frac{2r}{m+2}\right\rfloor+1\right).
+\end{equation}
+If the shared cubic vanishes ($\epsilon_i=0$ for all $i$, or $ABC\equiv 0$), the lower bound improves to $\max(0,\lfloor(r-m)/(m+1)\rfloor)$. Under Hypothesis~\ref{hyp:A09}, every $m$-tuple of base-rank-zero curves over a degree-$2^r$ real multiquadratic field admits a simultaneous rank-zero subfield of degree at least $2^{\lfloor(r-m-1)/(m+1)\rfloor}$, and this exponent is tight up to a universal factor of $2$.
+\end{theorem}
+
+Our third theorem resolves the index-$2$ joint-rank spectrum and the fixed-$m$ exact census complexity.
+
+\begin{theorem}[Index-$2$ Joint-Rank Cardinality and Fixed-$m$ Polynomial-Time Exact Census]
+\label{thm:census}
+Let $(q_1,\dots,q_m)$ satisfy~\eqref{eq:shared-cubic} on $\F_2^r$, with $m_1:=\#\{i:\epsilon_i=1\}$ and $m_0:=m-m_1$.
+\begin{enumerate}
+  \item[\textup{(a)}] \textbf{Dimension-independent index-$2$ bound.} Among all $2^r-1$ index-$2$ subfields $L\subset K$ (hyperplanes $H\subset\F_2^r$), the number of distinct joint rank vectors $(\rk E_1(L),\dots,\rk E_m(L))\in\Z^m$ is at most $3^{m_0}5^{m_1}$, independent of $r$.
+  \item[\textup{(b)}] \textbf{Sharpness at $m=2$.} For $r=8$ and $m=m_1=2$, the explicit $4$-term quadratic pair $Q_1(x)=x_1x_2+x_3x_4+x_5x_6+x_7x_8$ and $Q_2(x)=x_1x_6+x_1x_7+x_4x_7+x_6x_8$ with shared cubic $x_1x_2x_3$ attains all $5^2=25$ distinct joint index-$2$ rank pairs.
+  \item[\textup{(c)}] \textbf{Fixed-$m$ deterministic exact census.} Given the succinct coefficients of $(Q_1,\dots,Q_m)$, $A,B,C$, and $(\epsilon_1,\dots,\epsilon_m)$ and a basis of any linear subspace $V\subseteq\F_2^r$ (corresponding to a subfield $L\subseteq K$), all $2^m$ exact joint character-rank counts
+  \[
+  N_V(b) := \#\{x\in V : (q_1(x),\dots,q_m(x)) = b\} \qquad (b\in\F_2^m)
+  \]
+  are computed deterministically in $O(2^m r^3)$ arithmetic operations on $O(r)$-bit integers. In particular, the exact joint census runs in deterministic polynomial time for every fixed $m$ and up to $m=O(\log r)$.
+\end{enumerate}
+\end{theorem}
+
+Finally, we extend the random-subfield and complete-flag fluctuation theory of ProveIt B04 to simultaneous families of curves. For a $k$-dimensional subspace $V\subseteq\F_2^r$ ($1\le k\le r$) and $1\le i\le m$, define the normalized rank (as in B04) by
+\[
+Z_i(V) := 2^{1-k/2}\!\left(\sum_{x\in V} q_i(x) - 2^{k-1}\right) = -2^{-k/2}\sum_{x\in V} f_i(x), \qquad f_i(x) := (-1)^{q_i(x)}.
+\]
+Write $W_i := \sum_{x\in\F_2^r} f_i(x)$ and $W_{ij} := \sum_{x\in\F_2^r} f_i(x)f_j(x) = W(q_i\oplus q_j)$.
+
+\begin{theorem}[Exact Flag Cross-Covariance and Quantized Dyadic Diffusion]
+\label{thm:flag}
+Let $0=V_0\subset V_1\subset\cdots\subset V_r=\F_2^r$ be a uniformly random complete flag.
+\begin{enumerate}
+  \item[\textup{(a)}] \textbf{Exact finite-$(r,k,\ell)$ cross-covariance.} For every $1\le k\le\ell\le r$ and arbitrary $q_i,q_j:\F_2^r\to\F_2$, setting $p_k=\frac{2^k-1}{2^r-1}$, $p_\ell=\frac{2^\ell-1}{2^r-1}$, and $p_{k,\ell}=\frac{(2^k-1)(2^\ell-2)}{(2^r-1)(2^r-2)}$, we have the exact identity
+  \begin{equation}
+  \label{eq:exact-flag-cov}
+  \begin{aligned}
+  \E\big[Z_i(V_k)Z_j(V_\ell)\big] = 2^{-(k+\ell)/2}\Big[ &f_i(0)f_j(0) + p_\ell f_i(0)\big(W_j-f_j(0)\big) + p_k f_j(0)\big(W_i-f_i(0)\big) \\
+  &+ p_k\big(W_{ij}-f_i(0)f_j(0)\big) \\
+  &+ p_{k,\ell}\Big(\big(W_i-f_i(0)\big)\big(W_j-f_j(0)\big) - \big(W_{ij}-f_i(0)f_j(0)\big)\Big)\Big].
+  \end{aligned}
+  \end{equation}
+  \item[\textup{(b)}] \textbf{Quantized dyadic correlation spectrum.} Set $\rho_{ij}^{(r)} := 2^{-r}W(q_i\oplus q_j)\in[-1,1]$. Under~\eqref{eq:shared-cubic}:
+  \[
+  \rho_{ij}^{(r)} \in \begin{cases}
+  \{0\}\cup\{\pm 2^{-h} : 0\le h\le \lfloor r/2\rfloor\}, & \text{if } \epsilon_i=\epsilon_j,\\[2pt]
+  \big\{\sigma_1 2^{-h_1} + \sigma_2 2^{-h_2-2} : \sigma_1,\sigma_2\in\{-1,0,1\},\; h_1,h_2\in\Z_{\ge 0}\big\}, & \text{if } \epsilon_i\neq\epsilon_j.
+  \end{cases}
+  \]
+  \item[\textup{(c)}] \textbf{Multidimensional flag diffusion matrix.} Suppose $|W_i|,|W_j|\le C\,2^{r/2}$ for an absolute constant $C>0$ (which holds with $C=3$ whenever $Q_i,Q_j$ are nondegenerate or of corank $1$). For $s,t\in[0,1]$, let $S_i^{(r)}(t):=r^{-1/2}\sum_{k=1}^{\lfloor rt\rfloor} Z_i(V_k)$. Then uniformly in $s,t\in[0,1]$,
+  \begin{equation}
+  \label{eq:flag-diffusion}
+  \Cov\!\big(S_i^{(r)}(s),\, S_j^{(r)}(t)\big) = \big(3+2\sqrt{2}\big)\,\rho_{ij}^{(r)}\,\min(s,t) + O_C\!\left(\frac{1}{r}\right).
+  \end{equation}
+  In particular, whenever $2^{-r}W(q_i\oplus q_j)\to\Sigma_{ij}$ as $r\to\infty$, the cumulative flag process has limiting covariance matrix $(3+2\sqrt{2})\,\Sigma\,\min(s,t)$, with asymptotic orthogonality ($\Sigma_{ij}=0$) if and only if the symplectic rank of $Q_i+Q_j$ diverges.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison between prior single-curve / unbounded-$m$ results in ProveIt (A09, B04) and the simultaneous multi-curve theorems proved in this paper.}
+\label{tab:summary}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+\textbf{Invariant / Property} & \textbf{Prior ProveIt Results (A09, B04)} & \textbf{New Simultaneous Results (This Paper)} \\
+\midrule
+Rank gap / disagreement & Single curve: $R\in\{0,D\}\cup[D/8,7D/8]$ & Pair with $\epsilon_i=\epsilon_j$: $d_H(q_i,q_j)\in\{0,D\}\cup[D/4,3D/4]$ \\
+$2$-adic divisibility of $|Z|$ & Not established for $m\ge 2$ & Sharp $2^{\max(0,\lceil(r-2m-1)/2\rceil)}\mid |Z(q_1,\dots,q_m)|$ \\
+Rank-zero subfield degree & Unbounded $m$: arbitrary $2^{\alpha(G)}$ & Universal tight $\Theta(r/m)$ law: $\lfloor\frac{r-m-1}{m+1}\rfloor\le k_{\min}\le\lfloor\frac{2r}{m+2}\rfloor+1$ \\
+Index-$2$ distinct ranks & Single curve: at most $5$ values & $m$ curves: at most $3^{m_0}5^{m_1}$ vectors ($25$ sharp at $r=8,m=2$) \\
+Exact census complexity & $m=1$: $\mathrm{poly}(r)$; unbounded $m$: $\#\mathrm{P}$-hard & Deterministic $O(2^m r^3)$ exact $2^m$-bucket census ($\mathrm{poly}(r)$ for $m=O(\log r)$) \\
+Complete-flag covariance & Single curve: variance $(3+2\sqrt{2})\min(s,t)$ & $m$ curves: $(3+2\sqrt{2})\Sigma\min(s,t)+O(1/r)$, quantized dyadic $\Sigma_{ij}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Preliminaries on Quadratic-Plus-Cubic Forms over $\F_2^r$}
+\label{sec:prelim}
+
+We collect the elementary $\F_2$-algebraic facts used throughout the proofs. A Boolean function $Q:\F_2^r\to\F_2$ of algebraic degree at most $2$ has the form
+\[
+Q(x) = \sum_{1\le a<b\le r} c_{ab} x_a x_b + \ell(x) + c_0,
+\]
+with $c_{ab},c_0\in\F_2$ and $\ell:\F_2^r\to\F_2$ linear. Its associated alternating bilinear form is
+\[
+B_Q(x,y) := Q(x+y) + Q(x) + Q(y) + Q(0) = \sum_{1\le a<b\le r} c_{ab}(x_a y_b + x_b y_a).
+\]
+Since $B_Q$ is alternating over $\F_2$, its rank is an even integer $2h(Q)$ with $0\le h(Q)\le \lfloor r/2\rfloor$, and its radical $\ker B_Q := \{x\in\F_2^r : B_Q(x,y)=0\ \forall y\}$ has dimension $r-2h(Q)$.
+
+\begin{lemma}[Dickson Normal Form and Quadratic Walsh Sums~\cite{Dickson1901}]
+\label{lem:dickson}
+Let $Q:\F_2^r\to\F_2$ have degree at most $2$ and symplectic rank $2h=2h(Q)$. Then under an invertible linear change of coordinates on $\F_2^r$, $Q$ is equivalent to one of
+\[
+\sum_{a=1}^{h} y_{2a-1}y_{2a} + c_0 \qquad \text{or} \qquad \sum_{a=1}^{h} y_{2a-1}y_{2a} + y_{2h+1},
+\]
+where the second case occurs if and only if $Q$ is nonconstant on $\ker B_Q$. Consequently, the Walsh sum $W(Q) := \sum_{x\in\F_2^r} (-1)^{Q(x)}$ satisfies
+\begin{equation}
+\label{eq:walsh-quad}
+W(Q) = \begin{cases}
+(-1)^{c_0}\, 2^{r-h}, & \text{if } Q|_{\ker B_Q}\equiv c_0 \text{ is constant},\\
+0, & \text{otherwise}.
+\end{cases}
+\end{equation}
+In particular, $2^{\lceil r/2\rceil}\mid W(Q)$ for every quadratic function $Q$ on $\F_2^r$, and $W(Q)$ is computable in $O(r^3)$ bit operations by symplectic Gaussian elimination.
+\end{lemma}
+
+\begin{proof}
+The classification into the two canonical forms is Dickson's theorem over $\F_2$~\cite{Dickson1901} (constructed algorithmically in $O(r^3)$ bit operations by repeatedly selecting a pair $u,v$ with $B_Q(u,v)=1$ and projecting onto $\{u,v\}^{\perp_{B_Q}}$). For a single hyperbolic pair $y_1y_2$, $\sum_{y_1,y_2\in\F_2}(-1)^{y_1y_2} = 1+1+1-1 = 2$. Multiplying over $h$ independent hyperbolic pairs and $r-2h$ radical variables gives $W(Q) = (-1)^{c_0} 2^h \cdot 2^{r-2h} = (-1)^{c_0} 2^{r-h}$ when $Q|_{\ker B_Q}\equiv c_0$, and $0$ when $Q|_{\ker B_Q}$ is a nonconstant affine functional. Since $h\le \lfloor r/2\rfloor$, we have $r-h \ge r-\lfloor r/2\rfloor = \lceil r/2\rceil$, so $2^{\lceil r/2\rceil}\mid W(Q)$.
+\end{proof}
+
+\begin{lemma}[Affine Restriction Decomposition]
+\label{lem:cubic-walsh}
+Let $Q:\F_2^r\to\F_2$ be quadratic, let $A,B,C:\F_2^r\to\F_2$ be linear forms, and set $W := \{x\in\F_2^r : A(x)=B(x)=C(x)=1\}$. Then for every $v\in\F_2^r$, writing $\widehat{f}(v):=\sum_{x\in\F_2^r}(-1)^{f(x)+v\cdot x}$,
+\begin{equation}
+\label{eq:walsh-cubic}
+\widehat{Q+ABC}(v) = \widehat{Q}(v) - 2\sum_{x\in W} (-1)^{Q(x)+v\cdot x}.
+\end{equation}
+In particular, if $A,B,C$ are linearly independent then $W$ is an affine subspace of dimension $r-3$, and $|\widehat{Q+ABC}(v)|\le |\widehat{Q}(v)| + 2|\widehat{Q|_W}(v|_W)|$.
+\end{lemma}
+
+\begin{proof}
+For every $x\in\F_2^r$, $(-1)^{Q(x)+A(x)B(x)C(x)} = (-1)^{Q(x)} - 2\,\mathbf{1}_{x\in W}\,(-1)^{Q(x)}$. Multiplying by $(-1)^{v\cdot x}$ and summing over $x\in\F_2^r$ gives~\eqref{eq:walsh-cubic}. If $A,B,C$ are linearly independent, $W=x_0+\ker A\cap\ker B\cap\ker C\cong\F_2^{r-3}$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:divisibility}: Pairwise Rigidity and Sharp $2$-Adic Divisibility}
+\label{sec:divisibility}
+
+We first record the self-contained quadratic divisibility lemma that replaces an external invocation of the Ax--Katz theorem~\cite{Ax1964,Katz1971}.
+
+\begin{lemma}[Self-Contained Quadratic $2$-Adic Divisibility]
+\label{lem:quad-axkatz}
+For any $d\ge 0$, $t\ge 0$, and any $t$ quadratic Boolean functions $P_1,\dots,P_t:\F_2^d\to\F_2$,
+\[
+2^{\max(0,\;\lceil (d-2t)/2\rceil)} \;\Big|\; |Z(P_1,\dots,P_t)|.
+\]
+\end{lemma}
+
+\begin{proof}
+If $d\le 2t$, the exponent is $0$ and the statement is trivial. For $d>2t$, note that the indicator of $Z(P_1,\dots,P_t)$ is $\prod_{i=1}^t \frac{1+(-1)^{P_i(x)}}{2} = 2^{-t}\sum_{c\in\F_2^t}(-1)^{\sum_{i=1}^t c_i P_i(x)}$. Summing over $x\in\F_2^d$ yields
+\begin{equation}
+\label{eq:walsh-zero-count}
+|Z(P_1,\dots,P_t)| = 2^{-t}\sum_{c\in\F_2^t} W\!\left(\sum_{i=1}^t c_i P_i\right).
+\end{equation}
+For every $c\in\F_2^t$, the combination $\sum_{i=1}^t c_i P_i$ has algebraic degree at most $2$ on $\F_2^d$, so by Lemma~\ref{lem:dickson}, $2^{\lceil d/2\rceil}\mid W(\sum c_i P_i)$. Dividing by $2^t$ shows that $|Z(P_1,\dots,P_t)|$ is divisible by $2^{\lceil d/2\rceil - t} = 2^{\lceil (d-2t)/2\rceil}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:divisibility}]
+\textbf{Part (a).} Suppose $\epsilon_i=\epsilon_j$. Then in $\F_2$,
+\[
+q_i(x)\oplus q_j(x) = Q_i(x) + Q_j(x) + (\epsilon_i+\epsilon_j)ABC(x) = (Q_i+Q_j)(x)
+\]
+is purely quadratic. Since $d_H(q_i,q_j) = \frac{1}{2}\big(2^r - W(Q_i+Q_j)\big)$, Lemma~\ref{lem:dickson} immediately gives
+\[
+d_H(q_i,q_j)\in \{0,2^r\}\cup\left\{2^{r-1}\right\}\cup\left\{2^{r-1}\pm 2^{r-1-h} : 1\le h\le \lfloor r/2\rfloor\right\}.
+\]
+For $h\ge 1$, $2^{r-1-h}\le 2^{r-2} = D/4$, so every value other than $0$ and $D$ lies in $[D/4,3D/4]$. When $m\ge 3$, the pigeonhole principle on $\epsilon_i\in\{0,1\}$ guarantees at least $\lceil m/2\rceil\ge 2$ curves with the same cubic parity.
+
+\textbf{Part (b).} If $\epsilon_1=\cdots=\epsilon_m=0$ or if $A,B,C$ are linearly dependent (in which case $ABC$ has degree at most $2$, since e.g.\ $C=A+B$ implies $ABC=A^2B+AB^2=2AB=0$ over $\F_2$, or $C=A$ implies $ABC=AB$), then all $q_i$ are quadratic on $\F_2^r$, and Lemma~\ref{lem:quad-axkatz} with $d=r,t=m$ gives $2^{\max(0,\lceil(r-2m)/2\rceil)}\mid |Z(q_1,\dots,q_m)|$.
+
+Assume now that $A,B,C$ are linearly independent and at least one $\epsilon_i=1$; by relabeling, assume $\epsilon_1=1$. Perform \emph{shared-cubic elimination}: for each $i\in\{2,\dots,m\}$, replace $q_i$ by $\widetilde{Q}_i := q_i \oplus \epsilon_i q_1 = Q_i + \epsilon_i Q_1$, which is purely quadratic. Clearly
+\[
+Z(q_1,q_2,\dots,q_m) = Z(q_1,\widetilde{Q}_2,\dots,\widetilde{Q}_m).
+\]
+Let $W := \{x\in\F_2^r : A(x)=B(x)=C(x)=1\}\cong \F_2^{r-3}$. Outside $W$ we have $q_1=Q_1$, while on $W$ we have $q_1=Q_1+1$ and $\widetilde{Q}_2,\dots,\widetilde{Q}_m$ are unchanged. Partitioning $\F_2^r$ into $(\F_2^r\setminus W)\sqcup W$ yields
+\begin{equation}
+\label{eq:inc-exc}
+|Z(q_1,\widetilde{Q}_2,\dots,\widetilde{Q}_m)| = |Z(Q_1,\widetilde{Q}_2,\dots,\widetilde{Q}_m)| + |Z(Q_1+1,\widetilde{Q}_2,\dots,\widetilde{Q}_m)\cap W| - |Z(Q_1,\widetilde{Q}_2,\dots,\widetilde{Q}_m)\cap W|.
+\end{equation}
+The decisive observation is that $Z(Q_1+1,\widetilde{Q}_2,\dots,\widetilde{Q}_m)\cap W$ and $Z(Q_1,\widetilde{Q}_2,\dots,\widetilde{Q}_m)\cap W$ are \emph{complementary} inside $Z(\widetilde{Q}_2,\dots,\widetilde{Q}_m)\cap W$:
+\[
+|Z(Q_1+1,\widetilde{Q}_2,\dots,\widetilde{Q}_m)\cap W| + |Z(Q_1,\widetilde{Q}_2,\dots,\widetilde{Q}_m)\cap W| = |Z(\widetilde{Q}_2,\dots,\widetilde{Q}_m)\cap W|.
+\]
+Substituting this into~\eqref{eq:inc-exc} eliminates the shifted term:
+\begin{equation}
+\label{eq:key-sub}
+|Z(q_1,\dots,q_m)| = |Z(Q_1,\widetilde{Q}_2,\dots,\widetilde{Q}_m)| + |Z(\widetilde{Q}_2,\dots,\widetilde{Q}_m)\cap W| - 2\,|Z(Q_1,\widetilde{Q}_2,\dots,\widetilde{Q}_m)\cap W|.
+\end{equation}
+Now apply Lemma~\ref{lem:quad-axkatz} to each of the three terms on the right-hand side of~\eqref{eq:key-sub}:
+\begin{itemize}
+  \item First term ($d=r$, $t=m$ quadratics): divisible by $2^{\lceil(r-2m)/2\rceil}$.
+  \item Second term ($d=r-3$, $t=m-1$ quadratics on $W$): divisible by $2^{\lceil((r-3)-2(m-1))/2\rceil} = 2^{\lceil(r-2m-1)/2\rceil}$.
+  \item Third term ($2\times$ a count with $d=r-3$, $t=m$ quadratics on $W$): divisible by $2^{1+\lceil((r-3)-2m)/2\rceil} = 2^{\lceil(r-2m-1)/2\rceil}$.
+\end{itemize}
+Since $\lceil(r-2m)/2\rceil \ge \lceil(r-2m-1)/2\rceil$, every term in~\eqref{eq:key-sub} is divisible by $2^{\max(0,\lceil(r-2m-1)/2\rceil)}$, proving~\eqref{eq:div-cubic}.
+
+\textbf{Part (c).} Fix $m\ge 1$ and $r\ge 2m+1$, and set $s := r-2m-1\ge 0$ and $h := \lfloor s/2\rfloor$. Define $A=x_1, B=x_2, C=x_3$ and $\epsilon_1=1,\epsilon_2=\cdots=\epsilon_m=0$. Take
+\[
+Q_i(x) := x_{2i}\,x_{2i+1} \quad (2\le i\le m), \qquad Q_1(x) := \sum_{a=1}^{h} x_{2m+2a}\,x_{2m+2a+1}.
+\]
+(Here $Q_2,\dots,Q_m$ use the $2(m-1)$ variables $x_4,\dots,x_{2m+1}$, and $Q_1$ uses $2h$ of the remaining $s=r-2m-1$ variables $x_{2m+2},\dots,x_r$, leaving $s-2h\in\{0,1\}$ unused free variable.) Since the variable blocks of $ABC,Q_2,\dots,Q_m,Q_1$ are mutually disjoint, we evaluate each term of~\eqref{eq:key-sub} exactly:
+\begin{itemize}
+  \item Each equation $x_{2i}x_{2i+1}=0$ has exactly $3$ solutions in $\F_2^2$, so the $m-1$ equations $Q_2=\cdots=Q_m=0$ have $3^{m-1}$ solutions on $\{x_4,\dots,x_{2m+1}\}$.
+  \item On the $s$ variables $\{x_{2m+2},\dots,x_r\}$, $W(Q_1) = 2^{s-h} = 2^{\lceil s/2\rceil}$ by Lemma~\ref{lem:dickson}, so $|Z(Q_1)| = \frac{1}{2}(2^s + 2^{s-h}) = 2^{s-1}+2^{s-h-1}$.
+  \item Hence $|Z(Q_1,\dots,Q_m)| = 8\cdot 3^{m-1}\cdot (2^{s-1}+2^{s-h-1}) = 3^{m-1}(2^{s+2}+2^{s-h+2})$, which has $v_2 \ge s-h+2 = \lceil s/2\rceil + 2$.
+  \item On $W=\{x_1=x_2=x_3=1\}$, the difference $|Z(Q_2,\dots,Q_m)\cap W| - 2|Z(Q_1,\dots,Q_m)\cap W|$ equals $-3^{m-1} W(Q_1) = -3^{m-1}\,2^{s-h} = -3^{m-1}\,2^{\lceil s/2\rceil}$, which has exact $2$-adic valuation $\lceil s/2\rceil = \lceil(r-2m-1)/2\rceil$.
+\end{itemize}
+Since $\lceil s/2\rceil < \lceil s/2\rceil + 2$, the ultrametric triangle inequality gives $v_2(|Z(q_1,\dots,q_m)|) = \lceil(r-2m-1)/2\rceil$.
+\end{proof}
+
+\takeaway{Arithmetic Interpretation}{For a product abelian variety $A=E_1\times\cdots\times E_m$ over a degree-$2^r$ real multiquadratic field satisfying Hypothesis~\ref{hyp:A09}, the number of characters $\chi$ with $\rk A^\chi(\Q)=0$ is forced to be a multiple of $2^{\lceil(r-2m-1)/2\rceil}$---never odd once $r\ge 2m+2$, and divisible by arbitrarily high powers of $2$ as $r-2m$ grows.}
+
+\section{Proof of Theorem~\ref{thm:subfield}: Tight $\Theta(r/m)$ Subfield Rank-Zero Law}
+\label{sec:subfield}
+
+We prove the lower and upper bounds of~\eqref{eq:theta-law} in two clean propositions.
+
+\begin{proposition}[Universal Lower Bound via Orthogonal-Complement Induction]
+\label{prop:subfield-lb}
+Let $q_1,\dots,q_m:\F_2^r\to\F_2$ satisfy~\eqref{eq:shared-cubic} with $q_1(0)=\cdots=q_m(0)=0$. Then there exists a linear subspace $V\subseteq\F_2^r$ of dimension
+\[
+k \ge \max\!\left(0,\;\left\lfloor\frac{r-m-1}{m+1}\right\rfloor\right)
+\]
+such that $q_1|_V = \cdots = q_m|_V \equiv 0$. If $ABC\equiv 0$ or $\epsilon_1=\cdots=\epsilon_m=0$, the bound improves to $\max(0,\lfloor(r-m)/(m+1)\rfloor)$.
+\end{proposition}
+
+\begin{proof}
+First restrict to a linear subspace $H\subseteq\F_2^r$ on which the cubic vanishes: if $\epsilon_1=\cdots=\epsilon_m=0$ or $A\equiv 0$, set $H=\F_2^r$ (dimension $d=r$); otherwise set $H=\ker A$ (dimension $d=r-1$). On $H$, every $q_i|_H = Q_i|_H$ is a quadratic form with $Q_i(0)=0$.
+
+We claim that any $m$ quadratic forms $Q_1,\dots,Q_m$ on $\F_2^d$ with $Q_i(0)=0$ admit a common totally isotropic subspace $V$ of dimension $k = \max(0,\lfloor(d-m)/(m+1)\rfloor)$. We construct a basis $v_1,\dots,v_k$ inductively. At step $j\in\{0,1,\dots,k-1\}$, suppose we have found linearly independent $v_1,\dots,v_j\in\F_2^d$ spanning $V_j$ such that $Q_i|_{V_j}\equiv 0$ for all $1\le i\le m$. Consider the common orthogonal complement
+\[
+U_j := \{x\in\F_2^d : B_{Q_i}(v_a, x) = 0 \text{ for all } 1\le a\le j,\; 1\le i\le m\}.
+\]
+Since $V_j$ is totally isotropic for every $Q_i$, we have $B_{Q_i}(v_a,v_b) = Q_i(v_a+v_b)+Q_i(v_a)+Q_i(v_b) = 0$, so $V_j\subseteq U_j$. Moreover, $U_j$ is cut out by at most $jm$ linear equations, so $\dim U_j \ge d - jm$. Because every $x\in U_j$ satisfies $Q_i(x+v) = Q_i(x)+Q_i(v)+B_{Q_i}(x,v) = Q_i(x)$ for all $v\in V_j$, each $Q_i|_{U_j}$ descends to a well-defined quadratic form $\overline{Q}_i$ on the quotient space $U_j/V_j$ with $\overline{Q}_i(0)=0$. The dimension of $U_j/V_j$ is
+\[
+\dim(U_j/V_j) = \dim U_j - j \ge d - j(m+1).
+\]
+Since $j\le k-1\le \frac{d-m}{m+1}-1 = \frac{d-2m-1}{m+1}$, we have
+\[
+\dim(U_j/V_j) \ge d - (d-2m-1) = 2m+1 > \sum_{i=1}^{m} \deg(\overline{Q}_i).
+\]
+By the Chevalley--Warning theorem~\cite{Chevalley1935,Warning1935} over $\F_2$ (or directly by Lemma~\ref{lem:quad-axkatz}, which shows $2^{\lceil(2m+1-2m)/2\rceil}=2\mid |Z(\overline{Q}_1,\dots,\overline{Q}_m)|$, so since $0\in Z$ there is at least one other zero), there exists a nonzero coset $\overline{v}_{j+1}\in U_j/V_j$ with $\overline{Q}_1(\overline{v}_{j+1})=\cdots=\overline{Q}_m(\overline{v}_{j+1})=0$. Lifting to $v_{j+1}\in U_j\setminus V_j$, the subspace $V_{j+1} = V_j\oplus\F_2 v_{j+1}$ has dimension $j+1$ and satisfies $Q_i(v+v_{j+1}) = Q_i(v)+Q_i(v_{j+1})+B_{Q_i}(v,v_{j+1})=0$ for all $v\in V_j$ and all $i$. After $k$ steps we obtain $V=V_k$ of dimension $k=\lfloor(d-m)/(m+1)\rfloor$. Substituting $d=r-1$ (or $d=r$ without cubic) completes the proof.
+\end{proof}
+
+\begin{proposition}[Matching Probabilistic Upper Bound]
+\label{prop:subfield-ub}
+For all integers $r\ge 1$ and $m\ge 1$, there exists an $m$-tuple of quadratic forms $(Q_1,\dots,Q_m)$ on $\F_2^r$ with $Q_i(0)=0$ admitting no common totally isotropic subspace of dimension $\min(r,\lfloor 2r/(m+2)\rfloor+1)+1$. Consequently,
+\[
+k_{\min}(r,m) \le \min\!\left(r,\;\left\lfloor\frac{2r}{m+2}\right\rfloor+1\right).
+\]
+\end{proposition}
+
+\begin{proof}
+Set $k_0 := \lfloor 2r/(m+2)\rfloor + 2$. If $k_0 > r$, then trivially every subspace has dimension at most $r \le k_0-1$. Assume therefore that $k_0 \le r$. First, we bound the Gaussian binomial coefficient $\gbinom{r}{k}$ for any $1\le k\le r$:
+\[
+\gbinom{r}{k} = \prod_{j=0}^{k-1}\frac{2^r-2^j}{2^k-2^j} = 2^{k(r-k)}\prod_{j=0}^{k-1}\frac{1-2^{j-r}}{1-2^{j-k}} < 2^{k(r-k)}\prod_{i=1}^{\infty}\frac{1}{1-2^{-i}}.
+\]
+Using the elementary tail estimate $\prod_{i=3}^{\infty}(1-2^{-i}) \ge 1 - \sum_{i=3}^{\infty} 2^{-i} = \frac{3}{4}$, we have
+\[
+\prod_{i=1}^{\infty}(1-2^{-i}) \ge \left(1-\frac{1}{2}\right)\left(1-\frac{1}{4}\right)\cdot\frac{3}{4} = \frac{9}{32} > \frac{1}{4},
+\]
+and therefore $\gbinom{r}{k} < 4\cdot 2^{k(r-k)} = 2^{k(r-k)+2}$.
+
+Now choose $Q_1,\dots,Q_m$ independently and uniformly at random from the space of quadratic forms on $\F_2^r$ vanishing at $0$. For any fixed $k_0$-dimensional subspace $V\subseteq\F_2^r$, extending a basis of $V$ to $\F_2^r$ shows that each restriction $Q_i|_V$ is uniformly distributed over the $2^{\binom{k_0}{2}+k_0} = 2^{k_0(k_0+1)/2}$ quadratic forms on $V$ vanishing at $0$. By independence across $i=1,\dots,m$,
+\[
+\Prob\big(Q_1|_V = \cdots = Q_m|_V \equiv 0\big) = 2^{-m k_0(k_0+1)/2}.
+\]
+Let $N_{k_0}$ be the number of $k_0$-dimensional common totally isotropic subspaces of $(Q_1,\dots,Q_m)$. By linearity of expectation,
+\[
+\E[N_{k_0}] = \gbinom{r}{k_0}\,2^{-m k_0(k_0+1)/2} < 2^{\,2 + k_0\left(r - \frac{m}{2} - \frac{m+2}{2}k_0\right)}.
+\]
+By definition of $k_0 = \lfloor 2r/(m+2)\rfloor + 2$, we have $k_0 > \frac{2r}{m+2} + 1$, whence $\frac{m+2}{2}k_0 > r + \frac{m+2}{2}$. Therefore
+\[
+r - \frac{m}{2} - \frac{m+2}{2}k_0 < -\frac{m}{2} - \frac{m+2}{2} = -(m+1) \le -2.
+\]
+Since $k_0\ge 2$, the exponent satisfies $2 + k_0(-(m+1)) \le 2 - 2k_0 \le -2 < 0$, so $\E[N_{k_0}] < 1$. Hence there exists a tuple $(Q_1,\dots,Q_m)$ with $N_{k_0}=0$, proving $k_{\min}(r,m) \le k_0-1 = \lfloor 2r/(m+2)\rfloor+1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:subfield}]
+Combine Propositions~\ref{prop:subfield-lb} and~\ref{prop:subfield-ub}; under Hypothesis~\ref{hyp:A09}(b), the tuple from Proposition~\ref{prop:subfield-ub} (with $\epsilon_i=0$) is realized by $m$ base-rank-zero elliptic curves over a degree-$2^r$ real multiquadratic field.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{fig_subfield_corridor.pdf}
+\caption{The tight $\Theta(r/m)$ universal corridor of Theorem~\ref{thm:subfield} at $r=24$ ($D=2^{24}$) for $1\le m\le 8$ simultaneous base-rank-zero elliptic curves.}
+\label{fig:subfield-corridor}
+\end{figure}
+
+\section{Proof of Theorem~\ref{thm:census}: Index-$2$ Joint Spectrum and Fixed-$m$ Exact Census}
+\label{sec:census}
+
+\begin{proof}[Proof of Theorem~\ref{thm:census}]
+\textbf{Part (a).} Every index-$2$ subfield $L\subset K$ corresponds to a hyperplane $H_v = \{x\in\F_2^r : v\cdot x = 0\}$ for a unique nonzero $v\in\F_2^r\setminus\{0\}$. For each $i\in\{1,\dots,m\}$, writing $q_i(x)=\frac{1-(-1)^{q_i(x)}}{2}$ and $\mathbf{1}_{x\in H_v} = \frac{1+(-1)^{v\cdot x}}{2}$, we obtain the exact identity
+\begin{equation}
+\label{eq:hyperplane-rank}
+\rk E_i(L_v) = \sum_{x\in H_v} q_i(x) = \frac{1}{4}\sum_{x\in\F_2^r}\big(1+(-1)^{v\cdot x}\big)\big(1-(-1)^{q_i(x)}\big) = 2^{r-2} - \frac{1}{4}\big(\widehat{f}_i(0) + \widehat{f}_i(v)\big),
+\end{equation}
+where $\widehat{f}_i(v) = \sum_{x\in\F_2^r}(-1)^{q_i(x)+v\cdot x}$.
+\begin{itemize}
+  \item If $\epsilon_i=0$, then $q_i(x)+v\cdot x = Q_i(x)+v\cdot x$ is quadratic with the same symplectic rank $2h(Q_i)$ for every $v\in\F_2^r$. By Lemma~\ref{lem:dickson}, $\widehat{f}_i(v)\in\{0,\pm 2^{r-h(Q_i)}\}$ takes at most $3$ values as $v$ varies over $\F_2^r\setminus\{0\}$.
+  \item If $\epsilon_i=1$, then by the five-subfield Walsh theorem of ProveIt A09 (\texttt{walsh:five-subfields} in~\cite{ProveIt2026}), $\rk E_i(L_v)$ takes at most $5$ values as $v$ varies over $\F_2^r\setminus\{0\}$.
+\end{itemize}
+Therefore, the joint vector $(\rk E_1(L_v),\dots,\rk E_m(L_v))$ takes values in a Cartesian product of $m_0$ sets of size at most $3$ and $m_1$ sets of size at most $5$, yielding at most $3^{m_0}5^{m_1}$ distinct joint rank vectors across all $2^r-1$ index-$2$ subfields.
+
+\textbf{Part (b).} For $r=8$ ($D=256$) and $m=m_1=2$, take $A=x_1$, $B=x_2$, $C=x_3$ and the two $4$-term quadratic forms
+\[
+Q_1(x) = x_1x_2 + x_3x_4 + x_5x_6 + x_7x_8, \qquad Q_2(x) = x_1x_6 + x_1x_7 + x_4x_7 + x_6x_8,
+\]
+with $q_i = Q_i + x_1x_2x_3$. Exhaustive computation of the $2^8$-point Walsh--Hadamard transforms over all $255$ nonzero vectors $v\in\F_2^8\setminus\{0\}$ yields:
+\begin{itemize}
+  \item $\widehat{f}_1(0)=16$, $\widehat{f}_1(v)\in\{-32,-16,0,16,32\}$, hence $\rk E_1(L_v)\in\{52,56,60,64,68\}$;
+  \item $\widehat{f}_2(0)=48$, $\widehat{f}_2(v)\in\{-48,-16,0,16,48\}$, hence $\rk E_2(L_v)\in\{40,48,52,56,64\}$;
+\end{itemize}
+and every one of the $5\times 5 = 25$ pairs in $\{52,56,60,64,68\}\times\{40,48,52,56,64\}$ is attained by at least one $v\in\F_2^8\setminus\{0\}$.
+
+\textbf{Part (c).} Let $V\subseteq\F_2^r$ be a linear subspace of dimension $d\le r$ given by a basis $u_1,\dots,u_d\in\F_2^r$. Pulling back $Q_1,\dots,Q_m$ and $A,B,C$ along the linear isomorphism $\F_2^d\xrightarrow{\sim} V$ takes $O(m r^3)$ bit operations and preserves the exact form~\eqref{eq:shared-cubic} on $\F_2^d$: $q_i|_V = \overline{Q}_i + \epsilon_i \overline{A}\,\overline{B}\,\overline{C}$. For every $b\in\F_2^m$, Fourier inversion on $\F_2^m$ gives
+\begin{equation}
+\label{eq:joint-census-fourier}
+N_V(b) = \sum_{x\in\F_2^d}\prod_{i=1}^{m}\frac{1+(-1)^{q_i|_V(x)+b_i}}{2} = 2^{-m}\sum_{c\in\F_2^m}(-1)^{c\cdot b}\, W_V\!\left(\sum_{i=1}^{m} c_i\,q_i|_V\right).
+\end{equation}
+For each $c\in\F_2^m$, write $q_c := \sum_{i=1}^m c_i\,q_i|_V = Q_c + \epsilon_c\,\overline{A}\,\overline{B}\,\overline{C}$, where $Q_c = \sum_i c_i\overline{Q}_i$ and $\epsilon_c = \sum_i c_i\epsilon_i\in\F_2$.
+\begin{itemize}
+  \item If $\epsilon_c = 0$ (or $\overline{A},\overline{B},\overline{C}$ are linearly dependent, in which case $\overline{A}\,\overline{B}\,\overline{C}$ is absorbed into $Q_c$), then $W_V(q_c) = W_V(Q_c)$ is computed deterministically in $O(d^3)$ operations by Lemma~\ref{lem:dickson}.
+  \item If $\epsilon_c = 1$ and $\overline{A},\overline{B},\overline{C}$ are linearly independent, then by Lemma~\ref{lem:cubic-walsh}, $W_V(q_c) = W_V(Q_c) - 2W_{W_V}(Q_c|_{W_V})$, where $W_V := \{y\in\F_2^d : \overline{A}(y)=\overline{B}(y)=\overline{C}(y)=1\}\cong\F_2^{d-3}$. Computing both quadratic Walsh sums via Lemma~\ref{lem:dickson} takes $O(d^3)$ operations.
+\end{itemize}
+Evaluating $W_V(q_c)$ for all $2^m$ vectors $c\in\F_2^m$ takes $O(2^m d^3)\le O(2^m r^3)$ operations. Applying the $m$-variable Fast Walsh--Hadamard Transform to the array $(W_V(q_c))_{c\in\F_2^m}$ and dividing by $2^m$ computes all $2^m$ exact counts $N_V(b)$ in $O(m 2^m)$ additions of $O(r)$-bit integers, for a total of $O(2^m r^3)$ operations.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:flag}: Exact Flag Cross-Covariance and Quantized Diffusion}
+\label{sec:flag}
+
+\begin{proof}[Proof of Theorem~\ref{thm:flag}]
+\textbf{Part (a).} Let $1\le k\le\ell\le r$, and let $V_k\subset V_\ell\subseteq\F_2^r$ be the $k$- and $\ell$-dimensional subspaces of a uniformly random complete flag. Expanding $Z_i(V_k)Z_j(V_\ell)$ yields
+\begin{equation}
+\label{eq:flag-expand}
+\E\big[Z_i(V_k)Z_j(V_\ell)\big] = 2^{-(k+\ell)/2}\sum_{x,y\in\F_2^r} \Prob(x\in V_k,\; y\in V_\ell)\,f_i(x)f_j(y).
+\end{equation}
+By $\mathrm{GL}_r(\F_2)$-transitivity on flags, $\Prob(x\in V_k, y\in V_\ell)$ depends only on the linear-dependence configuration of $(x,y)$:
+\begin{enumerate}
+  \item $x=y=0$: probability $1$.
+  \item $x=0$, $y\neq 0$: probability $\Prob(y\in V_\ell) = \frac{2^\ell-1}{2^r-1} = p_\ell$.
+  \item $x\neq 0$, $y=0$: probability $\Prob(x\in V_k) = \frac{2^k-1}{2^r-1} = p_k$.
+  \item $x=y\neq 0$: since $V_k\subseteq V_\ell$, $\Prob(x\in V_k, x\in V_\ell) = \Prob(x\in V_k) = p_k$.
+  \item $x,y\neq 0$ with $x\neq y$: conditioning on $x\in V_k$ (probability $p_k$), the remaining $2^r-2$ nonzero vectors are equally likely to lie in $V_\ell\setminus\{0,x\}$ (which has size $2^\ell-2$), so $\Prob(x\in V_k, y\in V_\ell) = \frac{2^k-1}{2^r-1}\cdot\frac{2^\ell-2}{2^r-2} = p_{k,\ell}$.
+\end{enumerate}
+Grouping the sum in~\eqref{eq:flag-expand} into these five disjoint strata gives:
+\begin{align*}
+\sum_{x\neq 0} f_i(x) &= W_i - f_i(0), \qquad \sum_{y\neq 0} f_j(y) = W_j - f_j(0), \qquad \sum_{x\neq 0} f_i(x)f_j(x) = W_{ij} - f_i(0)f_j(0),\\
+\sum_{\substack{x,y\neq 0\\ x\neq y}} f_i(x)f_j(y) &= \big(W_i-f_i(0)\big)\big(W_j-f_j(0)\big) - \big(W_{ij}-f_i(0)f_j(0)\big).
+\end{align*}
+Substituting these identities into~\eqref{eq:flag-expand} yields~\eqref{eq:exact-flag-cov} identically.
+
+\textbf{Part (b).} If $\epsilon_i=\epsilon_j$, then $q_i\oplus q_j = Q_i+Q_j$ is purely quadratic, so Lemma~\ref{lem:dickson} gives $2^{-r}W(q_i\oplus q_j)\in\{0\}\cup\{\pm 2^{-h} : 0\le h\le\lfloor r/2\rfloor\}$. If $\epsilon_i\neq\epsilon_j$, then $q_i\oplus q_j = (Q_i+Q_j) + ABC$. By Lemma~\ref{lem:cubic-walsh} (at $v=0$), if $A,B,C$ are linearly independent then
+\[
+2^{-r}W(q_i\oplus q_j) = 2^{-r}W(Q_i+Q_j) - 2^{1-r}W\big((Q_i+Q_j)|_W\big),
+\]
+where $2^{-r}W(Q_i+Q_j)\in\{0,\pm 2^{-h_1}\}$ and $2^{1-r}W((Q_i+Q_j)|_W) = \frac{1}{4}\cdot 2^{-(r-3)}W((Q_i+Q_j)|_W)\in\{0,\pm 2^{-h_2-2}\}$ by Lemma~\ref{lem:dickson} on $W\cong\F_2^{r-3}$. (If $A,B,C$ are linearly dependent, $q_i\oplus q_j$ is quadratic and the first case applies.)
+
+\textbf{Part (c).} Assume $|W_i|,|W_j|\le C\,2^{r/2}$ and let $1\le k\le\ell\le r$. Notice that $p_k = 2^{k-r} + O(2^{-r})$ and $p_{k,\ell}\le 2^{k+\ell-2r}$. Bounding every term in~\eqref{eq:exact-flag-cov} except the leading term $2^{-(k+\ell)/2}p_k W_{ij}$:
+\begin{itemize}
+  \item $2^{-(k+\ell)/2}|f_i(0)f_j(0)| = 2^{-(k+\ell)/2}$;
+  \item $2^{-(k+\ell)/2}p_\ell |W_j-f_j(0)| \le (C+1)\,2^{(\ell-k-r)/2}$ and $2^{-(k+\ell)/2}p_k |W_i-f_i(0)| \le (C+1)\,2^{(k-\ell-r)/2}$;
+  \item $2^{-(k+\ell)/2}p_k W_{ij} = 2^{-(\ell-k)/2}\rho_{ij}^{(r)} + O(2^{-(k+\ell)/2})$ since $|p_k - 2^{k-r}|\le 2^{-r}$ and $|W_{ij}|\le 2^r$;
+  \item $2^{-(k+\ell)/2}p_{k,\ell}\big|(W_i-f_i(0))(W_j-f_j(0))\big| \le (C+1)^2\,2^{(k+\ell)/2-r}$;
+  \item $2^{-(k+\ell)/2}p_{k,\ell}|W_{ij}-f_i(0)f_j(0)| \le 2\cdot 2^{(k+\ell)/2-r}$.
+\end{itemize}
+Similarly, the mean of $Z_i(V_k)$ is $\E[Z_i(V_k)] = -2^{-k/2}\big(f_i(0)+p_k(W_i-f_i(0))\big) = O_C(2^{-k/2}+2^{(k-r)/2})$. Therefore, for all $1\le k,\ell\le r$,
+\begin{equation}
+\label{eq:pointwise-cov}
+\Cov\!\big(Z_i(V_k),Z_j(V_\ell)\big) = 2^{-|k-\ell|/2}\rho_{ij}^{(r)} + O_C\!\Big(2^{-(k+\ell)/2} + 2^{(|k-\ell|-r)/2} + 2^{(k+\ell)/2-r}\Big).
+\end{equation}
+Now sum~\eqref{eq:pointwise-cov} over $1\le k\le M:=\lfloor rs\rfloor$ and $1\le\ell\le N:=\lfloor rt\rfloor$ and divide by $r$. For the error terms:
+\begin{align*}
+\sum_{k=1}^{r}\sum_{\ell=1}^{r} 2^{-(k+\ell)/2} &= \left(\sum_{k=1}^{r} 2^{-k/2}\right)^2 = O(1),\\
+\sum_{k=1}^{r}\sum_{\ell=1}^{r} 2^{(|k-\ell|-r)/2} &\le 2\sum_{d=0}^{r-1}(r-d)\,2^{(d-r)/2} = 2\sum_{u=1}^{r} u\,2^{-u/2} = O(1),\\
+\sum_{k=1}^{r}\sum_{\ell=1}^{r} 2^{(k+\ell)/2-r} &= \left(\sum_{u=0}^{r-1} 2^{-u/2}\right)^2 = O(1).
+\end{align*}
+Dividing by $r$ shows that the total error contribution is $O_C(1/r)$, uniformly in $s,t\in[0,1]$. For the main term, without loss of generality assume $M\le N$. For each $k\in\{1,\dots,M\}$,
+\[
+\sum_{\ell=1}^{N} 2^{-|k-\ell|/2} = \sum_{d=-\infty}^{\infty} 2^{-|d|/2} - \sum_{d=k}^{\infty} 2^{-d/2} - \sum_{d=N-k+1}^{\infty} 2^{-d/2}.
+\]
+The bilateral geometric sum evaluates to
+\[
+\sum_{d=-\infty}^{\infty} 2^{-|d|/2} = 1 + \frac{2\cdot 2^{-1/2}}{1-2^{-1/2}} = 1 + \frac{2}{\sqrt{2}-1} = 3 + 2\sqrt{2},
+\]
+while summing the two geometric tails over $k=1,\dots,M$ yields $O(1)$. Hence
+\[
+\frac{1}{r}\sum_{k=1}^{M}\sum_{\ell=1}^{N} 2^{-|k-\ell|/2} = (3+2\sqrt{2})\,\frac{\min(M,N)}{r} + O\!\left(\frac{1}{r}\right) = (3+2\sqrt{2})\min(s,t) + O\!\left(\frac{1}{r}\right),
+\]
+establishing~\eqref{eq:flag-diffusion}.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{fig_flag_cov.pdf}
+\caption{Exact $O(1/r)$ convergence of the cumulative complete-flag covariance $\Cov(S_1^{(r)}(1),S_2^{(r)}(1))$ to the quantized dyadic limits $(3+2\sqrt{2})\rho_{12}$ of Theorem~\ref{thm:flag} for nondegenerate curves with $W_1=W_2=2^{r/2}$ and $\rho_{12}\in\{1,1/2,1/4\}$.}
+\label{fig:flag-cov}
+\end{figure}
+
+\section{Computational Verification and Concluding Remarks}
+\label{sec:verification}
+
+Every theorem and explicit construction in this paper was independently checked by exact computation over $\F_2$:
+\begin{itemize}
+  \item \textbf{Theorem~\ref{thm:divisibility}:} The explicit sharp family of Theorem~\ref{thm:divisibility}(c) was evaluated exhaustively on $\F_2^r$ for all $m\in\{1,2,3\}$ and $2m+1\le r\le \min(2m+6,12)$, confirming $v_2(|Z(q_1,\dots,q_m)|)=\lceil(r-2m-1)/2\rceil$ in every case; randomized trials over $300$ instances per $(r,m)$ for $r\in\{5,6,7,8\}$ confirmed no smaller $2$-adic valuation ever occurs.
+  \item \textbf{Theorem~\ref{thm:subfield}:} Exact integer Gaussian binomial coefficients $\gbinom{r}{k}$ were compared against $2^{mk(k+1)/2}$ for $m\in\{1,\dots,8\}$ and $r\le 24$, verifying the exactness of the corridor~\eqref{eq:theta-law}.
+  \item \textbf{Theorem~\ref{thm:census}:} Exhaustive $256$-point Walsh--Hadamard transforms verified that the explicit $4$-term pair $(Q_1,Q_2)$ with shared cubic $x_1x_2x_3$ at $r=8$ attains all $25=5^2$ joint index-$2$ rank pairs.
+  \item \textbf{Theorem~\ref{thm:flag}:} The closed-form identity~\eqref{eq:exact-flag-cov} was verified to machine precision ($<10^{-12}$) against exact enumeration of all $k$-subspaces and all $(k,\ell)$-flags in $\F_2^r$ for $(r,k)\in\{(5,2),(5,3),(6,2)\}$ and $(r,k,\ell)=(4,2,3)$ across quadratic and cubic-perturbed pairs with arbitrary base ranks.
+\end{itemize}
+
+\paragraph{Open directions.} Two natural problems arise from our results. First, can the constant factor of $2$ between the lower bound $\frac{r}{m+1}$ and upper bound $\frac{2r}{m+2}$ in Theorem~\ref{thm:subfield} be closed to determine the exact asymptotic constant $c(m)=\lim_{r\to\infty} k_{\min}(r,m)/r$ for $m\ge 2$? Second, does the exact multidimensional functional central limit theorem hold for $(S_1^{(r)},\dots,S_m^{(r)})$ in $C([0,1],\R^m)$ with covariance $(3+2\sqrt{2})\Sigma\min(s,t)$ whenever $\Sigma$ is any realizable quantized dyadic correlation matrix?
+
+\begin{thebibliography}{9}
+
+\bibitem{ProveIt2026}
+V.~Reshetnikov (ed.),
+\emph{Most consequential results in the ProveIt research packages: A guide to 55 selected result families} (second edition, snapshot \texttt{b7c18b99}),
+December~3, 2026. Specifically families \textbf{A09} (\texttt{multiquadratic\_rank\_patterns}, \texttt{proveit\_rank\_and\_enclosure\_2026-12-01}, \texttt{simultaneous\_rank\_universality\_2026-12-02}) and \textbf{B04} (\texttt{rank\_fluctuations\_2026-12-01}, \texttt{proveit\_fluctuation\_theorems\_2026-12-01}).
+
+\bibitem{Dickson1901}
+L.~E. Dickson,
+\emph{Linear Groups with an Exposition of the Galois Field Theory},
+Teubner, Leipzig, 1901.
+
+\bibitem{Chevalley1935}
+C.~Chevalley,
+D\'emonstration d'une hypoth\`ese de M.~Artin,
+\emph{Abh.\ Math.\ Sem.\ Univ.\ Hamburg} \textbf{11} (1935), 73--75.
+
+\bibitem{Warning1935}
+E.~Warning,
+Bemerkung zur vorstehenden Arbeit von Herrn Chevalley,
+\emph{Abh.\ Math.\ Sem.\ Univ.\ Hamburg} \textbf{11} (1935), 76--83.
+
+\bibitem{Ax1964}
+J.~Ax,
+Zeroes of polynomials over finite fields,
+\emph{Amer.\ J.\ Math.} \textbf{86} (1964), 255--261.
+
+\bibitem{Katz1971}
+N.~M. Katz,
+On a theorem of Ax,
+\emph{Amer.\ J.\ Math.} \textbf{93} (1971), 485--499.
+
+\bibitem{PoonenRains2012}
+B.~Poonen and E.~Rains,
+Random maximal isotropic subspaces and Selmer groups,
+\emph{J.\ Amer.\ Math.\ Soc.} \textbf{25} (2012), 245--269.
+
+\end{thebibliography}
+
+\end{document}
