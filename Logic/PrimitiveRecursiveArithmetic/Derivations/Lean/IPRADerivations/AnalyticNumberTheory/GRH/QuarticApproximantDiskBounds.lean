@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ComplexQuarticContinuedReading
-import IPRADerivations.AnalyticNumberTheory.GRH.OneSidedRadiusChoice
+import IPRADerivations.AnalyticNumberTheory.GRH.NonprincipalApproximantDiskBounds
 
 /-!
 # Disk norm inputs for the one-sided quartic approximant
@@ -19,103 +19,28 @@ open OneSidedSplitPolynomial OneSidedRadiusChoice OneSidedLeftMesh OneSidedLocal
 open QuarticCharacterReading (character)
 open ComplexQuarticTableReading (character_ne_principal)
 
-private theorem term_norm_le {m : ℕ} (hm : Nat.Prime (4*m+1))
-    {z : ℂ} (hz : 0 ≤ z.re) (k : ℕ) :
-    ‖LSeries.term ((character m hm) ·) z (k+1)‖ ≤ 1 := by
-  rw [LSeries.norm_term_eq,if_neg (Nat.succ_ne_zero k)]
-  have h := Real.one_le_rpow (show (1 : ℝ) ≤ ((k+1 : ℕ) : ℝ) by exact_mod_cast Nat.succ_pos k) hz
-  exact (div_le_one (zero_lt_one.trans_le h)).2 (((character m hm).norm_le_one _).trans h)
-
 /-- Uniform magnitude from one whole period and the checked mean-zero Abel tail. -/
 theorem norm_on_positive_half_plane {m : ℕ} (hm : Nat.Prime (4*m+1))
     {δ : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : δ ≤ z.re) {B : ℝ} (hzB : ‖z‖ ≤ B) :
     ‖(character m hm).LFunction z‖ ≤ (4*m+1 : ℕ)*(1+B/δ) := by
-  let q := 4*m+1
-  letI : NeZero q := ⟨hm.ne_zero⟩
-  let χ := character m hm
-  let P := ∑ i ∈ Finset.range q, LSeries.term (χ ·) z (i+1)
-  have hq : 0 < q := hm.pos
-  have hB : 0 ≤ B := (norm_nonneg _).trans hzB
-  have hsum : ‖P‖ ≤ (q : ℝ) := by
-    refine (norm_sum_le _ _).trans ?_
-    simpa using Finset.sum_le_sum (s := Finset.range q) (fun i _ => term_norm_le hm (by linarith) i)
-  have ht := OrderedDirichletSeries.norm_LFunction_sub_prefix_le_of_dvd (χ : ZMod q → ℂ) 1
-    (χ.sum_eq_zero_of_ne_one (character_ne_principal m hm)) (fun a => χ.norm_le_one a)
-    hδ hz hzB hq dvd_rfl
-  have hqp : (q : ℝ)^(-δ) ≤ 1 :=
-    Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast hq) (neg_nonpos.2 hδ.le)
-  have htail : ‖χ.LFunction z-P‖ ≤ (q : ℝ)*(B/δ) := by
-    refine ht.trans ?_
-    calc
-      _ ≤ (q : ℝ)*1*B*(1/δ) := by gcongr
-      _ = _ := by ring
-  calc
-    _ ≤ ‖χ.LFunction z-P‖+‖P‖ := norm_le_norm_sub_add _ _
-    _ ≤ (q : ℝ)*(B/δ)+q := add_le_add htail hsum
-    _ = _ := by change _ = (q : ℝ)*(1+B/δ); ring
+  letI : NeZero (4*m+1) := ⟨hm.ne_zero⟩
+  exact NonprincipalApproximantDiskBounds.norm_on_positive_half_plane (character m hm)
+    (character_ne_principal m hm) hδ hz hzB
 
 theorem norm_on_positive_disk {m : ℕ} (hm : Nat.Prime (4*m+1))
     {z : ℂ} (hz : 1/32 ≤ z.re) {B : ℝ} (hzB : ‖z‖ ≤ B) :
     ‖(character m hm).LFunction z‖ ≤ (4*m+1 : ℕ)*(1+32*B) := by
-  convert norm_on_positive_half_plane hm (by norm_num : 0 < (1/32 : ℝ)) hz hzB using 1; ring
-
-private theorem term_at_two_norm_le {m : ℕ} (hm : Nat.Prime (4*m+1))
-    {z : ℂ} (hz : z.re = 2) {k : ℕ} (hk : 0 < k) :
-    ‖LSeries.term ((character m hm) ·) z k‖ ≤ 1/(k : ℝ)^2 := by
-  rw [LSeries.norm_term_eq,if_neg hk.ne',hz,show (2 : ℝ) = (↑(2 : ℕ) : ℝ) by norm_num,Real.rpow_natCast]
-  exact div_le_div_of_nonneg_right ((character m hm).norm_le_one _) (sq_nonneg _)
-
-private theorem translate_tail_sum (N : ℕ) :
-    (∑ i ∈ Finset.range N, (1/((i : ℝ)+2)-1/((i : ℝ)+3))) = 1/2-1/((N : ℝ)+2) := by
-  induction N with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ,ih,Nat.cast_succ]
-    rw [show (n : ℝ)+1+2 = (n : ℝ)+3 by ring]
-    ring
+  letI : NeZero (4*m+1) := ⟨hm.ne_zero⟩
+  exact NonprincipalApproximantDiskBounds.norm_on_positive_disk (character m hm)
+    (character_ne_principal m hm) hz hzB
 
 /-- On the exact center line, the first coefficient dominates the
 complete remaining Dirichlet series by at least one quarter. -/
 theorem norm_at_two {m : ℕ} (hm : Nat.Prime (4*m+1)) {z : ℂ} (hz : z.re = 2) :
     1/4 ≤ ‖(character m hm).LFunction z‖ := by
-  let q := 4*m+1
-  letI : NeZero q := ⟨hm.ne_zero⟩
-  let χ := character m hm
-  let T := LSeries.term (χ ·) z
-  have ht1 : T 1 = 1 := by simp [T]
-  have htail (N : ℕ) :
-      ‖(∑ i ∈ Finset.range (N+2), T (i+1)) - 1‖ ≤ 3/4 := by
-    have heq : (∑ i ∈ Finset.range (N+2), T (i+1))-1 =
-        (∑ i ∈ Finset.range N, T (i+3)) + T 2 := by
-      rw [show N+2 = (N+1)+1 from rfl, Finset.sum_range_succ', Finset.sum_range_succ', ht1]
-      simp
-    rw [heq]
-    calc
-      _ ≤ ‖∑ i ∈ Finset.range N, T (i+3)‖+‖T 2‖ := norm_add_le _ _
-      _ ≤ (∑ i ∈ Finset.range N, ‖T (i+3)‖)+1/(2 : ℝ)^2 :=
-        add_le_add (norm_sum_le _ _) (by exact term_at_two_norm_le hm hz (by decide : 0 < (2 : ℕ)))
-      _ ≤ (∑ i ∈ Finset.range N, (1/((i : ℝ)+2)-1/((i : ℝ)+3)))+1/(2 : ℝ)^2 := by
-        refine _root_.add_le_add ?_ le_rfl
-        refine Finset.sum_le_sum fun i _ => ?_
-        have hp : 0 < (i : ℝ)+2 := by positivity
-        have hp' : 0 < (i : ℝ)+3 := by positivity
-        have h := term_at_two_norm_le hm hz (show 0 < i+3 by omega)
-        push_cast at h
-        refine h.trans ?_
-        field_simp
-        nlinarith
-      _ ≤ 3/4 := by
-        rw [translate_tail_sum]
-        linarith [show 0 ≤ 1/((N : ℝ)+2) by positivity]
-  have ht := OrderedDirichletSeries.tendsto_LFunction (χ : ZMod q → ℂ) 1
-    (χ.sum_eq_zero_of_ne_one (character_ne_principal m hm)) (fun a => χ.norm_le_one a)
-    (show 0 < z.re by rw [hz]; norm_num)
-  have hl := ((ht.comp (tendsto_add_atTop_nat 2)).sub_const 1).norm
-  have hdist : ‖χ.LFunction z-1‖ ≤ 3/4 :=
-    le_of_tendsto hl (Eventually.of_forall htail)
-  have h := norm_sub_norm_le (1 : ℂ) (χ.LFunction z)
-  rw [norm_one,norm_sub_rev] at h
-  linarith
+  letI : NeZero (4*m+1) := ⟨hm.ne_zero⟩
+  exact NonprincipalApproximantDiskBounds.norm_at_two (character m hm)
+    (character_ne_principal m hm) hz
 
 /-- The two original disk inputs follow from the actual quartic function
 and the value error of the presented approximant. -/
@@ -124,33 +49,9 @@ theorem approximant_disk_inputs (m j : ℕ) (hm : Nat.Prime (4*m+1)) (P : Polyno
     (hApprox : ∀ z ∈ closedBall c (63/32), ‖P.eval z-(character m hm).LFunction z‖ ≤ 1/8) :
     (∀ z ∈ sphere c (63/32), ‖P.eval z‖ ≤ 200*(4*m+1 : ℕ)*(j+8)^2) ∧
       (1/8 : ℝ) ≤ ‖P.eval c‖ := by
-  constructor
-  · intro z hz
-    have hn : ‖z-c‖ = 63/32 := by simpa only [mem_sphere,dist_eq_norm] using hz
-    have hre := Complex.abs_re_le_norm (z-c)
-    rw [Complex.sub_re,hc,hn] at hre
-    have hzre : (1/32 : ℝ) ≤ z.re := by linarith [(abs_le.1 hre).1]
-    have hcn : ‖c‖ ≤ (j : ℝ)+5/2 := by
-      have hb := Complex.norm_le_abs_re_add_abs_im c
-      rw [hc,abs_of_pos (by norm_num : (0 : ℝ)<2)] at hb
-      linarith
-    have hzn : ‖z‖ ≤ (j : ℝ)+8 := by
-      have hb := norm_le_norm_sub_add z c
-      rw [hn] at hb
-      linarith
-    have hL := norm_on_positive_disk hm hzre hzn
-    have herr := hApprox z (mem_closedBall.2 (mem_sphere.1 hz).le)
-    have hP := norm_le_norm_sub_add (P.eval z) ((character m hm).LFunction z)
-    have hq : (1 : ℝ) ≤ (4*m+1 : ℕ) := by exact_mod_cast hm.pos
-    have hj : (8 : ℝ) ≤ (j : ℝ)+8 := by linarith [Nat.cast_nonneg (α := ℝ) j]
-    have hcoef : (1+32*((j : ℝ)+8)) + 1/8 ≤ 200*((j : ℝ)+8)^2 := by nlinarith
-    have hpay := mul_le_mul_of_nonneg_right hcoef (show 0 ≤ ((4*m+1 : ℕ) : ℝ) by positivity)
-    nlinarith
-  · have hL := norm_at_two hm hc
-    have herr := hApprox c (mem_closedBall_self (by norm_num))
-    have h := norm_sub_norm_le ((character m hm).LFunction c) (P.eval c)
-    rw [norm_sub_rev] at h
-    linarith
+  letI : NeZero (4*m+1) := ⟨hm.ne_zero⟩
+  exact NonprincipalApproximantDiskBounds.approximant_disk_inputs (character m hm)
+    (character_ne_principal m hm) j P c hc hc' hApprox
 
 /-- The actual quartic left-line bound from one presented split approximant
 whose value error is paid on all the original disks. The radius choices,
@@ -170,11 +71,9 @@ theorem select_weighted_phi_of_quartic_approximation {ι β : Type*} [DecidableE
       (∑ b ∈ bins, weight b*(∫ t in bottom b..(bottom b+1),
         ‖phi s α leading 0 ⟨abscissa N i,t⟩‖)) ≤
           2800*(∑ b ∈ bins, weight b*Real.log (1600*((4*m+1 : ℕ) : ℝ)*(index b+8)^2)) := by
-  have hInputs (b : β) (hb : b ∈ bins) :=
-    approximant_disk_inputs m (index b) hm (splitPolynomial s α leading) (center b)
-      (hcre b hb) (hheight b hb) (hApprox b hb)
-  exact select_weighted_phi_from_disks s bins α leading 0 (4*m+1) J Y hm.pos (by simp)
-    bottom weight index center hw hcre hcim (fun b hb => (hInputs b hb).1)
-    (fun b hb => (hInputs b hb).2)
+  letI : NeZero (4*m+1) := ⟨hm.ne_zero⟩
+  exact NonprincipalApproximantDiskBounds.select_weighted_phi_of_nonprincipal_approximation
+    s bins α leading (character m hm) (character_ne_principal m hm) J Y
+    bottom weight index center hw hcre hcim hheight hApprox
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticApproximantDiskBounds

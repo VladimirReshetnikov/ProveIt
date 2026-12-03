@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.StandardArithmetic
+import IPRADerivations.AnalyticNumberTheory.GRH.StandardEuclideanReading
 import IPRADerivations.AnalyticNumberTheory.GRH.RealCharDivisor
 import IPRADerivations.AnalyticNumberTheory.GRH.TwistTail
 import IPRADerivations.AnalyticNumberTheory.GRH.OrderedDirichletSeries
@@ -17,6 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistedCharacterReading
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue term_subst naturalTerms naturalTerms_sound)
 open StandardArithmetic
+open StandardEuclideanReading (eval_gcd eval_eqb)
 open scoped BigOperators
 
 variable {k : Nat}
@@ -31,37 +32,6 @@ theorem secondPositive (d Q : PTm k) : context d Q ⊢[PRAAx] le one Q := Prf.hy
 theorem oddProof (d Q : PTm k) : context d Q ⊢[PRAAx] par d ≐ one := Prf.hyp0.wk.wk
 theorem primeProof (d Q : PTm k) : context d Q ⊢[PRAAx] Primes.prime d := Prf.hyp0.wk.wk.wk
 
-private theorem eval_gcd (a b : PTm k) (e : Fin k → Nat) (hb : 0 < termValue b e) :
-    termValue (gcd a b) e = Nat.gcd (termValue a e) (termValue b e) := by
-  let G := Nat.gcd (termValue a e) (termValue b e)
-  let g := termValue (gcd a b) e
-  have hB : naturalTerms.Holds (le one b) e := (holds_le one b e).2 hb
-  have objectPos : [le one b] ⊢[PRAAx] gcd a b ≐ succ (pred (gcd a b)) :=
-    AnalyticNumberTheory.Order.gcd_pos_right (Common.pos_of_one_le Prf.hyp0)
-  have gp : 0 < g := (holds_le one (gcd a b) e).1
-    (naturalTerms_sound (Common.one_le_of_pos objectPos) e (by simpa))
-  have haB := naturalTerms_sound (gcd_dvd_at objectPos) e (by simpa)
-  change termValue (rem a (gcd a b)) e = 0 ∧ termValue (rem b (gcd a b)) e = 0 at haB
-  rw [eval_rem _ _ _ gp, eval_rem _ _ _ gp] at haB
-  have divides : g ∣ G := Nat.dvd_gcd (Nat.dvd_of_mod_eq_zero haB.1) (Nat.dvd_of_mod_eq_zero haB.2)
-  have bz := naturalTerms_sound (bezout_at (Γ := []) a b) e (by simp)
-  let U := Bezout.cur zero one (succ b) a b * b
-  let V := Bezout.cur one zero (succ b) a b * a
-  change termValue (gcd a b + U) e = termValue V e ∨ termValue (gcd a b + V) e = termValue U e at bz
-  rw [eval_add, eval_add] at bz
-  have hu : G ∣ termValue U e := by
-    dsimp only [U]
-    rw [eval_mul]
-    exact dvd_mul_of_dvd_right (Nat.gcd_dvd_right _ _) _
-  have hv : G ∣ termValue V e := by
-    dsimp only [V]
-    rw [eval_mul]
-    exact dvd_mul_of_dvd_right (Nat.gcd_dvd_left _ _) _
-  apply Nat.dvd_antisymm divides
-  rcases bz with h | h
-  · exact (Nat.dvd_add_iff_left hu).2 (h.symm ▸ hv)
-  · exact (Nat.dvd_add_iff_left hv).2 (h.symm ▸ hu)
-
 private theorem eval_par (x : PTm k) (e : Fin k → Nat) :
     termValue (par x) e = termValue x e % 2 := by
   have h := StandardArithmetic.eval_eq e (half_par x)
@@ -72,9 +42,7 @@ private theorem eval_par (x : PTm k) (e : Fin k → Nat) :
 
 private theorem eval_eqb_zero_of_ne (a b : PTm k) (e : Fin k → Nat) (h : termValue a e ≠ termValue b e) :
     termValue (eqb a b) e = 0 := by
-  have hobj : [neg (a ≐ b)] ⊢[PRAAx] eqb a b ≐ zero := eqb_of_ne Prf.hyp0
-  have hsem : naturalTerms.Holds (neg (a ≐ b)) e := h
-  exact eval_eq_single e hsem hobj
+  rw [eval_eqb,if_neg h]
 
 /-- The standard assumptions validate the object context. -/
 theorem context_sound (d Q : PTm k) (e : Fin k → Nat)
