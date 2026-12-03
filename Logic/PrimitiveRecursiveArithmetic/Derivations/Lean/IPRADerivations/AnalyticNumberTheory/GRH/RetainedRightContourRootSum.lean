@@ -232,7 +232,8 @@ theorem weight_lookup (p y h S H j : PTm n) (hj : Γ ⊢[PRAAx] lt j (rowCount S
   ipra_congr (rowWeight (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
     with [hp,h₁.fstE,h₁.sndE,h₂.fstE,h₂.sndE,.eqRefl j] using [weightData]
 
-private def data (P V W : PTm n) := pairT P (pairT V W)
+/-- Packed coefficient or root table together with its query and weight tables. -/
+def foldData (P V W : PTm n) := pairT P (pairT V W)
 
 private def quotientBody : PTm 2 :=
   let VW := sndT (var 1)
@@ -241,21 +242,21 @@ private def quotientBody : PTm 2 :=
 
 /-- Each cell is one original mesh weight times one reciprocal at one
 returned root occurrence. -/
-private def rootCell : PTm 3 :=
+def rootCell : PTm 3 :=
   let VW := sndT (var 2)
   qmul (entry (sndT VW) (var 0))
     (reciprocal (qsub (entry (fstT VW) (var 0)) (entry (fstT (var 2)) (var 1))))
 
-ipra_subst data
+ipra_subst foldData
 
-def quotientFold (P V W M : PTm n) : PTm n := GaussianRationalFiniteSum.sum quotientBody M (data P V W)
+def quotientFold (P V W M : PTm n) : PTm n := GaussianRationalFiniteSum.sum quotientBody M (foldData P V W)
 def perRootFold (R V W M : PTm n) : PTm n :=
-  GaussianRationalFubini.columnFirst rootCell M (length R) (data R V W)
+  GaussianRationalFubini.columnFirst rootCell M (length R) (foldData R V W)
 
-def rootContribution (R V W M i : PTm n) : PTm n := column rootCell i M (data R V W)
+def rootContribution (R V W M i : PTm n) : PTm n := column rootCell i M (foldData R V W)
 
 private theorem quotient_at (P V W j : PTm n) :
-    Γ ⊢[PRAAx] inst2 quotientBody j (data P V W) ≐
+    Γ ⊢[PRAAx] inst2 quotientBody j (foldData P V W) ≐
       qmul (entry W j) (logDerivative P (entry V j)) := by
   simp only [quotientBody,inst2,GaussianTaylorSplitLogDerivative.logDerivative,GaussianRationalHorner.subst_qmul,
     GaussianRationalHornerDerivative.subst_evaluate,GaussianRationalHorner.subst_evaluate,
@@ -264,10 +265,10 @@ private theorem quotient_at (P V W j : PTm n) :
   have hV := (snd_pair (Γ := Γ) P (pairT V W)).fstE
   have hW := (snd_pair (Γ := Γ) P (pairT V W)).sndE
   ipra_congr (qmul (entry (var 0) (var 3)) (logDerivative (var 1) (entry (var 2) (var 3))) : PTm 4)
-    with [hW,fst_pair _ _,hV,.eqRefl j] using [GaussianTaylorSplitLogDerivative.logDerivative,data]
+    with [hW,fst_pair _ _,hV,.eqRefl j] using [GaussianTaylorSplitLogDerivative.logDerivative,foldData]
 
-private theorem cell_at (R V W j i : PTm n) :
-    Γ ⊢[PRAAx] inst3 rootCell j i (data R V W) ≐
+theorem cell_at (R V W j i : PTm n) :
+    Γ ⊢[PRAAx] inst3 rootCell j i (foldData R V W) ≐
       qmul (entry W j) (reciprocal (qsub (entry V j) (entry R i))) := by
   simp only [inst3,rootCell,GaussianRationalHorner.subst_qmul,GaussianRationalMetric.subst_qsub,
     GaussianRationalReciprocal.subst_reciprocal,subst_entry,subst_fstT,subst_sndT,Syn.subst_var,
@@ -276,10 +277,10 @@ private theorem cell_at (R V W j i : PTm n) :
   have hx := snd_pair (Γ := Γ) R (pairT V W)
   have ev := LeanProofs.IPRA.Foundations.SequenceComposition.entry_congr hx.fstE (.eqRefl j)
   have ew := LeanProofs.IPRA.Foundations.SequenceComposition.entry_congr hx.sndE (.eqRefl j)
-  have e : Γ ⊢[PRAAx] reciprocal (qsub (entry (fstT (sndT (data R V W))) j)
-      (entry (fstT (data R V W)) i)) ≐ reciprocal (qsub (entry V j) (entry R i)) := by
+  have e : Γ ⊢[PRAAx] reciprocal (qsub (entry (fstT (sndT (foldData R V W))) j)
+      (entry (fstT (foldData R V W)) i)) ≐ reciprocal (qsub (entry V j) (entry R i)) := by
     ipra_congr (reciprocal (qsub (var 0) (entry (var 1) (var 2))) : PTm 3)
-      with [ev,hp,.eqRefl i] using [data]
+      with [ev,hp,.eqRefl i] using [foldData]
   exact qmul_congr ew e
 
 /-- The initial segment of one exact returned-root contribution advances
@@ -287,19 +288,19 @@ by its next original weight times the reciprocal at that mesh query. -/
 theorem contribution_succ (R V W M i : PTm n) :
     Γ ⊢[PRAAx] rootContribution R V W (succ M) i ≐
       qadd (rootContribution R V W M i) (qmul (entry W M) (reciprocal (qsub (entry V M) (entry R i)))) :=
-  (column_succ rootCell i M (data R V W)).eqTrans
+  (column_succ rootCell i M (foldData R V W)).eqTrans
     (GaussianRationalSyntheticDivision.qadd_congr (.eqRefl _) (cell_at R V W M i))
 
 private theorem weighted_row (R V W j : PTm n) :
-    Γ ⊢[PRAAx] row rootCell j (length R) (data R V W) ≐
+    Γ ⊢[PRAAx] row rootCell j (length R) (foldData R V W) ≐
       qmul (entry W j) (rootSum R (length R) (entry V j)) := by
   refine (GaussianRationalFiniteSum.sum_congr_bounded
     (GaussianRationalFubini.rowBody rootCell) (GaussianRationalFiniteSum.multiplyBody rootBody) (length R)
-    (pairT j (data R V W)) (pairT (entry W j) (pairT R (entry V j))) (.allI (.impI ?_))).eqTrans
+    (pairT j (foldData R V W)) (pairT (entry W j) (pairT R (entry V j))) (.allI (.impI ?_))).eqTrans
       (GaussianRationalFiniteSum.sum_multiply rootBody (entry W j) (length R) (pairT R (entry V j)))
   let s (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
-  let D := data (s R) (s V) (s W)
+  let D := foldData (s R) (s V) (s W)
   let E := pairT (s R) (entry (s V) (s j))
   let Δ := lt i (length (s R)) :: Γ.map Fm.shift
   have hr := (row_entry (Γ := Δ) rootCell (s j) i D).eqTrans
@@ -307,7 +308,7 @@ private theorem weighted_row (R V W j : PTm n) :
   have he := (GaussianRationalFiniteSum.multiply_body_at (Γ := Δ) rootBody (entry (s W) (s j)) i E).eqTrans
     (qmul_congr (.eqRefl _) (term_at (s R) (entry (s V) (s j)) i))
   simpa only [GaussianRationalFiniteSum.termsEqual,s,i,D,E,Δ,Syn.shift,subst_entry,subst_length,
-    subst_data,subst_pairT] using hr.eqTrans he.eqSymm
+    subst_foldData,subst_pairT] using hr.eqTrans he.eqSymm
 
 def rowsAgree (P R V M : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift M) ⟶
@@ -322,17 +323,17 @@ theorem fold_eq_per_root (P R V W M : PTm n)
     (h : Γ ⊢[PRAAx] rowsAgree P R V M) :
     Γ ⊢[PRAAx] quotientFold P V W M ≐ perRootFold R V W M := by
   refine (GaussianRationalFiniteSum.sum_congr_bounded quotientBody (rowSumBody rootCell) M
-    (data P V W) (pairT (length R) (data R V W)) (.allI (.impI ?_))).eqTrans
-      (GaussianRationalFubini.fubini rootCell M (length R) (data R V W))
+    (foldData P V W) (pairT (length R) (foldData R V W)) (.allI (.impI ?_))).eqTrans
+      (GaussianRationalFubini.fubini rootCell M (length R) (foldData R V W))
   let s (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i (s M) :: Γ.map Fm.shift
   have hh : Δ ⊢[PRAAx] logDerivative (s P) (entry (s V) i) ≐
       rootSum (s R) (length (s R)) (entry (s V) i) := .impE h.allOpen.wk Prf.hyp0
   have e := (quotient_at (Γ := Δ) (s P) (s V) (s W) i).eqTrans (qmul_congr (.eqRefl _) hh)
-  have r := (row_sum_at (Γ := Δ) rootCell i (length (s R)) (data (s R) (s V) (s W))).eqTrans
+  have r := (row_sum_at (Γ := Δ) rootCell i (length (s R)) (foldData (s R) (s V) (s W))).eqTrans
     (weighted_row (s R) (s V) (s W) i)
-  simpa only [GaussianRationalFiniteSum.termsEqual,s,Δ,i,Syn.shift,subst_length,subst_data,subst_pairT]
+  simpa only [GaussianRationalFiniteSum.termsEqual,s,Δ,i,Syn.shift,subst_length,subst_foldData,subst_pairT]
     using e.eqTrans r.eqSymm
 
 private theorem retained_rows (q ordinal J k S H : PTm n)
