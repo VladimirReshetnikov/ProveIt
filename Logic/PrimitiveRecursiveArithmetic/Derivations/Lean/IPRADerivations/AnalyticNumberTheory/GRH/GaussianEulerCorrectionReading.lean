@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.GaussianEulerCorrection
+import IPRADerivations.AnalyticNumberTheory.GRH.GaussianEulerCorrectionUnitSamples
 import IPRADerivations.AnalyticNumberTheory.GRH.InflatedReportBoxMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.StandardGaussianCoefficientError
 
@@ -24,7 +24,12 @@ open StandardArithmetic
 open StandardEuclideanReading (eval_eqb)
 open StandardGaussian (readGaussian readGaussian_congr)
 open StandardGaussianFiniteFolds (eval_numeral read_product read_eq_of_value_eq)
-open StandardGaussianCoefficientError (read_qsub)
+open StandardGaussianCoefficientError (read_qsub read_rationalLE_iff)
+open QuadraticRightBoxGrid (normSquare read_normSquare read_normalize)
+open StandardGaussian (readInteger_nat)
+open GaussianRationalMetric (bounded squaredTolerance)
+open GaussianEulerCorrectionUnitSamples
+  (unitSample unit_sample_of_bound unitSamples unit_samples_at unitCorrection)
 open ComplexPhaseReading (read_qone)
 open GaussianEulerCorrection
 open InflatedReportBoxMargin (levelFactors regularizedFactor regularizedFactor_changeLevel)
@@ -178,5 +183,76 @@ theorem regularized_change_level_error {q : ℕ} [NeZero q] (χ : DirichletChara
   rw [regularizedFactor_changeLevel hqQ χ z, ← mul_sub, norm_mul, norm_sub_rev]
   exact mul_le_mul_of_nonneg_left
     (correction_error χ Q Z a hz (Nat.pos_of_ne_zero (NeZero.ne _)) hε localBounds localErrors) (norm_nonneg _)
+
+private theorem read_unit_sample_of_bound (x : PTm n) (a : Fin n → ℕ)
+    (hx : ‖readGaussian x a‖ ≤ 1) : readGaussian (unitSample x) a = readGaussian x a := by
+  have guard : naturalTerms.Holds (bounded x one one) a := by
+    change naturalTerms.Holds (RationalArgmin.rationalLE (normSquare x) (squaredTolerance one one)) a
+    rw [read_rationalLE_iff, read_normSquare, squaredTolerance,
+      read_normalize _ _ _ (show 0 < termValue (one * one : PTm n) a from Nat.one_pos), readInteger_nat]
+    have ev : termValue (one * one : PTm n) a = 1 := by rw [eval_mul]; rfl
+    rw [ev]
+    norm_num
+    nlinarith only [hx, norm_nonneg (readGaussian x a)]
+  exact read_eq_of_value_eq a (eval_eq_single a guard (unit_sample_of_bound x Prf.hyp0))
+
+private theorem read_unit_samples_of_bound (Q Z : PTm n) (a : Fin n → ℕ) (p : ℕ)
+    (hp : p ≤ termValue Q a) (hx : ‖readGaussian (entry Z (num p)) a‖ ≤ 1) :
+    readGaussian (entry (unitSamples Q Z) (num p)) a = readGaussian (entry Z (num p)) a := by
+  have guard := (holds_lt (num p) (succ Q) a).2 (by rw [eval_numeral, eval_succ]; exact Nat.lt_succ_of_le hp)
+  exact (read_eq_of_value_eq a (eval_eq_single a guard (unit_samples_at Q Z (num p) Prf.hyp0))).trans
+    (read_unit_sample_of_bound _ a hx)
+
+private theorem local_dirichlet_norm_reserve {q p : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hp : Nat.Prime p) {z : ℂ} (hz : (1 / 8 : ℝ) ≤ z.re) :
+    ‖χ (p : ZMod q) * (p : ℂ)^(-z)‖ ≤ 15 / 16 := by
+  have two_le_p : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
+  have hp₀ : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  have hp₁ : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
+  have two_power : (2 : ℝ)^(-(1 / 8) : ℝ) ≤ 15 / 16 := by
+    apply le_of_pow_le_pow_left₀ (n := 8) (by decide) (by norm_num)
+    calc
+      ((2 : ℝ)^(-(1 / 8) : ℝ))^8 = (2 : ℝ)^(-1 : ℝ) := by
+        rw [← Real.rpow_natCast _ 8, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
+        norm_num
+      _ ≤ _ := by rw [Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2), Real.rpow_one]; norm_num
+  have power : ‖(p : ℂ)^(-z)‖ ≤ 15 / 16 := by
+    rw [← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos hp₀, Complex.neg_re]
+    exact ((Real.rpow_le_rpow_left_iff hp₁).2 (by linarith only [hz])).trans
+      ((Real.rpow_le_rpow_of_nonpos (by norm_num : (0 : ℝ) < 2) two_le_p (by norm_num)).trans two_power)
+  rw [norm_mul]
+  simpa only [_root_.one_mul] using
+    mul_le_mul (χ.norm_le_one (p : ZMod q)) power (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)
+
+/-- On the report's larger half-plane, one sixteenth of local error
+preserves every selected observation under the unit-radius test. The
+actual capped correction therefore satisfies the same regularized
+change-of-level comparison with no separate local norm hypothesis. -/
+theorem unit_regularized_change_level_error {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (Q Z : PTm n) (a : Fin n → ℕ) [NeZero (termValue Q a)]
+    (hqQ : q ∣ termValue Q a) {z : ℂ} (hz : (1 / 8 : ℝ) ≤ z.re)
+    {ε : ℝ} (hε : 0 ≤ ε) (hsmall : ε ≤ 1 / 16)
+    (localErrors : ∀ p ∈ (termValue Q a).primeFactors,
+      ‖readGaussian (entry Z (num p)) a - χ (p : ZMod q) * (p : ℂ)^(-z)‖ ≤ ε) :
+    ‖regularizedFactor (DirichletCharacter.changeLevel hqQ χ) z -
+      regularizedFactor χ z * readGaussian (unitCorrection Q Z) a‖ ≤
+        ‖regularizedFactor χ z‖ * (((termValue Q a).primeFactors.card : ℝ) * ε * termValue Q a) := by
+  have bound (p : ℕ) (hp : p ∈ (termValue Q a).primeFactors) :
+      ‖readGaussian (entry Z (num p)) a‖ ≤ 1 := by
+    let obs := readGaussian (entry Z (num p)) a
+    let exactValue := χ (p : ZMod q) * (p : ℂ)^(-z)
+    calc
+      ‖obs‖ = ‖(obs - exactValue) + exactValue‖ := by rw [sub_add_cancel]
+      _ ≤ ‖obs - exactValue‖ + ‖exactValue‖ := norm_add_le _ _
+      _ ≤ 1 := by
+        dsimp only [obs, exactValue]
+        linarith only [localErrors p hp, local_dirichlet_norm_reserve χ (Nat.prime_of_mem_primeFactors hp) hz, hsmall]
+  have read (p : ℕ) (hp : p ∈ (termValue Q a).primeFactors) :
+      readGaussian (entry (unitSamples Q Z) (num p)) a = readGaussian (entry Z (num p)) a :=
+    read_unit_samples_of_bound Q Z a p
+      (Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne _)) (Nat.dvd_of_mem_primeFactors hp)) (bound p hp)
+  exact regularized_change_level_error χ Q (unitSamples Q Z) a hqQ (by linarith only [hz]) hε
+    (fun p hp => (read p hp).symm ▸ bound p hp)
+    (fun p hp => (read p hp).symm ▸ localErrors p hp)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianEulerCorrectionReading
