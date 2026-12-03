@@ -60,38 +60,35 @@ open QuarticTaylorResidueBins (reported_bin_count)
 
 variable {n : ℕ}
 
-/-- The actual crossed residue sum obeys the original multiplicity budget
-over both signed bins, at the same height and cutoff used by the contour. -/
-theorem crossed_sum_norm_le (m J k : PTm n) (e : Fin n → ℕ) (H L : ℕ)
-    (hm : Nat.Prime (4*termValue m e+1)) (hk : 3 ≤ termValue k e)
+/-- A unit-bin multiplicity bound pays for the sum of norms of the
+crossed kernel values on the original signed rectangle. -/
+theorem crossed_sum_norm_le_of_bin_count {ι : Type*} (ids : Finset ι) (α : ι → ℂ)
+    (q J H L : ℕ)
+    (hcounts : ∀ j ≤ J, ∀ a : ℝ, |a+1/2| ≤ (j : ℝ)+1/2 →
+      ∀ picked : Finset ι, picked ⊆ ids →
+        (∀ i ∈ picked, 1/4 ≤ (α i).re ∧ (α i).re ≤ 2 ∧
+          a ≤ (α i).im ∧ (α i).im ≤ a+1) →
+        (picked.card : ℝ) ≤ 14*Real.log (1600*(q : ℝ)*(j+8)^2))
     {y h σ T : ℝ} (hy : 100 ≤ y) (hh : 0 < h) (hsmall : h ≤ (11/10)*Real.sqrt y)
     (hH : y ≤ h*(H : ℝ)) (hL : 0 < L) (hdyadic : y ≤ (2 : ℝ)^L)
-    (hσ : σ ∈ Icc (1/4 : ℝ) (3/8)) (hT : T ≤ (termValue J e : ℝ)+1) :
-    let R := reportRoots m J k
-    let ids := Finset.range (termValue (length R) e)
-    let α := fun i => readGaussian (entry R (num i)) e
-    let d := fun j : ℕ => Real.log (1600*((4*termValue m e+1 : ℕ) : ℝ)*(j+8)^2)
-    (∀ i ∈ ids, safetyRadius ids.card < |T-(α i).im| ∧
-        safetyRadius ids.card < |-T-(α i).im|) →
-    (∀ i ∈ ids, σ ≤ (α i).re → (α i).re ≤ 2 → |(α i).im| ≤ T →
-      (α i).re < ComplexQuarticBoxCover.left L) →
+    (hσ : σ ∈ Icc (1/4 : ℝ) (3/8)) (hT : T ≤ (J : ℝ)+1)
+    (hclear : ∀ i ∈ ids, safetyRadius ids.card < |T-(α i).im| ∧
+       safetyRadius ids.card < |-T-(α i).im|)
+    (hcut : ∀ i ∈ ids, σ ≤ (α i).re → (α i).re ≤ 2 → |(α i).im| ≤ T →
+      (α i).re < ComplexQuarticBoxCover.left L) :
+    let d := fun j : ℕ => Real.log (1600*(q : ℝ)*(j+8)^2)
     (∑ i ∈ crossed ids α σ 2 (-T) T, ‖smoothingKernel y (y+h) h (α i)‖) ≤
-      ((9/8)*Real.sqrt y)*14*(∑ v ∈ bins (termValue J e), weight H v.1*d v.1) := by
+      ((9/8)*Real.sqrt y)*14*(∑ v ∈ bins J, weight H v.1*d v.1) := by
   classical
-  dsimp only
-  let R := reportRoots m J k
-  let ids := Finset.range (termValue (length R) e)
-  let α := fun i => readGaussian (entry R (num i)) e
-  let d := fun j : ℕ => Real.log (1600*((4*termValue m e+1 : ℕ) : ℝ)*(j+8)^2)
+  let d := fun j : ℕ => Real.log (1600*(q : ℝ)*(j+8)^2)
   let C := crossed ids α σ 2 (-T) T
   let b := rootBin ∘ α
-  let S := bins (termValue J e)
+  let S := bins (J)
   let K := smoothingKernel y (y+h) h
   let M := (9/8)*Real.sqrt y
-  intro hclear hcut
-  have hroots (i : ℕ) (hi : i ∈ C) : i ∈ ids ∧ (α i) ∈ region σ 2 (-T) T := by
+  have hroots (i : ι) (hi : i ∈ C) : i ∈ ids ∧ (α i) ∈ region σ 2 (-T) T := by
     exact Finset.mem_filter.1 hi
-  have hheight (i : ℕ) (hi : i ∈ C) : |(α i).im| < T := by
+  have hheight (i : ι) (hi : i ∈ C) : |(α i).im| < T := by
     obtain ⟨hiS,hrect⟩ := hroots i hi
     have him := (Complex.mem_reProdIm.1 hrect).2
     obtain ⟨htop,hbottom⟩ := hclear i hiS
@@ -107,17 +104,17 @@ theorem crossed_sum_norm_le (m J k : PTm n) (e : Fin n → ℕ) (H L : ℕ)
     exact abs_lt.2 ⟨_root_.lt_of_le_of_ne him.1 hb,_root_.lt_of_le_of_ne him.2 ht⟩
   have hmaps : ∀ i ∈ C, b i ∈ S := by
     intro i hi
-    have h : |(α i).im| < ((termValue J e+1 : ℕ) : ℝ) := by
+    have h : |(α i).im| < ((J+1 : ℕ) : ℝ) := by
       simpa only [Nat.cast_add,Nat.cast_one] using (hheight i hi).trans_le hT
     exact Finset.mem_product.2 ⟨Finset.mem_range.2 ((Nat.floor_lt (abs_nonneg _)).2 h),
       Finset.mem_univ _⟩
   have hfiber (v : ℕ × Bool) (hv : v ∈ S) :
       (∑ i ∈ C with b i = v, ‖K (α i)‖) ≤ M*14*(weight H v.1*d v.1) := by
     let F := C.filter (fun i => b i = v)
-    have hJ : v.1 ≤ termValue J e :=
+    have hJ : v.1 ≤ J :=
       Nat.lt_succ_iff.1 (Finset.mem_range.1 (Finset.mem_product.1 hv).1)
     have hsub : F ⊆ ids := fun i hi => (hroots i (Finset.mem_filter.1 hi).1).1
-    have hshape (i : ℕ) (hi : i ∈ F) :
+    have hshape (i : ι) (hi : i ∈ F) :
         1/4 ≤ (α i).re ∧ (α i).re ≤ 2 ∧ bottom v ≤ (α i).im ∧ (α i).im ≤ bottom v+1 := by
       obtain ⟨hiC,heq⟩ := Finset.mem_filter.1 hi
       have hre := (Complex.mem_reProdIm.1 (hroots i hiC).2).1
@@ -126,8 +123,8 @@ theorem crossed_sum_norm_le (m J k : PTm n) (e : Fin n → ℕ) (H L : ℕ)
       rw [heq] at him
       exact ⟨hσ.1.trans hre.1,hre.2,him.1,him.2⟩
     have hcard : (F.card : ℝ) ≤ 14*d v.1 :=
-      reported_bin_count m J k e hm hk v.1 hJ (bottom v) (bottom_center v) F hsub hshape
-    have hpoint (i : ℕ) (hi : i ∈ F) : ‖K (α i)‖ ≤ M*weight H v.1 := by
+      hcounts v.1 hJ (bottom v) (bottom_center v) F hsub hshape
+    have hpoint (i : ι) (hi : i ∈ F) : ‖K (α i)‖ ≤ M*weight H v.1 := by
       obtain ⟨hiC,heq⟩ := Finset.mem_filter.1 hi
       obtain ⟨hiS,hreg⟩ := hroots i hiC
       have hre := (Complex.mem_reProdIm.1 hreg).1
@@ -147,6 +144,26 @@ theorem crossed_sum_norm_le (m J k : PTm n) (e : Fin n → ℕ) (H L : ℕ)
   change (∑ i ∈ C, ‖K (α i)‖) ≤ M*14*(∑ v ∈ S, weight H v.1*d v.1)
   rw [← Finset.sum_fiberwise_of_maps_to hmaps,Finset.mul_sum]
   exact Finset.sum_le_sum hfiber
+
+/-- The actual crossed residue sum obeys the original multiplicity budget
+over both signed bins, at the same height and cutoff used by the contour. -/
+theorem crossed_sum_norm_le (m J k : PTm n) (e : Fin n → ℕ) (H L : ℕ)
+    (hm : Nat.Prime (4*termValue m e+1)) (hk : 3 ≤ termValue k e)
+    {y h σ T : ℝ} (hy : 100 ≤ y) (hh : 0 < h) (hsmall : h ≤ (11/10)*Real.sqrt y)
+    (hH : y ≤ h*(H : ℝ)) (hL : 0 < L) (hdyadic : y ≤ (2 : ℝ)^L)
+    (hσ : σ ∈ Icc (1/4 : ℝ) (3/8)) (hT : T ≤ (termValue J e : ℝ)+1) :
+    let R := reportRoots m J k
+    let ids := Finset.range (termValue (length R) e)
+    let α := fun i => readGaussian (entry R (num i)) e
+    let d := fun j : ℕ => Real.log (1600*((4*termValue m e+1 : ℕ) : ℝ)*(j+8)^2)
+    (∀ i ∈ ids, safetyRadius ids.card < |T-(α i).im| ∧
+        safetyRadius ids.card < |-T-(α i).im|) →
+    (∀ i ∈ ids, σ ≤ (α i).re → (α i).re ≤ 2 → |(α i).im| ≤ T →
+      (α i).re < ComplexQuarticBoxCover.left L) →
+    (∑ i ∈ crossed ids α σ 2 (-T) T, ‖smoothingKernel y (y+h) h (α i)‖) ≤
+      ((9/8)*Real.sqrt y)*14*(∑ v ∈ bins (termValue J e), weight H v.1*d v.1) :=
+  crossed_sum_norm_le_of_bin_count _ _ (4*termValue m e+1) (termValue J e) H L
+    (reported_bin_count m J k e hm hk) hy hh hsmall hH hL hdyadic hσ hT
 
 /-- The same charge bounds the norm of the signed residue sum. -/
 theorem norm_crossed_sum_le (m J k : PTm n) (e : Fin n → ℕ) (H L : ℕ)

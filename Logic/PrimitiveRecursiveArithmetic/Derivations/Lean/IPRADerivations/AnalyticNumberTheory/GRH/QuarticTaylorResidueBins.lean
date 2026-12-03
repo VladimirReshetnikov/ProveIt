@@ -25,6 +25,28 @@ open OneSidedSplitPolynomial (contour_root_caps)
 
 variable {n : ℕ}
 
+/-- Disk norm and center margin pay the multiplicity count for any
+returned split in one of the original unit bins. -/
+theorem bin_count_of_disk_inputs {ι : Type*} (s : Finset ι) (α : ι → ℂ) (leadingValue : ℂ)
+    (q j : ℕ) (bottom : ℝ) (picked : Finset ι) (hsub : picked ⊆ s)
+    (hbin : ∀ i ∈ picked, 1/4 ≤ (α i).re ∧ (α i).re ≤ 2 ∧
+      bottom ≤ (α i).im ∧ (α i).im ≤ bottom+1)
+    (hupper : ∀ z ∈ Metric.sphere (⟨2,bottom+1/2⟩ : ℂ) (63/32),
+      ‖(OneSidedSplitPolynomial.splitPolynomial s α leadingValue).eval z‖ ≤ 200*(q : ℝ)*(j+8)^2)
+    (hlower : (1/8 : ℝ) ≤ ‖(OneSidedSplitPolynomial.splitPolynomial s α leadingValue).eval
+      (⟨2,bottom+1/2⟩ : ℂ)‖) :
+    (picked.card : ℝ) ≤ 14*Real.log (1600*(q : ℝ)*(j+8)^2) := by
+  let c : ℂ := ⟨2,bottom+1/2⟩
+  have hin (i : ι) (hi : i ∈ picked) : ‖c-α i‖ ≤ 117/64 := by
+    obtain ⟨hl,hr,hb,ht⟩ := hbin i hi
+    have him : |(α i).im-c.im| ≤ 1/2 := by
+      change |(α i).im-(bottom+1/2)| ≤ 1/2
+      exact abs_le.2 ⟨by linarith, by linarith⟩
+    rw [norm_sub_rev]
+    exact (unit_bin_distance (c := c) rfl hl hr him).trans (by norm_num)
+  exact (contour_root_caps s ∅ picked α leadingValue c q j
+    (Finset.empty_subset _) hsub (by simp) hin hupper hlower).2
+
 /-- The actual translated table has at most `14d_j` crossed residues in
 any of the original positive or negative unit bins. -/
 theorem reported_bin_count (m J k : PTm n) (e : Fin n → ℕ)
@@ -41,14 +63,7 @@ theorem reported_bin_count (m J k : PTm n) (e : Fin n → ℕ)
   let leadingValue := readGaussian (leading m J k) e
   let c : ℂ := ⟨2,bottom+1/2⟩
   obtain ⟨hupper,hlower⟩ := report_disk_inputs m J k e hm hk j hj c rfl hheight
-  have hin (i : ℕ) (hi : i ∈ picked) : ‖c-α i‖ ≤ 117/64 := by
-    obtain ⟨hl,hr,hb,ht⟩ := hbin i hi
-    have him : |(α i).im-c.im| ≤ 1/2 := by
-      change |(α i).im-(bottom+1/2)| ≤ 1/2
-      exact abs_le.2 ⟨by linarith, by linarith⟩
-    rw [norm_sub_rev]
-    exact (unit_bin_distance (c := c) rfl hl hr him).trans (by norm_num)
-  exact (contour_root_caps s ∅ picked α leadingValue c (4*termValue m e+1) j
-    (Finset.empty_subset _) hsub (by simp) hin hupper hlower).2
+  exact bin_count_of_disk_inputs s α leadingValue (4*termValue m e+1) j bottom picked
+    hsub hbin hupper hlower
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTaylorResidueBins
