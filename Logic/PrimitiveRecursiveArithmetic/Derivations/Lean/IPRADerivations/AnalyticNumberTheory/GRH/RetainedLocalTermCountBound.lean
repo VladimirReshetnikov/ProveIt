@@ -58,19 +58,24 @@ private theorem stride_upper (J u : PTm n) (hbig : Γ ⊢[PRAAx] le (num 1024) u
   exact le_congr (.eqRefl _) (congrAp2 powF (by ipra_ring) (.eqRefl _))
     (product_bound (unit_mono hc) (anchor_upper J u hbig hJ))
 
-private theorem magnitude_upper (q J u : PTm n) (hbig : Γ ⊢[PRAAx] le (num 1024) u)
+/-- The literal report coefficient magnitude is at most `2^(8*u)`
+under the same scale guards as the term count. -/
+theorem magnitude_upper (q J u : PTm n) (hbig : Γ ⊢[PRAAx] le (num 1024) u)
     (hq : Γ ⊢[PRAAx] le (succ q) u) (hJ : Γ ⊢[PRAAx] le (J+num 12) u) :
-    Γ ⊢[PRAAx] le (magnitude q J) (unit (num 10*u)) := by
-  have hu := le_trans (Common.one_le_succ q) hq
+    Γ ⊢[PRAAx] le (magnitude q J) (unit (num 8*u)) := by
   have hc : Γ ⊢[PRAAx] le (num 11) u :=
     le_trans (le_of_eq_add (d := num 1013) (by ipra_ring)) hbig
-  have a := anchor_upper J u hbig hJ
-  have ha : Γ ⊢[PRAAx] le (succ (anchor J)) (unit (num 4*u)) := by
-    have sum := add_le_add₂ a (unit_positive (num 3*u))
-    exact le_trans (le_congr (succ_eq_add_one _).eqSymm (.eqRefl _) sum)
-      (le_congr (.eqRefl _) (congrAp2 powF (by ipra_ring) (.eqRefl _)) (double_bound (num 3*u) u hu))
+  let a := num 10+u*two
+  have ha : Γ ⊢[PRAAx] le (anchor J) (unit a) :=
+    product_bound (le_refl (unit (num 10))) (square_bound (le_trans hJ (unit_self u)))
+  have hs : Γ ⊢[PRAAx] le (succ (anchor J)) (unit (a+one)) :=
+    le_trans (le_congr (succ_eq_add_one _).eqSymm (.eqRefl _)
+      (add_le_add₂ ha (unit_positive a))) (double_bound a one (le_refl one))
+  have ha3 : Γ ⊢[PRAAx] le (succ (anchor J)) (unit (num 3*u)) :=
+    le_trans hs (unit_mono (le_congr (by dsimp only [a]; ipra_ring) (by ipra_ring)
+      (add_le_add_right (u*two) hc)))
   have linear := product_bound (unit_mono hc) (le_trans hq (unit_self u))
-  have all := product_bound linear (square_bound ha)
+  have all := product_bound linear (square_bound ha3)
   exact le_congr (.eqRefl _) (congrAp2 powF (by ipra_ring) (.eqRefl _)) all
 
 private theorem strict_length_upper (q J u : PTm n) (hbig : Γ ⊢[PRAAx] le (num 1024) u)
@@ -81,8 +86,9 @@ private theorem strict_length_upper (q J u : PTm n) (hbig : Γ ⊢[PRAAx] le (nu
   have ht : Γ ⊢[PRAAx] le two u :=
     le_trans (le_of_eq_add (d := num 1022) (by ipra_ring)) hbig
   have a : Γ ⊢[PRAAx] le X (unit (num 15*u)) := by
-    have b := product_bound (product_bound (le_trans ht (unit_self u)) (magnitude_upper q J u hbig hq hJ))
-      (stride_upper J u hbig hJ)
+    have pay : Γ ⊢[PRAAx] le (num 8*u) (num 10*u) := le_of_eq_add (d := two*u) (by ipra_ring)
+    have mag := le_trans (magnitude_upper q J u hbig hq hJ) (unit_mono pay)
+    have b := product_bound (product_bound (le_trans ht (unit_self u)) mag) (stride_upper J u hbig hJ)
     exact le_congr (.eqRefl _) (congrAp2 powF (by ipra_ring) (.eqRefl _)) b
   have hU : Γ ⊢[PRAAx] le u (num 15*u) :=
     le_of_eq_add (d := num 14*u) (by ipra_ring)
