@@ -3,11 +3,14 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 364 research packages as delivered,
+- [`packages/`](packages/) holds 370 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
-  main paper; a package with several papers is filed under its first. Each
+  main paper; a package with several papers is filed under its first. The two
+  largest categories, theoretical computer science and number theory, are
+  further split into topical subcategories, as
+  `packages/<category>/<subcategory>/<package>/`. Each
   package was a `.zip` archive. The archive's single top-level wrapper
   directory, where it had one, was dropped, and nothing else was changed except
   that checksum lists were removed. A package usually holds a LaTeX paper, its
@@ -69,12 +72,12 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (2463 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (2494 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 2350 results have a proof in their paper.
+- 2381 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
 - 108 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
@@ -83,9 +86,9 @@ them.
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1924 results). The other 431 results
+statement or names its label (1948 results). The other 438 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 333 of them. A
+uses one of the package's imported inputs, and it did for 340 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -119,90 +122,122 @@ authoritative rendering.
 
 ### Number theory
 
-Directory: [`packages/number-theory/`](packages/number-theory/). 80 packages.
+Directory: [`packages/number-theory/`](packages/number-theory/). 80 packages in 5 subcategories.
+
+#### Diophantine undecidability and rational points
+
+Directory: [`packages/number-theory/diophantine-undecidability-and-rational-points/`](packages/number-theory/diophantine-undecidability-and-rational-points/). 25 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
 | [ai_math_research_extensions_2026-12-01](RESULTS.md#ai_math_research_extensions_2026-12-01) | Rational-point universality on nearly round algebraic spheres — An explicit degree-eight construction and its undecidability consequences / Superlinear gate lower bounds for exact and exponentially accurate quantum circuits | 7 |
 | [algebraic_spheres_degree12](RESULTS.md#algebraic_spheres_degree12) | Undecidability of the Hasse principle on smooth algebraic spheres of degree twelve | 5 |
-| [arithmetic_equivalence](RESULTS.md#arithmetic_equivalence) | Arithmetic equivalence from small primes — A Galois-closure-free effective second-moment theorem | 5 |
+| [cubic_plane_universality_2026-12-02](RESULTS.md#cubic_plane_universality_2026-12-02) | Universal extension schemes of planes on smooth cubics — A sharp degree-three threshold for rational maximality and local–global undecidability | 4 |
+| [diophantine_geometry](RESULTS.md#diophantine_geometry) | Diophantine undecidability on smooth, everywhere locally soluble hypersurfaces — Point-preserving degree-eight and degree-five normal forms | 11 |
+| [diophantine_universality_smooth_quartics](RESULTS.md#diophantine_universality_smooth_quartics) | Diophantine Universality on Smooth Quartics Finite integral-point undecidability beyond local and Brauer–Manin obstructions | 6 |
+| [effective_fields_undecidable_lattices](RESULTS.md#effective_fields_undecidable_lattices) | Effective Fields with Undecidable Intermediate-Field Lattice Realization — A fixed totally real base, effective Northcott property, and halting-complete witness bounds | 4 |
+| [elliptic_lifting](RESULTS.md#elliptic_lifting) | Universal rational-point lifting through smooth octic hypersurfaces — Undecidability despite trivial real topology and surjective local projections | 7 |
+| [finite_integral_points_noncomputable](RESULTS.md#finite_integral_points_noncomputable) | Finite Integral Point Sets of Noncomputable Size — A smooth geometrically rational family with weak approximation and local integral sections | 12 |
+| [injective_polynomial_research](RESULTS.md#injective_polynomial_research) | Polynomial injections with undecidable images — Single-fold universality, efficient inversion off powers, and noncomputable inverse growth | 10 |
+| [local_global_undecidability](RESULTS.md#local_global_undecidability) | Undecidable rational points on everywhere locally soluble smooth quadratic complete intersections | 5 |
+| [mathematical_research_notes](RESULTS.md#mathematical_research_notes) | Infinitely many integral points on smooth quartics and orbit intersections with Veronese varieties / A degree-three threshold for connected correlations of stationary Gaussian squares / Which splitting laws are independent of Lucas ranks? / The exponent of many-color Ramsey multiplicity | 12 |
+| [octic_fractal_complexity](RESULTS.md#octic_fractal_complexity) | Fractal dimensions and analytical-hierarchy hardness on nearly round algebraic spheres — An exact dimension spectrum and a zero-dimensional countability barrier | 3 |
+| [octic_hasse_and_fractal_closures](RESULTS.md#octic_hasse_and_fractal_closures) | Undecidable Hasse principles and fractal rational-point closures on nearly round algebraic spheres of degree eight | 8 |
+| [octic_spheres_research](RESULTS.md#octic_spheres_research) | Undecidable Hasse principles on nearly round smooth algebraic spheres of degree eight — Compact rational universality with index one | 3 |
+| [quartic_integral_points](RESULTS.md#quartic_integral_points) | Universal integral-point complexity on smooth quartics with weak approximation — Finite fibers, noncomputable bounds, and $`\Sigma^0_2`$\-complete finiteness | 4 |
+| [rational_isolation_research](RESULTS.md#rational_isolation_research) | The second jump at a rational point — Exact distance spectra, undecidable perfectness, and noncomputable isolation radii on smooth nearly round octics | 7 |
+| [rational_lines_undecidability](RESULTS.md#rational_lines_undecidability) | Locally ubiquitous lines, globally undecidable lines — Quartic graphs isomorphic to affine space and a rigid octic refinement | 4 |
+| [rational_point_universality](RESULTS.md#rational_point_universality) | Rational-point universality on smooth, everywhere locally soluble affine hypersurfaces — Degree eight, contractible real locus, and integral points everywhere locally | 5 |
+| [rational_point_universality_2](RESULTS.md#rational_point_universality_2) | Effective universality of rational and integral points on smooth affine schemes with everywhere good reduction | 9 |
+| [smooth_diophantine_undecidability](RESULTS.md#smooth_diophantine_undecidability) | Undecidability with finite integral loci on smooth rational schemes — Universal arithmetic behind everywhere soluble local projections | 4 |
+| [smooth_integral_undecidability](RESULTS.md#smooth_integral_undecidability) | Undecidable finite integral-point sets on smooth rational quintic hypersurfaces | 4 |
+| [smooth_quartic_universality](RESULTS.md#smooth_quartic_universality) | Computational universality in locally soluble, smooth geometrically rational quartics — Single-fold witnesses, finite integral fibers, and noncomputable counting | 6 |
+| [sparse_rational_points](RESULTS.md#sparse_rational_points) | Parsimonious smoothification of rational Diophantine problems — Undecidability for sparse quadratic complete intersections with surjective local projections | 4 |
+| [totally_real_cubic_splitting](RESULTS.md#totally_real_cubic_splitting) | Undecidable Totally Real Cubic Splitting — Smooth sparse quadratic complete intersections with everywhere integral local splitting | 4 |
+| [undecidable_polynomial_inversion](RESULTS.md#undecidable_polynomial_inversion) | Undecidable inversion of injective birational polynomial maps — Degree-five nonnegative self-maps, degree-three signed maps, and universal scalar polynomial injections | 6 |
+
+#### Class numbers and L-functions
+
+Directory: [`packages/number-theory/class-numbers-and-l-functions/`](packages/number-theory/class-numbers-and-l-functions/). 14 packages.
+
+| Package | Paper | Results |
+| --- | --- | ---: |
 | [artin-real-cm](RESULTS.md#artin-real-cm) | The Riemann hypothesis for Artin $`L`$-functions cut out by totally real and CM fields | 12 |
 | [class_group_certificates_2026-12-02](RESULTS.md#class_group_certificates_2026-12-02) | Class groups of imaginary quadratic fields without a generating set, II: — genus theory in the injectivity test, certificates, and discrete logarithms | 4 |
 | [class_group_structure_2026-12-02](RESULTS.md#class_group_structure_2026-12-02) | The class group of an imaginary quadratic field without a generating set in the proof of correctness | 3 |
 | [class_numbers_2026-12-02](RESULTS.md#class_numbers_2026-12-02) | Class numbers of imaginary quadratic fields from one Dirichlet $`L`$\-function: — the Shanks–Lenstra $`d^{1/5}`$ method without the extra Riemann hypotheses | 2 |
 | [common_discriminant_research](RESULTS.md#common_discriminant_research) | Common fundamental discriminants from three independent elliptic points and nonabelian unramified towers | 4 |
-| [common_divisor_exponents](RESULTS.md#common_divisor_exponents) | The three-to-four transition for common divisor exponents — Exact dimensions of intersections of Poisson–Dirichlet subsum sets, and arithmetic limit theorems | 4 |
-| [consequences_package](RESULTS.md#consequences_package) | The congruent number problem after the low-corank Birch–Swinnerton-Dyer theorems / Queneau numbers, perfect shuffles, cyclic numbers and all-one polynomials: four infinitude statements from Artin's conjecture | 9 |
 | [cubic_class_number_clusters](RESULTS.md#cubic_class_number_clusters) | Arbitrary class-number contrasts in clusters of almost identical totally real cubic fields — Explicit fundamental units, disjoint ramification, and a smooth full-support joint law | 4 |
-| [cubic_plane_universality_2026-12-02](RESULTS.md#cubic_plane_universality_2026-12-02) | Universal extension schemes of planes on smooth cubics — A sharp degree-three threshold for rational maximality and local–global undecidability | 4 |
-| [diophantine_geometry](RESULTS.md#diophantine_geometry) | Diophantine undecidability on smooth, everywhere locally soluble hypersurfaces — Point-preserving degree-eight and degree-five normal forms | 11 |
-| [diophantine_universality_smooth_quartics](RESULTS.md#diophantine_universality_smooth_quartics) | Diophantine Universality on Smooth Quartics Finite integral-point undecidability beyond local and Brauer–Manin obstructions | 6 |
-| [distinguishing_primes_and_binary_automata](RESULTS.md#distinguishing_primes_and_binary_automata) | When two number fields disagree at the fewest primes / Exponential two-way state complexity on a binary cycle with one branching transition | 4 |
-| [divisor_phase_transition](RESULTS.md#divisor_phase_transition) | A singular-to-absolutely-continuous transition for logarithmic divisors of consecutive integers | 4 |
-| [divisor_ratio_phase_transition](RESULTS.md#divisor_ratio_phase_transition) | A sharp density-integrability transition for divisor ratios of prime predecessors | 4 |
-| [divisor_relation_laws](RESULTS.md#divisor_relation_laws) | A relation spectrum and a random fractal limit for divisors of prime predecessors — Consequences of the Poisson–Dirichlet law for $`p-1`$ | 8 |
-| [effective_fields_undecidable_lattices](RESULTS.md#effective_fields_undecidable_lattices) | Effective Fields with Undecidable Intermediate-Field Lattice Realization — A fixed totally real base, effective Northcott property, and halting-complete witness bounds | 4 |
-| [elliptic_lifting](RESULTS.md#elliptic_lifting) | Universal rational-point lifting through smooth octic hypersurfaces — Undecidability despite trivial real topology and surjective local projections | 7 |
 | [erd_class_numbers_2026-12-01](RESULTS.md#erd_class_numbers_2026-12-01) | Real quadratic fields of extended Richaud–Degert type with class number at most six | 5 |
 | [erdos1140_package](RESULTS.md#erdos1140_package) | Erdős problem 1140 under the Riemann hypothesis for real quadratic fields: the integers $`n`$ with $`n-ax^2`$ always prime, for every $`a\le100`$ | 4 |
 | [erdos1141_package](RESULTS.md#erdos1141_package) | Erdős problem 1141 under the Riemann hypothesis for real quadratic fields: the integers $`n`$ with $`n-k^2`$ always prime | 4 |
-| [extremal_prime_families](RESULTS.md#extremal_prime_families) | Simultaneous extremal prime splitting — Partial spreads, central extensions, and sharp family capacities | 4 |
-| [finite_integral_points_noncomputable](RESULTS.md#finite_integral_points_noncomputable) | Finite Integral Point Sets of Noncomputable Size — A smooth geometrically rational family with weak approximation and local integral sections | 12 |
-| [frobenius_prime_certificates](RESULTS.md#frobenius_prime_certificates) | Polynomial-scale prime certificates for Frobenius identities — Exact conditional moments, arithmetic equivalence, and Galois-group tests after the totally real/CM extended Riemann hypothesis | 7 |
-| [generic_information_law](RESULTS.md#generic_information_law) | Optimal Generic Information from Discrete Logarithms — A Poisson–Dirichlet law at random primes | 11 |
-| [injective_polynomial_research](RESULTS.md#injective_polynomial_research) | Polynomial injections with undecidable images — Single-fold universality, efficient inversion off powers, and noncomputable inverse growth | 10 |
-| [local_global_undecidability](RESULTS.md#local_global_undecidability) | Undecidable rational points on everywhere locally soluble smooth quadratic complete intersections | 5 |
-| [marked_joint_pd_proof](RESULTS.md#marked_joint_pd_proof) | A marked joint Poisson–Dirichlet law for consecutive integers | 5 |
-| [mathematical_research_notes](RESULTS.md#mathematical_research_notes) | Infinitely many integral points on smooth quartics and orbit intersections with Veronese varieties / A degree-three threshold for connected correlations of stationary Gaussian squares / Which splitting laws are independent of Lucas ranks? / The exponent of many-color Ramsey multiplicity | 12 |
-| [multiquadratic_rank_patterns](RESULTS.md#multiquadratic_rank_patterns) | A sharp classification of minimal elliptic-curve rank patterns in real multiquadratic extensions — Boolean cubic rigidity, simultaneous realization, and full BSD in every subfield | 5 |
-| [octic_fractal_complexity](RESULTS.md#octic_fractal_complexity) | Fractal dimensions and analytical-hierarchy hardness on nearly round algebraic spheres — An exact dimension spectrum and a zero-dimensional countability barrier | 3 |
-| [octic_hasse_and_fractal_closures](RESULTS.md#octic_hasse_and_fractal_closures) | Undecidable Hasse principles and fractal rational-point closures on nearly round algebraic spheres of degree eight | 8 |
-| [octic_spheres_research](RESULTS.md#octic_spheres_research) | Undecidable Hasse principles on nearly round smooth algebraic spheres of degree eight — Compact rational universality with index one | 3 |
-| [partial_prime_splitting_research](RESULTS.md#partial_prime_splitting_research) | A common-shock phase transition for arithmetic covering arrays — Partial prime-splitting patterns in growing families of totally real quartic fields | 4 |
-| [power_frequency_gaps_2026-12-02](RESULTS.md#power_frequency_gaps_2026-12-02) | Zero-free intervals for power frequencies — An upper bound within a few per cent of the lower bound, for a question of Kozma and Oravecz left open in the ProveIt article on Dirichlet GRH | 2 |
-| [power_gap_extension](RESULTS.md#power_gap_extension) | A certified improvement for zero-free intervals of square frequencies — A continuous covering principle and rational Fourier-block certificates | 3 |
-| [prime_constellation_packing](RESULTS.md#prime_constellation_packing) | Almost-complete packings by growing polynomial-difference grids | 7 |
-| [prime_fingerprints](RESULTS.md#prime_fingerprints) | Small primes distinguish number fields in prescribed progressions — A normal-closure-free quantitative theorem from totally real ERH | 4 |
-| [prime_polynomial_cubes](RESULTS.md#prime_polynomial_cubes) | Growing-dimensional polynomial Hilbert cubes of completely split primes in short intervals — A power-saving recurrence transfer from pairs to proper cubes | 5 |
-| [prime_power_cutoffs](RESULTS.md#prime_power_cutoffs) | A prime plus a multiple of a prime $`k`$\-th power: the fifth-power census and the growth of the largest exception | 6 |
-| [prime_progressions_research](RESULTS.md#prime_progressions_research) | Prime progressions whose common difference generates every residue group — Uniform multiplicative orders for growing families of rational numbers | 5 |
-| [prime_progressions_short_intervals](RESULTS.md#prime_progressions_short_intervals) | Prime Arithmetic Progressions in Short Intervals, Linnik-Scale Residue Classes, and Sub-Logarithmic Sparse Sequences | 7 |
-| [prime_splitting_gumbel_research](RESULTS.md#prime_splitting_gumbel_research) | A Gumbel law for collecting all simultaneous prime-splitting patterns — An explicit squarefree-discriminant family of totally real quartic fields | 3 |
-| [prime_splitting_transition](RESULTS.md#prime_splitting_transition) | A Gaussian–Gumbel phase transition in repeated prime-splitting patterns — A two-scale extremal law for totally real quartic fields | 5 |
-| [proveit_extensions_2026-12-01](RESULTS.md#proveit_extensions_2026-12-01) | Three extensions of the ProveIt theorem collection — Critical collision laws, elliptic rank fluctuations, and trace formulas without a parity restriction / The critical collision law for random arithmetic measures — Brownian maxima, a full critical window, and an essential singularity of density energy / Removing the parity restriction in numerical-range trace formulas — A single boundary representation gives an order-independent constant / Elliptic rank fluctuations with two limiting laws and one moment sequence — A universal Markov law along random multiquadratic subfield flags | 23 |
-| [proveit_fluctuation_theorems_2026-12-01](RESULTS.md#proveit_fluctuation_theorems_2026-12-01) | Two fluctuation theorems from the ProveIt collection — Critical collision records and ranks along entire field flags / Universal rank fluctuations along multiquadratic field flags — A signed restriction process and a central limit theorem for an entire tower / A Brownian record law at the collision threshold — Exact-scale renewal envelopes and an exponential law for exploding density energy | 16 |
-| [proveit_rank_and_enclosure_2026-12-01](RESULTS.md#proveit_rank_and_enclosure_2026-12-01) | Exact rank spectra and growth slopes in real multiquadratic extensions — Sparse total ranks, five subfield ranks, and a dyadic local test / The sharp regularity threshold for Hilbert–Schmidt ellipsoid enclosure — A weighted Dini criterion, its exact logarithmic boundary, and flat counterexamples in every critical even dimension | 16 |
-| [proveit_research_extensions_2026-12-01](RESULTS.md#proveit_research_extensions_2026-12-01) | Cubic elliptic-rank fluctuations and Brownian field flags — Exact cubic marginal laws, equal parity moments, and an invariance principle under growing Boolean perturbations / Joint density energies under a shared random environment — Exact moment domains, Pareto products, and arithmetic collisions | 16 |
-| [quadratic_preimage_trees](RESULTS.md#quadratic_preimage_trees) | How often does a prime see a prescribed quadratic preimage tree? | 6 |
-| [quartic_integral_points](RESULTS.md#quartic_integral_points) | Universal integral-point complexity on smooth quartics with weak approximation — Finite fibers, noncomputable bounds, and $`\Sigma^0_2`$\-complete finiteness | 4 |
-| [rank_flag_census](RESULTS.md#rank_flag_census) | An exact rank census of multiquadratic fields and their twists — All intermediate degrees, rank-constrained flags, and fixed-parameter counting of marked quadratic restrictions | 2 |
-| [rank_fluctuations_2026-12-01](RESULTS.md#rank_fluctuations_2026-12-01) | Rank fluctuations invisible to every moment — An exact census of ranks over intermediate fields, two different arithmetic limit laws, and rigidity for a fixed curve | 14 |
-| [rank_spectra_and_operator_bounds_2026-12-01](RESULTS.md#rank_spectra_and_operator_bounds_2026-12-01) | A single numerical-range constant for operator divided differences / Exact rank spectra and optimal rank-query reconstruction — Elliptic curves over real multiquadratic fields, decomposable cubic patterns, and all intermediate fields | 14 |
-| [rational_isolation_research](RESULTS.md#rational_isolation_research) | The second jump at a rational point — Exact distance spectra, undecidable perfectness, and noncomputable isolation radii on smooth nearly round octics | 7 |
-| [rational_lines_undecidability](RESULTS.md#rational_lines_undecidability) | Locally ubiquitous lines, globally undecidable lines — Quartic graphs isomorphic to affine space and a rigid octic refinement | 4 |
-| [rational_point_universality](RESULTS.md#rational_point_universality) | Rational-point universality on smooth, everywhere locally soluble affine hypersurfaces — Degree eight, contractible real locus, and integral points everywhere locally | 5 |
-| [rational_point_universality_2](RESULTS.md#rational_point_universality_2) | Effective universality of rational and integral points on smooth affine schemes with everywhere good reduction | 9 |
-| [repeated_prime_splitting](RESULTS.md#repeated_prime_splitting) | A Gaussian–Gumbel transition in repeated prime splitting — Two-scale arithmetic extreme values and a strong rare-pattern reduction | 4 |
-| [robust_prime_fingerprints](RESULTS.md#robust_prime_fingerprints) | Two sharp identification thresholds for prime-splitting fingerprints — Poisson collisions, Gaussian ambiguity, and robust arithmetic identification | 6 |
-| [sextic-prime-densities](RESULTS.md#sextic-prime-densities) | How often can two sextic fields look alike? — Sharp prime-density thresholds for fixed points and splitting types | 3 |
-| [simultaneous_geometric_holes](RESULTS.md#simultaneous_geometric_holes) | Simultaneous holes in geometric progressions | 4 |
-| [simultaneous_primitive_rotations](RESULTS.md#simultaneous_primitive_rotations) | Simultaneous primitive roots on compact rational tori — Exact densities from the extended Riemann hypothesis for totally real and CM fields | 3 |
-| [simultaneous_rank_universality_2026-12-02](RESULTS.md#simultaneous_rank_universality_2026-12-02) | Simultaneous rank universality in multiquadratic fields — A shared cubic obstruction, independent-set lattices, and arithmetic complexity | 7 |
-| [smooth_diophantine_undecidability](RESULTS.md#smooth_diophantine_undecidability) | Undecidability with finite integral loci on smooth rational schemes — Universal arithmetic behind everywhere soluble local projections | 4 |
 | [smooth_forms_class_numbers_2026-12-02](RESULTS.md#smooth_forms_class_numbers_2026-12-02) | Class numbers of imaginary quadratic fields in time $`L(d)^{\sqrt2+o(1)}`$ from one Dirichlet $`L`$\-function: — counting smooth reduced forms | 4 |
-| [smooth_integral_undecidability](RESULTS.md#smooth_integral_undecidability) | Undecidable finite integral-point sets on smooth rational quintic hypersurfaces | 4 |
-| [smooth_quartic_universality](RESULTS.md#smooth_quartic_universality) | Computational universality in locally soluble, smooth geometrically rational quartics — Single-fold witnesses, finite integral fibers, and noncomputable counting | 6 |
-| [sparse_rational_points](RESULTS.md#sparse_rational_points) | Parsimonious smoothification of rational Diophantine problems — Undecidability for sparse quadratic complete intersections with surjective local projections | 4 |
-| [split_prime_cubes](RESULTS.md#split_prime_cubes) | Prime-polynomial Hilbert cubes of completely split primes at quadratic logarithmic discriminant height | 5 |
 | [stark-cm-class-numbers](RESULTS.md#stark-cm-class-numbers) | Stark's class number conjecture for CM fields from a zero-free half-plane, with explicit bounds | 11 |
 | [subexp_class_numbers_2026-12-02](RESULTS.md#subexp_class_numbers_2026-12-02) | Class numbers of imaginary quadratic fields in subexponential time from one Dirichlet $`L`$\-function: — the relation method without a generating set | 2 |
 | [three_distinct_squares_package](RESULTS.md#three_distinct_squares_package) | Sums of three distinct squares: Shallit's conjecture under the generalized Riemann hypothesis | 4 |
 | [three_squares_package](RESULTS.md#three_squares_package) | Sums of three positive squares under the Riemann hypothesis for imaginary quadratic fields | 3 |
-| [totally_real_cubic_splitting](RESULTS.md#totally_real_cubic_splitting) | Undecidable Totally Real Cubic Splitting — Smooth sparse quadratic complete intersections with everywhere integral local splitting | 4 |
+
+#### Elliptic-curve ranks
+
+Directory: [`packages/number-theory/elliptic-curve-ranks/`](packages/number-theory/elliptic-curve-ranks/). 11 packages.
+
+| Package | Paper | Results |
+| --- | --- | ---: |
+| [consequences_package](RESULTS.md#consequences_package) | The congruent number problem after the low-corank Birch–Swinnerton-Dyer theorems / Queneau numbers, perfect shuffles, cyclic numbers and all-one polynomials: four infinitude statements from Artin's conjecture | 9 |
+| [multiquadratic_rank_patterns](RESULTS.md#multiquadratic_rank_patterns) | A sharp classification of minimal elliptic-curve rank patterns in real multiquadratic extensions — Boolean cubic rigidity, simultaneous realization, and full BSD in every subfield | 5 |
+| [proveit_rank_and_enclosure_2026-12-01](RESULTS.md#proveit_rank_and_enclosure_2026-12-01) | Exact rank spectra and growth slopes in real multiquadratic extensions — Sparse total ranks, five subfield ranks, and a dyadic local test / The sharp regularity threshold for Hilbert–Schmidt ellipsoid enclosure — A weighted Dini criterion, its exact logarithmic boundary, and flat counterexamples in every critical even dimension | 16 |
+| [proveit_research_extensions_2026-12-01](RESULTS.md#proveit_research_extensions_2026-12-01) | Cubic elliptic-rank fluctuations and Brownian field flags — Exact cubic marginal laws, equal parity moments, and an invariance principle under growing Boolean perturbations / Joint density energies under a shared random environment — Exact moment domains, Pareto products, and arithmetic collisions | 16 |
+| [rank_flag_census](RESULTS.md#rank_flag_census) | An exact rank census of multiquadratic fields and their twists — All intermediate degrees, rank-constrained flags, and fixed-parameter counting of marked quadratic restrictions | 2 |
+| [rank_fluctuations_2026-12-01](RESULTS.md#rank_fluctuations_2026-12-01) | Rank fluctuations invisible to every moment — An exact census of ranks over intermediate fields, two different arithmetic limit laws, and rigidity for a fixed curve | 14 |
+| [rank_spectra_and_operator_bounds_2026-12-01](RESULTS.md#rank_spectra_and_operator_bounds_2026-12-01) | A single numerical-range constant for operator divided differences / Exact rank spectra and optimal rank-query reconstruction — Elliptic curves over real multiquadratic fields, decomposable cubic patterns, and all intermediate fields | 14 |
+| [simultaneous_rank_universality_2026-12-02](RESULTS.md#simultaneous_rank_universality_2026-12-02) | Simultaneous rank universality in multiquadratic fields — A shared cubic obstruction, independent-set lattices, and arithmetic complexity | 7 |
 | [twist-ranks-and-split-forests](RESULTS.md#twist-ranks-and-split-forests) | The forest below a growing split level — A sharp threshold and a joint size and height law for quadratic preimages at primes / Perfect matchings as densities of Mordell–Weil ranks — An inverse theorem for simultaneous quadratic twists | 9 |
-| [undecidable_polynomial_inversion](RESULTS.md#undecidable_polynomial_inversion) | Undecidable inversion of injective birational polynomial maps — Degree-five nonnegative self-maps, degree-three signed maps, and universal scalar polynomial injections | 6 |
 | [universal_arithmetic_tower](RESULTS.md#universal_arithmetic_tower) | A universal multiquadratic tower with exact rank growth and persistent BSD defects — Simultaneous low-rank character components, effective Northcott bounds, and real/CM subfields | 3 |
 | [universal_multiquadratic_tower](RESULTS.md#universal_multiquadratic_tower) | A universal multiquadratic tower with exact half-degree elliptic rank growth, Northcott property, and eventual BSD control | 1 |
+
+#### Prime splitting and number fields
+
+Directory: [`packages/number-theory/prime-splitting-and-number-fields/`](packages/number-theory/prime-splitting-and-number-fields/). 15 packages.
+
+| Package | Paper | Results |
+| --- | --- | ---: |
+| [arithmetic_equivalence](RESULTS.md#arithmetic_equivalence) | Arithmetic equivalence from small primes — A Galois-closure-free effective second-moment theorem | 5 |
+| [distinguishing_primes_and_binary_automata](RESULTS.md#distinguishing_primes_and_binary_automata) | When two number fields disagree at the fewest primes / Exponential two-way state complexity on a binary cycle with one branching transition | 4 |
+| [extremal_prime_families](RESULTS.md#extremal_prime_families) | Simultaneous extremal prime splitting — Partial spreads, central extensions, and sharp family capacities | 4 |
+| [frobenius_prime_certificates](RESULTS.md#frobenius_prime_certificates) | Polynomial-scale prime certificates for Frobenius identities — Exact conditional moments, arithmetic equivalence, and Galois-group tests after the totally real/CM extended Riemann hypothesis | 7 |
+| [partial_prime_splitting_research](RESULTS.md#partial_prime_splitting_research) | A common-shock phase transition for arithmetic covering arrays — Partial prime-splitting patterns in growing families of totally real quartic fields | 4 |
+| [prime_fingerprints](RESULTS.md#prime_fingerprints) | Small primes distinguish number fields in prescribed progressions — A normal-closure-free quantitative theorem from totally real ERH | 4 |
+| [prime_splitting_gumbel_research](RESULTS.md#prime_splitting_gumbel_research) | A Gumbel law for collecting all simultaneous prime-splitting patterns — An explicit squarefree-discriminant family of totally real quartic fields | 3 |
+| [prime_splitting_transition](RESULTS.md#prime_splitting_transition) | A Gaussian–Gumbel phase transition in repeated prime-splitting patterns — A two-scale extremal law for totally real quartic fields | 5 |
+| [proveit_extensions_2026-12-01](RESULTS.md#proveit_extensions_2026-12-01) | Three extensions of the ProveIt theorem collection — Critical collision laws, elliptic rank fluctuations, and trace formulas without a parity restriction / The critical collision law for random arithmetic measures — Brownian maxima, a full critical window, and an essential singularity of density energy / Removing the parity restriction in numerical-range trace formulas — A single boundary representation gives an order-independent constant / Elliptic rank fluctuations with two limiting laws and one moment sequence — A universal Markov law along random multiquadratic subfield flags | 23 |
+| [proveit_fluctuation_theorems_2026-12-01](RESULTS.md#proveit_fluctuation_theorems_2026-12-01) | Two fluctuation theorems from the ProveIt collection — Critical collision records and ranks along entire field flags / Universal rank fluctuations along multiquadratic field flags — A signed restriction process and a central limit theorem for an entire tower / A Brownian record law at the collision threshold — Exact-scale renewal envelopes and an exponential law for exploding density energy | 16 |
+| [quadratic_preimage_trees](RESULTS.md#quadratic_preimage_trees) | How often does a prime see a prescribed quadratic preimage tree? | 6 |
+| [repeated_prime_splitting](RESULTS.md#repeated_prime_splitting) | A Gaussian–Gumbel transition in repeated prime splitting — Two-scale arithmetic extreme values and a strong rare-pattern reduction | 4 |
+| [robust_prime_fingerprints](RESULTS.md#robust_prime_fingerprints) | Two sharp identification thresholds for prime-splitting fingerprints — Poisson collisions, Gaussian ambiguity, and robust arithmetic identification | 6 |
+| [sextic-prime-densities](RESULTS.md#sextic-prime-densities) | How often can two sextic fields look alike? — Sharp prime-density thresholds for fixed points and splitting types | 3 |
+| [simultaneous_primitive_rotations](RESULTS.md#simultaneous_primitive_rotations) | Simultaneous primitive roots on compact rational tori — Exact densities from the extended Riemann hypothesis for totally real and CM fields | 3 |
+
+#### Primes, divisors and additive problems
+
+Directory: [`packages/number-theory/primes-divisors-and-additive-problems/`](packages/number-theory/primes-divisors-and-additive-problems/). 15 packages.
+
+| Package | Paper | Results |
+| --- | --- | ---: |
+| [common_divisor_exponents](RESULTS.md#common_divisor_exponents) | The three-to-four transition for common divisor exponents — Exact dimensions of intersections of Poisson–Dirichlet subsum sets, and arithmetic limit theorems | 4 |
+| [divisor_phase_transition](RESULTS.md#divisor_phase_transition) | A singular-to-absolutely-continuous transition for logarithmic divisors of consecutive integers | 4 |
+| [divisor_ratio_phase_transition](RESULTS.md#divisor_ratio_phase_transition) | A sharp density-integrability transition for divisor ratios of prime predecessors | 4 |
+| [divisor_relation_laws](RESULTS.md#divisor_relation_laws) | A relation spectrum and a random fractal limit for divisors of prime predecessors — Consequences of the Poisson–Dirichlet law for $`p-1`$ | 8 |
+| [generic_information_law](RESULTS.md#generic_information_law) | Optimal Generic Information from Discrete Logarithms — A Poisson–Dirichlet law at random primes | 11 |
+| [marked_joint_pd_proof](RESULTS.md#marked_joint_pd_proof) | A marked joint Poisson–Dirichlet law for consecutive integers | 5 |
+| [power_frequency_gaps_2026-12-02](RESULTS.md#power_frequency_gaps_2026-12-02) | Zero-free intervals for power frequencies — An upper bound within a few per cent of the lower bound, for a question of Kozma and Oravecz left open in the ProveIt article on Dirichlet GRH | 2 |
+| [power_gap_extension](RESULTS.md#power_gap_extension) | A certified improvement for zero-free intervals of square frequencies — A continuous covering principle and rational Fourier-block certificates | 3 |
+| [prime_constellation_packing](RESULTS.md#prime_constellation_packing) | Almost-complete packings by growing polynomial-difference grids | 7 |
+| [prime_polynomial_cubes](RESULTS.md#prime_polynomial_cubes) | Growing-dimensional polynomial Hilbert cubes of completely split primes in short intervals — A power-saving recurrence transfer from pairs to proper cubes | 5 |
+| [prime_power_cutoffs](RESULTS.md#prime_power_cutoffs) | A prime plus a multiple of a prime $`k`$\-th power: the fifth-power census and the growth of the largest exception | 6 |
+| [prime_progressions_research](RESULTS.md#prime_progressions_research) | Prime progressions whose common difference generates every residue group — Uniform multiplicative orders for growing families of rational numbers | 5 |
+| [prime_progressions_short_intervals](RESULTS.md#prime_progressions_short_intervals) | Prime Arithmetic Progressions in Short Intervals, Linnik-Scale Residue Classes, and Sub-Logarithmic Sparse Sequences | 7 |
+| [simultaneous_geometric_holes](RESULTS.md#simultaneous_geometric_holes) | Simultaneous holes in geometric progressions | 4 |
+| [split_prime_cubes](RESULTS.md#split_prime_cubes) | Prime-polynomial Hilbert cubes of completely split primes at quadratic logarithmic discriminant height | 5 |
 
 ### Algebraic and complex geometry
 
@@ -237,171 +272,31 @@ Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-g
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 180 packages.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 186 packages in 9 subcategories.
+
+#### Tensor rank and tensor conversion
+
+Directory: [`packages/theoretical-computer-science/tensor-rank-and-tensor-conversion/`](packages/theoretical-computer-science/tensor-rank-and-tensor-conversion/). 27 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
-| [ProveIt_Asymptotic_Complexity_2026-12-01](RESULTS.md#proveit_asymptotic_complexity_2026-12-01) | All-Length Simple Paths and Exact Sampling in Sparse-Plus-Low-Rank Matrices / Universal Square-Root Complexity of Tensor Transforms — Bounded local dimension, robust lower bounds, and a sharp rank-loss phase transition | 13 |
-| [adaptive_rank_research](RESULTS.md#adaptive_rank_research) | Adaptive Rank-Sensitive Contraction — Growing alphabets, arbitrary precision in polynomial space, and a barrier for eliminated-site marginals | 4 |
-| [affine_defect_matrix_functions](RESULTS.md#affine_defect_matrix_functions) | The Affine-Defect Law for Matrix Functions on Fixed Spectral Orbits — Sharp arithmetic exponents, a two-branch cancellation gadget, and a square-root threshold | 5 |
-| [ai_math_research](RESULTS.md#ai_math_research) | A singly exponential determinant bound for primitive integer relations — Graver norms, bounded integer programs, and lattice normalization / Recovering lattice isometries | 15 |
-| [ai_theorem_consequences_2026-12-01](RESULTS.md#ai_theorem_consequences_2026-12-01) | A superlinear circuit lower bound for $`\mathsf{E}^{\mathsf{NP}}`$ from sub-exponential satisfiability / Erdős's equal-gcd problem and the sunflower base | 15 |
-| [ambiguity_gate_complexity](RESULTS.md#ambiguity_gate_complexity) | Superlinear lower bounds for circuits with bounded-ambiguity existential gates Signed witness-subset compilation and a uniform width–ambiguity tradeoff | 9 |
-| [anisotropic_theta_complexity](RESULTS.md#anisotropic_theta_complexity) | Exact Contraction Exponents Beyond Constant-Width Theta Networks — A two-hub bottleneck law, greedy scheduling, and a sharp anisotropic transition | 6 |
-| [annealed_determinant_precision_2026-12-02](RESULTS.md#annealed_determinant_precision_2026-12-02) | A precision staircase for weak random determinants — Linear-input-size approximation and an exact fourth-coefficient barrier | 3 |
-| [annealed_determinant_spectral_law](RESULTS.md#annealed_determinant_spectral_law) | A Spectral Law for Annealed Determinants — Arbitrary-rank noncommuting updates, a deterministic approximation scheme, and exact hardness even at full rank | 5 |
-| [asymptotic_complexity_2026-12-02](RESULTS.md#asymptotic_complexity_2026-12-02) | One scalar attention loss retains the full rectangular matrix multiplication exponent / Every Expander Is Hard for Exact Gaussian Normalization Graph minors, smooth computation, and a universal $`N^{9/8}`$ lower bound | 12 |
-| [asymptotic_complexity_2026-12-02_2](RESULTS.md#asymptotic_complexity_2026-12-02_2) | Sharp amortization constants and certified polynomial-time stochastic games — Two advances in asymptotic complexity derived from the ProveIt theorem collection | 7 |
-| [asymptotic_complexity_barriers_2026-12-02](RESULTS.md#asymptotic_complexity_barriers_2026-12-02) | Convex Mixing Cannot Shorten Local Face Search — Exact reachability and superpolynomial depth for Euclidean projection / Computing Asymptotic Algebraic Complexity Is Hard — Exact counting and approximation hardness for convolution on elementary two-step nilpotent groups / Two Barriers in Asymptotic Complexity — Counting the optimal cost of convolution, and the depth of local convex optimization | 14 |
-| [asymptotic_complexity_research_2026-12-02](RESULTS.md#asymptotic_complexity_research_2026-12-02) | Hard Multiplication Invisible to One-Element Calculations — Exact complexity in commutative local algebras and polynomial coordinates on additive groups / Removing the degree restriction from subexponential quantum energy approximation / Three conditional advances in asymptotic complexity — Research derived from the ProveIt theorem collection / One coefficient at the Fourier complexity scale — A characteristic trichotomy, a quadratic threshold, and regular implicit computation | 14 |
-| [asymptotic_complexity_research_2026-12-02_2](RESULTS.md#asymptotic_complexity_research_2026-12-02_2) | New complexity consequences of the ProveIt theorem collection — Random-access space simulation, sharp tensor exponents, and smooth computation / A Two-Thirds Space Exponent for Random-Access Computation — Serial memory replay, multidimensional locality, and a sharp movement-profile optimization / Exact smooth computation is almost nowhere cheap — Permanent lower bounds, continuous superposition, and a quantitative derivative barrier / A sharp parity law for tensor-network complexity — Every maximum degree, arbitrary bond dimensions, and linear workspace | 19 |
 | [asymptotic_complexity_research_2026-12-02_3](RESULTS.md#asymptotic_complexity_research_2026-12-02_3) | Asymptotic Complexity Beyond the Catalog — Tensor conversion with identical bipartition ranks, and exact computation in finite-memory dynamics / Exact Computation After Finite Memory Loss — Sharp eventual-rank laws, a classification of rational matrix functions, and a two-step/three-step threshold for Markov response / Hard asymptotic tensor conversion — An exact cube formula, sparse coNP-hardness, and identical data across every bipartition | 14 |
 | [asymptotic_sum_formula](RESULTS.md#asymptotic_sum_formula) | The exact asymptotic sum formula for matrix multiplication — A curved-simplex duality for rectangular exponents, with applications to semisimple algebras, group-theoretic constructions and uniquely solvable puzzles | 18 |
-| [barrier_curvature_research](RESULTS.md#barrier_curvature_research) | Sharp arithmetic complexity of log-determinant curvature — Exact Hessians, spectral moments, and matrix-free queries | 4 |
 | [binary_kernel_complexity](RESULTS.md#binary_kernel_complexity) | The Logarithmic Exponent of Binary Tensor-Product Transforms — Characteristic-two degenerations, robust direct sums, and Boolean-lattice convolutions | 5 |
-| [block_holant_research](RESULTS.md#block_holant_research) | Exact Counting Below the Exponential Scale — Arbitrary-degree histogram constraints, rank-one interactions, and the largest cyclic block | 8 |
-| [block_local_hamiltonian_2026-12-02](RESULTS.md#block_local_hamiltonian_2026-12-02) | Block-local subexponential Hamiltonian counting — Signed exterior messages for sparse-plus-low-rank matrices | 3 |
-| [boolean_incidence_improvement](RESULTS.md#boolean_incidence_improvement) | Incidence-algebra multiplication below $`3.5^n`$ — Adaptive endpoint partitions of Boolean-lattice tensor powers | 4 |
-| [bounded_arboricity_complexity](RESULTS.md#bounded_arboricity_complexity) | Subexponential vertex deletion to bounded arboricity — Signed orientation counting, disjoint density reduction, and exact few-cycle pseudoforest counts | 3 |
-| [cauchy_displacement_research_2026-12-02](RESULTS.md#cauchy_displacement_research_2026-12-02) | Scalar hardness at low displacement rank | 2 |
-| [cauchy_pseudoinverse_research_2026-12-03](RESULTS.md#cauchy_pseudoinverse_research_2026-12-03) | The exact cost of structured Moore–Penrose inversion | 4 |
-| [characteristic_convolution](RESULTS.md#characteristic_convolution) | A characteristic-dependent complexity law for nonabelian convolution — Modular near-linearity, exact spectral exponents, and a polynomial-center separation | 4 |
-| [checkerboard-permanent](RESULTS.md#checkerboard-permanent) | The permanent in a single checkerboard color | 3 |
 | [circumradius_law_2026-12-02](RESULTS.md#circumradius_law_2026-12-02) | The circumradius law — Universal lower bounds for the asymptotic rank of tensors in every rectangular format and every odd order | 8 |
-| [clique_extension_research](RESULTS.md#clique_extension_research) | A sharp power law for clique extension — Exact rectangular multiplication, a nonlinear simplex inequality, and optimal recursive exponents | 3 |
 | [coarsening_barrier](RESULTS.md#coarsening_barrier) | A sharp coarsening barrier in the asymptotic spectrum of tensors — Discrete transport, a lattice–continuum phase transition, and growing-order blindness of exact local restrictions | 6 |
 | [coarsening_spectrum_research](RESULTS.md#coarsening_spectrum_research) | Coarsening-invisible obstructions to asymptotic tensor conversion — A determinantal construction, a nonpolyhedral order cone, and finite-test impossibility over every field | 5 |
-| [coin_degree_research](RESULTS.md#coin_degree_research) | Beyond the square-root barrier: exact-degree coin discrimination and noise-resistant Boolean renormalization | 4 |
-| [complexity_transfers_2026-12-02](RESULTS.md#complexity_transfers_2026-12-02) | Permanent Complexity in Local Inverse Assignment Inference — Quantitative lower bounds for regular smooth computation and maximum-entropy evaluation near uniform marginals / Removing the Exponent Loss in Connected-Subset Counting — Linear-size hashing, parity projections, and almost-uniform generation on dense graphs | 11 |
-| [connected_counting_research](RESULTS.md#connected_counting_research) | Subexponential Relative Counting of Connected Vertex Sets — Modular cancellation, multiaffine fingerprints, and sparse hash buckets | 6 |
-| [connectivity_complexity_breakthrough](RESULTS.md#connectivity_complexity_breakthrough) | Counting with Connectivity Gates at the New #SAT Scale — Linear-variable parity projection, relative counting, and exact signed interpolation | 13 |
-| [cubic_matching_research](RESULTS.md#cubic_matching_research) | Hard perfect matching on logarithmic-girth cubic graphs — Quadratic-size odd-cut-preserving projections, a sharp SDP relaxation threshold, and fast numerical evaluation | 3 |
 | [cubical_tensor_conversion](RESULTS.md#cubical_tensor_conversion) | The square-root law for switched tensor networks — Exact leading conversion rates, entropic corrections, and cubical rigidity over every field | 3 |
-| [cycle_profile_research](RESULTS.md#cycle_profile_research) | Exact cycle profiles of dense matrices with sparse block corrections — Cycle-space inclusion–exclusion, rank-transition completion, and subexponential fugacity evaluation | 7 |
-| [cycle_rank_path_statistics](RESULTS.md#cycle_rank_path_statistics) | The Cycle-Rank Law for Batched Path Matrix Statistics — Fractional matroid density, sharp tensor-rank loss, and a planar obstruction | 8 |
-| [cyclic_spectral_complexity_2026-12-03](RESULTS.md#cyclic_spectral_complexity_2026-12-03) | Global spectral hardness invisible to every proper block spectrum — An exact girth threshold for individual characteristic coefficients and power traces | 7 |
-| [degree_constrained_forests](RESULTS.md#degree_constrained_forests) | Rank-compressed signed tensor networks for exact degree-constrained forest counting | 6 |
-| [deletion_population_research](RESULTS.md#deletion_population_research) | Near-exponential barriers to population recovery from polynomially many traces per individual — An exact tensor-product testing law and a grouped-sampling transition | 11 |
-| [dense_cnf_gate_complexity](RESULTS.md#dense_cnf_gate_complexity) | Dense-CNF gates do not evade superlinear circuit lower bounds — A signed compilation and an adaptive width–gate tradeoff | 7 |
-| [dense_counting_interactive_proofs_2026-12-02](RESULTS.md#dense_counting_interactive_proofs_2026-12-02) | Subexponential honest provers for dense model counting — Residual-scope compression, small-prime sum-check, and signed gate compilation | 6 |
-| [dense_global_capacity](RESULTS.md#dense_global_capacity) | Dense Global Constraints at the Sparse Capacity-Mass Scale — Exact finite-difference filters, modular characters, and compressed summary trees | 6 |
-| [dense_mixed_circuit_research](RESULTS.md#dense_mixed_circuit_research) | Exact counting and superlinear lower bounds for dense mixed-basis Boolean circuits | 7 |
-| [determinant_coefficient_complexity](RESULTS.md#determinant_coefficient_complexity) | One coefficient is as hard as the entire determinant series — A sharp arithmetic complexity law, a quadratic–cubic transition, and rectangular extensions | 6 |
-| [determinant_complexity_2026-12-02](RESULTS.md#determinant_complexity_2026-12-02) | One determinant coefficient retains two complexity scales — Sharp arithmetic bounds for well-conditioned polynomial matrices and heterogeneous batches | 3 |
-| [determinant_partition_research](RESULTS.md#determinant_partition_research) | Exact common bases below the exponential scale — A signed tensor compiler for determinant partition functions, regular-matroid intersections, and simultaneous graph forests | 9 |
-| [deterministic_global_rigidity](RESULTS.md#deterministic_global_rigidity) | Deterministic recognition of generic global rigidity — in time $`\exp\exp(O(\sqrt{\log n}\,\log\log n))=2^{n^{o(1)}}`$ | 6 |
-| [deterministic_roots_2026-12-02](RESULTS.md#deterministic_roots_2026-12-02) | Deterministic square roots and cube roots modulo a prime in quasi-quadratic time | 3 |
-| [displacement_rank_law](RESULTS.md#displacement_rank_law) | The Sharp Displacement-Rank Law for Implicit Matrix Products — Full-rank correction, determinant and inverse complexity, and heterogeneous chains | 3 |
-| [dynamic_pseudoinverse_results_2026-12-02](RESULTS.md#dynamic_pseudoinverse_results_2026-12-02) | Dynamic Pseudoinverses Through Rank Changes — A growing-nullity theorem, an exact complexity curve, and Laplacian queries across arbitrary component changes | 4 |
-| [elliptope_rank_gap_2026-12-02](RESULTS.md#elliptope_rank_gap_2026-12-02) | The two–three rank barrier in rational correlation matrices — Undecidability inside strictly feasible spectrahedra with explicit local certificates | 5 |
-| [euler_tour_cycle_rank](RESULTS.md#euler_tour_cycle_rank) | Exact Euler-tour counting below the exponential barrier — A parsimonious incidence-tree reduction, independent of maximum degree, with a cycle-rank parameter | 5 |
-| [exact_connectivity_and_hidden_state_reconstruction_2026-12-02](RESULTS.md#exact_connectivity_and_hidden_state_reconstruction_2026-12-02) | Two Complexity Transfers from the ProveIt Catalog — Exact connectivity and identification of hidden finite-state systems / Exact Connectivity Profiles Below the Exponential Barrier — Bounded independence, component-color interpolation, and unique distance certificates / Exact Identification of Hidden Linear Systems over Every Field — Polynomial matrix probes at the optimal finite horizon | 12 |
-| [exact_degree_statistical_information](RESULTS.md#exact_degree_statistical_information) | Exact degree versus statistical information: a finite certificate, optimal unknown-bias estimation, and sequential simulation lower bounds | 7 |
-| [exact_delta_network](RESULTS.md#exact_delta_network) | Exact-budget feasibility in projected linear delta-matroid networks — A uniform deterministic $`2^{N^{o(1)}}`$ algorithm from quantitative permanent hardness | 4 |
-| [exact_parametric_stochastic_games](RESULTS.md#exact_parametric_stochastic_games) | Exact Parametric Stochastic Games with Polynomial Delay — An output-sensitive continuation theorem from a polynomial-time game solver | 4 |
-| [expander_cut_research](RESULTS.md#expander_cut_research) | Formal arithmetic hardness on every expander, despite easy evaluation over many finite fields | 4 |
-| [finite_characteristic_complexity_2026-12-02](RESULTS.md#finite_characteristic_complexity_2026-12-02) | Derandomization in Small Characteristic and Ordered Nonabelian Constraints — From Hamiltonian-cycle circuit lower bounds to general Pfaffian networks | 8 |
-| [finite_fields_deterministic_2026-12-02](RESULTS.md#finite_fields_deterministic_2026-12-02) | Finite fields in deterministic polynomial time — Irreducible polynomials, nonresidues and factoring over extension fields from catalogued factorization over prime fields | 6 |
-| [finite_spectrum_circuit_bounds](RESULTS.md#finite_spectrum_circuit_bounds) | Superlinear lower bounds for finite-spectrum counting and quantum circuits — Exact moments, polynomial decoding, and succinct witness verification | 6 |
-| [fixed_coupling_determinants_2026-12-02](RESULTS.md#fixed_coupling_determinants_2026-12-02) | Fixed-coupling hardness of expected determinants — A path-substitution identity, near-linear girth, and an exponential precision gap | 5 |
-| [folded_rank_correction](RESULTS.md#folded_rank_correction) | From low-rank matrix-product verification to exact error correction — Online convolution decoding of optimal folded syndromes | 3 |
-| [four_cycle_research](RESULTS.md#four_cycle_research) | Sparse Four-Cycle Counting and All-Edge Sensitivity — A deterministic exponent of $`(13-\sqrt{19})/6`$ | 3 |
-| [gaussian_convolution_latency](RESULTS.md#gaussian_convolution_latency) | The latency exponent of exact convolution — A fixed Gaussian kernel, causal inversion, and arbitrary batching | 3 |
-| [gaussian_inference_research](RESULTS.md#gaussian_inference_research) | Exact Inference Is Hard Arbitrarily Close to a Gaussian — A permanent encoding with bounded analytic features and invisible lower moments | 4 |
-| [gaussian_orthant_complexity](RESULTS.md#gaussian_orthant_complexity) | One Gaussian Orthant Retains Permanent Complexity — Common-factor separation, near-orthogonal solid angles, and a one-query bit-hardness theorem | 4 |
-| [gaussian_random_observations_complexity](RESULTS.md#gaussian_random_observations_complexity) | Exact Gaussian Inference after Random Observations — Superpolynomial smooth complexity on bipartite subcubic graphs, with deterministic relative approximation | 2 |
-| [geometric_sdp_lower_bounds](RESULTS.md#geometric_sdp_lower_bounds) | Exponential SDP lower bounds for matching on a line and a one-unit transition for Euclidean TSP | 5 |
 | [gorenstein_tensor_complexity_2026-12-02](RESULTS.md#gorenstein_tensor_complexity_2026-12-02) | Universal asymptotic tensor complexity in short local Gorenstein algebras | 11 |
-| [gram_and_transport_research_2026-11-30](RESULTS.md#gram_and_transport_research_2026-11-30) | Recovering every integral Gram realization — Quantum algorithms at small determinant and codimension / Sharp truncation growth for simultaneous Euclidean couplings | 8 |
-| [grid_spin_complexity](RESULTS.md#grid_spin_complexity) | Exact inference on an arbitrarily weakly interacting square lattice A fixed-coupling binary-spin projection, a single-site lower bound, and an exact–approximate complexity separation | 8 |
-| [hamiltonian_feedback_rank_2026-12-01](RESULTS.md#hamiltonian_feedback_rank_2026-12-01) | Exact Hamiltonian-cycle sums with a low-rank part and few feedback edges — A uniform subexponential bound in the cycle structure of a sparse correction | 7 |
+| [graph_tensor_rigidity](RESULTS.md#graph_tensor_rigidity) | Rigidity and vanishing-gap hardness for asymptotic graph tensor rank — Fractional odd-cycle packings, exact planar-derived families, and the geometry of near-saturation | 7 |
 | [heterogeneous_matrix_batches](RESULTS.md#heterogeneous_matrix_batches) | Sharp logarithmic amortization for heterogeneous matrix multiplication batches — Optimal spectral discretization and a fully polynomial approximation scheme | 4 |
-| [hidden_complexity_2026-12-02](RESULTS.md#hidden_complexity_2026-12-02) | Hidden complexity and a sharp convolution transition — Three asymptotic-complexity consequences of the ProveIt theorem collection | 8 |
-| [incidence_complexity](RESULTS.md#incidence_complexity) | Faster multiplication in incidence algebras of product posets — Two spectral decompositions, a certified Boolean-lattice exponent, and near-linear high-degree families | 4 |
-| [integer_poly_factoring_2026-12-02](RESULTS.md#integer_poly_factoring_2026-12-02) | Exact meet-in-the-middle recombination for integer polynomial factorization — A degree-sensitive precision bound, a deterministic bucket algorithm, and the limits of optimality | 5 |
-| [integral_sums_of_squares_research](RESULTS.md#integral_sums_of_squares_research) | A determinant-parameter quantum algorithm for integral sums of squares | 4 |
-| [interaction_cycle_rank_simulation](RESULTS.md#interaction_cycle_rank_simulation) | Subexponential Exact Quantum Simulation in Interaction Cycle Rank — Arbitrary coefficient precision and polynomial workspace | 5 |
-| [limited_independence_determinants](RESULTS.md#limited_independence_determinants) | Exact Determinant Expectations under Nearly Maximal Limited Independence — Fixed rank-one updates, sparse parity blocks, and an exact–approximate separation | 4 |
-| [local_inference_hardness_2026-11-30](RESULTS.md#local_inference_hardness_2026-11-30) | Exact local inference near the uniform assignment model — A single matching probability remains algebraically hard under symmetry, double stochasticity, and a fixed uniform diagonal | 6 |
-| [local_probabilities_and_rational_rank](RESULTS.md#local_probabilities_and_rational_rank) | Local optical probabilities require superpolynomial smooth and algebraic computation / Undecidable Rational Orthogonal Rank with Complete Local Realizability | 11 |
-| [logarithmic_girth_hardcore_circuits](RESULTS.md#logarithmic_girth_hardcore_circuits) | Arithmetic hardness with fast numerical evaluation on logarithmic-girth cubic bipartite graphs — A transfer theorem for the multivariate independence polynomial | 3 |
-| [low_rank_product_research](RESULTS.md#low_rank_product_research) | The Exact Complexity of Low-Rank Matrix Products — Deterministic rank-adaptive recovery, a heterogeneous chain law, and matching arithmetic lower bounds | 2 |
-| [markov_parallel_complexity](RESULTS.md#markov_parallel_complexity) | A sharp parallel-complexity barrier for rapidly mixing Markov chains — Superpolynomial formulas, optimal circuit depth, and indistinguishable early returns | 7 |
-| [mass_budget_counting](RESULTS.md#mass_budget_counting) | Subexponential exact counting in nonnegative integer programming — Incidence-mass compression for arbitrary hypergraphs and sparse transportation systems | 6 |
 | [matrix_multiplication_obstructions](RESULTS.md#matrix_multiplication_obstructions) | Sharp Group-Theoretic, Combinatorial, and Algorithmic Obstructions from the Exact Rectangular Matrix Multiplication Exponent | 7 |
-| [matrix_speedups_extended](RESULTS.md#matrix_speedups_extended) | Further Exact Matrix-Algorithm Speed-Ups from Rectangular Matrix Multiplication | 5 |
-| [maximal_independence_determinant_2026-12-02](RESULTS.md#maximal_independence_determinant_2026-12-02) | Exact Determinant Hardness at Maximal Incomplete Independence — Parity masking, exponentially invisible correlations, and a representation-sensitive boundary | 6 |
-| [model_checking_tropical_shapley_apsp_2026-12-01](RESULTS.md#model_checking_tropical_shapley_apsp_2026-12-01) | Model checking, max-plus systems, Shapley games and shortest paths below $`n^{5/2}`$ — Consequences of catalogued algorithmic theorems from three sources | 13 |
-| [near_identity_permanent](RESULTS.md#near_identity_permanent) | Permanent Hardness Arbitrarily Close to the Identity — A precision separation on positive definite, symmetric, constant-diagonal stochastic matrices | 3 |
-| [nonabelian_convolution_complexity](RESULTS.md#nonabelian_convolution_complexity) | The Exact Complexity of Nonabelian Convolution — An entropy–rectangular-exponent law and a rare-representation phase transition | 5 |
-| [normalization_query_phase_diagram_2026-12-01](RESULTS.md#normalization_query_phase_diagram_2026-12-01) | Optimal query exponents for log-concave normalization — A product sampling reduction and a curvature–accuracy phase diagram | 7 |
-| [online_matrix_latency_complexity](RESULTS.md#online_matrix_latency_complexity) | Preprocessing Cannot Defeat the Latency Cost of Exact Matrix Queries — Sharp streaming exponents, scalar readouts, and a rectangular latency transition | 4 |
-| [optimal_matrix_powering](RESULTS.md#optimal_matrix_powering) | The optimal joint arithmetic exponent for raising a square matrix to an integer power | 6 |
-| [ordered_matrix_testing](RESULTS.md#ordered_matrix_testing) | Exponential Adaptivity Gaps in Ordered Matrix Property Testing — From rare forbidden copies to arbitrary nonadaptive queries | 6 |
-| [path_algebra_complexity_2026-12-02](RESULTS.md#path_algebra_complexity_2026-12-02) | Sharp complexity of acyclic path algebras — A longest-path law, two-sided heavy chains, and optimal inversion | 5 |
-| [path_algebra_instance_law](RESULTS.md#path_algebra_instance_law) | Instance-optimal exponents for acyclic path algebras — A reversible rectangular compiler and a sharp branching transition | 4 |
-| [path_algebra_instance_law_2](RESULTS.md#path_algebra_instance_law_2) | Instance-optimal multiplication in acyclic path algebras — Independent rectangular products from a monotone logarithmic potential | 3 |
-| [pauli_observable_complexity](RESULTS.md#pauli_observable_complexity) | The Exact Cost of Pauli Observables — A symplectic classification, a sharp $`9/8`$ law, and typical hardness for dense amplitude data | 7 |
-| [perfect_centerless_complexity_2026-12-02](RESULTS.md#perfect_centerless_complexity_2026-12-02) | Perfect centerless groups with programmable characteristic complexity gaps — Sharp exponents for convolution, powering, and generic inversion | 1 |
-| [persistent_triangle_research](RESULTS.md#persistent_triangle_research) | The static complexity of fully persistent sparse products — Cross-version dot products, dynamic triangle traces, and an exponent of $`18/13`$ | 7 |
-| [pfaffian_monoid_complexity](RESULTS.md#pfaffian_monoid_complexity) | Exact global constraints in Pfaffian networks — Deterministic subpolynomial-exponent time from catalogued arithmetic lower bounds | 7 |
-| [pit-from-permanent-hardness](RESULTS.md#pit-from-permanent-hardness) | Deterministic identity testing in time $`2^{n^{o(1)}}`$ for arithmetic circuits and for the closure of $`\mathsf{VP}`$ | 10 |
-| [planar_boundary_complexity](RESULTS.md#planar_boundary_complexity) | Hardness at the boundary of planar hard-core models — Superpolynomial border complexity with unit interior activities, polynomial girth, and deterministic approximation | 4 |
-| [planar_laplacian_complexity_2026-12-02](RESULTS.md#planar_laplacian_complexity_2026-12-02) | A sharp $`9/8`$ exponent for planar shifted Laplacians — Exact determinants, local Gaussian covariance, and rooted-forest statistics with positive bounded weights | 4 |
-| [prime_pattern_complexity](RESULTS.md#prime_pattern_complexity) | Exact prime patterns and large-factor profiles in subpower time — From arithmetic counting packages to Goldbach counts, joint smoothness, and Farey random access | 12 |
-| [principal_angle_complexity_2026-12-03](RESULTS.md#principal_angle_complexity_2026-12-03) | One Principal-Angle Statistic Retains Matrix Multiplication Complexity — A sharp rectangular law on products of Stiefel manifolds | 4 |
-| [projected_constraint_counting](RESULTS.md#projected_constraint_counting) | Projected Counting at the Subexponential SAT Scale — Prime-power projectors, exact list-permutation constraints, and canonical component roots | 14 |
-| [projected_flow_complexity](RESULTS.md#projected_flow_complexity) | Counting Distinct Observations of Optimal Submodular Flows — An exact elimination law, polynomial-time approximate counting, and a three-family hardness boundary | 4 |
-| [projective_signrank_2026-12-02](RESULTS.md#projective_signrank_2026-12-02) | The sharp sign-rank exponent of finite projective incidence — Higher-rank block localization and a weighted sharpness law | 6 |
-| [proveit_asymptotic_complexity_2026-12-01_2](RESULTS.md#proveit_asymptotic_complexity_2026-12-01_2) | Exact arithmetic complexity of low-rank Gaussian normalization — A curved rank law, a square-root threshold for full inversion, and lower bounds arbitrarily close to the identity / Complete witnesses below quadratic preprocessing — Deterministic thin-product reporting, output-sensitive queries, and dynamic weights on a fixed support envelope | 23 |
+| [multipartite_tensor_rank_research](RESULTS.md#multipartite_tensor_rank_research) | An exact mass law for multipartite graph tensors — Three-block certificates, the partition barrier, and linear rank amortization | 5 |
+| [permuted_tensor_rank_research_2026-12-03](RESULTS.md#permuted_tensor_rank_research_2026-12-03) | Permutation-induced nonmultiplicativity of asymptotic tensor rank — NP-completeness for a fixed family of binary graph tensors | 4 |
 | [proveit_boundary_and_capacity_2026-12-01](RESULTS.md#proveit_boundary_and_capacity_2026-12-01) | The minimum spectral prices of hypergraph shares — Exact asymptotic extraction from tagged networks, a cut-oracle algorithm, and strict catalytic thresholds / Logarithmic displacement of a spectral quantile transition — Sharp conditional laws, an exact critical window, and two spectra with different boundary limits | 17 |
-| [proveit_complexity_2026-12-02](RESULTS.md#proveit_complexity_2026-12-02) | Exact quadratic regularization paths with strongly polynomial delay / One return probability retains matrix-multiplication cost — A sharp $`9/8`$ exponent for almost uniform reversible walks with the first two return probabilities fixed | 6 |
-| [proveit_complexity_dec02](RESULTS.md#proveit_complexity_dec02) | Exact Exponents for Block Tensor Networks — and an improved deterministic fine-grained algorithmic bound | 10 |
-| [proveit_complexity_results_2026-12-02](RESULTS.md#proveit_complexity_results_2026-12-02) | Multiplication and inversion beyond the semisimple quotient — A sharp $`49/45`$ law for square-zero radicals, complete complexity profiles, and optimal one-dimensional batching / Degree-constrained spanning forests below the exponential scale — A joint rank and feedback-edge algorithm for dense weighted graphs | 14 |
 | [proveit_graph_tensor_rank_hardness](RESULTS.md#proveit_graph_tensor_rank_hardness) | Hardness of approximating an asymptotic tensor rank exponent — Quantitative triangle rigidity and a binary, bounded-degree reduction | 6 |
-| [proveit_three_player_games_and_gaussian_moments_2026-12-01](RESULTS.md#proveit_three_player_games_and_gaussian_moments_2026-12-01) | Gaussian moments with hard normalization — An explicit hierarchy of nearly Gaussian analytic densities, exact moment matching, and a sharp curvature obstruction / The three-player threshold for rational symmetric equilibrium — Cubic arithmetic gates in anonymous common-payoff games | 9 |
-| [quadratic_sparsification_research](RESULTS.md#quadratic_sparsification_research) | Deterministic subexponential approximation and certified energy histograms for dense quadratic Boolean systems | 7 |
-| [quantile_product_research](RESULTS.md#quantile_product_research) | A Truly Subcubic Index for Exact Weighted Quantiles of Pairwise Matrix Sums | 5 |
-| [quantitative_fourier_degree_research](RESULTS.md#quantitative_fourier_degree_research) | Quantitative Violations of the Square-Root Fourier Degree Bound — Fixed-batch amplification and a two-parameter dimension–degree law | 5 |
-| [quantum_energy_density_2026-12-01](RESULTS.md#quantum_energy_density_2026-12-01) | Subexponential approximation of quantum energy density from exact counting — Arbitrary bounded-degree interactions, vanishing density error, and explicit positive tensor states | 4 |
-| [quota_factor_research](RESULTS.md#quota_factor_research) | Approximate Counting of Optimal Quota-Constrained Graph Factors — A multiplicity-normalized matching reduction and a two-partition hardness boundary | 5 |
-| [random_access_space_2026-12-02](RESULTS.md#random_access_space_2026-12-02) | Random-access time in two-thirds-power space — A paging theorem for weighted-path evaluation, a dimension-free bound for multidimensional machines, and $`n^{3/2}`$ time lower bounds for linear space | 11 |
-| [rank_error_verification](RESULTS.md#rank_error_verification) | Deterministic matrix-product verification with low-rank errors — A quadratic rank-exponent law and an optimal arithmetic exponent for folded syndromes | 4 |
-| [rank_interaction_counting](RESULTS.md#rank_interaction_counting) | Subexponential exact partition functions for low-rank interaction systems | 7 |
-| [rank_residual_research](RESULTS.md#rank_residual_research) | Sharp Rank-Sensitive Matrix Residual Correction — Optimal deterministic arithmetic exponents, compressed versus dense output, and arbitrary cancellation in sums of matrix chains | 5 |
-| [rank_two_annealed_determinant](RESULTS.md#rank_two_annealed_determinant) | A Rank-Two Complexity Threshold for Expected Determinants — Exact hardness in commuting, arbitrarily weak random positive updates, with a deterministic approximation scheme | 5 |
-| [rational_optimal_policy_threshold](RESULTS.md#rational_optimal_policy_threshold) | The Four-Stage Threshold for Rational Optimal Policies — Exact arithmetic undecidability in blind finite-horizon control, and the affine geometry of cubic optima | 6 |
-| [rational_team_games](RESULTS.md#rational_team_games) | Undecidable Rational Symmetric Equilibria in Four-Player Team Games — Full support, near-uniformity, explicit real equilibria, and fractal rational loci | 5 |
-| [rectangular_mm_speedups](RESULTS.md#rectangular_mm_speedups) | Exact Closed-Form Asymptotic Speed-Ups for Graph and Matrix Algorithms via Rectangular Matrix Multiplication | 6 |
-| [regular_graph_sdp_threshold](RESULTS.md#regular_graph_sdp_threshold) | A Sharp Semidefinite Complexity Threshold for Regular-Graph Polytopes — Robust cut-parity relaxations, matching faces, and efficient exact sampling | 5 |
-| [reliability_research](RESULTS.md#reliability_research) | Arithmetic Hardness of Highly Reliable Cubic Networks — Characteristic-free border lower bounds, logarithmic girth, and an exact-counting separation | 3 |
-| [remote_logdet_research](RESULTS.md#remote_logdet_research) | One Remote Coefficient Retains the Full Matrix Complexity — A sharp two-parameter law for formal log-determinants | 6 |
-| [robust_border_complexity](RESULTS.md#robust_border_complexity) | Finite-precision arithmetic hardness on small rational test sets — A linear sampling law from border-circuit lower bounds | 3 |
-| [row_code_complexity](RESULTS.md#row_code_complexity) | Sharp Exponential Complexity Under Rowwise Compression — Circulant matrices, two-letter balanced words, and finite nilpotent tests | 5 |
-| [scalar_matrix_complexity_2026-12-01](RESULTS.md#scalar_matrix_complexity_2026-12-01) | One scalar retains matrix-multiplication cost — Sharp exact complexity of banded and rectangular Gram statistics arbitrarily close to the identity | 9 |
-| [sharp_matrix_powering_laws](RESULTS.md#sharp_matrix_powering_laws) | Sharp Rank–Exponent Tradeoffs for Matrix Powering — Dense and canonical factored outputs, even for positive-definite matrices | 2 |
+| [sharp_kronecker_rank_law](RESULTS.md#sharp_kronecker_rank_law) | Sharp heterogeneous Kronecker rank savings — An exact three-regime law for matrix multiplication tensor batches | 6 |
 | [sharp_tensor_simulation_research](RESULTS.md#sharp_tensor_simulation_research) | A sharp $`\sqrt{2}`$ law for tensor simulation — Optimal shared-label overhead, circuit comparison, and uniform binary witnesses | 7 |
-| [signed_multicover_research](RESULTS.md#signed_multicover_research) | Subexponential Exact Counting of Minimal Dominating Sets and Minimal Multicovers — A signed, variable-linear transfer from bounded-width model counting | 5 |
-| [signrank_extension_fields_2026-12-02](RESULTS.md#signrank_extension_fields_2026-12-02) | Closing the sign-rank exponent gap over finite extension fields — Polynomial remainder tests, optimal exponents in growing extension degree, and a small-height transfer | 6 |
-| [sparse_chain_complexity](RESULTS.md#sparse_chain_complexity) | The Exact Complexity of Output-Sparse Matrix Chains — A sharp two-factor/three-factor transition and a five-profile law for heterogeneous dimensions | 5 |
-| [sparse_dominance_lca_exponents_2026-12-02](RESULTS.md#sparse_dominance_lca_exponents_2026-12-02) | Closed-form exponents for sparse matrix multiplication, dominance products and lowest common ancestors — Consequences of the catalogued exact rectangular exponents | 4 |
-| [sparse_gaussian_9_8](RESULTS.md#sparse_gaussian_9_8) | The exact $`9/8`$ exponent for sparse Gaussian determinants — A bounded-degree transfer of matrix-multiplication border rank, with matching elimination, covariance, and rooted-forest consequences | 8 |
-| [sparse_lowrank_exact_research](RESULTS.md#sparse_lowrank_exact_research) | Subexponential exact permanents and hafnians of sparse-plus-low-rank matrices | 5 |
-| [sparse_lowrank_hamiltonian](RESULTS.md#sparse_lowrank_hamiltonian) | Subexponential exact Hamiltonian-cycle sums for sparse-plus-low-rank matrices | 6 |
-| [spectral_complexity_2026-12-03](RESULTS.md#spectral_complexity_2026-12-03) | Exact spectral statistics on every bounded-degree expander — Graph-minor contraction of analytic differentials, thermal entropy hardness, and near-linear deterministic approximation | 5 |
-| [spectral_moment_hiding_2026-12-03](RESULTS.md#spectral_moment_hiding_2026-12-03) | Spectral-moment hiding: the first unknown moment is as hard as matrix multiplication | 5 |
-| [spectral_permanent_no_exceptions_2026-12-01](RESULTS.md#spectral_permanent_no_exceptions_2026-12-01) | Permanent Hardness at Every Balanced Two-Point Spectrum — An exact rotation identity, local rational reductions, and constant-diagonal orthogonal projections | 10 |
-| [spectral_permanent_research](RESULTS.md#spectral_permanent_research) | Permanent Hardness on Fixed Spectral Orbits — A constant-overhead orthogonal filter, local border lower bounds, and almost perfectly conditioned correlation matrices | 3 |
-| [spectral_population_recovery_2026-12-02](RESULTS.md#spectral_population_recovery_2026-12-02) | The spectral-trace law for noisy population recovery — Closing an exponential minimax gap for product binary experiments | 6 |
-| [spin_hierarchy_research_2026-12-02](RESULTS.md#spin_hierarchy_research_2026-12-02) | One weakly interacting spin model realizes the entire strict Valiant hierarchy — A width-preserving compiler, positive-field lower bounds, and deterministic approximation | 6 |
-| [stationary_variance_complexity_2026-12-02](RESULTS.md#stationary_variance_complexity_2026-12-02) | One Stationary Variance Is as Hard as Matrix Multiplication — Rank-one forcing, a fixed observed coordinate, and exact complexity arbitrarily close to a scalar matrix | 2 |
-| [stochastic_matching_research](RESULTS.md#stochastic_matching_research) | Exact hardness and high-order rare-event algorithms for stochastic matching — A complexity separation from the ProveIt theorem collection | 8 |
-| [stochastic_matching_research_2](RESULTS.md#stochastic_matching_research_2) | Stochastic Matching on Almost-Acyclic Graphs: Exact Complexity versus Local Approximation | 4 |
-| [subcubic_tensor_complexity_2026-12-02](RESULTS.md#subcubic_tensor_complexity_2026-12-02) | A forbidden-minor boundary for exact tensor contraction — Complete low-exponent classification and positive-domain smooth lower bounds | 5 |
-| [subexponential_exact_counting](RESULTS.md#subexponential_exact_counting) | Breaking the Exponential Barrier for Exact Graph Polynomials, Spin-Glass Partition Functions, and Linear Code Weight Enumerators | 6 |
-| [submodular_flow_research](RESULTS.md#submodular_flow_research) | Approximate counting and sampling of optimal integral submodular flows — Binary capacities, convex costs, and a two-constraint hardness boundary | 6 |
-| [subquadratic_determinant_ilp_2026-12-01](RESULTS.md#subquadratic_determinant_ilp_2026-12-01) | Subquadratic determinant dependence in integer programming — An exact convolution transfer through short lattice quotients | 4 |
-| [subset_transform_complexity_2026-12-01](RESULTS.md#subset_transform_complexity_2026-12-01) | Faster Subset Convolution and Component Polynomials — Sharp Boolean-lattice transform complexity and a square-root saving in partition calculus, conditional on the catalogued Fourier bounds | 12 |
 | [switched_wire_hierarchy](RESULTS.md#switched_wire_hierarchy) | A sharp hierarchy of multipartite tensor conversion tests — Extremal coarsenings, linear separations, and an exact entropy crossover for switched wires | 4 |
 | [tensor_coarsening_hierarchy_2026-12-01](RESULTS.md#tensor_coarsening_hierarchy_2026-12-01) | A quantitative hierarchy for multipartite tensor conversion — Exact conversions after every grouping into a prescribed number of parties, with growing global cost and a sharp geometric obstruction | 10 |
 | [tensor_dimension_hierarchies](RESULTS.md#tensor_dimension_hierarchies) | Dimension hierarchies for tensor conversion — Arbitrarily strong obstructions invisible to bounded coalitions and Euclidean tests, and exact wire-conversion rates | 6 |
@@ -409,18 +304,224 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [tensor_order_universality](RESULTS.md#tensor_order_universality) | Universal asymptotic tensor orders invisible under every proper grouping — An application of Euclidean spectral prices | 4 |
 | [tensor_spectrum_conversion_gap](RESULTS.md#tensor_spectrum_conversion_gap) | An unbounded gap beyond non-crossing tensor spectra — Sharp-order multipartite conversion costs invisible to every tripartite coarsening | 5 |
 | [tensor_three_cluster_research](RESULTS.md#tensor_three_cluster_research) | The three-cluster principle for planar tensor spectra — Exact weighted exponents, the odd-order circumradius question, and higher-dimensional decomposable hulls | 10 |
-| [three_player_equilibrium](RESULTS.md#three_player_equilibrium) | The Three-Player Threshold for Rational Symmetric Nash Equilibria — Undecidability in anonymous common-payoff games, with a known real equilibrium | 6 |
-| [three_player_team_games](RESULTS.md#three_player_team_games) | The Three-Player Threshold for Rational Symmetric Nash Equilibria — Cubic team-game universality with rational interiority and nearly uniform real equilibria | 7 |
-| [trace_invariant_complexity](RESULTS.md#trace_invariant_complexity) | The Sharp Complexity Classification of Rational Matrix Invariants — Rational trace algebras, mixed jets, and well-conditioned correlation matrices | 4 |
-| [tree_path_complexity](RESULTS.md#tree_path_complexity) | Exact Complexity of Batched Tree-Path Matrix Statistics — A sharp incidence-matroid bound, an instance-sensitive tensor law, and one-scalar hardness | 7 |
 | [tree_tensor_activation](RESULTS.md#tree_tensor_activation) | Exact tensor extraction on trees | 9 |
-| [treewidth_inverse_research_2026-12-02](RESULTS.md#treewidth_inverse_research_2026-12-02) | The square-root treewidth transition for full Laplacian inversion — Sharp rectangular complexity, all-pairs resistances, and logarithm-free selected inversion | 5 |
-| [treewidth_laplacian_research](RESULTS.md#treewidth_laplacian_research) | A sharp treewidth law for exact Laplacian computation — Partition functions, inverse moments and marginal probabilities | 4 |
+| [tripartite_conversion](RESULTS.md#tripartite_conversion) | Exact conversion laws for tripartite shared-label tensors — Sharp cut gaps, heterogeneous direct sums, and quartic rates | 6 |
 | [universal_tensor_sources](RESULTS.md#universal_tensor_sources) | Universal under Every Coarse View — Quantitative obstructions to tensor conversion, an exact spectral optimum, and the size of universal matching libraries | 9 |
-| [weighted_counting_transfer](RESULTS.md#weighted_counting_transfer) | Exact weighted counting without a weight-bit blowup — Digit-sum compilation, dense hard constraints, and postselected quantum simulation | 5 |
+
+#### Fast matrix algorithms
+
+Directory: [`packages/theoretical-computer-science/fast-matrix-algorithms/`](packages/theoretical-computer-science/fast-matrix-algorithms/). 26 packages.
+
+| Package | Paper | Results |
+| --- | --- | ---: |
+| [cauchy_displacement_research_2026-12-02](RESULTS.md#cauchy_displacement_research_2026-12-02) | Scalar hardness at low displacement rank | 2 |
+| [cauchy_pseudoinverse_research_2026-12-03](RESULTS.md#cauchy_pseudoinverse_research_2026-12-03) | The exact cost of structured Moore–Penrose inversion | 4 |
+| [clique_extension_research](RESULTS.md#clique_extension_research) | A sharp power law for clique extension — Exact rectangular multiplication, a nonlinear simplex inequality, and optimal recursive exponents | 3 |
+| [cycle_rank_path_statistics](RESULTS.md#cycle_rank_path_statistics) | The Cycle-Rank Law for Batched Path Matrix Statistics — Fractional matroid density, sharp tensor-rank loss, and a planar obstruction | 8 |
+| [displacement_rank_law](RESULTS.md#displacement_rank_law) | The Sharp Displacement-Rank Law for Implicit Matrix Products — Full-rank correction, determinant and inverse complexity, and heterogeneous chains | 3 |
+| [dynamic_pseudoinverse_results_2026-12-02](RESULTS.md#dynamic_pseudoinverse_results_2026-12-02) | Dynamic Pseudoinverses Through Rank Changes — A growing-nullity theorem, an exact complexity curve, and Laplacian queries across arbitrary component changes | 4 |
+| [folded_rank_correction](RESULTS.md#folded_rank_correction) | From low-rank matrix-product verification to exact error correction — Online convolution decoding of optimal folded syndromes | 3 |
+| [four_cycle_research](RESULTS.md#four_cycle_research) | Sparse Four-Cycle Counting and All-Edge Sensitivity — A deterministic exponent of $`(13-\sqrt{19})/6`$ | 3 |
+| [gaussian_convolution_latency](RESULTS.md#gaussian_convolution_latency) | The latency exponent of exact convolution — A fixed Gaussian kernel, causal inversion, and arbitrary batching | 3 |
+| [low_rank_product_research](RESULTS.md#low_rank_product_research) | The Exact Complexity of Low-Rank Matrix Products — Deterministic rank-adaptive recovery, a heterogeneous chain law, and matching arithmetic lower bounds | 2 |
+| [matrix_speedups_extended](RESULTS.md#matrix_speedups_extended) | Further Exact Matrix-Algorithm Speed-Ups from Rectangular Matrix Multiplication | 5 |
+| [model_checking_tropical_shapley_apsp_2026-12-01](RESULTS.md#model_checking_tropical_shapley_apsp_2026-12-01) | Model checking, max-plus systems, Shapley games and shortest paths below $`n^{5/2}`$ — Consequences of catalogued algorithmic theorems from three sources | 13 |
+| [online_matrix_latency_complexity](RESULTS.md#online_matrix_latency_complexity) | Preprocessing Cannot Defeat the Latency Cost of Exact Matrix Queries — Sharp streaming exponents, scalar readouts, and a rectangular latency transition | 4 |
+| [optimal_matrix_powering](RESULTS.md#optimal_matrix_powering) | The optimal joint arithmetic exponent for raising a square matrix to an integer power | 6 |
+| [persistent_triangle_research](RESULTS.md#persistent_triangle_research) | The static complexity of fully persistent sparse products — Cross-version dot products, dynamic triangle traces, and an exponent of $`18/13`$ | 7 |
+| [quantile_product_research](RESULTS.md#quantile_product_research) | A Truly Subcubic Index for Exact Weighted Quantiles of Pairwise Matrix Sums | 5 |
+| [random_access_space_2026-12-02](RESULTS.md#random_access_space_2026-12-02) | Random-access time in two-thirds-power space — A paging theorem for weighted-path evaluation, a dimension-free bound for multidimensional machines, and $`n^{3/2}`$ time lower bounds for linear space | 11 |
+| [rank_error_verification](RESULTS.md#rank_error_verification) | Deterministic matrix-product verification with low-rank errors — A quadratic rank-exponent law and an optimal arithmetic exponent for folded syndromes | 4 |
+| [rank_residual_research](RESULTS.md#rank_residual_research) | Sharp Rank-Sensitive Matrix Residual Correction — Optimal deterministic arithmetic exponents, compressed versus dense output, and arbitrary cancellation in sums of matrix chains | 5 |
+| [rectangular_mm_speedups](RESULTS.md#rectangular_mm_speedups) | Exact Closed-Form Asymptotic Speed-Ups for Graph and Matrix Algorithms via Rectangular Matrix Multiplication | 6 |
+| [sharp_matrix_powering_laws](RESULTS.md#sharp_matrix_powering_laws) | Sharp Rank–Exponent Tradeoffs for Matrix Powering — Dense and canonical factored outputs, even for positive-definite matrices | 2 |
+| [sparse_chain_complexity](RESULTS.md#sparse_chain_complexity) | The Exact Complexity of Output-Sparse Matrix Chains — A sharp two-factor/three-factor transition and a five-profile law for heterogeneous dimensions | 5 |
+| [sparse_dominance_lca_exponents_2026-12-02](RESULTS.md#sparse_dominance_lca_exponents_2026-12-02) | Closed-form exponents for sparse matrix multiplication, dominance products and lowest common ancestors — Consequences of the catalogued exact rectangular exponents | 4 |
+| [tree_path_complexity](RESULTS.md#tree_path_complexity) | Exact Complexity of Batched Tree-Path Matrix Statistics — A sharp incidence-matroid bound, an instance-sensitive tensor law, and one-scalar hardness | 7 |
 | [weighted_range_quantile_research](RESULTS.md#weighted_range_quantile_research) | Exact All-Pairs Orthogonal Path Queries and Bottleneck Quantiles from Rectangular Matrix Multiplication | 4 |
 | [weighted_threshold_research](RESULTS.md#weighted_threshold_research) | Deterministic weighted threshold products below cubic time — Exact quantiles, reusable witness certificates, and derivatives of shortest-path partition functions | 4 |
+
+#### Multiplication in algebras and convolution
+
+Directory: [`packages/theoretical-computer-science/multiplication-in-algebras-and-convolution/`](packages/theoretical-computer-science/multiplication-in-algebras-and-convolution/). 12 packages.
+
+| Package | Paper | Results |
+| --- | --- | ---: |
+| [asymptotic_complexity_research_2026-12-02](RESULTS.md#asymptotic_complexity_research_2026-12-02) | Hard Multiplication Invisible to One-Element Calculations — Exact complexity in commutative local algebras and polynomial coordinates on additive groups / Removing the degree restriction from subexponential quantum energy approximation / Three conditional advances in asymptotic complexity — Research derived from the ProveIt theorem collection / One coefficient at the Fourier complexity scale — A characteristic trichotomy, a quadratic threshold, and regular implicit computation | 14 |
+| [boolean_incidence_improvement](RESULTS.md#boolean_incidence_improvement) | Incidence-algebra multiplication below $`3.5^n`$ — Adaptive endpoint partitions of Boolean-lattice tensor powers | 4 |
+| [characteristic_convolution](RESULTS.md#characteristic_convolution) | A characteristic-dependent complexity law for nonabelian convolution — Modular near-linearity, exact spectral exponents, and a polynomial-center separation | 4 |
+| [hidden_complexity_2026-12-02](RESULTS.md#hidden_complexity_2026-12-02) | Hidden complexity and a sharp convolution transition — Three asymptotic-complexity consequences of the ProveIt theorem collection | 8 |
+| [incidence_complexity](RESULTS.md#incidence_complexity) | Faster multiplication in incidence algebras of product posets — Two spectral decompositions, a certified Boolean-lattice exponent, and near-linear high-degree families | 4 |
+| [nonabelian_convolution_complexity](RESULTS.md#nonabelian_convolution_complexity) | The Exact Complexity of Nonabelian Convolution — An entropy–rectangular-exponent law and a rare-representation phase transition | 5 |
+| [path_algebra_complexity_2026-12-02](RESULTS.md#path_algebra_complexity_2026-12-02) | Sharp complexity of acyclic path algebras — A longest-path law, two-sided heavy chains, and optimal inversion | 5 |
+| [path_algebra_instance_law](RESULTS.md#path_algebra_instance_law) | Instance-optimal exponents for acyclic path algebras — A reversible rectangular compiler and a sharp branching transition | 4 |
+| [path_algebra_instance_law_2](RESULTS.md#path_algebra_instance_law_2) | Instance-optimal multiplication in acyclic path algebras — Independent rectangular products from a monotone logarithmic potential | 3 |
+| [perfect_centerless_complexity_2026-12-02](RESULTS.md#perfect_centerless_complexity_2026-12-02) | Perfect centerless groups with programmable characteristic complexity gaps — Sharp exponents for convolution, powering, and generic inversion | 1 |
+| [proveit_complexity_results_2026-12-02](RESULTS.md#proveit_complexity_results_2026-12-02) | Multiplication and inversion beyond the semisimple quotient — A sharp $`49/45`$ law for square-zero radicals, complete complexity profiles, and optimal one-dimensional batching / Degree-constrained spanning forests below the exponential scale — A joint rank and feedback-edge algorithm for dense weighted graphs | 14 |
+| [subset_transform_complexity_2026-12-01](RESULTS.md#subset_transform_complexity_2026-12-01) | Faster Subset Convolution and Component Polynomials — Sharp Boolean-lattice transform complexity and a square-root saving in partition calculus, conditional on the catalogued Fourier bounds | 12 |
+
+#### Arithmetic complexity of matrix functions
+
+Directory: [`packages/theoretical-computer-science/arithmetic-complexity-of-matrix-functions/`](packages/theoretical-computer-science/arithmetic-complexity-of-matrix-functions/). 21 packages.
+
+| Package | Paper | Results |
+| --- | --- | ---: |
+| [affine_defect_matrix_functions](RESULTS.md#affine_defect_matrix_functions) | The Affine-Defect Law for Matrix Functions on Fixed Spectral Orbits — Sharp arithmetic exponents, a two-branch cancellation gadget, and a square-root threshold | 5 |
+| [asymptotic_complexity_2026-12-02](RESULTS.md#asymptotic_complexity_2026-12-02) | One scalar attention loss retains the full rectangular matrix multiplication exponent / Every Expander Is Hard for Exact Gaussian Normalization Graph minors, smooth computation, and a universal $`N^{9/8}`$ lower bound | 12 |
+| [barrier_curvature_research](RESULTS.md#barrier_curvature_research) | Sharp arithmetic complexity of log-determinant curvature — Exact Hessians, spectral moments, and matrix-free queries | 4 |
+| [cyclic_spectral_complexity_2026-12-03](RESULTS.md#cyclic_spectral_complexity_2026-12-03) | Global spectral hardness invisible to every proper block spectrum — An exact girth threshold for individual characteristic coefficients and power traces | 7 |
+| [determinant_coefficient_complexity](RESULTS.md#determinant_coefficient_complexity) | One coefficient is as hard as the entire determinant series — A sharp arithmetic complexity law, a quadratic–cubic transition, and rectangular extensions | 6 |
+| [determinant_complexity_2026-12-02](RESULTS.md#determinant_complexity_2026-12-02) | One determinant coefficient retains two complexity scales — Sharp arithmetic bounds for well-conditioned polynomial matrices and heterogeneous batches | 3 |
+| [pauli_observable_complexity](RESULTS.md#pauli_observable_complexity) | The Exact Cost of Pauli Observables — A symplectic classification, a sharp $`9/8`$ law, and typical hardness for dense amplitude data | 7 |
+| [planar_laplacian_complexity_2026-12-02](RESULTS.md#planar_laplacian_complexity_2026-12-02) | A sharp $`9/8`$ exponent for planar shifted Laplacians — Exact determinants, local Gaussian covariance, and rooted-forest statistics with positive bounded weights | 4 |
+| [principal_angle_complexity](RESULTS.md#principal_angle_complexity) | The Exact Complexity of Principal-Angle Invariants — A representation-dependent exponent, a complete spectral dichotomy, and lower bounds on every open subset of a Grassmannian | 3 |
+| [principal_angle_complexity_2026-12-03](RESULTS.md#principal_angle_complexity_2026-12-03) | One Principal-Angle Statistic Retains Matrix Multiplication Complexity — A sharp rectangular law on products of Stiefel manifolds | 4 |
+| [proveit_asymptotic_complexity_2026-12-01_2](RESULTS.md#proveit_asymptotic_complexity_2026-12-01_2) | Exact arithmetic complexity of low-rank Gaussian normalization — A curved rank law, a square-root threshold for full inversion, and lower bounds arbitrarily close to the identity / Complete witnesses below quadratic preprocessing — Deterministic thin-product reporting, output-sensitive queries, and dynamic weights on a fixed support envelope | 23 |
+| [proveit_complexity_2026-12-02](RESULTS.md#proveit_complexity_2026-12-02) | Exact quadratic regularization paths with strongly polynomial delay / One return probability retains matrix-multiplication cost — A sharp $`9/8`$ exponent for almost uniform reversible walks with the first two return probabilities fixed | 6 |
+| [remote_logdet_research](RESULTS.md#remote_logdet_research) | One Remote Coefficient Retains the Full Matrix Complexity — A sharp two-parameter law for formal log-determinants | 6 |
+| [scalar_matrix_complexity_2026-12-01](RESULTS.md#scalar_matrix_complexity_2026-12-01) | One scalar retains matrix-multiplication cost — Sharp exact complexity of banded and rectangular Gram statistics arbitrarily close to the identity | 9 |
+| [sparse_gaussian_9_8](RESULTS.md#sparse_gaussian_9_8) | The exact $`9/8`$ exponent for sparse Gaussian determinants — A bounded-degree transfer of matrix-multiplication border rank, with matching elimination, covariance, and rooted-forest consequences | 8 |
+| [spectral_complexity_2026-12-03](RESULTS.md#spectral_complexity_2026-12-03) | Exact spectral statistics on every bounded-degree expander — Graph-minor contraction of analytic differentials, thermal entropy hardness, and near-linear deterministic approximation | 5 |
+| [spectral_moment_hiding_2026-12-03](RESULTS.md#spectral_moment_hiding_2026-12-03) | Spectral-moment hiding: the first unknown moment is as hard as matrix multiplication | 5 |
+| [stationary_variance_complexity_2026-12-02](RESULTS.md#stationary_variance_complexity_2026-12-02) | One Stationary Variance Is as Hard as Matrix Multiplication — Rank-one forcing, a fixed observed coordinate, and exact complexity arbitrarily close to a scalar matrix | 2 |
+| [trace_invariant_complexity](RESULTS.md#trace_invariant_complexity) | The Sharp Complexity Classification of Rational Matrix Invariants — Rational trace algebras, mixed jets, and well-conditioned correlation matrices | 4 |
+| [treewidth_inverse_research_2026-12-02](RESULTS.md#treewidth_inverse_research_2026-12-02) | The square-root treewidth transition for full Laplacian inversion — Sharp rectangular complexity, all-pairs resistances, and logarithm-free selected inversion | 5 |
+| [treewidth_laplacian_research](RESULTS.md#treewidth_laplacian_research) | A sharp treewidth law for exact Laplacian computation — Partition functions, inverse moments and marginal probabilities | 4 |
+
+#### Permanent hardness, expected determinants and exact inference
+
+Directory: [`packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/`](packages/theoretical-computer-science/permanent-hardness-expected-determinants-and-exact-inference/). 30 packages.
+
+| Package | Paper | Results |
+| --- | --- | ---: |
+| [annealed_determinant_precision_2026-12-02](RESULTS.md#annealed_determinant_precision_2026-12-02) | A precision staircase for weak random determinants — Linear-input-size approximation and an exact fourth-coefficient barrier | 3 |
+| [annealed_determinant_spectral_law](RESULTS.md#annealed_determinant_spectral_law) | A Spectral Law for Annealed Determinants — Arbitrary-rank noncommuting updates, a deterministic approximation scheme, and exact hardness even at full rank | 5 |
+| [checkerboard-permanent](RESULTS.md#checkerboard-permanent) | The permanent in a single checkerboard color | 3 |
+| [complexity_transfers_2026-12-02](RESULTS.md#complexity_transfers_2026-12-02) | Permanent Complexity in Local Inverse Assignment Inference — Quantitative lower bounds for regular smooth computation and maximum-entropy evaluation near uniform marginals / Removing the Exponent Loss in Connected-Subset Counting — Linear-size hashing, parity projections, and almost-uniform generation on dense graphs | 11 |
+| [cubic_matching_research](RESULTS.md#cubic_matching_research) | Hard perfect matching on logarithmic-girth cubic graphs — Quadratic-size odd-cut-preserving projections, a sharp SDP relaxation threshold, and fast numerical evaluation | 3 |
+| [exact_connectivity_and_hidden_state_reconstruction_2026-12-02](RESULTS.md#exact_connectivity_and_hidden_state_reconstruction_2026-12-02) | Two Complexity Transfers from the ProveIt Catalog — Exact connectivity and identification of hidden finite-state systems / Exact Connectivity Profiles Below the Exponential Barrier — Bounded independence, component-color interpolation, and unique distance certificates / Exact Identification of Hidden Linear Systems over Every Field — Polynomial matrix probes at the optimal finite horizon | 12 |
+| [expander_cut_research](RESULTS.md#expander_cut_research) | Formal arithmetic hardness on every expander, despite easy evaluation over many finite fields | 4 |
+| [fixed_coupling_determinants_2026-12-02](RESULTS.md#fixed_coupling_determinants_2026-12-02) | Fixed-coupling hardness of expected determinants — A path-substitution identity, near-linear girth, and an exponential precision gap | 5 |
+| [gaussian_inference_research](RESULTS.md#gaussian_inference_research) | Exact Inference Is Hard Arbitrarily Close to a Gaussian — A permanent encoding with bounded analytic features and invisible lower moments | 4 |
+| [gaussian_orthant_complexity](RESULTS.md#gaussian_orthant_complexity) | One Gaussian Orthant Retains Permanent Complexity — Common-factor separation, near-orthogonal solid angles, and a one-query bit-hardness theorem | 4 |
+| [gaussian_random_observations_complexity](RESULTS.md#gaussian_random_observations_complexity) | Exact Gaussian Inference after Random Observations — Superpolynomial smooth complexity on bipartite subcubic graphs, with deterministic relative approximation | 2 |
+| [grid_spin_complexity](RESULTS.md#grid_spin_complexity) | Exact inference on an arbitrarily weakly interacting square lattice A fixed-coupling binary-spin projection, a single-site lower bound, and an exact–approximate complexity separation | 8 |
+| [limited_independence_determinants](RESULTS.md#limited_independence_determinants) | Exact Determinant Expectations under Nearly Maximal Limited Independence — Fixed rank-one updates, sparse parity blocks, and an exact–approximate separation | 4 |
+| [local_inference_hardness_2026-11-30](RESULTS.md#local_inference_hardness_2026-11-30) | Exact local inference near the uniform assignment model — A single matching probability remains algebraically hard under symmetry, double stochasticity, and a fixed uniform diagonal | 6 |
+| [local_probabilities_and_rational_rank](RESULTS.md#local_probabilities_and_rational_rank) | Local optical probabilities require superpolynomial smooth and algebraic computation / Undecidable Rational Orthogonal Rank with Complete Local Realizability | 11 |
+| [logarithmic_girth_hardcore_circuits](RESULTS.md#logarithmic_girth_hardcore_circuits) | Arithmetic hardness with fast numerical evaluation on logarithmic-girth cubic bipartite graphs — A transfer theorem for the multivariate independence polynomial | 3 |
+| [markov_parallel_complexity](RESULTS.md#markov_parallel_complexity) | A sharp parallel-complexity barrier for rapidly mixing Markov chains — Superpolynomial formulas, optimal circuit depth, and indistinguishable early returns | 7 |
+| [maximal_independence_determinant_2026-12-02](RESULTS.md#maximal_independence_determinant_2026-12-02) | Exact Determinant Hardness at Maximal Incomplete Independence — Parity masking, exponentially invisible correlations, and a representation-sensitive boundary | 6 |
+| [near_identity_permanent](RESULTS.md#near_identity_permanent) | Permanent Hardness Arbitrarily Close to the Identity — A precision separation on positive definite, symmetric, constant-diagonal stochastic matrices | 3 |
+| [planar_boundary_complexity](RESULTS.md#planar_boundary_complexity) | Hardness at the boundary of planar hard-core models — Superpolynomial border complexity with unit interior activities, polynomial girth, and deterministic approximation | 4 |
+| [proveit_three_player_games_and_gaussian_moments_2026-12-01](RESULTS.md#proveit_three_player_games_and_gaussian_moments_2026-12-01) | Gaussian moments with hard normalization — An explicit hierarchy of nearly Gaussian analytic densities, exact moment matching, and a sharp curvature obstruction / The three-player threshold for rational symmetric equilibrium — Cubic arithmetic gates in anonymous common-payoff games | 9 |
+| [rank_two_annealed_determinant](RESULTS.md#rank_two_annealed_determinant) | A Rank-Two Complexity Threshold for Expected Determinants — Exact hardness in commuting, arbitrarily weak random positive updates, with a deterministic approximation scheme | 5 |
+| [reliability_research](RESULTS.md#reliability_research) | Arithmetic Hardness of Highly Reliable Cubic Networks — Characteristic-free border lower bounds, logarithmic girth, and an exact-counting separation | 3 |
+| [robust_border_complexity](RESULTS.md#robust_border_complexity) | Finite-precision arithmetic hardness on small rational test sets — A linear sampling law from border-circuit lower bounds | 3 |
+| [row_code_complexity](RESULTS.md#row_code_complexity) | Sharp Exponential Complexity Under Rowwise Compression — Circulant matrices, two-letter balanced words, and finite nilpotent tests | 5 |
+| [spectral_permanent_no_exceptions_2026-12-01](RESULTS.md#spectral_permanent_no_exceptions_2026-12-01) | Permanent Hardness at Every Balanced Two-Point Spectrum — An exact rotation identity, local rational reductions, and constant-diagonal orthogonal projections | 10 |
+| [spectral_permanent_research](RESULTS.md#spectral_permanent_research) | Permanent Hardness on Fixed Spectral Orbits — A constant-overhead orthogonal filter, local border lower bounds, and almost perfectly conditioned correlation matrices | 3 |
+| [spin_hierarchy_research_2026-12-02](RESULTS.md#spin_hierarchy_research_2026-12-02) | One weakly interacting spin model realizes the entire strict Valiant hierarchy — A width-preserving compiler, positive-field lower bounds, and deterministic approximation | 6 |
+| [stochastic_matching_research](RESULTS.md#stochastic_matching_research) | Exact hardness and high-order rare-event algorithms for stochastic matching — A complexity separation from the ProveIt theorem collection | 8 |
+| [stochastic_matching_research_2](RESULTS.md#stochastic_matching_research_2) | Stochastic Matching on Almost-Acyclic Graphs: Exact Complexity versus Local Approximation | 4 |
+
+#### Exact and approximate counting
+
+Directory: [`packages/theoretical-computer-science/exact-and-approximate-counting/`](packages/theoretical-computer-science/exact-and-approximate-counting/). 33 packages.
+
+| Package | Paper | Results |
+| --- | --- | ---: |
+| [ProveIt_Asymptotic_Complexity_2026-12-01](RESULTS.md#proveit_asymptotic_complexity_2026-12-01) | All-Length Simple Paths and Exact Sampling in Sparse-Plus-Low-Rank Matrices / Universal Square-Root Complexity of Tensor Transforms — Bounded local dimension, robust lower bounds, and a sharp rank-loss phase transition | 13 |
+| [adaptive_rank_research](RESULTS.md#adaptive_rank_research) | Adaptive Rank-Sensitive Contraction — Growing alphabets, arbitrary precision in polynomial space, and a barrier for eliminated-site marginals | 4 |
+| [anisotropic_theta_complexity](RESULTS.md#anisotropic_theta_complexity) | Exact Contraction Exponents Beyond Constant-Width Theta Networks — A two-hub bottleneck law, greedy scheduling, and a sharp anisotropic transition | 6 |
+| [block_holant_research](RESULTS.md#block_holant_research) | Exact Counting Below the Exponential Scale — Arbitrary-degree histogram constraints, rank-one interactions, and the largest cyclic block | 8 |
+| [block_local_hamiltonian_2026-12-02](RESULTS.md#block_local_hamiltonian_2026-12-02) | Block-local subexponential Hamiltonian counting — Signed exterior messages for sparse-plus-low-rank matrices | 3 |
+| [bounded_arboricity_complexity](RESULTS.md#bounded_arboricity_complexity) | Subexponential vertex deletion to bounded arboricity — Signed orientation counting, disjoint density reduction, and exact few-cycle pseudoforest counts | 3 |
+| [connected_counting_research](RESULTS.md#connected_counting_research) | Subexponential Relative Counting of Connected Vertex Sets — Modular cancellation, multiaffine fingerprints, and sparse hash buckets | 6 |
+| [connectivity_complexity_breakthrough](RESULTS.md#connectivity_complexity_breakthrough) | Counting with Connectivity Gates at the New #SAT Scale — Linear-variable parity projection, relative counting, and exact signed interpolation | 13 |
+| [cycle_profile_research](RESULTS.md#cycle_profile_research) | Exact cycle profiles of dense matrices with sparse block corrections — Cycle-space inclusion–exclusion, rank-transition completion, and subexponential fugacity evaluation | 7 |
+| [degree_constrained_forests](RESULTS.md#degree_constrained_forests) | Rank-compressed signed tensor networks for exact degree-constrained forest counting | 6 |
+| [dense_counting_interactive_proofs_2026-12-02](RESULTS.md#dense_counting_interactive_proofs_2026-12-02) | Subexponential honest provers for dense model counting — Residual-scope compression, small-prime sum-check, and signed gate compilation | 6 |
+| [dense_global_capacity](RESULTS.md#dense_global_capacity) | Dense Global Constraints at the Sparse Capacity-Mass Scale — Exact finite-difference filters, modular characters, and compressed summary trees | 6 |
+| [determinant_partition_research](RESULTS.md#determinant_partition_research) | Exact common bases below the exponential scale — A signed tensor compiler for determinant partition functions, regular-matroid intersections, and simultaneous graph forests | 9 |
+| [euler_tour_cycle_rank](RESULTS.md#euler_tour_cycle_rank) | Exact Euler-tour counting below the exponential barrier — A parsimonious incidence-tree reduction, independent of maximum degree, with a cycle-rank parameter | 5 |
+| [exact_delta_network](RESULTS.md#exact_delta_network) | Exact-budget feasibility in projected linear delta-matroid networks — A uniform deterministic $`2^{N^{o(1)}}`$ algorithm from quantitative permanent hardness | 4 |
+| [hamiltonian_feedback_rank_2026-12-01](RESULTS.md#hamiltonian_feedback_rank_2026-12-01) | Exact Hamiltonian-cycle sums with a low-rank part and few feedback edges — A uniform subexponential bound in the cycle structure of a sparse correction | 7 |
+| [interaction_cycle_rank_simulation](RESULTS.md#interaction_cycle_rank_simulation) | Subexponential Exact Quantum Simulation in Interaction Cycle Rank — Arbitrary coefficient precision and polynomial workspace | 5 |
+| [mass_budget_counting](RESULTS.md#mass_budget_counting) | Subexponential exact counting in nonnegative integer programming — Incidence-mass compression for arbitrary hypergraphs and sparse transportation systems | 6 |
+| [pfaffian_monoid_complexity](RESULTS.md#pfaffian_monoid_complexity) | Exact global constraints in Pfaffian networks — Deterministic subpolynomial-exponent time from catalogued arithmetic lower bounds | 7 |
+| [projected_constraint_counting](RESULTS.md#projected_constraint_counting) | Projected Counting at the Subexponential SAT Scale — Prime-power projectors, exact list-permutation constraints, and canonical component roots | 14 |
+| [projected_flow_complexity](RESULTS.md#projected_flow_complexity) | Counting Distinct Observations of Optimal Submodular Flows — An exact elimination law, polynomial-time approximate counting, and a three-family hardness boundary | 4 |
+| [proveit_complexity_dec02](RESULTS.md#proveit_complexity_dec02) | Exact Exponents for Block Tensor Networks — and an improved deterministic fine-grained algorithmic bound | 10 |
+| [quadratic_sparsification_research](RESULTS.md#quadratic_sparsification_research) | Deterministic subexponential approximation and certified energy histograms for dense quadratic Boolean systems | 7 |
+| [quantum_energy_density_2026-12-01](RESULTS.md#quantum_energy_density_2026-12-01) | Subexponential approximation of quantum energy density from exact counting — Arbitrary bounded-degree interactions, vanishing density error, and explicit positive tensor states | 4 |
+| [quota_factor_research](RESULTS.md#quota_factor_research) | Approximate Counting of Optimal Quota-Constrained Graph Factors — A multiplicity-normalized matching reduction and a two-partition hardness boundary | 5 |
+| [rank_interaction_counting](RESULTS.md#rank_interaction_counting) | Subexponential exact partition functions for low-rank interaction systems | 7 |
+| [signed_multicover_research](RESULTS.md#signed_multicover_research) | Subexponential Exact Counting of Minimal Dominating Sets and Minimal Multicovers — A signed, variable-linear transfer from bounded-width model counting | 5 |
+| [sparse_lowrank_exact_research](RESULTS.md#sparse_lowrank_exact_research) | Subexponential exact permanents and hafnians of sparse-plus-low-rank matrices | 5 |
+| [sparse_lowrank_hamiltonian](RESULTS.md#sparse_lowrank_hamiltonian) | Subexponential exact Hamiltonian-cycle sums for sparse-plus-low-rank matrices | 6 |
+| [subcubic_tensor_complexity_2026-12-02](RESULTS.md#subcubic_tensor_complexity_2026-12-02) | A forbidden-minor boundary for exact tensor contraction — Complete low-exponent classification and positive-domain smooth lower bounds | 5 |
+| [subexponential_exact_counting](RESULTS.md#subexponential_exact_counting) | Breaking the Exponential Barrier for Exact Graph Polynomials, Spin-Glass Partition Functions, and Linear Code Weight Enumerators | 6 |
+| [submodular_flow_research](RESULTS.md#submodular_flow_research) | Approximate counting and sampling of optimal integral submodular flows — Binary capacities, convex costs, and a two-constraint hardness boundary | 6 |
+| [weighted_counting_transfer](RESULTS.md#weighted_counting_transfer) | Exact weighted counting without a weight-bit blowup — Digit-sum compilation, dense hard constraints, and postselected quantum simulation | 5 |
+
+#### Circuits, query complexity and learning
+
+Directory: [`packages/theoretical-computer-science/circuits-query-complexity-and-learning/`](packages/theoretical-computer-science/circuits-query-complexity-and-learning/). 17 packages.
+
+| Package | Paper | Results |
+| --- | --- | ---: |
+| [ai_theorem_consequences_2026-12-01](RESULTS.md#ai_theorem_consequences_2026-12-01) | A superlinear circuit lower bound for $`\mathsf{E}^{\mathsf{NP}}`$ from sub-exponential satisfiability / Erdős's equal-gcd problem and the sunflower base | 15 |
+| [ambiguity_gate_complexity](RESULTS.md#ambiguity_gate_complexity) | Superlinear lower bounds for circuits with bounded-ambiguity existential gates Signed witness-subset compilation and a uniform width–ambiguity tradeoff | 9 |
+| [asymptotic_complexity_research_2026-12-02_2](RESULTS.md#asymptotic_complexity_research_2026-12-02_2) | New complexity consequences of the ProveIt theorem collection — Random-access space simulation, sharp tensor exponents, and smooth computation / A Two-Thirds Space Exponent for Random-Access Computation — Serial memory replay, multidimensional locality, and a sharp movement-profile optimization / Exact smooth computation is almost nowhere cheap — Permanent lower bounds, continuous superposition, and a quantitative derivative barrier / A sharp parity law for tensor-network complexity — Every maximum degree, arbitrary bond dimensions, and linear workspace | 19 |
+| [coin_degree_research](RESULTS.md#coin_degree_research) | Beyond the square-root barrier: exact-degree coin discrimination and noise-resistant Boolean renormalization | 4 |
+| [deletion_population_research](RESULTS.md#deletion_population_research) | Near-exponential barriers to population recovery from polynomially many traces per individual — An exact tensor-product testing law and a grouped-sampling transition | 11 |
+| [dense_cnf_gate_complexity](RESULTS.md#dense_cnf_gate_complexity) | Dense-CNF gates do not evade superlinear circuit lower bounds — A signed compilation and an adaptive width–gate tradeoff | 7 |
+| [dense_mixed_circuit_research](RESULTS.md#dense_mixed_circuit_research) | Exact counting and superlinear lower bounds for dense mixed-basis Boolean circuits | 7 |
+| [exact_degree_statistical_information](RESULTS.md#exact_degree_statistical_information) | Exact degree versus statistical information: a finite certificate, optimal unknown-bias estimation, and sequential simulation lower bounds | 7 |
+| [finite_characteristic_complexity_2026-12-02](RESULTS.md#finite_characteristic_complexity_2026-12-02) | Derandomization in Small Characteristic and Ordered Nonabelian Constraints — From Hamiltonian-cycle circuit lower bounds to general Pfaffian networks | 8 |
+| [finite_spectrum_circuit_bounds](RESULTS.md#finite_spectrum_circuit_bounds) | Superlinear lower bounds for finite-spectrum counting and quantum circuits — Exact moments, polynomial decoding, and succinct witness verification | 6 |
+| [normalization_query_phase_diagram_2026-12-01](RESULTS.md#normalization_query_phase_diagram_2026-12-01) | Optimal query exponents for log-concave normalization — A product sampling reduction and a curvature–accuracy phase diagram | 7 |
+| [ordered_matrix_testing](RESULTS.md#ordered_matrix_testing) | Exponential Adaptivity Gaps in Ordered Matrix Property Testing — From rare forbidden copies to arbitrary nonadaptive queries | 6 |
+| [pit-from-permanent-hardness](RESULTS.md#pit-from-permanent-hardness) | Deterministic identity testing in time $`2^{n^{o(1)}}`$ for arithmetic circuits and for the closure of $`\mathsf{VP}`$ | 10 |
+| [projective_signrank_2026-12-02](RESULTS.md#projective_signrank_2026-12-02) | The sharp sign-rank exponent of finite projective incidence — Higher-rank block localization and a weighted sharpness law | 6 |
+| [quantitative_fourier_degree_research](RESULTS.md#quantitative_fourier_degree_research) | Quantitative Violations of the Square-Root Fourier Degree Bound — Fixed-batch amplification and a two-parameter dimension–degree law | 5 |
+| [signrank_extension_fields_2026-12-02](RESULTS.md#signrank_extension_fields_2026-12-02) | Closing the sign-rank exponent gap over finite extension fields — Polynomial remainder tests, optimal exponents in growing extension degree, and a small-height transfer | 6 |
+| [spectral_population_recovery_2026-12-02](RESULTS.md#spectral_population_recovery_2026-12-02) | The spectral-trace law for noisy population recovery — Closing an exponential minimax gap for product binary experiments | 6 |
+
+#### Games, optimization and undecidability
+
+Directory: [`packages/theoretical-computer-science/games-optimization-and-undecidability/`](packages/theoretical-computer-science/games-optimization-and-undecidability/). 13 packages.
+
+| Package | Paper | Results |
+| --- | --- | ---: |
+| [ai_math_research](RESULTS.md#ai_math_research) | A singly exponential determinant bound for primitive integer relations — Graver norms, bounded integer programs, and lattice normalization / Recovering lattice isometries | 15 |
+| [asymptotic_complexity_2026-12-02_2](RESULTS.md#asymptotic_complexity_2026-12-02_2) | Sharp amortization constants and certified polynomial-time stochastic games — Two advances in asymptotic complexity derived from the ProveIt theorem collection | 7 |
+| [asymptotic_complexity_barriers_2026-12-02](RESULTS.md#asymptotic_complexity_barriers_2026-12-02) | Convex Mixing Cannot Shorten Local Face Search — Exact reachability and superpolynomial depth for Euclidean projection / Computing Asymptotic Algebraic Complexity Is Hard — Exact counting and approximation hardness for convolution on elementary two-step nilpotent groups / Two Barriers in Asymptotic Complexity — Counting the optimal cost of convolution, and the depth of local convex optimization | 14 |
+| [elliptope_rank_gap_2026-12-02](RESULTS.md#elliptope_rank_gap_2026-12-02) | The two–three rank barrier in rational correlation matrices — Undecidability inside strictly feasible spectrahedra with explicit local certificates | 5 |
+| [exact_parametric_stochastic_games](RESULTS.md#exact_parametric_stochastic_games) | Exact Parametric Stochastic Games with Polynomial Delay — An output-sensitive continuation theorem from a polynomial-time game solver | 4 |
+| [geometric_sdp_lower_bounds](RESULTS.md#geometric_sdp_lower_bounds) | Exponential SDP lower bounds for matching on a line and a one-unit transition for Euclidean TSP | 5 |
+| [rational_optimal_policy_threshold](RESULTS.md#rational_optimal_policy_threshold) | The Four-Stage Threshold for Rational Optimal Policies — Exact arithmetic undecidability in blind finite-horizon control, and the affine geometry of cubic optima | 6 |
+| [rational_team_games](RESULTS.md#rational_team_games) | Undecidable Rational Symmetric Equilibria in Four-Player Team Games — Full support, near-uniformity, explicit real equilibria, and fractal rational loci | 5 |
+| [regular_graph_sdp_threshold](RESULTS.md#regular_graph_sdp_threshold) | A Sharp Semidefinite Complexity Threshold for Regular-Graph Polytopes — Robust cut-parity relaxations, matching faces, and efficient exact sampling | 5 |
+| [subquadratic_determinant_ilp_2026-12-01](RESULTS.md#subquadratic_determinant_ilp_2026-12-01) | Subquadratic determinant dependence in integer programming — An exact convolution transfer through short lattice quotients | 4 |
+| [three_player_equilibrium](RESULTS.md#three_player_equilibrium) | The Three-Player Threshold for Rational Symmetric Nash Equilibria — Undecidability in anonymous common-payoff games, with a known real equilibrium | 6 |
+| [three_player_team_games](RESULTS.md#three_player_team_games) | The Three-Player Threshold for Rational Symmetric Nash Equilibria — Cubic team-game universality with rational interiority and nearly uniform real equilibria | 7 |
 | [welfare_optimization_threshold](RESULTS.md#welfare_optimization_threshold) | The Four-Player Threshold for Rational Welfare Optimization — Effective cubic closures, quartic universality, and undecidability with a known rational optimum | 5 |
+
+#### Algebraic and number-theoretic algorithms
+
+Directory: [`packages/theoretical-computer-science/algebraic-and-number-theoretic-algorithms/`](packages/theoretical-computer-science/algebraic-and-number-theoretic-algorithms/). 7 packages.
+
+| Package | Paper | Results |
+| --- | --- | ---: |
+| [deterministic_global_rigidity](RESULTS.md#deterministic_global_rigidity) | Deterministic recognition of generic global rigidity — in time $`\exp\exp(O(\sqrt{\log n}\,\log\log n))=2^{n^{o(1)}}`$ | 6 |
+| [deterministic_roots_2026-12-02](RESULTS.md#deterministic_roots_2026-12-02) | Deterministic square roots and cube roots modulo a prime in quasi-quadratic time | 3 |
+| [finite_fields_deterministic_2026-12-02](RESULTS.md#finite_fields_deterministic_2026-12-02) | Finite fields in deterministic polynomial time — Irreducible polynomials, nonresidues and factoring over extension fields from catalogued factorization over prime fields | 6 |
+| [gram_and_transport_research_2026-11-30](RESULTS.md#gram_and_transport_research_2026-11-30) | Recovering every integral Gram realization — Quantum algorithms at small determinant and codimension / Sharp truncation growth for simultaneous Euclidean couplings | 8 |
+| [integer_poly_factoring_2026-12-02](RESULTS.md#integer_poly_factoring_2026-12-02) | Exact meet-in-the-middle recombination for integer polynomial factorization — A degree-sensitive precision bound, a deterministic bucket algorithm, and the limits of optimality | 5 |
+| [integral_sums_of_squares_research](RESULTS.md#integral_sums_of_squares_research) | A determinant-parameter quantum algorithm for integral sums of squares | 4 |
+| [prime_pattern_complexity](RESULTS.md#prime_pattern_complexity) | Exact prime patterns and large-factor profiles in subpower time — From arithmetic counting packages to Goldbach counts, joint smoothness, and Farey random access | 12 |
 
 ### Dynamical systems and ergodic theory
 
@@ -573,7 +674,7 @@ Directory: [`packages/differential-geometry/`](packages/differential-geometry/).
 
 ### Partial differential equations
 
-Directory: [`packages/partial-differential-equations/`](packages/partial-differential-equations/). 1 packages.
+Directory: [`packages/partial-differential-equations/`](packages/partial-differential-equations/). 1 package.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
