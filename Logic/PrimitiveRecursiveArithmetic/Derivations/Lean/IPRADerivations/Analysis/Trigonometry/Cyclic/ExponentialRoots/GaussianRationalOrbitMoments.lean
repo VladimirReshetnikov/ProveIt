@@ -5,6 +5,8 @@ import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.Gaussia
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.PolynomialFactors.GaussianRationalLinearProduct
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerBounds
 
+import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalDivisionByNatural
+
 /-! # Power moments of a finite rational Gaussian orbit -/
 
 set_option autoImplicit false
@@ -16,7 +18,7 @@ open_ipra
 open GaussianRationalHorner (canonical qadd qmul qzero ofGaussian)
 open GaussianRationalMetric (qsub qnegative bounded)
 open GaussianRationalReciprocal
-  (qone power power_zero power_succ subst_power power_canonical bounded_product bound_congr)
+  (qone power power_zero power_succ subst_power power_canonical bound_congr)
 open GaussianRationalSyntheticDivision
   (qmul_zero_right qzero_add qmul_congr qadd_congr qsub_congr qone_canonical)
 open GaussianRationalFiniteSum (sum sum_zero sum_succ sum_canonical termsEqual sum_congr_bounded)
@@ -27,7 +29,7 @@ open GaussianRationalSumAlgebra (qadd_swap_tail)
 open GaussianRationalLinearProduct (add_sub_right)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianRationalLowerBounds (lower cancel_bounded_product)
-open ComplexLogarithmRemainder (oneCode normSq_one)
+open ComplexLogarithmRemainder (oneCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -127,12 +129,8 @@ theorem orbit_moment_bound (z m j A D B : PTm n)
     exact moment_at _ _ _
   have exactSum : Γ ⊢[PRAAx] sum momentBody m (pairT z j) ≐ powerSum (power z j) m :=
     GaussianRationalFiniteSum.sum_congr_bounded momentBody powerBody m (pairT z j) (power z j) rows
-  have factor : Γ ⊢[PRAAx] bounded (ofGaussian oneCode m) one m :=
-    GaussianRationalMetric.bounded_of_same_denominator hm (GaussianRationalHorner.ofGaussian_represents _ _ hm)
-      (le_congr (normSq_one (Γ := Γ)).eqSymm (one_mul one).eqSymm (le_refl one))
-  have total := bounded_product _ _ one m (A*B) D hm hD factor
+  exact GaussianRationalDivisionByNatural.division_bound _ (A*B) D m hm hD
     (bound_congr exactSum.eqSymm (.eqRefl _) (.eqRefl _)
       (power_sum_bound _ _ _ _ _ hD hB hsep hwrap))
-  exact bound_congr (.eqRefl _) (one_mul _) (.eqRefl _) total
 
 end LeanProofs.IPRA.Analysis.GaussianRationalOrbitMoments

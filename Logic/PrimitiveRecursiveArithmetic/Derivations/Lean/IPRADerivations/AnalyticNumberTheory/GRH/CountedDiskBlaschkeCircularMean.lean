@@ -2,6 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.CountedDiskBlaschkeRemainderPoly
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalClosedNormBall
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianUniformFiniteSumBound
 
+import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalDivisionByNatural
+
 /-! # A finite circular mean receiver for the counted disk -/
 
 set_option autoImplicit false
@@ -17,12 +19,11 @@ open GaussianRationalLowerBounds (lower)
 open GaussianRationalClosedNormBall (closureDenominator bounded_of_close)
 open GaussianRationalFiniteSum (sum)
 open GaussianUniformFiniteSumBound (summandsBounded uniform_sum_bound)
-open GaussianRationalReciprocal (bounded_product)
 open GaussianEuclideanDistanceName (fraction)
 open CountedDiskBlaschkeRemainderPolynomial (remainderBuffer remainder_factorization)
 open CountedDiskBlaschkeFactorization (linearProduct)
 open CountedDiskBlaschkeCount (rootRadii remainder_boundary_bound count_of_center)
-open ComplexLogarithmRemainder (oneCode normSq_one normSq_zero)
+open ComplexLogarithmRemainder (oneCode normSq_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -89,14 +90,8 @@ theorem remainder_mean_bound (P C R d N S m M : PTm n)
       (Syn.shift M) (Syn.shift one)
     rw [pairEq, oneEq]
     exact GaussianRationalReciprocal.bound_congr rowEq.eqSymm (.eqRefl _) (.eqRefl _) cap
-  have total := uniform_sum_bound evaluationBody m (pairT B S) M one (le_refl one) rows
-  have recip : Γ ⊢[PRAAx] bounded (ofGaussian oneCode m) one m :=
-    bounded_of_same_denominator hm (GaussianRationalHorner.ofGaussian_represents _ _ hm)
-      (le_congr normSq_one.eqSymm (one_mul one).eqSymm (le_refl one))
-  have scaled := bounded_product _ _ one m (m*M) one hm (le_refl one) recip total
-  exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ M one
-    (Common.one_le_mul _ _ hm (le_refl one)) (le_refl one)
-    (le_of_eq_add (d := zero) (by ipra_ring)) scaled
+  exact GaussianRationalDivisionByNatural.average_bound _ M one m hm (le_refl one)
+    (uniform_sum_bound evaluationBody m (pairT B S) M one (le_refl one) rows)
 
 /-- A sufficiently accurate circular mean for the actual remainder
 certifies the exact counted-disk root bound. -/
