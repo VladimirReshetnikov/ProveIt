@@ -37,7 +37,7 @@ theorem arctan_sample_bounded (b p : PTm n) (hb : Γ ⊢[PRAAx] le (num 5) b) :
     simpa only [Syn.shift,PTm.subst_num] using Order.shift_le hb
   exact arctan_body_bound (var 0) (Syn.shift b) hbs
 
-private theorem natural_point_bounded (a : PTm n) :
+theorem natural_point_bounded (a : PTm n) :
     Γ ⊢[PRAAx] bounded (naturalPoint a) a one := by
   have ha : Γ ⊢[PRAAx] normSq (code (ZT.ofNat a) (ZT.ofNat zero)) ≐ a*a := by
     apply deriveNat

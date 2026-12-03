@@ -329,7 +329,7 @@ def selectedRoot (q a p : PTm n) : PTm n :=
 ipra_subst selectedExponent [subst_block,subst_entry,subst_unitIndex]
 ipra_subst selectedRoot [subst_selectedExponent,subst_block,subst_entry,subst_rootSample]
 
-private theorem packet_exponent_lt (q a r : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
+theorem packet_exponent_lt (q a r : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
     (ha : Γ ⊢[PRAAx] lt a (count q)) (hr : Γ ⊢[PRAAx] lt r q) :
     let T := entry (block q) a
     Γ ⊢[PRAAx] lt (monus (entry (sndT T) r) one) (fstT T) := by
