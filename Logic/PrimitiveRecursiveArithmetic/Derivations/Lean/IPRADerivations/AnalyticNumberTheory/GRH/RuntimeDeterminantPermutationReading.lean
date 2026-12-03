@@ -130,7 +130,8 @@ theorem retainedPermutation_injective (m : PTm k) (e : Fin k → ℕ) :
   change termValue (num s.val : PTm k) e = termValue (num t.val : PTm k) e at result
   simpa only [eval_numeral] using result
 
-private theorem digits_of_list (b : ℕ) (hb : 1 < b) (xs : List ℕ) (j : ℕ) (hj : j < xs.length)
+/-- Read the indexed digit of a bounded list in ordinary radix notation. -/
+theorem digits_of_list (b : ℕ) (hb : 1 < b) (xs : List ℕ) (j : ℕ) (hj : j < xs.length)
     (hd : ∀ x ∈ xs, x < b) :
     (Nat.ofDigits b xs / b ^ j) % b = xs[j] := by
   rw [Nat.ofDigits_div_pow_eq_ofDigits_drop j (by omega) xs hd, Nat.ofDigits_mod_eq_head!]

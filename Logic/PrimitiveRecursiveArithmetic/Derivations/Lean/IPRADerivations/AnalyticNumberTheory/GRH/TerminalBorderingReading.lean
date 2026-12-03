@@ -138,7 +138,8 @@ theorem read_interlacing_formula (p w : PTm k) (e : Fin k → ℕ) :
       read_height_count, eval_succ, eval_numeral]
   simp only [inside, grade]
 
-private theorem digit_beyond_height (p w : PTm k) (e : Fin k → ℕ)
+/-- A bounded word has no nonzero digits beyond its height horizon. -/
+theorem digit_beyond_height (p w : PTm k) (e : Fin k → ℕ)
     (bound : termValue w e < termValue (wordBound p) e)
     (i : ℕ) (outside : termValue (heightBound p) e ≤ i) : wordDigit p w e i = 0 := by
   rw [wordBound, eval_pw] at bound
@@ -163,5 +164,47 @@ theorem read_source_interlacing (p w : PTm k) (e : Fin k → ℕ)
       exact Nat.zero_le _
   · intro h i _
     exact h i
+
+/-- The deterministic source subset is determined by the matching prefix count. -/
+def removalValue (p w : PTm k) (e : Fin k → ℕ) (j : ℕ) : ℕ :=
+  let h := heightValue p e j
+  if 0 < h ∧ colourValue p e j = termValue (activeColour p) e ∧
+      exactHeightCount p e h j < wordDigit p w e (h - 1) then 1 else 0
+
+theorem read_removed (p w : PTm k) (e : Fin k → ℕ) (j : ℕ) :
+    termValue (removed p w (num j)) e = removalValue p w e j := by
+  simp only [removed, eval_mul]
+  rw [read_sg, read_eqb, read_sg]
+  simp only [eval_monus, Nat.sub_eq_zero_iff_le, read_exponent_digit, read_height_count,
+    eval_succ, eval_zero, eval_numeral]
+  let h := heightValue p e j
+  let t := termValue (activeColour p) e
+  let rank := exactHeightCount p e h j
+  let amount := wordDigit p w e (h - 1)
+  change (if h = 0 then 0 else 1) * (if colourValue p e j = t then 1 else 0) *
+    (if amount ≤ rank then 0 else 1) =
+      if 0 < h ∧ colourValue p e j = t ∧ rank < amount then 1 else 0
+  by_cases hz : h = 0
+  · simp [hz]
+  · have hp : 0 < h := Nat.pos_of_ne_zero hz
+    by_cases hc : colourValue p e j = t
+    · by_cases hr : rank < amount
+      · simp [hz, hp, hc, hr, Nat.not_le_of_gt hr]
+      · simp [hz, hc, hr, Nat.le_of_not_gt hr]
+    · simp [hz, hc]
+
+/-- Read the literal shortened-height sequence at an in-range column. -/
+theorem read_shorter_height (p w : PTm k) (e : Fin k → ℕ) (j : Fin (termValue (columnCount p) e)) :
+    termValue (entry (shorterHeights p w) (num j.val)) e =
+      heightValue p e j.val - removalValue p w e j.val := by
+  have proof : ([] : List (Fm PTm k)) ⊢[PRAAx] lt (num j.val) (columnCount p) ⟶
+      entry (shorterHeights p w) (num j.val) ≐ shorterHeight p w (num j.val) :=
+    .impI (shorter_height_at p w (num j.val) Prf.hyp0)
+  have bound : naturalTerms.Holds (lt (num j.val) (columnCount p)) e :=
+    (holds_lt _ _ e).2 (by simpa only [eval_numeral] using j.isLt)
+  have read := naturalTerms_sound proof e (by simp) bound
+  change termValue (entry (shorterHeights p w) (num j.val)) e =
+    termValue (shorterHeight p w (num j.val)) e at read
+  simpa only [shorterHeight, eval_monus, read_removed, heightValue] using read
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalBorderingReading
