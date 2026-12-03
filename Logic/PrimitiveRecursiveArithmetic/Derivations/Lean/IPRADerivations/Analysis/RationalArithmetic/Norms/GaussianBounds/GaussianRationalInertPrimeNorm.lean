@@ -1,4 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.TwoSquaresValuation
+import IPRADerivations.AnalyticNumberTheory.ValuationAdd
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeValuation
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRationalFiniteRoots
 import IPRADerivations.Foundations.FiniteObservations.MetricKernel
@@ -28,11 +29,12 @@ open GaussianRationalReciprocal (normNumerator)
 open GaussianRationalHorner (canonical qzero)
 open ComplexLogarithmRemainder (re im normSq normSq_eval)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq cof_not_dvd)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq cof_not_dvd pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (dvd_of_le_val)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_congr val_mul)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (pos_of_eq_mul)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (pos_of_eq_mul eq_of_dvd')
 open LeanProofs.IPRA.DiophantineNumberTheory.TwoSquaresValuation
-  (shift_decomp val_of_decomp val_of_decomp' zero_sq_alg dbl)
+  (val_of_decomp val_of_decomp' zero_sq_alg)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat zabs_sq)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open LeanProofs.IPRA.Foundations.FiniteObservations.MetricKernel (meet meet_left meet_right)
@@ -58,6 +60,67 @@ private theorem coord_both (p a b : PTm n) (ha : Γ ⊢[PRAAx] a ≐ succ (pred 
     Γ ⊢[PRAAx] coordinateExponent p a b ≐ meet (val p a) (val p b) :=
   (sel_zero (eqb_of_ne (nonzero_coord ha))).eqTrans (sel_zero (eqb_of_ne (nonzero_coord hb)))
 
+/-- Divide a coordinate by the common prime power computed from the
+two coordinates. The result is the literal integer quotient. -/
+def reducedCoordinate (p a b c : PTm n) : PTm n :=
+  quo c (pw p (coordinateExponent p a b))
+
+private theorem zero_coordinate_factor (p a b c : PTm n) (h : Γ ⊢[PRAAx] c ≐ zero) :
+    Γ ⊢[PRAAx] c ≐ pw p (coordinateExponent p a b) * reducedCoordinate p a b c := by
+  let s := pw p (coordinateExponent p a b)
+  have z := (congrAp2 quoF h (.eqRefl s)).eqTrans (quo_zero s)
+  exact h.eqTrans (((congrMul (.eqRefl s) z).eqTrans (mul_zero s)).eqSymm)
+
+private theorem coordinate_factor_of_le (p a b c : PTm n) (h₂ : Γ ⊢[PRAAx] le two p)
+    (h : Γ ⊢[PRAAx] le (coordinateExponent p a b) (val p c)) :
+    Γ ⊢[PRAAx] c ≐ pw p (coordinateExponent p a b) * reducedCoordinate p a b c :=
+  eq_of_dvd' (pw_pos' (Common.pos_of_two_le h₂) _) (dvd_of_le_val h₂ h)
+
+private theorem least_coordinate (p a b c : PTm n) (h₂ : Γ ⊢[PRAAx] le two p)
+    (hc : Γ ⊢[PRAAx] c ≐ succ (pred c)) (h : Γ ⊢[PRAAx] coordinateExponent p a b ≐ val p c) :
+    Γ ⊢[PRAAx] (c ≐ pw p (coordinateExponent p a b) * reducedCoordinate p a b c) ⋏
+      neg (dvd p (reducedCoordinate p a b c)) := by
+  have e := congrAp2 powF h (.eqRefl p)
+  have q := congrAp2 quoF (.eqRefl c) e
+  exact .andI ((cof_eq h₂).eqTrans (congrMul e.eqSymm q.eqSymm))
+    (.impI (.impE (cof_not_dvd h₂ hc).wk (dvd_congr q.wk Prf.hyp0)))
+
+/-- The computed common prime power divides both coordinates and at
+least one of the returned quotients is a unit at p. A zero coordinate
+does not require a valuation convention. -/
+theorem primitive_coordinates (p a b t : PTm n)
+    (h₂ : Γ ⊢[PRAAx] le two p) (he : Γ ⊢[PRAAx] a*a+b*b ≐ t)
+    (ht : Γ ⊢[PRAAx] t ≐ succ (pred t)) :
+    let s := pw p (coordinateExponent p a b)
+    let u := reducedCoordinate p a b a
+    let v := reducedCoordinate p a b b
+    Γ ⊢[PRAAx] (a ≐ s*u) ⋏ (b ≐ s*v) ⋏ (neg (dvd p u) ⋎ neg (dvd p v)) := by
+  refine .orE (zero_or_succ a) ?_ ?_
+  · let Δ := (a ≐ zero) :: Γ
+    have ha : Δ ⊢[PRAAx] a ≐ zero := Prf.hyp0
+    have hb := pos_of_eq_mul ht.wk (zero_sq_alg he.wk ha).eqSymm
+    have y := least_coordinate p a b b h₂.wk hb (coord_skip_left p a b ha)
+    exact .andI (zero_coordinate_factor p a b a ha) (.andI y.andE₁ (.orI₂ y.andE₂))
+  · let Δ := (a ≐ succ (pred a)) :: Γ
+    have ha : Δ ⊢[PRAAx] a ≐ succ (pred a) := Prf.hyp0
+    refine .orE (zero_or_succ b) ?_ ?_
+    · let Θ := (b ≐ zero) :: Δ
+      have hb : Θ ⊢[PRAAx] b ≐ zero := Prf.hyp0
+      have x := least_coordinate p a b a h₂.wk.wk ha.wk (coord_skip_right p a b ha.wk hb)
+      exact .andI x.andE₁ (.andI (zero_coordinate_factor p a b b hb) (.orI₁ x.andE₂))
+    · let Θ := (b ≐ succ (pred b)) :: Δ
+      have hb : Θ ⊢[PRAAx] b ≐ succ (pred b) := Prf.hyp0
+      have e := coord_both p a b ha.wk hb
+      refine .orE (le_total (val p a) (val p b)) ?_ ?_
+      · have k := e.wk.eqTrans (meet_left Prf.hyp0)
+        have x := least_coordinate p a b a h₂.wk.wk.wk ha.wk.wk k
+        have y := coordinate_factor_of_le p a b b h₂.wk.wk.wk (le_congr k.eqSymm (.eqRefl _) Prf.hyp0)
+        exact .andI x.andE₁ (.andI y (.orI₁ x.andE₂))
+      · have k := e.wk.eqTrans (meet_right Prf.hyp0)
+        have y := least_coordinate p a b b h₂.wk.wk.wk hb.wk k
+        have x := coordinate_factor_of_le p a b a h₂.wk.wk.wk (le_congr k.eqSymm (.eqRefl _) Prf.hyp0)
+        exact .andI x (.andI y.andE₁ (.orI₂ y.andE₂))
+
 /-- The actual two-square valuation is twice the least nonzero
 coordinate valuation. A zero coordinate contributes no candidate. -/
 theorem sum_of_squares_valuation (p a b t : PTm n)
@@ -65,33 +128,10 @@ theorem sum_of_squares_valuation (p a b t : PTm n)
     (hi : Γ ⊢[PRAAx] par (half p) ≐ one)
     (he : Γ ⊢[PRAAx] a*a+b*b ≐ t) (ht : Γ ⊢[PRAAx] t ≐ succ (pred t)) :
     Γ ⊢[PRAAx] val p t ≐ two * coordinateExponent p a b := by
-  refine .orE (zero_or_succ a) ?_ ?_
-  · have en := zero_sq_alg he.wk Prf.hyp0
-    have hb := pos_of_eq_mul ht.wk en.eqSymm
-    exact (val_congr p en.eqSymm).eqTrans ((val_mul hp.wk hb hb).eqTrans
-      ((dbl (val p b)).eqSymm.eqTrans (congrMul (.eqRefl two) (coord_skip_left p a b Prf.hyp0).eqSymm)))
-  · let Δ := (a ≐ succ (pred a)) :: Γ
-    have ha : Δ ⊢[PRAAx] a ≐ succ (pred a) := Prf.hyp0
-    refine .orE (zero_or_succ b) ?_ ?_
-    · have en : (b ≐ zero) :: Δ ⊢[PRAAx] a*a ≐ t :=
-        zero_sq_alg ((add_comm _ _).eqTrans he.wk.wk) Prf.hyp0
-      exact (val_congr p en.eqSymm).eqTrans ((val_mul hp.wk.wk ha.wk ha.wk).eqTrans
-        ((dbl (val p a)).eqSymm.eqTrans (congrMul (.eqRefl two) (coord_skip_right p a b ha.wk Prf.hyp0).eqSymm)))
-    · let Θ := (b ≐ succ (pred b)) :: Δ
-      have hb : Θ ⊢[PRAAx] b ≐ succ (pred b) := Prf.hyp0
-      have h₂ : Θ ⊢[PRAAx] le two p := hp.wk.wk.andE₁
-      have ea := cof_eq (m := a) h₂
-      have eb := cof_eq (m := b) h₂
-      have ua := cof_not_dvd h₂ ha.wk
-      have ub := cof_not_dvd h₂ hb
-      have e := coord_both p a b ha.wk hb
-      refine .orE (le_total (val p a) (val p b)) ?_ ?_
-      · have x := val_of_decomp hp.wk.wk.wk ho.wk.wk.wk hi.wk.wk.wk he.wk.wk.wk ht.wk.wk.wk ea.wk
-          (shift_decomp eb.wk Prf.hyp0) ua.wk
-        exact x.eqTrans (congrMul (.eqRefl two) (e.wk.eqTrans (meet_left Prf.hyp0)).eqSymm)
-      · have x := val_of_decomp' hp.wk.wk.wk ho.wk.wk.wk hi.wk.wk.wk he.wk.wk.wk ht.wk.wk.wk
-          (shift_decomp ea.wk Prf.hyp0) eb.wk ub.wk
-        exact x.eqTrans (congrMul (.eqRefl two) (e.wk.eqTrans (meet_right Prf.hyp0)).eqSymm)
+  have x := primitive_coordinates p a b t hp.andE₁ he ht
+  exact .orE x.andE₂.andE₂
+    (val_of_decomp hp.wk ho.wk hi.wk he.wk ht.wk x.andE₁.wk x.andE₂.andE₁.wk Prf.hyp0)
+    (val_of_decomp' hp.wk ho.wk hi.wk he.wk ht.wk x.andE₁.wk x.andE₂.andE₁.wk Prf.hyp0)
 
 def coefficientValuation (p q : PTm n) : ZT n :=
   ⟨coordinateExponent p (zabs (re (rawGaussian q))) (zabs (im (rawGaussian q))), val p (rawDen q)⟩
