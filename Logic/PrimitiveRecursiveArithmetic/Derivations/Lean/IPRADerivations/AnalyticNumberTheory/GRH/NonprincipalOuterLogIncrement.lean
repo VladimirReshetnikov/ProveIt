@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.NonprincipalOuterMeshExponential
 import IPRADerivations.Analysis.Series.Harmonic.RationalHarmonicIntervalVariation
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
 
+import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 /-!
 # Consecutive integer inputs to the literal mesh logarithm
 
@@ -138,6 +139,31 @@ private theorem increment_cleared_bound (N Q : PTm n) (hQ : Γ ⊢[PRAAx] le one
   have clearLeft : Γ ⊢[PRAAx] V*C ≐ Q*(N*C) := by dsimp only [V]; ipra_ring
   exact Common.mul_cancel_le hQ (le_congr clearLeft (.eqRefl _) cap)
 
+private theorem increment_cleared_lower (N Q : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) :
+    let U := Q*succ N
+    let V := Q*N
+    let F := fact U
+    let C := monus (S U F) (S V F)
+    Γ ⊢[PRAAx] le F (succ N*C) := by
+  let U := Q*succ N
+  let V := Q*N
+  let F := fact U
+  let C := monus (S U F) (S V F)
+  have hU : Γ ⊢[PRAAx] le one U := positive_product _ _ hQ (Common.one_le_succ N)
+  have hVU : Γ ⊢[PRAAx] le V U := mul_le_mul_left Q (le_succ_self N)
+  have he : Γ ⊢[PRAAx] U ≐ V+Q := by dsimp only [U,V]; ipra_ring
+  have fac := (GammaEulerMesh.factorial_quotient U U hU (le_refl U)).eqSymm.eqTrans (congrMul he (.eqRefl _))
+  have low := LeanProofs.IPRA.AnalyticNumberTheory.LogElementary.log_lower V Q fac
+  have align : Γ ⊢[PRAAx] S (V+Q) F ≐ S U F := congrAp2 (sumF hB) he.eqSymm (.eqRefl _)
+  have ordered : Γ ⊢[PRAAx] le (U*S V F+F*Q) (U*S U F) :=
+    le_congr (congrAdd (congrMul he.eqSymm (.eqRefl _)) (.eqRefl _))
+      (congrMul he.eqSymm align) low
+  have split := natEq (eq_add_of_le (S_mono (Γ := Γ) F hVU))
+  have clear : Γ ⊢[PRAAx] le (F*Q) (U*C) := by
+    ipra_le sl ordered with 𝔞 U*split
+  exact Common.mul_cancel_le hQ
+    (le_congr (mul_comm F Q) (by dsimp only [U]; ipra_ring) clear)
+
 /-- The consecutive-index log increment is positive real and bounded
 by the reciprocal of the smaller integer index. -/
 theorem increment_properties (N Q : PTm n) (hN : Γ ⊢[PRAAx] le one N)
@@ -159,6 +185,71 @@ theorem increment_properties (N Q : PTm n) (hN : Γ ⊢[PRAAx] le one N)
   exact .andI (positive_from_representation _ _ _ (embed_canonical _) hf rep)
     (GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hf hN
       (le_congr (mul_comm N C) (one_mul F).eqSymm hc) raw)
+
+/-- The original harmonic rectangle increment differs from 1/N by at
+most 1/(N(N+1)), at every positive mesh. -/
+theorem increment_against_inverse (N Q : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hQ : Γ ⊢[PRAAx] le one Q) :
+    Γ ⊢[PRAAx] GaussianRationalMetric.distanceBounded (GaussianDominantPairAlgebra.radiusPoint one N)
+      (increment N Q) one (N*succ N) := by
+  let U := Q*succ N
+  let V := Q*N
+  let F := fact U
+  let C := monus (S U F) (S V F)
+  let E := monus F (N*C)
+  let D := N*F
+  let P := N*succ N
+  have hf : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive U
+  have hd : Γ ⊢[PRAAx] le one D := positive_product _ _ hN hf
+  have hp : Γ ⊢[PRAAx] le one P := positive_product _ _ hN (Common.one_le_succ N)
+  have hie : Γ ⊢[PRAAx] F ≐ N*C+E := eq_add_of_le (increment_cleared_bound N Q hQ)
+  have later : Γ ⊢[PRAAx] le F (succ N*C) := increment_cleared_lower N Q hQ
+  have hE : Γ ⊢[PRAAx] le E C :=
+    le_of_add_le_add_right (a := E) (b := C) (c := N*C)
+      (le_congr (hie.eqTrans (add_comm _ _)) (by ipra_ring : Γ ⊢[PRAAx] succ N*C ≐ C+N*C) later)
+  have pay : Γ ⊢[PRAAx] le (E*P) (one*D) := by
+    have raw : Γ ⊢[PRAAx] le (E*succ N) F :=
+      le_congr (by ipra_ring)
+        (hie.eqSymm) (add_le_add_right E (mul_le_mul_left N hE))
+    exact le_congr (by dsimp only [P]; ipra_ring) (one_mul _).eqSymm (mul_le_mul_left N raw)
+  let x := GaussianDominantPairAlgebra.radiusPoint one N
+  let y := increment N Q
+  have repX : Γ ⊢[PRAAx] represents x (GaussianDominantPairAlgebra.radiusNumerator F) D := by
+    have recode := (GaussianDominantPairAlgebra.radius_congr (one_mul F).eqSymm (.eqRefl D)).eqTrans
+      (GaussianEulerIncompleteFactorialDenominator.radius_rescale one N F hN hf)
+    exact represents_congr recode (GaussianRootAlgebra.equal_refl _) (.eqRefl _)
+      (GaussianDominantPairAlgebra.radius_represents F D hd)
+  have repY : Γ ⊢[PRAAx] represents y (GaussianDominantPairAlgebra.radiusNumerator (N*C)) D := by
+    have scale := GaussianRationalHorner.represents_rescale (Γ := Γ) y (native (ZT.ofNat C)) F N
+      (increment_representation N Q)
+    have num : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.scale N (native (ZT.ofNat C)))
+        (GaussianDominantPairAlgebra.radiusNumerator (N*C)) := by
+      apply GaussianRootAlgebra.equal_of_values
+      all_goals simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,native,
+        GaussianDominantPairAlgebra.radiusNumerator,ComplexLogarithmRemainder.eval_re_code,
+        ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat]
+      all_goals ipra_simps
+      all_goals ring
+    exact represents_congr (.eqRefl _) num (mul_comm F N) scale
+  have diff := GaussianRationalMetric.qsub_represents x y _ _ D hd repX repY
+  have signedDiff : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
+      (GaussianRootAlgebra.sub (GaussianDominantPairAlgebra.radiusNumerator F)
+        (GaussianDominantPairAlgebra.radiusNumerator (N*C))) (GaussianDominantPairAlgebra.radiusNumerator E) := by
+    apply GaussianRootAlgebra.equal_of_values
+    · have c := natEq hie
+      simp only [GaussianRootAlgebra.re_sub,GaussianDominantPairAlgebra.radiusNumerator,
+        ComplexLogarithmRemainder.eval_re_code,ZT.toZ_ofNat]
+      simp only [LeanProofs.IPRA.Q.mk_add,map_add] at c
+      linear_combination c
+    · simp only [GaussianRootAlgebra.im_sub,GaussianDominantPairAlgebra.radiusNumerator,
+        ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat]
+      ipra_simps
+      ring
+  have rep := represents_congr (.eqRefl _) signedDiff (.eqRefl _) diff
+  have raw : Γ ⊢[PRAAx] bounded (GaussianRationalMetric.qsub x y) E D :=
+    bounded_of_same_denominator hd rep
+      (le_congr (GaussianDominantPairAlgebra.radius_numerator_norm E).eqSymm (.eqRefl _) (le_refl (E*E)))
+  exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hd hp pay raw
 
 theorem scaled_log_succ (N Q a : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] scaledLog (succ N) Q a ≐ qadd (scaledLog N Q a) (qmul (outerScale a) (increment N Q)) :=
