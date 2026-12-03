@@ -30,7 +30,7 @@ def rootGuard (R N z B : PTm n) : Fm PTm n :=
     bounded (entry (Syn.shift R) (var 0)) (num 14) (num 15) ⋏
     lower (qsub (Syn.shift z) (entry (Syn.shift R) (var 0))) one (Syn.shift B))
 
-private theorem factor_at (R z i : PTm n) :
+theorem factor_at (R z i : PTm n) :
     Γ ⊢[PRAAx] inst2 factorBody i (pairT R z) ≐ factor (entry R i) z := by
   simp only [factorBody, inst2, subst_factor, subst_entry, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
