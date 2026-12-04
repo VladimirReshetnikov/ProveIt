@@ -45,6 +45,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 canonical observations, with no dependence on the right vertex. -/
 def comparisonCost (q J : PTm n) : PTm n := num 29+num 448*derivativeCap q J
 
+ipra_subst comparisonCost [RetainedTaylorUniformDerivativeBound.subst_derivativeCap,PTm.subst_num]
+
 private theorem observation_quotient_against_name (s q o J S H j : PTm n)
     (h : Γ ⊢[PRAAx] source q o J S H j) (hs : Γ ⊢[PRAAx] le (num 6) s) :
     Γ ⊢[PRAAx] distanceBounded (quotient (sample s q o J S H j) (rawVertex s q o S H j))
@@ -133,6 +135,8 @@ theorem scheduled_quotient_against_euler_sample (s q o J k S H j : PTm n)
 /-- A common precision floor pays the quotient comparison to the
 requested dyadic tolerance on every active right vertex. -/
 def observationPrecision (r q J : PTm n) : PTm n := r+num 6+binaryLength (comparisonCost q J)
+
+ipra_subst observationPrecision [GaussianRootSchedule.subst_binaryLength,PTm.subst_num]
 
 theorem scheduled_quotient_euler_dyadic (r q o J k S H j : PTm n)
     (h : Γ ⊢[PRAAx] source q o J S H j)

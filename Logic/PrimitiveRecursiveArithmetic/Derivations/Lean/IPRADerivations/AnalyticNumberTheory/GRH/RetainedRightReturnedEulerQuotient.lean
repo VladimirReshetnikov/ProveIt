@@ -34,11 +34,18 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private def splitCost (q J : PTm n) : PTm n :=
   RetainedTaylorSplitQuotientError.comparisonCost (num 32) (num 16) (derivativeCap q J)
 
+ipra_subst splitCost [RetainedTaylorSplitQuotientError.subst_comparisonCost,
+  RetainedTaylorUniformDerivativeBound.subst_derivativeCap,PTm.subst_num]
+
 /-- Both the source-to-Euler and returned-to-source errors use an
 explicit common stage floor independent of the right-edge vertex. -/
 def comparisonStage (r q J S H : PTm n) : PTm n :=
   derivativeClock (observationPrecision (succ r) q J) q J S H+
     (succ r+binaryLength (splitCost q J)+num 5)
+
+ipra_subst comparisonStage [RetainedRightTaylorDerivativeName.subst_derivativeClock,
+  RetainedRightScheduledEulerQuotient.subst_observationPrecision,GaussianRootSchedule.subst_binaryLength,
+  PTm.subst_num]
 
 /-- At every active original right vertex and a sufficiently late
 successful split, the literal returned quotient agrees with the negative
