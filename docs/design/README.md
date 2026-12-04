@@ -54,12 +54,12 @@ these designs.
 | [`polynomial-products/`](polynomial-products/) | coefficients of products of persistent polynomials, group-algebra elements and linear factors | 3 |
 | [`quantile-indexes/`](quantile-indexes/) | quantiles and range queries over all pairwise sums or two-edge paths | 2 |
 | [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions, modes and set intersections over ranges of persistent arrays | 8 |
-| [`catenable-sequences/`](catenable-sequences/) | finger trees, catenable deques and ropes: persistent sequences with fast concatenation and splitting, and the summaries they maintain | 9 |
+| [`catenable-sequences/`](catenable-sequences/) | finger trees, catenable deques and ropes: persistent sequences with fast concatenation and splitting, and the summaries they maintain | 11 |
 | [`persistent-collections/`](persistent-collections/) | interval sets, interval maps over an edited line, priority search queues and mergeable affine arrays, with richer operations than the classical structures they extend | 4 |
-| [`persistent-distributions/`](persistent-distributions/) | weighted distributions on a fixed ordered support: sampling, scaling, comparison, transport, coupling and consensus between versions | 7 |
+| [`persistent-distributions/`](persistent-distributions/) | weighted distributions on a fixed ordered support: sampling, scaling, comparison, transport, coupling and consensus between versions | 8 |
 | [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability, partition counts and marginals over a tree under factor or clause edits | 4 |
 | [`subgraph-counting/`](subgraph-counting/) | four-clique and four-cycle counts of a graph under persistent edge edits | 2 |
-| [`string-indexes/`](string-indexes/) | comparisons between substrings, windows or point sequences, exactly or up to an affine map, a projective map or a renaming of symbols | 5 |
+| [`string-indexes/`](string-indexes/) | comparisons between substrings, windows or point sequences, exactly or up to an affine map, a projective map or a renaming of symbols, and changes in their stateful annotations | 6 |
 | [`path-indexes/`](path-indexes/) | exact distances, betweenness, and checkpoint-coverage histograms of paths in graphs, DAGs and tree products | 4 |
 | [`transport-networks/`](transport-networks/) | exact transport cost after sparse supply changes or new links on cactus and tree networks | 2 |
 | [`convex-regression/`](convex-regression/) | persistent convex piecewise functions and exact dynamic isotonic regression and total-variation denoising | 3 |
@@ -390,7 +390,8 @@ exponent, by different rebuilding identities.
 
 Persistent sequences whose distinguishing operations are concatenation
 and splitting: finger trees, catenable deques and ropes. ActedFusionSpineDeque
-is a synthesis of the first five. All nine are unconditional, build on
+is a synthesis of the first five, and LogLogFusionDeque parameterizes it. All
+eleven are unconditional, build on
 structures of the Durable7 suite, and include tested reference
 implementations.
 
@@ -456,6 +457,25 @@ implementations.
     equality.
   - O(1) amortized push and pop, and O(log^(1/5) n) amortized concat. Also
     speeds up Prism Sequences' endpoint updates.
+  - Zero-dependency Haskell and Rust ports, delivered separately, are in
+    [`implementations/`](catenable-sequences/acted_fusion_spine_deque/implementations/README.md).
+- [`loglog_fusion_deque/`](catenable-sequences/loglog_fusion_deque/loglog_fusion_deque.tex):
+  **LogLogFusionDeque**, a parametric family of acted fusion-spine deques
+  with branching factor B between 4 and Θ(log^(1/5) n).
+  - At B = Θ(log log n): O(1) amortized push and pop, O(log log n)
+    amortized concat, and O(log n/log log log n) worst-case indexing,
+    range queries and substring equality.
+  - Split and range edits cost O(log n·log log n/log log log n). At B = 4
+    every fusion router fits in one 64-bit word.
+- [`SeamDeque_research_2026-12-03/`](catenable-sequences/SeamDeque_research_2026-12-03/paper.tex):
+  **SeamDeque**, a persistent catenable deque whose pieces are signed
+  intervals of branchable ancestry paths. A piece grows at its writable
+  end even from historical versions.
+  - An exact fragmentation theorem: versions built without catenation
+    have at most two pieces, under any branching, slicing and reversal.
+  - Catenation costs O(log min(b_A, b_B)) amortized for b pieces, so
+    long deque-built versions catenate in O(1). Indexing and splitting
+    cost O(log b + Q(M)) for ancestry-query cost Q(M).
 - [`FrameDeque_research/`](catenable-sequences/FrameDeque_research/paper/pcd_paper.tex):
   **FrameDeque**, a confluently persistent catenable deque for numerical
   sequences.
@@ -562,6 +582,17 @@ independent write-ups of one design, which overlaps PrefixTransport.
     and K changed slots.
   - The output pool has law Q^⊗M, and K ~ Binomial(M, TV(P,Q)), the
     smallest possible expected number of changes.
+- [`rank_transport_reservoirs/`](persistent-distributions/rank_transport_reservoirs/paper/paper.tex):
+  **Rank-Transport Reservoirs**, persistent uniform samples of s distinct
+  records under bulk population changes. This is the
+  without-replacement counterpart of RefreshTree.
+  - A bridge between two population trees pairs exclusive records by
+    rank. A refresh costs O(F + K·(1 + log U)) for comparison frontier F
+    and K replaced records, with F = O(1 + r·log(1+U/r)) for r changed
+    runs.
+  - Preserves uniform sampling without replacement, minimizes the
+    expected number of replacements, and maximizes the chance that the
+    sample stays unchanged.
 - [`cdfbridge_research/`](persistent-distributions/cdfbridge_research/paper/cdfbridge.tex)
   and [`cdfbridge_research_2026-12-03/`](persistent-distributions/cdfbridge_research_2026-12-03/paper/cdfbridge.tex):
   **CDFBridge**, exact transport and stochastic orders between persistent
@@ -639,7 +670,8 @@ edge edits applied to any retained version.
 
 These compare substrings, windows or editable point sequences chosen at query
 time: exactly, up to an affine or projective change of frame, or up to a
-renaming of symbols.
+renaming of symbols. ContextDelta compares the outputs of a stateful
+annotator on two versions.
 
 - [`affine_tracks/`](string-indexes/affine_tracks/affine_tracks.tex):
   **affine equivalence in editable point sequences**: do two samples have
@@ -674,6 +706,16 @@ renaming of symbols.
   - Uses predecessor encoding plus a persistent weighted range index.
     Equality is a one-sided Monte Carlo test, and every reported mismatch
     has a constant-size exact witness.
+- [`contextdelta_research_2026-12-03/`](string-indexes/contextdelta_research_2026-12-03/paper/contextdelta.tex):
+  **ContextDelta**, exact change queries for stateful annotations of
+  persistent sequences, produced by a letter-to-letter transducer with s
+  states.
+  - Each source-tree node stores its transition function and, for every
+    pair of incoming states, the number of differing outputs. An unchanged
+    block is consumed in O(1) even when its contexts disagree.
+  - For versions at Hamming distance k: the exact annotation Hamming
+    distance costs O(1 + k·log(1+n/k)). Mismatch rank and select cost
+    O(log(n+1)), and changed intervals are reported output-sensitively.
 
 - [`substring_hamming_oracles/`](string-indexes/substring_hamming_oracles/paper.tex):
   **exact Hamming distance oracles for arbitrary substrings** of two fixed

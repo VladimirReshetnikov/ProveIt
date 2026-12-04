@@ -1,0 +1,92 @@
+% Generated from results/verification.json and scaling_summary.csv.
+\subsection{Exact laws and persistence checks}
+The test runner enumerates the production implementation's random-integer
+branches, replaying each possible ticket and accumulating exact rational
+probabilities. This is an executable check of the actual transition code,
+rather than a simulation of a separate mathematical kernel.
+For all population pairs on a four-key universe and every feasible sample
+size, it verified 628 laws through
+1,041 conditional kernels and
+1,767 random execution leaves.
+The cases include 209 growth laws and
+419 non-growing laws. Every output law was exactly
+uniform; the expected replacement count and whole-sample agreement matched
+the proved formulas as rational numbers. No goodness-of-fit threshold is used.
+
+\begin{table}[ht]\centering\small
+\caption{Verification actually executed in the supplied artifact.}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}\toprule
+Check & Count\\\midrule
+Exact transition laws & 628\\
+Conditional transition kernels & 1,041\\
+Exact initial-sample laws & 48\\
+Equal-size transitions with a forbidden RNG & 321\\
+Branching interval edits and canonical reconstructions & 700\\
+Branching sample refreshes & 500\\
+Complement-selection checks & 108\\
+Exact directed support-difference checks & 256\\
+\bottomrule\end{tabularx}\end{table}
+
+All 9 test methods passed with zero failures or errors.
+The branching tests compare explicit-set semantics, verify old roots
+after later updates, and check exact deletion and insertion lists.
+Canonical reconstruction uses unrelated insertion orders, so equality is
+tested independently of shared construction history.
+
+\subsection{Instrumented scaling experiment}
+For each $U=2^H$, with even $H$ from 8 through 20, the experiment uses
+\[A=[0,U/2),\quad B=[d,U/2+d),\quad
+s=\lfloor\sqrt U\rfloor,\quad d=s+3.\]
+The offset by three avoids making every difference boundary dyadic.
+There are 40 independent initial samples at each size, with a fresh
+arena per trial. Initialization, bridge compilation, and refresh are
+counted separately. The expected number of replacements is $sd/(U/2)$.
+
+\begin{table}[ht]\centering\small
+\caption{Observed tree visits and replacement counts. The last two columns
+give input-record counts for the explicitly named baseline interfaces;
+they are not commensurable CPU timings or measured speedup factors.}
+\label{tab:experiment}
+\begin{tabular}{@{}rrrrrrr@{}}\toprule
+$U$ & $s$ & Bridge & Mean refresh & Mean $K$ & Scan $s$ & Edits $2d$\\
+\midrule
+256 & 16 & 31 & 98.300 & 2.425 & 16 & 38\\
+1,024 & 32 & 39 & 119.625 & 2.450 & 32 & 70\\
+4,096 & 64 & 47 & 117.725 & 1.975 & 64 & 134\\
+16,384 & 128 & 55 & 142.025 & 2.125 & 128 & 262\\
+65,536 & 256 & 63 & 171.325 & 2.275 & 256 & 518\\
+262,144 & 512 & 71 & 160.475 & 1.875 & 512 & 1,030\\
+1,048,576 & 1,024 & 79 & 159.100 & 1.625 & 1,024 & 2,054\\
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{../figures/scaling.pdf}
+\caption{Measured structural work and sample changes. The plotted means
+use 40 samples per size; their fluctuations are expected. Exact laws
+are checked separately, and the asymptotic conclusion follows from the proof.}
+\label{fig:scaling}\end{figure}
+
+The counters distinguish tree visits, dictionary probes, allocations, and
+random-integer calls. They do not claim a wall-clock speed advantage.
+Emitting a key from a full block still costs output work even if only
+one tree block was visited; the theorem includes that cost through $K$.
+All equal-size refreshes in this experiment used zero new random draws.
+The full trial data, initializer costs, and seeds are supplied as CSV/JSON.
+
+\subsection{Large compressed inputs and growth accounting}
+A deterministic structural stress case represents a legal sample of
+$2^{38}=274{,}877{,}906{,}944$ members inside a universe of size $2^{40}$
+as a compressed interval. A disjoint population replacement leaves that
+sample untouched: bridge compilation visits 159 blocks,
+refresh visits 77 blocks, no sample keys are enumerated,
+and the same sample root is returned. This sample was deliberately
+constructed; it is not presented as an enormous uniformly generated sample
+or as a distributional experiment. It witnesses the realized-work bound
+without a hidden scan over sample cardinality.
+
+A separate growth experiment records hypergeometric CDF terms, binomial
+calls, large-integer arithmetic operations, and maximum intermediate
+bit widths. These remain separate from structural visits. Requested
+random-range widths are recorded; internal rejection-sampling bits are
+not measured. The growth data therefore does not disguise a high-cost
+exact combinatorial primitive as one unit of work.

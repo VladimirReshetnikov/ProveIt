@@ -1,0 +1,874 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,xcolor,hyperref,listings}
+\usepackage{microtype}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,
+  pdftitle={ContextDelta: Exact Change Queries for Stateful Annotations of Persistent Sequences},
+  pdfauthor={OpenAI ChatGPT; prepared for Vladimir Reshetnikov}}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Ham}{\operatorname{Ham}}
+\newcommand{\out}{\operatorname{out}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\select}{\operatorname{select}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\CD}{\textup{\textsc{ContextDelta}}}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\F}{\mathcal{F}}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  frame=single,framerule=.3pt,rulecolor=\color{black!20},backgroundcolor=\color{black!2},
+  breaklines=true,showstringspaces=false,aboveskip=1em,belowskip=1em}
+\title{\textbf{ContextDelta}\\[0.4em]
+Exact Change Queries for Stateful Annotations\\of Persistent Sequences}
+\author{Research design prepared for Vladimir Reshetnikov\\
+\small OpenAI ChatGPT}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A small edit to a sequence can change a stateful annotation at every later
+position. Ordinary source differencing detects the small input change, while
+replaying the annotator or explicitly replacing the output can take linear
+time. We propose \CD, a fully persistent index for this gap. Fix a deterministic
+letter-to-letter transducer with $s$ states. Every canonical source-tree node
+stores its transition function and, for each pair of incoming states, the
+number of unequal outputs produced on that same source block. These summaries
+let a comparison consume an unchanged block in constant time even when its
+two contexts disagree.
+
+For equal-length source versions $A,B\in\Sigma^n$, put
+$k=\Ham(A,B)$. After expected $O(s^2n)$ initialization and expected amortized
+$O(s^2\log(n+1))$ persistent point substitutions, their exact annotation
+Hamming distance can be obtained in deterministic
+$O(1+k\log(1+n/k))$ time, interpreted as $O(1)$ for $k=0$.
+A comparison view of the same size subsequently supports mismatch rank and
+selection in $O(\log(n+1))$ time. Reporting maximal changed intervals depends
+on the number of intervals, rather than their total length. The preparation bound
+is independent of the number of historical edits and of the number of changed
+annotations. Hashing is used only for exact interning; no fingerprint collision
+can change an answer.
+
+The contribution is a concrete combination of canonical persistence,
+pair-state summaries, and a navigable comparison view. Its ingredients have
+substantial prior art. We prove the stated bounds, establish a logarithmic
+versus linear separation from explicit replay on a fixed two-state example,
+and provide a tested Python prototype. We do not assert historical priority
+or an optimal bound among all possible data structures.
+\end{abstract}
+
+\section{Problem and result}
+\label{sec:intro}
+
+Consider a versioned byte stream, a source file, or a sequence of protocol
+events. Its annotations may depend on a small amount of left context:
+whether the scan is inside quotes, whether the previous byte was an escape,
+which protocol mode is active, or the current state of a finite monitor.
+The following query is natural after a change:
+\begin{quote}
+How many positions receive a different annotation, where is the $j$th
+changed position, and which contiguous regions changed?
+\end{quote}
+It is a comparison of two interpreted versions, rather than a comparison of
+their raw records. One changed quote can affect a long suffix of otherwise
+identical characters. The output disagreement can remain dense even when
+both versions emit the same total number of events.
+
+Durable7 already provides a \texttt{ContextualRankSequence}: its measured
+subtrees cache the outgoing state and the number of events for every incoming
+state~\cite{durable-context,durable-python}. This supports efficient contextual
+rank and select within a single version. The inspected representation has no
+table measuring the overlap or disagreement between two incoming states.
+\CD\ adds that table and uses it to compare versions. The source representation
+in this paper has a fixed shape and supports substitutions; it does not inherit
+the insertion, deletion, and catenation interface of Durable7's finger tree.
+
+\subsection{Formal interface}
+
+Fix a total deterministic Mealy machine
+\[
+  \mathcal M=(Q,\Sigma,\Gamma,\delta,\lambda),\qquad |Q|=s,
+\]
+where $\delta:Q\times\Sigma\to Q$ is the transition and
+$\lambda:Q\times\Sigma\to\Gamma$ is the output. Exactly one output label is
+emitted for each input symbol. For $W=w_0\cdots w_{n-1}$ and an entry state $p$,
+write $p_0=p$, $p_{i+1}=\delta(p_i,w_i)$, and
+\[
+  \out_p(W)_i=\lambda(p_i,w_i),\qquad T_W(p)=p_n.
+\]
+Outputs are compared at the same input position. In particular, no edit-distance
+alignment of variable-length token streams is part of the problem.
+
+For two retained versions $A,B$ and arbitrary entry states $p,q$, define the
+implicit mismatch mask
+\begin{equation}
+  Z_i=\ind{\out_p(A)_i\ne\out_q(B)_i},\qquad 0\le i<n.
+  \label{eq:mask}
+\end{equation}
+The main query creates a read-only \emph{comparison view} of $Z$. Its count is
+$\sum_i Z_i$. We use zero-based selection: $\select(j)$ is the position of the
+$(j+1)$st one. Prefix rank $\rank(t)=\sum_{i<t}Z_i$ is defined for
+$0\le t\le n$. An interval is half-open throughout the paper.
+
+Define
+\begin{equation}
+ \F(n,k)=
+ \begin{cases}
+  1,& k=0,\\
+  1+k\log_2(1+n/k),&1\le k\le n.
+ \end{cases}
+ \label{eq:F}
+\end{equation}
+Here $k$ measures the two \emph{current source values}. It does not count update
+calls, ancestors, or output mismatches.
+
+\begin{theorem}[Main guarantee]
+\label{thm:main}
+In the word model of Section~\ref{sec:model}, \CD\ supports the operations in
+Table~\ref{tab:bounds}. Compared versions must belong to one canonical arena,
+have the same length and geometry, and use the same fixed machine. All query
+answers are exact. The comparison and navigation bounds are deterministic;
+the expected bounds apply only to construction and updates using an exact
+randomized dictionary.
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{.51\linewidth}p{.40\linewidth}@{}}
+\toprule
+Operation & Time / additional storage \\
+\midrule
+Build a length-$n$ source version & Expected $O(s^2(n+1))$ time and $O(s^2(n+1))$ words \\
+Fork a version; read a whole-version final state & $O(1)$ \\
+Substitute one source symbol in any version & Expected amortized $O(s^2\log(n+1))$ time; $O(s^2\log(n+1))$ new words \\
+Exact source equality in one arena & $O(1)$ \\
+Prepare $Z$ for source distance $k$ & $O(\F(n,k))$ time and words \\
+Read prepared count & $O(1)$ \\
+Prepared rank, range count, select, first mismatch & $O(\log(n+1))$ \\
+Report all $r$ mismatching positions & $O(\F(n,r))$ after preparation \\
+Report $t$ maximal mismatch intervals & $O(\F(n,t))$ after preparation \\
+\bottomrule
+\end{tabular}
+\caption{For an empty source, every valid query is constant time and no
+substitution is valid. Reporting bounds include the output itself.}
+\label{tab:bounds}
+\end{table}
+
+When $s$ is fixed and $k=1$, preparation takes $O(\log n)$ even if $r=n-1$.
+When $k=0$, two different entry contexts can be compared in $O(1)$.
+For $k=\Theta(n)$ the bound becomes $O(n)$; the structure is designed to exploit
+similar sources. Preparation is a real cost, paid once for the chosen source
+pair and entry states. Subsequent rank and select calls reuse that view.
+
+\subsection{What is improved}
+
+Two explicit baselines are useful. A persistent sequence followed by a literal
+scan of both annotation streams takes $\Theta(n)$ time per full comparison.
+An eager array with one separately stored word per annotation must perform
+$\Omega(r)$ writes if $r$ labels actually change. These costs are avoided for aggregate and navigational queries by
+keeping the mismatch mask implicit. Neither statement is a lower bound for
+all possible compressed or preindexed representations.
+
+The point-substitution exponent in $n$ stays logarithmic for fixed $s$,
+but the per-node summary grows from $O(s)$ to $O(s^2)$. This is an intentional
+preprocessing and memory tradeoff. The algorithm does not need to precompute
+a table for every pair of retained versions, whose number could be quadratic
+in the number of snapshots.
+
+\section{Prior work and novelty boundary}
+\label{sec:prior}
+
+Persistence and path copying are established techniques~\cite{dsst}.
+Measured finger trees supply persistent sequences annotated by a monoid and
+support measure-guided navigation~\cite{hinze}. Dynamic word problems study
+products and prefix products in fixed finite monoids~\cite{frandsen}.
+Amarilli, Jachiet, and Paperman obtain a generic
+$O(\log n/\log\log n)$ word-RAM bound for dynamic regular-language membership,
+with faster classes characterized algebraically~\cite{amarilli}.
+We claim no new or optimal update bound for that membership problem.
+
+Product constructions and accumulated weights in finite-state machines are
+classical~\cite{mohri}. Our pair-state equation is a direct instance of that
+algebra. Exact hash-consing makes structurally equal immutable terms share one
+identity~\cite{filliatre}. Liljenzin explicitly combines canonical persistent
+trees with skipping equal subtrees and obtains change-sensitive set
+operations~\cite{liljenzin}. The canonicality and frontier-counting mechanisms
+here belong to that line of ideas.
+
+Incremental lexical analysis is also well developed. Wagner and Graham handle
+a substantially richer model, including variable tokens and unbounded
+lookahead~\cite{wagner}; their task includes maintaining the actual token stream.
+Hansson and Hugo's 2015 thesis uses finger trees and partial lexical results
+and reports logarithmic incremental updates~\cite{hansson}. Thus logarithmic
+incremental lexing itself is not our contribution. The 2026 work on Hamming
+distance between finite transducers asks about distances over all inputs to
+given machines~\cite{dartois}; our query concerns two particular stored inputs.
+
+\paragraph{Repository comparison.}
+We inspected Durable7's contextual-rank proposal and Python implementation at
+commit \texttt{6ca5902dba08}. The summary contains
+\texttt{next\_states} and \texttt{event\_counts}; the public surface supports
+single-version contextual rank/select~\cite{durable-context,durable-python}.
+We also reviewed the ProveIt design index, blob
+\texttt{184b2122d142}, including the recent string,
+persistent-collection, and distribution designs~\cite{proveit}. Its designs
+address other comparison problems; the inspected index does not list the
+specific stateful annotation-comparison interface defined here. The artifact's
+source audit records the complete commit and blob identifiers.
+
+\paragraph{Scope of originality.}
+The proposed contribution is the combination of (i) exact canonical source
+versions, (ii) same-source pair-state discrepancy summaries, (iii) arbitrary
+version comparison charged to semantic source Hamming distance, and
+(iv) a compressed mismatch view with rank, select, and interval reporting.
+Targeted searches found the ingredients and close neighboring work, but no
+source exposing this exact combination. This negative search result is not a
+proof of historical priority. The mathematical contribution of this report is
+the explicit construction, its guarantees, and reproducible implementation.
+
+\section{Representation and computation model}
+\label{sec:model}
+
+\subsection{Fixed source geometry}
+
+For a length $m>1$, split a source block into a left block of length
+$\lfloor m/2\rfloor$ and a right block of length $\lceil m/2\rceil$. Apply the
+same rule recursively. A leaf stores one symbol; the empty word has a dedicated
+empty node. This deterministic geometry has height at most
+$h=\lceil\log_2 n\rceil$ for $n\ge1$. The prototype uses this rule and needs no
+padding. Power-of-two padding with a neutral nonemitting symbol is an
+equivalent implementation if padding is treated explicitly.
+
+Every node stores its length, its children or symbol, and the summaries in
+Section~\ref{sec:summary}. Nodes are immutable. A version is an arena identity,
+a root identity, and a length. The arena fixes the machine and owns the unique
+node table. Arbitrarily many versions may be branched and read.
+
+\subsection{Exact canonical interning}
+
+Use distinct key types for an empty node, a leaf, and an internal node. A leaf
+key contains the exact symbol. An internal key contains the two canonical child
+identifiers; an explicit length or height tag is harmless. Look up the exact
+key before allocating a node. If it exists, return the existing identity.
+Otherwise compute the summaries, allocate the immutable node, and record it.
+
+\begin{lemma}[Canonical source identity]
+\label{lem:canonical}
+Within one arena, two blocks of the same fixed geometry have the same node
+identity if and only if their source words are equal.
+\end{lemma}
+\begin{proof}
+Leaves are interned by exact symbol equality. Inductively, equal words of the
+same length have equal corresponding child words, hence the same child
+identities and the same unique-table key. Conversely, an internal identity
+specifies one pair of child identities, each of which specifies one word.
+The empty case is immediate.
+\end{proof}
+
+Hash collisions do not identify unequal keys. A hash table still compares the
+complete tuple key and resolves collisions. This use of hashing is different
+from accepting equality of two fixed-width fingerprints as proof of equal
+sources. Neither the transition table nor the discrepancy table is an adequate
+interning key: summaries intentionally discard source information.
+
+Canonicality restores sharing after an edit is canceled. It also recognizes
+equal words built independently in the same arena. Without it, the comparison
+algorithm below remains correct but its complexity is governed by the actual
+identity frontier, not necessarily by $k=\Ham(A,B)$.
+
+\subsection{Cost assumptions and memory ownership}
+
+Symbols, labels, states, lengths, and identities occupy $O(1)$ words, and
+transition/output evaluation and stable symbol/label equality take $O(1)$
+time. A word is large enough for all retained node identities and counts.
+The exact randomized dictionary has expected amortized $O(1)$ operations on
+constant-size keys. The prototype uses Python dictionaries as an engineering
+implementation of this assumption; it does not supply an adversarial
+worst-case dictionary guarantee.
+
+All tables are finite integer arrays. No arithmetic approximation occurs.
+If exact keys also have constant-time ordering, as with canonical integer
+symbol codes, a deterministic balanced dictionary containing $H$ nodes can instead
+guarantee substitution time
+\[
+ O\bigl((s^2+\log(H+1))\log(n+1)\bigr).
+\]
+Query bounds are unchanged because queries do no interning. If unbounded-size
+symbols or counters are used, their comparison and arithmetic bit costs must
+be charged separately.
+
+The reference arena retains every interned node until the arena is discarded.
+After one initial build and $U$ substitutions, source-summary storage is
+\begin{equation}
+ O\bigl(s^2(n+1+U\log(n+1))\bigr).
+ \label{eq:space}
+\end{equation}
+Version handles and retained comparison views are additional. Independently
+importing further roots costs their own build time and may add their own nodes.
+Equation~\eqref{eq:space} is a lifetime bound, not a promise that dropping a
+version immediately frees its nodes. Weak interning and reclamation are
+separate implementation choices. Concurrent writers would require serialized
+unique-table publication; the prototype is single-threaded.
+
+\section{The pair-state summary}
+\label{sec:summary}
+
+For a source block $W$, store its outgoing-state function $T_W$ and
+\begin{equation}
+  D_W[p,q]=\Ham\bigl(\out_p(W),\out_q(W)\bigr),\qquad p,q\in Q.
+  \label{eq:D}
+\end{equation}
+The two scans in this definition consume the \emph{same} word. It is their
+incoming states that may differ. At a leaf $a$,
+\begin{equation}
+ T_a[p]=\delta(p,a),\qquad
+ D_a[p,q]=\ind{\lambda(p,a)\ne\lambda(q,a)}.
+ \label{eq:leaf}
+\end{equation}
+For the empty block, $T_\epsilon=\id$ and $D_\epsilon=0$. For concatenated
+blocks $XY$ the composition is
+\begin{align}
+ T_{XY}[p]&=T_Y[T_X[p]], \label{eq:Tcomp}\\
+ D_{XY}[p,q]&=D_X[p,q]+D_Y[T_X[p],T_X[q]]. \label{eq:Dcomp}
+\end{align}
+Computing a summary takes $O(s^2)$ time and words. The diagonal of $D$ is zero
+and $D$ is symmetric; the implementation may exploit these facts, but the
+analysis allows a full $s\times s$ matrix.
+
+\begin{lemma}[Summary correctness and associativity]
+\label{lem:summary}
+Equations~\eqref{eq:leaf}--\eqref{eq:Dcomp} produce exactly the functions
+$T_W,D_W$. The composition is associative with the stated empty identity.
+\end{lemma}
+\begin{proof}
+After scanning $X$, the two states are $T_X[p]$ and $T_X[q]$. Differences on
+$X$ and $Y$ concern disjoint positions and add, proving the composition rule
+and induction on the source tree. Both parenthesizations for $XYZ$ give
+\[
+ D_X[p,q]+D_Y[T_X[p],T_X[q]]+
+ D_Z[T_Y[T_X[p]],T_Y[T_X[q]]],
+\]
+and the same composed transition. This also proves associativity directly.
+\end{proof}
+
+\paragraph{Why ordinary event counts are insufficient.}
+Suppose $C_W[p]$ records the number of output ones from state $p$. For two
+identity-transition states, introduce four symbols whose output pairs are
+$(0,0),(1,1),(0,1),(1,0)$. Let $X$ consist of the first two symbols and $Y$ of
+the last two. Both blocks have the same length, identity transition, and
+$C[0]=C[1]=1$. Yet $D_X[0,1]=0$ and $D_Y[0,1]=2$.
+Thus no function of length, $T$, and $C$ alone can recover $D$ for all blocks.
+This is an information statement about those summaries, not a universal
+lower bound against other preprocessing.
+
+\subsection{Persistent substitutions}
+
+To substitute position $i$, descend the fixed source tree. Intern the new
+leaf and rebuild the ancestors from its new child and their unchanged other
+child. A no-op can return the old root immediately; an inverse edit can find
+the previous canonical root even without an explicit undo operation.
+No existing node is mutated.
+
+\begin{proposition}
+\label{prop:update}
+Construction takes expected $O(s^2(n+1))$ time. A substitution from any retained
+version takes expected amortized $O(s^2\log(n+1))$ time and adds at most
+$O(s^2\log(n+1))$ words. These bounds hold on arbitrary branching histories.
+\end{proposition}
+\begin{proof}
+The full binary tree has $O(n+1)$ nodes. A substitution visits one path of
+length $O(\log(n+1))$ and attempts to intern at most that many nodes. Each
+new summary costs $O(s^2)$, and each dictionary operation has the stated
+expected amortized cost. Sharing can only reduce allocations. The proof
+charges work to each actual call, with no potential that assumes a linear
+version history.
+\end{proof}
+
+\section{Comparing two source versions}
+\label{sec:compare}
+
+For two equal-length nodes $u,v$ and entry states $p,q$, the recursive comparison
+returns a view and the two exit states. A view node is one of:
+\begin{itemize}
+ \item \textbf{Same-source terminal:} a source-node identity and a state pair;
+       its count is $D_u[p,q]$.
+ \item \textbf{Unequal-leaf terminal:} a zero-or-one count computed from the two
+       symbols and the states reaching that position. The symbols and states
+       may then be discarded, as in the prototype.
+ \item \textbf{Branch:} the two child views, their combined length, and the sum
+       of their counts.
+\end{itemize}
+These are a compact description of the entire mask~\eqref{eq:mask}.
+In particular, a same-source terminal is allowed to have a large nonzero count.
+
+\begin{lstlisting}[float=tbp,caption={Comparison preparation. Interning is absent from this routine.}]
+prepare(u, v, p, q):
+    if u.id == v.id:
+        z = Same(u, p, q, count=u.D[p,q])
+        return (z, u.T[p], u.T[q])
+    if u.length == 1:
+        c = int(output(p,u.symbol) != output(q,v.symbol))
+        z = LeafPair(u, v, p, q, count=c)
+        return (z, next(p,u.symbol), next(q,v.symbol))
+    (left,  p1, q1) = prepare(u.left,  v.left,  p,  q)
+    (right, p2, q2) = prepare(u.right, v.right, p1, q1)
+    return (Branch(left, right, left.count + right.count), p2, q2)
+\end{lstlisting}
+
+The implementation may instead read the two left exit states directly from
+their $T$ arrays. The logical requirement is identical: the right block must
+receive both actual outgoing states. A zero mismatch count on the left does
+\emph{not} imply that those states agree.
+
+\begin{lemma}[Comparison correctness]
+\label{lem:comparison}
+The comparison view represents exactly $Z$ and returns $T_A[p],T_B[q]$ as
+the exit states.
+\end{lemma}
+\begin{proof}
+At an identical node, Lemma~\ref{lem:canonical} gives equal source words and
+Lemma~\ref{lem:summary} gives the required discrepancies and transitions.
+At unequal leaves, the algorithm evaluates the machine definition directly.
+At an internal node, the induction hypothesis gives the correct left mask
+and exit states. Those are the entry states of the right scans. Applying the
+induction hypothesis there gives the correct right mask; concatenation and
+addition yield the full answer.
+\end{proof}
+
+\subsection{Why the cost depends on semantic differences}
+
+\begin{lemma}[Source-frontier bound]
+\label{lem:frontier}
+Let $k=\Ham(A,B)$ and $h=\lceil\log_2 n\rceil$ for $n\ge1$. The number $V$
+of node pairs visited by preparation satisfies
+\begin{equation}
+ V\le 1+2\sum_{d=0}^{h-1}\min\{2^d,k\}=O(\F(n,k)).
+ \label{eq:frontier}
+\end{equation}
+For $k=0$, exactly one node pair is visited.
+\end{lemma}
+\begin{proof}
+The recursion expands only unequal internal node pairs. By canonicality,
+each expanded pair contains at least one unequal source position. The
+corresponding blocks at depth $d$ are disjoint, so at most $k$ of them can be
+unequal. There are also at most $2^d$ nodes at that depth. Every expanded
+internal pair has two visited children, proving~\eqref{eq:frontier}.
+
+For $k\ge1$, the levels before $\log_2 k$ contribute a geometric sum $O(k)$;
+the remaining $O(1+\log(n/k))$ levels contribute at most $k$ each. This gives
+$O(k(1+\log(n/k)))=O(\F(n,k))$. If $k=0$, the roots are identical and the
+first branch terminates immediately. The empty source also terminates once.
+\end{proof}
+
+Every visit uses only $O(1)$ selected entries of the tables. In particular,
+comparison has no $s^2$ factor even when $s$ is displayed as a parameter.
+It uses $O(V)$ view words and an $O(\log(n+1))$ recursion stack. A count-only
+variant may discard child views, retaining only the stack and the result.
+The prototype prepares a reusable view.
+
+\begin{corollary}[History independence]
+For any sequence of canceled, reordered, or branching substitutions,
+preparation depends on the final $k$ and not on the number of intervening
+calls. Equal inputs built independently in the same arena compare in one
+visit, including when their entry states differ.
+\end{corollary}
+
+This use of ``history independence'' concerns representation and query work.
+It is not a claim about deletion of historical memory, side channels, or
+security properties of the arena.
+
+\section{Navigation and compressed reporting}
+\label{sec:navigation}
+
+The comparison view has the same conceptual geometry as the source tree.
+Some subtrees have merely been replaced by terminals. At an explicit branch,
+child counts are stored. At a same-source terminal $(u,p,q)$ with children
+$l,r$, the conceptual left count and right entry states are
+\begin{equation}
+ c_L=D_l[p,q],\qquad (p_R,q_R)=(T_l[p],T_l[q]).
+ \label{eq:virtual}
+\end{equation}
+The right count is $D_r[p_R,q_R]$. These reads do not need to allocate child
+view nodes. They expose as much of the conceptual tree as a query requires.
+
+\subsection{Rank and select}
+
+For prefix rank, a completely included block contributes its count. At a
+boundary block, descend to the appropriate child. If the prefix enters the
+right child, add the full left count and use its outgoing state pair in
+formula~\eqref{eq:virtual}. A select query uses the left count as a weight:
+if $j<c_L$, enter the left child; otherwise enter the right child with rank
+$j-c_L$. At a one-count leaf, return its absolute input index.
+
+\begin{proposition}
+\label{prop:nav}
+Prepared prefix rank and valid selection take $O(\log(n+1))$ time, with no
+source-summary allocation. Range count uses two ranks, and first mismatch is
+selection at rank zero after a count check.
+\end{proposition}
+\begin{proof}
+Every descent moves one level down the conceptual source tree. Crossing from
+explicit view nodes into a same-source terminal does not restart the height:
+only the remaining subtree depth is traversed. Each step reads $O(1)$ cached
+entries. Counts are nonnegative and exactly describe the mask by
+Lemma~\ref{lem:comparison}, so the usual weighted-descent correctness argument
+applies.
+\end{proof}
+
+\subsection{Positions and maximal changed intervals}
+
+To list positions, stop at zero-count blocks and recursively expand positive
+blocks until leaves. If $r$ positions are reported, each expanded block lies
+on a path to one of them. The same level-counting argument as
+Lemma~\ref{lem:frontier} yields $O(\F(n,r))$ work, including the output.
+
+A region-based consumer can do better when many adjacent labels change.
+For interval reporting, stop at both zero-count and full-count blocks. A
+full-count block represents an entire interval of ones. Emit it and merge
+adjacent emitted intervals. Only mixed blocks require expansion.
+
+\begin{theorem}[Interval reporting]
+\label{thm:runs}
+If the mismatch mask has $t$ maximal nonempty one-runs, all their half-open
+intervals can be reported in $O(\F(n,t))$ time after preparation, using
+$O(\log(n+1))$ traversal stack in addition to the output. No summary beyond
+$T,D$, lengths, and view counts is required.
+\end{theorem}
+\begin{proof}
+A mixed block contains two consecutive positions at which the mismatch bit
+changes. The full mask has at most $2t$ such internal boundaries. At depth $d$,
+disjoint mixed blocks can therefore number at most $\min\{2^d,2t\}$. Each has
+two visited children. Summing by levels proves the bound, with a constant
+root check when the mask is empty or uniform. Emitted full blocks partition
+the one-positions. Merging consecutive emitted blocks therefore returns
+exactly the maximal one-runs.
+\end{proof}
+
+In particular, a million changed positions forming one suffix need only one
+reported interval. This does not evade an output-size lower bound: a caller
+requesting every individual index still pays for those indices. Repeated DAG
+nodes are traversed per occurrence with the correct coordinate and entry
+states; a global ``already visited node'' set would be incorrect.
+
+\section{A strict logarithmic versus linear separation}
+\label{sec:separation}
+
+Use two states, 0 and 1, and symbols $M,Q,a,b$. The marker $M$ preserves the
+state and emits zero. The quote $Q$ toggles the state and emits zero. Both
+$a$ and $b$ preserve the state, with outputs
+\[
+ \lambda(0,a)=1,\quad\lambda(1,a)=0,\qquad
+ \lambda(0,b)=0,\quad\lambda(1,b)=1.
+\]
+Compare the two sources
+\begin{equation}
+  A=M(ab)^m,\qquad B=Q(ab)^m
+  \label{eq:adversary}
+\end{equation}
+from state 0. They differ at one source position. Their output traces are
+\[
+  \out_0(A)=0(10)^m,\qquad \out_0(B)=0(01)^m.
+\]
+Both contain $m$ ones, so subtracting event totals reveals no discrepancy.
+Their states never reconverge. Nevertheless, all $2m=n-1$ suffix positions
+disagree, and \CD\ prepares that exact count in $O(\log n)$ time. It can
+select any changed position in $O(\log n)$ and report the single changed
+interval $[1,n)$ in $O(\log n)$ after preparation.
+
+\begin{proposition}[Separation from the specified baselines]
+For the family~\eqref{eq:adversary}, \CD\ has logarithmic preparation time.
+Literal replay of the two annotation streams takes $\Theta(n)$ operations,
+and eagerly rewriting every changed output in a one-word-per-annotation
+array takes $\Omega(n)$ writes.
+\end{proposition}
+\begin{proof}
+There is one source mismatch, so apply Lemma~\ref{lem:frontier}. Literal
+replay consumes all input symbols by its definition. The stated eager output
+representation must change $n-1$ independently stored output words. The latter tasks produce
+more explicit information than the comparison count, which is precisely why
+the implicit view is useful.
+\end{proof}
+
+For a power-of-two source length and one substitution, the comparison visits
+exactly $2\log_2 n+1$ node pairs: one unequal node on each level, its equal
+sibling, and the unequal leaf. A simpler entering-context annotator emits the current state before every
+transition. Changing the first neutral symbol to a quote in an otherwise
+neutral word yields the same visit count and $n-1$ changed output bits.
+Both witnesses appear in the validation artifact.
+
+\section{Extensions with proved bounds}
+\label{sec:extensions}
+
+The following extensions reuse the proof but are distinguished from the
+prototype's implemented Hamming interface.
+
+\subsection{Any fixed-size associative comparison summary}
+
+Let $(S,\otimes,e)$ be a monoid where $c\ge1$, whose elements occupy $O(c)$ words and whose
+operation costs $O(c)$, and let $g:\Gamma\times\Gamma\to S$ be evaluable
+in $O(c)$ time. Replace $D$ by
+\begin{equation}
+ G_W[p,q]=\mathop{\bigotimes}_{i=0}^{|W|-1}
+    g(\out_p(W)_i,\out_q(W)_i)
+ \label{eq:monoid}
+\end{equation}
+in left-to-right order. The composition is
+\[
+ G_{XY}[p,q]=G_X[p,q]\otimes G_Y[T_X[p],T_X[q]].
+\]
+The proof requires associativity, not commutativity. At unequal leaves apply
+$g$ to the actual two outputs. Preparation takes $O(c\F(n,k))$ time and
+source updates take expected amortized $O(cs^2\log(n+1))$.
+
+Examples include a fixed label-confusion matrix, a sum of fixed pairwise
+penalties, a maximum severity, or a summary of the mismatch mask containing
+its length, number of ones, number of one-runs, longest one-run, and all-one
+prefix and suffix lengths. For the last example, concatenation updates the
+longest run by the maximum of the two internal maxima and the left suffix
+plus the right prefix. The number of runs subtracts one exactly when the
+left final bit and right first bit are both one. Thus the largest changed
+region and the number of changed regions can be read immediately from the
+prepared root. Hamming count alone already permits interval enumeration by
+Theorem~\ref{thm:runs}; the richer summary improves aggregate region queries.
+
+Rank and select require a nonnegative additive component such as mismatch
+count. An arbitrary monoid summary alone need not support weighted navigation.
+
+\subsection{Comparing two fixed scanner policies}
+
+Two policies $\mathcal M_1,\mathcal M_2$ with $s_1,s_2$ states, the same input
+alphabet, and a common output-label domain with constant-time equality can be
+compiled into one arena. Store $T^1,T^2$ and the rectangular cross-policy table
+\[
+  D_W[p,q]=\Ham(\out^{1}_p(W),\out^{2}_q(W)).
+\]
+The same recurrence and proof apply, with per-node work
+$O(s_1s_2+s_1+s_2)$. Comparing the policies on the identical stored source
+takes $O(1)$; comparing them on sources at distance $k$ takes
+$O(\F(n,k))$. This supports regression queries for a fixed pair of finite
+annotation policies. Choosing a new arbitrary policy at query time would
+require rebuilding its summaries and is outside this bound.
+
+\subsection{Comparison on an interval}
+
+The prepared view supports $[l,r)$ by subtracting two prefix ranks; outputs
+retain the contexts induced by the full source prefixes. If instead both
+intervals are to be scanned from specified fresh entry states, decompose
+the aligned interval into $O(\log(n+1))$ source-tree blocks and compare them
+in order. The additional boundary cost is $O(\log(n+1))$, and the interior
+frontier is charged to source mismatches within the interval. This is a
+derived algorithm, not a claim of arbitrary-offset or variable-length
+substring alignment.
+
+\section{Implementation and experimental validation}
+\label{sec:validation}
+
+The artifact includes a dependency-free Python reference implementation,
+an independent dense simulator, reproducible correctness checks, and
+operation-count experiments. Node interning uses source symbols and integer
+child identities as exact dictionary keys. A query uses explicit pair-state
+tables rather than hashing output traces. Versions and comparison views
+reference immutable nodes.
+
+The implementation follows the fixed balanced split for arbitrary lengths.
+Machine tables are fixed, and sources use the declared finite alphabet.
+The test oracle scans literal source sequences and constructs literal output
+lists; it does not use the tree recurrence. Tests cover arbitrary old-version
+edits, unrelated version-pair selection, distinct initial states, no-op and
+undo behavior, independently rebuilt sources, and navigation against the
+literal mismatch mask. Deterministic boundary cases and all entry-state pairs of a four-state
+machine supplement seeded random branching cases. The checks are executable evidence for the prototype, not
+machine-checked proofs of the theorems.
+
+\input{validation_results.tex}
+
+\paragraph{Interpretation of the experiments.}
+The central evidence is the counted work. The one-edit witness forces a
+linear output change while the number of visited source-node pairs is
+exactly logarithmic. The dense simulator is a correctness oracle and a
+literal-replay comparator; these experiments do not benchmark Durable7's
+production implementations or establish a universal practical speedup.
+Initialization, the $s^2$ state-space cost, source-summary retention, and the
+preparation cost are all charged explicitly. Timings are included as
+machine-specific observations rather than as proofs of complexity.
+
+\section{Use cases, integration, and limits}
+\label{sec:limits}
+
+\paragraph{Where the interface is useful.}
+A finite scanner can label whether each delimiter is active, whether a byte
+is escaped, which bounded protocol mode applies, or whether a fixed regular
+monitor fires. A version comparison can count interpretation changes, locate
+one changed boundary, select a sample of changed positions, or supply maximal
+changed spans to a consumer. It can also compare the same source under two
+entry contexts, useful when a block is embedded in a different enclosing
+state. These are intended applications of the formal model, not claims that
+the prototype implements a complete CSV standard, Unicode segmentation
+standard, or programming-language lexer.
+
+\paragraph{Integration with Durable7.}
+The pair-state measure can be layered next to the existing contextual
+transition/count measure. A practical first integration would be a separate
+fixed-length persistent index with the same pure machine-policy conventions.
+The source and comparison handles should expose arena identity, immutable
+version semantics, and zero-based half-open rank/select contracts. A compact
+flat array for $D$ and optional triangular storage reduce constants.
+The reference implementation is standalone; this delivery makes no repository
+changes and does not claim a nine-language port or production integration.
+
+\paragraph{Fixed alignment.}
+Substitutions leave the coordinate system unchanged. Insertions, deletions,
+and arbitrary rope catenation can change the alignment and tree geometry.
+The pair-state algebra still works on blocks, but the semantic-$k$ frontier
+proof no longer follows automatically. A dynamic canonical-string backend
+or a supplied block alignment could support a different theorem, with its
+own costs. We make no such assertion here.
+
+\paragraph{Finite synchronous context.}
+An unbounded stack, arbitrary user code, long-distance semantic symbol tables,
+or variable output alignment is outside the Mealy model. Large finite state
+spaces may also be impractical because of the quadratic table. A fixed
+machine with four states needs sixteen discrepancy counters per node; a
+machine with ten thousand states would need a different representation.
+
+\paragraph{Exactness and persistence.}
+The mutable unique table is an allocation service; it never changes a
+retained word or its summaries. Exact key equality is essential. Per-arena
+identities are neither portable content hashes nor certificates accepted
+across independent processes. Cross-arena comparison requires importing both
+sources into a common canonical arena or weakening the complexity guarantee.
+No historical edit log or common ancestor is needed once canonical versions
+exist.
+
+\paragraph{What has been established.}
+The construction gives a new comparison interface with unconditional
+mathematical guarantees under explicit dictionary and word-cost assumptions.
+It improves the selected cross-version operations over explicit replay and
+eager output maintenance in a natural regime, while retaining logarithmic
+source substitutions for a fixed finite machine. Establishing historical
+priority, optimizing large-state storage, and extending the alignment model
+remain separate research and engineering questions.
+
+\appendix
+\section{An implementation contract}
+
+The following invariants are sufficient for the proof and useful when porting.
+\begin{enumerate}
+ \item A source node's symbol or ordered child identities never change.
+ \item Exactly one live canonical identity exists per exact source key in
+       the arena. Node identifiers are not confused between arenas.
+ \item Node lengths follow the deterministic split rule.
+ \item Every stored $T$ and $D$ satisfies the machine equations.
+ \item A comparison terminal records the entry pair for that occurrence.
+       Its source identity alone does not determine its discrepancy count.
+ \item Every explicit comparison branch describes ordered concatenation and
+       stores the sum of its child counts.
+ \item Right-child entry states are advanced by both left transitions, even
+       when the left mismatch count is zero.
+ \item Query counters distinguish source-pair preparation visits from later
+       conceptual mask navigation. Preprocessing is not hidden in query time.
+\end{enumerate}
+These invariants explain the essential adversarial tests: semantic
+cancellation, unequal contexts on an identical source block, equal output
+counts with unequal output masks, and zero current mismatch followed by
+different future behavior.
+
+\section{Why semantic identity matters to the bound}
+
+Consider ordinary path copying without interning. Starting from a word $W$,
+replace every position by another symbol and then restore it. The final word
+is again $W$, but all its source nodes can have fresh identities. A
+pointer-inequality traversal can then visit $\Theta(n)$ pairs even though
+$k=0$. The same phenomenon occurs when $W$ is built twice independently.
+Path copying alone supplies persistence, not semantic equality.
+
+Interning the source tree removes this ambiguity by induction. For an
+unchanged block, either its original identity is reused directly or a later
+construction finds the same exact child key. Rebuilding after cancellation
+therefore recovers the existing identity. The pair-state table solves a
+different issue: that identical source blocks can still have different
+outputs under different incoming contexts. Both mechanisms are required for
+the stated guarantee.
+
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}
+\bibitem{dsst}
+J.~R. Driscoll, N. Sarnak, D.~D. Sleator, and R.~E. Tarjan.
+\emph{Making Data Structures Persistent}. Journal of Computer and System
+Sciences 38(1), 86--124, 1989.
+\href{https://www.cs.cmu.edu/~sleator/papers/making-data-structures-persistent.pdf}{Author-hosted paper}.
+
+\bibitem{hinze}
+R. Hinze and R. Paterson. \emph{Finger Trees: A Simple General-Purpose Data
+Structure}. Journal of Functional Programming 16(2), 197--217, 2006.
+\href{https://doi.org/10.1017/S0956796805005769}{doi:10.1017/S0956796805005769}.
+
+\bibitem{frandsen}
+G.~S. Frandsen, P.~B. Miltersen, and S. Skyum.
+\emph{Dynamic Word Problems}. DAIMI Report Series 22(438), 1993.
+\href{https://doi.org/10.7146/dpb.v22i438.6755}{doi:10.7146/dpb.v22i438.6755}.
+
+\bibitem{amarilli}
+A. Amarilli, L. Jachiet, and C. Paperman.
+\emph{Dynamic Membership for Regular Languages}. ICALP 2021,
+LIPIcs 198, 116:1--116:17.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2021.116}{doi:10.4230/LIPIcs.ICALP.2021.116}.
+
+\bibitem{mohri}
+M. Mohri. \emph{Weighted Finite-State Transducer Algorithms: An Overview}.
+Author manuscript, May 14, 2004.
+\url{https://cs.nyu.edu/~mohri/pub/fla.pdf}.
+
+\bibitem{filliatre}
+J.-C. Filli\^atre and S. Conchon. \emph{Type-Safe Modular Hash-Consing}.
+ACM SIGPLAN Workshop on ML, 2006.
+\href{https://doi.org/10.1145/1159876.1159880}{doi:10.1145/1159876.1159880}.
+
+\bibitem{liljenzin}
+O. Liljenzin. \emph{Confluently Persistent Sets and Maps}. 2013.
+\href{https://arxiv.org/abs/1301.3388}{arXiv:1301.3388}.
+
+\bibitem{wagner}
+T.~A. Wagner and S.~L. Graham. \emph{General Incremental Lexical Analysis}.
+Author manuscript prepared for ACM TOPLAS, December 6, 1999.
+\url{https://harmonia.cs.berkeley.edu/papers/twagner-lexing.pdf}.
+
+\bibitem{hansson}
+K. Hansson and J. Hugo. \emph{A Generator of Incremental Divide-and-Conquer
+Lexers: A Tool to Generate an Incremental Lexer from a Lexical Specification}.
+Master's thesis, Chalmers University of Technology, 2015.
+\href{https://hdl.handle.net/20.500.12380/219083}{Chalmers repository record}.
+
+\bibitem{dartois}
+L. Dartois, P.-C. H\'eam, I. Jecker, and S. Vescovo.
+\emph{Hamming Distance Between Finite Transducers}. MFCS 2026,
+LIPIcs 386, 47:1--47:17.
+\href{https://doi.org/10.4230/LIPIcs.MFCS.2026.47}{doi:10.4230/LIPIcs.MFCS.2026.47}.
+
+\bibitem{durable-context}
+V. Reshetnikov. Durable7, \emph{Contextual Rank Sequence: Persistent
+Rank/Select Over Finite Left Context}. Proposal dated July 25, 2026;
+inspected at commit \texttt{6ca5902dba08}.
+\href{https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/docs/proposals/contextual-rank-sequence-2026-07-25.md}{Pinned proposal}.
+
+\bibitem{durable-python}
+V. Reshetnikov. Durable7 Python \texttt{contextual\_rank\_sequence.py},
+blob \texttt{e57899b522d92}.
+\href{https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/src/Python/src/durable7/finger_tree/contextual_rank_sequence.py}{Pinned implementation}.
+
+\bibitem{proveit}
+V. Reshetnikov. ProveIt, \emph{Data Structure Designs},
+\texttt{docs/design/README.md}, inspected December 3, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/cbb387758f53609d2eacd9caac2e8d222bb13683/docs/design/README.md}{Pinned design index}.
+\end{thebibliography}
+\end{document}

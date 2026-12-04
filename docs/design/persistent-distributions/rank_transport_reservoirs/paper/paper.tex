@@ -1,0 +1,979 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,tabularx,array,xcolor,enumitem}
+\usepackage{hyperref,fancyhdr,listings}
+\definecolor{ink}{HTML}{153447}
+\definecolor{teal}{HTML}{007F86}
+\definecolor{rust}{HTML}{B85732}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=teal,
+ pdftitle={Rank-Transport Reservoirs: Persistent Samples under Compressed Population Changes},
+ pdfauthor={Research draft prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Rank-Transport Reservoirs}
+\fancyhead[R]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\SRS}{\operatorname{UnifSub}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\select}{\operatorname{select}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\HG}{\operatorname{HG}}
+\newcommand{\code}[1]{\texttt{#1}}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+ frame=single,rulecolor=\color{black!15},breaklines=true,showstringspaces=false,
+ xleftmargin=0.5em,xrightmargin=0.5em}
+\title{\vspace{-1.0em}\textbf{\color{ink}Rank-Transport Reservoirs}\\[0.4em]
+ \Large Persistent Samples under Compressed Population Changes}
+\author{Research draft prepared for Vladimir Reshetnikov}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We design a persistent data structure for keeping a uniform sample of exactly
+$s$ distinct records while its population changes in bulk. The population and
+sample are canonical dyadic set trees over an integer universe of size $U$.
+A bridge between two population roots represents their two directed
+differences and pairs exclusive records by rank. If the new population is no
+larger than the old one, refreshing a sample, retaining its predecessor, and
+reporting every replacement takes $O(F+K(1+\log U))$ tree and dictionary
+operations, where $F$ is the bridge comparison frontier and $K$ is the number
+of sample records actually replaced. If the signed population difference has
+$r$ nonzero interval runs, then
+$F=O(1+r\log(1+U/r))$, with constant cost at $r=0$.
+Only affected sample records are enumerated; neither entire population
+difference is materialized.
+For equal population sizes the transport is deterministic and needs no new
+randomness. Shrinkage uses at most $K$ exact bounded-integer draws. Both cases
+preserve uniform sampling without replacement, minimize the expected number
+of replaced records, and maximize the probability that the entire sample
+stays unchanged. For population sizes $a,b$ and intersection size $c$, the
+optimal expected replacement count is $s(1-c/\max(a,b))$.
+Growth has the same structural bound plus an explicitly charged
+hypergeometric-generation cost.
+The statistical objective is classical sample coordination; the proposed
+contribution is its compact persistent implementation and the resulting bulk
+operation bound. A constant-run replacement of $\Theta(\sqrt U)$ population
+records, for an $\Theta(\sqrt U)$ sample from a population of size $\Theta(U)$,
+therefore costs $O(\log U)$ in expectation, instead of the
+$\Omega(\sqrt U)$ input work of individual-record or full-sample-scan
+interfaces. We give full proofs, an exact Python reference implementation,
+finite-state distribution checks, and reproducible operation counts.
+\end{abstract}
+
+\section{The operation we want to make cheap}
+
+A retained sample is useful only if it remains statistically valid as its
+population evolves. Rebuilding it can be expensive even when few sampled
+records need to change. A database may replace a partition, a simulation may
+branch to a different eligible set, or a test system may exchange a contiguous
+namespace of candidate cases. The population edit can have a short
+description while touching millions of records. Reading every touched record
+or checking every retained sample member ignores that representation.
+
+This paper studies the following operation. Given a population $A$, an
+already realized uniform $s$-subset $S\subseteq A$, and a new population $B$,
+return a uniform $s$-subset $T\subseteq B$ and the exact lists $S\setminus T$
+and $T\setminus S$. Preserve the old population and sample roots. Make the
+work depend on a compact description of the population difference and the
+sample records actually changed. The sample cardinality $s$ stays fixed and
+satisfies $s\leq\min(|A|,|B|)$.
+
+\subsection{What is proposed, and what is established}
+
+The proposed \emph{rank-transport reservoir} combines three components:
+a canonical persistent set tree; a compressed bridge for the two directed
+population differences; and a sample transport that touches only deleted,
+inserted, or deliberately evicted sample members. Its useful guarantee is
+\begin{equation}\label{eq:headline}
+  \boxed{\quad O\bigl(F+K(1+\log U)\bigr)\quad}
+\end{equation}
+for an equal-size or shrinking population transition. Here $K$ is an actual
+output size, not the number of population records changed.
+
+Maximizing expected sample overlap is an established survey-sampling problem.
+Mach, Reiss, and \c{S}chiopu-Kratina gave optimal simple-random-sample
+coordination using a transportation formulation and the Northwest Corner
+Rule~\cite{mach2006,mach2005}. We credit that objective and prior existence
+results explicitly. Our elementary rank transport is chosen because it
+admits a short implementation with a precise output-dependent bound. Neither
+hash-consing nor order statistics is new. We propose their integration for
+this bulk persistent interface, and prove an asymptotic separation from the
+explicit scan and individual-record interfaces in Section~\ref{sec:separation}.
+We do not assert a lower bound against every possible bulk sampler or a
+literature-certified first result for every combination of these operations.
+
+Durable7 supplies persistent collections, rank/select bit sets, and exact
+change-oriented collections~\cite{durable7}. The reviewed ProveIt designs
+include ScaleSampleTree for weighted sampling, RatioBridge for single-draw
+coupling, and RefreshTree for refreshing a pool of independent draws
+\emph{with replacement}~\cite{designs,scalesample,ratiobridge,refreshtree}.
+An exact-size subset has dependent inclusion events, so independently applying
+the RefreshTree operation to its members would not implement the law here.
+Our results use elementary combinatorics and tree algorithms; no recent
+unverified complexity theorem is assumed.
+
+\subsection{A small example}
+
+Let $A=\{0,\ldots,7\}$ and $B=\{3,\ldots,10\}$. Their common records are
+$3,\ldots,7$. Pair the exclusive records as $0\mapsto8$, $1\mapsto9$,
+$2\mapsto10$, and fix each common record. An old sample $\{1,4,6\}$ becomes
+$\{9,4,6\}$. Only one sampled record changes, although six population
+membership bits change. The same bijection transports every possible
+three-element sample, so uniformity is exact without additional random draws.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../figures/rank_transport_example.pdf}
+\caption{A rank bridge fixes the overlap and pairs the exclusive populations.
+Only sampled exclusive keys are transported. The figure shows one realized
+sample, not the full sample distribution.}\label{fig:example}
+\end{figure}
+
+\section{Model, interface, and main guarantees}\label{sec:model}
+
+The universe is $[U]=\{0,\ldots,U-1\}$ with $U=2^H$ and $H\geq0$.
+Write $L=H+1$ so the formulas also cover $U=1$.
+An arbitrary finite integer universe may be padded to the next power of two.
+The indexed object is a set of stable record identifiers; payloads can reside
+in a separate persistent map. The present structure neither reads nor changes
+payloads when their membership stays unchanged.
+
+All roots being compared belong to one canonical interning arena. Nodes are
+immutable, have constant-size fields, and contain counts at most $U$.
+The word model admits universe coordinates, counts, and node identifiers in
+one word. A conventional hash table supplies expected-amortized constant-time
+exact tuple lookup;
+collisions are resolved using full tuple equality. Probabilistic hashing
+affects runtime, never the truth of set equality. Theorems stated in tree and
+dictionary operations are deterministic conditional on the sampling choices.
+With a standard expected-amortized constant-time dictionary they give
+expected-amortized time.
+Replacing it by a balanced dictionary gives a deterministic implementation
+with an additional $O(\log(M+2))$ factor on interning, where $M$ is the number
+of interned nodes.
+
+For sampling, \code{UniformInt(m)} returns an unbiased integer in $[m]$.
+For $m\leq U$, rejection from fair bits implements this in constant expected
+word operations and $O(1+\log m)$ expected bits. Growth has a separate
+combinatorial sampler cost, specified in Section~\ref{sec:growth}.
+The exactness claims concern these ideal discrete random choices. The
+reproducible implementation uses a seeded pseudorandom generator to supply
+them and uses no floating-point probabilities.
+
+\begin{definition}[Population bridge]
+For two population roots $A,B$, put
+\[
+ a=|A|,\quad b=|B|,\quad C=A\cap B,\quad c=|C|,\qquad
+ X=A\setminus B,\quad Y=B\setminus A.
+\]
+A bridge retains the roots of $A,B,X,Y$ and their counts. Let $F\geq1$ be
+the number of paired dyadic blocks visited while compiling it.
+Let $r$ be the number of maximal nonempty integer intervals on which
+$\mathbf1_B-\mathbf1_A$ is constantly $+1$ or constantly $-1$.
+Zero intervals do not contribute to $r$.
+\end{definition}
+
+Define
+\[
+ \Phi(U,r)=
+ \begin{cases}1,&r=0,\\1+r\log_2(1+U/r),&1\leq r\leq U.\end{cases}
+\]
+An interval here is in the fixed identifier order, not in rank order among
+present records. A single destructive interval assignment can reveal many
+alternating difference runs. Accordingly, $r$ is a content parameter;
+we make no general claim that it is bounded by the length of an edit log.
+
+\begin{theorem}[Main data-structure bound]\label{thm:main}
+There is a fully persistent population and sample representation with the
+following guarantees.
+\begin{enumerate}
+\item Forking, cardinality, and same-arena exact set equality take $O(1)$
+time. A point or interval membership assignment takes $O(L)$ tree and
+dictionary operations and creates $O(L)$ nodes. Membership, rank, and select
+take $O(L)$ time.
+\item A bridge between any two roots is compiled in $O(F)$ tree and
+dictionary operations and creates $O(F)$ nodes, where
+$F=O(\Phi(U,r))$. No common ancestor or edit log is needed.
+\item Suppose $b\leq a$ and $0\leq s\leq b$. Given an $s$-subset
+$S\subseteq A$, refresh returns an $s$-subset $T\subseteq B$ and its exact
+change lists using $O(F+KL)$ operations and new space, where
+$K=|S\setminus T|=|S\cap X|$. At most $K$ bounded-integer random draws are
+used. When $a=b$, none is used.
+\item If $S$ is uniform among the $s$-subsets of $A$, then $T$ is uniform
+among the $s$-subsets of $B$, and
+\begin{align}
+ \E K&=s\left(1-\frac{c}{a}\right),\label{eq:shrinkingmean}\\
+ \Prb[S=T]&=\frac{\binom cs}{\binom as}.\label{eq:shrinkingagree}
+\end{align}
+These respectively minimize expected replacements and maximize whole-sample
+agreement among all couplings with the required uniform marginals.
+\end{enumerate}
+For $s=0$, both samples are empty, the replacement count is zero, and agreement
+is one. This convention also handles empty populations.
+\end{theorem}
+
+Thus, for a fixed non-growing population pair with $a>0$, expected refresh
+time is
+\begin{equation}\label{eq:expectedtime}
+ O\left(\Phi(U,r)+s\frac{a-c}{a}L\right).
+\end{equation}
+The expectation is over the incoming uniform sample and any new random
+choices, as well as dictionary randomness when converting operation counts
+to time. The realized bound $O(F+KL)$ is stronger than a bound expressed only
+in expectation.
+
+\begin{table}[ht]
+\centering\small
+\caption{Operations in one arena. Time is in tree/dictionary operations;
+interning has expected-amortized constant time with the stated dictionary model.
+Growth explicitly includes the sampler cost $T_{\rm HG}$.}
+\label{tab:operations}
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Operation & Time & New nodes / output\\
+\midrule
+Fork; count; exact equality & $O(1)$ & $O(1)$\\
+Assign membership on an interval & $O(L)$ & $O(L)$\\
+Membership; rank; select & $O(L)$ & $0$\\
+Compile population bridge & $O(F)$ & $O(F)$\\
+Create initial uniform $s$-sample & $O(sL)$ & $O(sL)$\\
+Refresh, $b\leq a$ & $O(F+KL)$ & $O(F+KL)$\\
+Refresh, $a<b$ & $O(F+KL+T_{\rm HG})$ & $O(F+KL)$ tree nodes\\
+Enumerate an entire $s$-sample & $O(sL+1)$ & $s$ records\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{The transport law}\label{sec:law}
+
+This section proves the probability statements independently of the tree
+representation. It also makes clear which operations the implementation
+needs. Throughout, $\binom ns=0$ when $n<s$, and $\binom n0=1$.
+
+\subsection{The two universal bounds}
+
+\begin{lemma}[Optimality targets]\label{lem:targets}
+For uniform $s$-subsets $S$ of $A$ and $T$ of $B$, with $s>0$ and
+$s\leq\min(a,b)$, every coupling satisfies
+\[
+ \E|S\setminus T|\ \geq\ s\left(1-\frac{c}{\max(a,b)}\right),\qquad
+ \Prb[S=T]\ \leq\ \frac{\binom cs}{\binom{\max(a,b)}s}.
+\]
+\end{lemma}
+\begin{proof}
+Only common records can occur in both samples. For each $x\in C$,
+\[
+ \Prb[x\in S\cap T]\leq\min(s/a,s/b)=s/\max(a,b).
+\]
+Sum over $C$ and use $|S\setminus T|=s-|S\cap T|$.
+For whole-sample agreement, the shared possible outcomes are precisely the
+$s$-subsets $Q$ of $C$. Each event $\{S=T=Q\}$ has probability at most
+$\min(1/\binom as,1/\binom bs)$. These events are disjoint, and binomial
+coefficients are increasing in the population size. Summing gives the result.
+\end{proof}
+
+These are classical coupling targets in a particularly simple marginal
+family. Proving them here does not claim priority over the survey-coordination
+literature~\cite{mach2006}. The second bound equals one minus the total
+variation distance between the two uniform laws on subsets.
+
+\subsection{Equal sizes: a deterministic permutation of records}
+
+Suppose $a=b$. Write the exclusive records in order as
+$X=(x_0,\ldots,x_{d-1})$ and $Y=(y_0,\ldots,y_{d-1})$. Define
+\begin{equation}\label{eq:bijection}
+ f(z)=\begin{cases}z,&z\in C,\\y_i,&z=x_i.\end{cases}
+\end{equation}
+This is a bijection $A\to B$. Set $T=f(S)$.
+
+\begin{proposition}\label{prop:equal}
+The equal-size transport preserves the uniform $s$-subset law, retains every
+sampled member of $C$, and attains both bounds of Lemma~\ref{lem:targets}.
+It requires no randomness beyond the randomness already present in $S$.
+\end{proposition}
+\begin{proof}
+The induced map on $s$-subsets is a bijection, so each output subset has one
+input preimage of probability $1/\binom as$. Its overlap with the old sample
+is exactly $S\cap C$, whose mean is $sc/a$. Also $T=S$ exactly when
+$S\subseteq C$, an event of probability $\binom cs/\binom as$.
+\end{proof}
+
+Rank is only a convenient reproducible rule for the bijection. Any fixed
+bijection of the exclusive populations would prove the same probability
+statement. Rank is valuable because a compressed ordered set can compute
+$x_i\mapsto y_i$ without constructing the list of all $d$ pairs.
+
+\subsection{Shrinkage: map, discard virtual records, and refill}
+
+Suppose $a\geq b$. Let $d_X=a-c$ and $d_Y=b-c$. Pair $x_i$ with $y_i$ for
+$0\leq i<d_Y$. Pair the remaining $a-b$ records of $X$ with distinct dummy
+records in a disjoint set $D$. Fix $C$. This defines a bijection
+\[
+ f:A\longrightarrow B\sqcup D.
+\]
+Let $R=f(S)\cap B$ and $J=s-|R|$. Complete $R$ to size $s$ by choosing
+a uniform $J$-subset of $B\setminus R$.
+
+\begin{lemma}[Uniform refill]\label{lem:refill}
+If $R$ is a uniform $t$-subset of a population of size $b$, and it is extended
+by a uniform $(s-t)$-subset of its complement, the result is a uniform
+$s$-subset.
+\end{lemma}
+\begin{proof}
+For any fixed $s$-subset $Q$, exactly $\binom st$ possible initial sets $R$
+are contained in $Q$. Its probability is therefore
+\[
+ \frac{\binom st}{\binom bt\binom{b-t}{s-t}}
+ =\frac1{\binom bs}.
+\]
+Equivalently, the construction is invariant under every permutation of the
+population and always returns a set of size $s$.
+\end{proof}
+
+\begin{proposition}[Optimal non-growing transport]\label{prop:shrink}
+The shrinkage construction outputs a uniform $s$-subset of $B$ and satisfies
+\[
+ S\cap T=S\cap C,\qquad K=|S\cap X|.
+\]
+Consequently it attains both optimality targets, and $K$ has the
+hypergeometric law $\HG(a,a-c,s)$.
+\end{proposition}
+\begin{proof}
+Since $f$ is a bijection, $f(S)$ is uniform over $s$-subsets of $B\sqcup D$.
+Conditional on $|R|=t$, its real part is a uniform $t$-subset of $B$.
+Lemma~\ref{lem:refill} proves the output marginal for every $t$.
+The map fixes every old sampled common record, and refill never removes one.
+Every old record outside $C$ is absent from $B$, so it cannot occur in $T$.
+This proves the overlap identity. Its expectation and the event
+$S=T\iff S\subseteq C$ give the optimality formulas. Finally, $K$ counts the
+members of the fixed set $X$ in a uniform $s$-subset of $A$, which is the
+stated hypergeometric law.
+\end{proof}
+
+The number $J$ of refill draws is at most $K$. An explicit hypergeometric
+draw is unnecessary in this case: the incoming sample already determines
+how many dummy records were selected. This observation is what gives the
+particularly clean exact complexity theorem for shrinkage.
+
+\section{Canonical persistent set trees}\label{sec:trees}
+
+The tree covers fixed dyadic intervals of $[U]$. A block is either
+\code{ZERO}, \code{FULL}, or a mixed node. A mixed node at height $h>0$
+contains two child identifiers and the count of present keys. The children
+refer to blocks of height $h-1$. The constants are interpreted at the current
+height, so one \code{FULL} identifier can stand for either one key or a
+whole interval.
+
+The constructor first reduces two zero children to \code{ZERO} and two full
+children to \code{FULL}. Otherwise it interns the exact tuple
+$(h,\textit{leftID},\textit{rightID})$. It never reduces two equal mixed
+children to a child: repeated nonconstant patterns still occupy two halves
+of a larger interval. Keeping height in the tuple prevents accidental
+identification of different-sized patterns.
+
+\begin{lemma}[Exact canonical equality]\label{lem:canonical}
+For any fixed dyadic block height, two handles in the same arena denote the
+same membership bit string if and only if their identifiers agree.
+\end{lemma}
+\begin{proof}
+Induct on height. At height zero only the two constants occur. At a larger
+height, a constant string reduces to its unique constant handle. A
+nonconstant string has uniquely determined left and right bit strings;
+their child identifiers are unique by induction. Its constructor tuple is
+therefore unique, and exact interning assigns that tuple one identifier.
+Conversely, an identifier has one immutable meaning at its height.
+\end{proof}
+
+Hash-consing is a standard way to enforce maximal structural sharing
+\cite{hashcons}. Its role here is especially concrete: equal population
+blocks can be skipped even when they were built independently or reached
+through unrelated sequences of edits. Pointer sharing caused only by a
+common history would not justify the content-only bound in $r$.
+
+\subsection{Updates and order statistics}
+
+An interval assignment descends only through blocks intersecting one of its
+two endpoints. A fully covered block becomes a constant immediately.
+At each level there are at most two partially covered blocks; the other
+visited blocks terminate. Reconstructing through the canonical constructor
+therefore takes $O(L)$ work and nodes. All untouched children remain shared.
+There are no deferred computations that might be replayed by branching.
+
+The count of a mixed node is the sum of its children's counts. Rank counts
+present keys strictly smaller than its argument. Select uses zero-based
+rank. Both follow one root-to-leaf path, adding left counts or subtracting
+them as appropriate. A \code{FULL} block answers locally by arithmetic.
+Membership also follows one path. No query mutates a node.
+
+For an arbitrary initial population, building from a length-$U$ bit vector
+costs $O(U)$ operations. A population described by $t$ intervals can instead
+be built by $t$ assignments, costing $O(tL)$ operations and nodes. An initial
+uniform $s$-sample can be built by $s$ independent uniform selections from
+the currently unsampled part of its population, in $O(sL)$ work. This initial
+construction is charged separately; refresh does not hide it.
+
+\subsection{Selecting from a complement without constructing it}
+
+Suppose $Q\subseteq B$. In any corresponding block $I$,
+\begin{equation}\label{eq:complementcount}
+ |(B\setminus Q)\cap I|=|B\cap I|-|Q\cap I|.
+\end{equation}
+Thus select in $B\setminus Q$ follows two roots together and uses differences
+of child counts. It costs $O(L)$ even when the complement has many intervals.
+No tree for that complement is built. Choosing a uniform integer below
+$b-|Q|$, selecting that key, and inserting it into $Q$ is an exact uniform
+one-record extension. Repeating this yields the uniform refill in
+Lemma~\ref{lem:refill}.
+
+The containment precondition matters. Public validation may check it by a
+separate set traversal, but doing so on every call can dominate the refresh
+bound. The core API receives a sample already associated with its population;
+the optional diagnostic validator is charged separately.
+
+\section{Compiling a compact population bridge}\label{sec:bridge}
+
+Compare the two population roots on corresponding dyadic blocks. If their
+identifiers agree, both differences are empty. If both are constants, the
+two differences are constant and known. Otherwise compare both pairs of
+children and rebuild the two difference roots using the canonical
+constructor. In particular, the algorithm does not expand an equal
+nonconstant pair, and it does not infer equality from a hash value alone.
+
+\begin{lstlisting}[caption={Population-difference compilation. Each call knows its block height.}]
+DIFFERENCE(A, B, h):
+    if A == B: return (ZERO, ZERO)
+    if A and B are both constants:
+        return (A AND NOT B, B AND NOT A)
+    (XL, YL) = DIFFERENCE(left(A), left(B), h-1)
+    (XR, YR) = DIFFERENCE(right(A), right(B), h-1)
+    return (intern(h, XL, XR), intern(h, YL, YR))
+\end{lstlisting}
+
+\begin{lemma}[Signed-run frontier]\label{lem:frontier}
+The compilation visits $F=O(\Phi(U,r))$ paired blocks, produces the exact
+sets $X$ and $Y$, and creates $O(F)$ nodes.
+\end{lemma}
+\begin{proof}
+Correctness follows by induction on block height. For the size bound let
+$\delta=\mathbf1_B-\mathbf1_A$. If $\delta$ is constantly zero on a block,
+Lemma~\ref{lem:canonical} makes its handles equal and the traversal stops.
+If $\delta$ is constantly $+1$ or $-1$, both populations are constant there
+and the traversal also stops. Every expanded block therefore contains a
+boundary between two different consecutive values of $\delta$.
+
+There are at most $2r$ such boundaries. At depth $j$, the number of expanded
+blocks is at most $\min(2^j,2r)$. Summing over the $H$ internal levels and
+counting the terminating children gives
+\[
+ F\leq1+2\sum_{j=0}^{H-1}\min(2^j,2r)
+   =O\bigl(1+r\log(1+U/r)\bigr).
+\]
+This estimate also saturates at $O(U)$. If $r=0$, the roots are equal and
+$F=1$. Each expanded call performs constant work and at most two interning
+operations, proving the allocation bound.
+\end{proof}
+
+The bridge contains population masks and order-statistic information, not a
+list of all record-to-record pairs. For $x\in X$, its partner is computed as
+\begin{equation}\label{eq:rankmap}
+ y=\select_Y(\rank_X(x)).
+\end{equation}
+When shrinking, this formula is used only if $\rank_X(x)<|Y|$; the remaining
+ranks correspond to dummy records. Each evaluation costs $O(L)$.
+
+\begin{lemma}[Finding affected sampled records]\label{lem:report}
+Given the compiled mask $X$, reporting $S\cap X$ takes $O(F+qL)$ time for
+$q=|S\cap X|$, without enumerating $S\setminus X$.
+\end{lemma}
+\begin{proof}
+Traverse the sample and mask on aligned blocks. Stop if either block is
+empty. If the mask is full, enumerate only the sample subtree. Otherwise
+recurse. The nonconstant mask skeleton is contained in the bridge traversal
+skeleton, so these calls cost $O(F)$. Once a full mask block is reached, each
+visited nonempty sample path can be charged to a reported key, for at most
+$O(L)$ work per key. Enumeration of a full sample block writes its keys in
+time proportional to their number. This proves the bound even when $q=0$.
+\end{proof}
+
+\subsection{Why the parameter is content, not edit history}
+
+If a population is a complicated alternating set and another snapshot fills
+its whole universe, one interval assignment relates the two snapshots, yet
+the directed difference can contain $\Theta(U)$ runs. The theorem permits
+linear bridge work in this case. Conversely, independently constructed
+populations with a simple difference have a small frontier because
+canonical equality skips all equal blocks. Both distinctions are important:
+compact update syntax alone does not imply a compact semantic difference.
+
+\section{Refresh algorithms and their costs}\label{sec:refresh}
+
+\subsection{Equal size and shrinkage}
+
+The non-growing operation receives a compiled bridge or compiles one first.
+It then uses the following algorithm. All roots below are immutable; the
+variables are handles to successive roots.
+
+\begin{lstlisting}[float=htbp,caption={Exact refresh when $|B|\leq|A|$.}]
+REFRESH_NONGROWING(A, B, S, bridge):
+    X, Y = bridge.removed, bridge.added
+    deleted = INTERSECTION_REPORT(S, X)
+    T = S
+    for x in deleted: T = SET(T, x, absent)
+    added = []
+    for x in deleted:
+        q = RANK(X, x)
+        if q < COUNT(Y):
+            y = SELECT(Y, q)
+            T = SET(T, y, present)
+            added.append(y)
+    while COUNT(T) < COUNT(S):
+        q = UNIFORM_INT(COUNT(B) - COUNT(T))
+        y = SELECT_DIFFERENCE(B, T, q)
+        T = SET(T, y, present)
+        added.append(y)
+    return T, deleted, added
+\end{lstlisting}
+
+Every mapped or refilled key is outside the original sample: mapped keys
+belong to $Y$, and every original sampled common key is retained in $T$.
+The two returned lists are therefore exactly $S\setminus T$ and
+$T\setminus S$, each of size $K$. The mapping can be performed in any order
+because it is injective. The refill never duplicates a present key because
+it selects from an exact complement.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The tree operations follow from Section~\ref{sec:trees}; the bridge bound is
+Lemma~\ref{lem:frontier}. Lemma~\ref{lem:report} finds the $K$ deleted sample
+keys in $O(F+KL)$. Each key incurs a constant number of rank, select, or point
+assignment operations, each of cost $O(L)$. The number of refill iterations
+is $J\leq K$, and each costs $O(L)$. These bounds include writing the two
+change lists and preserve all old roots. Interner allocations are bounded by
+the same expression. The output law and the two optimalities follow from
+Propositions~\ref{prop:equal} and~\ref{prop:shrink}. When $a=b$, every
+deleted rank has a partner and the refill loop is empty.
+\end{proof}
+
+\subsection{Growth with an explicit sampling cost}\label{sec:growth}
+
+Let $a<b$ and $d=b-a$. Add a dummy set $D$ of size $d$ to $A$. Pair $X$ with
+the first $|X|$ ranks of $Y$, pair $D$ with the remaining $d$ ranks of $Y$,
+and fix $C$. This is a bijection $A\sqcup D\to B$.
+Draw
+\begin{equation}\label{eq:HG}
+ J\sim\HG(b,d,s),\qquad
+ \Prb[J=j]=\frac{\binom dj\binom a{s-j}}{\binom bs}.
+\end{equation}
+Remove a uniform $J$-subset of the old sample and choose a uniform $J$-subset
+of $D$. Then apply the bijection to the surviving old sample and selected
+dummies. Eviction can use repeated uniform rank selection and deletion;
+dummy ranks can be chosen by a standard exact distinct-integer selection.
+
+\begin{theorem}[Growth extension]\label{thm:growth}
+The growth operation outputs a uniform $s$-subset of $B$ and attains both
+bounds of Lemma~\ref{lem:targets}. Let $T_{\rm HG}$ denote the actual cost of
+generating the variate in~\eqref{eq:HG}. Its structural work and newly
+allocated tree space are $O(F+KL)$, where $K=|S\setminus T|$. Its total time
+is $O(F+KL+T_{\rm HG})$. In particular,
+\[
+ \E K=s(1-c/b),\qquad
+ \Prb[S=T]=\binom cs/\binom bs.
+\]
+\end{theorem}
+\begin{proof}
+Conditional on $J=j$, the retained old sample is a uniform $(s-j)$-subset
+of $A$, and the dummy sample is a uniform $j$-subset of $D$. Mixing with
+the hypergeometric weights gives the uniform $s$-subset law on
+$A\sqcup D$, hence on $B$ after the bijection.
+
+For $x\in C$, conditional on $x\in S$ its eviction probability given $J$
+is $J/s$. Thus for $s>0$,
+\[
+ \Prb[x\in S\cap T]=\frac{s}{a}\left(1-\frac{\E J}{s}\right)
+ =\frac{s}{a}\left(1-\frac d b\right)=\frac{s}{b}.
+\]
+There is no other overlap. Agreement requires $S\subseteq C$ and $J=0$;
+these independent events have product
+$(\binom cs/\binom as)(\binom as/\binom bs)$.
+
+Let $q$ be the number of surviving old sample keys in $X$. All $J$ evicted
+keys disappear, all $q$ transported old exclusive keys disappear, and all
+$J+q$ new keys lie in $Y$. Therefore $K=J+q$ exactly. The algorithm performs
+$O(JL)$ eviction/dummy work, reports the $q$ remaining affected keys in
+$O(F+qL)$, and transports them in $O(qL)$. This gives the claimed bound.
+\end{proof}
+
+The exact reference hypergeometric sampler uses integer binomial weights
+and inverse-CDF selection. It is auditable but can require large integers and
+many probability terms; we explicitly do not charge it constant time.
+Classical work supplies efficient hypergeometric generation and skipping
+under stated arithmetic models~\cite{kachit1985,vitter1987}. R documents a
+corrected implementation and a separate large-integer fallback
+\cite{rhyper}. Substituting such a generator requires its own exactness and
+cost specification. The principal non-growing theorem does not depend on
+this substitution.
+
+\section{Asymptotic improvement and useful workloads}\label{sec:separation}
+
+\subsection{A separating family}
+
+Let $U=2^{2h}$ with $h\geq2$, $a=b=U/2$, and $s=d=\sqrt U$.
+Take $A=[0,U/2)$ and let $B$ delete a length-$d$ interval within $A$ and add
+a length-$d$ interval outside $A$. The interval endpoints need not be dyadic.
+There are two nonzero signed-difference runs, so
+\[
+ F=O(\log U),\qquad
+ \E K=\frac{sd}{a}=2.
+\]
+The expected refresh work is $O(\log U)$, with $O(\log U)$ expected new
+nodes; the two support assignments also cost $O(\log U)$.
+
+An interface receiving one deletion and insertion message for each changed
+population record must read $2d=2\sqrt U$ records. An implementation checking
+all old sample members must read $s=\sqrt U$ members, even before accounting
+for its membership-query cost. Explicitly constructing a new sample writes
+$s$ records. Hence the persistent bulk operation gives a strict asymptotic
+improvement over these interfaces, including the cost of discovering the
+compact difference. The output is a root and $2K$ change records; requesting
+a freshly materialized array of all $s$ members necessarily adds $\Omega(s)$.
+
+The improvement is not a claim that every existing sampler must scan its
+input. Skipping, rank-based selection, and indexed batched reservoirs are
+well-established~\cite{vitter1987,parallel2022}. The distinction is the
+specific interface: arbitrary retained population roots, compressed births
+and deaths, exactly $s$ members, persistent results, and optimal coupling to
+the supplied old realization.
+
+\subsection{Comparison with related approaches}
+
+\begin{table}[ht]
+\centering\small
+\caption{Scope of the comparison. These rows distinguish interfaces and laws;
+they are not a claim of a universal lower bound for sampling.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}X@{}}
+\toprule
+Approach & Relationship to the proposed operation\\
+\midrule
+Optimal survey coordination & Establishes optimal expected overlap for
+SRSWOR designs. This paper credits that result and supplies a compact
+persistent implementation with a frontier/output bound.\\
+Individual-record dynamic reservoir & Processes explicit insert/delete
+records. A compact interval replacement may represent asymptotically more
+records than the bulk description.\\
+Random pairing & Maintains bounded-size samples in evolving datasets;
+deletions may temporarily reduce the sample size. Our contract keeps exactly
+$s$ whenever the target population has at least $s$ members.\\
+Shared random priorities & Gives useful reproducibility and coordination,
+but generally does not maximize pairwise expected retention. It is a stronger
+comparator than independent resampling.\\
+RefreshTree & Refreshes independent slots with replacement. Fixed-size
+subsets have a different joint distribution and cannot be repaired by
+independent per-slot coupling.\\
+Rank-transport reservoir & Uses the classical optimality target with
+compressed support differences and persistent, change-list output.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Gemulla, Lehner, and Haas study bounded-size sampling under insertion/deletion
+streams and random pairing~\cite{gemulla}. Their cardinality contract and
+stream access model differ from ours. We do not attribute the cost of a
+naive rebuild to their algorithm.
+
+A concrete comparison with permanent random priorities is possible without
+any implementation assumptions. Take $s=1$, $a=b=n$, and intersection size
+$0<c<n$. Give every record one independent continuous priority and select the
+minimum in each population. The same common record wins both exactly when
+the minimum of $A\cup B$ lies in $C$, so
+\begin{equation}\label{eq:bottomone}
+ \Prb[S=T]_{\rm priorities}=\frac{c}{2n-c}
+ <\frac cn=\Prb[S=T]_{\rm optimal}.
+\end{equation}
+This calculation compares pairwise retention, not the update runtime of an
+indexed bottom-$s$ sampler. Permanent priorities provide valuable global
+consistency, a property Section~\ref{sec:path} shows is incompatible with
+universal pairwise optimality.
+
+\subsection{Where the representation is useful}
+
+The strongest cases have stable ordered identifiers and a small number of
+membership runs per bulk change. Examples include replacing database key
+partitions, changing contiguous ranges of eligible simulation entities,
+retaining randomized test cohorts as namespaces change, and rolling
+populations with fixed cardinality. Branching snapshots make it useful for
+comparing several proposed population edits against a retained sample.
+The sample can drive a downstream cache: the returned lists identify exactly
+which records must be fetched, discarded, or re-evaluated.
+
+These are suggested applications of the proved interface, not benchmarked
+deployment claims. Shuffled identifiers or irregular filters may make $r$
+large. Reordering identifiers can improve locality, but changing the
+identifier order itself is outside the present API and must not be treated
+as a free operation.
+
+\section{Persistence and the limits of coupling}\label{sec:path}
+
+\subsection{Branching and randomness}
+
+The population and sample roots are fully persistent. Every update allocates
+new nodes and retains all predecessors; a fork copies a constant-size handle.
+The interning table is append-only auxiliary state. It can recognize an old
+node again but cannot change the set denoted by a root. If all generated nodes
+are retained, total arena storage is bounded by the initial construction plus
+the sums of the stated allocation bounds and the number of version handles.
+A production implementation may reclaim unreachable interned nodes, provided
+it preserves uniqueness among live nodes. The reference intentionally retains
+its arena to keep identity and instrumentation simple.
+
+Fresh randomness is supplied explicitly to a transition. The sample root
+does not contain a mutable random-generator state. Repeating a shrinking or
+growing transition can produce correlated or distinct child samples according
+to the caller's random streams. Each transition's random choices must have
+their specified conditional distributions given its incoming sample and
+population pair; under this condition each fixed child has the required
+marginal when its input does. The theorem does not claim that sibling samples
+are independent.
+
+The probability assumption is that the old sample is uniform
+\emph{conditional on the population pair being processed}. A version graph
+and population-edit schedule fixed independently of the samples suffice;
+induction gives uniform marginals at every fixed version. Selecting a parent
+after inspecting many sample realizations can bias the chosen input.
+Likewise, choosing a deletion specifically because a record is sampled can
+invalidate conditional uniformity. The realized structural work bound remains
+valid for any legal sample, but the uniformity and expected-change formulas
+require the stated probabilistic assumption.
+
+\subsection{Why a sample cannot be optimal for every pair at once}
+
+\begin{proposition}[No universally optimal support-only coupling]
+There is no joint assignment of a uniform one-element sample to every
+two-element subset of a three-element universe that attains maximum
+agreement for all population pairs simultaneously.
+\end{proposition}
+\begin{proof}
+Consider populations $A=\{1,2\}$, $B=\{2,3\}$, and $C=\{1,3\}$.
+Pairwise optimality would require probability $1/2$ for each event
+\[
+ E_1=\{S_A=S_B=2\},\quad
+ E_2=\{S_B=S_C=3\},\quad
+ E_3=\{S_C=S_A=1\}.
+\]
+The events are pairwise disjoint, since any pair forces one sample to have two
+different values. Their probabilities would sum to $3/2$, a contradiction.
+\end{proof}
+
+Our guarantees are consequently local to a specified transition. Equal-size
+rank transport from $A$ to $B$ followed by the reverse bridge is exactly
+invertible: both exclusive-rank maps reverse one another. A longer loop need
+not return the same sample. In the three populations above, the ordered
+rank maps $A\to B\to C\to A$ swap the two records of $A$. The final sample
+is still uniform, and every step is pairwise optimal. This is meaningful
+history dependence, not a failure of persistence or of canonical set equality.
+
+\subsection{Nested sample sizes in the equal-size case}
+
+If several reservoirs are prefixes of one uniform random permutation of $A$,
+the same equal-size bijection sends that permutation to a uniform random
+permutation of $B$. All prefix samples remain nested and have their correct
+joint law. This useful property follows directly from bijectivity. We do not
+claim that separately refilling reservoirs after shrinkage preserves that
+nested joint law; such a multi-size extension requires a coordinated refill.
+
+\section{Reference implementation and verification}\label{sec:verification}
+
+The accompanying Python code implements the same immutable arena, exact
+interning, bridge compilation, rank mapping, complement selection, and both
+population-size cases. It has no runtime dependencies beyond the standard
+library. It returns the new root, exact deletion/insertion lists, and counters
+for traversal, allocation, dictionary probes, and random choices. Bounds
+count the core operation; the optional diagnostic validity checks and
+materialization helpers are reported separately.
+
+The growth sampler computes integer combinatorial weights, chooses an exact
+integer ticket, and locates its weight interval. This deliberately simple
+backend makes the distribution auditable while exposing its cost. It is
+not an implementation of a constant-time hypergeometric oracle. Equal-size
+and shrinking transitions do not invoke it.
+
+\input{verification_results.tex}
+
+\section{Limitations and further research questions}\label{sec:further}
+
+The design is useful within a definite model. Keys occupy one fixed ordered
+integer universe; all compared handles use one arena. The sample size is
+fixed and feasible in both populations. Exact uniform subsets are supported;
+arbitrary unequal record weights are not. Content with many alternating
+difference runs can force a large bridge even when its update history is
+short. The hash table introduces expected, rather than deterministic
+worst-case, interning time. General growth includes its explicitly charged
+sampler cost, and the reference growth backend is not intended for enormous
+combinatorial parameters. No claim is made about CPU speed relative to a
+production B-tree sampler or about universal optimal update complexity.
+
+Several research questions follow directly from these boundaries.
+\begin{enumerate}
+\item \textbf{An exact fast growth backend.} Can the reference sampler be
+replaced by a random-bit algorithm whose expected cost is controlled by the
+number of actual evictions, with a complete bit-complexity proof and no
+unbounded-real arithmetic assumption?
+\item \textbf{Fragmented differences.} Can an additional sample/population
+intersection index avoid the run-dependent frontier when the semantic
+difference is highly fragmented, while retaining cheap arbitrary population
+updates and full persistence?
+\item \textbf{Weighted fixed-size designs.} Which weighted-without-replacement
+families admit a similarly compact rank transport and optimal retention?
+The product-law argument behind independent weighted samples does not answer
+this question.
+\item \textbf{Multiple sample sizes and strata.} Equal-size population
+transport preserves nested reservoirs. A common refill mechanism for
+shrinking populations could maintain an entire nested family. Independent
+strata are straightforward individually; changes of stratum membership
+require a joint law and explicit work bounds.
+\item \textbf{Reducing logarithmic work.} Batch path copying or dynamic
+fusion nodes may reduce the $KL$ term when many sampled keys move together.
+The relevant comparison must include both bridge discovery and exact output
+production.
+\item \textbf{A Durable7 implementation.} A production port should specify
+arena ownership, safe reclamation, cross-language random-integer semantics,
+serialized root identity, and operation-count parity. The research code is
+an executable reference, not a claim that this nine-language integration is
+complete.
+\end{enumerate}
+
+\appendix
+\section{Exact combinatorial generation for the growth reference}
+
+The supported values of $J$ in~\eqref{eq:HG} are
+\[
+ j_{\min}=\max(0,s-a),\qquad j_{\max}=\min(s,d).
+\]
+Here $s\leq a$, so $j_{\min}=0$, but the standalone sampler may support the
+general case. Define integer weights
+$w_j=\binom dj\binom a{s-j}$. Vandermonde's identity gives
+$\sum_jw_j=\binom bs$. A uniform integer in
+$\{0,\ldots,\binom bs-1\}$ falls into the consecutive weight interval for
+$j$ with precisely the required probability. Implementations may compute the
+weights directly or use the exact ratio
+\[
+ \frac{w_{j+1}}{w_j}
+ =\frac{(d-j)(s-j)}{(j+1)(a-s+j+1)}.
+\]
+The numerator/divisor must be handled with exact integer arithmetic, with the
+division taken only after the complete product is formed. Put
+$t=\min(s,b-s)$. For $t\geq1$, the denominator has
+$\Theta(t\log(b/t)+t)$ bits; when $t=0$ the distribution is deterministic.
+The recurrence's product intermediates have
+$O(\log\binom bs+\log b)$ bits. A uniform ticket can require
+$\Theta(1+\log\binom bs)$ expected random bits. These costs belong to
+$T_{\rm HG}$ and are not
+hidden inside a word operation. The exact small-state tests check this
+backend by enumerating tickets as well as by checking its weight sum.
+
+\section{Reproduction and claim boundaries}
+
+The archive contains the paper source and compiled PDF, the reference module,
+verification and experiment scripts, raw result files, figure-generation code,
+source provenance, and a build command. The README gives the precise commands.
+The computational checks validate finite instances and implementation
+invariants; the proofs establish the unbounded statements. Neither replaces
+the other, and the package does not contain a Lean or Rocq formalization.
+
+All source reviews were read-only. The repository provenance records observed
+commit or blob identifiers so later repository changes can be distinguished
+from the material reviewed. The proposed novelty is the explicit persistent
+bulk interface and proved representation-sensitive bounds. The related-work
+review found classical optimal coordination, sophisticated reservoir methods,
+and hash-consed persistent representations; it did not establish an exhaustive
+priority claim for their exact combination.
+
+\begin{thebibliography}{99}
+\bibitem{mach2006}
+L. Mach, P. T. Reiss, and I. \c{S}chiopu-Kratina.
+Optimizing the Expected Overlap of Survey Samples via the Northwest Corner
+Rule. \emph{Journal of the American Statistical Association},
+101(476):1671--1679, 2006.
+\href{https://doi.org/10.1198/016214506000000320}{doi:10.1198/016214506000000320}.
+
+\bibitem{mach2005}
+L. Mach, P. T. Reiss, and I. \c{S}chiopu-Kratina.
+\emph{The Use of the Transportation Problem in Coordinating the Selection
+of Samples for Business Surveys}. Statistics Canada, HSMD-2005-006E, 2005.
+\href{https://publications.gc.ca/collections/collection_2017/statcan/11-613/CS11-619-2005-6-eng.pdf}{Open working paper}.
+
+\bibitem{gemulla}
+R. Gemulla, W. Lehner, and P. J. Haas.
+Maintaining bounded-size sample synopses of evolving datasets.
+\emph{The VLDB Journal}, 17:173--201, 2008; online 2007.
+\href{https://doi.org/10.1007/s00778-007-0065-y}{doi:10.1007/s00778-007-0065-y}.
+
+\bibitem{vitter1987}
+J. S. Vitter.
+An Efficient Algorithm for Sequential Random Sampling.
+\emph{ACM Transactions on Mathematical Software}, 13(1):58--67, 1987.
+\href{https://doi.org/10.1145/23002.23003}{doi:10.1145/23002.23003}.
+
+\bibitem{parallel2022}
+L. H\"ubschle-Schneider and P. Sanders.
+Parallel Weighted Random Sampling.
+\emph{ACM Transactions on Mathematical Software}, 48(3), article 29, 2022.
+\href{https://doi.org/10.1145/3549934}{doi:10.1145/3549934}.
+
+\bibitem{hashcons}
+J.-C. Filli\^atre and S. Conchon.
+Type-Safe Modular Hash-Consing.
+\emph{Proceedings of the 2006 ACM SIGPLAN Workshop on ML}, 2006.
+\href{https://usr.lmf.cnrs.fr/~jcf/publis/hash-consing2.pdf}{Author manuscript}.
+
+\bibitem{kachit1985}
+V. Kachitvichyanukul and B. W. Schmeiser.
+Computer Generation of Hypergeometric Random Variates.
+\emph{Journal of Statistical Computation and Simulation}, 22(2):127--145, 1985.
+\href{https://doi.org/10.1080/00949658508810839}{doi:10.1080/00949658508810839}.
+
+\bibitem{rhyper}
+R Core Team. \emph{The Hypergeometric Distribution}, R \code{stats}
+documentation. Accessed December 3, 2026.
+\href{https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Hypergeometric.html}{Online reference}.
+
+\bibitem{durable7}
+V. Reshetnikov. \emph{Durable7}: repository, data-structure catalog, and
+Python source. Reviewed December 3, 2026, observed commit
+\code{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}.
+\url{https://github.com/VladimirReshetnikov/Durable7}.
+
+\bibitem{designs}
+V. Reshetnikov. \emph{ProveIt: Data Structure Designs}, repository catalog.
+Reviewed December 3, 2026. Observed catalog blob
+\code{184b2122d1429522cf1a598d6f776be763b2c2aa}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}.
+
+\bibitem{scalesample}
+\emph{ScaleSampleTree: Persistent Key-Ordered Weighted Sampling}.
+Research proposal in ProveIt, December 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/persistent-distributions/scale_sample_tree/paper/scale_sample_tree_paper.tex}{Paper source}.
+
+\bibitem{ratiobridge}
+\emph{RatioBridge: Edit-Sensitive Comparison and Maximal Coupling of
+Persistent Discrete Distributions}. Research draft in ProveIt,
+December 3, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/persistent-distributions/RatioBridge_2026-12-03/paper/ratio_bridge.tex}{Paper source}.
+
+\bibitem{refreshtree}
+\emph{RefreshTree: Drift-Sensitive Maintenance of Independent Sample Pools}.
+Research draft in ProveIt, December 3, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/persistent-distributions/RefreshTree_research_2026-12-03/paper/refreshtree.tex}{Paper source}.
+\end{thebibliography}
+\end{document}
