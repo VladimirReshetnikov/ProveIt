@@ -27,7 +27,7 @@ open GaussianRationalQuadratureDifference (differenceBody difference_body_at fin
 open GaussianRationalReciprocal (bound_congr bounded_negative)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalSumSegments (subst_segment)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left qmul_zero_right
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left qmul_zero_right qsub_congr
   qzero_add qzero_canonical)
 open GaussianReciprocalSquareInterval (scaledRowsBoundedOn scaled_tail_bound_on)
 open GaussianReciprocalHorner (qadd_zero_right qmul_associative)
@@ -156,6 +156,26 @@ private theorem scalar_row_error_at (p s y h S H U Z A D i : PTm n)
     subst_rampNumerator,PTm.subst_mul,PTm.subst_succ,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at step
   exact .impE step hi
 
+/-- Weight a single scalar error by the actual successor-indexed prime-power coefficient. -/
+private theorem prime_power_successor_error (p s y h q o S H U Z A D i : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hD : Γ ⊢[PRAAx] le one D) (hi : Γ ⊢[PRAAx] lt i (dyadic (shell s)))
+    (rows : Γ ⊢[PRAAx] scalarRowErrors p s y h S H U Z A D) :
+    Γ ⊢[PRAAx] bounded
+      (inst2 (differenceBody RetainedRightPerronSeparation.coefficientBody targetBody) i
+        (pairT (perronData p s y h q o S H U) (targetData Z s y h q o)))
+      ((num 65*binaryLength (dyadic (shell s)))*A) (num 64*(D*(succ i*succ i))) := by
+  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
+  have hN : Γ ⊢[PRAAx] le one (succ i) := Common.one_le_succ i
+  have coeff := coefficient_bound q o (charClock s) (clock s) (succ i)
+    (dyadic (shell s)) hq ho (le_add_left _ _) hi
+  have scaled := distance_mul_left h64 (positive_product _ _ hD (positive_product _ _ hN hN))
+    (bounded_negative _ _ _ h64 coeff) (scalar_row_error_at p s y h S H U Z A D i rows hi)
+  have read := (difference_body_at (Γ := Γ) RetainedRightPerronSeparation.coefficientBody targetBody i
+    (perronData p s y h q o S H U) (targetData Z s y h q o)).eqTrans
+    (qsub_congr (perron_summand_at p s y h q o S H U i) (target_at Z s y h q o i))
+  exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) scaled
+
 /-- Pass from scalar inversion to the actual sampled smoothed character sum.
 Summing the inverse-square errors costs one reciprocal-square tail, with
 the coefficient logarithm bound at the literal Euler cutoff. -/
@@ -190,27 +210,16 @@ theorem prime_power_perron_average_error (p s y h q o S H U Z A D : PTm n)
         using Xeq.shift.wk
     have hi : Δ ⊢[PRAAx] lt (succ i) (dyadic (shell (sh s))) :=
       lt_congr (.eqRefl _) len.eqSymm (Order.succ_le_succ Prf.hyp0)
-    have q' : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
-    have o' : Δ ⊢[PRAAx] lt (sh o) (count (sh q)) := by
+    have ho' : Δ ⊢[PRAAx] lt (sh o) (count (sh q)) := by
       simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,subst_count] using ho.shift.wk
-    have ds : Δ ⊢[PRAAx] scalarRowErrors (sh p) (sh s) (sh y) (sh h) (sh S) (sh H) (sh U) (sh Z) (sh A) (sh D) := by
+    have rows' : Δ ⊢[PRAAx] scalarRowErrors (sh p) (sh s) (sh y) (sh h) (sh S) (sh H) (sh U) (sh Z) (sh A) (sh D) := by
       simpa only [Δ,sh,Fm.shift,Syn.shift,subst_scalarRowErrors] using rows.shift.wk
-    have hc : Δ ⊢[PRAAx] le (num 552) (charClock (sh s)) := le_add_left _ _
-    have coeff := coefficient_bound (sh q) (sh o) (charClock (sh s)) (clock (sh s)) N
-      (dyadic (shell (sh s))) q' o' hc hi
-    have h64' : Δ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
-    have hd : Δ ⊢[PRAAx] le one (sh D) := (Order.shift_one_le hD).wk
-    have scaled := distance_mul_left h64' (positive_product _ _ hd (positive_product _ _
-      (Common.one_le_succ _) (Common.one_le_succ _))) (bounded_negative _ _ _ h64' coeff)
-      (scalar_row_error_at (sh p) (sh s) (sh y) (sh h) (sh S) (sh H) (sh U) (sh Z) (sh A) (sh D) (succ i) ds hi)
-    have atRow := (difference_body_at (Γ := Δ) f targetBody (succ i)
-      (perronData (sh p) (sh s) (sh y) (sh h) (sh q) (sh o) (sh S) (sh H) (sh U))
-      (targetData (sh Z) (sh s) (sh y) (sh h) (sh q) (sh o))).eqTrans
-      (GaussianRationalSyntheticDivision.qsub_congr (perron_summand_at _ _ _ _ _ _ _ _ _ (succ i))
-        (target_at _ _ _ _ _ _ _))
-    have final := bound_congr atRow.eqSymm (.eqRefl _)
+    have error := prime_power_successor_error
+      (sh p) (sh s) (sh y) (sh h) (sh q) (sh o) (sh S) (sh H) (sh U) (sh Z) (sh A) (sh D) (succ i)
+      (Order.shift_one_le hq).wk ho' (Order.shift_one_le hD).wk hi rows'
+    have final := bound_congr (.eqRefl _) (.eqRefl _)
       (by dsimp only [N]; ipra_ring :
-        Δ ⊢[PRAAx] num 64*(sh D*(N*N)) ≐ (num 64*sh D)*(succ (one+i)*succ (one+i))) scaled
+        Δ ⊢[PRAAx] num 64*(sh D*(N*N)) ≐ (num 64*sh D)*(succ (one+i)*succ (one+i))) error
     simpa only [Δ,i,sh,N,B,E,X,x,F,G,t,scaledRowsBoundedOn,Syn.shift,inst2_shiftBody,subst_pairT,
       subst_perronData,subst_targetData,subst_dyadic,subst_shell,GaussianRootSchedule.subst_binaryLength,
       PTm.subst_mul,PTm.subst_num,one,PTm.subst_succ,PTm.subst_zero] using final
@@ -219,7 +228,7 @@ theorem prime_power_perron_average_error (p s y h q o S H U Z A D : PTm n)
       ((negative_as_minusOne qzero).eqTrans (qmul_zero_right _))
   have zeroRow : Γ ⊢[PRAAx] inst2 t zero x ≐ qzero :=
     (difference_body_at f targetBody zero F G).eqTrans
-      ((GaussianRationalSyntheticDivision.qsub_congr
+      ((qsub_congr
         ((perron_summand_at p s y h q o S H U zero).eqTrans
           ((qmul_congr zeroCoeff (.eqRefl _)).eqTrans (qmul_zero_left _)))
         ((target_at Z s y h q o zero).eqTrans
@@ -228,7 +237,7 @@ theorem prime_power_perron_average_error (p s y h q o S H U Z A D : PTm n)
   have drop := (sum_index_congr t Xeq (.eqRefl x)).eqTrans ((sum_shift_first t L x).eqTrans
     ((qadd_congr zeroRow (.eqRefl _)).eqTrans (qzero_add _ (sum_canonical _ _ _))))
   have target := (finite_sum_difference f targetBody X F G).eqTrans
-    (GaussianRationalSyntheticDivision.qsub_congr (.eqRefl _) (normalized_average_eq Z s y h q o hh hX))
+    (qsub_congr (.eqRefl _) (normalized_average_eq Z s y h q o hh hX))
   exact bound_congr (drop.eqSymm.eqTrans target) (.eqRefl _) (Common.mul_one_right E)
     (scaled_tail_bound_on (shiftBody t) one L (B*A) E x (le_refl one) hE range)
 
