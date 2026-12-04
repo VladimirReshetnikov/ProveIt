@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronNumeratorApprox
 open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (code scale oneCode eval_re_code eval_im_code)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents radius_bounded radius_one)
 open GaussianDeterminantSignTransport (negative_involution)
 open GaussianFactorBudget (power_positive)
@@ -21,7 +21,8 @@ open GaussianNamedNaturalScale (natural_point_bound)
 open GaussianRationalExponentialTail (scalarPrefix)
 open GaussianRationalFiniteSum (sum_canonical)
 open GaussianInverseBinomialRows (negative_congr)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric norm_from_distance_same)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_den distance_symmetric
+  norm_from_distance_same)
 open GaussianRationalHorner (canonical_unique evaluate ofGaussian_canonical ofGaussian_represents
   qadd qadd_canonical qadd_represents qmul positive_product represents_congr represents_rescale zero_represents)
 open GaussianRationalMetric (bounded distanceBounded qnegative qnegative_canonical qsub)
@@ -132,8 +133,7 @@ private theorem phase_displacement_bounds (S H j : PTm n)
   have cutBound : Γ ⊢[PRAAx] bounded (qnegative z) (H+two) one :=
     bounded_negative z (H+two) one (le_refl one) total
   have eulerBound : Γ ⊢[PRAAx] bounded w (H+two) one :=
-    bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one)
-      (le_congr (Common.mul_one_right _).eqSymm (Common.mul_one_right _).eqSymm (le_add_right H two)) lim
+    bounded_radius_mono_one (le_add_right H two) lim
   exact .andI
     (bound_congr (phase_displacements S H j hS).andE₁.eqSymm (.eqRefl (H+two)) (.eqRefl one) cutBound)
     (bound_congr (euler_displacement S j (S*H) hS).eqSymm (.eqRefl (H+two)) (.eqRefl one) eulerBound)
@@ -186,12 +186,10 @@ theorem right_numerator_approximation_at_radius (p kB kN B N S H j G V : PTm n)
     le_trans (Common.one_le_succ p) (le_add_right _ _)
   have shifts := phase_displacements S H j hS
   have disk := phase_displacement_bounds S H j hS hj
-  have enlarge {x : PTm n} (h : Γ ⊢[PRAAx] bounded x (H+two) one) :
-      Γ ⊢[PRAAx] bounded x V one :=
-    bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one)
-      (le_congr (Common.mul_one_right _).eqSymm (Common.mul_one_right _).eqSymm hV) h
-  have clockB := phase_against_common_anchor p kB B two (S*H) j S G V hB hS hBG hpB (enlarge disk.andE₁)
-  have clockN := phase_against_common_anchor p kN N zero j (S*H) S G V hN hS hNG hpN (enlarge disk.andE₂)
+  have clockB := phase_against_common_anchor p kB B two (S*H) j S G V hB hS hBG hpB
+    (bounded_radius_mono_one hV disk.andE₁)
+  have clockN := phase_against_common_anchor p kN N zero j (S*H) S G V hN hS hNG hpN
+    (bounded_radius_mono_one hV disk.andE₂)
   have reindex (N A : PTm n) {x y : PTm n} (eq : Γ ⊢[PRAAx] x ≐ y) :
       Γ ⊢[PRAAx] commonRow r M N A x ≐ commonRow r M N A y := by
     exact qmul_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_index_congr
@@ -202,15 +200,10 @@ theorem right_numerator_approximation_at_radius (p kB kN B N S H j G V : PTm n)
     distance_congr (.eqRefl _) (reindex N zero shifts.andE₂) (.eqRefl _) (.eqRefl _) clockN
   have aBound := ComplexPhaseMagnitude.sample_bound_three kB B (S*H) j S (.andI hB hS)
   have uBound := ComplexPhaseMagnitude.sample_bound_three kN N j (S*H) S (.andI hN hS)
-  have lifted : Γ ⊢[PRAAx] bounded a (num 3*unit p) (unit p) :=
-    bounded_radius_mono _ _ _ _ _ (le_refl one) hp
-      (le_congr (.eqRefl _) (Common.mul_one_right _).eqSymm (le_refl _)) aBound
+  have nearB := distance_radius_mono_den (le_refl one) hp (distance_symmetric _ _ _ _ hp da)
   have bBound : Γ ⊢[PRAAx] bounded b (num 19) one :=
-    bounded_radius_mono _ _ _ _ _ hp (le_refl one) (by
-      have e := le_congr (Common.mul_one_right (num 16)) (.eqRefl _) (mul_le_mul_left (num 16) hp)
-      exact le_congr (Common.mul_one_right _).eqSymm (by ipra_ring)
-        (Common.add_le_add e (le_refl (num 3*unit p))))
-      (norm_from_distance_same hp (distance_symmetric _ _ _ _ hp da) lifted)
+    bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
+      (norm_from_distance_same (le_refl one) nearB aBound)
   have factor : Γ ⊢[PRAAx] bounded W C P := bound_congr (.eqRefl _) (Common.mul_one_right C) (.eqRefl _)
     (bounded_product_one_left hP (natural_point_bound C) (radius_bounded one P hP))
   have err := distance_mul_left hP hp factor

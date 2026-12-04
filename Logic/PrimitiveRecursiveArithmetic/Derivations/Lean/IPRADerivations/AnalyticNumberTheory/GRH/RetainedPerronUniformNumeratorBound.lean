@@ -18,7 +18,8 @@ open GaussianExponentialReference (recode_fixed)
 open GaussianFactorBudget (power_positive)
 open GaussianFastValueCut (exponent)
 open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus multiply_at product_distance)
-open GaussianRationalDistanceOrder (distance_congr norm_from_distance_same reversed_difference)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_den norm_from_distance_same
+  reversed_difference)
 open GaussianRationalHorner (canonical evaluate qadd qmul qzero qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded qnegative qnegative_canonical qsub qsub_canonical)
 open GaussianRationalNaturalScale (naturalPoint natScale_as_product)
@@ -51,18 +52,6 @@ private theorem reverse_shift (z a : PTm n) :
     (qadd_congr (reversed_difference z a) (zero_minus a).eqSymm).eqTrans
       (qadd_commutative (qsub a z) (qsub qzero a))
   exact r.eqTrans ((difference_chain qzero a z).eqTrans (zero_minus z))
-
-private theorem finite_factor_bound {p q v S : PTm n}
-    (h : Γ ⊢[PRAAx] distanceBounded q v (num 6) (unit p))
-    (b : Γ ⊢[PRAAx] bounded v S one) : Γ ⊢[PRAAx] bounded q (S+num 6) one := by
-  have hp := unit_positive (Γ := Γ) p
-  have lift : Γ ⊢[PRAAx] bounded v (S*unit p) (unit p) :=
-    bounded_radius_mono _ _ _ _ _ (le_refl one) hp
-      (le_congr (.eqRefl _) (Common.mul_one_right _).eqSymm (le_refl _)) b
-  have e := le_congr (Common.mul_one_right (num 6)) (.eqRefl _) (mul_le_mul_left (num 6) hp)
-  exact bounded_radius_mono _ _ _ _ _ hp (le_refl one)
-    (le_congr (Common.mul_one_right _).eqSymm (by ipra_ring) (Common.add_le_add e (le_refl (S*unit p))))
-    (norm_from_distance_same hp h lift)
 
 /-- The polynomial observation precision depends on the log bound and
 the radius of the rectangle. It is independent of the refined grid. -/
@@ -117,7 +106,9 @@ theorem numerator_bound_at (p B N G V z : PTm n) (left : Bool)
   have hA : Γ ⊢[PRAAx] bounded a L one :=
     harmonic_power_sample_bound k B (qnegative w) G V hB hBG negW
   have hG' : Γ ⊢[PRAAx] bounded g (L+num 6) one :=
-    finite_factor_bound dg (harmonic_power_sample_bound k N w G V hN hNG hw)
+    bound_congr (.eqRefl _) (add_comm (num 6) L) (.eqRefl _)
+      (norm_from_distance_same (le_refl one)
+        (distance_radius_mono_den (le_refl one) hU dg) (harmonic_power_sample_bound k N w G V hN hNG hw))
   have near := product_distance f a g b (num 6) (num 6) U (L+num 6) L hU df dg hG' hA
   have read : Γ ⊢[PRAAx] ap2 (multiplyF nameF nameF) p (multiplyData nameF nameF X Y) ≐ qmul a b :=
     (multiply_at nameF nameF X Y p).eqTrans (recode_fixed _ (qmul_canonical a b))

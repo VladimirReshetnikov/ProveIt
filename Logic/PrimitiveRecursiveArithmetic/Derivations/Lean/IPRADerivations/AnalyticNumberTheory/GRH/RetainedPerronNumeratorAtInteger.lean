@@ -12,16 +12,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronNumeratorAtInte
 open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (oneCode scale)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
 open GaussianDeterminantSignTransport (negative_involution)
 open GaussianNameArithmetic (product_distance)
 open GaussianNamedNaturalScale (natural_point_bound)
-open GaussianRationalDistanceOrder (distance_congr norm_from_distance_same)
-open GaussianRationalFiniteSum (sum_index_congr)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_den norm_from_distance_same)
 open GaussianRationalHorner (canonical evaluate ofGaussian_canonical qadd qmul)
 open GaussianRationalMetric (bounded distanceBounded qnegative qnegative_canonical qsub)
 open GaussianRationalNaturalScale (naturalPoint natural_point_add natScale_as_product)
-open GaussianRationalPolynomialExponential (scalarBody)
 open GaussianRationalPowerDifference (bounded_sum_same)
 open GaussianRationalReciprocal (bound_congr bounded_negative bounded_product_one)
 open GaussianRationalRoundedPower (distance_mul_left_one)
@@ -31,31 +29,10 @@ open RawCharacterNamedAnchorExponential (anchor_exponential inversePower)
 open RawCharacterNamedNegativeAnchor (negative_anchor_exponential)
 open RawCharacterTaylorMeshRetiming (inverse_power_bound)
 open RetainedKernelNumeratorPolynomial (mesh degreeCount)
-open RetainedPerronCommonPowerAtRadius (common_power_against_constant)
+open RetainedPerronCommonPowerAtRadius (common_power_against_constant common_row_argument_congr)
 open RetainedPerronNumeratorPolynomial (numeratorBuffer numerator_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem row_argument_congr (j M N A : PTm n) {x y : PTm n} (e : Γ ⊢[PRAAx] x ≐ y) :
-    Γ ⊢[PRAAx] commonRow j M N A x ≐ commonRow j M N A y :=
-  qmul_congr (.eqRefl _) (sum_index_congr scalarBody (.eqRefl M) (qmul_congr (.eqRefl _) e))
-
-private theorem enlarge {z a V : PTm n}
-    (ha : Γ ⊢[PRAAx] le a V) (h : Γ ⊢[PRAAx] bounded z a one) : Γ ⊢[PRAAx] bounded z V one :=
-  bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one)
-    (le_congr (Common.mul_one_right _).eqSymm (Common.mul_one_right _).eqSymm ha) h
-
-private theorem bound_of_constant_error {z w p D : PTm n}
-    (h : Γ ⊢[PRAAx] distanceBounded z w (num 4) (unit p)) (hw : Γ ⊢[PRAAx] bounded w D one) :
-    Γ ⊢[PRAAx] bounded z (D+num 4) one := by
-  have hp := unit_positive (Γ := Γ) p
-  have lift : Γ ⊢[PRAAx] bounded w (D*unit p) (unit p) :=
-    bounded_radius_mono _ _ _ _ _ (le_refl one) hp
-      (le_congr (.eqRefl _) (Common.mul_one_right _).eqSymm (le_refl _)) hw
-  have t := norm_from_distance_same hp h lift
-  have e := le_congr (Common.mul_one_right (num 4)) (.eqRefl _) (mul_le_mul_left (num 4) hp)
-  exact bounded_radius_mono _ _ _ _ _ hp (le_refl one)
-    (le_congr (Common.mul_one_right _).eqSymm (by ipra_ring) (Common.add_le_add e (le_refl (D*unit p)))) t
 
 /-- The two factor comparisons use exactly the common numerator buffer
 used on the physical right edge and on both closing contours. -/
@@ -86,9 +63,9 @@ theorem numerator_at_nonpositive_integer (p B N a G V : PTm n)
     (qsub_congr plus.eqSymm (.eqRefl t)).eqTrans (qadd_sub_cancel t x cx)
   have positiveDisk : Γ ⊢[PRAAx] bounded (qsub w t) V one :=
     bound_congr shift.eqSymm (.eqRefl V) (.eqRefl one)
-      (enlarge (le_trans (le_add_right a two) hV) (natural_point_bound a))
+      (bounded_radius_mono_one (le_trans (le_add_right a two) hV) (natural_point_bound a))
   have negativeDisk : Γ ⊢[PRAAx] bounded (qsub z t) V one :=
-    enlarge hV (bounded_sum_same z (qnegative t) a two one (le_refl one)
+    bounded_radius_mono_one hV (bounded_sum_same z (qnegative t) a two one (le_refl one)
       (bounded_negative x a one (le_refl one) (natural_point_bound a))
       (bounded_negative t two one (le_refl one) (natural_point_bound two)))
   have pos := common_power_against_constant p B two w G V (inversePower (two+a) B)
@@ -98,7 +75,7 @@ theorem numerator_at_nonpositive_integer (p B N a G V : PTm n)
       negativeDisk (negative_anchor_exponential N a hN)
   have align : Γ ⊢[PRAAx] qsub w t ≐ qnegative z := shift.eqTrans (negative_involution x cx).eqSymm
   have powerError : Γ ⊢[PRAAx] distanceBounded f (inversePower (two+a) B) (num 4) (unit p) :=
-    distance_congr (row_argument_congr j M B two align) (.eqRefl _) (.eqRefl _) (.eqRefl _) pos
+    distance_congr (common_row_argument_congr j M B two align) (.eqRefl _) (.eqRefl _) (.eqRefl _) pos
   have hp := unit_positive (Γ := Γ) p
   have distanceQ : Γ ⊢[PRAAx] distanceBounded q b (num 4*C) (unit p) :=
     distance_congr (.eqRefl _) (.eqRefl _) (mul_comm C (num 4)) (.eqRefl _)
@@ -107,7 +84,9 @@ theorem numerator_at_nonpositive_integer (p B N a G V : PTm n)
     bound_congr (.eqRefl _) (Common.mul_one_right C) (.eqRefl _)
       (bounded_product_one (natural_point_bound C) (inverse_power_bound (two+a) B hB))
   have uBound : Γ ⊢[PRAAx] bounded u (D+num 4) one :=
-    bound_of_constant_error neg (natural_point_bound D)
+    bound_congr (.eqRefl _) (add_comm (num 4) D) (.eqRefl _)
+      (norm_from_distance_same (le_refl one)
+        (distance_radius_mono_den (le_refl one) hp neg) (natural_point_bound D))
   have hM : Γ ⊢[PRAAx] le one M := le_trans (Common.one_le_succ p) (le_add_right _ _)
   have read : Γ ⊢[PRAAx] evaluate (numeratorBuffer j M B N) z ≐ qmul q u :=
     (numerator_at j M B N z hM).eqTrans (qmul_congr (natScale_as_product C f) (.eqRefl u))
