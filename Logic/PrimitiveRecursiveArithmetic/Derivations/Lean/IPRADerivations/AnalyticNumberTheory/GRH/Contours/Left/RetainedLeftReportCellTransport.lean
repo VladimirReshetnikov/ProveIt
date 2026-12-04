@@ -272,6 +272,31 @@ theorem actual_left_report_cell (J R N a b A j : PTm n) (top : Bool)
   exact .andI ht (.andI div.andE₂ (distance_radius_mono _ _ _ _ one Q hS hQ
     (le_congr (.eqRefl _) (by dsimp only [S,F,meshDenominator]; ipra_ring) (le_refl (F*Q))) row))
 
+/-- Transfer the original real clearance to the literal refined query for
+each live returned root. -/
+theorem actual_left_pole_lower (J R N a b A j k : PTm n)
+    (hA : Γ ⊢[PRAAx] le one A) (hN : Γ ⊢[PRAAx] le one N)
+    (hj : Γ ⊢[PRAAx] lt j (two*(A*heightNumerator J N (reportHeightDivisions R) b)))
+    (hk : Γ ⊢[PRAAx] lt k (length R))
+    (guard : let Q := reportHeightDivisions R
+      Γ ⊢[PRAAx] realGuard R J (leftNumerator N Q a) (meshDenominator N Q) one (safetyDenominator R)) :
+    let Q := reportHeightDivisions R
+    let S := A*meshDenominator N Q
+    let L := A*leftNumerator N Q a
+    let U := A*heightNumerator J N Q b
+    Γ ⊢[PRAAx] lower (qsub (entry (queryRows J S L U) j) (entry R k)) one (safetyDenominator R) := by
+  intro Q S L U
+  let Rₖ := entry R k
+  let S₀ := meshDenominator N Q
+  let L₀ := leftNumerator N Q a
+  let G := safetyDenominator R
+  have hS₀ : Γ ⊢[PRAAx] le one S₀ :=
+    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) hN) (height_mesh_positive R)
+  have hS : Γ ⊢[PRAAx] le one S := positive_product _ _ hA hS₀
+  have cleared := real_guard_at R J L₀ S₀ one G k guard hk
+  exact lower_congr (qsub_congr (query_lookup J S L U j hj).eqSymm (.eqRefl Rₖ)) (.eqRefl _) (.eqRefl _)
+    (factor_real_lower J L S j U Rₖ one G hS (safety_positive R) (scale_real_gap J L₀ S₀ Rₖ A one G cleared))
+
 /-- The cleared left mark makes the literal rounded pole cost at each
 fine row at most its report-node cost plus one. The same clearance
 pays both denominators. -/
@@ -310,13 +335,10 @@ theorem actual_left_pole_cost_le_report (J R N a b A j k : PTm n) (top : Bool)
   have hG := safety_positive (Γ := Γ) R
   have hW : Γ ⊢[PRAAx] le one W := Common.one_le_succ _
   have hS₀ : Γ ⊢[PRAAx] le one S₀ := positive_product _ _ (positive_product _ _ eight hN) hQ
-  have hS : Γ ⊢[PRAAx] le one S := positive_product _ _ hA hS₀
   have cleared := real_guard_at R J L₀ S₀ one G k guard hk
   have lowC : Γ ⊢[PRAAx] lower (qsub C r) one G :=
     factor_real_lower J L₀ S₀ (if top then o else zero) (if top then zero else o) r one G hS₀ hG cleared
-  have lowF : Γ ⊢[PRAAx] lower f one G :=
-    lower_congr (qsub_congr (query_lookup J S L U j hj).eqSymm (.eqRefl _)) (.eqRefl _) (.eqRefl _)
-      (factor_real_lower J L S j U r one G hS hG (scale_real_gap J L₀ S₀ r A one G cleared))
+  have lowF := actual_left_pole_lower J R N a b A j k hA hN hj hk guard
   have cell := actual_left_report_cell J R N a b A j top hA hN hb hj side
   have close : Γ ⊢[PRAAx] distanceBounded f (qsub C r) one Q :=
     bound_congr (sum_difference_cancel_right V C (qnegative r)).eqSymm (.eqRefl _) (.eqRefl _) cell.andE₂.andE₂

@@ -1048,6 +1048,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftReport
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftReportRowSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftWeightedLocalRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftWeightedReportBudget
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftKernelBinBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftPoleBoxCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinDiskCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinDiskFactorization

@@ -52,13 +52,14 @@ private theorem positive_h (h : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
   point_real_lower h one zero zero one one (le_refl one) (le_refl one)
     (le_congr (one_mul _).eqSymm (one_mul _).eqSymm hh)
 
-/-- Exact partial fractions at the original physical kernel coordinate. -/
-theorem reciprocal_partial_fractions (h x S a b : PTm n)
+/-- Factor the actual inverse denominator into the inverses of its three
+positive-norm factors at the original query. -/
+theorem reciprocal_kernel_product (h x S a b : PTm n)
     (hh : Γ ⊢[PRAAx] le one h) (hS : Γ ⊢[PRAAx] le one S)
     (hx : Γ ⊢[PRAAx] le S (num 4*x)) :
     Γ ⊢[PRAAx] reciprocal (kernelDenominator h x S a b) ≐
       qmul (reciprocal (point h one zero zero))
-        (qsub (reciprocal (point x S a b)) (reciprocal (point (x+S) S a b))) := by
+        (qmul (reciprocal (point x S a b)) (reciprocal (point (x+S) S a b))) := by
   let z := point x S a b
   let w := point (x+S) S a b
   let u := point h one zero zero
@@ -67,10 +68,6 @@ theorem reciprocal_partial_fractions (h x S a b : PTm n)
   let T := reciprocal w
   let D := kernelDenominator h x S a b
   let I := qmul H (qmul R T)
-  have f := point_plus_one x S a b hS
-  have gap : Γ ⊢[PRAAx] qsub w z ≐ qone :=
-    (qsub_congr (f.eqTrans (qadd_commutative z qone)) (.eqRefl _)).eqTrans
-      (qsub_add_cancel qone z qone_canonical)
   have four : Γ ⊢[PRAAx] le one (num 4) := Common.one_le_succ (num 3)
   have hz := lower_abscissa x S a b hS hx
   have hw := lower_abscissa (x+S) S a b hS (le_trans hx (mul_le_mul_left (num 4) (le_add_right x S)))
@@ -85,12 +82,31 @@ theorem reciprocal_partial_fractions (h x S a b : PTm n)
         ((qmul_congr (.eqRefl _) (qmul_one_right qone qone_canonical)).eqTrans (qmul_one_right qone qone_canonical))))
   have lowerD := RetainedRealKernelPrecision.kernel_denominator_real_lower h x S a b hh hS hx
   have native := reciprocal_identity_of_lower D one (num 4) (le_refl _) four lowerD
-  have exactEq := inverse_unique D (reciprocal D) I (reciprocal_canonical D) (qmul_canonical _ _) native exactInv
+  exact inverse_unique D (reciprocal D) I (reciprocal_canonical D) (qmul_canonical _ _) native exactInv
+
+/-- Exact partial fractions at the original physical kernel coordinate. -/
+theorem reciprocal_partial_fractions (h x S a b : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hS : Γ ⊢[PRAAx] le one S)
+    (hx : Γ ⊢[PRAAx] le S (num 4*x)) :
+    Γ ⊢[PRAAx] reciprocal (kernelDenominator h x S a b) ≐
+      qmul (reciprocal (point h one zero zero))
+        (qsub (reciprocal (point x S a b)) (reciprocal (point (x+S) S a b))) := by
+  let z := point x S a b
+  let w := point (x+S) S a b
+  let R := reciprocal z
+  let T := reciprocal w
+  have f := point_plus_one x S a b hS
+  have gap : Γ ⊢[PRAAx] qsub w z ≐ qone :=
+    (qsub_congr (f.eqTrans (qadd_commutative z qone)) (.eqRefl _)).eqTrans
+      (qsub_add_cancel qone z qone_canonical)
+  have four : Γ ⊢[PRAAx] le one (num 4) := Common.one_le_succ (num 3)
+  have hz := lower_abscissa x S a b hS hx
+  have hw := lower_abscissa (x+S) S a b hS (le_trans hx (mul_le_mul_left (num 4) (le_add_right x S)))
   have decomposed : Γ ⊢[PRAAx] qsub R T ≐ qmul R T :=
     (inverse_difference z w (norm_positive z one (num 4) (le_refl _) four hz)
       (norm_positive w one (num 4) (le_refl _) four hw)).eqTrans
         (qmul_congr ((qmul_congr (.eqRefl R) gap).eqTrans (qmul_one_right R (reciprocal_canonical z))) (.eqRefl _))
-  exact exactEq.eqTrans (qmul_congr (.eqRefl _) decomposed.eqSymm)
+  exact (reciprocal_kernel_product h x S a b hh hS hx).eqTrans (qmul_congr (.eqRefl _) decomposed.eqSymm)
 
 def polynomialInverse (H N h x S a b : PTm n) : PTm n :=
   qmul (reciprocal (point h one zero zero))
