@@ -38,6 +38,25 @@ private theorem subst_productCoordinate {n : ℕ} (σ : Fin k → PTm n) (q T D 
     pairT (subst σ T) (pairT (subst σ A) (pairT (subst σ B) (subst σ l)))
   simp only [subst_pairT]
 
+/-- Two vectors constructed at the same width have equal codes when
+their live entries agree. -/
+theorem packed_vectors_eq_of_entries (D A B : PTm k)
+    (hA : ∃ (f : PTm 2) (x : PTm k), A = sequence f D x)
+    (hB : ∃ (g : PTm 2) (y : PTm k), B = sequence g D y)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
+      entry (Syn.shift A) (var 0) ≐ entry (Syn.shift B) (var 0))) :
+    Γ ⊢[PRAAx] A ≐ B := by
+  obtain ⟨f, x, rfl⟩ := hA
+  obtain ⟨g, y, rfl⟩ := hB
+  refine sequence_congr_bounded f g D x y (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  have live : Δ ⊢[PRAAx] lt (var 0) (Syn.shift D) := Prf.hyp0
+  have atEntry : Δ ⊢[PRAAx] entry (sequence f (Syn.shift D) (Syn.shift x)) (var 0) ≐
+      entry (sequence g (Syn.shift D) (Syn.shift y)) (var 0) := by
+    simpa only [Δ, Syn.shift, subst_sequence] using h.allOpen.wk.impE live
+  exact (sequence_decode f (x := Syn.shift x) live).eqSymm.eqTrans
+    (atEntry.eqTrans (sequence_decode g (x := Syn.shift y) live))
+
 private def vectorData (q T D A B : PTm k) : PTm k := pairT (pairT q T) (pairT D (pairT A B))
 
 ipra_subst vectorData [subst_pairT]
@@ -57,8 +76,9 @@ theorem product_vector_length (q T D A B : PTm k) :
     Γ ⊢[PRAAx] length (productVector q T D A B) ≐ D :=
   sequence_length _ _ _
 
-private theorem vector_body_at (q T D A B l : PTm k) :
-    Γ ⊢[PRAAx] inst2 vectorBody l (vectorData q T D A B) ≐ productCoordinate q T D A B l := by
+theorem product_vector_at (q T D A B l : PTm k) (hl : Γ ⊢[PRAAx] lt l D) :
+    Γ ⊢[PRAAx] entry (productVector q T D A B) l ≐ productCoordinate q T D A B l := by
+  refine (sequence_decode vectorBody hl).eqTrans ?_
   simp only [vectorBody, vectorData, inst2, subst_productCoordinate, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   have qt := fst_pair (Γ := Γ) (pairT q T) (pairT D (pairT A B))
@@ -69,18 +89,13 @@ private theorem vector_body_at (q T D A B l : PTm k) :
       (congrFst rest).eqTrans (fst_pair D (pairT A B)), (congrFst ab).eqTrans (fst_pair A B),
       (congrSnd ab).eqTrans (snd_pair A B), .eqRefl l] using [subst_productCoordinate]
 
-theorem product_vector_at (q T D A B l : PTm k) (hl : Γ ⊢[PRAAx] lt l D) :
-    Γ ⊢[PRAAx] entry (productVector q T D A B) l ≐ productCoordinate q T D A B l :=
-  (sequence_decode vectorBody hl).eqTrans (vector_body_at q T D A B l)
-
 /-- Symmetry of every live slice of the tensor gives commutativity
 of the complete residue product codes. -/
 theorem product_vector_comm (q T D A B : PTm k)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
       symmetricSlice (Syn.shift T) (Syn.shift D) (var 0))) :
     Γ ⊢[PRAAx] productVector q T D A B ≐ productVector q T D B A := by
-  refine sequence_congr_bounded vectorBody vectorBody D (vectorData q T D A B)
-    (vectorData q T D B A) (.allI (.impI ?_))
+  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
   let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
   let q' := Syn.shift q
   let T' := Syn.shift T
@@ -88,10 +103,11 @@ theorem product_vector_comm (q T D A B : PTm k)
   let A' := Syn.shift A
   let B' := Syn.shift B
   let l : PTm (k+1) := var 0
-  have h' : Δ ⊢[PRAAx] symmetricSlice T' D' l := h.allOpen.wk.impE Prf.hyp0
-  have result := (vector_body_at (Γ := Δ) q' T' D' A' B' l).eqTrans
-    ((product_coordinate_comm q' T' D' A' B' l h').eqTrans (vector_body_at q' T' D' B' A' l).eqSymm)
-  simpa only [Δ, q', T', D', A', B', l, Syn.shift, subst_vectorData] using result
+  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
+  have h' := h.allOpen.wk.impE live
+  have result := (product_vector_at q' T' D' A' B' l live).eqTrans
+    ((product_coordinate_comm q' T' D' A' B' l h').eqTrans (product_vector_at q' T' D' B' A' l live).eqSymm)
+  simpa only [Δ, q', T', D', A', B', l, Syn.shift, subst_productVector] using result
 
 /-- Read the literal natural residues in the specified basis of a
 residue algebra. The scalar map has the given finite modulus. -/

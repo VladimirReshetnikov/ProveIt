@@ -13,9 +13,8 @@ supplies the remaining step.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthPivotUnitReading
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MasterCertificate
-  (entry sequence sequence_decode subst_entry subst_sequence)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open HeckeColengthPackedMinor
   (modulus width order unitWord augmentedCell subst_augmentedCell augmented_cell_at
@@ -24,7 +23,8 @@ open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthPivotIdentity (pivot_determinant_coordinate)
 open HeckeColengthPivotMatrix (unitVector pivotMatrix)
 open HeckeColengthQuotientWitness (scaledUnit)
-open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_at)
+open HeckeColengthResidueAlgebra
+  (productVector subst_productVector product_vector_at packed_vectors_eq_of_entries)
 open HeckeColengthResidueDeterminant (residueDeterminant)
 open HeckeColengthResidueUnitLaws (certified_left_unit_at)
 open HeckeColengthResidueUnitSearch
@@ -56,30 +56,13 @@ private theorem rem_canonical {a b q : PTm k} (hq : Γ ⊢[PRAAx] le one q)
     (h : Γ ⊢[PRAAx] a ≐ rem b q) : Γ ⊢[PRAAx] rem a q ≐ a :=
   (rem_eq_of_eq_rem (Common.pos_of_one_le hq) h).eqTrans h.eqSymm
 
-private theorem sequence_eq_of_entries (D A B : PTm k)
-    (hA : ∃ (f : PTm 2) (x : PTm k), A = sequence f D x)
-    (hB : ∃ (g : PTm 2) (y : PTm k), B = sequence g D y)
-    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
-      entry (Syn.shift A) (var 0) ≐ entry (Syn.shift B) (var 0))) :
-    Γ ⊢[PRAAx] A ≐ B := by
-  obtain ⟨f, x, rfl⟩ := hA
-  obtain ⟨g, y, rfl⟩ := hB
-  refine sequence_congr_bounded f g D x y (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt (var 0) (Syn.shift D) := Prf.hyp0
-  have eq : Δ ⊢[PRAAx] entry (sequence f (Syn.shift D) (Syn.shift x)) (var 0) ≐
-      entry (sequence g (Syn.shift D) (Syn.shift y)) (var 0) := by
-    simpa only [Δ, Syn.shift, subst_sequence] using h.allOpen.wk.impE live
-  exact (sequence_decode f (x := Syn.shift x) live).eqSymm.eqTrans
-    (eq.eqTrans (sequence_decode g (x := Syn.shift y) live))
-
 private theorem left_fixed (P C B : PTm k) (hq : Γ ⊢[PRAAx] le one (modulus P))
     (h : Γ ⊢[PRAAx] unitBit P C (unitWord P) ≐ one)
     (hB : ∃ (g : PTm 2) (y : PTm k), B = sequence g (width P) y)
     (hRem : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (width P)) ⟶
       rem (entry (Syn.shift B) (var 0)) (Syn.shift (modulus P)) ≐ entry (Syn.shift B) (var 0))) :
     Γ ⊢[PRAAx] productVector (modulus P) (productTable P C) (width P) (unitVector P) B ≐ B := by
-  refine sequence_eq_of_entries (width P) _ B ⟨_, _, rfl⟩ hB (.allI (.impI ?_))
+  refine packed_vectors_eq_of_entries (width P) _ B ⟨_, _, rfl⟩ hB (.allI (.impI ?_))
   let Δ := lt (var 0) (Syn.shift (width P)) :: Γ.map Fm.shift
   let P' := Syn.shift P
   let C' := Syn.shift C
@@ -152,7 +135,7 @@ theorem scaled_unit_product (P C a : PTm k) (hq : Γ ⊢[PRAAx] le one (modulus 
     Γ ⊢[PRAAx] productVector (modulus P) (productTable P C) (width P)
       (scaledUnit P a) (unitVector P) ≐ scaledUnit P a := by
   have hUU := unit_product P C hq h
-  refine sequence_eq_of_entries (width P) _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
+  refine packed_vectors_eq_of_entries (width P) _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
   let Δ := lt (var 0) (Syn.shift (width P)) :: Γ.map Fm.shift
   let P' := Syn.shift P
   let C' := Syn.shift C

@@ -14,8 +14,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueAdd
 open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_congr_bounded)
-open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_at)
+open HeckeColengthResidueAlgebra
+  (productVector subst_productVector product_vector_at packed_vectors_eq_of_entries)
 open TerminalJetResidueProducts (addedCoordinates product_coordinate_add_left product_coordinate_add_right)
 
 set_option autoImplicit false
@@ -47,29 +47,12 @@ private theorem sum_vector_coordinates (q D A B : PTm k) :
   simpa only [Syn.shift, subst_sumVector] using
     sum_vector_at (Syn.shift q) (Syn.shift D) (Syn.shift A) (Syn.shift B) (var 0) Prf.hyp0
 
-private theorem sequence_eq_of_live_entries (D A B : PTm k)
-    (hA : ∃ (f : PTm 2) (x : PTm k), A = sequence f D x)
-    (hB : ∃ (g : PTm 2) (y : PTm k), B = sequence g D y)
-    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
-      entry (Syn.shift A) (var 0) ≐ entry (Syn.shift B) (var 0))) :
-    Γ ⊢[PRAAx] A ≐ B := by
-  obtain ⟨f, x, rfl⟩ := hA
-  obtain ⟨g, y, rfl⟩ := hB
-  refine sequence_congr_bounded f g D x y (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt (var 0) (Syn.shift D) := Prf.hyp0
-  have atEntry : Δ ⊢[PRAAx] entry (sequence f (Syn.shift D) (Syn.shift x)) (var 0) ≐
-      entry (sequence g (Syn.shift D) (Syn.shift y)) (var 0) := by
-    simpa only [Δ, Syn.shift, subst_sequence] using h.allOpen.wk.impE live
-  exact (sequence_decode f (x := Syn.shift x) live).eqSymm.eqTrans
-    (atEntry.eqTrans (sequence_decode g (x := Syn.shift y) live))
-
 /-- Left distributivity for complete codes under the same tensor
 program used by the determinant. -/
 theorem product_vector_add_left (q T D A B C : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] productVector q T D (sumVector q D A B) C ≐
       sumVector q D (productVector q T D A C) (productVector q T D B C) := by
-  refine sequence_eq_of_live_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
+  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
   let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
   let q' := Syn.shift q
   let T' := Syn.shift T
@@ -94,7 +77,7 @@ codes. -/
 theorem product_vector_add_right (q T D C A B : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] productVector q T D C (sumVector q D A B) ≐
       sumVector q D (productVector q T D C A) (productVector q T D C B) := by
-  refine sequence_eq_of_live_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
+  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
   let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
   let q' := Syn.shift q
   let T' := Syn.shift T
