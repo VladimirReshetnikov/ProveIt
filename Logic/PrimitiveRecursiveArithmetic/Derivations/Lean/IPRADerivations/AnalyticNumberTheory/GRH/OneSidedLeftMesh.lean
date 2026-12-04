@@ -124,16 +124,14 @@ private theorem exists_abscissa_floor {N : ℕ} (hN : 0 < N) {c : ℝ} (hc : c �
   rw [abs_of_nonneg (sub_nonneg.2 left)]
   exact right
 
-/-- The retained abscissa rounds to a member of the original rational interval,
-with the root-distance and cost slack paid by separate mesh inequalities. -/
-theorem low_cost_abscissa {ι : Type*} (s : Finset ι) (α : ι → ℂ) (f : ℝ → ℝ) {M C : ℝ}
+/-- Rounded original abscissa, retaining the exact Lipschitz rounding allowance. -/
+theorem low_cost_abscissa_with_error {ι : Type*} (s : Finset ι) (α : ι → ℂ) (f : ℝ → ℝ) {M C : ℝ}
     (hM : 0 ≤ M) (hC : 0 ≤ C) (hf : IntegrableOn f window)
     (hf0 : 0 ≤ᵐ[(volume : Measure ℝ).restrict window] f) (hmean : 8*(∫ c in window, f c) ≤ M)
     (hlip : ∀ x ∈ window, ∀ y ∈ window, |f x-f y| ≤ C*|x-y|)
-    {N : ℕ} (hN : 0 < N) (hsep : 1/(8*(N : ℝ)) ≤ safetyRadius s.card)
-    (hpay : C*(1/(8*(N : ℝ))) ≤ M/4) :
+    {N : ℕ} (hN : 0 < N) (hsep : 1/(8*(N : ℝ)) ≤ safetyRadius s.card) :
     ∃ i ≤ N, (∀ j ∈ s, safetyRadius s.card < |abscissa N i-(α j).re|) ∧
-      f (abscissa N i) ≤ 2*M := by
+      f (abscissa N i) ≤ (7/4)*M+C*(1/(8*(N : ℝ))) := by
   obtain ⟨c,hc,hsep₀,hf₀⟩ := separated_low_cost s α f hM hf hf0 hmean
   obtain ⟨i,hi,hround⟩ := exists_abscissa_floor hN hc
   have hiwin : abscissa N i ∈ window := abscissa_mem hN hi
@@ -144,7 +142,20 @@ theorem low_cost_abscissa {ι : Type*} (s : Finset ι) (α : ι → ℂ) (f : �
     linarith [hsep₀ j hj]
   · have hl := (hlip (abscissa N i) hiwin c hc).trans
       (mul_le_mul_of_nonneg_left (by simpa only [abs_sub_comm (abscissa N i) c] using hround) hC)
-    linarith [(le_abs_self (f (abscissa N i)-f c)).trans (hl.trans hpay)]
+    linarith [(le_abs_self (f (abscissa N i)-f c)).trans hl]
+
+/-- The retained abscissa rounds to a member of the original rational interval,
+with the root-distance and cost slack paid by separate mesh inequalities. -/
+theorem low_cost_abscissa {ι : Type*} (s : Finset ι) (α : ι → ℂ) (f : ℝ → ℝ) {M C : ℝ}
+    (hM : 0 ≤ M) (hC : 0 ≤ C) (hf : IntegrableOn f window)
+    (hf0 : 0 ≤ᵐ[(volume : Measure ℝ).restrict window] f) (hmean : 8*(∫ c in window, f c) ≤ M)
+    (hlip : ∀ x ∈ window, ∀ y ∈ window, |f x-f y| ≤ C*|x-y|)
+    {N : ℕ} (hN : 0 < N) (hsep : 1/(8*(N : ℝ)) ≤ safetyRadius s.card)
+    (hpay : C*(1/(8*(N : ℝ))) ≤ M/4) :
+    ∃ i ≤ N, (∀ j ∈ s, safetyRadius s.card < |abscissa N i-(α j).re|) ∧
+      f (abscissa N i) ≤ 2*M := by
+  obtain ⟨i,hi,hs,hf'⟩ := low_cost_abscissa_with_error s α f hM hC hf hf0 hmean hlip hN hsep
+  exact ⟨i,hi,hs,by linarith⟩
 
 private theorem truncatedPole_horizontal_change (a : ℂ) {η : ℝ} (hη : 0 < η) (c d t : ℝ) :
     |truncatedPole a η ⟨c,t⟩ - truncatedPole a η ⟨d,t⟩| ≤ |c-d|/η^2 := by

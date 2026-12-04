@@ -97,9 +97,9 @@ theorem height_eq_nat_ratio (u : ℕ) {N : ℕ} (hN : 0 < N) (i : ℕ) :
   push_cast
   field_simp
 
-/-- A common rational mesh height for the two horizontal end strips, with
-clearance from every root on both sides and the total cost below (8000d). -/
-theorem select_horizontal_height {ι : Type*} (all top bottom : Finset ι) (α : ι → ℂ)
+/-- The original horizontal selector retains the explicit rounding
+allowance, leaving a reserve below the published budget. -/
+theorem select_horizontal_height_with_slack {ι : Type*} (all top bottom : Finset ι) (α : ι → ℂ)
     (u : ℝ) {d : ℝ} (hd : 1 ≤ d) (hTop : top ⊆ all) (hBottom : bottom ⊆ all)
     (hTopCount : (top.card : ℝ) ≤ 45*d) (hBottomCount : (bottom.card : ℝ) ≤ 45*d) :
     let η := safetyRadius all.card
@@ -107,7 +107,7 @@ theorem select_horizontal_height {ι : Type*} (all top bottom : Finset ι) (α :
     ∃ i ≤ N, let T := height u N i
       T ∈ Icc u (u+1) ∧
       (∀ j ∈ all, η < |T-(α j).im| ∧ η < |-T-(α j).im|) ∧
-      horizontalCost top α d η T + horizontalCost bottom α d η (-T) ≤ 7200*d := by
+      horizontalCost top α d η T + horizontalCost bottom α d η (-T) ≤ 6304*d := by
   dsimp only
   let n := all.card
   let η := safetyRadius n
@@ -183,7 +183,7 @@ theorem select_horizontal_height {ι : Type*} (all top bottom : Finset ι) (α :
     have hsq := sq_nonneg (n : ℝ)
     have hcb : 0 ≤ (n : ℝ)^3 := pow_nonneg hn₀ _
     nlinarith only [hn₀,hsq,hcb]
-  have hpay : C*(1/(8*(N : ℝ))) ≤ (3600*d)/4 := by
+  have hpay : C*(1/(8*(N : ℝ))) ≤ 7/2 := by
     have hsmall : C*(1/(8*(N : ℝ))) = 7*(n : ℝ)/(2*((n : ℝ)+1)) := by
       dsimp [C,η,safetyRadius,N,horizontalDivisions]
       push_cast
@@ -191,10 +191,10 @@ theorem select_horizontal_height {ι : Type*} (all top bottom : Finset ι) (α :
       ring
     rw [hsmall]
     apply (div_le_iff₀ (by positivity)).2
-    nlinarith [mul_nonneg (show 0 ≤ d-1 by linarith) (Nat.cast_nonneg (α := ℝ) n)]
+    linarith
   obtain ⟨i,hi,hs,hf⟩ :=
-    low_cost_abscissa S β f (show 0 ≤ 3600*d by linarith) (show 0 ≤ C by dsimp [C]; positivity)
-      hfi hf0 hmean hlip hN hsep hpay
+    low_cost_abscissa_with_error S β f (show 0 ≤ 3600*d by linarith) (show 0 ≤ C by dsimp [C]; positivity)
+      hfi hf0 hmean hlip hN hsep
   have hr : 8*abscissa N i+shift = height u N i := by
     dsimp [abscissa,height,shift]
     field_simp
@@ -221,9 +221,24 @@ theorem select_horizontal_height {ι : Type*} (all top bottom : Finset ι) (α :
       change η < |height u N i-(-(α j).im)| at hf'
       rw [show height u N i-(-(α j).im) = -(-height u N i-(α j).im) by ring,abs_neg] at hf'
       exact hf'
-  · change F (height u N i) ≤ 7200*d
+  · change F (height u N i) ≤ 6304*d
     rw [← hr]
     change f (abscissa N i) ≤ _
     linarith
+
+/-- A common rational mesh height for the two horizontal end strips, with
+clearance from every root on both sides and the total cost below (8000d). -/
+theorem select_horizontal_height {ι : Type*} (all top bottom : Finset ι) (α : ι → ℂ)
+    (u : ℝ) {d : ℝ} (hd : 1 ≤ d) (hTop : top ⊆ all) (hBottom : bottom ⊆ all)
+    (hTopCount : (top.card : ℝ) ≤ 45*d) (hBottomCount : (bottom.card : ℝ) ≤ 45*d) :
+    let η := safetyRadius all.card
+    let N := horizontalDivisions all.card
+    ∃ i ≤ N, let T := height u N i
+      T ∈ Icc u (u+1) ∧
+      (∀ j ∈ all, η < |T-(α j).im| ∧ η < |-T-(α j).im|) ∧
+      horizontalCost top α d η T + horizontalCost bottom α d η (-T) ≤ 7200*d := by
+  obtain ⟨i,hi,hT,hsep,hc⟩ :=
+    select_horizontal_height_with_slack all top bottom α u hd hTop hBottom hTopCount hBottomCount
+  exact ⟨i,hi,hT,hsep,hc.trans (by linarith)⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedHorizontalMesh
