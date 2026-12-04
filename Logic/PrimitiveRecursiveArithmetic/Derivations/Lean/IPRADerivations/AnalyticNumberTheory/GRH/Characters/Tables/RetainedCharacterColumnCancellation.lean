@@ -195,6 +195,18 @@ private def columnNumerator (q : PTm n) : PTm n :=
 def columnPrecision (q s : PTm n) : PTm n :=
   separationPrecision (totientT q)+GaussianRootSchedule.binaryLength (columnNumerator q)+s
 
+
+ipra_subst columnNumerator [subst_count,cyclicProductBudget,CharacterRootWrappedProduct.wrapBudget,
+  CharacterRootPhaseCutoffs.productBudget,separationDenominator,CharacterRootQuarterSeparation.halfTurnDenominator,
+  CharacterRootQuarterFactors.separationFactor,RawExponentTableProgram.subst_totientT,pw,subst_ap2,
+  two,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]
+
+ipra_subst columnPrecision [subst_columnNumerator,separationPrecision,GaussianRootSchedule.subst_binaryLength,
+  CharacterRootQuarterProduct.fourthPowerBudget,CharacterRootComplement.complementProductBudget,
+  CharacterRootPhaseCutoffs.productBudget,CharacterRootQuarterSeparation.halfTurnDenominator,
+  CharacterRootQuarterFactors.separationFactor,RawExponentTableProgram.subst_totientT,pw,subst_ap2,
+  two,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]
+
 private theorem column_budget (q s : PTm n) :
     Γ ⊢[PRAAx] le (columnNumerator q*pw two s) (one*pw two (columnPrecision q s)) := by
   let l := GaussianRootSchedule.binaryLength (columnNumerator q)
