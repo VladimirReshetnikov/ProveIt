@@ -72,7 +72,7 @@ theorem character_window (start N C q h c K p a b tpos tneg den : PTm n) :
   simpa only [Δ, Syn.shift, s, T, subst_pairT, subst_data, subst_correctedTable,
     ConciseIPRA.PTm.subst_succ] using eq
 
-private theorem weight_at (start i C q h c K p a b tpos tneg den : PTm n) : Γ ⊢[PRAAx]
+theorem weight_at (start i C q h c K p a b tpos tneg den : PTm n) : Γ ⊢[PRAAx]
     inst2 (offB weightBody) i (pairT start (data C q h c K p a b tpos tneg den)) ≐
     weightedPhase K p a b tpos tneg den (succ (start+i)) := by
   let G := ComplexQuarticEvaluator.data K p zero a b tpos tneg den
@@ -148,7 +148,7 @@ private theorem drop_row (start i C q h c K p a b tpos tneg den R d t : PTm n)
     ipra_ring).eqTrans ?_
   exact congrAdd (congrMul (.eqRefl _) (congrMonus e.eqSymm e'.eqSymm)) (.eqRefl _)
 
-private theorem cutoff_difference (start N x : PTm n) : Γ ⊢[PRAAx]
+theorem cutoff_difference (start N x : PTm n) : Γ ⊢[PRAAx]
     qsub (sum body (start+N) x) (sum body start x) ≐
       sum (productBody (offB characterBody) (offB weightBody)) N (pairT start x) := by
   have he : offB body = productBody (offB characterBody) (offB weightBody) := by
