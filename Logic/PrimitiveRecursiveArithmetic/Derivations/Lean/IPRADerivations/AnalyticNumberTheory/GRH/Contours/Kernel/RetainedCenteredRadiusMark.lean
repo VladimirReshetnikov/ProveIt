@@ -117,4 +117,28 @@ theorem radius_mark_at_away (c R i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length R))
   refine .impI (translated.wk.impE (squares.andE₁.wk.eqTrans ?_))
   exact (Prf.hyp0 : E :: Γ ⊢[PRAAx] E).eqTrans squares.andE₂.wk.eqSymm
 
+/-- Specializing the arbitrary-center search to the original end disk
+preserves its first mark exactly. -/
+theorem original_radius_mark (J R : PTm n) (top : Bool) :
+    Γ ⊢[PRAAx] radiusMarkAt (center J top) R ≐ radiusMark J R top := by
+  let c := center J top
+  let T := translatedRoots c R
+  let a := radiusMark J R top
+  let b := radiusMarkAt c R
+  apply le_antisymm
+  · refine RetainedRadiusMark.radius_mark_le_of_away zero T a true ?_
+    intro i
+    refine .impI ?_
+    let E := lt i (length T)
+    have h : E :: Γ ⊢[PRAAx] E := Prf.hyp0
+    have hi : E :: Γ ⊢[PRAAx] lt i (length R) :=
+      lt_congr (.eqRefl i) (translated_length c R) h
+    have p := translated_squares c R a i hi
+    have absent := radius_mark_away J R i top hi
+    refine .impI (absent.wk.impE ?_)
+    exact p.andE₁.wk.eqSymm.eqTrans (Prf.hyp0.eqTrans p.andE₂.wk)
+  · refine RetainedRadiusMark.radius_mark_le_of_away J R b top ?_
+    intro i
+    exact .impI (radius_mark_at_away c R i Prf.hyp0)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCenteredRadiusMark

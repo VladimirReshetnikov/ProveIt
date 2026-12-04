@@ -243,6 +243,25 @@ def physicalRowCaps (J R a V M A E : PTm n) (top : Bool) : Fm PTm n :=
 
 ipra_subst physicalRowCaps [subst_omittedPhysicalPoleSum,Syn.subst_shift,Syn.shift_subst]
 
+/-- Pay the complete complementary fold from a uniform bound on its
+actual weighted signed rows. -/
+theorem exterior_fold_of_weighted_row_caps (J R a V B M A E : PTm n) (top : Bool)
+    (hE : Γ ⊢[PRAAx] le one E)
+    (caps : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift M) ⟶ bounded
+      (qmul (entry (Syn.shift B) (var 0)) (omittedPhysicalPoleSum (Syn.shift J) (Syn.shift R)
+        (Syn.shift a) (entry (Syn.shift V) (var 0)) top)) (Syn.shift A) (Syn.shift E))) :
+    Γ ⊢[PRAAx] bounded (exteriorFold J R a V B M top) (M*A) E := by
+  refine bound_congr (exterior_fold_as_rows J R a V B M top).eqSymm (.eqRefl _) (.eqRefl _)
+    (uniform_sum_bound _ _ _ _ _ hE (.allI (.impI ?_)))
+  let sh (t : PTm n) := Syn.shift t
+  let j : PTm (n+1) := var 0
+  let Δ := lt j (sh M) :: Γ.map Fm.shift
+  have live : Δ ⊢[PRAAx] lt j (sh M) := Prf.hyp0
+  have row := caps.allOpen.wk.impE live
+  have read := exterior_row_at (Γ := Δ) (sh J) (sh R) (sh a) (sh V) (sh B) j top
+  simpa only [Δ,sh,Syn.shift,subst_exteriorRowData] using
+    bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) row
+
 /-- A physical exterior row bound pays the actual weighted exterior fold
 with the same original queries and weights. -/
 theorem exterior_fold_of_row_caps (J R a V B M K D A E : PTm n) (top : Bool)

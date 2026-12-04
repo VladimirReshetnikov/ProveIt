@@ -102,11 +102,9 @@ private theorem select_body_at (J R a : PTm n) (top : Bool) :
     with [fst_pair J R, snd_pair J R, .eqRefl a]
     using [eqb, subst_boundaryIndex, subst_length]
 
-private theorem boundary_of_failed_search (J R a : PTm n) (top : Bool)
-    (hf : Γ ⊢[PRAAx] radiusMark J R top ≐ succ (length R))
-    (ha : Γ ⊢[PRAAx] le a (length R)) :
+private theorem boundary_before_mark (J R a : PTm n) (top : Bool)
+    (below : Γ ⊢[PRAAx] lt a (radiusMark J R top)) :
     Γ ⊢[PRAAx] lt (boundaryIndex J R a top) (length R) := by
-  have below := lt_congr (.eqRefl _) hf.eqSymm (Order.lt_succ_of_le ha)
   have spec := Search.search_spec (Γ := Γ) (f := selectBody top) (succ (length R)) a (pairT J R)
   have rejected := spec.andE₂.andE₂.impE below
   refine .orE (lt_or_eq_of_le (boundary_index_le J R a top)) Prf.hyp0 ?_
@@ -114,6 +112,24 @@ private theorem boundary_of_failed_search (J R a : PTm n) (top : Bool)
       boundaryIndex J R a top ≐ length R := Prf.hyp0
   have zeroTest := (congrMonus (.eqRefl one) (eqb_of_eq equal)).eqTrans (monus_self one)
   exact .botE _ (rejected.wk.impE ((select_body_at J R a top).wk.eqTrans zeroTest))
+
+private theorem boundary_of_failed_search (J R a : PTm n) (top : Bool)
+    (hf : Γ ⊢[PRAAx] radiusMark J R top ≐ succ (length R))
+    (ha : Γ ⊢[PRAAx] le a (length R)) :
+    Γ ⊢[PRAAx] lt (boundaryIndex J R a top) (length R) :=
+  boundary_before_mark J R a top (lt_congr (.eqRefl _) hf.eqSymm (Order.lt_succ_of_le ha))
+
+/-- A candidate that avoids all occurrences is at least the computed first mark. -/
+theorem radius_mark_le_of_away (J R a : PTm n) (top : Bool)
+    (away : ∀ i : PTm n, Γ ⊢[PRAAx] lt i (length R) ⟶
+      neg (clearedDistanceSquare J R (entry R i) top ≐ clearedRadiusSquare J R a (entry R i) top)) :
+    Γ ⊢[PRAAx] le (radiusMark J R top) a := by
+  refine .orE (lt_or_le a (radiusMark J R top)) ?_ Prf.hyp0
+  let E := lt a (radiusMark J R top)
+  have i := boundary_before_mark J R a top (Prf.hyp0 : E :: Γ ⊢[PRAAx] E)
+  have absent := (away (boundaryIndex J R a top)).wk.impE i
+  exact .botE _ (absent.impE (boundary_index_hit J R a top i))
+
 
 private def colorBody (top : Bool) : PTm 2 :=
   boundaryIndex (fstT (var 1)) (sndT (var 1)) (var 0) top
