@@ -45,10 +45,10 @@ open RetainedTaylorDegreeBudget (magnitude outerNumerator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def eulerVertex (q o S H j : PTm n) : PTm n :=
+def eulerVertex (q o S H j : PTm n) : PTm n :=
   RetainedPrimePowerEulerName.data q o j (S*H) S
 
-private def dirichletVertex (q o S H j : PTm n) : PTm n :=
+def dirichletVertex (q o S H j : PTm n) : PTm n :=
   rawData q o (two*S) S j (S*H) S H
 
 /-- The signed Euler-times-Dirichlet name built from the original
