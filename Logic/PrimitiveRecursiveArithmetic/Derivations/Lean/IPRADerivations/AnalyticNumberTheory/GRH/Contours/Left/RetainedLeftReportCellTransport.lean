@@ -47,6 +47,12 @@ The initial point is assigned to the first cell. -/
 def reportIndex (F j U : PTm n) (top : Bool) : PTm n :=
   quo (pred (rowMagnitude j U top)) F
 
+@[simp] theorem subst_rowMagnitude {m : ℕ} (σ : Fin n → PTm m) (j U : PTm n) (top : Bool) :
+    Syn.subst σ (rowMagnitude j U top) = rowMagnitude (Syn.subst σ j) (Syn.subst σ U) top := by
+  cases top <;> simp only [rowMagnitude, Bool.false_eq_true, if_false, if_true, PTm.subst_monus]
+
+ipra_subst reportIndex [subst_rowMagnitude, quo, PTm.subst_pred]
+
 private theorem closed_cell (x D B : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le one B) (hx : Γ ⊢[PRAAx] le x (D*B)) :
     let i := quo (pred x) D
