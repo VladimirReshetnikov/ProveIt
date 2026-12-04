@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.RetainedPerronClosureResidues
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedPerronClosureTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedPerronCommonClosureMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedPerronOuterSidePayment
+import IPRADerivations.AnalyticNumberTheory.GRH.RetainedPerronOuterSideCaps
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalInverseQuadraticAlgebra
 
 /-! Assemble the two scalar Perron comparisons with the original
@@ -42,6 +43,7 @@ open RetainedPerronCommonClosureMesh (commonChartInput commonClosureRefinement c
   chart_refinement_eq_common)
 open RetainedPerronOuterSideSum (horizontalNumeratorCap verticalNumeratorCap)
 open RetainedPerronOuterSidePayment (outer_sides_equal_height_bound)
+open RetainedPerronOuterSideCaps (outerSideRadius closure_numerator_caps)
 open RetainedPerronRightNumeratorWindow (rightNumeratorWindow cutoff_window_against_numerator)
 open RetainedPerronClosureFold (closureFold rowF closureData)
 open RetainedPerronRationalWinding (chartRefinement chartDenominator chartLeft chartPole)
@@ -241,6 +243,74 @@ theorem right_numerator_window_against_zero (p B N h G V J M S₀ H F T K : PTm 
     (outer_sides_equal_height_bound C J M S₀ A K false hM hS₀ pay.andE₁ bot top far)
   exact right_window_from_right_closure C h J M S₀ H U A (num 8*K) M (num 3) T
     hM hS₀ pay.andE₁ hh hU hm hT sides wind
+
+/-- Left closure of the original numerator with all three outer-side
+caps derived at the same precision as the numerator buffer. -/
+theorem bounded_left_numerator_window_against_cutoff (p B N h G J M S₀ H F t z T : PTm n)
+    (hp : Γ ⊢[PRAAx] le one p) (hN : Γ ⊢[PRAAx] le one N) (hNB : Γ ⊢[PRAAx] le N B)
+    (hBG : Γ ⊢[PRAAx] le B (unit G)) (hNG : Γ ⊢[PRAAx] le N (unit G))
+    (hM : Γ ⊢[PRAAx] le two M) (hS₀ : Γ ⊢[PRAAx] le one S₀) (hh : Γ ⊢[PRAAx] le one h)
+    (hH : Γ ⊢[PRAAx] le M H) (hT : Γ ⊢[PRAAx] le one T)
+    (pay : Γ ⊢[PRAAx] le (num 12*pw (num 3) (G*outerSideRadius M H)+num 46) (unit p))
+    (hF : let V := outerSideRadius M H
+      let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
+      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ (S₀*M) H T true) F)
+    (ht : let V := outerSideRadius M H
+      Γ ⊢[PRAAx] le (turnClock (numeratorBuffer (mesh p G V) (degreeCount p G V) B N) T) t) :
+    let U := S₀*M
+    let V := outerSideRadius M H
+    let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+    let A := commonClosureRefinement J M S₀ U F
+    let K := two*pw B (num 3)
+    let E := (num 4*pw B (num 3))*(N+num 11)
+    let D := T*unit p
+    let W := num 11*unit p+(num 8*E)*T
+    Γ ⊢[PRAAx] distanceBounded (rightNumeratorWindow C h (A*S₀) H (A*U))
+      (qmul (ap2 fullTurnName t z) (radiusPoint (monus B N) h)) (num 8*K*D+W*M) (h*(M*D)) := by
+  let V := outerSideRadius M H
+  let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
+  let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+  let U := S₀*M
+  let A := commonClosureRefinement J M S₀ U F
+  have hA := (common_payment C d J M S₀ U H T F true hF).andE₁
+  have hV : Γ ⊢[PRAAx] le (num 3) V :=
+    le_congr (.eqRefl _) (by dsimp only [V,outerSideRadius]; ipra_ring)
+      (le_add_right (num 3) (M+H+num 3))
+  have caps := closure_numerator_caps p B N G J M H S₀ U A true (le_trans hN hNB) hN hBG hNG
+    hM hS₀ hA (mul_le_mul_left S₀ hH) hNB pay
+  exact left_numerator_window_against_cutoff p B N h G V J M S₀ H F t z T (two*pw B (num 3))
+    hp hN hNB hBG hNG hV hM hS₀ hh hH hT hF ht caps.andE₁ caps.andE₂.andE₁ caps.andE₂.andE₂
+
+/-- Right closure of the same original numerator with all three
+outer-side caps derived at its common precision. -/
+theorem bounded_right_numerator_window_against_zero (p B N h G J M S₀ H F T : PTm n)
+    (hp : Γ ⊢[PRAAx] le one p) (hB : Γ ⊢[PRAAx] le one B) (hBN : Γ ⊢[PRAAx] le B N)
+    (hBG : Γ ⊢[PRAAx] le B (unit G)) (hNG : Γ ⊢[PRAAx] le N (unit G))
+    (hM : Γ ⊢[PRAAx] le two M) (hS₀ : Γ ⊢[PRAAx] le one S₀) (hh : Γ ⊢[PRAAx] le one h)
+    (hH : Γ ⊢[PRAAx] le M H) (hT : Γ ⊢[PRAAx] le one T)
+    (pay : Γ ⊢[PRAAx] le (num 12*pw (num 3) (G*outerSideRadius M H)+num 46) (unit p))
+    (hF : let V := outerSideRadius M H
+      let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
+      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ (S₀*M) H T false) F) :
+    let U := S₀*M
+    let V := outerSideRadius M H
+    let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+    let A := commonClosureRefinement J M S₀ U F
+    let K := two*pw B (num 3)
+    Γ ⊢[PRAAx] distanceBounded (rightNumeratorWindow C h (A*S₀) H (A*U)) qzero
+      (num 8*K*T+num 3*M) (h*(M*T)) := by
+  let V := outerSideRadius M H
+  let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
+  let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+  let U := S₀*M
+  let A := commonClosureRefinement J M S₀ U F
+  have hA := (common_payment C d J M S₀ U H T F false hF).andE₁
+  have caps := closure_numerator_caps p B N G J M H S₀ U A false hB (le_trans hB hBN) hBG hNG
+    hM hS₀ hA (mul_le_mul_left S₀ hH) hBN pay
+  exact right_numerator_window_against_zero p B N h G V J M S₀ H F T (two*pw B (num 3))
+    hp hM hS₀ hh hH hT hF caps.andE₁ caps.andE₂.andE₁ caps.andE₂.andE₂
 
 /-- The original rounded cutoff can receive either closure estimate at
 the identical physical window, keeping both original phase clocks. -/
