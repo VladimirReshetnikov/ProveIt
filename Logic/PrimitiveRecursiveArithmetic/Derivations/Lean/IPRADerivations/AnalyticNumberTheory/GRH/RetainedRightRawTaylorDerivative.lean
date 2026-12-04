@@ -12,7 +12,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianFastValueCut (distance_difference_same)
-open GaussianRationalDistanceOrder (distance_congr)
+open GaussianNameEquivalence (cross_to_diagonal diagonal_at)
+open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
 open GaussianRationalHorner (positive_product qmul)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalReciprocal (bound_congr)
@@ -21,12 +22,12 @@ open GaussianReconstructionRoots (distance_triangle)
 open GeneratedExponentTables (count)
 open QuadraticRightBoxGrid (centeredVertex)
 open QuarticTaylorBudgets (coefficientPrecisionFor)
-open RetainedFullReportEvaluatorAgreement (comparisonCost same_precision source)
+open RetainedFullReportEvaluatorAgreement (comparisonCost cross_agreement_at_vertex rawData same_precision source)
 open RetainedLocalEvaluatorAgreement (taylorData)
 open RetainedRightOrdinateDifference (inverseOrdinateStep inverse_ordinate_step_bound right_vertex_admitted)
 open RetainedRightStridedPrefixDifference (rawVertex right_vertex_source)
 open RetainedTaylorDegreeBudget (magnitude outerNumerator)
-open RetainedTaylorEvaluationName (clock data nameF sample sample_at)
+open RetainedTaylorEvaluationName (clock data later_observation nameF sample sample_at scheduled)
 open RetainedTaylorHornerRefinement (tableAt)
 open RetainedTaylorRightDividedDifference (scheduled_refined_right_derivative_error)
 open RetainedWideVertexAgreement (query_eq_vertex)
@@ -82,5 +83,30 @@ theorem raw_refined_against_scheduled_derivative (u q o J S H j m : PTm n)
   have derivative := scheduled_refined_right_derivative_error q o J k S H j m
     (Common.pos_of_one_le hq) ho hS hm hj hH
   exact distance_triangle _ _ _ _ _ _ _ hu hT read derivative
+
+/-- The literal scheduled value at a later stage is within three
+dyadic units of the original raw observation at the same right vertex. -/
+theorem scheduled_value_against_raw_vertex (s q o J k S H j : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hS : Γ ⊢[PRAAx] le one S) (hj : Γ ⊢[PRAAx] le j (two*(S*H)))
+    (hH : Γ ⊢[PRAAx] le H (J+num 8)) (hk : Γ ⊢[PRAAx] le (clock s) k) :
+    let z := centeredVertex J S H (two*S) j
+    Γ ⊢[PRAAx] distanceBounded (scheduled q o J k z) (rawVertex s q o S H j) (num 3) (unit s) := by
+  intro z
+  let i := two*S
+  let x := data q o J z
+  let y := rawData q o i S j (S*H) S H
+  have left : Γ ⊢[PRAAx] le S (num 32*i) :=
+    le_of_eq_add (d := num 63*S) (by dsimp only [i]; ipra_ring)
+  have right : Γ ⊢[PRAAx] le i (num 4*S) :=
+    le_of_eq_add (d := two*S) (by dsimp only [i]; ipra_ring)
+  have named := cross_agreement_at_vertex q o J S H i j hq ho hS left right hj hH
+  have near := diagonal_at nameF RawCharacterStridedName.nameF x y s
+    (cross_to_diagonal nameF RawCharacterStridedName.nameF x y named)
+  have read := distance_congr (sample_at s q o J z) (.eqRefl _) (.eqRefl _) (.eqRefl _) near
+  have stage := later_observation s k q o J z
+    (.andI (Common.pos_of_one_le hq) (.andI ho (right_vertex_admitted J S H j hS hj hH))) hk
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ _ _ _ (unit_positive s) stage read)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightRawTaylorDerivative
