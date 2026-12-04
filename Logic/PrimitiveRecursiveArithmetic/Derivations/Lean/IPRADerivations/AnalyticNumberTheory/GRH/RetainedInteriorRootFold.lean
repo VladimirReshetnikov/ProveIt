@@ -27,14 +27,15 @@ open RetainedExteriorRootFold (scale_data perimeter_payment factor_ge)
 open RetainedExteriorPoleTolerance (perimeterBound)
 open RetainedRotatedPoleTolerance (minDegree minMesh)
 open RetainedInteriorRootSquare (strictInterior centerX centerY center_bounds)
-open RetainedInteriorRootTrim (squareLower squareUpper before after axis_fill)
-open RetainedInteriorWeightedPole (originalPole trimmedPole horizontalF verticalF data)
+open RetainedInteriorRootTrim (squareLower squareUpper before after axis_fill trim_selected)
+open RetainedInteriorWeightedPole (originalPole trimmedPole trimmedConstantPole horizontalF verticalF data)
 open RetainedInteriorSquareReduction (centralSquare)
 open RetainedInteriorCommonMesh (commonDenominator localFactor local_factor_correct common_mesh_pole_trim)
 open CharacterMachinFullTurnName (fullTurnName)
 open RetainedAtOneMachinTurn (square_against_machin_paid)
 open RetainedRectangleResidueSampling (rootKernel)
 open RetainedRectangleSubdivision (rectangle rectangle_congr)
+open RetainedHorizontalContourGeometry (rowCount)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -46,24 +47,22 @@ private theorem right_zero (a : PTm n) (h : Γ ⊢[PRAAx] canonical a) :
 /-- The four specific strips cut out of the report rectangle contribute
 at most four copies of the shared tolerance. The literal center makes
 up the fifth contribution. -/
-theorem trimmed_against_turn (p y h J S L U Rheight R i K H Q N B D t z T : PTm n)
+theorem trimmed_constant_against_turn (J S L U Rheight r c K H Q N B D t z T : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hK : Γ ⊢[PRAAx] le one K)
     (hU : Γ ⊢[PRAAx] le U (S*Rheight))
-    (hi : Γ ⊢[PRAAx] strictInterior J S L U (entry R i))
-    (hH : Γ ⊢[PRAAx] le (cap J S U (entry R i)) H)
-    (hQ : Γ ⊢[PRAAx] le (S*rawDen (entry R i)) Q)
+    (hi : Γ ⊢[PRAAx] strictInterior J S L U r)
+    (hH : Γ ⊢[PRAAx] le (cap J S U r) H)
+    (hQ : Γ ⊢[PRAAx] le (S*rawDen r) Q)
     (hD : Γ ⊢[PRAAx] le one D)
-    (hc : Γ ⊢[PRAAx] bounded (rootKernel p y h J (entry R i)) B D)
+    (hc : Γ ⊢[PRAAx] bounded (c) B D)
     (hT : Γ ⊢[PRAAx] le one T)
     (hN : Γ ⊢[PRAAx] le (minDegree H Q (perimeterBound Rheight) B T) N)
     (hM : Γ ⊢[PRAAx] le (minMesh N (perimeterBound Rheight) B T) K)
     (hm : Γ ⊢[PRAAx] le (num 36*B*T) K)
     (hp : Γ ⊢[PRAAx] le (num 30*B*T) (unit t)) :
-    Γ ⊢[PRAAx] distanceBounded (trimmedPole p y h J S L U R i K)
-      (qmul (rootKernel p y h J (entry R i)) (ap2 fullTurnName t z)) (num 5) T := by
-  let r := entry R i
+    Γ ⊢[PRAAx] distanceBounded (trimmedConstantPole J S L U r c K)
+      (qmul (c) (ap2 fullTurnName t z)) (num 5) T := by
   let d := rawDen r
-  let c := rootKernel p y h J r
   let s := K*(S*d)
   let u := K*(U*d)
   let f := K*(L*d)
@@ -130,6 +129,52 @@ theorem trimmed_against_turn (p y h J S L U Rheight R i K H Q N B D t z T : PTm 
   have s₄ := sum_distance _ _ _ _ _ _ _ hT s₁ E₄
   have s₀ := sum_distance _ _ _ _ _ _ _ hT E₀ s₄
   exact distance_congr (.eqRefl _) clean (by ipra_ring) (.eqRefl _) s₀
+
+/-- On a prescribed rational rectangle, a strictly interior pole with
+any fixed residue contributes that residue times the named full turn. -/
+theorem constant_rectangle_against_turn (J S L U Rheight r c K H Q N B D t z T : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hK : Γ ⊢[PRAAx] le one K)
+    (hU : Γ ⊢[PRAAx] le U (S*Rheight))
+    (hi : Γ ⊢[PRAAx] strictInterior J S L U r)
+    (hH : Γ ⊢[PRAAx] le (cap J S U r) H)
+    (hQ : Γ ⊢[PRAAx] le (S*rawDen r) Q)
+    (hD : Γ ⊢[PRAAx] le one D) (hc : Γ ⊢[PRAAx] bounded c B D)
+    (hT : Γ ⊢[PRAAx] le one T)
+    (hN : Γ ⊢[PRAAx] le (minDegree H Q (perimeterBound Rheight) B T) N)
+    (hM : Γ ⊢[PRAAx] le (minMesh N (perimeterBound Rheight) B T) K)
+    (hm : Γ ⊢[PRAAx] le (num 36*B*T) K)
+    (hp : Γ ⊢[PRAAx] le (num 30*B*T) (unit t)) :
+    let d := rawDen r
+    let s := K*(S*d)
+    let l := K*(L*d)
+    let u := K*(U*d)
+    Γ ⊢[PRAAx] distanceBounded
+      (rectangle horizontalF verticalF l zero (data J s u r c) (rowCount s l) (two*u))
+      (qmul c (ap2 fullTurnName t z)) (num 5) T :=
+  distance_congr (trim_selected horizontalF verticalF
+    (data J (K*(S*rawDen r)) (K*(U*rawDen r)) r c) J S L U r K hS hi).eqSymm
+    (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (trimmed_constant_against_turn J S L U Rheight r c K H Q N B D t z T
+      hS hK hU hi hH hQ hD hc hT hN hM hm hp)
+
+/-- The retained root-kernel coefficient is a special case of constant-pole winding. -/
+theorem trimmed_against_turn (p y h J S L U Rheight R i K H Q N B D t z T : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hK : Γ ⊢[PRAAx] le one K)
+    (hU : Γ ⊢[PRAAx] le U (S*Rheight))
+    (hi : Γ ⊢[PRAAx] strictInterior J S L U (entry R i))
+    (hH : Γ ⊢[PRAAx] le (cap J S U (entry R i)) H)
+    (hQ : Γ ⊢[PRAAx] le (S*rawDen (entry R i)) Q)
+    (hD : Γ ⊢[PRAAx] le one D)
+    (hc : Γ ⊢[PRAAx] bounded (rootKernel p y h J (entry R i)) B D)
+    (hT : Γ ⊢[PRAAx] le one T)
+    (hN : Γ ⊢[PRAAx] le (minDegree H Q (perimeterBound Rheight) B T) N)
+    (hM : Γ ⊢[PRAAx] le (minMesh N (perimeterBound Rheight) B T) K)
+    (hm : Γ ⊢[PRAAx] le (num 36*B*T) K)
+    (hp : Γ ⊢[PRAAx] le (num 30*B*T) (unit t)) :
+    Γ ⊢[PRAAx] distanceBounded (trimmedPole p y h J S L U R i K)
+      (qmul (rootKernel p y h J (entry R i)) (ap2 fullTurnName t z)) (num 5) T :=
+  trimmed_constant_against_turn J S L U Rheight (entry R i) (rootKernel p y h J (entry R i)) K H Q N B D t z T
+    hS hK hU hi hH hQ hD hc hT hN hM hm hp
 
 /-- The actual selected query arrays and original root-kernel coefficient
 carry the full-turn contribution on the one mesh shared by all roots. -/

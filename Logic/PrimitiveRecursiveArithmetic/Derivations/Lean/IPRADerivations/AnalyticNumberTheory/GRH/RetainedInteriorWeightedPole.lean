@@ -246,16 +246,15 @@ theorem original_constant_pole (p y h J S L U H R i : PTm n)
   have l := left_segment (Γ := Γ) J S L U R i c
   exact qsub_congr (GaussianRationalSyntheticDivision.qadd_congr (qsub_congr b t) a) l
 
-/-- The same weighted pole sampled on the four exterior strips and
-the central square around this one root occurrence. -/
-def trimmedPole (p y h J S L U R i K : PTm n) : PTm n :=
-  let r := entry R i
+/-- A constant circular pole contribution, sampled on the four strips
+and the central square around the prescribed pole. -/
+def trimmedConstantPole (J S L U r c K : PTm n) : PTm n :=
   let Sd := S*rawDen r
   let Ld := L*rawDen r
   let Ud := U*rawDen r
   let x := centerX J S r
   let y₀ := centerY S U r
-  let u := data J (K*Sd) (K*Ud) r (rootKernel p y h J r)
+  let u := data J (K*Sd) (K*Ud) r c
   let box := rectangle horizontalF verticalF
   let A := squareLower K x
   let B := squareLower K y₀
@@ -266,6 +265,12 @@ def trimmedPole (p y h J S L U R i K : PTm n) : PTm n :=
       (qadd (box A zero u w (before K zero y₀))
         (qadd (box A B u w w) (box A (squareUpper K y₀) u w (after K y₀ (two*Ud)))))
       (box (squareUpper K x) zero u (after K x (two*Sd)) H))
+
+/-- The same weighted pole sampled on the four exterior strips and
+central square around this one returned root occurrence. -/
+def trimmedPole (p y h J S L U R i K : PTm n) : PTm n :=
+  let r := entry R i
+  trimmedConstantPole J S L U r (rootKernel p y h J r) K
 
 /-- Exact subdivision of the refined original constant-pole fold
 around its literal interior square. The coefficient is untouched. -/
