@@ -37,13 +37,13 @@ def costData (J j R N r : PTm n) : PTm n :=
 
 ipra_subst costData
 
-private def costMatrix (top : Bool) : PTm 3 :=
+def costMatrix (top : Bool) : PTm 3 :=
   let x := fstT (var 2)
   let y := sndT (var 2)
   let z := fstT y
   poleAt (fstT x) (sndT x) (fstT z) (sndT z) (var 0) (var 1) (sndT y) top
 
-private theorem cost_matrix_at (J j R N a i r : PTm n) (top : Bool) :
+theorem cost_matrix_at (J j R N a i r : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] inst3 (costMatrix top) a i (costData J j R N r) ≐ poleAt J j R N a i r top := by
   simp only [costMatrix, inst3, subst_poleAt, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
