@@ -37,6 +37,15 @@ set_option maxHeartbeats 480000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
+private theorem retained_rank_under_shift {Δ : List (Fm PTm (k+1))} (m : PTm k) {s : PTm (k+1)}
+    (h : Δ ⊢[PRAAx] lt s (Syn.shift (count m))) :
+    Δ ⊢[PRAAx] lt s (count (Syn.shift m)) := by
+  simpa only [Syn.shift, subst_count] using h
+
+private theorem shift_live_adjacent {j m : PTm k} (h : Γ ⊢[PRAAx] lt (succ j) m) :
+    Γ.map Fm.shift ⊢[PRAAx] lt (succ (Syn.shift j)) (Syn.shift m) := by
+  simpa only [Syn.shift, ConciseIPRA.PTm.subst_succ] using Order.shift_lt h
+
 private theorem retained_bit (m s : PTm k) (hs : Γ ⊢[PRAAx] lt s (count m)) :
     Γ ⊢[PRAAx] permutationBit m (wordCode m s) ≐ one :=
   (checker_reflection _ _).iffMpr (retained_valid m s hs)
@@ -117,6 +126,10 @@ def equalResidueRows (A m i j : PTm k) : Fm PTm k :=
 
 ipra_subst equalResidueRows [subst_cell, Syn.subst_shift, Syn.shift_subst]
 
+private theorem shift_agreement {A m j : PTm k} (h : Γ ⊢[PRAAx] equalResidueRows A m j (succ j)) :
+    Γ.map Fm.shift ⊢[PRAAx] equalResidueRows (Syn.shift A) (Syn.shift m) (Syn.shift j) (succ (Syn.shift j)) := by
+  simpa only [Fm.shift, Syn.shift, subst_equalResidueRows, ConciseIPRA.PTm.subst_succ] using h.shift
+
 private theorem equal_residue_rows_at (A m i j c : PTm k)
     (h : Γ ⊢[PRAAx] equalResidueRows A m i j) (hc : Γ ⊢[PRAAx] lt c m) :
     Γ ⊢[PRAAx] cell A i c ≐ cell A j c := by
@@ -157,15 +170,9 @@ theorem adjacent_equal_row_product_pair (q T D U A m j s : PTm k)
   let m' := Syn.shift m
   let j' := Syn.shift j
   let s' := Syn.shift s
-  have hs' : Δ ⊢[PRAAx] lt s' (count m') := by
-    simpa only [Δ, s', m', Fm.shift, subst_lt, Syn.shift, subst_count] using hs.shift.wk
-  have hj' : Δ ⊢[PRAAx] lt (succ j') m' := by
-    simpa only [Δ, j', m', Fm.shift, subst_lt, Syn.shift, ConciseIPRA.PTm.subst_succ] using hj.shift.wk
-  have agree' : Δ ⊢[PRAAx] equalResidueRows A' m' j' (succ j') := by
-    simpa only [Δ, A', m', j', Fm.shift, Syn.shift, subst_equalResidueRows,
-      ConciseIPRA.PTm.subst_succ] using agree.shift.wk
+  have hs' : Δ ⊢[PRAAx] lt s' (count m') := (retained_rank_under_shift m (Order.shift_lt hs)).wk
   simpa only [Δ, A', m', j', s', Syn.shift, subst_wordCode, subst_rowSwapRank] using
-    row_swap_same_cell A' m' j' s' (var 0) hs' hj' Prf.hyp0 agree'
+    row_swap_same_cell A' m' j' s' (var 0) hs' (shift_live_adjacent hj).wk Prf.hyp0 (shift_agreement agree).wk
 
 /-- The actual retained signed contributions of two adjacent equal
 residue rows cancel in each opposite-parity pair. -/
@@ -271,14 +278,10 @@ theorem residue_determinant_zero_of_adjacent_equal_rows (q T D U A m j l : PTm k
     let Δ := lt s (Syn.shift (count m)) :: Γ.map Fm.shift
     let m' := Syn.shift m
     let j' := Syn.shift j
-    have hs' : Δ ⊢[PRAAx] lt s (count m') := by
-      simpa only [Δ, m', Syn.shift, subst_count] using (Prf.hyp0 : Δ ⊢[PRAAx] lt s (Syn.shift (count m)))
+    have hs' : Δ ⊢[PRAAx] lt s (count m') := retained_rank_under_shift m Prf.hyp0
     have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk
-    have hj' : Δ ⊢[PRAAx] lt (succ j') m' := by
-      simpa only [Δ, j', m', Fm.shift, Syn.shift, subst_lt, ConciseIPRA.PTm.subst_succ] using hj.shift.wk
-    have agree' : Δ ⊢[PRAAx] equalResidueRows (Syn.shift A) m' j' (succ j') := by
-      simpa only [Δ, j', m', Fm.shift, Syn.shift, subst_equalResidueRows,
-        ConciseIPRA.PTm.subst_succ] using agree.shift.wk
+    have hj' : Δ ⊢[PRAAx] lt (succ j') m' := (shift_live_adjacent hj).wk
+    have agree' : Δ ⊢[PRAAx] equalResidueRows (Syn.shift A) m' j' (succ j') := (shift_agreement agree).wk
     simpa only [Δ, s, x, x', q', m', j', r, b, Syn.shift, subst_count, subst_pairingData] using
       row_pair_rules_at q' (Syn.shift T) (Syn.shift D) (Syn.shift U) (Syn.shift A) m' j' (Syn.shift l)
         s hq' hs' hj' agree'
@@ -324,10 +327,8 @@ theorem row_exchange_product_term (q T D U A m j s : PTm k)
   let c : PTm (k+1) := var 0
   let r := digit m' (wordCode m' s') c
   have hc : Δ ⊢[PRAAx] lt c m' := Prf.hyp0
-  have hs' : Δ ⊢[PRAAx] lt s' (count m') := by
-    simpa only [Δ, m', s', Fm.shift, Syn.shift, subst_count, subst_lt] using hs.shift.wk
-  have hj' : Δ ⊢[PRAAx] lt (succ j') m' := by
-    simpa only [Δ, m', j', Fm.shift, Syn.shift, subst_lt, ConciseIPRA.PTm.subst_succ] using hj.shift.wk
+  have hs' : Δ ⊢[PRAAx] lt s' (count m') := (retained_rank_under_shift m (Order.shift_lt hs)).wk
+  have hj' : Δ ⊢[PRAAx] lt (succ j') m' := (shift_live_adjacent hj).wk
   have hr : Δ ⊢[PRAAx] lt r m' := digit_bound m' (wordCode m' s') c hc
   have eq := (exchange_residue_rows_cell_at A' m' j' r c hr hc).eqTrans
     (cell_row_congr A' c (row_swap_rank_digit m' j' s' c hs' hj' hc).eqSymm)
@@ -400,10 +401,8 @@ theorem residue_determinant_exchange_sum_zero (q T D U A m j l : PTm k)
     let Δ := lt s (Syn.shift (count m)) :: Γ.map Fm.shift
     let m' := Syn.shift m
     let j' := Syn.shift j
-    have hs' : Δ ⊢[PRAAx] lt s (count m') := by
-      simpa only [Δ, m', Syn.shift, subst_count] using (Prf.hyp0 : Δ ⊢[PRAAx] lt s (Syn.shift (count m)))
-    have hj' : Δ ⊢[PRAAx] lt (succ j') m' := by
-      simpa only [Δ, j', m', Fm.shift, Syn.shift, subst_lt, ConciseIPRA.PTm.subst_succ] using hj.shift.wk
+    have hs' : Δ ⊢[PRAAx] lt s (count m') := retained_rank_under_shift m Prf.hyp0
+    have hj' : Δ ⊢[PRAAx] lt (succ j') m' := (shift_live_adjacent hj).wk
     have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk
     simpa only [Δ, s, x, x', q', m', j', r, Syn.shift, subst_count, subst_exchangeData] using
       exchange_rules_at q' (Syn.shift T) (Syn.shift D) (Syn.shift U) (Syn.shift A) m' j' (Syn.shift l) s hq' hs' hj'
