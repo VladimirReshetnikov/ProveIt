@@ -119,6 +119,21 @@ def rationalRefinementFloor (C J M S₀ U Rheight T : PTm n) (left : Bool) : PTm
   refinementFloor (chartHeightCap J M S₀ U left) (chartDenominatorCap J M S₀ U left)
     Rheight (residueCap C) T
 
+theorem subst_rationalRefinementFloor {m : ℕ} (σ : Fin n → PTm m)
+    (C J M S₀ U Rheight T : PTm n) (left : Bool) :
+    Syn.subst σ (rationalRefinementFloor C J M S₀ U Rheight T left) =
+      rationalRefinementFloor (Syn.subst σ C) (Syn.subst σ J) (Syn.subst σ M) (Syn.subst σ S₀)
+        (Syn.subst σ U) (Syn.subst σ Rheight) (Syn.subst σ T) left := by
+  have pos (u : ZT n) : Syn.subst σ u.pos = (u.subst σ).pos := rfl
+  have neg (u : ZT n) : Syn.subst σ u.neg = (u.subst σ).neg := rfl
+  cases left <;> simp [rationalRefinementFloor,refinementFloor,chartHeightCap,chartDenominatorCap,
+    chartPole,chartDenominator,chartDilation,RetainedPerronRationalWinding.chartPoleNumerator,
+    RetainedPerronWindingGeometry.poleNumerator,closingScale,RetainedPerronTwoPoleWinding.poleHeightCap,RetainedPerronTwoPoleWinding.poleDenominatorCap,
+    RetainedPoleStripGeometry.cap,RetainedInteriorRootSquare.realNegative,RetainedInteriorRootSquare.realPositive,
+    RetainedInteriorRootSquare.imagNegative,RetainedInteriorRootSquare.imagPositive,pos,neg,
+    ComplexLogarithmRemainder.subst_re,ComplexLogarithmRemainder.subst_im,
+    RetainedHalfPlanePoleDisk.subst_contractionNumerator,residueCap,integerCap,perimeterBound,minDegree,minMesh]
+
 private theorem chart_height_guard (M S₀ U Rheight : PTm n) (left : Bool)
     (hM : Γ ⊢[PRAAx] le two M) (hU : Γ ⊢[PRAAx] le U (S₀*Rheight)) :
     Γ ⊢[PRAAx] le U (chartDenominator M S₀ left*Rheight) := by
