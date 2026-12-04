@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthResidueAlgebra
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthResidueAdd
 
 /-!
 # Weighted vector sums at Hecke residue precision
@@ -13,10 +13,11 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms termValue)
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry subst_entry sequence subst_sequence sequence_decode sequence_length)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open StandardArithmetic (eval_eq_single eval_sumF eval_inst2 eval_mul eval_rem holds_lt)
 open StandardGaussianFiniteFolds (eval_numeral)
 open HeckeColengthResidueAlgebra (readResidueVector)
+open HeckeColengthResidueAdd (sumVector sum_vector_at)
 
 open scoped BigOperators
 
@@ -68,6 +69,48 @@ private theorem coordinate_body_at (w t : PTm 2) (x j l : PTm k) :
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   ipra_congr (weightedTerm w t (var 0) (var 1) (var 2) : PTm 3)
     with [fst_pair x l, .eqRefl j, snd_pair x l]
+
+/-- The literal weighted coordinate is additive under pointwise
+addition of the input vectors with unchanged weights. -/
+theorem weighted_coordinate_add (w t : PTm 2) (q D N x y z l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] lt l D)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      (inst2 w (var 0) (Syn.shift x) ≐ inst2 w (var 0) (Syn.shift y)) ⋏
+      (inst2 w (var 0) (Syn.shift x) ≐ inst2 w (var 0) (Syn.shift z)) ⋏
+      (inst2 t (var 0) (Syn.shift x) ≐ sumVector (Syn.shift q) (Syn.shift D)
+        (inst2 t (var 0) (Syn.shift y)) (inst2 t (var 0) (Syn.shift z))))) :
+    Γ ⊢[PRAAx] weightedCoordinate w t q N x l ≐
+      rem (weightedCoordinate w t q N y l + weightedCoordinate w t q N z l) q := by
+  let G := coordinateBody w t
+  have positive := Common.pos_of_one_le hq
+  refine (rem_sum_add G G G q N (pairT x l) (pairT y l) (pairT z l) hq ?_).eqTrans
+    (rem_add_rems _ _ positive)
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let D' := Syn.shift D
+  let x' := Syn.shift x
+  let y' := Syn.shift y
+  let z' := Syn.shift z
+  let l' := Syn.shift l
+  let j : PTm (k+1) := var 0
+  have hq' : Δ ⊢[PRAAx] le one q' := by simpa [Δ, q', Fm.shift, Syn.shift] using hq.shift.wk
+  have hl' : Δ ⊢[PRAAx] lt l' D' := by
+    simpa only [Δ, D', l', Fm.shift, Syn.shift, subst_lt] using hl.shift.wk
+  have hp := Common.pos_of_one_le hq'
+  have hAt := h.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt j (Syn.shift N))
+  have column := (entry_congr hAt.andE₂.andE₂ (.eqRefl l')).eqTrans
+    (sum_vector_at q' D' (inst2 t j y') (inst2 t j z') l' hl')
+  have reduce : Δ ⊢[PRAAx] rem (weightedTerm w t x' j l') q' ≐
+      rem (weightedTerm w t y' j l' + weightedTerm w t z' j l') q' := by
+    unfold weightedTerm
+    refine (rem_mul_congr hp (.eqRefl _) (rem_eq_of_eq_rem hp column)).eqTrans ?_
+    exact congrAp2 remF ((mul_add _ _ _).eqTrans
+      (congrAdd (congrMul hAt.andE₁ (.eqRefl _)) (congrMul hAt.andE₂.andE₁ (.eqRefl _)))) (.eqRefl q')
+  have eq := (congrAp2 remF (coordinate_body_at (Γ := Δ) w t x' j l') (.eqRefl q')).eqTrans
+    (reduce.eqTrans (congrAp2 remF (congrAdd (coordinate_body_at w t y' j l').eqSymm
+      (coordinate_body_at w t z' j l').eqSymm) (.eqRefl q')))
+  simpa only [Δ, G, q', x', y', z', l', j, Syn.shift, subst_pairT] using eq
 
 /-- A weighted coordinate sum with one possibly nonzero term reduces
 to that term at the original residue precision. -/

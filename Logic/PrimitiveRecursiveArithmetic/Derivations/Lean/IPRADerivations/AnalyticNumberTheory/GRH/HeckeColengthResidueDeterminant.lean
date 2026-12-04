@@ -1,3 +1,5 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthResidueFoldLinearity
+import IPRADerivations.Foundations.RuntimePermutationInverse
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthResidueSums
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthResidueZeroFold
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthResidueUnitFold
@@ -18,7 +20,10 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode subst_wordCode)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords
-  (count subst_count digit subst_digit parity subst_parity parity_cases)
+  (count subst_count digit subst_digit parity subst_parity parity_cases checker_reflection digit_bound
+    retained_bound retained_valid)
+open LeanProofs.IPRA.Foundations.RuntimePermutationInverse (preimage subst_preimage preimage_spec digit_injective)
+open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (digit_congr)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
@@ -32,9 +37,11 @@ open HeckeColengthResidueAlgebra
 open TerminalJetResidueProducts (zeroCoordinates zero_coordinates_congr zero_coordinates_at)
 open HeckeColengthResidueZeroFold (product_fold_zero_at)
 open HeckeColengthResidueUnitFold (product_fold_single_factor)
+open HeckeColengthResidueAdd (sumVector subst_sumVector)
+open HeckeColengthResidueFoldLinearity (product_fold_one_factor_add)
 open HeckeColengthResidueSums
   (weightedVector subst_weightedVector weighted_vector_at weighted_vector_reads_sum weightedCoordinate
-    weighted_coordinate_single)
+    weighted_coordinate_single weighted_coordinate_add)
 
 open scoped BigOperators
 
@@ -98,6 +105,48 @@ theorem product_term_single_factor (q T D U V A m s p : PTm k) (hp : Γ ⊢[PRAA
   have eq := (factor_body_at (Γ := Δ) (Syn.shift A) (Syn.shift m)
     (wordCode (Syn.shift m) (Syn.shift s)) (var 0)).eqTrans (h.allOpen.wk.impE Prf.hyp0)
   simpa only [Δ, Syn.shift, subst_factorData, subst_wordCode] using eq
+
+/-- At the replaced factor the first vector is the residue sum of the
+other two. At every other factor all three vectors agree. -/
+def factorAddition (q D p i S A B : PTm k) : Fm PTm k :=
+  ((i ≐ p) ⟶ S ≐ sumVector q D A B) ⋏ (neg (i ≐ p) ⟶ (S ≐ A) ⋏ (S ≐ B))
+
+ipra_subst factorAddition [subst_sumVector]
+
+private theorem factor_addition_readback (q D p i : PTm k) {S A B S' A' B' : PTm k}
+    (hs : Γ ⊢[PRAAx] S' ≐ S) (ha : Γ ⊢[PRAAx] A' ≐ A) (hb : Γ ⊢[PRAAx] B' ≐ B)
+    (h : Γ ⊢[PRAAx] factorAddition q D p i S A B) :
+    Γ ⊢[PRAAx] factorAddition q D p i S' A' B' := by
+  have sum : Γ ⊢[PRAAx] sumVector q D A B ≐ sumVector q D A' B' := by
+    ipra_congr (sumVector (var 0) (var 1) (var 2) (var 3) : PTm 4)
+      with [.eqRefl q, .eqRefl D, ha.eqSymm, hb.eqSymm]
+  refine .andI (.impI ?_) (.impI ?_)
+  · exact hs.wk.eqTrans ((h.andE₁.wk.impE Prf.hyp0).eqTrans sum.wk)
+  · let eq := h.andE₂.wk.impE Prf.hyp0
+    exact .andI (hs.wk.eqTrans (eq.andE₁.eqTrans ha.wk.eqSymm))
+      (hs.wk.eqTrans (eq.andE₂.eqTrans hb.wk.eqSymm))
+
+/-- One-factor addition on the matrix entries of a retained word
+splits its actual residue determinant product term. -/
+theorem product_term_one_factor_add (q T D U S A B m s p : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (hp : Γ ⊢[PRAAx] lt p m)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
+      factorAddition (Syn.shift q) (Syn.shift D) (Syn.shift p) (var 0)
+        (cell (Syn.shift S) (digit (Syn.shift m) (wordCode (Syn.shift m) (Syn.shift s)) (var 0)) (var 0))
+        (cell (Syn.shift A) (digit (Syn.shift m) (wordCode (Syn.shift m) (Syn.shift s)) (var 0)) (var 0))
+        (cell (Syn.shift B) (digit (Syn.shift m) (wordCode (Syn.shift m) (Syn.shift s)) (var 0)) (var 0)))) :
+    Γ ⊢[PRAAx] productTerm q T D U S m s ≐
+      sumVector q D (productTerm q T D U A m s) (productTerm q T D U B m s) := by
+  let w := wordCode m s
+  refine product_fold_one_factor_add factorBody factorBody factorBody q T D U m p
+    (factorData S m w) (factorData A m w) (factorData B m w) hq hp (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
+  let w' := wordCode (Syn.shift m) (Syn.shift s)
+  have atWord := factor_addition_readback (Syn.shift q) (Syn.shift D) (Syn.shift p) (var 0)
+    (factor_body_at (Γ := Δ) (Syn.shift S) (Syn.shift m) w' (var 0))
+    (factor_body_at (Syn.shift A) (Syn.shift m) w' (var 0))
+    (factor_body_at (Syn.shift B) (Syn.shift m) w' (var 0)) (h.allOpen.wk.impE Prf.hyp0)
+  simpa only [Δ, w, w', factorAddition, Syn.shift, subst_factorData, subst_wordCode] using atWord
 
 private def productBody : PTm 2 :=
   productTerm (fstT (fstT (var 1))) (sndT (fstT (var 1)))
@@ -171,6 +220,149 @@ theorem residue_determinant_at (q T D U A m l : PTm k) (hl : Γ ⊢[PRAAx] lt l 
     Γ ⊢[PRAAx] entry (residueDeterminant q T D U A m) l ≐
       weightedCoordinate signBody productBody q (count m) (termsData q T D U A m) l :=
   weighted_vector_at _ _ _ _ _ _ _ hl
+
+/-- If every retained determinant term splits, the original signed
+weighted sum splits at the same residue coordinate. -/
+theorem residue_determinant_add_terms_at (q T D U S A B m l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] lt l D)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (count m)) ⟶
+      productTerm (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U)
+        (Syn.shift S) (Syn.shift m) (var 0) ≐ sumVector (Syn.shift q) (Syn.shift D)
+          (productTerm (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U)
+            (Syn.shift A) (Syn.shift m) (var 0))
+          (productTerm (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U)
+            (Syn.shift B) (Syn.shift m) (var 0)))) :
+    Γ ⊢[PRAAx] entry (residueDeterminant q T D U S m) l ≐
+      rem (entry (residueDeterminant q T D U A m) l + entry (residueDeterminant q T D U B m) l) q := by
+  let X := termsData q T D U S m
+  let Y := termsData q T D U A m
+  let Z := termsData q T D U B m
+  refine (residue_determinant_at q T D U S m l hl).eqTrans
+    ((weighted_coordinate_add signBody productBody q D (count m) X Y Z l hq hl ?_).eqTrans
+      (congrAp2 remF (congrAdd (residue_determinant_at q T D U A m l hl).eqSymm
+        (residue_determinant_at q T D U B m l hl).eqSymm) (.eqRefl q)))
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift (count m)) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let T' := Syn.shift T
+  let D' := Syn.shift D
+  let U' := Syn.shift U
+  let S' := Syn.shift S
+  let A' := Syn.shift A
+  let B' := Syn.shift B
+  let m' := Syn.shift m
+  let s : PTm (k+1) := var 0
+  have se := sign_body_at (Γ := Δ) q' T' D' U' S' m' s
+  have sa := sign_body_at (Γ := Δ) q' T' D' U' A' m' s
+  have sb := sign_body_at (Γ := Δ) q' T' D' U' B' m' s
+  have pe := product_body_at (Γ := Δ) q' T' D' U' S' m' s
+  have pa := product_body_at (Γ := Δ) q' T' D' U' A' m' s
+  have pb := product_body_at (Γ := Δ) q' T' D' U' B' m' s
+  have sum : Δ ⊢[PRAAx] sumVector q' D' (productTerm q' T' D' U' A' m' s) (productTerm q' T' D' U' B' m' s) ≐
+      sumVector q' D' (inst2 productBody s (termsData q' T' D' U' A' m'))
+        (inst2 productBody s (termsData q' T' D' U' B' m')) := by
+    ipra_congr (sumVector (var 0) (var 1) (var 2) (var 3) : PTm 4)
+      with [.eqRefl q', .eqRefl D', pa.eqSymm, pb.eqSymm]
+  have split := pe.eqTrans ((h.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt s (Syn.shift (count m)))).eqTrans sum)
+  have all := Prf.andI (se.eqTrans sa.eqSymm) (Prf.andI (se.eqTrans sb.eqSymm) split)
+  simpa only [Δ, X, Y, Z, q', T', D', U', S', A', B', m', s, Syn.shift, subst_termsData] using all
+
+private def rowAdditionAt (q D S A B m r i : PTm k) : Fm PTm k :=
+  .all (lt (var 0) (Syn.shift m) ⟶
+    factorAddition (Syn.shift q) (Syn.shift D) (Syn.shift r) (Syn.shift i)
+      (cell (Syn.shift S) (Syn.shift i) (var 0))
+      (cell (Syn.shift A) (Syn.shift i) (var 0))
+      (cell (Syn.shift B) (Syn.shift i) (var 0)))
+
+ipra_subst rowAdditionAt [subst_factorAddition, subst_cell, Syn.subst_shift, Syn.shift_subst]
+
+/-- The first matrix is the entrywise residue sum of the other two
+at row `r`. All three matrices agree away from that row. -/
+def rowAddition (q D S A B m r : PTm k) : Fm PTm k :=
+  .all (lt (var 0) (Syn.shift m) ⟶ rowAdditionAt (Syn.shift q) (Syn.shift D)
+    (Syn.shift S) (Syn.shift A) (Syn.shift B) (Syn.shift m) (Syn.shift r) (var 0))
+
+ipra_subst rowAddition [subst_rowAdditionAt, Syn.subst_shift, Syn.shift_subst]
+
+theorem row_addition_at (q D S A B m r i j : PTm k)
+    (h : Γ ⊢[PRAAx] rowAddition q D S A B m r)
+    (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
+    Γ ⊢[PRAAx] factorAddition q D r i (cell S i j) (cell A i j) (cell B i j) := by
+  have row : Γ ⊢[PRAAx] lt i m ⟶ rowAdditionAt q D S A B m r i := by
+    ipra_simpa_inst [rowAddition, Fm.subst_imp, subst_lt, subst_rowAdditionAt] using Prf.allE i h
+  have column : Γ ⊢[PRAAx] lt j m ⟶ factorAddition q D r i (cell S i j) (cell A i j) (cell B i j) := by
+    ipra_simpa_inst [rowAdditionAt, Fm.subst_imp, subst_lt, subst_factorAddition, subst_cell] using
+      Prf.allE j (row.impE hi)
+  exact column.impE hj
+
+private theorem retained_preimage (m s r : PTm k)
+    (hs : Γ ⊢[PRAAx] lt s (count m)) (hr : Γ ⊢[PRAAx] lt r m) :
+    let w := wordCode m s
+    Γ ⊢[PRAAx] lt (preimage m w r) m ⋏ digit m w (preimage m w r) ≐ r :=
+  preimage_spec m _ r (retained_bound m s hs)
+    ((checker_reflection m _).iffMpr (retained_valid m s hs)) hr
+
+private theorem row_factor_addition (q D S A B m r s j : PTm k)
+    (h : Γ ⊢[PRAAx] rowAddition q D S A B m r)
+    (hr : Γ ⊢[PRAAx] lt r m) (hs : Γ ⊢[PRAAx] lt s (count m)) (hj : Γ ⊢[PRAAx] lt j m) :
+    let w := wordCode m s
+    Γ ⊢[PRAAx] factorAddition q D (preimage m w r) j
+      (factorTerm S m w j) (factorTerm A m w j) (factorTerm B m w j) := by
+  let w := wordCode m s
+  let p := preimage m w r
+  have found := retained_preimage m s r hs hr
+  have valid := (checker_reflection m w).iffMpr (retained_valid m s hs)
+  have column := row_addition_at q D S A B m r (digit m w j) j h (digit_bound m w j hj) hj
+  refine .andI (.impI ?_) (.impI ?_)
+  · exact column.andE₁.wk.impE
+      ((digit_congr (.eqRefl m) (.eqRefl w) (Prf.hyp0 : (j ≐ p) :: Γ ⊢[PRAAx] j ≐ p)).eqTrans found.andE₂.wk)
+  · have away : neg (j ≐ p) :: Γ ⊢[PRAAx] neg (digit m w j ≐ r) := by
+      refine .impI (.impE Prf.hyp0.wk ?_)
+      exact digit_injective m w j p valid.wk.wk hj.wk.wk found.andE₁.wk.wk
+        (Prf.hyp0.eqTrans found.andE₂.eqSymm.wk.wk)
+    exact column.andE₂.wk.impE away
+
+/-- The actual signed determinant of the coded residue matrix is
+additive in the one indicated row. -/
+theorem residue_determinant_row_add_at (q T D U S A B m r l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] lt l D) (hr : Γ ⊢[PRAAx] lt r m)
+    (h : Γ ⊢[PRAAx] rowAddition q D S A B m r) :
+    Γ ⊢[PRAAx] entry (residueDeterminant q T D U S m) l ≐
+      rem (entry (residueDeterminant q T D U A m) l + entry (residueDeterminant q T D U B m) l) q := by
+  refine residue_determinant_add_terms_at q T D U S A B m l hq hl (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift (count m)) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let T' := Syn.shift T
+  let D' := Syn.shift D
+  let U' := Syn.shift U
+  let S' := Syn.shift S
+  let A' := Syn.shift A
+  let B' := Syn.shift B
+  let m' := Syn.shift m
+  let r' := Syn.shift r
+  let s : PTm (k+1) := var 0
+  let p := preimage m' (wordCode m' s) r'
+  have hs : Δ ⊢[PRAAx] lt s (count m') := by
+    simpa only [Δ, m', s, Syn.shift, subst_count] using
+      (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (count m)))
+  have hq' : Δ ⊢[PRAAx] le one q' := by simpa [Δ, q', Fm.shift, Syn.shift] using hq.shift.wk
+  have hr' : Δ ⊢[PRAAx] lt r' m' := by
+    simpa only [Δ, r', m', Fm.shift, Syn.shift, subst_lt] using hr.shift.wk
+  have h' : Δ ⊢[PRAAx] rowAddition q' D' S' A' B' m' r' := by
+    simpa only [Δ, q', D', S', A', B', m', r', Fm.shift, Syn.shift, subst_rowAddition] using h.shift.wk
+  refine product_term_one_factor_add q' T' D' U' S' A' B' m' s p hq'
+    (retained_preimage m' s r' hs hr').andE₁ (.allI (.impI ?_))
+  let Λ := lt (var 0) (Syn.shift m') :: Δ.map Fm.shift
+  have hs' : Λ ⊢[PRAAx] lt (Syn.shift s) (count (Syn.shift m')) := by
+    simpa only [Λ, Fm.shift, Syn.shift, subst_lt, subst_count] using hs.shift.wk
+  have hr'' : Λ ⊢[PRAAx] lt (Syn.shift r') (Syn.shift m') := by
+    simpa only [Λ, Fm.shift, Syn.shift, subst_lt] using hr'.shift.wk
+  have h'' : Λ ⊢[PRAAx] rowAddition (Syn.shift q') (Syn.shift D') (Syn.shift S')
+      (Syn.shift A') (Syn.shift B') (Syn.shift m') (Syn.shift r') := by
+    simpa only [Λ, Fm.shift, Syn.shift, subst_rowAddition] using h'.shift.wk
+  have atWord := row_factor_addition _ _ _ _ _ _ _ _ (var 0) h'' hr'' hs'
+    (Prf.hyp0 : Λ ⊢[PRAAx] lt (var 0) (Syn.shift m'))
+  simpa only [Λ, Δ, p, factorTerm, Syn.shift, subst_preimage, subst_wordCode] using atWord
 
 /-- When the other retained words vanish and the remaining word is
 even, the actual determinant coordinate is its folded product residue. -/
