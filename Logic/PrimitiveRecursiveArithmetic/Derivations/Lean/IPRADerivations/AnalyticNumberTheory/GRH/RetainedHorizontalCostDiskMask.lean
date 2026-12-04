@@ -124,6 +124,12 @@ private theorem strict_reflection (a b : PTm n) :
   simpa only [strictTest,BFm.lt,BFm.le,BFm.subst,formula,PTm.subst_monus,
     PTm.subst_succ,PTm.subst_zero,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,lt,le] using h
 
+/-- The literal membership bit reflects the strict squared comparison in iPRA. -/
+theorem disk_bit_lt_iff (J R a r : PTm n) (top : Bool) :
+    Γ ⊢[PRAAx] Fm.iff (diskBit J R a r top ≐ one)
+      (lt (clearedDistanceSquare J R r top) (clearedRadiusSquare J R a r top)) :=
+  strict_reflection _ _
+
 private theorem strict_read (a b : PTm n) (e : Fin n → ℕ) :
     termValue (bit strictTest ![a,b]) e = 1 ↔ naturalTerms.Holds (lt a b) e := by
   have object := strict_reflection (Γ := []) a b

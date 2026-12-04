@@ -29,7 +29,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.CanonicalDecomposition (ad_zero)
 open LeanProofs.IPRA.Foundations.EigenvalueBound (ad_congr)
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiPigeonhole (prefixRange bounded_collision first second)
 open RetainedHorizontalCostDiskMask (center physicalCenter radiusNumerator clearedDistanceSquare
-  clearedRadiusSquare subst_clearedDistanceSquare subst_clearedRadiusSquare read_disk_boundary)
+  clearedRadiusSquare subst_clearedDistanceSquare subst_clearedRadiusSquare read_disk_boundary
+  diskBit disk_bit_cases disk_bit_lt_iff)
 open GaussianRationalMetric (qsub)
 open GaussianRationalL1 (rawDen raw_den_positive)
 open GaussianRationalHorner (positive_product)
@@ -223,6 +224,24 @@ theorem radius_mark_away (J R i : PTm n) (top : Bool) (hi : Γ ⊢[PRAAx] lt i (
   have same := (ad_congr (.eqRefl L) (Prf.hyp0 : E :: Γ ⊢[PRAAx] E).eqSymm).eqTrans
     ((congrAdd (monus_self L) (monus_self L)).eqTrans (zero_add zero))
   exact (root_body_at J R a i top).wk.eqTrans same
+
+/-- The mask at the computed radius is a strict partition inside iPRA. -/
+theorem radius_mark_partition_at (J R i : PTm n) (top : Bool) (hi : Γ ⊢[PRAAx] lt i (length R)) :
+    let a := radiusMark J R top
+    let r := entry R i
+    let L := clearedDistanceSquare J R r top
+    let U := clearedRadiusSquare J R a r top
+    Γ ⊢[PRAAx] (diskBit J R a r top ≐ one ⋏ lt L U) ⋎ (diskBit J R a r top ≐ zero ⋏ lt U L) := by
+  intro a r L U
+  have reflect := disk_bit_lt_iff (Γ := Γ) J R a r top
+  have noBoundary := radius_mark_away J R i top hi
+  refine .orE (lt_or_le L U) (.orI₁ (.andI (reflect.wk.iffMpr Prf.hyp0) Prf.hyp0)) ?_
+  let Δ := le U L :: Γ
+  have neq : Δ ⊢[PRAAx] neg (U ≐ L) := .impI (noBoundary.wk.wk.impE Prf.hyp0.eqSymm)
+  have outside := Order.lt_of_le_of_ne (Prf.hyp0 : Δ ⊢[PRAAx] le U L) neq
+  refine .orE (disk_bit_cases J R a r top) (.orI₂ (.andI Prf.hyp0 outside.wk)) ?_
+  have inside : (diskBit J R a r top ≐ one) :: Δ ⊢[PRAAx] lt L U := reflect.wk.wk.iffMp Prf.hyp0
+  exact le_lt_absurd _ (le_of_lt inside) outside.wk
 
 /-- Standard-model reading of the computed radius on the original signed disk. -/
 theorem read_radius_mark (J R : PTm n) (top : Bool) (e : Fin n → ℕ) :
