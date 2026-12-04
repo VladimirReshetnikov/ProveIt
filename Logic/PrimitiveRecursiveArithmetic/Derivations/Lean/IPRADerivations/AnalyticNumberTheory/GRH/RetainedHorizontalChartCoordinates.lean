@@ -10,19 +10,22 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalChartCoordi
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (add code eval_im_code eval_re_code im re scale)
+open ComplexLogarithmRemainder (add code eval_im_code eval_re_code im normSq normSq_code re scale)
 open CountedDiskPrincipalBoundaryCoordinates (real_from_radius realNumerator)
-open GaussianDominantPairAlgebra (radius_bounded)
+open GaussianCoefficientNameBounds (bounded_radius_mono)
+open GaussianDominantPairAlgebra (radius_bounded radiusNumerator radiusPoint radius_represents)
 open GaussianRationalHorner (ofGaussian_canonical ofGaussian_represents
-  qadd_canonical qadd_represents qmul qzero canonical_unique represents_congr represents_rescale)
+  qadd qadd_canonical qadd_represents qmul qzero canonical_unique represents_congr represents_rescale)
 open GaussianRationalL1 (rawDen rawGaussian raw_represents)
-open GaussianRationalMetric (bounded)
+open GaussianRationalMetric (bounded bounded_of_cleared)
+open GaussianRationalPowerDifference (bounded_sum_one)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_zero_right)
 open GaussianReciprocalHorner (qadd_zero_right)
+open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRootAlgebra (equal_of_values equal_refl im_add im_scale re_add re_scale)
 open QuarticTaylorCoefficientProgram (anchor)
-open RetainedHorizontalContourGeometry (centered)
+open RetainedHorizontalContourGeometry (centered point)
 open RetainedHorizontalCostDiskMask (center)
 open RetainedHorizontalWideChart (atPoint diskRadius)
 
@@ -86,5 +89,77 @@ theorem chart_readback (J w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w 
   exact .andI hE (.andI read.andE₂.andE₁
     (canonical_unique _ _ _ _ (qadd_canonical _ _) (ofGaussian_canonical _ _ hD) hD
       (represents_congr (.eqRefl _) he (.eqRefl _) hsum) (ofGaussian_represents V _ hD)))
+
+private def physicalCenter (J : PTm n) (top : Bool) : PTm n :=
+  point (num 4) two (if top then two*J+one else zero) (if top then zero else two*J+one)
+
+private theorem restore_center (J : PTm n) (top : Bool) :
+    Γ ⊢[PRAAx] qadd (radiusPoint (anchor J) one) (center J top) ≐ physicalCenter J top := by
+  let A := anchor J
+  let p := if top then two*J+one else zero
+  let r := if top then zero else two*J+one
+  let U := code (⟨num 4,two*A⟩ : ZT n) (⟨p,r⟩ : ZT n)
+  let V := code (ZT.ofNat (num 4)) (⟨p,r⟩ : ZT n)
+  let W := scale two (radiusNumerator A)
+  let c := radiusPoint A one
+  have hr := represents_rescale (Γ := Γ) c (radiusNumerator A) one two (radius_represents A one (le_refl one))
+  have h := qadd_represents c (center J top) W U two Common.one_le_two
+    (represents_congr (.eqRefl _) (equal_refl _) (one_mul _) hr)
+    (ofGaussian_represents U two Common.one_le_two)
+  have he : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (add W U) V := by
+    apply equal_of_values
+    · rw [re_add]
+      dsimp only [W,U,V,radiusNumerator]
+      rw [re_scale,eval_re_code,eval_re_code,eval_re_code]
+      simp only [ZT.toZ,ZT.ofNat]
+      ipra_simps
+      ring
+    · rw [im_add]
+      dsimp only [W,U,V,radiusNumerator]
+      rw [im_scale,eval_im_code,eval_im_code,eval_im_code]
+      simp only [ZT.toZ,ZT.ofNat]
+      ipra_simps
+      ring
+  exact canonical_unique _ _ _ _ (qadd_canonical _ _) (ofGaussian_canonical _ _ Common.one_le_two)
+    Common.one_le_two (represents_congr (.eqRefl _) he (.eqRefl _) h)
+    (ofGaussian_represents V two Common.one_le_two)
+
+private theorem physical_center_bound (J : PTm n) (top : Bool) :
+    Γ ⊢[PRAAx] bounded (physicalCenter J top) (J+num 3) one := by
+  let Y := two*J+one
+  let V := code (ZT.ofNat (num 4))
+    (⟨if top then Y else zero,if top then zero else Y⟩ : ZT n)
+  apply bounded_of_cleared _ V two _ _ Common.one_le_two (le_refl one)
+    (ofGaussian_represents V two Common.one_le_two)
+  have norm : Γ ⊢[PRAAx] normSq V ≐ num 16+Y*Y := by
+    apply deriveNat
+    cases top <;> simp only [V,normSq_code,ZT.toZ,ZT.ofNat,Bool.false_eq_true,if_false,if_true]
+    all_goals
+      ipra_simps
+      ring
+  have en := natEq norm
+  ipra_le 20*sl (zero_le J) + 19*sl (zero_le one) using
+    try ipra_simps
+    rw [en]
+    dsimp only [Y]
+    try ipra_simps
+    ring
+
+/-- The physical query on either actual outer chart has norm at most
+J+5, leaving room in the original J+8 argument bound. -/
+theorem physical_query_bound (J w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w one one) :
+    Γ ⊢[PRAAx] bounded (qadd (radiusPoint (anchor J) one) (atPoint J w top)) (J+num 5) one := by
+  let U := qmul diskRadius w
+  let c := radiusPoint (anchor J) one
+  have hd : Γ ⊢[PRAAx] le one (num 32 : PTm n) := Common.one_le_succ (num 31)
+  have u : Γ ⊢[PRAAx] bounded U (num 63) (num 32) :=
+    bound_congr (.eqRefl _) (Common.mul_one_right _) (Common.mul_one_right _)
+      (bounded_product diskRadius w _ _ _ _ hd (le_refl one) (radius_bounded _ _ hd) hw)
+  have cap := bounded_radius_mono U (num 63) (num 32) two one hd (le_refl one)
+    (le_of_eq_add (d := one) (by ipra_ring)) u
+  have e := (qadd_associative (Γ := Γ) c (center J top) U).eqSymm.eqTrans
+    (qadd_congr (restore_center J top) (.eqRefl U))
+  exact bound_congr e.eqSymm (by ipra_ring) (.eqRefl _)
+    (bounded_sum_one (physical_center_bound J top) cap)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalChartCoordinates
