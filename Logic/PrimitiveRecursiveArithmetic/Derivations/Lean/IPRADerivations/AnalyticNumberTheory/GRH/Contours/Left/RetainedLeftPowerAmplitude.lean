@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftContourPowerMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightExponent
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedKernelDividedDifference
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedCrossedRootAmplitude
 
 /-! # Sharp real amplitude of the original left-contour power sample -/
 
@@ -259,5 +260,78 @@ theorem refined_numerator_bound_at_ceiling (p j y h N Q A a u v H : PTm n)
       (positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) hN) hQ)
   exact numerator_bound_at_ceiling _ _ _ _ _ _ _ _ _ hy hS
     (refined_left_abscissa_cap N Q A a ha) hsmall hH hp
+
+/-- An integer secant certificate for all exponents at most three
+halves on the original small smoothing interval. -/
+theorem smoothing_amplitude_secant (y h : PTm n) (small : Γ ⊢[PRAAx] le (num 8*h) y) :
+    Γ ⊢[PRAAx] le (pw (num 5) two*pw (y+h) (num 3))
+      (pw (num 5*y+num 8*h) two*y) := by
+  have cubic (u : PTm n) : Γ ⊢[PRAAx] pw u (num 3) ≐ u*u*u :=
+    (pw_succ u two).eqTrans (congrMul (Common.pw_two u) (.eqRefl _))
+  have h3 : Γ ⊢[PRAAx] le (num 3*h) y := le_trans (mul_le_mul_right h (by ipra_le 5)) small
+  have reserve : Γ ⊢[PRAAx] le (num 25) (num 32) := by ipra_le 7
+  have h25 : Γ ⊢[PRAAx] le (num 25*h) (num 4*y) :=
+    le_trans (mul_le_mul_right h reserve)
+      (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 4) small))
+  have tail : Γ ⊢[PRAAx] le (num 25*h*h*h) (num 4*y*h*h) :=
+    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (h*h) h25)
+  have cover : Γ ⊢[PRAAx] le (num 15*y*h*h) (num 5*y*y*h) :=
+    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (num 5*y*h) h3)
+  have correction : Γ ⊢[PRAAx] le (num 11*y*h*h+num 25*h*h*h) (num 5*y*y*h) :=
+    le_trans (le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ (le_refl (num 11*y*h*h)) tail)) cover
+  let commonTerms := num 25*y*y*y+num 75*y*y*h+num 64*y*h*h
+  have comparison := add_le_add₂ (le_refl commonTerms) correction
+  exact le_congr
+    ((by unfold commonTerms; ipra_ring : Γ ⊢[PRAAx]
+      commonTerms+(num 11*y*h*h+num 25*h*h*h) ≐ num 25*((y+h)*(y+h)*(y+h))).eqTrans
+      (congrMul (pw_numeral 5 2).eqSymm (cubic (y+h)).eqSymm))
+    ((by unfold commonTerms; ipra_ring : Γ ⊢[PRAAx]
+      commonTerms+num 5*y*y*h ≐ (num 5*y+num 8*h)*(num 5*y+num 8*h)*y).eqTrans
+      (congrMul (Common.pw_two _).eqSymm (.eqRefl _))) comparison
+
+/-- A secant of slope 8/5 bounds the actual unnormalized radial
+amplitude at the two smoothing endpoints. The only extra term is
+the earlier dyadic root-rounding allowance. -/
+theorem left_radial_amplitude_secant (p y h L S : PTm n) (hy : Γ ⊢[PRAAx] le one y)
+    (hS : Γ ⊢[PRAAx] le one S) (hx : Γ ⊢[PRAAx] le (num 8*L) (num 3*S))
+    (small : Γ ⊢[PRAAx] le (num 8*h) y) :
+    let a := monus (two*S) L
+    Γ ⊢[PRAAx] le ((num 5*y)*RetainedCrossedRootAmplitude.amplitude p a S (y+h))
+      ((num 5*y+num 8*h)*(RetainedCrossedRootAmplitude.amplitude p a S y+pw y (num 3))) := by
+  intro a
+  have half : Γ ⊢[PRAAx] le (two*L) S := by
+    apply Common.mul_cancel_le (Common.one_le_succ (num 3))
+    exact le_congr (by ipra_ring) (.eqRefl _)
+      (le_trans hx (le_of_eq_add (d := S) (by ipra_ring)))
+  have inside : Γ ⊢[PRAAx] le L (two*S) := by
+    refine le_trans ?_ (le_trans half ?_)
+    · exact le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right L Common.one_le_two)
+    · exact le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right S Common.one_le_two)
+  have restore : Γ ⊢[PRAAx] L+a ≐ two*S := (eq_add_of_le inside).eqSymm
+  have above : Γ ⊢[PRAAx] le a (num 3*S) :=
+    le_trans (Common.monus_le_self _ _) (le_of_eq_add (d := S) (by ipra_ring))
+  have split : Γ ⊢[PRAAx] num 3*S ≐ (S+L)+a :=
+    (by ipra_ring : Γ ⊢[PRAAx] num 3*S ≐ S+two*S).eqTrans
+      ((congrAdd (.eqRefl S) restore.eqSymm).eqTrans (add_assoc _ _ _).eqSymm)
+  have read : Γ ⊢[PRAAx] monus (num 3*S) a ≐ S+L :=
+    (congrMonus split (.eqRefl _)).eqTrans (add_monus _ _)
+  have exponent : Γ ⊢[PRAAx] le (two*monus (num 3*S) a) (num 3*S) :=
+    le_congr ((by ipra_ring : Γ ⊢[PRAAx] two*S+two*L ≐ two*(S+L)).eqTrans
+      (congrMul (.eqRefl two) read.eqSymm)) (by ipra_ring)
+      (add_le_add₂ (le_refl (two*S)) half)
+  have cert := smoothing_amplitude_secant y h small
+  have homogeneous : Γ ⊢[PRAAx] le (pw (num 5*y) two*pw (y+h) (num 3))
+      (pw (num 5*y+num 8*h) two*pw y (num 3)) := by
+    have scaled := mul_le_mul_right (pw y two) cert
+    refine le_congr ?_ ?_ scaled
+    · exact (by ipra_ring : Γ ⊢[PRAAx] (pw (num 5) two*pw (y+h) (num 3))*pw y two ≐
+        (pw (num 5) two*pw y two)*pw (y+h) (num 3)).eqTrans
+          (congrMul (pw_mul_bases _ _ _).eqSymm (.eqRefl _))
+    · exact (by ipra_ring : Γ ⊢[PRAAx] (pw (num 5*y+num 8*h) two*y)*pw y two ≐
+        pw (num 5*y+num 8*h) two*(pw y two*y)).eqTrans
+          (congrMul (.eqRefl _) (pw_succ y two).eqSymm)
+  exact RetainedCrossedRootAmplitude.amplitude_le_of_scaled_power p a S y (y+h)
+    (num 5*y) (num 5*y+num 8*h) two (num 3) hS Common.one_le_two hy (le_add_right _ _)
+    above exponent homogeneous
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftPowerAmplitude

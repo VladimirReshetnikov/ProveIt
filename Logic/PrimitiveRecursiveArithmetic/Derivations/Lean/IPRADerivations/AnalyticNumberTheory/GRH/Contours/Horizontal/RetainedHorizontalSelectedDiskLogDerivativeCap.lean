@@ -38,7 +38,7 @@ open RetainedHorizontalLogDerivativeReproduction (kernelDegree paidMeanExact pai
 open RetainedHorizontalLogDerivativeMonomial (level precision)
 open RetainedHorizontalLogDerivativePolynomial (coefficientCap reserve derivative)
 open RetainedHorizontalLogDerivativeKernel (kernel)
-open RetainedHorizontalLogDerivativeMean (weightBody weightedMean unweightedMean weighted_mean_bound)
+open RetainedHorizontalLogDerivativeMean (weightBody weightedMean unweightedMean weighted_mean_bound weighted_mean_bound_sharp)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -242,26 +242,26 @@ private theorem nonnegative_boundary_table (a T J R B : PTm n) (top : Bool)
   simpa only [J', R', B', ξ, Δ, Syn.shift, subst_deficit] using
     deficit_nonnegative J' R' B' ξ top (unit_bounded ξ u.andE₂) (affine_cap_at J' R' B' ξ top guard u)
 
-private theorem weighted_mass_cap (U M B : PTm n)
-    (h : Γ ⊢[PRAAx] boundBy U (qmul (embed (fraction (num 800) one)) M))
-    (mass : Γ ⊢[PRAAx] rationalLE (fstT M) (fraction B one)) :
-    Γ ⊢[PRAAx] bounded U (num 800*B) one := by
-  let Q : PTm n := fraction (num 800) one
-  let H := num 800*B
+private theorem weighted_mass_cap (U M W B E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
+    (h : Γ ⊢[PRAAx] boundBy U (qmul (embed (fraction W one)) M))
+    (mass : Γ ⊢[PRAAx] rationalLE (fstT M) (fraction B E)) :
+    Γ ⊢[PRAAx] bounded U (W*B) E := by
+  let Q : PTm n := fraction W one
+  let H := W*B
   let V := qmul (embed Q) M
   have read : Γ ⊢[PRAAx] fstT V ≐ RationalArithmetic.multiply Q (fstT M) :=
     (congrFst (qmul_commutative (embed Q) M)).eqTrans
       ((real_product M Q).eqTrans (RationalAlgebra.multiply_commutative _ _))
   have signQ : Γ ⊢[PRAAx] sign Q :=
-    CountedDiskAffineNormMargin.fraction_sign (num 800) one (le_refl one)
-  have monotone := RationalArithmetic.multiply_monotone Q (fstT M) (fraction B one) signQ mass
-  have upperRead : Γ ⊢[PRAAx] RationalArithmetic.multiply Q (fraction B one) ≐ fraction H one :=
-    (CountedDiskAffineNormMargin.fraction_mul (num 800) B one one (le_refl one) (le_refl one)).eqTrans
-      (RationalNonnegativePowers.fraction_congr (.eqRefl H) (one_mul one))
+    CountedDiskAffineNormMargin.fraction_sign W one (le_refl one)
+  have monotone := RationalArithmetic.multiply_monotone Q (fstT M) (fraction B E) signQ mass
+  have upperRead : Γ ⊢[PRAAx] RationalArithmetic.multiply Q (fraction B E) ≐ fraction H E :=
+    (CountedDiskAffineNormMargin.fraction_mul W B one E (le_refl one) hE).eqTrans
+      (RationalNonnegativePowers.fraction_congr (.eqRefl H) (one_mul E))
   have cap := rationalLE_congr read.eqSymm upperRead monotone
   exact GaussianRationalReciprocal.bound_congr (.eqRefl U) (by dsimp only [H]; ipra_ring) (by ipra_ring)
-    (enlarge_radius U V _ H one zero one h (le_refl one) (le_refl one)
-      (fraction_represents H one (le_refl one)) (RationalValueBounds.upper_of_order _ _ _ _ cap))
+    (enlarge_radius U V _ H E zero one h hE (le_refl one)
+      (fraction_represents H E hE) (RationalValueBounds.upper_of_order _ _ _ _ cap))
 
 /-- A cap at the center and nonnegative real samples on the exact orbit
 bound the finite polynomial derivative at a 19/20 query. -/
@@ -290,7 +290,7 @@ theorem derivative_cap_of_rows (C j B z k : PTm n)
   have mass : Γ ⊢[PRAAx] rationalLE (fstT M) (fraction B' one) :=
     rationalLE_congr (unweighted_mean_readback a T C).eqSymm (.eqRefl _)
       (paid_orbit_charge_bound_of_center C j B k hC hCenter)
-  have bound : Γ ⊢[PRAAx] bounded U H one := weighted_mass_cap U M B' target mass
+  have bound : Γ ⊢[PRAAx] bounded U H one := weighted_mass_cap U M (num 800) B' one (le_refl one) target mass
   have approx : Γ ⊢[PRAAx] distanceBounded U (derivative C j z) one (unit k) :=
     paid_exact_mean C j z k hC hz
   have dist : Γ ⊢[PRAAx] distanceBounded (derivative C j z) U one one :=
@@ -298,6 +298,46 @@ theorem derivative_cap_of_rows (C j B z k : PTm n)
       (GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _ (unit_positive k) (le_refl one)
         (le_congr (one_mul one).eqSymm (one_mul _).eqSymm (unit_positive k)) approx)
   exact GaussianRationalDistanceOrder.norm_from_distance_same (le_refl one) dist bound
+
+/-- The exact positive orbit on the sharper left bin disk turns
+a rational mean cap into a derivative cap with the same denominator. -/
+theorem derivative_cap_sharp_of_rows (C j A E z k : PTm n)
+    (hC : Γ ⊢[PRAAx] length C ≐ succ j) (hE : Γ ⊢[PRAAx] le one E)
+    (pay : Γ ⊢[PRAAx] le E (unit k))
+    (hRows : let D := kernelDegree C j k
+      let a := level D j
+      let T := precision D j (coefficientCap C j) (reserve j (succ k))
+      Γ ⊢[PRAAx] nonnegativeRows (realTable (samples a T) C (sampleCount a)) (sampleCount a))
+    (hMass : let D := kernelDegree C j k
+      let a := level D j
+      let T := precision D j (coefficientCap C j) (reserve j (succ k))
+      Γ ⊢[PRAAx] rationalLE (fstT (RetainedHorizontalSelectedDiskLogMean.orbitMean a T C)) (fraction A E))
+    (hz : Γ ⊢[PRAAx] bounded z (num 18) (num 19)) :
+    Γ ⊢[PRAAx] bounded (derivative C j z) (one+num 722*A) E := by
+  let D := kernelDegree C j k
+  let a := level D j
+  let T := precision D j (coefficientCap C j) (reserve j (succ k))
+  let X := realTable (samples a T) C (sampleCount a)
+  let M := unweightedMean a X
+  let U := paidMeanExact C j z k
+  have readU : Γ ⊢[PRAAx] RetainedHorizontalLogDerivativeReproduction.orbitMean a T D z C j ≐ U :=
+    .eqRefl U
+  have target : Γ ⊢[PRAAx] boundBy U (qmul (embed (fraction (num 722) one)) M) :=
+    GaussianPositiveRadiusFiniteSum.bound_congr ((weighted_mean_readback a T D z C j).eqTrans readU) (.eqRefl _)
+      (weighted_mean_bound_sharp a T X z hz hRows)
+  have mass : Γ ⊢[PRAAx] rationalLE (fstT M) (fraction A E) :=
+    rationalLE_congr (unweighted_mean_readback a T C).eqSymm (.eqRefl _) hMass
+  have norm := weighted_mass_cap U M (num 722) A E hE target mass
+  have wide : Γ ⊢[PRAAx] bounded z (num 19) (num 20) :=
+    GaussianCoefficientNameBounds.bounded_radius_mono z (num 18) (num 19) (num 19) (num 20)
+      (Common.one_le_succ (num 18)) (Common.one_le_succ (num 19))
+      (le_of_eq_add (d := one) (by ipra_ring)) hz
+  have approx := paid_exact_mean C j z k hC wide
+  have dist : Γ ⊢[PRAAx] distanceBounded (derivative C j z) U one E :=
+    GaussianRationalDistanceOrder.distance_symmetric U (derivative C j z) one E hE
+      (GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _ (unit_positive k) hE
+        (le_congr (one_mul E).eqSymm (one_mul _).eqSymm pay) approx)
+  exact GaussianRationalDistanceOrder.norm_from_distance_same hE dist norm
 
 /-- The actual boundary mass and the paid exact derivative kernel give the
 log deficit's signed derivative a cap linear in the dyadic norm exponent. -/

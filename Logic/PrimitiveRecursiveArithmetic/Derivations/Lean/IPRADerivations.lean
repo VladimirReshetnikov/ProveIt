@@ -1075,6 +1075,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinAff
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinReflectedBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinExteriorBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftExteriorFoldBudget
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftExteriorReportBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftPoleBoxCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinDiskCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinDiskFactorization
@@ -2371,6 +2372,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarti
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowRightMapMask
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowFrameSupport
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseVariation
+import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseQuadraticVariation
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowCoordinateSupport
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseMagnitude
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowRejectedMask

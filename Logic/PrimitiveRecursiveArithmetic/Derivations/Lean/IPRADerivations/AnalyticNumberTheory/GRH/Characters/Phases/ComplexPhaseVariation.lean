@@ -22,7 +22,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianGammaFiniteApproximantName (logF log_regular log_sample_at)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_same distance_triangle_same)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open ComplexPhase (logClock coefficient exponentF exponentData data sample source)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
@@ -31,18 +31,25 @@ open GaussianNameArithmetic (multiplyF multiplyData)
 variable {n : Nat} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
-/-- The actual harmonic-mesh logarithm samples differ by at most `1/N` at any common clock. -/
+/-- At a common clock the original integer logarithms differ by at
+most the length of the interval divided by its left endpoint. -/
+theorem log_interval (N M p : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hNM : Γ ⊢[PRAAx] le N M) :
+    Γ ⊢[PRAAx] distanceBounded (ap2 logF p M) (ap2 logF p N) (monus M N) N :=
+  GaussianGaussMultiplicationLogarithm.integer_log_distance_at N M p (monus M N) N hN hNM hN
+    (le_congr (.eqRefl _) (mul_comm _ _) (le_refl _))
+
+/-- The original one-step bound follows from the common-clock interval. -/
 theorem log_adjacent (N p : PTm n) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
     distanceBounded (ap2 logF p (succ N)) (ap2 logF p N) one N := by
   have hgap : Γ ⊢[PRAAx] monus (succ N) N ≐ one :=
     (congrMonus (by ipra_ring) (.eqRefl _)).eqTrans (add_monus' _ _)
-  apply GaussianGaussMultiplicationLogarithm.integer_log_distance_at N (succ N) p one N hN (le_succ_self N) hN
-  exact le_congr (congrMul (.eqRefl N) hgap).eqSymm (mul_comm _ _) (le_refl (N*one))
+  exact distance_congr (.eqRefl _) (.eqRefl _) hgap (.eqRefl _)
+    (log_interval N (succ N) p hN (le_succ_self N))
 
-private theorem log_clock_regular (N p tpos tneg den : PTm n) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
-    distanceBounded (ap2 logF (logClock p (succ N) tpos tneg den) N)
+private theorem log_clock_regular (N M p tpos tneg den : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] distanceBounded (ap2 logF (logClock p M tpos tneg den) N)
       (ap2 logF (logClock p N tpos tneg den) N) two (unit p) := by
-  let s := logClock p (succ N) tpos tneg den
+  let s := logClock p M tpos tneg den
   let t := logClock p N tpos tneg den
   have raw := GaussianNameEquivalence.point_at logF N s t (log_regular N hN)
   have hs : Γ ⊢[PRAAx] le (unit p) (unit s) := GaussianExponentialReference.unit_monotone (le_add_right _ _)
@@ -59,25 +66,39 @@ theorem exponent_query (p N tpos tneg den : PTm n) : Γ ⊢[PRAAx]
       (log_sample_at _ _).eqSymm (.eqRefl _))).eqTrans
       (GaussianExponentialReference.recode_fixed _ (GaussianRationalHorner.qmul_canonical _ _)))
 
-/-- The compiled exponent observations have leading variation `R/N` and at most `2R/2^p`
-from using different internal log clocks. -/
-theorem exponent_adjacent (p N tpos tneg den R : PTm n) (hN : Γ ⊢[PRAAx] le one N)
-    (hR : Γ ⊢[PRAAx] bounded (coefficient tpos tneg den) R one) : Γ ⊢[PRAAx]
-    distanceBounded (ap2 exponentF p (exponentData (succ N) tpos tneg den))
-      (ap2 exponentF p (exponentData N tpos tneg den)) (R*unit p+two*R*N)
-      (N*unit p) := by
-  let s := logClock p (succ N) tpos tneg den
+/-- The original fractional ordinate multiplies the interval bound, with
+a separate allowance for the two actual internal logarithm clocks. -/
+theorem exponent_interval (p N M tpos tneg den R T : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hNM : Γ ⊢[PRAAx] le N M) (hT : Γ ⊢[PRAAx] le one T)
+    (hR : Γ ⊢[PRAAx] bounded (coefficient tpos tneg den) R T) :
+    Γ ⊢[PRAAx] distanceBounded (ap2 exponentF p (exponentData M tpos tneg den))
+      (ap2 exponentF p (exponentData N tpos tneg den))
+      (R*(monus M N*unit p+two*N)) (T*(N*unit p)) := by
+  let s := logClock p M tpos tneg den
   let t := logClock p N tpos tneg den
   let c := coefficient tpos tneg den
   let D := N*unit p
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hN (unit_positive p)
   have logdist := GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hN (unit_positive p)
-    (log_adjacent N s hN) (log_clock_regular N p tpos tneg den hN)
-  have product := GaussianNameArithmetic.product_distance _ _ c c _ zero D R (GaussianNameBounds.U logF N)
-    hD logdist (GaussianRationalPowerDifference.distance_refl_zero c D hD) hR
-    (GaussianNameBounds.sample_bound logF N t (log_regular N hN))
-  exact distance_congr (exponent_query p (succ N) tpos tneg den).eqSymm
-    (exponent_query p N tpos tneg den).eqSymm (by ipra_ring) (.eqRefl _) product
+    (log_interval N M s hN hNM) (log_clock_regular N M p tpos tneg den hN)
+  have product := GaussianRationalRoundedPower.distance_mul_left hT hD hR logdist
+  have left := (exponent_query (Γ := Γ) p M tpos tneg den).eqTrans (GaussianRationalPowerAlgebra.qmul_commutative _ c)
+  have right := (exponent_query (Γ := Γ) p N tpos tneg den).eqTrans (GaussianRationalPowerAlgebra.qmul_commutative _ c)
+  exact distance_congr left.eqSymm right.eqSymm (.eqRefl _) (.eqRefl _) product
+
+/-- For adjacent bases, the compiled exponents have leading variation
+R/N with at most two internal logarithm rounding units. -/
+theorem exponent_adjacent (p N tpos tneg den R : PTm n) (hN : Γ ⊢[PRAAx] le one N)
+    (hR : Γ ⊢[PRAAx] bounded (coefficient tpos tneg den) R one) : Γ ⊢[PRAAx]
+    distanceBounded (ap2 exponentF p (exponentData (succ N) tpos tneg den))
+      (ap2 exponentF p (exponentData N tpos tneg den)) (R*unit p+two*R*N)
+      (N*unit p) := by
+  have hgap : Γ ⊢[PRAAx] monus (succ N) N ≐ one :=
+    (congrMonus (by ipra_ring) (.eqRefl _)).eqTrans (add_monus' _ _)
+  have read : Γ ⊢[PRAAx] R*(monus (succ N) N*unit p+two*N) ≐ R*unit p+two*R*N :=
+    (congrMul (.eqRefl _) (congrAdd (congrMul hgap (.eqRefl _)) (.eqRefl _))).eqTrans (by ipra_ring)
+  exact distance_congr (.eqRefl _) (.eqRefl _) read (one_mul _)
+    (exponent_interval p N (succ N) tpos tneg den R one hN (le_succ_self _) (le_refl _) hR)
 
 abbrev exponentDifferenceF := GaussianNamedDifference.nameF exponentF exponentF
 
@@ -128,7 +149,7 @@ private theorem difference_envelope (N tpos tneg den R : PTm n) (hN : Γ ⊢[PRA
     difference_bound (var 0) (Syn.shift N) (Syn.shift tpos) (Syn.shift tneg) (Syn.shift den) (Syn.shift R)
       (Order.shift_one_le hN) hs
 
-private theorem prefactor_samples (N tpos tneg den : PTm n) (h : Γ ⊢[PRAAx] source N den) : Γ ⊢[PRAAx]
+theorem prefactor_samples (N tpos tneg den : PTm n) (h : Γ ⊢[PRAAx] source N den) : Γ ⊢[PRAAx]
     GaussianNamedUnitPrefactorTransport.unitPrefactorSamples ComplexPhase.nameF (data N tpos tneg den) := by
   refine .allI ?_
   have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift N) (Syn.shift den) := by
@@ -138,14 +159,18 @@ private theorem prefactor_samples (N tpos tneg den : PTm n) (h : Γ ⊢[PRAAx] s
     Prf.andI (ComplexPhase.sample_canonical (var 0) (Syn.shift N) (Syn.shift tpos) (Syn.shift tneg) (Syn.shift den))
       (ComplexPhaseMagnitude.sample_bound (var 0) (Syn.shift N) (Syn.shift tpos) (Syn.shift tneg) (Syn.shift den) hs)
 
-/-- Transfer an envelope on the difference of two compiled exponents to their literal phases. -/
-theorem sample_of_difference_envelope_unit (p q N tpos tneg den M spos sneg sden A B C : PTm n)
+/-- The two exact phase names differ by multiplication by the exponential
+of the shrunk difference of their literal exponents. -/
+theorem phase_product_of_difference (N tpos tneg den M spos sneg sden A B C : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hM : Γ ⊢[PRAAx] source M sden) (hB : Γ ⊢[PRAAx] le one B)
     (hAB : Γ ⊢[PRAAx] le A B)
     (he : Γ ⊢[PRAAx] GaussianFastValueCut.rawEnvelope exponentDifferenceF
-      (exponentDifferenceData N tpos tneg den M spos sneg sden) A B C) : Γ ⊢[PRAAx]
-    distanceBounded (sample p N tpos tneg den) (sample q M spos sneg sden)
-      (num 3*A*unit p*unit q+B*(unit p+unit q)) (B*unit p*unit q) := by
+      (exponentDifferenceData N tpos tneg den M spos sneg sden) A B C) :
+    let H := ComplexPhase.nameF
+    let E := GaussianUnitDiskExponentialName.nameF (GaussianExactDiskShrinking.nameF exponentDifferenceF)
+    let u := GaussianExactDiskShrinking.data (exponentDifferenceData N tpos tneg den M spos sneg sden) A B C
+    Γ ⊢[PRAAx] crossEquivalent H (multiplyF H E) (data N tpos tneg den)
+      (multiplyData H E (data M spos sneg sden) u) := by
   let f := exponentF
   let H := ComplexPhase.nameF
   let x := exponentData N tpos tneg den
@@ -170,10 +195,33 @@ theorem sample_of_difference_envelope_unit (p q N tpos tneg den M spos sneg sden
   let G := GaussianRadiusExponentialName.nameF exponentDifferenceF
   let v := GaussianRadiusExponentialName.data (GaussianNameBounds.U exponentDifferenceF d) d
   have hH := ComplexPhase.name_regular M spos sneg sden hM.andE₁
-  have product : Γ ⊢[PRAAx] crossEquivalent H (multiplyF H E) x' (multiplyData H E y' u) :=
+  show Γ ⊢[PRAAx] crossEquivalent H (multiplyF H E) x' (multiplyData H E y' u)
+  exact
     cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ exp_product)
       (GaussianGammaAdjacentCutoff.multiply_cross H H G E y' y' v u hH hH
         (GaussianRadiusExponentialName.name_regular _ _ _ hin) small.andE₁ (cross_refl _ _ hH) shrink)
+
+/-- Transfer an envelope on the difference of two compiled exponents to their literal phases. -/
+theorem sample_of_difference_envelope_unit (p q N tpos tneg den M spos sneg sden A B C : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hM : Γ ⊢[PRAAx] source M sden) (hB : Γ ⊢[PRAAx] le one B)
+    (hAB : Γ ⊢[PRAAx] le A B)
+    (he : Γ ⊢[PRAAx] GaussianFastValueCut.rawEnvelope exponentDifferenceF
+      (exponentDifferenceData N tpos tneg den M spos sneg sden) A B C) : Γ ⊢[PRAAx]
+    distanceBounded (sample p N tpos tneg den) (sample q M spos sneg sden)
+      (num 3*A*unit p*unit q+B*(unit p+unit q)) (B*unit p*unit q) := by
+  let H := ComplexPhase.nameF
+  let D := GaussianExactDiskShrinking.nameF exponentDifferenceF
+  let E := GaussianUnitDiskExponentialName.nameF D
+  let d := exponentDifferenceData N tpos tneg den M spos sneg sden
+  let u := GaussianExactDiskShrinking.data d A B C
+  let x' := data N tpos tneg den
+  let y' := data M spos sneg sden
+  have hx := ComplexPhase.exponent_regular N tpos tneg den hN
+  have hy := ComplexPhase.exponent_regular M spos sneg sden hM.andE₁
+  have hd := GaussianNamedDifference.name_regular exponentF exponentF _ _ hx hy
+  have small := GaussianExactDiskShrinking.exponential_near_one exponentDifferenceF d A B C hB hAB hd he
+  have hH := ComplexPhase.name_regular M spos sneg sden hM.andE₁
+  have product := phase_product_of_difference N tpos tneg den M spos sneg sden A B C hN hM hB hAB he
   have bound := GaussianNamedUnitPrefactorTransport.independent_error H E H y' u x' A B p q hB hH
     (prefactor_samples M spos sneg sden hM) small.andE₂ product
   exact distance_congr (.eqRefl _) (.eqRefl _)
@@ -222,6 +270,19 @@ theorem numerator_norm1 (tpos tneg : PTm n) : Γ ⊢[PRAAx]
     Foundations.GapDecision.zabs_congr (by simp only [z, ComplexPhase.numerator, ComplexLogarithmRemainder.eval_im_code])
   exact (congrAdd re0 imId).eqTrans (zero_add _)
 
+/-- The literal imaginary coefficient has the exact numerical height
+bound without rounding the ordinate up to an integer. -/
+theorem coefficient_height_bound (tpos tneg den : PTm n) (hden : Γ ⊢[PRAAx] le one den) :
+    Γ ⊢[PRAAx] bounded (coefficient tpos tneg den)
+      (Foundations.GapDecision.zabs (⟨tpos,tneg⟩ : ZT n)) den := by
+  let z := ComplexPhase.numerator tpos tneg
+  let A := Foundations.GapDecision.zabs (⟨tpos,tneg⟩ : ZT n)
+  have exactNorm : Γ ⊢[PRAAx] le (ComplexLogarithmRemainder.normSq z) (A*A) :=
+    le_congr (.eqRefl _) (congrMul (numerator_norm1 _ _) (numerator_norm1 _ _))
+      (GaussianL1.normSq_le_norm1_square z)
+  exact GaussianRationalMetric.bounded_of_same_denominator hden (ComplexPhase.coefficient_represents _ _ _ hden)
+    (le_congr (ComplexLogarithmRemainder.normSq_neg z).eqSymm (.eqRefl _) exactNorm)
+
 /-- A numerical bound on the signed numerator supplies the exact Gaussian coefficient bound. -/
 theorem coefficient_bound (tpos tneg den R : PTm n) (hden : Γ ⊢[PRAAx] le one den)
     (habs : Γ ⊢[PRAAx] le (Foundations.GapDecision.zabs (⟨tpos, tneg⟩ : ZT n)) (R*den)) : Γ ⊢[PRAAx]
@@ -230,6 +291,77 @@ theorem coefficient_bound (tpos tneg den R : PTm n) (hden : Γ ⊢[PRAAx] le one
   exact GaussianRationalReciprocal.bounded_negative _ _ _ (le_refl one)
     (GaussianGammaEulerHead.fraction_disk _ R den hden
       (le_trans (GaussianL1.normSq_le_norm1_square _) (Common.mul_le_mul hn hn)))
+
+
+/-- The exact exponent difference across the base interval is bounded
+at the original rational ordinate. -/
+theorem exponent_base_interval (p N M tpos tneg den : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hNM : Γ ⊢[PRAAx] le N M) (hden : Γ ⊢[PRAAx] le one den) :
+    let A := Foundations.GapDecision.zabs (⟨tpos,tneg⟩ : ZT n)
+    Γ ⊢[PRAAx] distanceBounded (ap2 exponentF p (exponentData M tpos tneg den))
+      (ap2 exponentF p (exponentData N tpos tneg den))
+      (A*(monus M N*unit p+two*N)) (den*(N*unit p)) :=
+  exponent_interval p N M tpos tneg den _ den hN hNM hden (coefficient_height_bound tpos tneg den hden)
+
+def baseIntervalNumerator (N M tpos tneg : PTm n) : PTm n :=
+  Foundations.GapDecision.zabs (⟨tpos,tneg⟩ : ZT n)*monus M N
+
+ipra_subst baseIntervalNumerator [Foundations.GapDecision.subst_zabs, ZT.subst]
+
+private theorem base_interval_difference_bound (p N M tpos tneg den : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hNM : Γ ⊢[PRAAx] le N M) (hden : Γ ⊢[PRAAx] le one den) :
+    let R := Foundations.GapDecision.zabs (⟨tpos,tneg⟩ : ZT n)
+    let A := baseIntervalNumerator N M tpos tneg
+    let B := den*N
+    Γ ⊢[PRAAx] bounded
+      (ap2 exponentDifferenceF p (exponentDifferenceData M tpos tneg den N tpos tneg den))
+      (A*unit p+(two*R+num 6)*B) (B*unit p) := by
+  intro R A B
+  have hB := positive_product _ _ hden hN
+  have hD := positive_product _ _ hB (unit_positive p)
+  have coarse : Γ ⊢[PRAAx] le (R*(monus M N*unit p+two*N)) (A*unit p+(two*R)*B) := by
+    have increase := mul_le_mul_right (two*R*N) hden
+    exact le_congr (by unfold A baseIntervalNumerator R; ipra_ring)
+      (by unfold B; ipra_ring) (add_le_add₂ (le_refl (A*unit p)) increase)
+  have dist := distance_radius_mono_same hD coarse
+    (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (by ipra_ring)
+      (exponent_base_interval p N M tpos tneg den hN hNM hden))
+  exact exponentDifference_bound p M tpos tneg den N tpos tneg den A B (two*R)
+    (le_trans hN hNM) hN hB dist
+
+theorem base_interval_exponent_envelope (N M tpos tneg den : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hNM : Γ ⊢[PRAAx] le N M) (hden : Γ ⊢[PRAAx] le one den) :
+    let R := Foundations.GapDecision.zabs (⟨tpos,tneg⟩ : ZT n)
+    let A := baseIntervalNumerator N M tpos tneg
+    let B := den*N
+    Γ ⊢[PRAAx] GaussianFastValueCut.rawEnvelope exponentDifferenceF
+      (exponentDifferenceData M tpos tneg den N tpos tneg den) A B (two*R+num 6) := by
+  intro R A B
+  refine .allI ?_
+  let N' := Syn.shift N
+  let M' := Syn.shift M
+  let S := Syn.shift den
+  have mono : Γ.map Fm.shift ⊢[PRAAx] le N' M' := by simpa [N', M', Syn.shift, Fm.shift] using hNM.shift
+  simpa only [A, B, R, N', M', S, Syn.shift, GaussianFastValueCut.rawEnvelope, subst_exponentDifferenceData,
+    subst_baseIntervalNumerator, Foundations.GapDecision.subst_zabs, ZT.subst, PTm.subst_add, PTm.subst_monus,
+    PTm.subst_mul, PTm.subst_num, PTm.subst_succ, PTm.subst_zero] using
+    base_interval_difference_bound (var 0) N' M' (Syn.shift tpos) (Syn.shift tneg) S
+      (Order.shift_one_le hN) mono (Order.shift_one_le hden)
+
+/-- Variation of the literal phase at a fixed rational ordinate when
+its base changes, at independent external observation clocks. -/
+theorem sample_base_interval (p q N M tpos tneg den : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hNM : Γ ⊢[PRAAx] le N M) (hden : Γ ⊢[PRAAx] le one den)
+    (room : Γ ⊢[PRAAx] le (baseIntervalNumerator N M tpos tneg) (den*N)) :
+    let A := baseIntervalNumerator N M tpos tneg
+    let B := den*N
+    Γ ⊢[PRAAx] distanceBounded (sample p M tpos tneg den) (sample q N tpos tneg den)
+      (num 3*A*unit p*unit q+B*(unit p+unit q)) (B*unit p*unit q) := by
+  intro A B
+  let R := Foundations.GapDecision.zabs (⟨tpos,tneg⟩ : ZT n)
+  have he := base_interval_exponent_envelope N M tpos tneg den hN hNM hden
+  exact sample_of_difference_envelope_unit p q M tpos tneg den N tpos tneg den A B (two*R+num 6)
+    (le_trans hN hNM) (.andI hN hden) (positive_product _ _ hden hN) room he
 
 /-- Closed adjacent-index variation with only integer guards on the encoded ordinate. -/
 theorem sample_adjacent_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7

@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicLogReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianFiniteFolds
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicUpper
+import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootSchedule
 
 /-! # Computed rational bounds for the exact horizontal report charge -/
 
@@ -98,6 +100,84 @@ theorem lower_charge_at_least_one (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     (eq_add_of_le (le_trans diff whole)).eqTrans (by ipra_ring)
   have exactGap := (congrMonus total (.eqRefl (S P F))).eqTrans (add_monus (F+rest) (S P F))
   exact mul_le_mul_left P (le_congr (.eqRefl _) exactGap.eqSymm (le_add_right F rest))
+
+/-- The same precision-sixteen harmonic enclosure pays the dyadic
+exponent of the original positive chart budget. -/
+theorem binary_length_le_rounded_charge (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+    let P : PTm n := num 16
+    Γ ⊢[PRAAx] le (P*GaussianRootSchedule.binaryLength (chargeArgument q J))
+      (num 5*succ (quo (P*upperNumerator q J P) (denominator q J P))) := by
+  let P : PTm n := num 16
+  let X := chargeArgument q J
+  let L := GaussianRootSchedule.binaryLength X
+  let r := pred L
+  let U := P*X
+  let F := factor q J P
+  let M := P*pw two r
+  let G := monus (S U F) (S P F)
+  let D := denominator q J P
+  let A := upperNumerator q J P
+  let V := succ (quo (P*A) D)
+  have hP : Γ ⊢[PRAAx] le one P := Common.one_le_succ (num 15)
+  have hJ : Γ ⊢[PRAAx] le one (J+num 8) :=
+    le_trans (Common.one_le_succ (num 7)) (le_add_left _ _)
+  have qj : Γ ⊢[PRAAx] le one (q*(J+num 8)*(J+num 8)) :=
+    Common.one_le_mul _ _ (Common.one_le_mul _ _ hq hJ) hJ
+  have hX : Γ ⊢[PRAAx] le two X :=
+    le_trans (le_of_eq_add (d := num 1598) (by ipra_ring))
+      (le_congr (Common.mul_one_right _) (by unfold X chargeArgument; ipra_ring) (mul_le_mul_left (num 1600) qj))
+  have hU := GaussianRationalHorner.positive_product _ _ hP (le_trans Common.one_le_two hX)
+  have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive U
+  have hL : Γ ⊢[PRAAx] le one L := by
+    refine .orE (zero_or_succ L) ?_ (Common.one_le_of_pos .hyp0)
+    let Δ := (L ≐ zero) :: Γ
+    have read : Δ ⊢[PRAAx] pw two L ≐ one :=
+      (congrAp2 powF (Prf.hyp0 : Δ ⊢[PRAAx] L ≐ zero) (.eqRefl two)).eqTrans (pw_zero two)
+    have bad := le_trans hX.wk (le_congr (.eqRefl _) read (GaussianRootSchedule.binary_length_correct (Γ := Δ) X).andE₁)
+    exact .botE _ (le_lt_absurd _ bad (le_refl two))
+  have hr : Γ ⊢[PRAAx] lt r L := Common.pred_lt (Common.pos_of_one_le hL)
+  have lower : Γ ⊢[PRAAx] le (pw two r) X := by
+    refine .orE (lt_or_le (pw two r) X) (le_of_lt .hyp0) ?_
+    exact .botE _ ((GaussianRootSchedule.binary_length_minimal X r hr).wk.impE .hyp0)
+  have hm : Γ ⊢[PRAAx] le M U := mul_le_mul_left P lower
+  have hM : Γ ⊢[PRAAx] le P M :=
+    le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left P (pw_one_le Common.one_le_two r))
+  have hFU : Γ ⊢[PRAAx] le U F :=
+    LeanProofs.IPRA.DiophantineNumberTheory.Coprime.dvd_le' (Common.pos_of_one_le hU)
+      (dvd_congr_left (Common.pos_of_one_le hU).eqSymm (AnalyticNumberTheory.Primes.dvd_fact (d' := pred U)
+        (le_congr (Common.pos_of_one_le hU) (.eqRefl _) (le_refl U))))
+      (Common.pos_of_one_le hF)
+  have mono {x z : PTm n} (hx : Γ ⊢[PRAAx] le x z) : Γ ⊢[PRAAx] le (S x F) (S z F) :=
+    le_trans (le_add_left _ _) (HarmonicUpper.block_lower F hx)
+  have gap : Γ ⊢[PRAAx] S U F ≐ S P F+G := eq_add_of_le (mono (le_trans hM hm))
+  have harm : Γ ⊢[PRAAx] le (two*S P F+r*F) (two*S U F+two*F) :=
+    le_trans ((HarmonicUpper.scaled_dyadic_bounds P F r).andE₂.impE hP)
+      (add_le_add₂ (mul_le_mul_left two (mono hm)) (mul_le_mul_left two (le_trans hm hFU)))
+  change Γ ⊢[PRAAx] le (P*L) (num 5*V)
+  have hgap : Γ ⊢[PRAAx] le (F*L) (two*G+num 3*F) := by
+    have eq : Γ ⊢[PRAAx] F*L ≐ F*(succ r) := congrMul (.eqRefl _) (Common.pos_of_one_le hL)
+    have step : Γ ⊢[PRAAx] le (r*F) (two*G+two*F) := by
+      apply le_of_add_le_add_right (c := two*S P F)
+      have right : Γ ⊢[PRAAx] two*S U F+two*F ≐ (two*G+two*F)+two*S P F :=
+        (congrAdd (congrMul (.eqRefl _) gap) (.eqRefl _)).eqTrans (by ipra_ring)
+      exact le_congr (add_comm _ _) right harm
+    exact le_congr (eq.eqTrans (by ipra_ring)).eqSymm (by ipra_ring) (add_le_add_right F step)
+  have hd := denominator_positive (Γ := Γ) q J P hP
+  have huge : Γ ⊢[PRAAx] le D A := le_trans (lower_charge_at_least_one q J hq) (le_add_right _ _)
+  have hV : Γ ⊢[PRAAx] le P V := le_trans
+    (Division.le_quo_of_mul_le (Common.pos_of_one_le hd)
+      (le_congr (mul_comm P D) (.eqRefl _) (mul_le_mul_left P huge))) (le_succ_self _)
+  have round : Γ ⊢[PRAAx] le (P*A) (D*V) := le_of_lt (Division.lt_mul_succ_quo (Common.pos_of_one_le hd))
+  have fit := mul_le_mul_left (P*P) hgap
+  have spread : Γ ⊢[PRAAx] le ((P*P)*(two*G+num 3*F)) (two*(P*A)+(num 3*D)*P) :=
+    le_congr (.eqRefl _) (by
+      change Γ ⊢[PRAAx] (P*P)*(two*G+num 3*F)+two*P*F ≐ two*(P*(P*G+F))+(num 3*(P*F))*P
+      ipra_ring) (le_add_right _ (two*P*F))
+  have paid := add_le_add₂ (mul_le_mul_left two round) (mul_le_mul_left (num 3*D) hV)
+  exact Common.mul_cancel_le hd
+    (le_congr (by change Γ ⊢[PRAAx] (P*P)*(F*L) ≐ (P*F)*(P*L); ipra_ring)
+      (by change Γ ⊢[PRAAx] two*(D*V)+(num 3*D)*V ≐ D*(num 5*V); ipra_ring)
+      (le_trans fit (le_trans spread paid)))
 
 theorem read_chargeArgument (q J : PTm n) (e : Fin n → ℕ) :
     (termValue (chargeArgument q J) e : ℝ) =
