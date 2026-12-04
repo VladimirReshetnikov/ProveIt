@@ -6,12 +6,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithMatrixMinim
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (divide_unique)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr add_lt_left)
 open HeckeColengthCappedValuation (cappedValuation subst_cappedValuation capped_valuation_divisible capped_valuation_lt_of_nonzero)
 open HeckeColengthSourceMinimum (minimumValuation minimumValuationPosition minimum_valuation_position_live
   minimum_valuation_le_at subst_minimumValuation subst_minimumValuationPosition)
+open HeckeColengthNormalizedColumn (divisibleResidueRow)
 
 set_option autoImplicit false
 set_option maxHeartbeats 500000
@@ -96,5 +97,29 @@ theorem smith_matrix_minimum_divides_at (p H D A n i j l : PTm k)
     (smithMatrixMinimum p H D A n) lower
   exact (congrAp2 remF (entry_congr (smith_matrix_cells_at A n i j hn hi hj) (.eqRefl l))
     (.eqRefl (pw p (smithMatrixMinimum p H D A n)))).eqSymm.eqTrans factor
+
+/-- At the actual minimum, read out its common divisor in every live
+canonical source cell. -/
+theorem smith_matrix_cell_divisible_at_minimum (p H q D A n i j : PTm k)
+    (hD : Γ ⊢[PRAAx] le one D) (hn : Γ ⊢[PRAAx] le one n)
+    (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j n)
+    (reduced : Γ ⊢[PRAAx] divisibleResidueRow q D one (cell A i j)) :
+    Γ ⊢[PRAAx] divisibleResidueRow q D (pw p (smithMatrixMinimum p H D A n)) (cell A i j) := by
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  let l : PTm (k+1) := var 0
+  let p' := Syn.shift p
+  let H' := Syn.shift H
+  let D' := Syn.shift D
+  let A' := Syn.shift A
+  let n' := Syn.shift n
+  let i' := Syn.shift i
+  let j' := Syn.shift j
+  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
+  have divides := smith_matrix_minimum_divides_at p' H' D' A' n' i' j' l
+    (Order.shift_one_le hD).wk (Order.shift_one_le hn).wk (Order.shift_lt hi).wk (Order.shift_lt hj).wk live
+  have small := (reduced.allOpen.wk.impE live).andE₁
+  simpa only [Δ, l, p', H', D', A', n', i', j', Syn.shift, pw, rem, subst_ap2,
+    subst_smithMatrixMinimum, subst_cell, subst_entry] using Prf.andI small divides
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithMatrixMinimum

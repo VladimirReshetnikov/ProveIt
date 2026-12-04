@@ -6,7 +6,7 @@ so its own computed minimum cannot decrease. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithNextMinimum
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot slot_bound)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (power_positive)
@@ -18,8 +18,8 @@ open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPrimePrecision (rem_of_multiple_precision)
 open HeckeColengthResidueOrderedMinor (orderedResidueMinor)
 open HeckeColengthSmithClearing (smithCrossClear)
-open HeckeColengthSmithMatrixMinimum (smithMatrixCells smithMatrixMinimum subst_smithMatrixMinimum
-  smith_matrix_cells_at smith_matrix_minimum_position smith_matrix_minimum_divides_at)
+open HeckeColengthSmithMatrixMinimum (smithMatrixCells smithMatrixMinimum smith_matrix_cells_at smith_matrix_minimum_position
+  smith_matrix_cell_divisible_at_minimum)
 open HeckeColengthSmithRemainder (smith_ordered_remainder_divisible)
 open HeckeColengthSourceMinimum (minimumValuationPosition)
 
@@ -53,23 +53,8 @@ theorem smith_matrix_minimum_divisible_cell (p H q D A n i j : PTm k)
     (hD : Γ ⊢[PRAAx] le one D) (hn : Γ ⊢[PRAAx] le one n)
     (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j n)
     (reduced : Γ ⊢[PRAAx] divisibleResidueRow q D one (cell A i j)) :
-    Γ ⊢[PRAAx] divisibleResidueRow q D (pw p (smithMatrixMinimum p H D A n)) (cell A i j) := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
-  let l : PTm (k+1) := var 0
-  let p' := Syn.shift p
-  let H' := Syn.shift H
-  let D' := Syn.shift D
-  let A' := Syn.shift A
-  let n' := Syn.shift n
-  let i' := Syn.shift i
-  let j' := Syn.shift j
-  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
-  have divides := smith_matrix_minimum_divides_at p' H' D' A' n' i' j' l
-    (Order.shift_one_le hD).wk (Order.shift_one_le hn).wk (Order.shift_lt hi).wk (Order.shift_lt hj).wk live
-  have small := (reduced.allOpen.wk.impE live).andE₁
-  simpa only [Δ, l, p', H', D', A', n', i', j', Syn.shift, pw, rem, subst_ap2,
-    subst_smithMatrixMinimum, subst_cell, subst_entry] using Prf.andI small divides
+    Γ ⊢[PRAAx] divisibleResidueRow q D (pw p (smithMatrixMinimum p H D A n)) (cell A i j) :=
+  smith_matrix_cell_divisible_at_minimum p H q D A n i j hD hn hi hj reduced
 
 /-- Read a canonical cell from the certificate on the full flattened matrix. -/
 theorem reduced_matrix_cell (Q d A n i j : PTm k)

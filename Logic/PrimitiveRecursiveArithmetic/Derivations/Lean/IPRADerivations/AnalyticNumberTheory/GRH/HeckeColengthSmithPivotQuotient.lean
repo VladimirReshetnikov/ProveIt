@@ -8,23 +8,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithPivotQuotie
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (power_positive)
 open HeckeColengthFactoredPivot (quotient_of_factored_pair)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicWordLift (prescribedMonicWord lift_monic_word_lt)
 open HeckeColengthNormalizedColumn
-  (divisibleResidueRow subst_divisibleResidueRow divisible_residue_row_at normalizedResidueRow
-    normalized_residue_row_factor)
+  (divisibleResidueRow normalizedResidueRow normalized_residue_row_factor)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPivotQuotient (findQuotient)
 open HeckeColengthQuotientSearch (quotientBound)
 open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
-open HeckeColengthSmithMatrixMinimum (smithMatrixCells smithMatrixMinimum subst_smithMatrixMinimum
-  smith_matrix_minimum_position smith_matrix_minimum_divides_at)
+open HeckeColengthSmithMatrixMinimum (smithMatrixCells smithMatrixMinimum smith_matrix_minimum_position smith_matrix_cell_divisible_at_minimum)
 open HeckeColengthSmithPivotInverse (monic_smith_normalized_pivot_inverse)
 open HeckeColengthSourceMinimum (minimumValuationPosition)
 open TerminalJetResidueProducts (scaledCoordinates)
@@ -43,26 +40,8 @@ theorem smith_matrix_normalized_cell_factor (p H q D A n i j : PTm k)
     let b := pw p (smithMatrixMinimum p H D A n)
     Γ ⊢[PRAAx] scaledCoordinates q D b (normalizedResidueRow b D (cell A i j)) (cell A i j) := by
   intro b
-  refine normalized_residue_row_factor q D b (cell A i j) hq (power_positive p _ hp) (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
-  let p' := Syn.shift p
-  let H' := Syn.shift H
-  let q' := Syn.shift q
-  let D' := Syn.shift D
-  let A' := Syn.shift A
-  let n' := Syn.shift n
-  let i' := Syn.shift i
-  let j' := Syn.shift j
-  let l : PTm (k+1) := var 0
-  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
-  have shifted : Δ ⊢[PRAAx] divisibleResidueRow q' D' one (cell A' i' j') := by
-    simpa only [q', D', A', i', j', Syn.shift, Fm.shift, subst_divisibleResidueRow,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, subst_cell] using reduced.shift.wk
-  have small := (divisible_residue_row_at q' D' one (cell A' i' j') l shifted live).andE₁
-  have divides := smith_matrix_minimum_divides_at p' H' D' A' n' i' j' l
-    (Order.shift_one_le hD).wk (Order.shift_one_le hn).wk (Order.shift_lt hi).wk (Order.shift_lt hj).wk live
-  simpa only [Δ, l, p', H', q', D', A', n', i', j', b, Syn.shift, pw, rem, subst_ap2,
-    subst_smithMatrixMinimum, subst_cell, subst_entry] using Prf.andI small divides
+  exact normalized_residue_row_factor q D b (cell A i j) hq (power_positive p _ hp)
+    (smith_matrix_cell_divisible_at_minimum p H q D A n i j hD hn hi hj reduced)
 
 /-- The literal global pivot divides an arbitrary reduced cell. This uses
 the same bounded quotient search as the original marked carry. -/
