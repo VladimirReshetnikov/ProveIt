@@ -51,6 +51,33 @@ def poleHeightCap (J S U r₀ r₁ : PTm n) : PTm n := cap J S U r₀+cap J S U 
 
 def poleDenominatorCap (S r₀ r₁ : PTm n) : PTm n := S*(rawDen r₀*rawDen r₁)
 
+theorem pole_denominator_caps (S r₀ r₁ : PTm n) :
+    Γ ⊢[PRAAx] le (S*rawDen r₀) (poleDenominatorCap S r₀ r₁) ⋏
+      le (S*rawDen r₁) (poleDenominatorCap S r₀ r₁) := by
+  apply Prf.andI
+  · exact le_congr (Common.mul_one_right _) (by unfold poleDenominatorCap; ipra_ring)
+      (mul_le_mul_left (S*rawDen r₀) (raw_den_positive r₁))
+  · exact le_congr (Common.mul_one_right _) (by unfold poleDenominatorCap; ipra_ring)
+      (mul_le_mul_left (S*rawDen r₁) (raw_den_positive r₀))
+
+/-- Each single-pole estimate uses the other pole's denominator to
+reach the same refinement. Transport its three grid indices together. -/
+theorem common_mesh_distance (J S L U r c F d A target E T : PTm n)
+    (hF : Γ ⊢[PRAAx] le one F) (hd : Γ ⊢[PRAAx] le one d)
+    (e : Γ ⊢[PRAAx] (F*d)*rawDen r ≐ A)
+    (h : (Γ ⊢[PRAAx] le one (F*d)) → (Γ ⊢[PRAAx] le F (F*d)) →
+      (Γ ⊢[PRAAx] distanceBounded
+        (poleRectangle J ((F*d)*(S*rawDen r)) ((F*d)*(L*rawDen r)) ((F*d)*(U*rawDen r)) r c)
+        target E T)) :
+    Γ ⊢[PRAAx] distanceBounded (poleRectangle J (A*S) (A*L) (A*U) r c) target E T := by
+  have grid (x : PTm n) : Γ ⊢[PRAAx] (F*d)*(x*rawDen r) ≐ A*x :=
+    (by ipra_ring : Γ ⊢[PRAAx] (F*d)*(x*rawDen r) ≐ ((F*d)*rawDen r)*x).eqTrans
+      (congrMul e (.eqRefl x))
+  have grow : Γ ⊢[PRAAx] le F (F*d) :=
+    le_congr (Common.mul_one_right F) (.eqRefl _) (mul_le_mul_left F hd)
+  exact distance_congr (rectangle_mesh_congr J r c (grid S) (grid L) (grid U)) (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (h (positive_product _ _ hF hd) grow)
+
 /-- The common input denominator used to refine both pole coordinates. -/
 def closingCommonMesh (J M U F : PTm n) : PTm n :=
   F*(rawDen (closingPole J M U true)*rawDen (closingPole J M U false))
@@ -94,25 +121,15 @@ theorem interior_two_poles_wind (C J S L U Rheight r₀ r₁ F B D P t z T : PTm
       (e : Γ ⊢[PRAAx] (F*d)*rawDen r ≐ A) :
       Γ ⊢[PRAAx] distanceBounded (poleRectangle J (A*S) (A*L) (A*U) r c)
         (qmul c (ap2 fullTurnName t z)) (num 5) T := by
-    let K := F*d
-    have hK : Γ ⊢[PRAAx] le one K := positive_product _ _ hF hd
-    have grow : Γ ⊢[PRAAx] le F K := le_congr (Common.mul_one_right F) (.eqRefl _) (mul_le_mul_left F hd)
-    have winding := constant_rectangle_against_turn J S L U Rheight r c K H Q P B D t z T
+    apply common_mesh_distance J S L U r c F d A _ _ T hF hd e
+    intro hK grow
+    exact constant_rectangle_against_turn J S L U Rheight r c (F*d) H Q P B D t z T
       hs hK hbox hx hH hQ hD hc hT hP (le_trans hf grow) (le_trans hf' grow) ht
-    have grid (x : PTm n) : Γ ⊢[PRAAx] K*(x*rawDen r) ≐ A*x :=
-      (by dsimp only [K]; ipra_ring : Γ ⊢[PRAAx] K*(x*rawDen r) ≐ ((F*d)*rawDen r)*x).eqTrans
-        (congrMul e (.eqRefl _))
-    exact distance_congr (rectangle_mesh_congr J r c (grid S) (grid L) (grid U)) (.eqRefl _) (.eqRefl _) (.eqRefl _) winding
-  have q0 : Γ ⊢[PRAAx] le (S*rawDen r₀) Q :=
-    le_congr (Common.mul_one_right _ ) (by dsimp only [Q,poleDenominatorCap]; ipra_ring)
-      (mul_le_mul_left (S*rawDen r₀) hD1)
-  have q1 : Γ ⊢[PRAAx] le (S*rawDen r₁) Q :=
-    le_congr (Common.mul_one_right _ ) (by dsimp only [Q,poleDenominatorCap]; ipra_ring)
-      (mul_le_mul_left (S*rawDen r₁) hD0)
+  have caps := pole_denominator_caps (Γ := Γ) S r₀ r₁
   have w0 := each r₀ a (rawDen r₁) hD1 hx₀ ca
-    (le_add_right (cap J S U r₀) (cap J S U r₁)) q0 (by dsimp only [A,commonPoleMesh]; ipra_ring)
+    (le_add_right (cap J S U r₀) (cap J S U r₁)) caps.andE₁ (by dsimp only [A,commonPoleMesh]; ipra_ring)
   have w1 := each r₁ b (rawDen r₀) hD0 hx₁ cb
-    (le_add_left (cap J S U r₁) (cap J S U r₀)) q1 (by dsimp only [A,commonPoleMesh]; ipra_ring)
+    (le_add_left (cap J S U r₁) (cap J S U r₀)) caps.andE₂ (by dsimp only [A,commonPoleMesh]; ipra_ring)
   let turn := ap2 fullTurnName t z
   have combine : Γ ⊢[PRAAx] qadd (qmul a turn) (qmul b turn) ≐ qmul (qadd a b) turn :=
     (qadd_congr (qmul_commutative a turn) (qmul_commutative b turn)).eqTrans

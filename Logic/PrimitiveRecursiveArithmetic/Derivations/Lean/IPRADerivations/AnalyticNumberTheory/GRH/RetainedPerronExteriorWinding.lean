@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronExteriorWinding
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qadd qzero evaluate positive_product)
+open GaussianRationalHorner (qadd qzero evaluate)
 open GaussianRationalMetric (bounded distanceBounded qnegative)
 open GaussianRationalSyntheticDivision (qone)
 open GaussianRationalL1 (rawDen raw_den_positive)
@@ -22,7 +22,8 @@ open RetainedPoleStripGeometry (cap)
 open RetainedRotatedPoleTolerance (minDegree minMesh)
 open RetainedExteriorPoleTolerance (perimeterBound)
 open RetainedPerronWindingGeometry (rightClosingPole right_closing_width right_closing_pole_excluded)
-open RetainedPerronTwoPoleWinding (poleRectangle rectangle_mesh_congr commonPoleMesh poleHeightCap poleDenominatorCap)
+open RetainedPerronTwoPoleWinding (poleRectangle commonPoleMesh poleHeightCap poleDenominatorCap
+  pole_denominator_caps common_mesh_distance)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -67,26 +68,15 @@ theorem exterior_two_poles_wind (C J S L U Rheight r₀ r₁ F B D P T : PTm n)
       (hH : Γ ⊢[PRAAx] le (cap J S U r) H) (hQ : Γ ⊢[PRAAx] le (S*rawDen r) Q)
       (e : Γ ⊢[PRAAx] (F*d)*rawDen r ≐ A) :
       Γ ⊢[PRAAx] distanceBounded (poleRectangle J (A*S) (A*L) (A*U) r c) qzero one T := by
-    let K := F*d
-    have hk : Γ ⊢[PRAAx] le one K := positive_product _ _ hF hd
-    have grow : Γ ⊢[PRAAx] le F K := le_congr (Common.mul_one_right F) (.eqRefl _) (mul_le_mul_left F hd)
-    have winding := exterior_box_tolerance H Q P J S L U Rheight r K c B D T
-      hs hk hL hbox hH hQ hD hc hT hP (le_trans hf grow) miss
-    have grid (x : PTm n) : Γ ⊢[PRAAx] K*(x*rawDen r) ≐ A*x :=
-      (by dsimp only [K]; ipra_ring : Γ ⊢[PRAAx] K*(x*rawDen r) ≐ ((F*d)*rawDen r)*x).eqTrans
-        (congrMul e (.eqRefl _))
-    exact distance_congr (rectangle_mesh_congr J r c (grid S) (grid L) (grid U))
-      (.eqRefl _) (.eqRefl _) (.eqRefl _) winding
-  have q0 : Γ ⊢[PRAAx] le (S*rawDen r₀) Q :=
-    le_congr (Common.mul_one_right _) (by dsimp only [Q,poleDenominatorCap]; ipra_ring)
-      (mul_le_mul_left (S*rawDen r₀) d1)
-  have q1 : Γ ⊢[PRAAx] le (S*rawDen r₁) Q :=
-    le_congr (Common.mul_one_right _) (by dsimp only [Q,poleDenominatorCap]; ipra_ring)
-      (mul_le_mul_left (S*rawDen r₁) d0)
+    apply common_mesh_distance J S L U r c F d A _ _ T hF hd e
+    intro hK grow
+    exact exterior_box_tolerance H Q P J S L U Rheight r (F*d) c B D T
+      hs hK hL hbox hH hQ hD hc hT hP (le_trans hf grow) miss
+  have caps := pole_denominator_caps (Γ := Γ) S r₀ r₁
   have w0 := each r₀ a (rawDen r₁) d1 miss₀ ca
-    (le_add_right (cap J S U r₀) (cap J S U r₁)) q0 (by dsimp only [A,commonPoleMesh]; ipra_ring)
+    (le_add_right (cap J S U r₀) (cap J S U r₁)) caps.andE₁ (by dsimp only [A,commonPoleMesh]; ipra_ring)
   have w1 := each r₁ b (rawDen r₀) d0 miss₁ cb
-    (le_add_left (cap J S U r₁) (cap J S U r₀)) q1 (by dsimp only [A,commonPoleMesh]; ipra_ring)
+    (le_add_left (cap J S U r₁) (cap J S U r₀)) caps.andE₂ (by dsimp only [A,commonPoleMesh]; ipra_ring)
   exact distance_congr (.eqRefl _) (GaussianRationalSyntheticDivision.qzero_add qzero
       GaussianRationalSyntheticDivision.qzero_canonical) (by ipra_ring) (.eqRefl _)
     (sum_distance _ _ _ _ _ _ _ hT w0 w1)
