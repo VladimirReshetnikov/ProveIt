@@ -13,7 +13,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pack subst_pack)
 open GeneratedExponentTables (count subst_count)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit subst_unit unit_positive)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder
   (distance_congr distance_triangle_same distance_radius_mono distance_from_later_observations)
@@ -84,6 +84,98 @@ private theorem clock_paid (s : PTm n) :
       ((pw_add two _ _).eqTrans (congrMul (pw_add two _ _) (.eqRefl _)))
   exact le_congr (.eqRefl _) clocks.eqSymm
     (mul_le_mul_right (unit (succ s)) (mul_le_mul_left (dyadic j) (row_cost_power j)))
+
+private theorem fixed_weight_clock_paid (E v s L : PTm n)
+    (hs : Γ ⊢[PRAAx] le (v+binaryLength E) s)
+    (weight : Γ ⊢[PRAAx] le L (unit (num 16+shell s))) :
+    Γ ⊢[PRAAx] le (E*L*dyadic (shell s)*unit (v+two)) (unit (clock s)) := by
+  let j := shell s
+  let X := dyadic j
+  have budget : Γ ⊢[PRAAx] le (binaryLength E+(v+two)) (s+two) :=
+    le_congr (by ipra_ring) (.eqRefl _) (Common.add_le_add hs (le_refl two))
+  have hE : Γ ⊢[PRAAx] le (E*unit (v+two)) (unit (s+two)) :=
+    le_trans (le_congr (.eqRefl _) (pw_add two (binaryLength E) (v+two)).eqSymm
+      (mul_le_mul_right (unit (v+two)) (binary_length_correct E).andE₁))
+      (unit_monotone budget)
+  have exponent : Γ ⊢[PRAAx] clock s ≐ (num 16+j+two*j)+(s+two) := by
+    dsimp only [clock,j]
+    ipra_ring
+  have power : Γ ⊢[PRAAx] unit (clock s) ≐ (unit (num 16+j)*X)*unit (s+two) :=
+    (congrAp2 powF exponent (.eqRefl _)).eqTrans
+      ((pw_add two _ _).eqTrans (congrMul (pw_add two (num 16+j) (two*j)) (.eqRefl _)))
+  exact le_congr (by ipra_ring) power.eqSymm
+    (Common.mul_le_mul (mul_le_mul_right X weight) hE)
+
+private theorem shell_square_bound (s : PTm n) :
+    Γ ⊢[PRAAx] le (shell s*shell s) (unit (succ (shell s))) := by
+  have all : ([] : List (Fm PTm 1)) ⊢[PRAAx]
+      le (shell (var 0)*shell (var 0)) (unit (succ (shell (var 0)))) := by
+    ipra_ind (le_QF _ _) [subst_le, subst_shell, subst_unit]
+    · have base : ([] : List (Fm PTm 0)) ⊢[PRAAx] le (num 25) (num 64) :=
+        le_of_eq_add (d := num 39) (by ipra_ring)
+      have exponent : ([] : List (Fm PTm 0)) ⊢[PRAAx] num 6 ≐ succ (shell zero) := by
+        dsimp only [shell]
+        ipra_ring
+      exact le_congr (by dsimp only [shell]; ipra_ring)
+        ((pw_numeral 2 6).eqSymm.eqTrans (congrAp2 powF exponent (.eqRefl two))) base
+    · let k : PTm 1 := var 0
+      let j := shell k
+      let Δ : List (Fm PTm 1) := [le (j*j) (unit (succ j))]
+      have step : Δ ⊢[PRAAx] le (shell (succ k)*shell (succ k)) (two*(j*j)) :=
+        le_of_eq_add (d := k*k+num 8*k+num 14) (by dsimp only [shell,j]; ipra_ring)
+      have ej : Δ ⊢[PRAAx] succ j ≐ shell (succ k) := by dsimp only [shell,j]; ipra_ring
+      have power := (mul_comm two (unit (succ j))).eqTrans
+        ((pw_succ two (succ j)).eqSymm.eqTrans (congrAp2 powF (congrSucc ej) (.eqRefl two)))
+      exact le_trans step (le_congr (.eqRefl _) power
+        (mul_le_mul_left two Prf.hyp0))
+  ipra_simpa_inst [subst_le, PTm.subst_mul, PTm.subst_succ, subst_shell, subst_unit, Matrix.cons_val_zero]
+    using (inst (Γ := Γ) all (![s] : Fin 1 → PTm n))
+
+/-- The same sampling clock pays the fixed-error charge when the outer
+height also grows linearly in the actual prime-power coefficient cap. -/
+theorem fixed_sampling_square_clock_paid (E v s : PTm n)
+    (hs : Γ ⊢[PRAAx] le (v+binaryLength E) s) :
+    let X := dyadic (shell s)
+    let L := num 65*binaryLength X
+    Γ ⊢[PRAAx] le (E*L*L*X*unit (v+two)) (unit (clock s)) := by
+  let j := shell s
+  let X := dyadic j
+  let L := num 65*binaryLength X
+  have length : Γ ⊢[PRAAx] binaryLength X ≐ two*j := binary_length_unit (two*j)
+  have h16900 : Γ ⊢[PRAAx] le (num 16900) (num 32768) :=
+    le_of_eq_add (d := num 15868) (by ipra_ring)
+  have weight : Γ ⊢[PRAAx] num 16900*(j*j) ≐ L*L := by
+    have e : Γ ⊢[PRAAx] num 130*j ≐ L :=
+      (by ipra_ring : Γ ⊢[PRAAx] num 130*j ≐ num 65*(two*j)).eqTrans
+        (congrMul (.eqRefl _) length.eqSymm)
+    exact (by ipra_ring : Γ ⊢[PRAAx] num 16900*(j*j) ≐ (num 130*j)*(num 130*j)).eqTrans
+      (congrMul e e)
+  have exponent : Γ ⊢[PRAAx] num 16+j ≐ num 15+succ j := by ipra_ring
+  have power : Γ ⊢[PRAAx] unit (num 16+j) ≐ num 32768*unit (succ j) :=
+    (congrAp2 powF exponent (.eqRefl _)).eqTrans
+      ((pw_add two (num 15) (succ j)).eqTrans (congrMul (pw_numeral 2 15) (.eqRefl _)))
+  have cap := le_congr weight power.eqSymm (Common.mul_le_mul h16900 (shell_square_bound s))
+  change Γ ⊢[PRAAx] le (E*L*L*X*unit (v+two)) (unit (clock s))
+  exact le_congr (by dsimp only [X,j]; ipra_ring) (.eqRefl _) (fixed_weight_clock_paid E v s (L*L) hs cap)
+
+/-- The literal cutoff and its prime-power coefficient cap charge at most
+one quarter of the requested dyadic tolerance for any fixed row cost. -/
+theorem fixed_sampling_clock_paid (E v s : PTm n)
+    (hs : Γ ⊢[PRAAx] le (v+binaryLength E) s) :
+    let X := dyadic (shell s)
+    Γ ⊢[PRAAx] le (E*(num 65*binaryLength X)*X*unit (v+two)) (unit (clock s)) := by
+  let j := shell s
+  let X := dyadic j
+  let L := num 65*binaryLength X
+  have hj : Γ ⊢[PRAAx] le one j :=
+    le_trans (Common.one_le_succ (num 4)) (le_add_left (num 5) s)
+  have length : Γ ⊢[PRAAx] le one (binaryLength X) :=
+    le_congr (.eqRefl _) (binary_length_unit (two*j)).eqSymm (Common.one_le_two_mul j hj)
+  have hL : Γ ⊢[PRAAx] le one L :=
+    le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul (Common.one_le_succ (num 64)) length)
+  have larger := le_congr (Common.mul_one_right (E*L)) (.eqRefl _) (mul_le_mul_left (E*L) hL)
+  exact le_trans (mul_le_mul_right (unit (v+two)) (mul_le_mul_right X larger))
+    (fixed_sampling_square_clock_paid E v s hs)
 
 private theorem tail_paid (s : PTm n) : Γ ⊢[PRAAx] le (num 14*unit (succ s)) (unit (shell s)) := by
   have cap : Γ ⊢[PRAAx] le (num 28) (num 32) := le_of_eq_add (d := num 4) (by ipra_ring)
