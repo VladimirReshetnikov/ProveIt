@@ -43,7 +43,7 @@ private def numeratorWeight (p B h S H j : PTm n) : PTm n :=
   let phase := natScale (pw B (num 3)) (ComplexPhase.sample p B (S*H) j S)
   qmul (contourStep S) (qmul phase (reciprocal (kernelDenominator h S H j)))
 
-private def phaseCell (p t B h S H j N : PTm n) : PTm n :=
+def phaseCell (p t B h S H j N : PTm n) : PTm n :=
   qmul (numeratorWeight p B h S H j) (ComplexPhase.sample t N j (S*H) S)
 
 ipra_subst numeratorWeight [ComplexPhase.subst_sample,RetainedRightContourRootSum.subst_contourStep,
