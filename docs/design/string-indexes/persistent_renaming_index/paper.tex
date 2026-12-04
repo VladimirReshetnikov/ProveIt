@@ -1,0 +1,353 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,longtable}
+\usepackage{graphicx,xcolor,microtype}
+\usepackage{enumitem,listings}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\hypersetup{
+pdftitle={A Persistent Index for Substring Equality under Renaming},
+pdfauthor={AI-assisted research report prepared for Vladimir Reshetnikov},
+pdfsubject={Fully persistent parameterized window comparison, proofs, and reference implementation},
+pdfkeywords={data structures, persistence, parameterized matching, renaming, range searching}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Persistent substring comparison under renaming}
+\fancyhead[R]{\small Research report}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\prev}{\operatorname{prev}}
+\newcommand{\pLCE}{\operatorname{pLCE}}
+\newcommand{\code}{\operatorname{code}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  frame=single,rulecolor=\color{black!18},backgroundcolor=\color{black!2},
+  breaklines=true,showstringspaces=false,aboveskip=10pt,belowskip=10pt}
+\title{\vspace{-1em}\bfseries A Persistent Index for\\Substring Equality under Renaming}
+\author{AI-assisted research report prepared for Vladimir Reshetnikov\\
+\small Design, proofs, and executable reference implementation}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We propose a fully persistent index for comparing arbitrary windows of edited
+token sequences up to a consistent bijective renaming of parameter symbols,
+while literal tokens remain fixed. For a length-$n$ sequence, initialization
+takes $\OO(n\log(n+2))$ time and words. A substitution in any retained version
+takes $\OO(\log^2(n+2))$ deterministic worst-case time and new nodes.
+Two query-time windows of any two versions are compared in
+$\OO(\log^2(n+2))$ worst-case time, without a factor for the number of distinct
+parameter symbols. Whole-version comparison takes constant time. The index
+combines classical predecessor encoding with a persistent weighted orthogonal
+range index: the query's left boundary becomes a threshold on predecessor
+positions. Equality is a one-sided Monte Carlo test with an explicit
+random-base error bound. Every reported nonmatch admits a constant-size exact
+obstruction, found in $\OO(\log^3(n+2))$ time even when other hash comparisons
+collide. Exact distinct-parameter counts and parameterized longest common
+extensions are supported. We also prove an atomic batch-update bound using
+established bulk ordered-map operations. The paper identifies the prior-art
+boundary and the precise scan and rebuilding baselines improved by the design.
+An immutable Python implementation, branching differential tests, independent
+exhaustive lemma checks, and reproducible operation-count experiments accompany it.
+\end{abstract}
+
+\section{Result and intended use}
+\label{sec:result}
+Many collections store sequences whose names are incidental but whose
+pattern of repeated names is significant. Consider
+\[
+(\texttt{x},\texttt{y},\texttt{x},\texttt{z},\texttt{y})
+\quad\hbox{and}\quad
+(\texttt{a},\texttt{b},\texttt{a},\texttt{c},\texttt{b}).
+\]
+They agree under the bijection
+$\texttt{x}\mapsto\texttt{a}$,
+$\texttt{y}\mapsto\texttt{b}$,
+$\texttt{z}\mapsto\texttt{c}$.
+Replacing the final \texttt{b} on the right by \texttt{c} destroys this
+property. A literal equality index does not express the first comparison;
+a multiset or frequency histogram does not capture the positional
+constraint in the second.
+
+The proposed \emph{persistent renaming index} provides this comparison as an
+operation on historical versions. Its main setting is fixed-length token
+sequences edited by substitutions. Both version handles, both starting
+positions, and the comparison length are chosen at query time. Versions can
+branch from any earlier version. No history traversal or amortization along a
+single preferred branch is required.
+
+The operation is useful for comparing edited code-token fragments with
+renamed identifiers, symbolic execution traces with different temporary
+names, templates containing placeholders, and event logs whose local
+resource identifiers differ. These are proposed applications of the
+interface. Tokenization, identifier interning, and language-specific binding
+analysis are separate tasks. In particular, flat renaming of token labels is
+not by itself a complete treatment of lexical scope or program semantics.
+
+\subsection{The precise guarantee}
+A token is either a parameter $P(a)$ or a literal $L(c)$. Parameter identities
+are ordered word-sized labels; literal codes are common, injective integers
+in $[0,q)$ for a prime $q>n$. The kinds $P$ and $L$ are disjoint even when
+their integer labels agree. Let
+\[
+\lambda_n=1+\lceil\log_2(n+1)\rceil.
+\]
+All structural costs below are worst-case costs, counting constant-cost
+word comparisons and arithmetic on a constant number of field elements.
+
+\begin{theorem}[Persistent window index]\label{thm:main}
+There is a data structure with the operation bounds in
+Table~\ref{tab:operations}. One initial length-$n$ sequence occupies
+$\OO(n\lambda_n+1)$ words and is built in the same asymptotic time.
+After $U$ substitutions from arbitrary retained versions, all versions
+together occupy
+\[
+\OO(n\lambda_n+U\lambda_n^2+1)
+\]
+words, plus explicitly stored handles and outputs. Queries allocate no
+retained index nodes. Representation updates, token reads, and
+parameter-diversity counts are exact. Equality and longest-extension
+queries use two independently sampled polynomial bases and have the
+guarantee in Theorem~\ref{thm:error}. Whenever the index returns a negative
+obstruction, that obstruction is valid without a collision-free assumption.
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}Yll@{}}
+\toprule
+Operation & Worst-case time & Correctness\\
+\midrule
+Initialize an $n$-token root & $\OO(n\lambda_n+1)$ & Exact\\
+Retain or fork a handle & $\OO(1)$ & Exact\\
+Substitute one token in any version & $\OO(\lambda_n^2)$ & Exact state\\
+Read one token & $\OO(\lambda_n)$ & Exact\\
+Compare complete versions & $\OO(1)$ & One-sided Monte Carlo\\
+Compare two length-$m$ windows & $\OO(\lambda_n^2)$ & One-sided Monte Carlo\\
+Count distinct parameters in a window & $\OO(\lambda_n^2)$ & Exact\\
+Capped parameterized LCE, cap $m$ &
+$\OO(\lambda_n^2\log(m+2))$ & Monte Carlo\\
+Produce an obstruction after a nonmatch &
+$\OO(\lambda_n^2\log(m+2))$ & Exact when returned\\
+Extract a window of length $m$ & $\OO(m+\lambda_n)$ & Exact\\
+\bottomrule
+\end{tabularx}
+\caption{Implemented operations. Unequal fingerprints conclusively reject a
+match; matching fingerprints can be false positives. Versions must use
+compatible hash parameters and literal identities.}
+\label{tab:operations}
+\end{table}
+The core window query admits the refinement
+\begin{equation}
+\OO\bigl(\log(n+2)+\log^2(m+1)\bigr).
+\label{eq:length-sensitive}
+\end{equation}
+We retain the simpler $\OO(\lambda_n^2)$ notation in most statements.
+
+\subsection{What improves asymptotically}
+With an immutable rope and a direct renaming-map scan, confirming a
+length-$m$ match examines $\Theta(m)$ tokens. The proposed index reduces that
+query to $\OO(\log^2 n)$ while retaining polylogarithmic substitutions. For
+$m=\Theta(n)$, this is a factor of order $n/\log^2 n$ in the stated
+worst-case query comparison. Against rebuilding a static parameterized index
+after every substitution, the improvement is in maintenance time and
+additional storage per newly retained version.
+
+These comparisons are explicit. Static parameterized suffix indexes can
+have faster queries when the text does not change. Small-alphabet methods
+can also be preferable. We do not prove a new universal lower bound or
+assert that every published data structure is dominated. Our literature
+review did not locate this complete persistent substitution/window contract,
+but that bounded review cannot establish worldwide publication priority.
+
+\section{Relationship to the supplied repositories and literature}
+\label{sec:related}
+Durable7 provides immutable collections, ropes, measured sequences,
+contextual rank/select, and exact change-tracking structures
+\cite{durable}. Those are suitable foundations for retaining edited token
+sequences. The supplied ProveIt collection includes a content-defined
+fingerprint rope for literal string identity and an affine-track index for
+equivalence of point sequences under invertible affine maps
+\cite{design,cdfrope,affinetracks}. The operation considered here is
+categorical renaming over an unrestricted live parameter alphabet.
+
+The closest shared mathematical ingredient in the supplied designs is
+ForkDistinct \cite{forkdistinct}. Its local-change lemma says that
+maintaining the first $K$ predecessor layers under a substitution changes
+at most $1+2K$ positions. Taking $K=1$ gives precisely the three-position
+locality used here. We credit and reuse this locality. ForkDistinct uses
+predecessor layers for frequency-filtered set intersections; our geometric
+weights encode the complete positional equality pattern of a window.
+
+Parameterized matching and its predecessor encoding originate with Baker
+\cite{baker}. Jalsenius, Porat, and Sach already use polynomial fingerprints
+of predecessor strings and repair them as a streaming window moves
+\cite{streaming}. Neither predecessor encoding nor its fingerprinting is a
+new claim here. The closest published interfaces differ in their operations:
+\begin{itemize}
+\item The dynamic dictionary of Ganguly, Hon, and Shah inserts and deletes
+whole patterns, then scans a supplied text \cite{dictionary}. Its dynamic
+object is the pattern dictionary.
+\item Parameterized suffix trees and their compact variants index a fixed
+text and support substantial static functionality \cite{pst}. Our dynamic
+window bound does not supersede those static results.
+\item Lewenstein and Porat extend matching to set-valued symbols and develop
+a multi-layer hashing method for static pattern search with moving windows
+\cite{setmatching}. Their window-dependent encodings are relevant prior art,
+but the paper does not provide arbitrary substitutions in retained texts.
+\item Ordinary fully persistent dynamic strings already support fast
+literal comparisons, including the recent AVL-based construction of Kaneda,
+Arimura, and Inenaga \cite{feavl}, and the broader framework of
+Gawrychowski et al.\ \cite{dynamicstrings}. Hashing the global predecessor
+sequence literally does not normalize links crossing a query boundary.
+\end{itemize}
+Our proposed contribution is the specified persistent range-index
+construction for that boundary-dependent normalization, its
+alphabet-independent costs, the exact obstruction interface, and the batch
+consequence in Section~\ref{sec:batch}. Range trees, AVL balancing, path
+copying \cite{persistence}, polynomial identity testing, and bulk map
+operations are established techniques. The stated bounds depend only
+on these classical balanced-tree and algebraic ingredients.
+
+\section{Canonical encoding of a window}
+\label{sec:encoding}
+We use zero-based positions and half-open intervals. For a parameter token
+at position $i$ of version $v$, write
+\[
+p_v(i)=\max\{j<i:T_v[j]=T_v[i]\},
+\]
+with value $-1$ if the set is empty. Literals have no parameter predecessor.
+The canonical code is a triple:
+\begin{equation}
+E_{v,l}(i)=
+\begin{cases}
+(0,1,c), &T_v[i]=L(c),\\
+(i-p_v(i),0,0), &T_v[i]=P(a),\ p_v(i)\ge l,\\
+(0,0,0), &T_v[i]=P(a),\ p_v(i)<l.
+\end{cases}
+\label{eq:encoding}
+\end{equation}
+The coordinates are distance, literal kind, and literal value.
+The code of $T_v[l,r)$ is the sequence of these triples for $l\le i<r$.
+Because $q>n$ and literal codes lie in $[0,q)$, the triples remain
+distinguishable after embedding in $\F_q^3$.
+
+\begin{lemma}[Completeness of predecessor encoding]\label{lem:canonical}
+Two equal-length windows agree under a bijection of their occurring
+parameter labels, fixing literals, if and only if their code sequences
+defined by \eqref{eq:encoding} are identical.
+\end{lemma}
+\begin{proof}
+A bijection preserves token kinds, literal values, and the nearest earlier
+position carrying each parameter, hence the code. Conversely, scan two
+identical code sequences from left to right. At a parameter code with
+distance zero, both sides introduce a parameter not previously present in
+the window. Pair these two new labels. At a positive distance $d$, both
+sides repeat the label occurring $d$ positions earlier, so the established
+pairing applies. A first occurrence cannot reuse an already used image,
+because it would then have a positive predecessor distance. Literal
+coordinates require identical literals. The pairing is therefore a
+bijection between the occurring parameter labels.
+\end{proof}
+
+\subsection{Why clipping is the substantive query issue}
+For the parameter-only sequence
+\[
+\begin{array}{c|rrrrrr}
+i&0&1&2&3&4&5\\ \hline
+T[i]&a&b&a&c&b&a\\
+p(i)&-1&-1&0&-1&1&2\\
+\text{global distance}&0&0&2&0&3&3
+\end{array}
+\]
+the window $[2,6)$ is $(a,c,b,a)$ and has local distance code $(0,0,0,3)$.
+Distances at positions $2$ and $4$ become zero because their predecessors
+lie before $2$. Extracting the raw global code substring would instead
+return $(2,0,3,3)$ and give incorrect renaming answers.
+
+The set of entries to zero can be large when a window contains many
+different labels. Our index applies this normalization collectively as a
+geometric threshold, without visiting those labels individually.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.86\textwidth]{figures/predecessor_rectangle.pdf}
+\caption{Only repeated parameter occurrences contribute points. The window
+$[2,6)$ keeps points in $2\le i<6,\ p(i)\ge2$. Only $(5,2)$ contributes,
+with distance $3$. The shaded rectangle implements the boundary correction.}
+\label{fig:rectangle}
+\end{figure}
+
+\section{Weighted predecessor points}
+\label{sec:geometry}
+Choose a nonzero base $\beta\in\F_q$ and precompute
+$\beta^i,\beta^{-i}$ for $0\le i\le n$.
+For every repeated parameter occurrence with $p_v(i)\ge0$, place a point
+\[
+(i,p_v(i))\quad\hbox{of weight}\quad(i-p_v(i))\beta^i.
+\]
+Each point additionally has exact integer count one. The distance component
+of a window fingerprint is
+\begin{equation}
+D_\beta(v;l,r)=\beta^{-l}
+\sum_{\substack{l\le i<r\\T_v[i]\text{ parameter}\\p_v(i)\ge l}}
+(i-p_v(i))\beta^i.
+\label{eq:rectangle}
+\end{equation}
+The other components are ordinary interval sums:
+\begin{align}
+K_\beta(v;l,r)&=\beta^{-l}
+\sum_{\substack{l\le i<r\\T_v[i]\text{ literal}}}\beta^i,\nonumber\\
+C_\beta(v;l,r)&=\beta^{-l}
+\sum_{\substack{l\le i<r\\T_v[i]=L(c)}}c\beta^i.
+\label{eq:literal}
+\end{align}
+Together they are exactly
+\begin{equation}
+H_\beta(v;l,r)=\sum_{i=l}^{r-1}E_{v,l}(i)\beta^{i-l}\in\F_q^3.
+\label{eq:hash}
+\end{equation}
+The index stores data for two independent bases. A fingerprint also stores
+length; otherwise all-distinct parameter windows of different lengths
+would be indistinguishable.
+
+\begin{remark}[A scalar alternative]
+With positive literal codes at most $A$, one may use scalar code $n+c$
+for a literal and the usual parameter distance otherwise, with $q>n+A$.
+Place a literal at the diagonal point $(i,i)$ with weight $(n+c)\beta^i$.
+A single weighted rectangle then computes the entire scalar fingerprint.
+The implementation uses three channels to keep literal identities
+independent of sequence length and to make token kinds explicit.
+\end{remark}
+
+\subsection{Exact diversity}
+Let $P_v(l,r)$ count all parameter positions in a window and $R_v(l,r)$
+count the points in rectangle \eqref{eq:rectangle}. Then
+\begin{equation}
+\operatorname{distinct}_v(l,r)=P_v(l,r)-R_v(l,r).
+\label{eq:distinct}
+\end{equation}
+Each parameter class contributes exactly one occurrence with predecessor
+before $l$; its other occurrences contribute to $R_v(l,r)$. These are
+ordinary integer counts, independent of fingerprint equality.
+
+\input{sections/algorithms.tex}
+\input{sections/evaluation_and_context.tex}
+\input{sections/references.tex}
+\end{document}
+

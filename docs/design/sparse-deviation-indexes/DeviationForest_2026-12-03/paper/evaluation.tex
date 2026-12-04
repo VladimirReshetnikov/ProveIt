@@ -1,0 +1,171 @@
+\section{Executable artifacts and validation}
+\label{sec:evaluation}
+
+\subsection{What is implemented}
+
+The reference core is \code{code/deviation\_forest.py}.  It uses a
+deterministic AVL tree for preorder neighbors, a sum-augmented splay link-cut
+tree, endpoint reference counts, and intrusive doubly linked child lists.
+Python dictionaries index vertices and edge records.  Their usual hash-table
+behavior is assumed; these dictionaries are not a deterministic adversarial
+implementation of the abstract balanced-map model.  Integer arithmetic is
+exact, with Python's normal bit costs.
+
+For a scenario begun at the empty overlay, a conservative amortized core bound
+over $q$ operations is $O(q\log(K+2))$, where $K$ is the largest simultaneous
+deviation count.  This does not claim the main theorem's pointwise
+worst-case bound.  An independently cloned arbitrary splay state can carry
+initial potential: a conservative bound adds
+$O(k_0\log(k_0+2))$, where $k_0$ is the clone's initial support.  A first
+query on such a clone can take linear time in its kernel size.  No amortization
+credits are claimed to transfer to branching replicas.
+
+The four mutable dictionaries are compacted when occupancy falls below one
+quarter of their tracked peak.  The rebuild cost is charged to the intervening
+deletions.  This gives amortized control of allocated dictionary capacity;
+the core's splay bound is already amortized.  Intrusive child lists avoid
+scanning an old hash table when retrieving the sole remaining child.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
+\toprule
+Feature & Evidence supplied & Status\\
+\midrule
+Mutable path sums / connectivity & Executable link-cut core; differential tests & Implemented, amortized backend\\
+Noncommutative static path oracle & Executable centroid oracle; exact matrix tests & Implemented separately\\
+Local closure and mass formulas & Independent exhaustive recomputation & Checked on all small trees\\
+Worst-case dynamic-tree instantiation & Reduction to established top-tree interface & Proved; backend not implemented here\\
+Component sums / vertex deviations & Mass-partition proof and exhaustive mass checks & Not integrated into core API\\
+Fully persistent memory simulator & Record-by-record simulation proof & Not implemented here\\
+Independent scenario clone & Pointer-graph copy and clone differential tests & Implemented; not a constant-time fork\\
+\bottomrule
+\end{tabularx}
+\caption{The paper's statements and the delivered implementation have
+different scopes.  The table prevents tests of one component from being
+presented as validation of an unimplemented backend.}
+\end{table}
+
+\subsection{Differential correctness tests}
+
+The main suite runs 40 random seeds with 1,000 operations per seed.  A separate
+expanded adjacency-list forest supplies expected answers by direct graph
+traversal.  The generator exercises cuts, links, zero and negative weights,
+reweights, restorations, repeated endpoints, arbitrary baseline roots, and
+attempted cycles.  Invariants compare the complete current support and the
+LCA closure rather than merely checking a few cached sums.
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Main-core validation item & Cases\\
+\midrule
+Static path checks & 22,239\\
+Clean-baseline exposure pairs & 3,675\\
+Adversarial path checks & 36,450\\
+Random path/connectivity pairs & 120,000\\
+Accepted random updates & 21,138\\
+Rejected random cycles & 5,660\\
+Independent-clone path checks & 3,900\\
+\bottomrule
+\end{tabular}
+\end{center}
+These results are recorded in \code{validation.json}.  Counts are separated
+by category; one path/connectivity pair can involve several assertions.
+Passing finite tests is evidence about the program, not a proof of the
+asymptotic theorems.
+
+\subsection{Independent exhaustive structural checks}
+
+The checker \code{check\_forest\_lemmas.py} imports no implementation code.
+It enumerates every labelled tree on one through six vertices using Pr\"ufer
+sequences, roots it at zero, and recomputes all-pairs LCA closure from scratch.
+Across 1,442 trees it checks 43,615 root-containing marked sets, 107,885
+individual insertions, and 107,885 individual deletions.  It checks the claimed
+constant numbers of added/removed vertices and edges as well as the exact
+resulting parent relation.
+
+It also enumerates all 43,615 baseline-cut subsets over those trees, compares
+full and compressed components, verifies that no component becomes invisible,
+and checks residual block partitions and signed component masses.  The
+results are in \code{results/forest\_lemma\_checks.json}.  This independent
+enumeration is especially useful for detecting an erroneous attachment rule
+or a hidden cascade in pin deletion.
+
+\subsection{Noncommutative oracle checks}
+
+The centroid oracle is tested on 63 trees, including paths, stars, binary
+trees, and 48 random trees of 35--60 vertices.  It uses $2\times2$ matrices
+over $\mathbb F_{101}$ with independently chosen forward and reverse edge
+labels.  Among 4,960 oriented labels, 2,523 are singular, and 2,416 edges
+have different labels in their two directions.  This prevents cancellation,
+commutativity, or inverse assumptions from silently making an incorrect
+algorithm appear correct.
+
+All 120,683 all-pairs matrix comparisons agree with an independent BFS path
+traversal and separately written multiplication routine.  The 377,511 explicit
+assertions also check centroid separation, depth-indexed tables, the halving
+property, and exactly one monoid operation per query.  See
+\code{monoid\_validation.json}.  This tests the static oracle, not an
+unimplemented dynamic matrix backend.
+
+\subsection{Current-size memory and operation counts}
+
+A star experiment first creates 4,096 simultaneous weight deviations and
+then restores all of them in a shuffled order.  The kernel returns to its
+single root.  The four mutable dictionary containers decrease from 442,696
+bytes to 544 bytes, measured by \code{sys.getsizeof}, with 17 compactions.
+Those numbers concern dictionary-container capacity only; they are neither
+total process memory nor the shared baseline's memory use.
+
+The subdivision experiment holds the relevant topology, current support, and
+operation sequence fixed while subdividing unchanged baseline paths.  Across
+880 public operations, every instrumented sparse primitive count is
+identical at all five sizes in Table~\ref{tab:measure}.  Each final state has
+eight deviations and sixteen retained virtual vertices.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Baseline vertices & Sparse-core LCT rotations & Full-size LCT rotations\\
+\midrule
+128 & 29,382 & 19,671\\
+317 & 29,382 & 20,294\\
+1,073 & 29,382 & 22,567\\
+4,097 & 29,382 & 31,583\\
+16,193 & 29,382 & 67,643\\
+\bottomrule
+\end{tabular}
+\caption{Primitive counts for one reproducible subdivision workload.
+Preprocessing and initial deviations are excluded.  The full-size comparator
+uses the same splay backend, initialized with singleton preferred paths;
+cold-start effects remain in the subsequent operations.  Rotations are only
+one category of work, not wall-clock running time.}
+\label{tab:measure}
+\end{table}
+
+The sparse wrapper performs more work on several tested sizes.  In a separate
+experiment with many arbitrary query endpoints and sixteen fixed deviations,
+at $n=16{,}383$ it performs 59.828 rotations per query versus 54.844 for the
+full-size link-cut comparator.  Temporary exposure and cleanup have real
+cost.  The experiment supports the predicted independence from unchanged
+baseline subdivisions; it does not establish a practical speed advantage or
+pointwise dominance over self-adjusting full-size trees.
+
+\subsection{Reproduction}
+
+From the archive root, the executable validation commands are:
+\begin{lstlisting}[language=bash]
+python code/test_deviation_forest.py --output validation.json
+python code/test_monoid_oracle.py
+python code/check_forest_lemmas.py
+python code/benchmark.py --output benchmark.json
+\end{lstlisting}
+Core code and checks require only a recent Python standard library.
+\code{make test} runs these commands.  Regenerating the illustration also
+requires Matplotlib.  The provided \code{Makefile} compiles the paper from
+\code{paper.tex} and its included sections using Tectonic, or
+\code{latexmk}/pdfLaTeX.  The final archive
+includes the generated PDF, source, measurements, proof-review notes, source
+manifest, and a small runnable example.

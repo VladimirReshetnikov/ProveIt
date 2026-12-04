@@ -1,0 +1,288 @@
+\section{Reference implementation and executable evidence}
+\label{sec:evaluation}
+The archive contains a Python reference implementation using frozen tree
+nodes and deterministic AVL balancing. It requires no third-party Python
+package for the data structure, tests, or operation-count experiment.
+It is a research implementation rather than a Durable7 integration.
+In particular, the bound on an update comes from copied tree paths;
+the implementation does not copy an entire sequence, parameter dictionary,
+or inner map.
+
+\subsection{Behavioral and structural checks}
+The accompanying differential suite uses direct token comparisons and
+a two-way renaming-map oracle, rather than treating a second fingerprint
+implementation as ground truth. The recorded run passed all eleven
+test groups, with the following checks:
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Check & Recorded count\\
+\midrule
+Edits branching from arbitrary historical versions & 2,500\\
+Compared window pairs & 31,916\\
+Fingerprints checked against direct polynomial evaluation & 27,485\\
+Returned negative certificates checked on actual tokens & 15,386\\
+Distinct-parameter counts checked against explicit sets & 27,401\\
+Parameterized LCE results checked by direct scanning & 2,500\\
+Exhaustive small substitution cases & 1,278\\
+\bottomrule
+\end{tabular}
+\end{center}
+The suite also validates AVL ordering, balance, heights, and aggregates;
+retained parent versions; empty windows; parameters versus literals;
+literal code zero and the largest allowed code; and inner records whose
+weights cancel modulo the field. The raw report is
+\texttt{code/verification\_results.json}.
+
+An independent checker, \texttt{code/check\_lemmas.py}, imports none of
+the data-structure implementation. It exhaustively checks small finite
+domains against a direct bijection definition. Its recorded run includes
+406,901 ordered word pairs for canonicalization, 561,525 substitutions
+for three-row locality, and 458,496 weighted-rectangle identities.
+It validates 1,117,820 obstructions obtained from arbitrary unequal
+canonical positions, including 215,856 two-parameter-pair cases.
+These checks give executable evidence for subtle cases; the general
+claims rest on the mathematical proofs.
+
+\subsection{Deliberate collisions}
+Collision testing is part of the artifact. In a scalar stress model
+modulo $11$, the parameter strings $(a,a,b)$ and $(a,b,a)$ have codes
+$(0,1,0)$ and $(0,0,2)$. At base $6$, both hashes are $6$, although
+the strings are not equivalent. Across 768,160 paired-window/base
+cases, this small-field checker observes 12,608 false-positive hash
+comparisons and validates 536,732 returned negative certificates.
+The scalar, single-base stress model intentionally differs from the
+production three-channel, two-base representation.
+
+The implementation suite also forces a collision in its actual
+three-channel representation. At explicitly chosen bases $2$ and $3$,
+two literal sequences with code-difference polynomial
+\[
+(x-2)(x-3)=x^2-5x+6
+\]
+have matching fingerprints. The exact scanner rejects the comparison,
+and the negative-certificate method returns no certificate. This checks
+that the API never presents fingerprint agreement as an exact positive
+proof. The nonmatch theorem makes a different, stronger assertion:
+every certificate that \emph{is} returned remains correct even in a
+collision execution.
+
+\subsection{Operation-count experiment}
+At each of five sizes, the experiment performs 64 substitutions,
+each branching independently from the same retained root. The initial
+sequence has 13 recurring parameter labels and periodic literals.
+Queries use long interior windows; edited positions and windows follow
+published fixed seeds. The counters record actual immutable-node
+allocations and actual structural node visits, including occurrence,
+outer, and inner trees.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & Build nodes & Max.\ update nodes & Max.\ query visits
+& Max.\ changed rows\\
+\midrule
+64    & 484     & 153 & 37  & 3\\
+256   & 2,634   & 260 & 58  & 3\\
+1,024 & 12,656  & 374 & 101 & 3\\
+4,096 & 58,198  & 520 & 124 & 3\\
+16,384& 261,948 & 688 & 170 & 3\\
+\bottomrule
+\end{tabular}
+\caption{Observed maxima over 64 independent branches per size.
+These are structural counts, not measured speedups over another library.
+Raw data and additional medians are in \texttt{code/scaling\_results.csv}.}
+\label{tab:scaling}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.95\textwidth]{figures/structural_work.pdf}
+\caption{Measured structural work, plotted against $(\log_2 n)^2$.
+Each point is the maximum among 64 trials at that size. The small
+experiment is consistent with the proved bound but does not establish
+it, measure all workloads, or determine an application crossover.}
+\label{fig:scaling}
+\end{figure}
+
+The maximum allocated nodes per substitution divided by
+$(\log_2 n)^2$ range from $4.25$ at $n=64$ to about $3.51$ at
+$n=16{,}384$. A useful practical crossover depends on window lengths,
+query frequency, allocation overhead, and the rate of early mismatches.
+We make no wall-clock performance claim for this Python prototype.
+
+\subsection{A small API example}
+\begin{lstlisting}[language=Python]
+from parametric_windows import Family, P, L, verify_certificate
+
+family = Family(6)
+a = family.build([P(1), P(2), P(1), L(7), P(3), P(2)])
+b = family.build([P(9), P(4), P(9), L(7), P(8), P(4)])
+assert a.whole_equal(b)
+assert a.exact_window_mapping(0, b, 0, 6) == {1: 9, 2: 4, 3: 8}
+
+c = b.substitute(2, P(8))
+witness = a.negative_certificate(0, c, 0, 6)
+assert verify_certificate(a, 0, c, 0, 6, witness)
+assert a.distinct_parameters(1, 5) == 3
+# b is unchanged and remains an independent branch point.
+\end{lstlisting}
+The exact mapping scan is optional and its linear cost is explicit.
+Ordinary equality calls do not silently perform that scan.
+
+\section{Comparison and design choices}
+\label{sec:comparison}
+The proposed asymptotic improvement is a query/update tradeoff with a
+precise comparison relation. Table~\ref{tab:comparison} separates it
+from static indexing, literal equality, and small-alphabet methods.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{.23\textwidth}YY@{}}
+\toprule
+Approach & Strength / operation contract & Comparison to this index\\
+\midrule
+Persistent sequence with direct two-way map scan &
+Arbitrary historical edits; exact confirmation by examining the windows &
+A successful length-$m$ scan examines $\Theta(m)$ tokens;
+this index takes $\OO(\log^2 n)$ for its probabilistic
+comparison, with extra index space and update work.\\[4pt]
+Static parameterized suffix index &
+Powerful queries after preprocessing one fixed text &
+Can be faster for static queries. Fully rebuilding after each edit
+requires processing the text again. This index preserves a root using
+$\OO(\log^2 n)$ new work and nodes.\\[4pt]
+Per-label occurrence fingerprints &
+Natural for small fixed alphabets; query compares information for
+individual labels &
+A method explicitly enumerating $d$ labels pays at least $\Omega(d)$.
+This index has no query factor for $d$; fixed small alphabets may
+favor the simpler method.\\[4pt]
+Ordinary persistent string index &
+Literal equality, LCE, split/concatenate, and substitutions &
+Those literal-string results do not directly normalize predecessor
+links at arbitrary window boundaries. They support edits outside
+this paper's interface.\\[4pt]
+ForkDistinct &
+Predecessor-layer repair and frequency-filtered set intersections &
+Supplies the locality ingredient. Position-weighted code fingerprints
+and exact renaming obstructions are the different aggregates here.\\
+\bottomrule
+\end{tabularx}
+\caption{Scope of comparisons. No entry asserts a new lower bound for
+all data structures implementing that interface.}
+\label{tab:comparison}
+\end{table}
+
+For a simple workload of $U$ substitutions and $Q$ window-equality
+queries of common length $m$, the index has total time
+\[
+\OO\bigl(n\log(n+2)+(U+Q)\log^2(n+2)\bigr)
+\]
+and history space $\OO(n\log(n+2)+U\log^2(n+2))$.
+An immutable balanced sequence with direct mapping scans has the
+familiar alternative of $\OO(n+U\log(n+2))$ history space,
+$\OO(\log(n+2))$ substitutions, and
+$\OO(m+\log(n+2))$ expected time per query under the usual
+constant-time dictionary assumption.
+Thus frequent long confirmations create the intended asymptotic
+advantage. Short, rare, or immediately failing queries can favor scanning.
+Exact positive verification restores the scanning cost when requested.
+
+The design makes three deliberate choices. First, occupied-key AVL
+maps retain the $n\log n$ initial-space bound. Second, separate
+literal-kind and literal-value channels allow literal zero without
+confusing it with a fresh parameter. Third, deterministic balancing
+keeps update and space guarantees independent of the equality
+fingerprints and of the shape of the version history.
+
+\section{Further questions}
+The most useful unresolved directions are precise extensions of this
+contract:
+\begin{enumerate}
+\item Can deterministic exact window equality under substitutions
+achieve comparable bounds with moderate space? The present artifact
+does not give an exact sublinear positive certificate.
+\item Can the $\OO(n\log n)$ initial word bound be reduced while retaining
+full persistence, the same update guarantee, and alphabet-independent
+window queries?
+\item Can parameterized LCE avoid a full binary-search factor by sharing
+range-query work across scales?
+\item Can a stronger dynamic-coordinate representation support arbitrary
+splices while controlling all predecessor edges crossing a cut?
+\item Can bulk join operations and explicit first-occurrence reporting
+be implemented with practical constants in a production immutable
+collection library?
+\item What interface best composes this flat-token primitive with
+scope-aware identifier binding and multiple symbol namespaces?
+\end{enumerate}
+These questions are not claimed results. The batch bound and
+first-occurrence reporting extension are proved or described above
+but are not implemented in the supplied core.
+
+\clearpage
+\appendix
+\section{Reproducing and auditing the artifact}
+\label{sec:reproduce}
+The archive includes complete \LaTeX{} source, the compiled PDF, vector
+figures, reference code, recorded JSON/CSV evidence, and research notes.
+Run the executable checks from the \texttt{code} directory:
+\begin{lstlisting}
+cd code
+python3 verify.py
+python3 scaling.py
+cd ..
+python3 code/check_lemmas.py > results/lemma_checks.json
+python3 code/make_figures.py
+python3 code/build_pdf.py paper.tex --passes 3
+\end{lstlisting}
+The implementation and checks use Python 3.10 or later. Figure regeneration
+additionally uses Matplotlib. PDF compilation uses an installed TeX Live
+with pdfLaTeX and the packages named in the source preamble. Included
+figures can be reused without Matplotlib; \texttt{pdflatex paper.tex}
+also works on a configured installation. The build helper can repair
+missing local format/font-map caches from installed TeX resources
+without downloading packages or changing system directories.
+
+The package has no Lean or Rocq proof. Test counts are finite evidence,
+and the handwritten arguments are subject to ordinary mathematical
+review. Notes record the inspected repository snapshots, the closest
+designs, literature searches, and the separation between inherited
+ingredients and proposed contributions. Upstream repository papers
+are cited and linked, not redistributed inside this archive.
+
+\section{Claim-status ledger}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}p{.28\textwidth}YY@{}}
+\toprule
+Claim & Basis & Artifact status\\
+\midrule
+Predecessor encoding characterizes renaming &
+Classical result; Lemma~\ref{lem:canonical} restates the argument &
+Independent exhaustive finite checks\\[4pt]
+At most three repaired rows &
+ForkDistinct $K=1$ locality; Lemma~\ref{lem:three} &
+Implemented and checked\\[4pt]
+Persistent window fingerprint and update bounds &
+Weighted-rectangle identity and AVL path copying &
+Implemented; structural counters recorded\\[4pt]
+Probability of false positives &
+Polynomial root bound under stated sampling/input model &
+Deliberate collisions test the API boundary\\[4pt]
+Always-valid negative obstruction &
+Fixed-origin additive bisection; Theorem~\ref{thm:certificate} &
+Implemented; token-only verification\\[4pt]
+Atomic batch bound &
+Bulk ordered-map theorem and depth-wise concavity &
+Theoretical extension; no batch implementation\\[4pt]
+First-occurrence reporting &
+Minimum-predecessor pruning &
+Theoretical extension; exact scanner implemented instead\\[4pt]
+Broad publication priority &
+Bounded literature/repository review only &
+Not established\\
+\bottomrule
+\end{tabularx}
+\end{center}
+

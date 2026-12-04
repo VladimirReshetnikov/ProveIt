@@ -1,0 +1,372 @@
+\section{Immutable baseline oracles}
+\label{sec:static}
+
+Preprocess a depth-first traversal of $T$.  Store each vertex's parent, depth,
+preorder number $\tin(v)$, and exclusive subtree-end number $\tout(v)$.
+Then $a$ is an ancestor of $b$ precisely when
+\[
+ \tin(a)\leq\tin(b)<\tout(a).
+\]
+Lowest common ancestors can be answered in constant time after static
+preprocessing \cite{bender}.  For a particularly simple implementation, an
+Euler tour and an idempotent range-minimum sparse table use $O(n\log n)$ time
+and space and give $O(1)$ LCA queries.  The supplied prototype uses this
+implementation.  The original parent arrays also recognize whether an
+arbitrary pair is a baseline edge in $O(1)$ time.
+
+\subsection{Scalar sums}
+
+If a baseline edge has one scalar weight in both directions, store the
+root-path sums $R(v)$.  The baseline path sum is
+\[
+ P_T(u,v)=R(u)+R(v)-2R(\lca_T(u,v)).
+\]
+This takes constant time, even for signed weights.  Between an ancestor $a$
+and a descendant $b$, it simplifies to $R(b)-R(a)$.  With a linear-space,
+linear-preprocessing LCA implementation, the entire scalar baseline can be
+built in $O(n)$ time and space.  Using Euler sparse tables instead preserves
+the simpler $O(n\log n)$ bound adopted by the prototype.
+
+\subsection{A noncommutative oracle without cancellation}
+
+Root-prefix differences do not work for arbitrary monoids: labels may be
+singular matrices, or composition may lack any inverse.  The following static
+construction supplies the needed oracle without such assumptions.
+
+\begin{lemma}[Static ordered path products]
+\label{lem:centroid}
+A tree with constant-size directional labels in a monoid can be preprocessed
+in $O(n\log n)$ time and space so that $P_T(u,v)$ is obtained using one
+constant-time LCA query and one monoid multiplication.
+\end{lemma}
+\begin{proof}
+Construct a centroid decomposition $C$ of the original undirected tree.
+Every vertex of $T$ is eventually selected as a centroid, so the decomposition
+tree has the same vertex identifiers.  Its depth is at most
+$1+\lfloor\log_2 n\rfloor$.  When $c$ is selected as centroid of a connected
+component $H$, traverse $H$ and store, for every $v\in H$, the two products
+\[
+ U_c(v)=P_T(v,c),\qquad D_c(v)=P_T(c,v).
+\]
+At the centroid both are the identity.  A traversal edge $a$--$b$, oriented
+away from $c$, propagates
+$D_c(b)=D_c(a)\circ\lambda_{a\to b}$ and
+$U_c(b)=\lambda_{b\to a}\circ U_c(a)$.
+No cancellation is used.  Store the values for $v$ in arrays indexed by the
+depth of $c$ in $C$.
+
+At any decomposition depth the components are disjoint, so the traversals
+cost $O(n)$ at that depth.  There are $O(\log n)$ depths.  Standard component
+size traversals find all centroids within the same total bound.  Finally
+preprocess constant-time LCA queries on $C$.
+
+For a query let $c=\lca_C(u,v)$.  If $c$ equals an endpoint, it lies on the
+original path trivially.  Otherwise $u$ and $v$ lie in different components
+of the recursive subproblem after removing $c$; their original-tree path
+therefore passes through $c$.  Its two subpaths meet only at $c$, giving
+\[
+        P_T(u,v)=U_c(u)\circ D_c(v).
+\]
+The two table cells are addressed by $\depth_C(c)$ in constant time.
+Associativity is the only algebraic property used.
+\end{proof}
+
+The decomposition is immutable and shared by all scenarios.  Fixed-size
+matrix products, finite-state transitions, bottleneck minima, Boolean
+conjunctions, and scalar sums are valid instantiations.  The program
+\code{monoid\_oracle.py} implements this lemma with distinct labels allowed
+for the two orientations of an edge.
+
+\section{The compressed state}
+\label{sec:kernel}
+
+\subsection{Pins and LCA closure}
+
+Let $S$ contain the baseline root and both endpoints of every pair in
+$\D(F)$.  These are the \emph{pinned} vertices.  A vertex stores a reference
+count, since it can be an endpoint of many deviations.  Query endpoints are
+temporarily given extra references.  A vertex is unpinned only when all its
+references disappear; the root is retained permanently.
+
+Let $\A$ be the LCA closure of $S$ in the \emph{baseline} tree.  Equivalently,
+take the union of all paths from $r$ to vertices of $S$ and suppress every
+unpinned vertex with one child.  Retain the root, all pins, and all remaining
+branch points.  For $a\in\A\setminus\{r\}$, let $p_\A(a)$ be its nearest
+proper ancestor in $\A$.  The \emph{virtual baseline tree} has edges
+$(p_\A(a),a)$; an edge summarizes the corresponding original path.
+
+\begin{lemma}[Size of the closure]
+\label{lem:size}
+If $s=|S|\geq1$, then $|\A|\leq2s-1$.  Without query exposures,
+$|\A|\leq4k+1$.
+\end{lemma}
+\begin{proof}
+Every unpinned retained vertex has at least two virtual children.  Every leaf
+is pinned.  In a rooted tree the number of vertices with at least two children
+is at most the number of leaves minus one.  There are at most $s$ leaves, so
+there are at most $s-1$ unpinned vertices, in addition to the $s$ pins.
+There are at most $2k$ distinct deviation endpoints, plus $r$.
+\end{proof}
+
+\subsection{Separate baseline topology from current topology}
+
+The virtual baseline tree describes $T$, not $F$.  We store it separately from
+the dynamic forest backend.  From the virtual baseline tree construct the
+\emph{current kernel} $\K$ as follows:
+\begin{enumerate}
+\item Label each compressed baseline edge by its baseline path product,
+storing both orientations if needed.
+\item Omit each deleted baseline edge, and replace the label of each
+reweighted baseline edge by its current label.
+\item Add each present nonbaseline edge with its current label.
+\end{enumerate}
+Steps 2 and 3 use only the deviation dictionary.
+
+\begin{lemma}[Special baseline edges cannot be hidden]
+\label{lem:explicit}
+Every deleted or reweighted baseline edge is a virtual edge whose underlying
+path consists of exactly that one original edge.  Any virtual edge with an
+unpinned endpoint is an unchanged, present baseline path.
+\end{lemma}
+\begin{proof}
+Both endpoints of a deviating record are pinned.  Adjacent original vertices
+have no intervening vertex, so they remain adjacent in the virtual tree.
+Conversely, if a compressed path contained a deviating edge in its interior,
+the pinned endpoints of that edge would prevent that compression.
+An incident deviating edge likewise prevents its endpoint from being unpinned.
+\end{proof}
+
+This lemma is the reason to pin \emph{both} endpoints of a removed edge.
+Pinning only the lower endpoint is insufficient for the local bookkeeping.
+The clean paths affected by virtual-tree subdivision or suppression are
+always present; the corresponding changes in the current backend are valid
+forest link/cut operations.
+
+\begin{lemma}[Exactness of the kernel]
+\label{lem:exact}
+For any two retained vertices $u,v\in\A$, they are connected in $F$ if and
+only if they are connected in $\K$.  When connected, the ordered product on
+their kernel path equals the ordered product on their full forest path.
+Every component of $F$ contains at least one vertex of $\A$.
+\end{lemma}
+\begin{proof}
+First delete the absent baseline edges from $T$.  Every resulting non-root
+component contains the lower endpoint of its entering deleted baseline edge,
+which is pinned; the root component contains $r$.  Thus every such component
+contains a retained vertex.  Adding nonbaseline edges can merge components
+but cannot create an unrepresented one.
+
+Within each baseline component, prune hanging pieces containing no retained
+vertex and contract maximal paths whose internal vertices are not retained.
+A hanging piece contains no nonbaseline-edge endpoint, so no path between
+retained vertices can use it.  The contracted paths contain no hidden deleted
+or reweighted edge by Lemma~\ref{lem:explicit}.  Expanding each compressed
+edge therefore gives exactly the full path between retained endpoints, and
+each nonbaseline edge remains explicit.  These contractions preserve
+connectivity and cannot create a cycle from a forest.  The product equality
+follows by associativity in the actual traversal order.
+\end{proof}
+
+\subsection{Stored objects and backend contract}
+
+The mutable representation consists of:
+\begin{itemize}
+\item a balanced dictionary of deviation records, keyed by unordered pairs;
+\item a balanced dictionary of $\A$ in baseline preorder, and an identifier
+dictionary for its retained vertices;
+\item each vertex's reference count, virtual parent, and a child-list head
+with a child count; intrusive sibling links permit constant-time removal and
+access to a sole child;
+\item handles for virtual and nonbaseline edges, and a dynamic-tree backend
+on the current kernel.
+\end{itemize}
+All dictionaries have size $O(k+1)$, and the entire virtual child relation
+has $|\A|-1$ entries.  There is no per-original-vertex mutable array.  A
+worst-case top-tree implementation provides link, cut, connectivity, and
+path exposure in $O(\log(m+2))$ time and $O(m+1)$ space on an $m$-vertex
+forest \cite{alstrup}.  Store the two oriented products on each path cluster;
+a cluster join combines the relevant child products in their traversal order.
+This costs a constant number of monoid operations per changed cluster.
+
+For implementation simplicity the supplied core instead uses edge nodes in
+a splay link-cut tree \cite{sleator}, with zero-valued vertex nodes and
+scalar-valued edge nodes.  This changes a worst-case guarantee to an
+amortized one; it does not change the kernel invariant.
+
+\section{Maintaining the virtual tree locally}
+\label{sec:surgery}
+
+\subsection{Finding the attachment point with two neighbors}
+
+Suppose $x\notin\A$ is to be pinned.  Let $p$ and $q$ be its predecessor and
+successor among $\A$ in preorder.  The root is first, so $p$ exists unless
+$x=r$, which is already retained.  Omit $q$ if it does not exist.  Define
+\[
+ t=\text{the deepest vertex among }\lca_T(x,p),\ \lca_T(x,q).
+\]
+Both candidates are ancestors of $x$, so they are comparable by depth.
+
+\begin{lemma}[Two-neighbor attachment]
+\label{lem:neighbors}
+The vertex $t$ is the deepest point at which the path $r$--$x$ intersects
+the existing rooted hull of $S$.
+\end{lemma}
+\begin{proof}
+For any retained $y$ preceding $x$, the entire preorder interval from $y$
+to $x$ lies in the subtree rooted at $\lca_T(y,x)$.  The predecessor $p$
+lies in that interval, so $\lca_T(p,x)$ is at least as deep as
+$\lca_T(y,x)$.  For a retained $y$ following $x$, use the successor $q$
+and the same argument.  Therefore $t$ is the deepest LCA of $x$ with any
+retained vertex.  The existing hull is the union of their root paths, whose
+individual intersections with $r$--$x$ end at exactly those LCAs.
+\end{proof}
+
+This is ordinary virtual-tree reasoning, included here to make the dependency
+on the sparse dictionary explicit.  In particular, finding a nearest marked
+ancestor in a full $n$-vertex dynamic tree is unnecessary.
+
+\subsection{Insertion}
+
+If $x$ is already retained as either a pin or a branch point, only increment
+its reference count.  Otherwise find $t$ as above.
+
+If $t\notin\A$, it lies strictly inside one virtual edge $a$--$c$.  The
+vertex $c$ is the first retained vertex after $\tin(t)$ in preorder: all
+retained descendants of $t$ lie in one child direction, since otherwise
+their LCA would retain $t$ already; their highest retained vertex is first
+in preorder.  Read $a=p_\A(c)$ and replace $a$--$c$ with
+$a$--$t$ and $t$--$c$.  Obtain the new labels from the static oracle.
+
+If $t=x$, the subdivision has already inserted $x$; pin it and finish.
+If $t\ne x$, append $x$ as a virtual leaf of $t$, again using the static
+oracle for its path label.  This leaf need not be an original leaf.
+
+\begin{lemma}[Constant insertion changes]
+\label{lem:insert}
+Pinning one vertex adds at most two retained vertices, removes at most one
+virtual edge, and creates at most three virtual edges.  It uses
+$O(\log(|\A|+2))$ dictionary time and a constant number of baseline-oracle
+calls and dynamic-tree operations.
+\end{lemma}
+\begin{proof}
+Only the new branch from $t$ to $x$ is added to the rooted hull.  Its
+interior contains neither a previous retained vertex nor a new branch point.
+Thus only $x$ and possibly the attachment point $t$ must be introduced.
+The listed cases perform precisely these changes.  If $t$ is internal to
+an existing edge, only its one descendant $c$ is reparented; even a
+high-degree ancestor does not require a child scan.
+\end{proof}
+
+\subsection{Deletion and immediate cleanup}
+
+To release a pin, decrement its reference count.  Keep it if the count is
+positive or if it is the root.  Otherwise use its virtual child count:
+\begin{enumerate}
+\item Two or more children: retain it as a necessary LCA.
+\item One child: suppress it, replacing its incoming and outgoing clean
+paths by one baseline path from its parent to its child.
+\item No children: remove the leaf and its incoming clean path.  If its
+parent is now unpinned, non-root, and has one child, suppress that parent too.
+\end{enumerate}
+
+\begin{lemma}[Constant deletion changes]
+\label{lem:delete}
+Releasing one pin deletes at most two retained vertices and changes a
+constant number of virtual edges.  No recursive cascade through a long
+baseline path is required.
+\end{lemma}
+\begin{proof}
+Before deletion, every unpinned non-root vertex has at least two children.
+Suppressing a vertex replaces one child by another at its parent, leaving
+the parent's child count unchanged.  Removing a leaf can decrease only its
+parent's child count.  If that parent requires suppression, the suppression
+does not change the grandparent's child count.  All changed paths have an
+unpinned endpoint and are clean by Lemma~\ref{lem:explicit}.
+After cleanup every leaf is pinned and every remaining unpinned non-root
+vertex has two child branches containing pins; it is their LCA.  Thus the
+representation is again the exact minimal closure, not just a small tree.
+\end{proof}
+
+This cleanup is essential.  A structure that retains every vertex ever
+queried has a bound in historical support, and does not prove
+Theorem~\ref{thm:main}.  Constant-time child-list operations are also
+essential: a container iterator that scans a large old capacity can conceal
+a dependence on historical degree.
+
+\section{Implementing the public operations}
+\label{sec:operations}
+
+\subsection{Edge assignment and restoration}
+
+Read the baseline and current records for $\{u,v\}$.  If they already agree
+with the requested record, return.  Otherwise take temporary references to
+$u,v$.  They now exist in the kernel even if the old or new record is the
+baseline default.
+
+If an absent edge is becoming present, test kernel connectivity.  A connected
+pair would form a cycle, so release the temporary references and reject.
+Otherwise delete, insert, or relabel the explicit current-kernel edge.
+For a baseline edge its endpoints are adjacent in the virtual baseline tree;
+for a nonbaseline edge the separate edge handle gives it directly.
+
+Normalize the deviation dictionary.  If a new nondefault record has appeared,
+add permanent references at both endpoints.  If a record has become the
+default, remove its permanent references.  Finally release the temporary
+references, performing the local cleanup just described.  Keeping temporary
+references during this sequence prevents a vertex from being suppressed
+while its logical record is still in transition.
+
+\code{ResetEdge} uses exactly this routine with the default record.  A
+reset can fail: after a cut and a nonbaseline reconnection, restoring the cut
+edge without first deleting an edge on the new route creates a cycle.
+The failure check is part of the interface, not an assumption delegated to
+the caller.
+
+\subsection{Arbitrary endpoints and reads}
+
+For \code{Connected(u,v)} or \code{PathProduct(u,v)}, temporarily pin the two
+endpoints, query the kernel, and release the pins in reverse order.  Their
+ordinary reference counts handle coincidence with existing endpoints and
+the case $u=v$.  Lemma~\ref{lem:exact} now applies to the requested
+vertices.  Cleanup returns the deviation support and closure to exactly their
+pre-query logical values.
+
+With a splay backend, undo \emph{the virtual changes}, not all pointer
+rewirings performed by splaying.  Keeping the backend's rebalancing is
+necessary for its amortized analysis.  Query purity here means purity of the
+represented forest; it does not mean physically immutable internal memory.
+
+\subsection{Proof of the main bound}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The baseline preprocessing follows Lemma~\ref{lem:centroid}, plus the Euler
+order and LCA structure.  Start with the root as the sole retained vertex.
+
+Each public operation changes or temporarily references at most two original
+vertices and one edge record.  By Lemmas~\ref{lem:insert} and
+\ref{lem:delete}, this requires a constant number of virtual edge changes,
+dictionary operations, and calls to the dynamic backend.  During the
+operation the number of pins is at most $2k_*+O(1)$ and the kernel has
+$O(k_*+1)$ vertices and edges by Lemma~\ref{lem:size}.  Every dictionary
+operation and every worst-case backend operation therefore costs
+$O(\log(k_*+2))$.  Each new compressed label costs $O(1)$ by the static
+oracle.  The constant number of such costs gives the claimed operation bound.
+
+The virtual-tree lemmas preserve exactly the LCA closure of the current pins.
+Lemma~\ref{lem:exact} proves all answers and makes the cycle check exact.
+Normalization and reference release remove all obsolete deviation records
+and unnecessary virtual vertices.  The dictionaries, child lists, handles,
+and backend each have $O(k+1)$ live size.  Standard balanced dictionaries and
+explicit deallocation realize that bound without retaining historical
+capacity.  Thus both time and state depend only on current support.
+\end{proof}
+
+\begin{remark}[A static-oracle reduction]
+More generally, if a baseline path oracle uses preprocessing $P(n)$, space
+$S(n)$, and query time $\tau(n)$, the same construction uses shared
+$S(n)+O(n)$ space and operation time
+$O(\log(k+2)+\tau(n))$, assuming constant-time LCA and unit-cost monoid
+composition.  The oracle cost is additive because each public operation
+creates only constantly many compressed paths; it is not incurred at every
+level of the dynamic backend.
+\end{remark}

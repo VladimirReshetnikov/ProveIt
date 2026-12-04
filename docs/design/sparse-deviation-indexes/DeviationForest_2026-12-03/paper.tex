@@ -1,0 +1,257 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{graphicx,xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{caption}
+\hypersetup{pdftitle={DeviationForest: Dynamic Forests Parameterized by Current Changes},pdfauthor={Research manuscript prepared with ChatGPT}}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\lca}{lca}
+\DeclareMathOperator{\depth}{depth}
+\DeclareMathOperator{\tin}{tin}
+\DeclareMathOperator{\tout}{tout}
+\DeclareMathOperator{\sub}{sub}
+\DeclareMathOperator{\parent}{parent}
+\newcommand{\A}{\mathcal A}
+\newcommand{\K}{\mathcal K}
+\newcommand{\D}{\mathcal D}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\code}[1]{\texttt{#1}}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,breaklines=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},showstringspaces=false}
+\title{\textbf{DeviationForest}\\[4pt]\large Dynamic Forests Parameterized by Current Changes}
+\author{Research manuscript prepared with ChatGPT}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We describe a data structure for a large tree that is repeatedly cut, relinked,
+and reweighted while remaining close to an immutable baseline.  Let $n$ be the
+baseline's number of vertices and let $k$ count the edge records that currently
+differ from that baseline, including deleted edges, inserted edges, and changed
+labels.  After $O(n\log n)$ shared preprocessing, DeviationForest uses
+$O(k+1)$ mutable words and supports an edge edit, restoration, connectivity
+query, or ordered path-monoid query in $O(\log(k+2))$ worst-case time, using a
+standard worst-case dynamic-tree backend.  Restorations immediately reduce the
+parameter; old edits and old query endpoints do not accumulate in the index.
+For scalar path sums the baseline can instead use linear preprocessing with a
+linear-space constant-time LCA structure.
+
+The construction pins deviation endpoints, maintains their LCA closure using
+a sparse Euler-order dictionary, and runs the dynamic-tree backend only on the
+resulting compressed forest.  An explicit local deletion rule prevents
+historical support from replacing current support in the bound.  We also give
+component-sum augmentation, a fully persistent $O(\log^2(k+2))$ variant,
+an $O(k+1)$-update copying alternative with faster queries, and a static noncommutative path oracle
+requiring no inverses.  A tested Python prototype implements the mutable
+path-sum interface with an amortized splay link-cut backend.  The paper proves
+an improvement over the standard $O(\log n)$ dynamic-forest guarantee in the
+sparse-deviation regime.  Its contribution is a complete parameterized
+construction and interface built from classical techniques; publication
+priority beyond the reviewed literature remains open.
+\end{abstract}
+\tableofcontents
+\newpage
+
+\section{Problem, motivation, and contribution}
+\label{sec:intro}
+
+An application may have a very large reference hierarchy but make only a small
+number of simultaneous changes to it.  Examples include rerouting a tree-shaped
+network, moving subtrees in a fixed-vertex hierarchy, evaluating a candidate
+spanning-tree exchange, and comparing alternative configurations against the
+same reference.  A change can affect the path between many vertices even when
+its description is one edge.  We want exact answers between arbitrary original
+vertices without maintaining an independent full-size dynamic tree for each
+configuration.
+
+The relevant parameter is the number of \emph{current deviations}, rather than
+the number of operations since a checkpoint.  An edge can be changed and
+restored a million times while the current state has no deviations.  Likewise,
+a query at a previously unseen vertex should not permanently enlarge the
+representation.  These requirements make a bare log of edits insufficient.
+
+The central result is the following guarantee, with preprocessing charged
+separately:
+\[
+  \boxed{\text{operation time }O(\log(k+2)),\qquad
+         \text{mutable state }O(k+1).}
+\]
+The comparison is with the standard $O(\log n)$ guarantee for a dynamic forest
+on all $n$ vertices, not with a lower bound asserting that every competing
+implementation must spend $\Omega(\log n)$ on each operation.  In particular,
+self-adjusting implementations can be faster on favorable access sequences.
+The proposed bound is strictly smaller as an asymptotic function of $n$ when
+$\log(k+2)=o(\log n)$: for example, constant $k$ gives constant time, and
+$k=\polylog n$ gives $O(\log\log n)$.  If $k=n^\alpha$ for a fixed
+$\alpha>0$, both bounds are $\Theta(\log n)$; there is then no strict
+asymptotic time improvement.  The sparse-state space saving can still be large.
+
+\subsection{What is constructed}
+
+The paper gives five results of increasing scope.
+\begin{enumerate}
+\item A deterministic reduction from an immutable baseline tree and a
+constant-time static path oracle to a mutable forest with current-support
+operation bounds.  Both changes to topology and changes to edge labels are
+supported.
+\item A self-contained $O(n\log n)$ static oracle for ordered products in an
+arbitrary constant-size monoid, using centroid decomposition.  Thus the main
+result is not restricted to invertible sums.
+\item Component totals in an abelian group, using a local mass-partition
+identity.  This includes the number of original vertices in a component,
+even when nearly all of them are absent from the compressed representation.
+\item A fully persistent variant with $O(\log^2(k+2))$ worst-case updates
+and queries, using a balanced dictionary of the core's live memory records.
+\item A simple, explicitly costed versioning alternative: copy the
+$O(k+1)$ mutable state on each modifying operation.  It supports updates to
+any retained version in $O(k+1)$ time and space per update, with
+$O(\log(k+2))$ queries when the worst-case backend is used.
+\end{enumerate}
+
+The executable prototype implements exact scalar path sums, connectivity,
+edge insertion/deletion/reweighting/restoration, and independent scenario
+clones.  It uses an amortized link-cut backend.  The abstract monoid oracle is
+implemented separately and tested with noncommuting singular matrices.
+The component-mass and versioning results are proved, while their more
+ambitious backends are not represented as production implementations.
+
+\subsection{Relationship to the supplied repositories}
+
+Durable7 is a collection of persistent data structures whose recent additions
+include checkpoint-relative maps and vectors, contextual sequences,
+action-tagged heaps, and an insertion-only branching connection forest
+\cite{durable}.  Its checkpoint structures already make exact current change
+sets first-class objects.  Its connection forest addresses a different update
+model: union histories rather than arbitrary edge deletion and relinking.
+
+We also inspected the ProveIt design catalog and the eleven additional ZIP
+packages present at its root \cite{proveit,patchforest}.  The closest local
+antecedent is PatchForest, which indexes sparse changes to factors on a
+\emph{fixed topology}; its PatchFold specialization already handles sparse
+monoid overlays on an array.  DeviationForest changes the topology itself.
+BranchPath, ForkFlow, and the transport-sensitivity packages have different
+graph models and interfaces.  The supplied source notes record the reviewed
+files and repository snapshots.  No recent matrix-multiplication exponent or
+other unverified theorem from the catalog is assumed here.
+
+\section{Model and exact guarantees}
+\label{sec:model}
+
+\subsection{Baseline, edge records, and supported operations}
+
+Fix a nonempty undirected tree $T=(V,E_T)$, $|V|=n$, with a distinguished root
+$r$ used only for preprocessing.  Vertices have stable word-sized identifiers.
+The current logical object $F$ is a simple undirected forest on the same
+vertex set.  Rooting $T$ does not restrict the orientation or shape of $F$.
+
+An edge record specifies presence and a constant-size label.  For an ordered
+path product, a record may carry a pair of directional labels
+$(\lambda_{u\to v},\lambda_{v\to u})$ in a monoid $(M,\circ,1_M)$.
+The labels need not be inverses and need not commute.  A baseline nonedge has
+the default record ``absent.''  Record equality and the monoid operation cost
+$O(1)$ in the stated model.
+
+\begin{definition}[Deviation support]
+Let $\D(F)$ be the set of unordered vertex pairs whose current edge record
+differs from its baseline record.  Put $k(F)=|\D(F)|$.  This counts a deleted
+baseline edge once, a reweighted baseline edge once, and a present nonbaseline
+edge once.  A record restored to its default is removed from $\D(F)$.
+\end{definition}
+
+The public interface is:
+\begin{itemize}
+\item \code{SetEdge(u,v,record)}: assign presence and labels to one pair.
+An insertion that would create a cycle is rejected without changing the
+logical forest.
+\item \code{ResetEdge(u,v)}: restore that pair's baseline record.  Restoring a
+deleted baseline edge can create a cycle after other relinkings, so this
+operation performs the same check.
+\item \code{Connected(u,v)}: decide connectivity for any original vertices.
+\item \code{PathProduct(u,v)}: return the ordered edge product on the unique
+current $u$--$v$ path, or a distinguished disconnected answer.  The empty
+path has value $1_M$.
+\end{itemize}
+Convenience operations \code{Cut}, \code{Link}, and \code{Reweight} are
+restricted forms of \code{SetEdge}.  Invalid vertex identifiers and self-loops
+are rejected.  A no-op assignment can be detected before modifying the kernel.
+
+\subsection{The main theorem}
+
+\begin{theorem}[Current-deviation forest index]
+\label{thm:main}
+In a word/arithmetic RAM with constant-size monoid elements, DeviationForest
+has the following deterministic guarantees:
+\begin{enumerate}
+\item $O(n\log n)$ preprocessing time and shared immutable space;
+\item $O(k+1)$ mutable space for a current state of support size $k$;
+\item $O(\log(k_*+2))$ worst-case time for any supported operation, where
+$k_*$ is the larger of the support sizes immediately before and after the
+operation.
+\end{enumerate}
+The time guarantee uses a worst-case dynamic-tree backend.  An operation
+temporarily exposes only a constant number of vertices, so no parameter
+depending on historical queries is hidden in $k_*$.  The same bound holds
+for a rejected cycle insertion.  The result allows arbitrarily long online
+sequences and does not require a predetermined upper bound on $k$.
+\end{theorem}
+
+The proof is constructive and appears in Sections~\ref{sec:static}--\ref{sec:operations}.
+For a sequence of operations its time bound is
+$O(\sum_i\log(k_i+2))$, apart from the one-time baseline preprocessing,
+where $k_i$ is the local maximum support for operation $i$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lYYY@{}}
+\toprule
+Method & Edge edit & Connectivity / path aggregate & State beyond shared base\\
+\midrule
+Full-size worst-case dynamic tree & $O(\log n)$ & $O(\log n)$ & $O(n)$\\
+Rebuild a fresh compressed scenario & $O((k+1)\log(k+2))$ & depends on rebuilt index & $O(k+1)$\\
+DeviationForest, worst-case backend & $O(\log(k+2))$ & $O(\log(k+2))$ & $O(k+1)$\\
+Persistent live-memory simulation & $O(\log^2(k+2))$ & $O(\log^2(k+2))$ & $O(\log^2(k+2))$ per update\\
+Whole-state-copy persistent variant & $O(k+1)$ & $O(\log(k+2))$ & $O(k+1)$ per new version\\
+\bottomrule
+\end{tabularx}
+\caption{Comparable guarantees, with the immutable preprocessing charged
+separately.  The rebuilding row describes a simple comparator, not the best
+possible sensitivity oracle.  Query-time guarantees in the last three rows use
+the theoretical worst-case backend, not the prototype's splay backend.}
+\label{tab:bounds}
+\end{table}
+
+\subsection{Arithmetic and output costs}
+
+The theorem counts monoid operations and word accesses.  For arbitrary-precision
+integers, multiply these costs by the appropriate arithmetic cost at the
+largest encountered bit length.  Fixed-dimensional matrices over a machine
+word prime field are a concrete constant-size example.  Returning a scalar
+path aggregate does not return all vertices of the path; explicit path output
+necessarily pays for its length.  If scalar edge weights are negative, the
+prototype still returns the exact unique simple-path sum.  Interpret that sum
+as an ordinary metric distance only when the weights satisfy the relevant
+nonnegativity assumptions.
+
+\input{paper/construction}
+\input{paper/extensions}
+\input{paper/evaluation}
+\input{paper/related}
+\input{paper/references}
+\end{document}

@@ -1,0 +1,306 @@
+\section{Component totals and vertex-weight deviations}
+\label{sec:mass}
+
+A compressed path preserves path products, but it does not by itself account
+for the many original vertices hanging off that path.  Component totals need
+an additional invariant.  Let the immutable baseline vertex weights be
+$\mu(v)$ in an abelian group, written additively, and preprocess
+\[
+                 W(a)=\sum_{v\in\sub_T(a)}\mu(v).
+\]
+For every virtual vertex $a$, define its residual block and residual mass by
+\begin{align}
+ B_a&=\sub_T(a)\setminus
+       \bigcup_{c:\,p_\A(c)=a}\sub_T(c),\label{eq:blocks}\\
+ m(a)&=W(a)-\sum_{c:\,p_\A(c)=a} W(c).\label{eq:mass}
+\end{align}
+The children in these formulas are children in the virtual \emph{baseline}
+tree, even when one of the corresponding current edges is absent.
+
+\begin{lemma}[Mass partition]
+\label{lem:mass}
+The sets $B_a$, $a\in\A$, partition $V$ into connected original-tree pieces.
+No deleted baseline edge has both endpoints inside one piece, and no
+nonbaseline edge has an endpoint in an unretained interior of a piece.
+Consequently the total vertex weight of a component of $F$ equals the sum
+of $m(a)$ over its corresponding kernel component.
+\end{lemma}
+\begin{proof}
+Assign an original vertex $v$ to its deepest ancestor in $\A$; the root
+ensures this ancestor exists.  The assigned sets are precisely
+\eqref{eq:blocks}.  Each is connected because it is a rooted subtree with
+disjoint rooted descendant subtrees removed.  The sum of its immutable
+weights is \eqref{eq:mass}.
+
+Both endpoints of any deviating edge are retained.  Therefore a deleted
+baseline edge crosses two pieces, and an inserted nonbaseline edge joins
+their retained representatives.  All internal edges of each piece remain
+unchanged.  Contracting the pieces hence produces exactly the component
+connectivity represented by the current kernel, and summing their disjoint
+masses gives the result.
+\end{proof}
+
+\subsection{Updating masses without scanning children}
+
+Cache each residual mass (or equivalently its child-subtree sum).  The local
+virtual-tree operations have the following exact updates:
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Virtual operation & Changes to residual masses\\
+\midrule
+Split $a$--$c$ at $t$ & $m(a)\mathrel{+}=W(c)-W(t)$;
+$m(t)\leftarrow W(t)-W(c)$\\
+Attach a new leaf $x$ below $t$ & $m(t)\mathrel{-}=W(x)$;
+$m(x)\leftarrow W(x)$\\
+Suppress unpinned $x$ between $a,c$ & $m(a)\mathrel{+}=W(x)-W(c)$;
+discard $m(x)$\\
+Remove an unpinned leaf $x$ below $a$ & $m(a)\mathrel{+}=W(x)$;
+discard $m(x)$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+These are constant-size updates regardless of the virtual degree.  Recomputing
+the child sum from scratch would lose the bound on a star.
+
+A top-tree backend can keep the sum of vertex masses in each component.
+To avoid double-counting boundary vertices, store the internal-vertex sum of
+each cluster and add its at most two boundary masses when needed.  Exposing
+a vertex before changing its mass makes it a boundary in every containing
+cluster; the usual constant-work join rule then applies \cite{alstrup}.
+An isolated kernel vertex stores its own mass directly.
+
+\begin{corollary}[Component sums]
+\label{cor:mass}
+Component-weight sums, including component sizes, can be added to
+Theorem~\ref{thm:main} without changing its asymptotic bounds.  A query at an
+arbitrary original vertex temporarily pins that vertex, reads the kernel
+component sum, and releases it.
+\end{corollary}
+
+The subtraction in \eqref{eq:mass} uses an abelian group.  This extension
+does not automatically provide component minima or arbitrary component-monoid
+aggregates.  The path-monoid result in Theorem~\ref{thm:main}, by contrast,
+does not require subtraction.
+
+\subsection{Changing vertex weights as well}
+
+Keep the baseline values $\mu_0$ and $W_0$ fixed.  If vertex $v$ has a
+nonzero current difference $\delta(v)=\mu(v)-\mu_0(v)$, pin $v$ and store
+the difference in a sparse dictionary.  Its residual mass becomes
+\[
+ m(a)=W_0(a)-\sum_{c:\,p_\A(c)=a}W_0(c)+\delta(a),
+\]
+where absent differences mean zero.  Every vertex with a nonzero difference
+is retained, so there is no hidden changed weight inside a block.  The same
+local formulas remain valid; a new or disappearing vertex deviation changes
+only its own extra summand and its pin reference.
+
+If there are $k_e$ deviating edges and $k_v$ deviating vertex weights, all
+bounds hold with $k=k_e+k_v$.  In particular, all baseline subtree totals
+remain immutable.  This supports component population, capacity, inventory,
+or several fixed-dimensional additive statistics with sparse local changes.
+
+\section{Versioning with explicit costs}
+\label{sec:persistence}
+
+The mutable core is useful independently, but the repository context makes
+branching histories natural.  We give two versioning constructions.  Neither
+transfers a splay amortization argument across branches.  Both theoretical
+constructions start from the \emph{worst-case} core of
+Theorem~\ref{thm:main}.
+
+\subsection{A generic live-memory simulation}
+
+The core's mutable objects are constant-size records: balanced-tree nodes,
+top-tree clusters, vertex and edge descriptors, and intrusive list records.
+Every pointer follows to another live mutable record or to immutable baseline
+data.  Reclamation deletes obsolete records; no historical-address table or
+full-size per-version array is needed.
+
+Represent mutable memory by a path-copied balanced search tree $\mathsf{Mem}$
+mapping addresses to records.  The current roots and a fresh-address counter
+are part of the version descriptor.  A read follows the address through this
+dictionary; a write replaces the record in a new dictionary version.
+Allocation inserts a fresh address and deallocation removes its key.  Baseline
+arrays and oracle tables are read directly and remain shared.
+
+This is a generic functional simulation, not a new persistence technique.
+The same live-memory viewpoint appears in the supplied PatchForest design
+\cite{patchforest}, and general persistence has a long history
+\cite{driscoll}.  We spell out the simulation here because its parameter must
+be the number of currently live records.
+
+\begin{theorem}[Fully persistent deviation index]
+\label{thm:persistent}
+On a RAM with words large enough for addresses generated during the operation
+history, the worst-case core yields a fully persistent index with:
+\begin{itemize}
+\item $O(1)$ version-handle forks;
+\item $O(\log^2(k_*+2))$ worst-case time and newly allocated retained words
+per modifying operation on any version;
+\item $O(\log^2(k+2))$ worst-case query time and temporary working allocation;
+\item the same shared immutable preprocessing as Theorem~\ref{thm:main}.
+\end{itemize}
+Old versions remain queryable and may be modified to create new branches.
+For a performed update history with local supports $k_i$ and $H$ retained
+handle objects, total retained space is
+$O(n\log n+H+1+\sum_i\log^2(k_i+2))$ after discarding temporary
+intermediate maps.  The sum is over modifying operations performed, including
+ancestors whose handles may later be discarded.
+\end{theorem}
+\begin{proof}
+During one operation the simulated machine has $m=O(k_*+1)$ live records.
+The original worst-case algorithm performs $t=O(\log(k_*+2))$ primitive
+record accesses and updates, as well as a constant number of immutable
+oracle calls.  Each mutable access is simulated in $O(\log(m+2))$ time;
+a modifying access copies $O(\log(m+2))$ dictionary nodes.  Hence both
+time and fresh retained allocation are $O(t\log(m+2))$.
+
+Read-only logical queries can run the entire simulated exposure, backend
+query, and cleanup against a temporary map and discard it afterward.  This
+does not lose any needed amortization credit because the underlying core has
+a worst-case guarantee from every valid state.  A modifying operation stores
+its final memory-map root as a new version.  Functional dictionary nodes
+share unchanged memory with the parent version, so no old state changes.
+Deallocation removes a key from the new map even though earlier map versions
+can still contain that address.  Thus the search-tree size seen by any version
+is its own live memory size, not the number of historical allocations.
+\end{proof}
+
+The address counter is version-local.  Addresses reused numerically on
+different branches are harmless: every pointer is resolved through that
+branch's memory map.  A monotone counter avoids a historical free-list.
+Over $U$ operations, word size $\Omega(\log(n+U+2))$ suffices up to constant
+factors for the generated address range.  The claim is a word-complexity
+bound; it does not hide unbounded integer-address arithmetic in a bit model.
+
+\subsection{Copy the entire sparse state}
+
+A second construction favors fast queries and a simple implementation.
+Store a separate ordinary kernel index for every modified version.  Before
+an update, copy all $O(k+1)$ mutable records and then perform the update on
+the copy.  A two-pass pointer-graph copy can assign temporary forwarding
+fields, relocate pointers in constant time per record, and restore the old
+fields.  It shares all immutable baseline data and takes $O(k+1)$
+deterministic time and space.  No comparison sorting of pointers is needed.
+
+\begin{corollary}[Whole-state-copy persistence]
+\label{cor:copy}
+Fully persistent updates take $O(k_*+1)$ worst-case time and additional
+space, while queries take $O(\log(k+2))$ worst-case time, using the
+worst-case backend.  A fork with no modification is a new handle and costs
+$O(1)$.
+\end{corollary}
+
+This is a useful tradeoff for very small support, not a claim that copying
+beats structural sharing for every $k$.  In the prototype,
+\code{clone()} performs an actual $O(k+1)$ overlay copy and produces an
+independent mutable scenario.  Its splay backend does not implement the
+worst-case query guarantee in this corollary, nor the memory simulator of
+Theorem~\ref{thm:persistent}.
+
+\section{Worked example and applications}
+\label{sec:examples}
+
+\subsection{A subtree move and a weight change}
+
+Consider the complete binary tree on vertices $0,\ldots,14$ with parent
+$\lfloor(v-1)/2\rfloor$ for $v>0$, all baseline edge weights one, and
+root zero.  Apply:
+\[
+  \code{Cut}(1,4),\qquad \code{Link}(4,6,3),\qquad
+  \code{Reweight}(2,5,5).
+\]
+The current graph is still a tree.  Its deviation support has size three,
+and the pinned/LCA vertices are just $\{0,1,2,4,5,6\}$.  The former subtree
+rooted at $4$ has moved under $6$.  Figure~\ref{fig:kernel} shows both
+the full graph and its kernel.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/kernel_example.pdf}
+\caption{An exact compressed scenario.  The absent edge remains present only
+in the virtual baseline metadata, depicted with a dashed red line.  The
+dynamic backend omits it.  The six residual masses sum to all 15 original
+vertices.  Unshown original vertices are still valid query endpoints.}
+\label{fig:kernel}
+\end{figure}
+
+The query $8\to10$ temporarily exposes vertices $8$ and $10$.  The current
+route is
+\[
+       8,3,1,0,2,6,4,10,
+\]
+with sum $1+1+1+1+1+3+1=9$.  The permanent kernel returns to six vertices
+after the query.  Component sizes are accounted for by the masses
+$m(0)=1$, $m(1)=4$, $m(2)=1$, and $m(4)=m(5)=m(6)=3$.
+To restore the original topology, first delete the new edge $4$--$6$ and
+then restore $1$--$4$.  Attempting these two steps in the opposite order
+would correctly be rejected for creating a cycle.
+
+\subsection{Where the interface is useful}
+
+\paragraph{Configuration and routing scenarios.}
+A routing tree or a distribution hierarchy can have a large immutable
+reference and a small collection of simultaneous reroutings.  Cut/link
+pairs perform edge exchanges.  Exact path sums answer route cost, and
+path minima answer bottleneck capacity.  Queries can mention any original
+endpoint.  The model is specifically a forest; an arbitrary cyclic network
+requires a different backend and does not inherit the logarithmic path bound.
+
+\paragraph{Large hierarchies with sparse subtree moves.}
+On a fixed vertex set, detach a subtree by cutting its parent edge and
+reattach it by linking to a vertex in another component.  The cost depends
+on the current edge deviations rather than the size of the moved subtree.
+With directional edge labels, path products can express transformations or
+finite-state effects.  The representation does not supply arbitrary child
+ordering, vertex creation, or a full editor API automatically.
+
+\paragraph{Several simultaneous configurations.}
+All scenarios share the static baseline.  Independently mutable scenarios
+with support sizes $k_1,\ldots,k_s$ use
+$O(n\log n+\sum_j(k_j+1))$ state in total, excluding discarded clones.
+This differs materially from keeping $s$ independent full-size dynamic-tree
+instances.  A fully persistent competitor can itself share structure; this
+comparison is to independent instances, not a lower bound against all
+persistent representations.
+
+\paragraph{Repeated temporary hypotheses.}
+An application can apply a bounded sequence of valid forest edits, ask
+queries, and reverse those edits.  Each reversal is a normal current-state
+operation.  After complete restoration the kernel has only the baseline
+root, even if the experiment has been repeated on many unrelated vertices.
+The cycle and failure-atomicity rules make such scenarios reviewable.
+
+\section{A space lower bound and the limits of the parameter}
+\label{sec:limits}
+
+The mutable-state bound is close to the natural information requirement.
+Fix an immutable $n$-vertex path and consider states obtained by deleting
+exactly $k$ of its $n-1$ edges.  There are $\binom{n-1}{k}$ such states.
+A connectivity query on two originally adjacent vertices tells whether their
+edge is deleted, so all these states are distinguishable.
+
+\begin{proposition}[Information in sparse cuts]
+For $1\leq k\leq(n-1)/2$, an exact state representation with shared
+read-only preprocessing must retain
+$\Omega(k\log((n-1)/k))$ mutable bits in the worst case.  For
+$k\leq\sqrt n$ and $\Theta(\log n)$-bit words, this is $\Omega(k)$ words.
+\end{proposition}
+\begin{proof}
+Distinct deleted-edge subsets produce distinct answers to some adjacent-pair
+connectivity query, so their mutable encodings must be distinct.  The number
+of encodings requires at least $\log_2\binom{n-1}{k}$ bits; the usual
+binomial estimate gives the bound.  Shared preprocessing cannot encode which
+subset is the current one because it is fixed across all these states.
+\end{proof}
+
+This is a space statement, not a matching operation-time lower bound.
+The time theorem also has clear boundaries.  It requires a fixed baseline
+vertex universe, an immutable static oracle, and a current forest.  If
+$k=\Theta(n)$, its mutable-operation guarantee returns to $O(\log n)$.
+Rebuilding a new baseline after large permanent drift costs for the new
+preprocessing and is a separate policy choice.  Bulk path actions may create
+many pointwise edge deviations and are not free operations of this interface.

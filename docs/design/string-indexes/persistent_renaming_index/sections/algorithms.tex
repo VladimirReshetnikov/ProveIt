@@ -1,0 +1,395 @@
+\section{Immutable representation and algorithms}
+\label{sec:structure}
+
+\subsection{Two coordinate orders}
+The outer tree is a fixed balanced binary tree on positions. Its leaves
+store the typed token and its predecessor. For an outer node representing
+interval $I$, an inner persistent AVL map contains the weighted points
+whose first coordinate lies in $I$, keyed by predecessor coordinate.
+Each inner node stores its predecessor key, local pair of field weights,
+exact multiplicity, subtree weight and count sums, child pointers, and
+AVL height. The outer node also stores literal-kind sums, literal-value
+sums, and the number of parameter positions in its interval.
+
+An occurrence AVL tree keyed by $(a,i)$ stores each current parameter
+occurrence $P(a)$ at position $i$. Lexicographic predecessor and successor
+searches find the neighboring occurrences of a label. This single tree
+replaces a potentially large alphabet directory and has at most $n$
+entries in each version.
+
+A handle contains the outer root, occurrence root, and a reference to
+immutable shared powers and bases. Nodes are immutable. A changed search
+path allocates new ancestors and shares every untouched subtree.
+
+\subsection{Initialization}
+Sort the pairs $(a,i)$ to build the occurrence tree and determine all
+predecessors. Build the outer tree recursively. Merge the sorted predecessor
+lists of its two children and construct a perfectly balanced inner AVL
+tree from the merged list. Each point occurs in one inner map per outer
+level, so initial inner entries and merge work total $\OO(n\lambda_n)$.
+
+A nonnegative predecessor position is the predecessor of at most its next
+equal occurrence. Point keys are therefore globally unique in a completed
+version. The update implementation nevertheless supports temporary
+multiplicities while repairing several rows.
+
+Occupied-key AVL maps are material to the space claim. A naive tree of
+sparse coordinate segment trees can introduce an extra logarithm in initial
+space. Here an inner map has at most as many keys as contributing points.
+
+\subsection{At most three changed rows}
+\begin{lemma}[Local repair, the $K=1$ predecessor-layer case]
+\label{lem:three}
+Replacing a token at position $i$ changes leaf records only at $i$, the
+next occurrence of its old parameter label if that label is removed,
+and the next occurrence of its new parameter label if that label is
+inserted. There are at most three such positions.
+\end{lemma}
+\begin{proof}
+Deleting $i$ from an ordered occurrence list changes only the immediate
+successor's predecessor. Inserting $i$ changes only the immediate
+successor's predecessor in the target list. All other neighboring pairs
+remain consecutive. Position $i$ acquires the new token and predecessor.
+Literals participate in no parameter list. Identical typed-token
+replacements return the original version.
+\end{proof}
+
+This is the same local phenomenon used by ForkDistinct
+\cite{forkdistinct}. The weights and window interface use it without an
+alphabet-size factor. In the pseudocode, replacing a row updates the
+token, predecessor point, outer aggregates, and all inner maps on the
+position path.
+\begin{lstlisting}
+substitute(version, i, new_token):
+    old_token, old_prev = read_leaf(version, i)
+    if old_token == new_token: return version
+    occ = version.occurrences
+    repairs = an empty map of at most three positions
+
+    if old_token is a parameter:
+        a, s = predecessor_and_successor(occ, old_token, i)
+        if s exists: repairs[s] = (old_token, a)
+        occ = remove(occ, (old_token, i))
+
+    new_prev = -1
+    if new_token is a parameter:
+        new_prev, t = predecessor_and_successor(occ, new_token, i)
+        if t exists: repairs[t] = (new_token, i)
+        occ = insert(occ, (new_token, i))
+
+    repairs[i] = (new_token, new_prev)
+    root = version.root
+    for each repaired position:
+        root = replace_row(root, old_record, new_record)
+    return new immutable handle(root, occ)
+\end{lstlisting}
+
+Removing an old point and adding a new one changes count and modular
+weight in each inner map. A key is removed only when its count reaches
+zero. Positive multiplicity with a zero modular sum must remain
+represented. Conversely, zero multiplicity implies zero total weight.
+Counts handle a predecessor key temporarily having two contributions
+while the three rows are repaired.
+
+\begin{proposition}[Update and persistent-space bound]\label{prop:update}
+A substitution takes $\OO(\lambda_n^2)$ deterministic worst-case time
+and creates $\OO(\lambda_n^2)$ nodes.
+\end{proposition}
+\begin{proof}
+A constant number of occurrence searches and AVL changes each costs
+$\OO(\lambda_n)$. Each of at most three position paths has
+$\OO(\lambda_n)$ outer nodes. Each needs at most two inner AVL changes,
+costing $\OO(\lambda_n)$ time and copied nodes. All payloads have constant
+size. AVL heights bound each individual operation. Arbitrary reuse of
+old roots does not change this argument; no credits are borrowed from a
+parent branch.
+\end{proof}
+Retaining a root is constant time. Reclaiming an entire large unreachable
+history is a separate memory-management operation, not work hidden in
+the substitution bound.
+
+\subsection{Window queries}
+Decompose $[l,r)$ into $\OO(\lambda_n)$ canonical outer intervals.
+For each interval, query its inner AVL map for keys at least $l$.
+A suffix-sum search follows one path, adding a cached right-subtree sum
+when the current key meets the threshold. Sum the outer literal channels
+at the same canonical nodes and normalize by $\beta^{-l}$.
+
+\begin{proposition}[Query bound]\label{prop:query}
+A window fingerprint and exact distinct-parameter count take
+$\OO(\lambda_n^2)$ worst-case time and no retained allocation. For a
+length-$m$ window, \eqref{eq:length-sensitive} holds.
+A complete-version fingerprint or diversity count takes $\OO(1)$.
+\end{proposition}
+\begin{proof}
+There are $\OO(\lambda_n)$ outer nodes, each with an
+$\OO(\lambda_n)$ inner search. For the refinement, use the dyadic padded
+outer tree. At most two canonical intervals of each size $2^j$ occur,
+with $j\le\lfloor\log_2 m\rfloor$. Such an interval has at most $2^j$
+inner entries, so summing $\OO(j+1)$ search costs gives
+$\OO(\log^2(m+1))$, plus $\OO(\log(n+2))$ outer navigation.
+The nearly equal midpoint subdivision in the implementation has the
+same asymptotic argument. For a complete version $l=0$, all predecessor
+points qualify and root totals suffice.
+\end{proof}
+
+For independently initialized strings with common bases and literal
+identities, replace $n\lambda_n$ initial storage by
+$\sum_j n_j\lambda_{n_j}$. Operation bounds use the largest relevant
+length. A reference \texttt{Family} handles one common fixed length;
+comparisons also accept compatible bases across families.
+
+\section{Probability, exactness, and the input model}
+\label{sec:error}
+All maintained sums are exact modular or integer sums. Randomness affects
+only the interpretation of fingerprint equality. Structural update paths
+do not rely on random priorities or hash values.
+
+\begin{theorem}[One-sided error]\label{thm:error}
+Let $q>\max(n,3)$ be prime and sample two bases independently and uniformly
+from $\{2,\ldots,q-2\}$. For two fixed nonequivalent windows of length
+$m\ge1$, the probability that both three-channel fingerprints agree is
+at most
+\begin{equation}
+\left(\frac{m-1}{q-3}\right)^2.
+\end{equation}
+Equivalent windows always agree. If an input workload independent of
+the sampled bases makes at most $C$ internal fingerprint comparisons,
+the probability of any erroneous equality test is at most
+\begin{equation}
+C\left(\frac{n-1}{q-3}\right)^2.
+\label{eq:union}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:canonical} implies that one difference channel is a
+nonzero polynomial over $\F_q$ of degree at most $m-1$. It has at most
+$m-1$ roots. Agreement of all channels requires that polynomial to
+vanish, and independent bases give the product bound. Apply a union
+bound. For internally adaptive binary searches, couple execution to
+exact code-sequence comparisons and consider the first failed test:
+until then the path is the exact one, so its tested polynomials are
+fixed by the input.
+\end{proof}
+
+The prototype uses $q=2^{61}-1$ and the system random source by default.
+A caller-specified seed or base pair is for reproducibility, not a
+substitute for the theorem's sampling model. As an illustration,
+$n\le10^6$ and $C\le10^9$ make \eqref{eq:union} less than
+$1.9\times10^{-16}$. This is an algebraic bound under the stated model,
+not a cryptographic claim or an empirical error measurement.
+
+A first-collision argument also permits a client choosing operations
+based on semantic answers if bases, raw hashes, and hash-dependent
+internal observations remain private. All internal tests must be
+counted, including a hidden collision during obstruction extraction
+even when the final obstruction is still valid. The Python artifact
+exposes diagnostic fingerprints and reproducible bases. Its default
+stated error guarantee therefore assumes a workload independent of
+those diagnostics. Inputs chosen adversarially after reading the
+bases are outside that guarantee.
+
+Long identifiers must first be interned. Word-sized IDs and field
+elements are assumed; unbounded strings are not read for free.
+For larger fields or labels, charge arithmetic and comparison costs
+explicitly. A polynomially bounded operation horizon and requested
+inverse-polynomial error allow polynomial-sized $q$, using
+$\OO(\log(n+U+C+A+2))$ bits, where $A$ bounds literal codes.
+
+\section{Longest extensions and exact nonmatch certificates}
+\label{sec:certificates}
+
+\subsection{Parameterized longest common extension}
+For starts $l_A,l_B$, define $\pLCE$ as the largest length at most a
+cap $m$ for which the windows admit one consistent bijection.
+This predicate is hereditary for prefixes. Binary search makes
+$\OO(\log(m+2))$ equality queries and gives
+Table~\ref{tab:operations}. Each prefix uses its original start.
+The bijection may extend as the prefix grows; it is not named in advance.
+
+On the collision-free event the answer is exact. Since true prefixes
+never fail a hash test, the usual binary search can only overestimate
+the extension when collisions occur. This is distinct from the
+unconditional validity of the negative certificates below.
+
+\subsection{Preserve the original clipping boundary}
+For a window starting at $l$ and offsets $s<t$, define the fingerprint
+of a \emph{slice of its existing canonical encoding} by
+\begin{equation}
+J_\beta(v,l;s,t)=
+\sum_{i=l+s}^{l+t-1} E_{v,l}(i)\beta^{i-l}.
+\label{eq:slice}
+\end{equation}
+Evaluate it by querying positions $[l+s,l+t)$ with predecessor
+threshold still $l$, and multiplying by $\beta^{-l}$. It satisfies
+\begin{equation}
+J_\beta(v,l;s,t)=
+J_\beta(v,l;s,h)+J_\beta(v,l;h,t)
+\qquad(s<h<t).
+\label{eq:additive}
+\end{equation}
+Re-encoding the right half with threshold $l+h$ invalidates this identity.
+For example, $(a,a)$ and $(a,b)$ are not equivalent, but both corresponding
+one-position halves are separately equivalent.
+
+\begin{theorem}[Exact obstruction from unequal fingerprints]
+\label{thm:certificate}
+When fingerprints of two equal-length windows differ, an
+$\OO(\lambda_n^2\log(m+2))$-time algorithm returns one or two offsets
+proving nonequivalence under a parameter bijection. The certificate
+is valid for every permitted choice of bases, even if other
+fingerprints collide.
+\end{theorem}
+\begin{proof}
+Maintain an offset interval $[s,t)$ with unequal slice fingerprints,
+initially $[0,m)$. Bisect at $h$ and compare the left slices from
+\eqref{eq:slice}. If they differ, retain the left interval. Otherwise
+\eqref{eq:additive} forces the right-slice fingerprints to differ.
+Apply this to the whole tuple of channels and bases. A nonzero
+difference survives each step. Eventually a single offset $t$ has
+genuinely different canonical triples: multiplication by a nonzero
+power cannot create a difference between equal triples.
+
+Read the typed tokens and clipped predecessor distances at that offset.
+Different kinds give a one-offset certificate. If both tokens are
+literals, their distinct values give a one-offset certificate.
+
+Otherwise the parameters have distinct distances $d_A,d_B$, at least
+one positive. Let $d$ be the smaller strictly positive distance, treating
+zero as infinity, and set $r=t-d$. On the side realizing distance $d$,
+tokens at $r,t$ are equal parameters. On the other side the nearest
+equal predecessor is farther away or absent, so these tokens are not
+equal parameters. A bijection cannot preserve one equality and destroy
+the corresponding equality. Thus $r,t$ are a two-offset obstruction.
+
+There are $\OO(\log(m+2))$ range queries and a constant number of final
+token reads. A verifier examines at most four typed tokens and uses
+no fingerprint.
+\end{proof}
+
+A hidden collision may affect which obstruction is returned; it need
+not be the first conflict. It cannot invalidate the returned
+obstruction. Verification costs $\OO(\log n)$ token reads from the roots,
+or constant time when the actual input tokens are already available.
+
+Returning no certificate means only that fingerprints agree. For a
+guaranteed positive answer, the artifact offers a window scan that
+constructs and checks both directions of the renaming map. With Python
+dictionaries its time is $\OO(m+\log(n+2))$ under the usual expected
+constant-time dictionary assumption, including window traversal.
+Deterministic integer hashing does not supply that guarantee against
+adversarially chosen labels. A comparison-based scan instead costs
+$\OO(m\log(d+2)+\log(n+2))$ for $d$ distinct parameters.
+
+\section{An atomic batch theorem}
+\label{sec:batch}
+This section is a proved extension. The delivered core implements single
+substitutions and does not advertise repeated single-key setters as
+the bulk algorithm.
+
+\begin{theorem}[Atomic batch substitutions]\label{thm:batch}
+Given $1\le k\le n$ distinct positions and their final tokens, an immutable
+variant using bulk AVL-map operations creates the resulting version in
+\begin{equation}
+\OO\left(k\log(1+n/k)\log(n+2)\right)
+\label{eq:batch}
+\end{equation}
+worst-case time and new nodes. Old versions remain valid, and one final
+version is published.
+\end{theorem}
+\begin{proof}
+Ignore no-op replacements and let $C$ be the changed positions,
+$|C|\le k$. Construct final occurrence sets by removing old parameter
+occurrences and inserting new ones in $\OO(k\log(n+2))$ time.
+Form the union $R$ of $C$, old immediate successors of removed
+occurrences, and final immediate successors of inserted occurrences.
+There are at most $3k$ candidate rows.
+
+If an unchanged parameter occurrence has a changed predecessor,
+either its old predecessor was removed or its new predecessor was
+inserted. In those cases it belongs to the respective successor set.
+Thus $R$ contains every changed row. Obtain final predecessors from
+the final occurrence tree and discard unchanged rows.
+Write $s\le\min(3k,n)$ for the remaining count. If $s=0$, return the
+parent after the $\OO(k\log(n+2))$ inspection work; otherwise assume
+$s\ge1$ below.
+
+At the outer root, sort removal/insertion events by predecessor
+coordinate. Each event retains its position. During recursion,
+stably partition events by left/right position interval. Child lists
+remain sorted by predecessor, so no new sort is needed. Coalesce equal
+keys using exact count and field-weight deltas.
+
+Established join-based bulk operations \cite{join} patch an AVL map
+with $u$ sorted key changes and $z$ existing entries in
+$\OO(u\log(2+z/u))$ work, with the same asymptotic immutable allocation.
+An outer interval of length $\ell$ with $t$ changed rows has at most
+$2t$ events and $z\le\ell$, so its cost is
+$\OO(t\log(1+\ell/t))$. Event distribution and the outer node fit
+that bound.
+
+At one outer depth the intervals are disjoint. Their lengths and
+changed-row counts $\ell_j,t_j$ satisfy $\sum_jt_j=s$ and
+$\sum_j\ell_j\le2n$ with dyadic padding. Concavity gives
+\[
+\sum_jt_j\log(1+\ell_j/t_j)
+\le s\log\left(1+\frac{\sum_j\ell_j}{s}\right)
+\le s\log(1+2n/s).
+\]
+Sum over $\OO(\log(n+2))$ depths. The initial sort and occurrence
+work fit within the result. Since $s\le3k$ and the expression is
+monotone up to constants for $1\le k\le n$, \eqref{eq:batch} follows.
+\end{proof}
+
+For $k=\Theta(n)$ the batch costs $\OO(n\log n)$ instead of
+$\OO(n\log^2 n)$ from $n$ single substitutions. This matches rebuilding
+asymptotically, while smaller patches share unaffected subtrees.
+Unsorted raw patches with repeated positions first need a final-value
+convention and duplicate resolution, separate from the theorem's
+distinct-position interface.
+
+\section{Additional operations and boundaries}
+\label{sec:boundaries}
+\paragraph{Explicit renaming output.}
+Outputting a bijection for $d$ occurring parameters requires
+$\Omega(d)$ output. One extension stores, at each outer node, the minimum
+predecessor among parameter leaves, with infinity for literals.
+Pruning nodes whose minimum is at least the original boundary reports
+first occurrences in $\OO((d+1)\log(n+2))$ time. Pair each with the
+token at the corresponding offset in the other window. If the
+comparison was correct, these pairs are the unique bijection on
+occurring labels. Their type and injectivity checks alone do not
+verify repeated occurrences. This reporting augmentation is
+theoretical; the delivered exact-mapping method scans the window.
+
+\paragraph{Multiple namespaces.}
+Parameters that may be renamed only within a type or namespace can
+carry an additional stable type-code channel. Occurrence keys include
+the namespace. The same local repair applies for a constant number
+of channels, with no factor for the number of distinct labels.
+
+\paragraph{Reverse comparisons.}
+A second index for the reversed sequence doubles update and storage
+constants. It permits comparison to a reversed window and tests
+symmetry of the equality pattern under reversal. This is a separate
+notion from an ordinary literal palindrome.
+
+\paragraph{Fixed positions.}
+Arbitrary insertions, deletions, split, and concatenation are outside
+the main interface. Insertion changes powers and distances on many
+predecessor edges spanning the cut. Replacing the outer array by a
+rope does not extend the three-row proof. Append-only or capacity-bounded
+variants need further bookkeeping and are not implemented here.
+
+\paragraph{Supplied windows.}
+The index does not find all matching windows throughout a text in
+polylogarithmic time, compute a global longest common substring, or
+solve minimum-edit-distance matching under renaming. It compares
+windows supplied by the caller.
+
+\paragraph{Memory and practical constants.}
+The $\OO(n\log n)$ words and immutable-node constants are real costs.
+Scans remain attractive for short windows, rare queries, and immediate
+disagreements. The proposed index targets many long confirmations or
+near-confirmations across a branching history.
+

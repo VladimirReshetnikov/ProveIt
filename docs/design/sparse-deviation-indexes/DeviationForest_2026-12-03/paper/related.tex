@@ -1,0 +1,93 @@
+\section{Prior art and the boundary of the claim}
+\label{sec:related}
+
+Dynamic forests are classical.  Sleator and Tarjan introduced link-cut trees
+\cite{sleator}; Alstrup, Holm, de Lichtenberg, and Thorup give a top-tree
+interface with logarithmic updates and rich queries \cite{alstrup}.
+DeviationForest uses these results as backends.  It does not invent a new
+link-cut or top-tree representation, or improve their unrestricted
+$\Theta(n)$-support regime.
+
+Tree projections are also old.  Peckham's 1989 report explicitly describes
+maintaining projections onto marked vertices and their LCAs under marking,
+unmarking, links, and cuts \cite{peckham}.  We inspected the institutional
+abstract; the complete report was not available through the retrieval used
+for this study, so its precise parameterization has not been independently
+checked.  It would be incorrect to claim dynamic marked-tree compression
+itself as new.
+
+An especially close accessible construction appears in Bil\`o, Gual\`a,
+Leucci, and Pep\`e Sciarria \cite{bilo}.  Their terminal/LCA shrunk tree is
+maintained through local insertion cases using a link-cut tree; a full-base
+marked-ancestor structure contributes $O(\log n)$ to terminal insertion.
+Their public interface serves shortcut and farthest-distance computations,
+and their application rolls back between scenarios.  The present design
+uses sparse preorder neighbors, explicit mark deletion, and endpoint-reference
+accounting to maintain an indefinitely changing forest parameterized by its
+\emph{current} deviations.  These are closely related constructions, not
+unrelated inventions.
+
+Batch size is a different parameter.  Ikram, Brady, Anderson, and Blelloch
+support batches of tree queries in $O(b+b\log(1+n/b))$ work and
+polylogarithmic span \cite{ikram}.  Their result is relevant to implementing
+parallel tree libraries, but does not by its statement give the current-$k$
+contract proved here.  Deletion-only interfaces can be substantially faster:
+Berendsohn and Soko\l{}owski give $O(\log^* n)$-scale component-sum bounds
+and stronger specialized results \cite{decremental}, while Berendsohn studies
+universally optimal decremental minima and semigroup sums \cite{minima}.
+DeviationForest should not be advertised as an improvement over all these
+restricted models.
+
+The supplied repositories already develop sparse changes as an organizing
+principle.  Durable7's checkpoint structures and ProveIt's PatchForest are
+therefore relevant antecedents, not merely sources of motivating examples
+\cite{durable,patchforest}.  The complete proposed package here is the
+current-deviation \emph{topology} interface, its cleanup invariant, its
+arbitrary-endpoint path queries, and its component and persistence reductions.
+The literature review did not locate that exact complete contract.  This is
+a bounded-search finding, not a proof of worldwide priority.  A careful
+submission should resolve the older projection literature before making
+a first-in-literature claim.
+
+\section{Further research questions}
+\label{sec:future}
+
+\begin{enumerate}
+\item \textbf{Native persistent kernels.}  Can a purpose-built persistent
+backend remove the extra logarithm of Theorem~\ref{thm:persistent} while
+retaining current-support space and branch-robust worst-case guarantees?
+The copying alternative establishes one safe tradeoff but does not settle it.
+
+\item \textbf{Faster temporary endpoint exposure.}  The prototype pays a
+large constant for inserting and deleting query endpoints.  Can a direct
+query-to-kernel projection answer common scalar cases without modifying
+the kernel, while correctly handling two endpoints in the same hidden branch?
+The latter case prevents a naive route through an arbitrary representative.
+
+\item \textbf{Rebasing and multiple reference trees.}  When a small set of
+deviations becomes permanent, how should an application choose a new baseline
+or share several baselines?  Any improved policy must charge its rebuilding
+cost and preserve old versions explicitly.
+
+\item \textbf{Richer component statistics.}  The residual-mass identity
+uses subtraction.  Can component minima, quantiles, or more general
+noninvertible statistics be supported with similarly small state and
+current-support time?  Keeping only a count or sum is insufficient for these.
+
+\item \textbf{Beyond forests.}  Adding cyclic edges still yields a small
+compressed graph, but it destroys uniqueness of paths.  Which dynamic graph
+problems admit useful reductions to that kernel with bounds in current
+deviations, and which need additional information about omitted pieces?
+
+\item \textbf{Implementation and formal verification.}  A compiled-language
+port with a worst-case top-tree backend would realize the strongest theorem
+directly.  The small local surgery rules and mass identities are suitable
+targets for formal verification.  Benchmarks should include cold and warm
+queries, changing supports, allocation costs, and strong specialized
+comparators rather than only operation-count curves.
+\end{enumerate}
+
+The established result is an exact way to restrict dynamic work to the
+present deviation support while keeping every original vertex queryable.
+The principal unresolved issue is how far the same discipline can be carried
+with better constants, native persistence, and richer statistics.

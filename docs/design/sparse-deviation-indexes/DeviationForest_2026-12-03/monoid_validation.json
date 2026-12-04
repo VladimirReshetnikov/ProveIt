@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "artifact": "StaticMonoidPathOracle",
+  "seed": 20261203,
+  "field_modulus": 101,
+  "matrix_order": 2,
+  "tested_trees": 63,
+  "tree_shapes": {
+    "line": 5,
+    "star": 5,
+    "binary": 5,
+    "random": 48
+  },
+  "totals": {
+    "vertices": 2543,
+    "oriented_edge_labels": 4960,
+    "singular_oriented_edge_labels": 2523,
+    "asymmetric_edges": 2416,
+    "all_pairs_queries": 120683,
+    "path_table_pairs": 9082,
+    "construction_monoid_operations": 13078
+  },
+  "maxima": {
+    "vertices": 60,
+    "centroid_levels": 6
+  },
+  "assertions_by_category": {
+    "noncommutativity_witness": 1,
+    "orientation_smoke_checks": 3,
+    "identity_smoke_checks": 1,
+    "construction_operation_checks": 126,
+    "global_table_bounds": 126,
+    "table_depth_checks": 5086,
+    "centroid_identity_checks": 5086,
+    "all_pairs_matrix_equalities": 120683,
+    "one_monoid_operation_per_query": 120683,
+    "centroid_on_original_path": 120683,
+    "aggregate_query_operation_checks": 63,
+    "centroid_parent_depth_checks": 2480,
+    "centroid_balance_checks": 2480,
+    "invalid_input_rejections": 10
+  },
+  "total_assertions": 377511,
+  "reference": "Independent BFS on each original tree; loop-based matrix multiplication",
+  "query_cost_evidence": "Exactly one instrumented monoid operation for every all-pairs query",
+  "scope": "Static baseline monoid oracle; does not implement a dynamic monoid forest backend",
+  "elapsed_seconds": 0.495979
+}

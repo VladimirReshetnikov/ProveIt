@@ -54,14 +54,15 @@ these designs.
 | [`polynomial-products/`](polynomial-products/) | coefficients of products of persistent polynomials, group-algebra elements and linear factors | 3 |
 | [`quantile-indexes/`](quantile-indexes/) | quantiles and range queries over all pairwise sums or two-edge paths | 2 |
 | [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions, modes and set intersections over ranges of persistent arrays | 8 |
-| [`persistent-collections/`](persistent-collections/) | persistent sequences, strings, interval sets, interval maps over an edited line, priority search queues, weighted samplers, mergeable affine arrays and comparable distributions, with richer operations than the classical structures they extend | 8 |
+| [`persistent-collections/`](persistent-collections/) | persistent sequences, strings, interval sets, interval maps over an edited line, priority search queues, weighted samplers, mergeable affine arrays and comparable distributions, with richer operations than the classical structures they extend | 9 |
 | [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability, partition counts and marginals over a tree under factor or clause edits | 4 |
 | [`subgraph-counting/`](subgraph-counting/) | four-clique and four-cycle counts of a graph under persistent edge edits | 2 |
-| [`string-indexes/`](string-indexes/) | comparisons between substrings, windows or point sequences, exactly or up to an affine or projective map | 4 |
+| [`string-indexes/`](string-indexes/) | comparisons between substrings, windows or point sequences, exactly or up to an affine map, a projective map or a renaming of symbols | 5 |
 | [`path-indexes/`](path-indexes/) | exact distances, betweenness, and checkpoint-coverage histograms of paths in graphs, DAGs and tree products | 4 |
 | [`transport-networks/`](transport-networks/) | exact transport cost after sparse supply changes or new links on cactus and tree networks | 2 |
 | [`convex-regression/`](convex-regression/) | persistent convex piecewise functions and exact dynamic isotonic regression and total-variation denoising | 3 |
-| *(no family)* | dynamic Hamming-shell histograms on the Boolean cube; function iteration after sparse rewiring | 2 |
+| [`sparse-deviation-indexes/`](sparse-deviation-indexes/) | dynamic forests and functional graphs whose costs depend only on the current changes from a preprocessed baseline | 2 |
+| *(no family)* | dynamic Hamming-shell histograms on the Boolean cube | 1 |
 
 ## Linear algebra
 
@@ -386,7 +387,7 @@ exponent, by different rebuilding identities.
 ## Persistent collections
 
 These extend classical persistent structures from the Durable7 suite with
-operations those structures lack. All eight are unconditional (they import
+operations those structures lack. All nine are unconditional (they import
 no theorem) and include tested reference implementations.
 
 - [`acted_persistent_finger_tree/`](persistent-collections/acted_persistent_finger_tree/paper/apft_paper.tex):
@@ -394,6 +395,14 @@ no theorem) and include tested reference implementations.
   - It combines the O(1) amortized endpoint operations and O(log min)
     concatenation of 2–3 finger trees with lazy monoid-action range updates,
     including non-invertible ones, and range reversal.
+- [`spine_finger_tree/`](persistent-collections/spine_finger_tree/spine_finger_tree.tex):
+  **SpineFingerTree**, a persistent measured catenable deque. It stores
+  the finger-tree spines inside measured finger trees.
+  - Catenation drops from O(log min(n₁,n₂)) to O(log log min(n₁,n₂))
+    amortized, and O(1) worst case when heights match. Iterating the
+    construction k times gives O(log^(k)).
+  - Keeps O(1) amortized push and pop, O(1) worst-case measure and
+    reverse, and O(log min(i, n−i)) finger search.
 - [`content_defined_fingerprint_rope/`](persistent-collections/content_defined_fingerprint_rope/paper/cdfr_paper.tex):
   the **Content-Defined Fingerprint Rope** (CDFR), a persistent string.
   - Keeps O(log n) edits and indexing, and adds history-independent O(1)
@@ -510,7 +519,8 @@ edge edits applied to any retained version.
 ## String indexes
 
 These compare substrings, windows or editable point sequences chosen at query
-time, exactly or up to an affine or projective change of frame.
+time: exactly, up to an affine or projective change of frame, or up to a
+renaming of symbols.
 
 - [`affine_tracks/`](string-indexes/affine_tracks/affine_tracks.tex):
   **affine equivalence in editable point sequences**: do two samples have
@@ -535,6 +545,16 @@ time, exactly or up to an affine or projective change of frame.
     transformation recovery.
   - A frozen linear-space index answers a projective LCE with at most
     three ordinary LCE queries.
+- [`persistent_renaming_index/`](string-indexes/persistent_renaming_index/paper.tex):
+  a **persistent index for substring equality under renaming**: compare
+  windows of edited token sequences up to a consistent bijective renaming
+  of parameter symbols, with literal tokens fixed.
+  - O(n·log n) initialization, then O(log² n) worst-case substitutions
+    and window comparisons, independent of the number of parameter
+    symbols. Whole versions compare in O(1).
+  - Uses predecessor encoding plus a persistent weighted range index.
+    Equality is a one-sided Monte Carlo test, and every reported mismatch
+    has a constant-size exact witness.
 
 - [`substring_hamming_oracles/`](string-indexes/substring_hamming_oracles/paper.tex):
   **exact Hamming distance oracles for arbitrary substrings** of two fixed
@@ -633,6 +653,32 @@ are unconditional.
   - O(log² n) worst-case edits, penalty updates and subrange solves.
     O(log n) point queries, and all m segments in O(m).
 
+## Sparse-deviation indexes
+
+Both preprocess an immutable baseline once, then pay only for the k
+records that currently differ from it. Both pin the changed endpoints, keep
+their LCA closure, and run a dynamic-tree backend on the compressed forest.
+Each has a fully persistent O(log²(k+2)) variant, and both are
+unconditional.
+
+- [`patchorbit_research_2026-12-03/`](sparse-deviation-indexes/patchorbit_research_2026-12-03/paper.tex):
+  **PatchOrbit**, exact function iteration after sparse online rewiring of a
+  preprocessed function f₀ : [n] → [n].
+  - Costs depend on k, the number of changed successors. After
+    O(n·log n) preprocessing, f^t(v), first hitting time, and orbit
+    transient, period and entry vertex take O(log(k+2)) worst case.
+  - A branching-persistent variant costs O(log²(k+2)) per edit, with O(1)
+    forks. Unconditional.
+- [`DeviationForest_2026-12-03/`](sparse-deviation-indexes/DeviationForest_2026-12-03/paper.tex):
+  **DeviationForest**, dynamic forests parameterized by current changes: a
+  large tree that is cut, relinked and reweighted while staying close to
+  a baseline.
+  - After O(n·log n) preprocessing, O(k+1) mutable words. An edge edit,
+    restoration, connectivity query or ordered path-monoid query costs
+    O(log(k+2)) worst case.
+  - Restorations immediately lower k, and old edits do not accumulate.
+    A static noncommutative path oracle needs no inverses.
+
 ## Designs without a family
 
 - [`dynamic_hamming_shells/`](dynamic_hamming_shells/hamming_shells.tex):
@@ -643,11 +689,3 @@ are unconditional.
     α = log₂(1+√29)/6 ≈ 0.4458, below the Õ(√N) of a balanced split.
   - Unconditional. A companion result repairs missing rows and columns of a
     group-invariant linear transform.
-- [`patchorbit_research_2026-12-03/`](patchorbit_research_2026-12-03/paper.tex):
-  **PatchOrbit**, exact function iteration after sparse online rewiring of a
-  preprocessed function f₀ : [n] → [n].
-  - Costs depend on k, the number of changed successors. After
-    O(n·log n) preprocessing, f^t(v), first hitting time, and orbit
-    transient, period and entry vertex take O(log(k+2)) worst case.
-  - A branching-persistent variant costs O(log²(k+2)) per edit, with O(1)
-    forks. Unconditional.
