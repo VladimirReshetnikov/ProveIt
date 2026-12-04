@@ -13,12 +13,12 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Order (phi_pos)
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_congr)
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_congr_both)
-open RawExponentTableProgram (totientT)
-open RetainedCyclicCharacter (unitPower)
+open RawExponentTableProgram (totientT subst_totientT)
+open RetainedCyclicCharacter (unitPower subst_unitPower)
 open RetainedCharacterSubgroupReturn (member productClosed quotientClosed product_at member_multiples
-  power_add firstReturn first_return_member)
+  power_add firstReturn subst_firstReturn first_return_member)
 open RetainedCharacterSubgroupLift (exponentLaw exponent_at_product exponent_at_multiples first_return_exponent_lift)
-open RetainedCharacterCoset (translate representative subst_representative index index_congr index_at_translate)
+open RetainedCharacterCoset (translate representative subst_representative index subst_index index_congr index_at_translate)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -26,11 +26,15 @@ def generatorExponent (f t : PTm 2) (q u H W : PTm n) : PTm n :=
   let k := firstReturn f q u H
   quo (inst2 t (unitPower q u k) W) k
 
+ipra_subst generatorExponent [quo,subst_firstReturn,subst_unitPower,subst_inst2]
+
 /-- The literal new exponent reads the old table at the computed
 representative, then adds the contribution of the adjoining unit. -/
 def extendedExponent (f t : PTm 2) (q u H W x : PTm n) : PTm n :=
   let i := index f q u H x
   rem (inst2 t (representative q u x i) W+i*generatorExponent f t q u H W) (totientT q)
+
+ipra_subst extendedExponent [rem,subst_index,subst_representative,subst_inst2,subst_generatorExponent,subst_totientT]
 
 /-- The computed extension evaluates any translate with its original
 exponent, even when that exponent exceeds the canonical range. -/

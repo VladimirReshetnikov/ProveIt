@@ -90,6 +90,9 @@ private def indexBody : PTm 2 :=
 The search returns the order when the residue is outside the subgroup. -/
 def index (q u x : PTm n) : PTm n := Search.mu indexBody (ord u q) (indexData q u x)
 
+ipra_subst index [Search.mu,indexData,ord,LeanProofs.IPRA.AnalyticNumberTheory.Order.mu,
+  LeanProofs.IPRA.AnalyticNumberTheory.Totient.phi,subst_ap2]
+
 private theorem index_body_at (q u x i : PTm n) :
     Γ ⊢[PRAAx] inst2 indexBody i (indexData q u x) ≐ monus one (eqb (unitPower q u i) x) := by
   let p := fstT (indexData q u x)
@@ -120,7 +123,12 @@ theorem index_at_power (q u e : PTm n)
 
 def step (q u : PTm n) : PTm n := quo (totientT q) (ord u q)
 
+ipra_subst step [quo,ord,LeanProofs.IPRA.AnalyticNumberTheory.Order.mu,Search.mu,
+  LeanProofs.IPRA.AnalyticNumberTheory.Totient.phi,subst_ap2,RawExponentTableProgram.subst_totientT]
+
 def exponent (q u x : PTm n) : PTm n := step q u * index q u x
+
+ipra_subst exponent [subst_step,subst_index]
 
 private theorem step_exact (q u : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hu : Γ ⊢[PRAAx] gcd u q ≐ one) :
