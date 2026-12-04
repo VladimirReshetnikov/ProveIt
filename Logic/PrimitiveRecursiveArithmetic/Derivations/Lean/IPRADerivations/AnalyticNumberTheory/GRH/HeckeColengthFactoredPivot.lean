@@ -28,14 +28,14 @@ open HeckeColengthQuotientWitness (quotientProduct vector_agreement_reflect)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_certified)
 open HeckeColengthResidueAlgebra (productVector subst_productVector packed_vectors_eq_of_entries)
 open HeckeColengthResiduePrimeDefect (monic_residue_unit_lift_of_prime_congruence primeDefectQuotient)
-open HeckeColengthResidueScalar (product_vector_scale_left)
+open HeckeColengthResidueScalar (product_vector_scale_left_of_coordinates)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
 open HeckeColengthResidueUnitLaws (certified_left_unit_at)
 open HeckeColengthResidueUnitLift (correctedInverse)
 open HeckeColengthResidueUnitSearch (unitBit subst_unitBit)
 open HeckeColengthSelectedDeterminant (residueWordVector)
-open TerminalJetResidueProducts (equalResidues)
+open TerminalJetResidueProducts (equalResidues scaledCoordinates subst_scaledCoordinates)
 open TerminalRowMultiplicity (subst_digitRows)
 
 set_option autoImplicit false
@@ -87,12 +87,12 @@ private theorem quotient_of_factored_pair (q D F S a X Y V W J : PTm k)
     let d := width P
     let T := productTable P C
     let mul := productVector Q T d
-    let scale := scalarVector Q d a
-    (Γ ⊢[PRAAx] X ≐ scale V) →
-    (Γ ⊢[PRAAx] Y ≐ scale W) →
+    (Γ ⊢[PRAAx] scaledCoordinates Q d a V X) →
+    (Γ ⊢[PRAAx] scaledCoordinates Q d a W Y) →
     (Γ ⊢[PRAAx] mul V J ≐ unitVector P) →
     (Γ ⊢[PRAAx] lt (findQuotient P C X Y) (quotientBound P)) := by
-  intro C P Q d T mul scale hx hy inverse
+  intro C P Q d T mul hx hy inverse
+  let scale := scalarVector Q d a
   let vec := mul J W
   let word := packResidueVector Q d vec
   have positive : Γ ⊢[PRAAx] le one Q := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
@@ -100,10 +100,6 @@ private theorem quotient_of_factored_pair (q D F S a X Y V W J : PTm k)
   have clean : Γ ⊢[PRAAx] equalResidues Q d X X := .allI (.impI (.eqRefl _))
   have read := product_vector_congr_residues Q T d X vec X (residueWordVector Q d word) positive clean
     (decoded_pack_equal_residues Q d vec positive)
-  have factor : Γ ⊢[PRAAx] mul X vec ≐ mul (scale V) vec := by
-    unfold mul
-    ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      with [.eqRefl Q, .eqRefl T, .eqRefl d, hx, .eqRefl vec]
   have replace : Γ ⊢[PRAAx] mul V vec ≐ mul (unitVector P) W := by
     refine (monic_raw_residue_tensor_assoc q D F S V J W hq hD hF).eqSymm.eqTrans ?_
     unfold mul
@@ -113,13 +109,23 @@ private theorem quotient_of_factored_pair (q D F S a X Y V W J : PTm k)
     unfold scale
     ipra_congr (scalarVector (var 0) (var 1) (var 2) (var 3) : PTm 4)
       with [.eqRefl Q, .eqRefl d, .eqRefl a, replace]
-  have result : Γ ⊢[PRAAx] quotientProduct P C X word ≐ Y := read.eqSymm.eqTrans
-    (factor.eqTrans ((product_vector_scale_left Q T d a V vec positive).eqTrans
-      (scaled.eqTrans ((scalar_unit_left P C a W positive cert).eqTrans hy.eqSymm))))
+  have result : Γ ⊢[PRAAx] quotientProduct P C X word ≐ scale W := read.eqSymm.eqTrans
+    ((product_vector_scale_left_of_coordinates Q T d a V X vec positive hx).eqTrans
+      (scaled.eqTrans (scalar_unit_left P C a W positive cert)))
   refine find_quotient_of_witness P C X Y word (pack_residue_vector_lt Q d vec positive) ?_
   change Γ ⊢[PRAAx] HeckeColengthQuotientWitness.vectorAgreementBit (quotientProduct P C X word) Y d ≐ one
-  exact (vector_agreement_reflect (quotientProduct P C X word) Y d).iffMpr
-    (.allI (.impI (entry_congr result.shift.wk (.eqRefl (var 0)))))
+  refine (vector_agreement_reflect (quotientProduct P C X word) Y d).iffMpr (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
+  let W' := Syn.shift W
+  let Q' := Syn.shift Q
+  let d' := Syn.shift d
+  let a' := Syn.shift a
+  let l : PTm (k+1) := var 0
+  have hy' := (hy.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt l d'))
+  have read : Δ ⊢[PRAAx] entry (Syn.shift (scale W)) l ≐ rem (a'*entry W' l) Q' := by
+    simpa only [Δ, W', Q', d', a', l, scale, Syn.shift, subst_scalarVector] using
+      scalar_vector_at Q' d' a' W' l (Prf.hyp0 : Δ ⊢[PRAAx] lt l d')
+  exact (entry_congr result.shift.wk (.eqRefl l)).eqTrans (read.eqTrans hy'.eqSymm)
 
 /-- The original column and its proposed normalized rows share
 a single scalar factor, entry by entry. -/
@@ -137,9 +143,51 @@ private theorem common_row_factor_at (q d a Z V n i : PTm k)
       Prf.allE i h
   exact read.impE live
 
-/-- The exact bounded pivot search succeeds once a common factor
-has been removed and the normalized candidate has an inverse. -/
-theorem monic_choose_pivot_of_factored_rows (q D F S a Z V n j J : PTm k)
+/-- The same common factor specified only at live source coordinates. -/
+def commonCoordinateFactor (q d a Z V n : PTm k) : Fm PTm k :=
+  .all (lt (var 0) (Syn.shift n) ⟶
+    scaledCoordinates (Syn.shift q) (Syn.shift d) (Syn.shift a)
+      (entry (Syn.shift V) (var 0)) (entry (Syn.shift Z) (var 0)))
+
+ipra_subst commonCoordinateFactor [subst_entry, subst_scaledCoordinates, Syn.subst_shift, Syn.shift_subst]
+
+private theorem common_coordinate_factor_at (q d a Z V n i : PTm k)
+    (h : Γ ⊢[PRAAx] commonCoordinateFactor q d a Z V n) (live : Γ ⊢[PRAAx] lt i n) :
+    Γ ⊢[PRAAx] scaledCoordinates q d a (entry V i) (entry Z i) := by
+  have read : Γ ⊢[PRAAx] lt i n ⟶ scaledCoordinates q d a (entry V i) (entry Z i) := by
+    ipra_simpa_inst [commonCoordinateFactor, Fm.subst_imp, subst_lt, subst_entry, subst_scaledCoordinates] using
+      Prf.allE i h
+  exact read.impE live
+
+private theorem common_row_factor_coordinates (q d a Z V n : PTm k)
+    (h : Γ ⊢[PRAAx] commonRowFactor q d a Z V n) :
+    Γ ⊢[PRAAx] commonCoordinateFactor q d a Z V n := by
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift n) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let d' := Syn.shift d
+  let a' := Syn.shift a
+  let Z' := Syn.shift Z
+  let V' := Syn.shift V
+  let n' := Syn.shift n
+  let i : PTm (k+1) := var 0
+  have facts : Δ ⊢[PRAAx] commonRowFactor q' d' a' Z' V' n' := by
+    simpa only [q', d', a', Z', V', n', Syn.shift, Fm.shift, subst_commonRowFactor] using h.shift.wk
+  have row := common_row_factor_at q' d' a' Z' V' n' i facts (Prf.hyp0 : Δ ⊢[PRAAx] lt i n')
+  refine .allI (.impI ?_)
+  let Λ := lt (var 0) (Syn.shift d') :: Δ.map Fm.shift
+  let d'' := Syn.shift d'
+  let q'' := Syn.shift q'
+  let a'' := Syn.shift a'
+  let W := Syn.shift (entry V' i)
+  let l : PTm (k+2) := var 0
+  have read : Λ ⊢[PRAAx] entry (Syn.shift (scalarVector q' d' a' (entry V' i))) l ≐ rem (a''*entry W l) q'' := by
+    simpa only [Λ, d'', q'', a'', W, l, Syn.shift, subst_scalarVector] using
+      scalar_vector_at q'' d'' a'' W l (Prf.hyp0 : Λ ⊢[PRAAx] lt l d'')
+  exact (entry_congr row.shift.wk (.eqRefl l)).eqTrans read
+
+/-- The exact pivot search uses only the live coordinates of each factored row. -/
+theorem monic_choose_pivot_of_coordinate_factors (q D F S a Z V n j J : PTm k)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D))
     (hj : Γ ⊢[PRAAx] lt j n) :
     let C := monicProductWord q D F
@@ -147,7 +195,7 @@ theorem monic_choose_pivot_of_factored_rows (q D F S a Z V n j J : PTm k)
     let Q := modulus P
     let d := width P
     let T := productTable P C
-    (Γ ⊢[PRAAx] commonRowFactor Q d a Z V n) →
+    (Γ ⊢[PRAAx] commonCoordinateFactor Q d a Z V n) →
     (Γ ⊢[PRAAx] productVector Q T d (entry V j) J ≐ unitVector P) →
     (Γ ⊢[PRAAx] lt (choosePivot P C Z n) n) := by
   intro C P Q d T factors inverse
@@ -170,9 +218,9 @@ theorem monic_choose_pivot_of_factored_rows (q D F S a Z V n j J : PTm k)
   let T' := productTable P' C'
   let i : PTm (k+1) := var 0
   have live : Δ ⊢[PRAAx] lt i n' := Prf.hyp0
-  have factors' : Δ ⊢[PRAAx] commonRowFactor Q' d' a' Z' V' n' := by
+  have factors' : Δ ⊢[PRAAx] commonCoordinateFactor Q' d' a' Z' V' n' := by
     simpa only [Q, d, P, C, Q', d', P', C', q', D', F', S', a', Z', V', n', Fm.shift, Syn.shift, modulus, width,
-      subst_fstT, subst_sndT, subst_rawPacketFromTensor, subst_monicProductWord, subst_commonRowFactor] using
+      subst_fstT, subst_sndT, subst_rawPacketFromTensor, subst_monicProductWord, subst_commonCoordinateFactor] using
       factors.shift.wk
   have inverse' : Δ ⊢[PRAAx] productVector Q' T' d' (entry V' j') J' ≐ unitVector P' := by
     simpa only [Q, T, d, P, C, Q', T', d', P', C', q', D', F', S', V', j', J', Fm.shift, Fm.subst_eq, Syn.shift,
@@ -181,12 +229,29 @@ theorem monic_choose_pivot_of_factored_rows (q D F S a Z V n j J : PTm k)
       inverse.shift.wk
   have fit : Δ ⊢[PRAAx] lt F' (pw q' D') := by
     simpa only [F', q', D', Syn.shift, pw, subst_ap2] using (Order.shift_lt hF).wk
-  have chosen := common_row_factor_at Q' d' a' Z' V' n' j' factors' (Order.shift_lt hj).wk
-  have other := common_row_factor_at Q' d' a' Z' V' n' i factors' live
+  have chosen := common_coordinate_factor_at Q' d' a' Z' V' n' j' factors' (Order.shift_lt hj).wk
+  have other := common_coordinate_factor_at Q' d' a' Z' V' n' i factors' live
   have found := quotient_of_factored_pair q' D' F' S' a' (entry Z' j') (entry Z' i) (entry V' j') (entry V' i) J'
     (shift_two_le hq).wk (Order.shift_one_le hD).wk fit chosen other inverse'
   simpa only [Δ, i, P, C, P', C', q', D', F', S', Z', j', Syn.shift, subst_rowQuotient, subst_quotientBound,
     subst_rawPacketFromTensor, subst_monicProductWord, rowQuotient] using found
+
+/-- The exact bounded pivot search succeeds once a common factor
+has been removed and the normalized candidate has an inverse. -/
+theorem monic_choose_pivot_of_factored_rows (q D F S a Z V n j J : PTm k)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D))
+    (hj : Γ ⊢[PRAAx] lt j n) :
+    let C := monicProductWord q D F
+    let P := rawPacketFromTensor q D C S
+    let Q := modulus P
+    let d := width P
+    let T := productTable P C
+    (Γ ⊢[PRAAx] commonRowFactor Q d a Z V n) →
+    (Γ ⊢[PRAAx] productVector Q T d (entry V j) J ≐ unitVector P) →
+    (Γ ⊢[PRAAx] lt (choosePivot P C Z n) n) := by
+  intro C P Q d T factors inverse
+  exact monic_choose_pivot_of_coordinate_factors q D F S a Z V n j J hq hD hF hj
+    (common_row_factor_coordinates Q d a Z V n factors) inverse
 
 /-- A proposed normalized source-column pivot with inverse modulo
 the prime supplies a live index in the actual carry program. -/

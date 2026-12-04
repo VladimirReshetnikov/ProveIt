@@ -21,7 +21,7 @@ open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_at packed_vectors_eq_of_entries)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at scalar_vector_coordinates)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
-open TerminalJetResidueProducts (product_coordinate_scale_left zeroCoordinates)
+open TerminalJetResidueProducts (product_coordinate_scale_left scaledCoordinates subst_scaledCoordinates zeroCoordinates)
 
 set_option autoImplicit false
 set_option maxHeartbeats 450000
@@ -29,8 +29,9 @@ set_option maxHeartbeats 450000
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
 /-- A scalar on the left input can be read on the complete product. -/
-theorem product_vector_scale_left (q T D a A B : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] productVector q T D (scalarVector q D a A) B ≐
+theorem product_vector_scale_left_of_coordinates (q T D a A S B : PTm k) (hq : Γ ⊢[PRAAx] le one q)
+    (scaled : Γ ⊢[PRAAx] scaledCoordinates q D a A S) :
+    Γ ⊢[PRAAx] productVector q T D S B ≐
       scalarVector q D a (productVector q T D A B) := by
   refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
   let q' := Syn.shift q
@@ -41,15 +42,23 @@ theorem product_vector_scale_left (q T D a A B : PTm k) (hq : Γ ⊢[PRAAx] le o
   let B' := Syn.shift B
   let l : PTm (k+1) := var 0
   let Δ := lt l D' :: Γ.map Fm.shift
-  let S := scalarVector q' D' a' A'
+  let S' := Syn.shift S
   have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
   have positive : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk
-  have lhs := (product_vector_at q' T' D' S B' l live).eqTrans
-    (product_coordinate_scale_left q' T' D' A' S B' a' l positive (scalar_vector_coordinates q' D' a' A'))
+  have scaled' : Δ ⊢[PRAAx] scaledCoordinates q' D' a' A' S' := by
+    simpa only [q', D', a', A', S', Fm.shift, Syn.shift, subst_scaledCoordinates] using scaled.shift.wk
+  have lhs := (product_vector_at q' T' D' S' B' l live).eqTrans
+    (product_coordinate_scale_left q' T' D' A' S' B' a' l positive scaled')
   have rhs := (scalar_vector_at q' D' a' (productVector q' T' D' A' B') l live).eqTrans
     (congrAp2 remF (congrMul (.eqRefl a') (product_vector_at q' T' D' A' B' l live)) (.eqRefl q'))
-  simpa only [Δ, q', T', D', a', A', B', l, S, Syn.shift, subst_scalarVector, subst_productVector] using
+  simpa only [Δ, q', T', D', a', A', B', S', l, Syn.shift, subst_scalarVector, subst_productVector] using
     lhs.eqTrans rhs.eqSymm
+
+/-- A coded scalar on the left input is a scalar on the complete product. -/
+theorem product_vector_scale_left (q T D a A B : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
+    Γ ⊢[PRAAx] productVector q T D (scalarVector q D a A) B ≐
+      scalarVector q D a (productVector q T D A B) :=
+  product_vector_scale_left_of_coordinates q T D a A (scalarVector q D a A) B hq (scalar_vector_coordinates q D a A)
 
 /-- Scalar multiplication composes at the same packet precision. -/
 theorem scalar_vector_multiply (q D a b A : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
