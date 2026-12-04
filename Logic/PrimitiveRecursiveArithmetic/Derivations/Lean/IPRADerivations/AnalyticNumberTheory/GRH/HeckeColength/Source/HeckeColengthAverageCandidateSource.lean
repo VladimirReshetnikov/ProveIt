@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageDualReading
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageCandidateReading
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageOrbitLabelReading
 
@@ -11,8 +12,10 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthAverageCandidateReading (average_orbit_candidate_det_reads)
-open HeckeColengthAverageComputedTrace (orbitTraceScalarPacket orbit_trace_scalar_packet_fields)
-open HeckeColengthAverageMomentWeight (momentProfile)
+open HeckeColengthAverageComputedTrace (orbitTraceScalarPacket orbit_trace_scalar_packet_fields orbitTraceWorkingPrecision)
+open HeckeColengthAverageDualMatrix (monomialDualMatrix)
+open HeckeColengthAverageDualReading (tensorOrbitBit average_dual_cell_matches_source)
+open HeckeColengthAverageMomentWeight (momentProfile momentWeight)
 open HeckeColengthAverageMonomialReading (MomentMonomials momentMonomialEquiv)
 open HeckeColengthAverageOrbitGenerators (orbitGeneratorMatrix)
 open HeckeColengthAverageOrbitLabelReading (orbitRowLabel orbitColumnLabel average_orbit_generator_matches_source)
@@ -20,16 +23,21 @@ open HeckeColengthAverageOrbitMinorSearch (orbitMinorCandidateDet orbitMinorRows
   orbitMinorSearch)
 open HeckeColengthAverageOrbitRankSearch (orbitRank orbitRankOffset orbit_rank_of_nonzero_candidate
   orbit_rank_selected_nonzero)
-open HeckeColengthAverageScalarDetReading (average_scalar_modulus_reads)
-open HeckeColengthAverageSelectedTrace (packOrbitGenerators selectOrbitMinor)
+open HeckeColengthAverageScalarDetReading (average_scalar_modulus_reads average_scalar_unit_reads scalarTraceMatrix
+  average_scalar_cramer_reads average_scalar_rectangular_product_reads)
+open HeckeColengthAverageSelectedTrace (packOrbitGenerators selectOrbitMinor pack_orbit_generators_at select_orbit_minor_at
+  selectedAverageTraceNumerator)
 open HeckeColengthExponentWords (exponentCount)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (unitVector)
+open HeckeColengthResidueMatrixProduct (residueMatrixProductRect)
+open HeckeColengthResidueSums (scalarVector scalar_vector_at)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthResidueDeterminant (residueDeterminant residue_determinant_coordinate_reduced)
 open HeckeColengthSelectedDeterminant (read_residue_word_vector_at)
-open RuntimeDeterminantPermutationReading (digits_of_list)
-open StandardArithmetic (eval_pw eval_mul eval_quo eval_rem holds_le holds_lt)
+open RuntimeDeterminantPermutationReading (digits_of_list eval_entry)
+open StandardArithmetic (eval_pw eval_mul eval_quo eval_rem holds_le holds_lt eval_eq_single)
 open StandardGaussianFiniteFolds (eval_numeral)
 open scoped BigOperators
 
@@ -73,15 +81,11 @@ private def columnRead (K d n w : PTm k) (e : Fin k → ℕ) (hK : 1 < termValue
     rw [read]
     exact Nat.mod_lt _ pos⟩
 
-/-- The original padded integer minor at specified source row and column labels. -/
-noncomputable def paddedOrbitMinorFromLabels (K d a r t n : PTm k) (e : Fin k → ℕ)
-    (rows : Fin (termValue n e) → Fin (termValue d e) → Fin (termValue K e))
-    (cols : Fin (termValue n e) → (Fin (termValue d e) → Fin (termValue K e)) ×
-      MomentMonomials (termValue K e) (termValue d e)) : Matrix (Fin (termValue n e)) (Fin (termValue n e)) ℤ := fun x y =>
+private noncomputable def paddedOrbitCell (K d a r t : PTm k) (e : Fin k → ℕ)
+    (i : Fin (termValue d e) → Fin (termValue K e))
+    (col : (Fin (termValue d e) → Fin (termValue K e)) × MomentMonomials (termValue K e) (termValue d e)) : ℤ :=
   let K' := termValue K e
   let d' := termValue d e
-  let i := rows x
-  let col := cols y
   let j := col.1
   let γ := col.2.val
   let τ (b : Fin K') : ℕ := if b.val < termValue r e then 0 else 1
@@ -89,6 +93,13 @@ noncomputable def paddedOrbitMinorFromLabels (K d a r t n : PTm k) (e : Fin k �
   if (termValue t e : ℤ) < ∑ l : Fin d', ρ (j l) ∧
     (∀ z, (∑ l : Fin d', Finsupp.single (j l, i l) (1 : ℕ)) z = γ z) ∧
     (∀ l : Fin d', τ (i l) = τ (j l)) then 1 else 0
+
+/-- The original padded integer minor at specified source row and column labels. -/
+noncomputable def paddedOrbitMinorFromLabels (K d a r t n : PTm k) (e : Fin k → ℕ)
+    (rows : Fin (termValue n e) → Fin (termValue d e) → Fin (termValue K e))
+    (cols : Fin (termValue n e) → (Fin (termValue d e) → Fin (termValue K e)) ×
+      MomentMonomials (termValue K e) (termValue d e)) : Matrix (Fin (termValue n e)) (Fin (termValue n e)) ℤ := fun i j =>
+  paddedOrbitCell K d a r t e (rows i) (cols j)
 
 /-- The original integer padded minor on the actual tested row and
 column words, in their exact tensor and monomial labels. -/
@@ -153,7 +164,7 @@ theorem average_orbit_candidate_zero_iff_padded (p K d a r t c n w : PTm k) (e :
     have value := average_orbit_generator_matches_source K d a r t (entry rows (num i.val)) (entry cols (num j.val)) e hK
       (rowRead K d n w e hK i).isLt (columnRead K d n w e hK j).isLt
     rw [show M i j = (termValue (cell G (entry rows (num i.val)) (entry cols (num j.val))) e : F) from rfl, value]
-    simp only [A, decodedPaddedOrbitMinor, paddedOrbitMinorFromLabels, RingHom.mapMatrix_apply, Matrix.map_apply, Nat.cast_ite, Nat.cast_zero,
+    simp only [A, decodedPaddedOrbitMinor, paddedOrbitMinorFromLabels, paddedOrbitCell, RingHom.mapMatrix_apply, Matrix.map_apply, Nat.cast_ite, Nat.cast_zero,
       Nat.cast_one, apply_ite (Int.castRingHom F), map_zero, map_one, rows, cols, rowRead, columnRead]
   rw [same, ← RingHom.map_det] at read
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
@@ -296,5 +307,208 @@ theorem average_orbit_rank_matches_source (p K d a r t c n : PTm k) (e : Fin k �
   apply selectedNonzero
   apply (average_orbit_candidate_zero_iff_padded p K d a r t c m s e hp hK).2
   exact ceiling m above _ _
+
+/-- The actual generator's scalar packing preserves precisely its
+ordered integer cells at the common working precision. -/
+private theorem scalar_orbit_generator_reads (p K d a r t c : PTm k) (e : Fin k → ℕ)
+    (hq : 1 < termValue (modulus (orbitTraceScalarPacket p K d c)) e) :
+    let R := orbitTraceScalarPacket p K d c
+    let q := modulus R
+    let s := pw K d
+    let u := s * exponentCount (momentProfile K d)
+    let G := orbitGeneratorMatrix K d a r t
+    scalarTraceMatrix (q := q) (packOrbitGenerators R G s u) s u e = fun i j =>
+      (termValue (cell G (num i.val) (num j.val)) e : ZMod (termValue q e)) := by
+  intro R q s u G
+  ext i j
+  let I : PTm k := num i.val
+  let J : PTm k := num j.val
+  let X := cell G I J
+  let D := width R
+  let U := unitVector R
+  have hi := (holds_lt I s e).2 (by simpa only [I, eval_numeral] using i.isLt)
+  have hj := (holds_lt J u e).2 (by simpa only [J, eval_numeral] using j.isLt)
+  have hD : termValue D e = 1 := by
+    exact (StandardArithmetic.eval_eq e (orbit_trace_scalar_packet_fields (Γ := []) p K d c).andE₂.andE₁).trans (eval_numeral 1 e)
+  have hz := (holds_lt zero D e).2 (by rw [show termValue (zero : PTm k) e = 0 from rfl, hD]; decide)
+  let Δ := [lt J u, lt I s]
+  have pf := entry_congr (pack_orbit_generators_at (Γ := Δ) R G s u I J Prf.hyp1 Prf.hyp0) (.eqRefl zero)
+  have read : termValue (entry (cell (packOrbitGenerators R G s u) I J) zero) e =
+      termValue (entry (scalarVector q D X U) zero) e := naturalTerms_sound pf e (by simp [Δ, hi, hj])
+  have digit := eval_eq_single e hz (scalar_vector_at q D X U zero Prf.hyp0)
+  have unit : termValue (entry U zero) e = 1 := average_scalar_unit_reads p K d c e hq
+  change (termValue (entry (cell (packOrbitGenerators R G s u) I J) zero) e : ZMod (termValue q e)) = _
+  rw [read, digit, eval_rem _ _ e (Nat.zero_lt_of_lt hq), ZMod.natCast_mod, eval_mul, unit, Nat.mul_one]
+
+private theorem scalar_selected_orbit_reads (q K d n w X : PTm k) (e : Fin k → ℕ) (hK : 1 < termValue K e) :
+    let s := pw K d
+    let u := s * exponentCount (momentProfile K d)
+    let rows := orbitMinorRows K d n w
+    let cols := orbitMinorColumns K d n w
+    scalarTraceMatrix (q := q) (selectOrbitMinor X rows cols n) n n e = fun i j =>
+      scalarTraceMatrix (q := q) X s u e (rowRead K d n w e hK i) (columnRead K d n w e hK j) := by
+  intro s u rows cols
+  ext i j
+  let I : PTm k := num i.val
+  let J : PTm k := num j.val
+  let I' := entry rows I
+  let J' := entry cols J
+  have hi := (holds_lt I n e).2 (by simpa only [I, eval_numeral] using i.isLt)
+  have hj := (holds_lt J n e).2 (by simpa only [J, eval_numeral] using j.isLt)
+  let Δ := [lt J n, lt I n]
+  have pf := entry_congr (select_orbit_minor_at (Γ := Δ) X rows cols n I J Prf.hyp1 Prf.hyp0) (.eqRefl zero)
+  have read : termValue (entry (cell (selectOrbitMinor X rows cols n) I J) zero) e =
+      termValue (entry (cell X I' J') zero) e := naturalTerms_sound pf e (by simp [Δ, hi, hj])
+  have ri : termValue I' e = termValue (num (rowRead K d n w e hK i).val) e := (eval_numeral _ e).symm
+  have cj : termValue J' e = termValue (num (columnRead K d n w e hK j).val) e := (eval_numeral _ e).symm
+  change (termValue (entry (cell (selectOrbitMinor X rows cols n) I J) zero) e : ZMod (termValue q e)) =
+    (termValue (entry (cell X (num (rowRead K d n w e hK i).val) (num (columnRead K d n w e hK j).val)) zero) e : ZMod (termValue q e))
+  rw [read]
+  simp only [cell, eval_entry, ri, cj]
+
+/-- The selected Cramer numerator combines the original padded integer
+minor with the actual dual action of the generated orbit table. The
+same decoded row and column labels are used in every summand. -/
+theorem selected_average_trace_cramer_matches_source (p K d a r t f c n w m : PTm k) (e : Fin k → ℕ)
+    (hp : 1 < termValue p e) (hK : 1 < termValue K e) :
+    let R := orbitTraceScalarPacket p K d c
+    let q := modulus R
+    let F := ZMod (termValue q e)
+    let h := orbitTraceWorkingPrecision K d c
+    let s := pw K d
+    let u := s * exponentCount (momentProfile K d)
+    let rows := orbitMinorRows K d n w
+    let cols := orbitMinorColumns K d n w
+    let A := (Int.castRingHom F).mapMatrix (decodedPaddedOrbitMinor K d a r t n w e hK)
+    let E := scalarTraceMatrix (q := q) (monomialDualMatrix R K d r p h f m) s s e
+    let G : Matrix (Fin (termValue s e)) (Fin (termValue u e)) F := fun i j =>
+      (termValue (cell (orbitGeneratorMatrix K d a r t) (num i.val) (num j.val)) e : F)
+    let C : Matrix (Fin (termValue n e)) (Fin (termValue n e)) F := fun i j =>
+      (E*G) (rowRead K d n w e hK i) (columnRead K d n w e hK j)
+    (termValue (selectedAverageTraceNumerator R one K d a r t p h f m rows cols n zero) e : F) =
+      ∑ j : Fin (termValue n e), (A.updateCol j (C.col j)).det := by
+  intro R q F h s u rows cols A E G C
+  let P := packOrbitGenerators R (orbitGeneratorMatrix K d a r t) s u
+  let B := monomialDualMatrix R K d r p h f m
+  let X := residueMatrixProductRect R one B P s u
+  let A' := selectOrbitMinor P rows cols n
+  let C' := selectOrbitMinor X rows cols n
+  have hq := scalar_modulus_gt_one p K d c e hp
+  have g := scalar_orbit_generator_reads p K d a r t c e hq
+  have product := average_scalar_rectangular_product_reads p K d c B P s u e hq
+  change scalarTraceMatrix (q := q) X s u e = E * scalarTraceMatrix (q := q) P s u e at product
+  change scalarTraceMatrix (q := q) P s u e = G at g
+  rw [g] at product
+  have readC : scalarTraceMatrix (q := q) C' n n e = C := by
+    rw [show C' = selectOrbitMinor X (orbitMinorRows K d n w) (orbitMinorColumns K d n w) n from rfl,
+      scalar_selected_orbit_reads q K d n w X e hK]
+    change (fun i j => scalarTraceMatrix (q := q) X s u e _ _) = C
+    rw [product]
+  have readA : scalarTraceMatrix (q := q) A' n n e = A := by
+    rw [show A' = selectOrbitMinor P (orbitMinorRows K d n w) (orbitMinorColumns K d n w) n from rfl,
+      scalar_selected_orbit_reads q K d n w P e hK]
+    change (fun i j => scalarTraceMatrix (q := q) P s u e _ _) = A
+    rw [g]
+    ext i j
+    let i' := rowRead K d n w e hK i
+    let j' := columnRead K d n w e hK j
+    have hi : termValue (num i'.val : PTm k) e < termValue (pw K d) e := (eval_numeral _ e).symm ▸ i'.isLt
+    have hj : termValue (num j'.val : PTm k) e < termValue (pw K d * exponentCount (momentProfile K d)) e :=
+      (eval_numeral _ e).symm ▸ j'.isLt
+    have value := average_orbit_generator_matches_source K d a r t (num i'.val) (num j'.val) e hK hi hj
+    change (termValue (cell (orbitGeneratorMatrix K d a r t) (num i'.val) (num j'.val)) e : F) = _
+    rw [value]
+    simp only [A, decodedPaddedOrbitMinor, paddedOrbitMinorFromLabels, paddedOrbitCell, RingHom.mapMatrix_apply, Matrix.map_apply,
+      Nat.cast_ite, Nat.cast_zero, Nat.cast_one, apply_ite (Int.castRingHom F), map_zero, map_one, eval_numeral,
+      i', j', Fin.eta]
+  have cramer := average_scalar_cramer_reads p K d c A' C' n e hq
+  change (termValue (selectedAverageTraceNumerator R one K d a r t p h f m rows cols n zero) e : F) =
+    ∑ j : Fin (termValue n e), ((scalarTraceMatrix (q := q) A' n n e).updateCol j
+      ((scalarTraceMatrix (q := q) C' n n e).col j)).det at cramer
+  rwa [readA, readC] at cramer
+
+/-- The original signed numerator on the actual selected rows and columns,
+before inserting the one-copy moment weight. -/
+noncomputable def decodedIntegralAverageNumerator (K d a r t n w : PTm k) (e : Fin k → ℕ)
+    (hK : 1 < termValue K e) (m : Fin (termValue (exponentCount (momentProfile K d)) e)) : ℤ :=
+  let A := decodedPaddedOrbitMinor K d a r t n w e hK
+  let τ (b : Fin (termValue K e)) := if b.val < termValue r e then 0 else 1
+  let γ := (momentMonomialEquiv K d e m).val
+  let C : Matrix (Fin (termValue n e)) (Fin (termValue n e)) ℤ := fun i j =>
+    let u := orbitRowLabel K d e hK (rowRead K d n w e hK i)
+    let col := orbitColumnLabel K d e hK (columnRead K d n w e hK j)
+    ∑ v : Fin (termValue d e) → Fin (termValue K e),
+      (tensorOrbitBit τ u v γ : ℤ) * paddedOrbitCell K d a r t e v col
+  ∑ j : Fin (termValue n e), (A.updateCol j (C.col j)).det
+
+/-- The compiled numerator reduces the original signed integer numerator
+multiplied by the generated weight of the exact same source monomial. -/
+theorem selected_average_trace_reads_integral_numerator (p K d a r t f c n w : PTm k) (e : Fin k → ℕ)
+    (hp : 1 < termValue p e) (hK : 1 < termValue K e)
+    (m : Fin (termValue (exponentCount (momentProfile K d)) e)) :
+    let R := orbitTraceScalarPacket p K d c
+    let q := modulus R
+    let F := ZMod (termValue q e)
+    let h := orbitTraceWorkingPrecision K d c
+    let rows := orbitMinorRows K d n w
+    let cols := orbitMinorColumns K d n w
+    let η := termValue (momentWeight K d (num m.val) p h f) e
+    (termValue (selectedAverageTraceNumerator R one K d a r t p h f (num m.val) rows cols n zero) e : F) =
+      (η : F) * (decodedIntegralAverageNumerator K d a r t n w e hK m : F) := by
+  intro R q F h rows cols η
+  let s := pw K d
+  let u := s * exponentCount (momentProfile K d)
+  let A := decodedPaddedOrbitMinor K d a r t n w e hK
+  let E := scalarTraceMatrix (q := q) (monomialDualMatrix R K d r p h f (num m.val)) s s e
+  let G : Matrix (Fin (termValue s e)) (Fin (termValue u e)) F := fun i j =>
+    (termValue (cell (orbitGeneratorMatrix K d a r t) (num i.val) (num j.val)) e : F)
+  let C : Matrix (Fin (termValue n e)) (Fin (termValue n e)) F := fun i j =>
+    (E*G) (rowRead K d n w e hK i) (columnRead K d n w e hK j)
+  let τ (b : Fin (termValue K e)) := if b.val < termValue r e then 0 else 1
+  let γ := (momentMonomialEquiv K d e m).val
+  let CI : Matrix (Fin (termValue n e)) (Fin (termValue n e)) ℤ := fun i j =>
+    let x := orbitRowLabel K d e hK (rowRead K d n w e hK i)
+    let col := orbitColumnLabel K d e hK (columnRead K d n w e hK j)
+    ∑ v : Fin (termValue d e) → Fin (termValue K e),
+      (tensorOrbitBit τ x v γ : ℤ) * paddedOrbitCell K d a r t e v col
+  let φ := Int.castRingHom F
+  let label := orbitRowLabel K d e hK
+  have hq := scalar_modulus_gt_one p K d c e hp
+  have Gread (i : Fin (termValue s e)) (j : Fin (termValue u e)) :
+      G i j = φ (paddedOrbitCell K d a r t e (label i) (orbitColumnLabel K d e hK j)) := by
+    have hi : termValue (num i.val : PTm k) e < termValue (pw K d) e := (eval_numeral _ e).symm ▸ i.isLt
+    have hj : termValue (num j.val : PTm k) e < termValue (pw K d * exponentCount (momentProfile K d)) e :=
+      (eval_numeral _ e).symm ▸ j.isLt
+    have g := average_orbit_generator_matches_source K d a r t (num i.val) (num j.val) e hK hi hj
+    change (termValue (cell (orbitGeneratorMatrix K d a r t) (num i.val) (num j.val)) e : F) = _
+    rw [g]
+    simp only [paddedOrbitCell, Nat.cast_ite, Nat.cast_zero, Nat.cast_one, apply_ite φ, map_zero, map_one,
+      eval_numeral, label, Fin.eta]
+  have hC (i j : Fin (termValue n e)) : C i j = (η : F) * φ (CI i j) := by
+    let i' := rowRead K d n w e hK i
+    let j' := columnRead K d n w e hK j
+    let col := orbitColumnLabel K d e hK j'
+    let summand (v : Fin (termValue d e) → Fin (termValue K e)) : F :=
+      (tensorOrbitBit τ (label i') v γ : F) * φ (paddedOrbitCell K d a r t e v col)
+    change (∑ l, E i' l * G l j') = (η : F) * φ (∑ v, (tensorOrbitBit τ (label i') v γ : ℤ) * paddedOrbitCell K d a r t e v col)
+    simp only [map_sum, map_mul, map_natCast, Finset.mul_sum]
+    change _ = ∑ v, (η : F) * summand v
+    rw [← label.sum_comp (fun v => (η : F) * summand v)]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    have readE := average_dual_cell_matches_source p K d r f c e hK i' l m hq
+    change E i' l = ((η * tensorOrbitBit τ (label i') (label l) γ : ℕ) : F) at readE
+    rw [readE, Gread, Nat.cast_mul]
+    exact _root_.mul_assoc _ _ _
+  have cramer := selected_average_trace_cramer_matches_source p K d a r t f c n w (num m.val) e hp hK
+  change _ = ∑ j, ((φ.mapMatrix A).updateCol j (C.col j)).det at cramer
+  rw [cramer]
+  change _ = (η : F) * φ (∑ j, (A.updateCol j (CI.col j)).det)
+  rw [map_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  have col : C.col j = (η : F) • (φ.mapMatrix CI).col j := funext fun i => hC i j
+  rw [col, Matrix.det_updateCol_smul, RingHom.map_det]
+  change (η : F) * ((A.map φ).updateCol j ((CI.map φ).col j)).det = (η : F) * ((A.updateCol j (CI.col j)).map φ).det
+  rw [Matrix.map_updateCol]
+  rfl
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageCandidateSource
