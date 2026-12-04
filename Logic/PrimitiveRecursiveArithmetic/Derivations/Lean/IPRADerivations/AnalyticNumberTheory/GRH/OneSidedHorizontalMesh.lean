@@ -19,7 +19,7 @@ private theorem continuous_horizontal_line (t : ℝ) :
     Continuous (fun x : ℝ => (⟨x,t⟩ : ℂ)) :=
   Complex.equivRealProdCLM.symm.continuous.comp (continuous_id.prodMk continuous_const)
 
-private theorem truncatedPole_vertical_change (a : ℂ) {η : ℝ} (hη : 0 < η) (x t u : ℝ) :
+theorem truncatedPole_vertical_change (a : ℂ) {η : ℝ} (hη : 0 < η) (x t u : ℝ) :
     |truncatedPole a η ⟨x,t⟩ - truncatedPole a η ⟨x,u⟩| ≤ |t-u|/η^2 := by
   let z : ℂ := ⟨x,t⟩
   let w : ℂ := ⟨x,u⟩
