@@ -54,13 +54,13 @@ theorem sample_at_nonunit (q o c N : PTm n)
     ipra_congr (naturalPoint (var 0) : PTm 1) with [B] using [subst_naturalPoint]
   exact (qmul_congr mask (.eqRefl _)).eqTrans (qmul_zero_left _)
 
-private def columnData (q c N : PTm n) : PTm n := pairT q (pairT c N)
+def columnData (q c N : PTm n) : PTm n := pairT q (pairT c N)
 
-private def columnBody : PTm 2 :=
+def columnBody : PTm 2 :=
   let x := var 1
   sample (fstT x) (var 0) (fstT (sndT x)) (sndT (sndT x))
 
-private theorem column_body_at (q c N o : PTm n) :
+theorem column_body_at (q c N o : PTm n) :
     Γ ⊢[PRAAx] inst2 columnBody o (columnData q c N) ≐ sample q o c N := by
   let x := columnData q c N
   have qr : Γ ⊢[PRAAx] fstT x ≐ q := fst_pair _ _
@@ -80,7 +80,7 @@ def characterColumn (q c N : PTm n) : PTm n :=
 private theorem shift_count (q : PTm n) : Syn.shift (count q) = count (Syn.shift q) := by
   simp only [Syn.shift,subst_count]
 
-private theorem shift_columnData (q c N : PTm n) :
+theorem shift_columnData (q c N : PTm n) :
     Syn.shift (columnData q c N) = columnData (Syn.shift q) (Syn.shift c) (Syn.shift N) := by
   simp only [Syn.shift,columnData,subst_pairT]
 
