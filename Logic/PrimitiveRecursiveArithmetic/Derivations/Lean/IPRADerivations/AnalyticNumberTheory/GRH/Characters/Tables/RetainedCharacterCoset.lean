@@ -122,6 +122,11 @@ private def indexBody (f : PTm 2) : PTm 2 :=
 def index (f : PTm 2) (q u H x : PTm n) : PTm n :=
   Search.mu (indexBody f) (firstReturn f q u H) (indexData q u H x)
 
+theorem index_congr (f : PTm 2) (q u H : PTm n) {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) :
+    Γ ⊢[PRAAx] index f q u H x ≐ index f q u H y :=
+  congrAp2 (Search.muF (indexBody f)) (.eqRefl (firstReturn f q u H))
+    (congrPairT (.eqRefl _) (congrPairT (.eqRefl H) h))
+
 private theorem index_body_at (f : PTm 2) (q u H x j : PTm n) :
     Γ ⊢[PRAAx] inst2 (indexBody f) j (indexData q u H x) ≐
       monus one (eqb (inst2 f (representative q u x j) H) one) := by
