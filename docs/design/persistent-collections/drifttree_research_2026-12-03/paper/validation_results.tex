@@ -1,0 +1,59 @@
+All eight test groups passed in the recorded run. They include 1,280
+updates drawn from arbitrary retained parents, 360 min/max-and-merge
+scenarios with all three conflict policies, and 150 batch-selection
+scenarios. The small-boundary suite exhausts every interval at lengths
+zero through nine; each operation is checked against explicit exact values.
+The retained report records the command output and runtime, but elapsed
+time is not used as a complexity claim.
+
+The experiment script produces 32 deterministic work-count records at
+$n=1,024$, $4,096$, $16,384$, and $65,536$. It builds an irregular common
+array and independently reconstructs an affine-related array from explicit
+values. Construction is outside the measured comparison. The complete
+CSV and JSON tables are included.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+Operation & $n=1,024$ & $n=65,536$\\
+\midrule
+Compare independent affine reconstruction ($k=0$) & 2 & 2\\
+Compare one affine interval edit ($k=4$) & 82 & 130\\
+Compare after 64 canceled range edits ($k=0$) & 2 & 2\\
+Blend arrays with four curvature events & 82 & 130\\
+Minimum with one global trend crossing & 78 & 120\\
+Batch selection with 64 source switches & 2,393 & 4,739\\
+\bottomrule
+\end{tabularx}
+\caption{Inspected source nodes, counted separately for each operation.
+A paired-root comparison counts two inspections, explaining the value 2.
+The full leaf-scan comparator reads $2n$ input entries for a pair query.
+These are distinct structural units, not elapsed-time ratios.}
+\label{tab:experiments}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{../figures/work_counts.pdf}
+\caption{Reproducible structural probes. The scan line denotes input-entry
+reads; DriftTree lines denote inspected source nodes. The plot illustrates
+the mechanisms proved in the paper and is not a benchmark of Durable7 or
+an asymptotic proof from measurements.}
+\label{fig:work}
+\end{figure}
+
+An interval trend may change a linear number of values while creating only
+four curvature disagreements. Figure~\ref{fig:example} illustrates the
+exact boundary effect on an irregular array. The benchmark uses the same
+principle at larger sizes, and checks the full numerical output after
+capturing each operation's counters.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.95\textwidth]{../figures/curvature_example.pdf}
+\caption{A worked example with 96 coordinates and the trend $2i-67$ added
+on $[24,72)$. The two dense signals have curvature disagreements only at
+24, 25, 72, and 73. No approximate smoothness criterion is used.}
+\label{fig:example}
+\end{figure}

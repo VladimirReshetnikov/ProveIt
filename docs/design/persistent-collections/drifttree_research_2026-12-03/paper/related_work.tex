@@ -1,0 +1,124 @@
+\section{Related work and the scope of the contribution}
+\label{sec:related}
+
+\paragraph{Scope of the review.}
+The review examined the Durable7 repository and the ProveIt design catalog at
+the snapshots recorded in the bibliography~\cite{durable7,proveit}. It then
+examined the closest numerical-array manuscripts and selected implementation
+paths, together with primary literature on canonical sharing, persistent
+merging, numerical decision diagrams, and dynamic strings. The accompanying
+\texttt{SOURCES.md} distinguishes full retrieved documents, relevant sections,
+catalog descriptions, and partial code inspection. This is a targeted review;
+it does not establish historical priority or certify all claims in the supplied
+repositories. None of the bounds proved here depends on a recent conjectural
+matrix-multiplication or counting result.
+
+\paragraph{Canonical sharing and difference-sensitive merging.}
+Hash-consing, unique identifiers, and replacing structural equality by physical
+equality are established techniques. Filli\^atre and Conchon give a systematic
+implementation with smart constructors and maximal sharing~\cite{filliatre2006}.
+DriftTree uses this machinery directly: the mathematical content of a
+curvature node determines its identifier within one arena. Exact key comparison,
+rather than the absence of hash collisions, supplies correctness. Consequently,
+the ability to recognize independently rebuilt equal subtrees is not itself a
+new contribution.
+
+Liljenzin's confluently persistent sets and maps combine canonical treaps,
+hash-consing, skipping equal subtrees, and conflict-detecting
+melds~\cite{liljenzin2013}. Thus neither persistence with canonical merging nor
+the familiar entropy-shaped cost of visiting a sparse difference frontier
+originates here. DriftTree changes what is compared: a discrepancy is a
+different second difference, not necessarily a changed array value. A single
+such event can affect a long suffix of values. The comparison certificate
+retains the incoming value and slope differences, so a shared curvature
+subtree supplies useful numerical information even when no corresponding
+array entry is equal.
+
+\paragraph{Arithmetic decision diagrams.}
+Edge-valued binary decision diagrams already provide canonical representations
+of integer-valued functions and exploit additive structure~\cite{lai1996}.
+Affine algebraic decision diagrams additionally exploit multiplicative and
+additive relationships through normalized affine
+representations~\cite{sanner2005}. Binary moment diagrams represent arithmetic
+functions through a moment decomposition rather than direct value
+decomposition~\cite{bryant1995}. These are substantial predecessors: canonical
+arithmetic representations, offset normalization, and algebraically informed
+sharing are not inventions of this paper.
+
+DriftTree fixes a one-dimensional coordinate order and stores adjacent second
+differences. Its relevant equivalence is addition of a function affine in that
+\emph{coordinate}, even when the common array is irregular. The contribution
+is the operation contract and its analysis under this equivalence: local range
+edits, comparison by current curvature disagreements, exact numerical
+statistics, and compilation of selections back into the same representation.
+We do not assert a lower bound against all decision-diagram algorithms.
+In particular, symbolic arithmetic representations may compress the polynomial
+examples used in Section~\ref{sec:separation} by other means.
+
+\paragraph{Dynamic strings and general sequences.}
+Gawrychowski et al. maintain dynamic string collections with efficient split,
+concatenation, comparison, and longest-common-prefix
+operations~\cite{gawrychowski2018}. Hinze and Paterson's measured finger trees
+provide a persistent sequence interface with efficient endpoint operations,
+splitting, and concatenation~\cite{hinze2006}. These results show why fast
+equality, persistence, or sequence editing alone would be an inadequate novelty
+claim. DriftTree instead supplies numerical operations on a fixed aligned
+axis. It does not inherit general concatenation, coordinate insertion, or
+offset-copy bounds from those structures, and it makes no improvement claim
+for their full interfaces.
+
+\paragraph{Durable7.}
+The selected Durable7 sources include the Python range-update sequence and
+run-delta vector, alongside their documentation~\cite{durable7}. The former
+provides persistent lazy range operations; the latter emphasizes exact dirty
+runs relative to a retained checkpoint. These capabilities are useful baselines
+for numerical versions and change reporting. Their inspected interfaces do
+not state DriftTree's bound in the number of current curvature disagreements
+between arbitrary arrays. The present separation concerns the explicitly
+specified value-tree and first-difference traversals, not every possible
+augmentation of Durable7. The reference experiments count structural work;
+they do not establish faster production execution than its implementations.
+
+\paragraph{AffineMerge: the axis of the affine action.}
+AffineMerge stores an affine function of a fixed reference array's
+\emph{values} on each positional region, augmented by exceptional reference
+values~\cite{affinemerge}. Its closure under three-way merging is a close
+conceptual predecessor to compiling an equality-guarded selection into a
+compact editable result. DriftTree stores a different invariant: two arrays
+may share all curvature while differing by $\alpha i+\beta$, with no affine
+relationship between their values. Proposition~\ref{prop:valuedesc} isolates
+this distinction quantitatively for the stated descriptor model. The advantage
+is reciprocal rather than universal. A global value scaling can be compact
+in AffineMerge while changing every curvature of a DriftTree array; a global
+positional trend changes only DriftTree's two initial conditions.
+
+\paragraph{BoundaryPatch and CDFMerge.}
+BoundaryPatch combines persistent paint, restore, and aligned copy with exact
+dirty-run information against one fixed reference~\cite{boundarypatch}.
+Its reference-conditioned templates can represent many dirty runs without
+creating a record for each one during an edit. DriftTree compares arbitrary
+represented inputs and measures their affine numerical drift; it does not
+maintain BoundaryPatch's reference mismatch index after every update. Which
+interface is preferable depends on the application's edits and queries.
+
+The ProveIt catalog describes CDFMerge as constructing Wasserstein medians
+and other consensus distributions from persistent inputs with a
+small-edit relationship~\cite{cdfmerge,proveit}. This is relevant prior work
+for compact pointwise selection. Our comparison with CDFMerge is based on
+that catalog description, not a complete audit of its manuscript or code.
+DriftTree's theorem concerns arbitrary aligned numerical arrays, current
+curvature agreement, and unrestricted construction histories within one
+canonical arena; it does not claim to improve the distribution-specific
+interface of CDFMerge.
+
+\paragraph{What is proposed here.}
+The proposed contribution is a synthesis with proved, parameter-sensitive
+bounds: adjacent curvature as the canonical shared object; exact affine-drift
+certificates independent of edit history; and batched reconstruction of blends,
+selectors, and merges with no expression-depth penalty. Existing techniques
+supply persistence, interning, sparse-frontier traversal, and much of the
+algebraic intuition. The specific improvements proved in this paper are the
+separations of Section~\ref{sec:separation} and the operation theorems under
+the stated scalar model. They do not establish universal optimality, a new
+lower bound for the whole interface, or priority over every unpublished or
+uninspected design.

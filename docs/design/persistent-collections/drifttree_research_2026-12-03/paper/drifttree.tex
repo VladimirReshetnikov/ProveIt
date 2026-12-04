@@ -1,0 +1,971 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,array}
+\usepackage{graphicx,xcolor,microtype,enumitem,fancyhdr,listings}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=teal!65!black,citecolor=teal!65!black,urlcolor=teal!65!black,breaklinks=true]{hyperref}
+\hypersetup{pdftitle={DriftTree: Exact Persistent Arrays with Curvature-Sensitive Comparison, Blending, and Selection},pdfsubject={Research construction, proofs, and executable reference implementation},pdfkeywords={persistent arrays, finite differences, canonical interning, three-way merge, exact numerical comparison}}
+\definecolor{ink}{HTML}{19384A}
+\definecolor{accent}{HTML}{006D77}
+\definecolor{light}{HTML}{F1F6F7}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=2pt,topsep=4pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}DriftTree}
+\fancyhead[R]{\small Exact persistent numerical arrays}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\D}{\mathcal D}
+\newcommand{\F}{F_n}
+\newcommand{\G}{G_n}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\curv}{\operatorname{curv}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Merge}{\operatorname{Merge}}
+\newcommand{\Sel}{\operatorname{Select}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\sq}{\operatorname{sq}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,frame=single,framerule=.3pt,rulecolor=\color{accent},backgroundcolor=\color{light},breaklines=true,showstringspaces=false}
+\title{\vspace{-1.0cm}\color{ink}\textbf{DriftTree}\\[5pt]\Large Exact Persistent Arrays with Curvature-Sensitive\\Comparison, Blending, and Selection}
+\author{Research manuscript prepared for Vladimir Reshetnikov}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+We propose a fully persistent numerical array whose cross-version operations
+are sensitive to the final values' discrete curvature, independently of edit
+history. An array is represented by its initial value, initial slope, and an
+exactly interned fixed-shape tree of second differences. If two length-$n$
+arrays disagree at $k$ curvature coordinates, their complete affine-drift
+certificate, exact Hamming distance, $L_1$ distance, squared $L_2$ distance,
+and inner product require
+$O(1+k\log(1+n/k))$ structural work, with constant cost when $k=0$.
+The same bound constructs a barycentric blend. Pointwise minimum, maximum,
+and a standard conflict-detecting three-way merge produce ordinary editable
+versions in $O(1+(k+1)\log(1+n/(k+1)))$ structural work. The nonlinear
+operations use a batch assembly lemma that repairs only two curvature
+coordinates per change of source.
+Whole-array addition of an affine function of the index takes constant
+time; range trend additions, affine painting, and aligned copying take
+logarithmic structural work. Queries that traverse existing nodes are
+deterministic. Construction uses exact collision-resolving interning, with
+expected amortized time under a constant-expected-cost dictionary model.
+The contribution is the specific array interface, curvature parameter,
+summary algebra, and selector construction. Canonical decision diagrams,
+hash-consing, finite differences, and difference-sensitive persistent maps
+are established ingredients. We prove representation-specific separations,
+provide a tested reference implementation, and make no universal optimality
+or established-priority claim.
+\end{abstract}
+
+\section{The problem and the proposed improvement}
+
+Many numerical histories contain dense changes with simple structure.
+A calibration correction adds an offset or ramp to millions of measurements.
+A forecast revision changes a few time windows. A simulation branch applies
+one trend to a spatial profile. Every value may change, although the
+difference between versions has a short description. Persistence preserves
+the old versions, but persistence by itself does not make these numerical
+relationships inexpensive to discover.
+
+DriftTree stores an array in coordinates adapted to that relationship.
+For $i\ge2$, its curvature coordinate is
+\[
+  e_i=x_i-2x_{i-1}+x_{i-2}.
+\]
+Adding $\alpha+\beta i$ to every $x_i$ leaves every $e_i$ unchanged.
+Adding that trend on an interval changes at most four curvature coordinates.
+Canonical interning makes equal curvature blocks have identical references,
+even when different branches constructed them independently.
+
+The resulting advantage has two parts. First, the cost of finding the
+difference depends on the number of curvature disagreements, not on the
+number of changed values, the number of old updates, or the availability of
+a common ancestor. Second, a short affine description of a difference is
+enough to compile several nonlinear operations back into the same array
+representation. The result does not accumulate an expression graph whose
+evaluation cost grows with the number of prior merges.
+
+\subsection{A concrete separation}
+
+Take $A_i=i^2$ and $B_i=i^2+i+1$. All $n$ values differ, and their first
+differences disagree at all $n-1$ internal positions. Nevertheless, their
+second differences are equal. DriftTree obtains the entire difference
+$B_i-A_i=i+1$, and its Hamming and norm summaries, in constant time after
+the arrays have been built in the same arena. A conventional canonical
+value-tree comparison that can prune only equal corresponding subtrees
+visits $\Theta(n)$ leaves on this example. Section~\ref{sec:separation}
+states precisely what this comparison does and does not establish.
+
+\subsection{What is new in this proposal}
+
+The proposed contribution is an integration: canonical \emph{curvature}
+blocks, a constant-size integration-and-moments summary, exact numerical
+comparison over the resulting affine spans, and a batch selector that
+reuses those blocks after nonlinear decisions. The selection and blending
+theorems are central; constant-time equality of canonical objects alone
+would not be a new result. The construction is unconditional in its stated
+computational model and imports no conjectured matrix-multiplication bound.
+
+\section{Interface, parameters, and computational model}
+\label{sec:model}
+
+All arrays in one arena have a fixed length $n$ and the same coordinate
+axis $\{0,\ldots,n-1\}$. A version is immutable. An update may start from
+any retained version; copying, blending, and selection may use unrelated
+versions in the arena. Intervals are half open. In particular, copying
+$[l,r)$ means copying to \emph{the same coordinates}. Variable-length
+concatenation, insertion, and differently offset copying are not part of
+this interface.
+
+Define
+\begin{equation}
+ F_n(k)=\begin{cases}
+ 1,&k=0,\\
+ 1+k\log_2(1+n/k),&k>0,
+ \end{cases}
+ \qquad
+ G_n(k)=1+(k+1)\log_2\!\left(1+\frac{n}{k+1}\right).
+ \label{eq:frontier}
+\end{equation}
+For two arrays let
+\[
+ k(A,B)=\bigl|\{i:2\le i<n,\ e_i^A\ne e_i^B\}\bigr|.
+\]
+For a fixed number of arrays $X^1,\ldots,X^m$, use
+\[
+ K=\left|\bigcup_{j=2}^m\{i:e_i^{X^j}\ne e_i^{X^1}\}\right|.
+\]
+This union count is at most $\max(0,n-2)$. The designated first array is an operand,
+not a required historical ancestor.
+
+\paragraph{Arithmetic.}
+The exact scalar domain may be $\Z$, or $\Q$ for rational interpolation.
+Structural bounds count arithmetic on a constant number of scalars and
+indices as unit cost. Order-based operations additionally use exact floor
+division and divisibility tests. A machine-word interpretation requires all
+values, cached moments, and intermediate results to fit in $O(1)$ words,
+with exact division available. Arbitrary-precision implementations remain
+exact but incur their actual arithmetic and hashing costs. In a bare
+ordered-field model without floor, locating a sign crossing by binary
+search adds $O(\log(n+1))$ work per affine span.
+
+\paragraph{Interning.}
+A constructor looks up its full exact key in a shared canonical table.
+Hash collisions are resolved by key equality. No probabilistic fingerprint
+is accepted as a proof of equality. We first bound tree visits and dictionary
+calls. A randomized dynamic dictionary with expected amortized constant
+lookup/insertion gives the corresponding expected amortized construction
+time. An ordered dictionary instead adds $O(\log(M+2))$ per call, where
+$M$ is the number of interned nodes. Read-only comparisons need no dictionary
+operations and retain deterministic worst-case bounds. A normal resizing
+hash table does not justify a worst-case construction claim.
+
+\paragraph{Independent construction.}
+Independently imported data are canonical only after construction in the
+\emph{same} arena. Importing $n$ explicit values costs $O(n)$ arithmetic
+work and dictionary calls. Two separate arenas cannot compare their local
+node IDs as a semantic equality test. Their contents must first be imported
+into one arena, or compared by a different cross-arena procedure.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.27\textwidth}@{}}
+\toprule
+Operation & Structural work / dictionary calls\\
+\midrule
+Build from $n$ explicit values & $O(n)$ / $O(n)$\\
+Fork; whole-array trend addition & $O(1)$ / none\\
+Exact equality; equality modulo an index-affine trend & $O(1)$ / none\\
+Point read; range sum or sum of squares & $O(\log(n+1))$ / none\\
+Whole-array sum or sum of squares & $O(1)$ / none\\
+Range trend addition; point assignment; affine painting & $O(\log(n+1))$ / same\\
+Aligned range copy from another version & $O(\log(n+1))$ / same\\
+Affine-drift certificate and pair statistics & $O(F_n(k))$ / none\\
+Barycentric blend, or $L+R-B$ & $O(F_n(K))$ / same\\
+Pointwise min/max, fixed-arity selector, three-way merge & $O(G_n(K))$ / same\\
+Enumerate all $n$ represented values & $O(n)$ / none\\
+\bottomrule
+\end{tabularx}
+\caption{Bounds for a fixed number of operands. A whole-array affine paint
+or copy has a constant-time special case. ``Same'' means an upper bound of
+the same order; many calls find already interned nodes.}
+\label{tab:bounds}
+\end{table}
+
+\section{Canonical curvature and exact summaries}
+\label{sec:representation}
+
+For $n\ge2$, put $a=x_0$ and $v=x_1-x_0$. Define $e_0=e_1=0$ and the
+remaining $e_i$ by second differences. With $N$ the least power of two at
+least $\max(1,n)$, also set $e_i=0$ for $n\le i<N$. Store the $N$ curvature
+cells in a complete binary tree. A leaf's key is its scalar; an internal
+node's key is its height and the exact IDs of its two children. Nodes are
+immutable. Their summaries are deterministic functions of these keys and
+need not be included separately in the key.
+
+The version is $(n,a,v,R)$, where $R$ is the root. For $n=0$, normalize
+$a=v=0$; for $n=1$, normalize $v=0$. The zero root is shared. The padding
+and these normalizations are part of the representation invariant.
+
+\begin{lemma}[Reconstruction and canonicality]
+\label{lem:canonical}
+For $0\le j<n$,
+\begin{equation}
+ x_j=a+jv+\sum_{i=2}^{j}(j-i+1)e_i.
+ \label{eq:reconstruction}
+\end{equation}
+Within one arena, equal-shaped curvature blocks have the same ID if and
+only if all their cells are equal. Consequently, two versions are equal
+if and only if their normalized headers and roots agree. For $n\ge2$,
+their roots agree if and only if their difference is affine in the index.
+\end{lemma}
+\begin{proof}
+The first difference of the right side of
+\eqref{eq:reconstruction} is $v+\sum_{i=2}^j e_i$, and its second difference
+is $e_j$; the first two values are $a$ and $a+v$. This proves reconstruction
+and uniqueness. Exact interning proves the block assertion by induction on
+height: leaf equality is scalar equality, and an internal key is equal
+exactly when both child blocks are equal. Taking differences in
+\eqref{eq:reconstruction} proves the affine characterization.
+\end{proof}
+
+The arena may add canonical nodes while published versions remain immutable.
+This shared representation service is compatible with branching persistence.
+No argument charges rebuilding to an update that might later be replayed
+from an old version.
+
+\subsection{A constant-size summary for integrated curvature}
+
+For a block $c_0,\ldots,c_{m-1}$ in its \emph{local} coordinates, define
+\[
+ C_j=\sum_{i=0}^{j}(j-i+1)c_i,
+\]
+and store the six quantities
+\[
+ (m,R,T,U,V,W)=\left(m,\sum_i c_i,C_{m-1},\sum_j C_j,
+             \sum_j(j+1)C_j,\sum_j C_j^2\right).
+\]
+For the empty block all entries are zero. For a leaf of value $c$, the
+non-length entries are $(c,c,c,c,c^2)$. Local coordinates are essential:
+the same canonical block can occur at different absolute positions.
+
+Interpret incoming state $(p,s)$ as the value and slope immediately before
+a block. On each curvature cell, update $s\leftarrow s+c$ and
+$p\leftarrow p+s$, then emit $p$. The $j$th emitted value is
+$p+(j+1)s+C_j$. Thus the block transforms the state to
+\begin{equation}
+ (p+ms+T,\ s+R),
+ \label{eq:state}
+\end{equation}
+and its sum and squared sum are
+\begin{align}
+ S(p,s)&=mp+S_1(m)s+U,\label{eq:sum}\\
+ Q(p,s)&=mp^2+2S_1(m)ps+S_2(m)s^2+2pU+2sV+W,
+ \label{eq:squares}
+\end{align}
+where $S_1(m)=m(m+1)/2$ and $S_2(m)=m(m+1)(2m+1)/6$.
+The initial state for a complete array is $(a-v,v)$.
+
+\begin{lemma}[Summary composition]
+\label{lem:summary}
+Let left and right blocks have lengths $m,t$ and subscripts $L,R$.
+Their concatenation has length $m+t$ and
+\begin{align*}
+ R'&=R_L+R_R,\\
+ T'&=T_L+tR_L+T_R,\\
+ U'&=U_L+tT_L+S_1(t)R_L+U_R,\\
+ V'&=V_L+(mt+S_1(t))T_L+(mS_1(t)+S_2(t))R_L+mU_R+V_R,\\
+ W'&=W_L+tT_L^2+2S_1(t)T_LR_L+S_2(t)R_L^2
+       +2T_LU_R+2R_LV_R+W_R.
+\end{align*}
+These formulas take constant arithmetic work and define an associative
+summary operation.
+\end{lemma}
+\begin{proof}
+On right-block position $j$, with $h=j+1$, the integrated curvature of the
+concatenation is $T_L+hR_L+C_j^R$. Summing this expression, multiplying it
+by $m+h$, and squaring it gives the displayed formulas. The formulas
+summarize the underlying concatenated sequence, so their composition is
+associative.
+\end{proof}
+
+An interval decomposes into $O(\log(n+1))$ complete blocks; combine them
+in order. A prefix summary also gives the incoming state for any interval.
+Equations~\eqref{eq:state}--\eqref{eq:squares} prove the logarithmic point,
+range-sum, and range-squared-sum bounds.
+
+For whole-array aggregates, the root includes a zero-curvature tail of
+length $N-n$. This tail continues the last value at the last slope. Its
+sum and squared sum are arithmetic-progression formulas and can be
+subtracted in constant time. More explicitly, if the root has entries
+$R,T$ and $n>0$, the value at $n-1$ is
+\[
+ a+(n-1)v+(n-N)R+T,
+\]
+and the tail slope is $v+R$. This avoids a hidden logarithmic prefix query
+when $n$ is not a power of two.
+
+\section{Updates affect boundaries}
+\label{sec:updates}
+
+\subsection{Range trend addition}
+
+Let $g_i=(\alpha+\beta i)\mathbf 1_{l\le i<r}$. For every curvature
+coordinate,
+\begin{equation}
+ e_i'=e_i+g_i-2g_{i-1}+g_{i-2}.
+ \label{eq:rangeadd}
+\end{equation}
+The added expression vanishes when all three indices are inside the
+interval or all are outside it. Therefore only
+\[
+ \{l,l+1,r,r+1\}\cap\{2,\ldots,n-1\}
+\]
+need consideration. Deduplicate this set, which matters for intervals of
+length one. Set $a'=a+g_0$ and, when $n\ge2$,
+$v'=v+g_1-g_0$. A batch of at most four point changes creates
+$O(\log(n+1))$ tree nodes. For $[l,r)=[0,n)$ no stored curvature changes;
+only the header changes, giving constant-time whole-array trend addition.
+
+\subsection{Aligned copy and affine painting}
+
+To copy source $Y$ into $X$ on $[l,r)$, let
+\[
+ Z_i=\begin{cases}Y_i,&l\le i<r,\\X_i,&\text{otherwise.}\end{cases}
+\]
+For $l+2\le i<r$, the three source coordinates in $e_i^Z$ all belong to
+$Y$, so its curvature is copied directly from $Y$. Outside the interval,
+curvature is copied from $X$ except at the same four possible boundary
+positions as above. Recompute those positions from $Z_i-2Z_{i-1}+Z_{i-2}$,
+and recompute $a',v'$ from $Z_0,Z_1$. A constant number of point reads,
+one aligned tree-range splice, and a constant number of repairs take
+$O(\log(n+1))$ structural work. The full-range special case returns $Y$.
+
+An affine paint $Z_i=\alpha+\beta i$ on $[l,r)$ uses a source with zero
+curvature and header $(\alpha,\beta)$. Point assignment is a paint on one
+coordinate. A full affine paint returns a new header with the zero root.
+No interior traversal proportional to the painted or copied length occurs.
+
+\begin{theorem}[Persistent update interface]
+\label{thm:updates}
+Each range trend addition, aligned copy, affine paint, or point assignment
+uses $O(\log(n+1))$ structural work, exact interning calls, and additional
+nodes. All old versions remain valid. Forks and whole-array trend additions
+take constant time and allocate only a version header.
+\end{theorem}
+\begin{proof}
+The formulas establish correctness. An aligned binary-tree range splice
+descends only along its two boundary paths, reusing fully contained nodes.
+A fixed number of point repairs has a fixed number of root-to-leaf paths.
+Each visited internal node has a constant-size summary and one canonical
+constructor call. Only newly constructed nodes and the new version header
+are written.
+\end{proof}
+
+Notice the operation is addition of a trend in the \emph{coordinate},
+$x_i\leftarrow x_i+\alpha+\beta i$. Arbitrary multiplication of all
+values, $x_i\leftarrow c x_i$, changes every nonzero curvature and is not
+claimed to have the same cost.
+
+\section{A semantic comparison frontier}
+\label{sec:comparison}
+
+\begin{lemma}[Marked-path bound]
+\label{lem:frontier}
+In a complete binary tree with $N<2\max(1,n)$ leaves, the union of paths
+from the root to $k>0$ marked leaves has
+$O(1+k\log(1+n/k))$ nodes. Including the unmarked siblings of visited
+nodes changes this by a constant factor.
+\end{lemma}
+\begin{proof}
+At depth $d$ at most $\min(2^d,k)$ nodes contain marks. Sum this bound
+over all depths. Above depth $\floor{\log_2 k}$ the geometric sum is
+$O(k)$; below it there are $O(1+\log(N/k))$ levels, each contributing
+at most $k$. The root-only case is handled separately.
+\end{proof}
+
+To compare curvature roots $R_A,R_B$, stop immediately whenever their IDs
+agree. At an unequal leaf emit $(i,e_i^B-e_i^A)$. At an unequal internal
+pair, visit both corresponding children in coordinate order.
+
+\begin{minipage}{\textwidth}
+\begin{lstlisting}[caption={Exact curvature comparison; no content hash is used as equality evidence.}]
+events(A, B, interval):
+    if A.id == B.id: return
+    if interval is a leaf:
+        emit(interval.index, B.value - A.value)
+    else:
+        events(A.left,  B.left,  interval.left)
+        events(A.right, B.right, interval.right)
+\end{lstlisting}
+\end{minipage}
+
+Every unequal visited node contains a genuinely unequal curvature leaf,
+by canonicality. Lemma~\ref{lem:frontier} therefore bounds this traversal
+by $O(F_n(k))$. This implication is semantic: equal final contents have
+equal IDs regardless of how those contents were constructed.
+
+Let the emitted positions be $t_1<\cdots<t_k$ with differences $d_j$.
+Initially the numerical difference is
+\[
+ z_i=B_i-A_i=\alpha+\beta i,\qquad
+ \alpha=a_B-a_A,\quad\beta=v_B-v_A.
+\]
+At event $(t,d)$ update the current line by
+\begin{equation}
+ \beta\leftarrow\beta+d,\qquad
+ \alpha\leftarrow\alpha+d(1-t).
+ \label{eq:event}
+\end{equation}
+The additional term is $d(i-t+1)$ for $i\ge t$, exactly its contribution
+in reconstruction. Emit the current line on each interval before applying
+the next event. This gives at most $k+1$ nonempty affine spans.
+
+\begin{theorem}[Exact drift certificate]
+\label{thm:certificate}
+For any two versions in one arena, a complete piecewise-affine description
+of their difference is constructed in deterministic
+$O(F_n(k(A,B)))$ structural time and $O(k+1)$ output space. When $k=0$,
+one affine formula describes the whole difference in constant time.
+\end{theorem}
+\begin{proof}
+Canonical pruning and Lemma~\ref{lem:frontier} bound the tree traversal.
+Equation~\eqref{eq:event} reconstructs the difference between successive
+events using constant work per event. Neither step reads an edit log or
+performs interning.
+\end{proof}
+
+These are \emph{curvature-event spans}, not necessarily a minimum-size
+piecewise-affine segmentation. In particular, a one-element span admits
+many affine descriptions. They also are not the same as nonzero mismatch
+runs: a difference can be nonzero everywhere and still have $\Theta(n)$
+curvature events.
+
+\begin{corollary}[Piecewise-affine final differences]
+\label{cor:pieces}
+If the final difference has a representation by $r$ nonempty affine
+intervals, allowing discontinuities at their boundaries, then
+$k(A,B)\le\min(n-2,2(r-1))$ for $n\ge2$. Thus the comparison certificate
+costs $O(1+r\log(1+n/r))$, and costs $O(1)$ for a globally affine
+difference. This statement requires no relation between the edit histories.
+\end{corollary}
+\begin{proof}
+Within a region, any triple entirely contained in the region has zero
+second difference. Only the first two curvature positions at each region
+boundary can be nonzero. Apply Theorem~\ref{thm:certificate}.
+\end{proof}
+
+\subsection{Statistics without expanding the certificate}
+\label{sec:stats}
+
+On a span of length $m$, write $z_{l+t}=c+dt$ for $0\le t<m$.
+The ordinary and squared sums are
+\begin{align}
+ \sum z&=mc+d\frac{m(m-1)}2,\\
+ \sum z^2&=mc^2+cd\,m(m-1)+d^2\frac{m(m-1)(2m-1)}6.
+ \label{eq:span-squares}
+\end{align}
+If $d=0$, either all values vanish or none do. If $d\ne0$, a zero exists
+exactly when $-c/d$ is an integer in $[0,m)$. This determines the Hamming
+contribution. A nonconstant affine function has at most one sign crossing;
+floor division locates it, and splitting there gives $\sum|z|$ using the
+ordinary-sum formula. The maximum absolute value is attained at an endpoint.
+The same calculation yields counts of negative, zero, and positive values,
+and hence coordinatewise dominance.
+
+Since each array caches its squared norm, polarization gives
+\begin{equation}
+ \langle A,B\rangle=
+ \frac{\|A\|_2^2+\|B\|_2^2-\|A-B\|_2^2}{2}.
+ \label{eq:polarization}
+\end{equation}
+There is no scan of an irregular common component. Covariance follows
+using the cached sums. A Euclidean norm can be reported by its exact squared
+value; an irrational square root need not be rounded.
+
+\begin{corollary}[Pair statistics]
+\label{cor:stats}
+Exact Hamming distance, $L_1$, squared $L_2$, $L_\infty$, sign counts,
+dominance, and the inner product take $O(F_n(k))$ structural time in the
+arithmetic model of Section~\ref{sec:model}.
+\end{corollary}
+
+After a certificate is built, prefix totals over its spans give a reusable
+$O(k+1)$-space comparison view. A binary search for the containing span
+plus its partial-span formula answers mismatch-rank, range $L_1$, and range
+squared-distance queries in $O(\log(k+2))$. Mismatch selection similarly
+finds a span by cumulative mismatch count and skips its possible single
+zero. These optional indexed-view routines need no access to the original
+arrays; the supplied core focuses on certificate construction and whole-pair
+statistics.
+
+\section{Blending without expanding a common component}
+\label{sec:blend}
+
+A useful operation is $Z=(1-\lambda)A+\lambda B$, for an exact scalar
+$\lambda$. Blend the two initial values and slopes. Recursively blend
+curvature nodes, but when their IDs agree, return that same node.
+This shortcut is valid because $(1-\lambda)e+\lambda e=e$.
+
+More generally, for a fixed $m$ and weights satisfying
+$\sum_{j=1}^{m}w_j=1$, construct
+\[
+ Z=\sum_{j=1}^{m}w_jX^j.
+\]
+At a node where all operands have the same ID, reuse it. At an unequal
+leaf, form the scalar combination. At remaining internal nodes, recurse
+and intern the pair of results.
+
+\begin{theorem}[Barycentric assembly]
+\label{thm:blend}
+A fixed-arity affine combination whose coefficients sum to one takes
+$O(F_n(K))$ structural work and exact dictionary calls, and creates at
+most that many nodes. It returns an ordinary DriftTree version. In
+particular, interpolation and additive reconciliation $L+R-B$ satisfy
+this bound; they take constant structural time when $K=0$.
+\end{theorem}
+\begin{proof}
+Second differences are linear. At a common curvature block, the weights'
+sum makes the output equal to that same block. Every other visited node
+contains a position in the union defining $K$. Lemma~\ref{lem:frontier}
+bounds the recursion, while canonical constructors restore the invariant.
+The output header follows by linearity.
+\end{proof}
+
+The coefficient-sum condition is substantive. Applying this argument to
+$A+B$ would be wrong: equal input curvature becomes twice that curvature,
+not the same subtree. Additive reconciliation also has different semantics
+from conflict-detecting merge; it deliberately adds both changes, including
+overlapping ones.
+
+\section{A batch selector that remains an editable array}
+\label{sec:selector}
+
+Suppose a sorted, coalesced interval partition of $[0,n)$ specifies one
+source among a fixed set of versions on each interval. Let $q$ count changes
+of source between adjacent intervals. An uncoalesced input list additionally
+costs time linear in its supplied length to read and coalesce.
+We need to construct the selected array without making $q$ independent
+logarithmic copy calls.
+
+\begin{lemma}[Sorted multipoint evaluation]
+\label{lem:multipoint}
+For $s$ distinct, sorted requested coordinates in one version, their values can be
+obtained in $O(F_n(s))$ structural time and $O(s)$ output space.
+\end{lemma}
+\begin{proof}
+Traverse paths to the requested leaves in order. An unvisited complete
+block updates the running integration state using
+\eqref{eq:state} in constant time. A requested leaf emits the resulting
+value. The visited paths and their skipped siblings are bounded by
+Lemma~\ref{lem:frontier}. Arbitrary duplicate requests add their input-reading
+and coalescing cost. No independent
+root-to-leaf search is performed per request.
+\end{proof}
+
+\begin{lemma}[Boundary batch assembly]
+\label{lem:batch}
+An aligned selection from a fixed number of source versions with $q$
+source switches can be compiled into a canonical DriftTree version using
+$O(F_n(q))$ structural work and dictionary calls. If $q=0$, the selected
+source is returned immediately.
+\end{lemma}
+\begin{proof}
+Let $Z_i=X_i^{\sigma(i)}$ be the selected value. If
+$\sigma(i)=\sigma(i-1)=\sigma(i-2)$, its curvature equals the corresponding
+source curvature. A switch at $b$ can therefore require repairs only at
+$b$ and $b+1$. Clip to $2\le i<n$, deduplicate, and collect the at most
+constant number of neighboring values needed for each repair. Include
+the values needed for the output's initial value and slope.
+
+These requests are sorted and are distributed among a fixed number of
+sources. Lemma~\ref{lem:multipoint} obtains all of them within the claimed
+bound. The headers and repair values are now known exactly.
+
+Traverse the source trees together. If a node's interval lies in one
+source-label region and contains no repair coordinate, reuse the chosen
+source node. If it is a repair leaf, intern the precomputed curvature.
+Otherwise descend into its children and intern their result. The descent
+is confined to paths to $O(q)$ switches and repair coordinates. Ordered
+event cursors or precomputed interval endpoints avoid a binary search at
+every visited node. Lemma~\ref{lem:frontier} bounds the work and allocation.
+The same construction preserves the zero-curvature padding.
+\end{proof}
+
+The multipoint stage and the batch assembly stage both matter. Using
+$q$ separate point reads or $q$ separate copy operations would establish
+only $O(q\log(n+1))$, losing the sharper bound when $q$ grows.
+
+\subsection{Pointwise minimum, maximum, and fixed selectors}
+
+On each span of an affine-drift certificate, the sign of $B_i-A_i$
+switches at most once. It follows that the pointwise minimum or maximum
+can choose one input on only $O(k+1)$ intervals. Determine those intervals
+with exact floor division, then apply Lemma~\ref{lem:batch}.
+
+\begin{theorem}[Pointwise selection]
+\label{thm:selection}
+Pointwise minimum and maximum of two versions can be constructed in
+$O(G_n(k(A,B)))$ structural work and dictionary calls. More generally,
+consider a fixed number of operands and a fixed rule that chooses one
+operand based only on their pairwise order and equality outcomes.
+Its pointwise result can be constructed in $O(G_n(K))$ structural work
+and dictionary calls.
+\end{theorem}
+\begin{proof}
+Refine at the union of their curvature disagreements relative to one
+operand. On each of at most $K+1$ spans, every pairwise difference is
+affine. Each nonconstant comparison has at most one sign crossing and one
+integer equality point; an identically zero comparison stays constant.
+With a fixed number of comparisons, there are only constantly many
+subintervals on which the complete comparison outcomes are fixed. The
+selector is constant on each such subinterval. Thus it creates
+$q=O(K+1)$ source switches. Certificate construction and batch assembly
+cost $O(F_n(K)+F_n(q))=O(G_n(K))$.
+\end{proof}
+
+This includes a fixed-arity median and selection-based clipping between
+two array-valued bounds. It does not include an arbitrary numerical
+function of all inputs: the result must select an input, or use a separately
+proved closed operation such as the affine blend.
+
+When $k=0$, the pair certificate is constant-time, but minimum and maximum
+may switch source once. Constructing an ordinary output array then needs
+$O(\log(n+1))$ work. If the sign is constant, the chosen source is returned
+in constant time. The distinction explains why the selection bound uses
+$G_n$, rather than incorrectly asserting $F_n$ for every case.
+
+\subsection{Exact three-way merge}
+\label{sec:merge}
+
+Let $B$ be a designated base, and $L,R$ the two inputs. No ancestry check
+is required; the caller specifies the three semantic operands. At each
+coordinate use the established rule
+\begin{equation}
+ \Merge(B,L,R)=
+ \begin{cases}
+ R,&L=B,\\
+ L,&R=B\ \text{or}\ L=R,\\
+ \text{conflict},&\text{otherwise.}
+ \end{cases}
+ \label{eq:merge}
+\end{equation}
+For a total output, the supplied implementation chooses $B$ at conflict
+coordinates by default, with explicit options to choose $L$ or $R$ instead,
+and also returns the exact conflict intervals and count.
+This policy is explicit; conflict reporting is not a claim to resolve the
+meaning of incompatible edits.
+
+On a common affine span, $L-B$, $R-B$, and $L-R$ are affine. Each is
+identically zero or has at most one zero coordinate. Cut at the possible
+integer roots and just after them. The merge's equality outcomes are
+constant on all remaining regions, so a span yields only a constant number
+of source choices and conflict intervals.
+
+\begin{corollary}[Confluent numerical merge]
+\label{cor:merge}
+With $K$ the union of curvature disagreements of $L,R$ from $B$, the
+merged version, exact conflict count, and coalesced conflict intervals
+can be produced in $O(G_n(K))$ structural work and dictionary calls.
+The merged version supports all ordinary operations with their original
+bounds, irrespective of the number or depth of previous merges.
+\end{corollary}
+\begin{proof}
+The root tests give $O(K+1)$ source regions and conflict intervals.
+Sum interval lengths for the count and apply Lemma~\ref{lem:batch}
+for the numerical output. It has the same canonical curvature invariant,
+so Theorem~\ref{thm:updates} applies without reference to its construction.
+\end{proof}
+
+\section{Where the asymptotic improvement is proved}
+\label{sec:separation}
+
+\begin{proposition}[Direct value-tree traversal]
+\label{prop:value}
+Let a comparator traverse corresponding nodes of canonical fixed-shape
+trees of raw values, pruning only when the two represented blocks are
+equal. On $A_i=i^2$, $B_i=i^2+i+1$ it visits $\Theta(n)$ leaves.
+The analogous first-difference traversal also visits $\Theta(n)$ leaves.
+DriftTree constructs the affine-drift certificate and pair statistics in
+$O(1)$ time after initialization.
+\end{proposition}
+\begin{proof}
+Every corresponding value is unequal, so every nonempty corresponding
+raw-value block is unequal. First differences differ by one at every
+internal index. Both traversals must reach their leaves. Second differences
+are equal at every index at least two; the canonical roots are identical.
+Theorems~\ref{thm:certificate} and~\ref{cor:stats} then apply with $k=0$.
+\end{proof}
+
+This is an asymptotic separation for a specified comparison mechanism,
+including an exact canonical implementation. It is not an information
+theoretic lower bound for every data structure capable of storing the arrays.
+An implementation with an additional trend-aware summary or symbolic
+representation may detect the same relationship.
+
+\begin{proposition}[Affine-in-value descriptors]
+\label{prop:valuedesc}
+Fix reference values $A_i=i^2$, $0\le i<n$. Suppose a representation of
+$B_i=i^2+i+1$ uses $P$ positional intervals. On each interval it represents
+ordinary coordinates as $cA_i+d$, with exceptional reference values stored
+individually. If $E$ is the total number of exceptional reference-value
+entries, then $2P+E\ge n$.
+\end{proposition}
+\begin{proof}
+On ordinary coordinates, equality requires
+$(c-1)i^2-i+(d-1)=0$. This nonzero polynomial has at most two roots, so
+each interval accounts for at most two ordinary coordinates. Reference
+values $i^2$ are all distinct for $i\ge0$, so each exception entry accounts
+for at most one remaining coordinate. Sum these contributions.
+\end{proof}
+
+The proposition applies to the basic descriptor form used by
+AffineMerge~\cite{affinemerge}. It demonstrates that affine-in-index drift
+and affine-in-value transformations capture different structure. It does
+not make DriftTree universally superior: multiplying an irregular array
+by two is cheap in a value-affine representation and can make DriftTree's
+curvature disagreement count linear. Conversely, a common index trend
+can be free in DriftTree while requiring many value-affine descriptors.
+
+\paragraph{Dense worst case.}
+If the arrays have unrelated curvatures, $k=\Theta(n)$ and the comparison
+bound becomes $O(n)$. This is appropriate for an exact general comparison;
+the design promises a parameterized improvement, not sublinear processing
+of arbitrary unrelated data. Materializing an $n$-element output still
+costs $\Omega(n)$, even if constructing its persistent representation is
+constant-time.
+
+\paragraph{Tightness of the traversal.}
+Evenly distributed marked leaves force the recursion in
+Lemma~\ref{lem:frontier} to visit
+$\Theta(1+k\log(1+n/k))$ nodes. This is a tight analysis of that traversal.
+It is not a cell-probe lower bound for the ADT: additional promises and
+summaries may lead to other algorithms, and merely emitting $k$ events
+implies only an $\Omega(k)$ output lower bound.
+
+\section{Applications and limits}
+\label{sec:applications}
+
+\paragraph{Calibration and scenario management.}
+A versioned time series may receive a constant correction, a linear drift
+correction, or separate corrections on a few windows. Forks remain cheap,
+and comparisons report exact changes without traversing all measurements.
+The guarantee concerns exact affine corrections; approximate smoothness
+or a small floating-point residual is not a certificate of low curvature
+disagreement.
+
+\paragraph{Forecast blending and ensemble selection.}
+Forecasts can share a detailed irregular component while differing by a
+few trend adjustments. Interpolation, additive reconciliation, and
+coordinatewise selection exploit this common component. The pointwise
+minimum of two forecasts is returned as a directly editable version,
+which can later receive another range correction or participate in a merge.
+
+\paragraph{Numerical documents and simulation checkpoints.}
+Fixed grids, spreadsheet columns, sampled profiles, and parameter sweeps
+have a natural common coordinate axis. Aligned copy, exact rollback by
+retaining a root, and branch comparison fit this setting. For text whose
+insertions move coordinates, or for sequences needing fast concatenation,
+the fixed-axis requirement is a genuine limitation; ordinary finger trees
+and ropes solve a different and important interface~\cite{hinze2006}.
+
+\paragraph{Storage and reclamation.}
+One explicit build uses $O(n)$ constructor attempts. After $u$ range edits
+and compiled multi-input operations with costs $C_1,\ldots,C_t$, the arena
+retains at most
+\[
+ O\!\left(n+u\log(n+1)+\sum_{j=1}^t C_j\right)
+\]
+nodes, plus version headers, if nodes are never reclaimed. Repeated
+canonical contents may save much more. This is a bound on the shared arena,
+not a claim that each version owns all of its reachable nodes separately.
+The reference implementation retains its canonical table for the lifetime
+of the arena. Weak interning and tracing reclamation can be added, but the
+present implementation does not establish bounded space after arbitrary
+version deletion.
+
+\paragraph{Numerical discipline.}
+The artifact uses exact integers and fractions. Floating-point arithmetic
+would require an explicit equality policy, treatment of NaNs and signed
+zeros, and a revised error analysis. It is not a drop-in proof of approximate
+canonicalization. Extremely long rational-blend histories can also grow
+bit lengths even when structural work stays constant.
+
+\input{related_work.tex}
+
+\section{Implementation and reproducible validation}
+\label{sec:implementation}
+
+The archive contains a zero-dependency Python reference implementation,
+model-based tests, structural counting experiments, figure-generation code,
+and this manuscript. Python's arbitrary-precision integers and
+\texttt{fractions.Fraction} provide exact semantics. Canonical keys use full
+equality; an optional collision mode deliberately places distinct keys in
+the same hash bucket to test that equality remains exact.
+
+The implementation uses a power-of-two curvature tree, local summaries,
+and a normalized header. Its counters record inspected source nodes,
+canonical constructor attempts, and newly created nodes; resetting them
+before each operation isolates that operation's work. A dictionary resize or a large integer multiplication is not
+counted as one physical CPU instruction. Thus these experiments test the
+claimed structural mechanisms; they are not a wall-clock comparison against
+Durable7's production implementations.
+
+The test oracle is a plain array, independent of the curvature representation.
+Tests compare every resulting value and numerical summary after operations
+from randomly selected historical versions. Targeted cases cover empty
+arrays, lengths one and two, non-power-of-two padding, all short copy and
+paint boundaries, canceled updates, independent rebuilding within an arena,
+blend cancellation, exact integer and rational crossings, and merge
+conflicts. Older snapshots are checked after descendants are constructed.
+
+\input{validation_results.tex}
+
+The optional certificate-view rank/select extension and general fixed-arity
+selector theorem are specified in the paper; the executable core implements
+the two-input selectors and three-input merge used in the tests. A test
+suite is evidence about that implementation, not a formal verification of
+the asymptotic proof. The proof audit records the assumptions and the
+errors explicitly avoided during review.
+
+\clearpage
+\section{Further research questions}
+
+\begin{enumerate}
+\item \textbf{Higher-order drift.} Replacing second differences by the
+$(d+1)$st difference makes polynomial trends of degree $d$ invisible to
+the canonical root. A range polynomial affects only $O(d)$ boundary cells.
+For fixed $d$, recurrence-state summaries give analogous linear-operation
+and comparison-frontier bounds. Exact sign isolation, integer roots, and
+selector complexity require a separate analysis; the constant-time affine
+crossing argument does not automatically extend to general polynomials.
+\item \textbf{Scaling as well as trend.} Can a canonical representation
+modulo $x_i\mapsto cx_i+\alpha+\beta i$ retain equally simple exact interning
+and batch selection? Singular scales, normalization, and coefficient bit
+growth need explicit handling. Existing affine decision diagrams are a
+natural starting point, and prevent treating this as a new normalization
+idea by itself.
+\item \textbf{Editable coordinates.} A splice shifts the indexing frame
+and can destroy aligned subtree shapes. Combining locally consistent
+sequence representations with curvature boundary repair may permit
+length-changing edits while keeping a final-data comparison parameter.
+This requires a new proof; a balanced rope alone is insufficient.
+\item \textbf{Production arenas.} Measure memory overhead, keyed hashing,
+weak interning, concurrent readers, and reclamation under large branching
+histories. The present prototype emphasizes inspectable correctness and
+structural counts, not production throughput.
+\item \textbf{Adaptive representations.} Value-affine, first-difference,
+and curvature representations have complementary favorable inputs.
+Can one maintain several exact views with a cost competitive with the best
+view, without paying linear work when switching representations?
+\item \textbf{Formal verification and prior-art refinement.} Formalize
+the summary monoid, boundary-copy lemma, and batch assembly in Lean or
+another proof assistant. A broader historical search should assess whether
+the full ADT and semantic curvature bound have appeared in specialized
+numerical or decision-diagram systems. The present literature review does
+not settle priority.
+\end{enumerate}
+
+\section*{Status of the result}
+The paper gives an explicit construction and proofs of its stated structural
+bounds, together with a tested executable reference. The novelty claim is
+the proposed combination and interface, supported by comparison with the
+inspected sources. It is not a claim that finite differences or canonical
+sharing were invented here, that the bounds are universally optimal, or
+that an external peer review or proof-assistant verification has occurred.
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{filliatre2006}
+J.-C. Filli\^atre and S. Conchon.
+\emph{Type-Safe Modular Hash-Consing}.
+ACM Workshop on ML, 2006.
+\url{https://usr.lmf.cnrs.fr/~jcf/ftp/publis/hash-consing2.pdf}.
+
+\bibitem{liljenzin2013}
+O. Liljenzin. \emph{Confluently Persistent Sets and Maps}.
+arXiv:1301.3388, 2013.
+\url{https://arxiv.org/abs/1301.3388}.
+
+\bibitem{lai1996}
+Y.-T. Lai, M. Pedram, and S. B. K. Vrudhula.
+\emph{Formal Verification Using Edge-Valued Binary Decision Diagrams}.
+IEEE Transactions on Computers 45(2), 247--255, 1996.
+DOI: \href{https://doi.org/10.1109/12.485378}{10.1109/12.485378}.
+Author-hosted preprint: \url{https://mpedram.com/Papers/evbdd_tcomp.pdf}.
+
+\bibitem{sanner2005}
+S. Sanner and D. A. McAllester.
+\emph{Affine Algebraic Decision Diagrams (AADDs) and their Application
+to Structured Probabilistic Inference}.
+IJCAI 2005, 1384--1389.
+\url{https://ijcai.org/proceedings/2005/181}.
+
+\bibitem{bryant1995}
+R. E. Bryant and Y.-A. Chen.
+\emph{Verification of Arithmetic Circuits with Binary Moment Diagrams}.
+Design Automation Conference, 1995.
+\url{https://www.cs.cmu.edu/~bryant/pubdir/dac95a.pdf}.
+
+\bibitem{gawrychowski2018}
+P. Gawrychowski, A. Karczmarz, T. Kociumaka, J. \L{}\k{a}cki,
+and P. Sankowski. \emph{Optimal Dynamic Strings}.
+SODA 2018; preprint arXiv:1511.02612.
+\url{https://arxiv.org/abs/1511.02612}.
+
+\bibitem{hinze2006}
+R. Hinze and R. Paterson.
+\emph{Finger Trees: A Simple General-Purpose Data Structure}.
+Journal of Functional Programming 16(2), 197--217, 2006.
+\url{https://www.staff.city.ac.uk/~ross/papers/FingerTree.html}.
+
+\bibitem{durable7}
+V. Reshetnikov. \emph{Durable7: Persistent Collections in Nine Languages}.
+Repository snapshot \texttt{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}.
+\url{https://github.com/VladimirReshetnikov/Durable7}.
+Inspected December 3, 2026; exact paths are recorded in \texttt{SOURCES.md}.
+
+\bibitem{proveit}
+V. Reshetnikov. \emph{ProveIt, Data Structure Designs Catalog}.
+Repository snapshot \texttt{6998f3dd7e99c11b3be1ec948302001123aee1ee}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}.
+Catalog blob \texttt{02afdd22b2b1ce6e70eab0427bafba0fcc719ad3}.
+
+\bibitem{affinemerge}
+\emph{AffineMerge: A Persistent Array with Exact Three-Way Merges}.
+Research manuscript in ProveIt,
+\texttt{docs/design/persistent-collections/}\allowbreak
+\texttt{AffineMerge\_research\_2026-12-03/paper.tex},
+at the snapshot in~\cite{proveit}.
+
+\bibitem{boundarypatch}
+\emph{BoundaryPatch: Persistent Arrays with Exact Reference Mismatches}.
+Research manuscript in ProveIt,
+\texttt{docs/design/persistent-collections/}\allowbreak
+\texttt{BoundaryPatch\_research\_2026-12-03/paper/paper.tex},
+at the snapshot in~\cite{proveit}.
+
+\bibitem{cdfmerge}
+\emph{CDFMerge: Persistent Wasserstein Medians and Consensus Distributions}.
+Research design summarized in the ProveIt catalog~\cite{proveit},
+\texttt{docs/design/persistent-distributions/}\allowbreak
+\texttt{cdfmerge\_research\_2026-12-03/}.
+\end{thebibliography}
+\end{document}

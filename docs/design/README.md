@@ -54,8 +54,8 @@ these designs.
 | [`polynomial-products/`](polynomial-products/) | coefficients of products of persistent polynomials, group-algebra elements and linear factors | 3 |
 | [`quantile-indexes/`](quantile-indexes/) | quantiles and range queries over all pairwise sums or two-edge paths | 2 |
 | [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions, modes and set intersections over ranges of persistent arrays | 8 |
-| [`catenable-sequences/`](catenable-sequences/) | finger trees, catenable deques and ropes: persistent sequences with fast concatenation and splitting, and the summaries they maintain | 13 |
-| [`persistent-collections/`](persistent-collections/) | interval sets, interval maps over an edited line, priority search queues, mergeable affine arrays, reference-diffed arrays and bitvector sets, with richer operations than the classical structures they extend | 7 |
+| [`catenable-sequences/`](catenable-sequences/) | finger trees, catenable deques and ropes: persistent sequences with fast concatenation and splitting, and the summaries they maintain | 14 |
+| [`persistent-collections/`](persistent-collections/) | interval sets, interval maps over an edited line, priority search queues, mergeable affine arrays, reference-diffed and curvature-diffed arrays, and bitvector sets, with richer operations than the classical structures they extend | 8 |
 | [`persistent-distributions/`](persistent-distributions/) | weighted distributions on a fixed ordered support: sampling, scaling, comparison, transport, coupling and consensus between versions, on ordered or tree supports | 10 |
 | [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability, partition counts and marginals over a tree under factor or clause edits | 4 |
 | [`subgraph-counting/`](subgraph-counting/) | four-clique and four-cycle counts of a graph under persistent edge edits | 2 |
@@ -393,7 +393,7 @@ exponent, by different rebuilding identities.
 Persistent sequences whose distinguishing operations are concatenation
 and splitting: finger trees, catenable deques and ropes. ActedFusionSpineDeque
 is a synthesis of the first five, and LogLogFusionDeque parameterizes it. All
-thirteen are unconditional, build on
+fourteen are unconditional, build on
 structures of the Durable7 suite, and include tested reference
 implementations.
 
@@ -498,6 +498,16 @@ implementations.
     monoid (running min and max, bitwise AND and OR), and exact
     lower-triangular polynomial transforms in the prefix-sum operator
     (prefix sums, higher integrals, resets).
+- [`GaugeChain_research_2026-12-03/`](catenable-sequences/GaugeChain_research_2026-12-03/paper/gauge_chain.tex):
+  **GaugeChain**, persistent sequences of matrix transitions with
+  polynomial frame changes A_i ← H(i)^(−1)·A_i·H(i+1), applied without
+  visiting the factors.
+  - H is upper unitriangular with deg H_ab ≤ r(b−a), a budget closed under
+    multiplication, inversion and translation, so any history of frame
+    changes compresses into a fixed-size tag.
+  - Whole-sequence actions take O(1). Interval actions, products, edits,
+    split and concatenation (including self-concatenation) take
+    O(log(n+2)). Factors may be singular.
 - [`FrameDeque_research/`](catenable-sequences/FrameDeque_research/paper/pcd_paper.tex):
   **FrameDeque**, a confluently persistent catenable deque for numerical
   sequences.
@@ -520,7 +530,7 @@ implementations.
 ## Persistent collections
 
 These extend classical persistent structures from the Durable7 suite with
-operations those structures lack. All seven are unconditional (they import
+operations those structures lack. All eight are unconditional (they import
 no theorem) and include tested reference implementations.
 
 - [`persistent_klee_gap_interval_tree/`](persistent-collections/persistent_klee_gap_interval_tree/paper/pkgit_paper.tex):
@@ -571,6 +581,15 @@ no theorem) and include tested reference implementations.
   - Exact mismatch count, mismatch rank and select, and all r dirty runs
     in Θ(r+1). Boundary trees of the reference's q runs total exactly
     2(q−1) boundaries.
+- [`drifttree_research_2026-12-03/`](persistent-collections/drifttree_research_2026-12-03/paper/drifttree.tex):
+  **DriftTree**, persistent numerical arrays stored as an initial value, an
+  initial slope and an interned tree of second differences.
+  - For two arrays differing in k curvature coordinates: an affine-drift
+    certificate, exact Hamming, L1 and squared L2 distances, inner product
+    and barycentric blends cost O(1 + k·log(1+n/k)).
+  - Pointwise min and max and a conflict-detecting three-way merge
+    produce editable versions in O(1 + (k+1)·log(1+n/(k+1))). Adding an
+    affine function of the index takes O(1).
 - [`prefixfold_research/`](persistent-collections/prefixfold_research/paper/prefixfold.tex):
   **PrefixFold**, fully persistent bitvector sets with exact bulk
   coarsening: keep the first d bits of every element, zero the rest, and
