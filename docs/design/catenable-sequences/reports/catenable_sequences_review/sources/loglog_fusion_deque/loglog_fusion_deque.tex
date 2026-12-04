@@ -1,0 +1,114 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{24,78,119}
+\hypersetup{colorlinks=true,linkcolor=primary,citecolor=primary,urlcolor=primary}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{invariant}{Invariant}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{primary!8}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{2pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{2pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\title{\textbf{LogLogFusionDeque: A Parametric Trade-Off on the Persistent Catenable Sequence Frontier}}
+\author{Design Synthesis Note}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We introduce \textbf{LogLogFusionDeque (LLFD)}, a parametric buffered family of fully persistent acted fusion-spine deques parameterized by branching factor $B \in [4, \Theta(\log^{1/5} n)]$ on the Word-RAM ($w = \Theta(\log n)$). By pairing $O(1)$-amortized measured $2$--$3$ finger buffers at both ends with acted $2$--$3$ spines and $B$-ary Fredman--Willard Fusion Nodes augmented with $O(B)$ prefix/suffix/segment-tree range tables, LLFD exposes a smooth trade-off between catenation, indexing/range queries, and persistent splitting/range edits. Setting $B = \Theta(\log\log n)$ yields a new Pareto-optimal point that simultaneously achieves $O(1)$ amortized persistent \texttt{push}/\texttt{pop}, $O(\log\log n)$ amortized \texttt{concat} (exponentially faster than AFSD's $O(\log^{1/5} n)$), strictly sub-logarithmic $O(\log n / \log\log\log n)$ worst-case \texttt{index}, \texttt{query\_range}, \texttt{is\_palindrome}, and \texttt{substring\_equals}, and $O(\log n \cdot \log\log n / \log\log\log n)$ worst-case \texttt{split\_at}, \texttt{apply\_range}, and \texttt{reverse\_range}. For $B = 4$, every degree-$\le 8$ Fusion router fits strictly inside a single native 64-bit CPU word.
+\end{abstract}
+
+\section{The Persistent Catenable Sequence Pareto Frontier}
+
+Recent designs in the \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/catenable-sequences}{ProveIt catenable-sequences catalog}---including \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/catenable-sequences/acted_persistent_finger_tree}{APFT}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/catenable-sequences/content_defined_fingerprint_rope}{CDFR}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/catenable-sequences/spine_finger_tree}{SpineFingerTree}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/catenable-sequences/fusion_spine_deque}{FusionSpineDeque}, and our unified \textbf{ActedFusionSpineDeque (AFSD)}---expose a fundamental tension between three operations: catenation (\texttt{concat}), indexed/range queries (\texttt{index}, \texttt{query\_range}), and persistent structural splits (\texttt{split\_at}, \texttt{apply\_range}, \texttt{reverse\_range}).
+
+In AFSD ($B = \Theta(\log^{1/5} n)$), indexing and arbitrary monoidal range queries hit the P\u{a}tra\c{s}cu--Demaine cell-probe optimum $O(\log n / \log\log n)$, but recompiling degree-$O(B)$ Fusion routers inflates \texttt{concat} to $O(\log^{1/5} n)$ and \texttt{split\_at}/\texttt{apply\_range}/\texttt{reverse\_range} to $O(\log^{6/5} n / \log\log n)$. Conversely, SpineFingerTree ($B = O(1)$) achieves $O(\log\log \min(n_1, n_2))$ catenation and $O(\log n)$ splitting, but cannot beat $O(\log n)$ indexing. \textbf{LogLogFusionDeque (LLFD)} occupies the sweet spot $B = \Theta(\log\log n)$ between them (Table~\ref{tab:frontier}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Asymptotic comparison across the persistent catenable sequence Pareto frontier (Word-RAM, $w = \Theta(\log n)$).}
+\label{tab:frontier}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Structure} & \texttt{push}/\texttt{pop} & \texttt{concat} & \texttt{index} / \texttt{query\_range} & \texttt{split\_at} / \texttt{apply\_range} & \texttt{rev}/\texttt{apply\_all}/\texttt{eq} & \textbf{SWAR Width} \\
+\midrule
+APFT ($B{=}O(1)$) & $O(1)$ am. & $O(\log \min)$ & $O(\log n)$ & $O(\log n)$ & $O(1)$ w.c. & --- \\
+CDFR & $O(\log n)$ & $O(\log n)$ & $O(\log n)$ & $O(\log n)$ & $O(1)$ w.c. (eq) & --- \\
+SpineFingerTree & $O(1)$ am. & $O(\log\log \min)$ & $O(\log n)$ & $O(\log n)$ & $O(1)$ w.c. & --- \\
+AFSD ($B{=}\Theta(\log^{1/5} n)$) & $O(1)$ am. & $O(\log^{1/5} n)$ & $O\!\left(\frac{\log n}{\log\log n}\right)$ & $O\!\left(\frac{\log^{6/5} n}{\log\log n}\right)$ & $O(1)$ w.c. & $O(\log^{2/5} n)$ bits \\
+\textbf{LLFD ($B{=}\Theta(\log\log n)$)} & \textbf{$O(1)$ am.} & \textbf{$O(\log\log n)$ am.} & \textbf{$O\!\left(\frac{\log n}{\log\log\log n}\right)$ w.c.} & \textbf{$O\!\left(\frac{\log n \cdot \log\log n}{\log\log\log n}\right)$ w.c.} & \textbf{$O(1)$ w.c.} & \textbf{$O((\log\log n)^2)$ bits} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Buffered Architecture and Acted 2--3 Spines}
+
+A naive $B$-ary persistent deque copies a rank-$0$ digit of length up to $2B$ on every \texttt{push}/\texttt{pop}, incurring $O(B)$ worst-case work per endpoint edit. LLFD eliminates this overhead while preserving full persistence via two structural refinements:
+
+\begin{enumerate}
+\item \textbf{Measured 2--3 Finger Buffers (\texttt{front}, \texttt{back})}: Every deque stores two acted $2$--$3$ finger trees holding $0$ to $2B$ leaves at its left and right ends, outside the rank-$\ge 1$ Fusion core. Pushing or popping within \texttt{front}/\texttt{back} takes $O(1)$ amortized time. Only when a buffer reaches $2B + 1$ leaves are its inner $B$ leaves split off in $O(B)$ time, packed into a single rank-$1$ \texttt{ABranch} (with its Fusion router and range tables), and pushed into the core---amortizing to $O(1)$ per push. Symmetrically, an empty buffer refills from one rank-$1$ core branch in $O(B)$ time, amortizing to $O(1)$ per pop.
+\item \textbf{Acted 2--3 Spines and Acted Levels}: Every internal $2$--$3$ spine tree (\texttt{STree}) and every rank-$d$ level (\texttt{ALevel}) carries an involutive monoid action tag $(\mathit{rev}, \mathit{act}) \in \mathbb{Z}_2 \times A$ over APFT's dualized summary $\widehat{M} = \mathbb{N} \times M \times M$. Consequently, \texttt{reverse()} swaps $(\texttt{front}, \texttt{back})$ and $(\texttt{l\_spine}, \texttt{r\_spine})$ and toggles tags in $O(1)$ worst-case time, and \texttt{apply\_all(act)} composes tags onto all five root components in $O(1)$ worst-case time. Crucially, neither \texttt{concat} nor \texttt{split\_at} ever materializes the full sequence when tags are active.
+\end{enumerate}
+
+\begin{invariant}[Core Spine-Height Alignment]
+A non-empty LLFD core of height $h \ge 1$ maintains: (i) \texttt{top} holds $1$ to $2B$ nodes of rank $h$; (ii) \texttt{l\_spine} holds exactly $h - 1$ levels of ascending ranks $1, 2, \dots, h - 1$; and (iii) \texttt{r\_spine} holds exactly $h - 1$ levels of descending ranks $h - 1, \dots, 2, 1$. Every level digit has size in $[B/2, 2B]$.
+\end{invariant}
+
+\section{Single-Word 64-Bit SWAR Routing and Parametric Bounds}
+
+Each rank-$d \ge 1$ \texttt{ABranch} or \texttt{ALevel} with $k \le 2B$ children stores a \texttt{FusionRangeNode} consisting of: (i) prefix-sum keys $K_0 < \dots < K_{k-1}$, their $r \le k - 1$ distinguishing bit positions, and packed $(r{+}1)$-bit guarded sketches for exact 2-pass SWAR routing in $O(1)$ time; (ii) prefix/suffix dual summary arrays \texttt{pref}, \texttt{suff} for $O(1)$ non-LCA queries; and (iii) an iterative $2k$-node binary segment tree \texttt{seg} answering any non-commutative, non-invertible middle range $[j_l + 1, j_r)$ at the single LCA node in $O(\log k) = O(\log B)$ time.
+
+\takeaway{Hardware Word Fit at $B = 4$}{For $B = 4$, every node has degree $k \le 2B = 8$ and at most $r \le 7$ distinguishing bits, so each field occupies at most $r + 1 \le 8$ bits and the entire packed sketch fits in $k(r + 1) \le 8 \times 8 = 64$ bits---a single native \texttt{u64} register with zero multi-word emulation.}
+
+\begin{theorem}[Parametric Catenation--Indexing--Splitting Frontier]
+For any branching parameter $B = B(n) \in [4, \Theta(\log^{1/5} n)]$ on the Word-RAM ($w = \Theta(\log n)$), buffered LLFD supports:
+\begin{itemize}
+\item \texttt{push\_left}, \texttt{push\_right}, \texttt{pop\_left}, \texttt{pop\_right} in $O(1)$ amortized time;
+\item \texttt{measure\_all}, \texttt{reverse}, \texttt{apply\_all}, and (under CDFR fingerprints) \texttt{equals\_by\_summary} in $O(1)$ worst-case time;
+\item \texttt{concat} in $O(B + \log\log n)$ amortized time;
+\item \texttt{index}, \texttt{query\_range}, \texttt{is\_palindrome}, and \texttt{substring\_equals} in $O(\log n / \log B)$ worst-case time;
+\item \texttt{split\_at}, \texttt{apply\_range}, and \texttt{reverse\_range} in $O(B \log n / \log B)$ worst-case time.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+Every rank-$d$ node covers $\Theta((B/2)^d)$ elements, so core height is $h = O(\log_B n) = O(\log n / \log B)$.
+\emph{Push/Pop}: End buffers absorb $\Omega(B)$ edits between $O(B)$ flushes/refills; in the core, standard $B$-ary redundant-digit potential $\Phi = \sum |d_i - B|$ amortizes carries and borrows to $O(1)$ per core push/pop, i.e., $O(1/B)$ per element.
+\emph{Concat}: Packing the seam buffers (\texttt{left.back} $+$ \texttt{right.front}) into rank-$1$ branches takes $O(B)$ time. Splitting the taller $2$--$3$ spine takes $O(\log h) = O(\log\log n)$ time, and inserting $O(1)$ seam/compound nodes rebuilds $O(1)$ routers in $O(B)$ amortized time, yielding $O(B + \log\log n)$.
+\emph{Index and Range Queries}: Traversing \texttt{front}/\texttt{back} or splitting a $2$--$3$ spine takes $O(\log B + \log h) = O(\log\log n)$. Descending $h$ Fusion nodes performs $O(1)$ SWAR routing per level plus one $O(\log B)$ LCA segment-tree query, totaling $O(\log n / \log B + \log\log n) = O(\log n / \log B)$ since $B = O(\log^{1/5} n)$.
+\emph{Split and Range Edits}: Splitting recursively along one root-to-leaf path visits at most $h$ levels. At each level, splitting a node partitions $\le 2B$ siblings into left/right fragments and restores Invariant~1 by peeling at most one leftmost and one rightmost boundary node (or invoking \texttt{concat} across $O(1)$ fragments), costing $O(B + \log\log n)$ per level, or $O(h \cdot (B + \log\log n)) = O(B \log n / \log B)$ total. Both \texttt{apply\_range} and \texttt{reverse\_range} reduce to two \texttt{split\_at} calls, one $O(1)$ tag application, and two \texttt{concat} calls.
+\end{proof}
+
+\begin{corollary}[LogLogFusionDeque at $B = \Theta(\log\log n)$]
+Instantiating $B = \Theta(\log\log n)$ yields $O(1)$ amortized \texttt{push}/\texttt{pop}, $O(\log\log n)$ amortized \texttt{concat}, $O(\log n / \log\log\log n)$ worst-case \texttt{index}, \texttt{query\_range}, \texttt{is\_palindrome}, and \texttt{substring\_equals}, and $O(\log n \cdot \log\log n / \log\log\log n)$ worst-case \texttt{split\_at}, \texttt{apply\_range}, and \texttt{reverse\_range}.
+\end{corollary}
+
+\section{Experimental Verification}
+
+The accompanying Python implementation (\texttt{loglog\_fusion\_deque.py}) enforces the single-64-bit SWAR assertion ($\texttt{packed\_sketches} < 2^{64}$ for all $k \le 8$) at $B = 4$ and passes three verification suites (\texttt{test\_loglog\_fusion\_deque.py}):
+\begin{enumerate}
+\item \textbf{1,000-step persistent fuzz test} over 10 forked versions exercising \texttt{push\_left}, \texttt{push\_right}, \texttt{pop\_left}, \texttt{pop\_right}, \texttt{concat}, \texttt{reverse}, \texttt{apply\_all}, \texttt{split\_at}, \texttt{apply\_range}, \texttt{reverse\_range}, \texttt{index}, \texttt{query\_range}, and historical snapshot immutability under the affine-action sum monoid ($x \mapsto ax + b$).
+\item \textbf{Multi-height stress test} ($n = 5{,}000$, $B = 4$, height $\ge 5$) exercising nested \texttt{ACompound} nodes under interleaved \texttt{reverse\_range} and \texttt{apply\_range} edits.
+\item \textbf{CDFR dual Mersenne-prime fingerprint suite} ($P_1 = 2^{61}-1, P_2 = 2^{31}-1$) verifying $O(1)$ \texttt{equals\_by\_summary} and sub-logarithmic \texttt{is\_palindrome} / \texttt{substring\_equals} after 20 persistent \texttt{reverse\_range} edits on $n = 250$.
+\end{enumerate}
+
+\end{document}

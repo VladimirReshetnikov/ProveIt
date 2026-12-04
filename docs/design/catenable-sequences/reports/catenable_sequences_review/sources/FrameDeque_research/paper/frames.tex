@@ -1,0 +1,182 @@
+% Optional theorem appendix; requires the main paper's theorem environments.
+\section{Finite shift and reversal frames}
+\label{app:finite-frames}
+
+The polynomial construction extends to a fixed-dimensional family of
+index functions. This is a theorem-level extension. The supplied deque
+implementation exposes the scalar polynomial specialization; the extension
+is proved here and tested by the separate finite-frame algebra checker.
+
+\paragraph{Assumptions.}
+Fix a commutative ring $R$, payload dimension $r$, and frame dimension
+$q$.  The frame consists of fixed matrices $T,T^{-1},J\in R^{q\times q}$
+and a fixed vector $v\in R^q$ satisfying
+\[
+ TT^{-1}=T^{-1}T=I,\qquad J^2=I,\qquad JTJ=T^{-1},\qquad Jv=v.
+\]
+Define $\phi(i)=T^i v$ for $i\in\mathbb Z$.  Then
+\begin{equation}
+ \phi(i+s)=T^s\phi(i),\qquad \phi(-i)=J\phi(i).
+ \label{eq:frame-laws}
+\end{equation}
+The notation $T^i$ defines the mathematics; the data structure will
+\emph{not} compute variable matrix powers during an operation.
+
+For a length-$n$ sequence, let $\rho_{+,n}(i)=i$ and
+$\rho_{-,n}(i)=n-1-i$, and put
+\[
+ K_{+,n}=I,\qquad K_{-,n}=T^{n-1}J.
+\]
+Both $K_{\epsilon,n}^2=I$ and
+$\phi(\rho_{\epsilon,n}(i))=K_{\epsilon,n}\phi(i)$ follow from the
+frame laws.  A tag is $(\epsilon,A,B)$ with
+$A\in R^{r\times r}$ and $B\in R^{r\times q}$; its meaning is
+\begin{equation}
+ y_i=A x_{\rho_{\epsilon,n}(i)}+B\phi(i).
+ \label{eq:frame-action}
+\end{equation}
+As before, indices belong to the argument's current local frame, and
+later catenation preserves the already transformed values.  The matrix
+$A$ may be singular, including zero.
+
+\paragraph{Composition and block restriction.}
+For outer $(\epsilon,A,B)$ and inner $(\delta,C,D)$, direct substitution
+gives the single tag
+\begin{equation}
+ (\epsilon,A,B)\circ_n(\delta,C,D)
+ =\bigl(\epsilon\delta,AC,B+ADK_{\epsilon,n}\bigr).
+ \label{eq:frame-compose}
+\end{equation}
+For a source block of flattened length $\ell$ at source offset $s$,
+let $a=s$ for positive orientation and $a=n-s-\ell$ for negative
+orientation.  Its restricted tag is
+\begin{equation}
+  (\epsilon,A,BT^a).
+  \label{eq:frame-restrict}
+\end{equation}
+Reverse the order of blocks for negative orientation, and reverse their
+contents through their restricted tags.  Equation~\eqref{eq:frame-laws}
+proves this restriction rule at every flattened position.
+
+\paragraph{Cached summaries.}
+For a sequence $x$ of length $n$, cache
+\begin{equation}
+ \left(n,P_n,Q_n,G_n,M_x\right),\qquad
+ \begin{aligned}
+ P_n&=T^n,& Q_n&=T^{-n},\\
+ G_n&=\sum_{i=0}^{n-1}\phi(i)\phi(i)^{\mathsf T},&
+ M_x&=\sum_{i=0}^{n-1}x_i\phi(i)^{\mathsf T}.
+ \end{aligned}
+ \label{eq:frame-summary}
+\end{equation}
+Here $G_n$ is $q\times q$ and $M_x$ is $r\times q$.  The empty
+summary is $(0,I,I,0,0)$; a singleton $(x_0)$ has summary
+$(1,T,T^{-1},vv^{\mathsf T},x_0v^{\mathsf T})$.
+For $z=x\mathbin{\|}y$, $|x|=n$ and $|y|=m$, use
+\begin{align}
+ P_{n+m}&=P_nP_m,& Q_{n+m}&=Q_mQ_n,\nonumber\\
+ G_{n+m}&=G_n+P_nG_mP_n^{\mathsf T},&
+ M_z&=M_x+M_yP_n^{\mathsf T}.
+ \label{eq:frame-concat}
+\end{align}
+An action changes only the data summary:
+\begin{equation}
+ M_y=A M_x K_{\epsilon,n}^{\mathsf T}+B G_n.
+ \label{eq:frame-moment-action}
+\end{equation}
+In particular, reversal has $M_{\operatorname{rev}x}=M_x
+K_{-,n}^{\mathsf T}$; its length, $P_n,Q_n$, and $G_n$ remain unchanged.
+The equality $K_{\epsilon,n}G_nK_{\epsilon,n}^{\mathsf T}=G_n$ also
+follows by permuting the finite index set, but need not be evaluated.
+
+\paragraph{Residuals without forcing a remainder.}
+Suppose $z=x\mathbin{\|}y$.  If the prefix $x$ is known, recover the
+suffix caches using
+\begin{align}
+ |y|&=|z|-|x|,&
+ P_y&=Q_xP_z,& Q_y&=Q_zP_x,\nonumber\\
+ G_y&=Q_x(G_z-G_x)Q_x^{\mathsf T},&&
+ M_y&=(M_z-M_x)Q_x^{\mathsf T}.
+ \label{eq:frame-left-residual}
+\end{align}
+If the suffix $y$ is known, first recover $|x|=|z|-|y|$,
+$P_x=P_zQ_y$, and $Q_x=P_yQ_z$, and then use
+\begin{equation}
+ G_x=G_z-P_xG_yP_x^{\mathsf T},\qquad
+ M_x=M_z-M_yP_x^{\mathsf T}.
+ \label{eq:frame-right-residual}
+\end{equation}
+Subscripts $x,y,z$ on $P,Q,G$ refer to the corresponding sequence
+lengths.  These formulas require only additive inverses and the cached
+inverse shift matrices.  Neither $A$ nor $G_n$ is inverted.  They allow
+the eager summaries of suspended endpoint removals to be computed
+without forcing their resulting shapes.
+
+\begin{theorem}[Finite-frame extension]
+Under the assumptions above, the local transport construction supports
+the actions~\eqref{eq:frame-action} and summaries~\eqref{eq:frame-summary}
+with fixed-size tags and caches. On the FrameDeque core of
+Sections~\ref{sec:representation}--\ref{sec:cost-proof}, it retains the
+same persistent amortized bounds by the proved sharing-preserving local
+simulation and debit conditions.
+For fixed $r,q$, each additional local step, global action, reversal,
+or summary query takes $O(1)$ ring operations.  No step requires
+exponentiation with an exponent depending on the sequence length.
+\end{theorem}
+\begin{proof}
+Equation~\eqref{eq:frame-compose} follows by substituting the inner
+action and applying $\phi(\rho_{\epsilon,n}(i))=K_{\epsilon,n}\phi(i)$.
+The concatenation identities follow by shifting the indices of $y$.
+For~\eqref{eq:frame-moment-action}, change variables
+$j=\rho_{\epsilon,n}(i)$ in the linear term and expand the additive
+term.  The residual equations are algebraic rearrangements of
+Equation~\eqref{eq:frame-concat}.  Empty sums cover the empty sequence.
+
+All needed shifts are cached or obtained from a bounded number of
+caches.  Specifically, evaluate $K_{-,n}$ as $P_nT^{-1}J$.
+When exposing a bounded-arity constructor, scan its children in output
+order, beginning with $P_0=I$; multiply by each child's cached $P$ to
+obtain the next output-prefix shift $P_a$.  This supplies every
+$T^a$ in~\eqref{eq:frame-restrict}.  Concatenations and residuals
+maintain both $P$ and $Q$ using the displayed formulas.  Thus no
+variable power is evaluated.  The local simulation then applies with
+an enlarged constant.  With naive matrix arithmetic the extra local
+cost is $O((r+q)^3)$ and the stored algebraic data occupies
+$O((r+q)^2)$ ring elements.  Exact-integer bit complexity remains
+separate from this arithmetic-operation bound.
+\end{proof}
+
+\paragraph{Polynomial instance.}
+For a fixed degree $D$, use $q=D+1$ and
+$\phi(i)=(1,i,\ldots,i^D)^{\mathsf T}$.  With indices starting at zero,
+\[
+ T_{jh}=\begin{cases}\binom jh&h\leq j,\\0&h>j,\end{cases}
+ \quad
+ (T^{-1})_{jh}=\begin{cases}(-1)^{j-h}\binom jh&h\leq j,\\0&h>j,
+ \end{cases}
+ \quad J_{jj}=(-1)^j,
+\]
+and all off-diagonal entries of $J$ are zero; take
+$v=(1,0,\ldots,0)^{\mathsf T}$.  The binomial theorem verifies the
+frame conditions over every commutative ring.  The columns of $M_x$
+are the ordinary moments; $(G_n)_{jh}=\sum_i i^{j+h}$.
+Taking $D\geq\max(d,k)$ recovers the main polynomial interface,
+although its specialized formulas store fewer redundant entries.
+
+\paragraph{Periodic instance and mixed calibration.}
+For a fixed period $h\geq1$, take $q=h$, $v=e_0$,
+$Te_j=e_{j+1\bmod h}$, and $Je_j=e_{-j\bmod h}$.  Then
+$\phi(i)=e_{i\bmod h}$, so the columns $b_0,\ldots,b_{h-1}$ of $B$
+give the update $x_i\leftarrow A x_i+b_{i\bmod h}$.
+The columns of $M_x$ are sums by residue class, and $G_n$ records the
+counts of those classes on its diagonal.  Reversal and catenation
+transport the phase automatically.  Direct sums of the polynomial and
+periodic frames additionally support
+\[
+ x_i\longleftarrow A x_i+p(i)+b_{i\bmod h}
+\]
+with the same bounds for fixed $d,h,r$.  The full Gram cache includes
+the mixed polynomial-by-phase statistics needed by the action formula.
+This gives a precise interface for combining drift correction with
+periodic calibration; it is an algebraic extension, not a claim that
+the supplied scalar implementation implements these additional frames.

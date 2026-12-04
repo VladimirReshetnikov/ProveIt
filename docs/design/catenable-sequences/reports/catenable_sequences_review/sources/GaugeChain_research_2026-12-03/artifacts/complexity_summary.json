@@ -1,0 +1,295 @@
+{
+  "assertions": {
+    "all_logarithmic_guards_passed": true,
+    "all_value_and_persistence_checks_passed": true,
+    "query_rope_node_allocations": 0,
+    "sibling_rope_nodes_per_child": 1,
+    "whole_action_dense_matrix_multiplications": 2,
+    "whole_action_leaf_updates": 0,
+    "whole_action_rope_nodes": 1
+  },
+  "by_operation": {
+    "interval_gauge": {
+      "leaf_factor_updates": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "matrix_multiplications": [
+        48,
+        68,
+        88,
+        108,
+        128,
+        148
+      ],
+      "max_allocations_per_log": 5.5625,
+      "max_node_visits_per_log": 3.625,
+      "node_visits": [
+        18,
+        26,
+        34,
+        42,
+        50,
+        58
+      ],
+      "rope_node_allocations": [
+        29,
+        41,
+        53,
+        65,
+        77,
+        89
+      ]
+    },
+    "point_query_after_gauge": {
+      "leaf_factor_updates": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "matrix_multiplications": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "max_allocations_per_log": 0.0,
+      "max_node_visits_per_log": 1.0,
+      "node_visits": [
+        6,
+        8,
+        10,
+        12,
+        14,
+        16
+      ],
+      "rope_node_allocations": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "range_query_after_gauge": {
+      "leaf_factor_updates": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "matrix_multiplications": [
+        11,
+        17,
+        23,
+        29,
+        35,
+        41
+      ],
+      "max_allocations_per_log": 0.0,
+      "max_node_visits_per_log": 2.5625,
+      "node_visits": [
+        11,
+        17,
+        23,
+        29,
+        35,
+        41
+      ],
+      "rope_node_allocations": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "sibling_gauges": {
+      "leaf_factor_updates": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "matrix_multiplications": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "max_allocations_per_log": 16.66666667,
+      "max_node_visits_per_log": 0.0,
+      "node_visits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rope_node_allocations": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    "split_reconcat": {
+      "leaf_factor_updates": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "matrix_multiplications": [
+        25,
+        35,
+        45,
+        55,
+        65,
+        75
+      ],
+      "max_allocations_per_log": 2.8125,
+      "max_node_visits_per_log": 1.8125,
+      "node_visits": [
+        9,
+        13,
+        17,
+        21,
+        25,
+        29
+      ],
+      "rope_node_allocations": [
+        15,
+        21,
+        27,
+        33,
+        39,
+        45
+      ]
+    },
+    "whole_gauge": {
+      "leaf_factor_updates": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "matrix_multiplications": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "max_allocations_per_log": 0.16666667,
+      "max_node_visits_per_log": 0.0,
+      "node_visits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rope_node_allocations": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "whole_gauge_tagged": {
+      "leaf_factor_updates": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "matrix_multiplications": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "max_allocations_per_log": 0.16666667,
+      "max_node_visits_per_log": 0.0,
+      "node_visits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rope_node_allocations": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "eager_execution_limit": 8192,
+  "m": 3,
+  "methods": {
+    "eager": "Explicit factor-by-factor evaluation through the stated size limit; larger sizes and all sibling eager comparators are analytic counts and are labeled in the CSV.",
+    "factors": "Deterministic mixed 64-bit integers reduced modulo 1000003; every eleventh factor has a repeated row.",
+    "guards": "Conservative logarithmic regression bounds derived from the implementation's path operations; finite probes do not establish an asymptotic theorem.",
+    "interval_action": "Acts locally on [n//3, 2*n//3+1) of the already tagged source.",
+    "leaf_updates": "Transparent temporary instrumentation of _apply counts newly acted leaf nodes; the wrapper is removed after every measurement.",
+    "measurement": "Structural operation counters; no elapsed-time measurements.",
+    "queries": "Point and interval queries from the already tagged source; temporary algebra objects are not rope nodes.",
+    "root_actions": "Measured once from an untagged source and once from an already tagged source.",
+    "siblings": "Every child derives directly from the same retained tagged source, with distinct frames.",
+    "verification": "Exact endpoint identities, eager factor comparisons at executed sizes, retained-source checks, and AVL/product validation after interval updates and split/reconcat."
+  },
+  "modulus": 1000003,
+  "physical_frame_coefficient_capacity_including_diagonal": 10,
+  "r": 1,
+  "rows": 42,
+  "schema_version": 1,
+  "siblings_per_size": 100,
+  "sizes": [
+    32,
+    128,
+    512,
+    2048,
+    8192,
+    32768
+  ],
+  "successful": true,
+  "variable_frame_coefficient_capacity": 7
+}

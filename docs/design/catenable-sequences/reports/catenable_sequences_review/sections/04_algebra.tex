@@ -1,0 +1,135 @@
+\section{Closed algebraic transformations}
+\label{sec:algebra}
+
+\subsection{FrameDeque: positional actions with constant amortized concatenation}
+\label{sec:frame}
+
+\paragraph{The useful operation bundle.}
+FrameDeque is a persistent numerical deque with whole-sequence positional transformations, reversal, and cached moments. For fixed dimension and polynomial degree, its mathematical action has the form
+\[
+y_i=A x_{\rho(i)}+p(i),
+\]
+where $\rho$ is either identity or reversal. Singular $A$ is permitted, so resetting values to a polynomial is included. The supplied deque API implements the scalar version; the paper and separate algebra checks cover matrix/vector and finite-frame extensions.\cite{frame}
+
+The structural core is an implicit catenable deque with a constant number of fields at each level. Its deep/deep concatenation builds a small bridge and delayed endpoint insertions rather than recursively joining two complete middle trees. This classical substrate supplies constant amortized concatenation. The package's distinctive integration concerns how position-dependent actions and moments coexist with its delayed, shared structure.
+
+\paragraph{Why a positional tag is not an APFT tag.}
+A ramp $p(i)=i$ applied to a block uses that block's application-time coordinate system. If the block is later concatenated after another block, its already computed values must not be reindexed. When a parent tag is exposed to a child, restriction uses that child's flattened \emph{output-order} offset. Without reversal, a child beginning at $s$ receives $p(X+s)$; under reversal, a source child beginning at $s$ with length $\ell$ receives $p(X+n-s-\ell)$. The offset counts represented ground elements, not the child's ordinal number in a deque of compound blocks.
+
+Reversal also changes coordinates: $i$ becomes $n-1-i$. Consequently positional actions do not commute with reversal, and tag composition must substitute the reflected/translated coordinate into the inner polynomial. This length-dependent composition law is the essential algebraic extension beyond uniform value actions.
+
+\paragraph{Moment summaries solve the delayed-deletion problem.}
+For value moments $M_j(X)=\sum_i i^j x_i$, concatenation uses
+\[
+M_j(XY)=M_j(X)+\sum_{k=0}^{j}\binom jk |X|^{j-k}M_k(Y).
+\]
+Geometry moments $G_j(X)=\sum_i i^j$ support polynomial drift contributions. The implementation caches them instead of requiring a closed-form division by small integers, so modular rings of small or composite characteristic remain admissible. Reversal uses the corresponding binomial reflection.
+
+After removing a known endpoint or block, the residual moments can be derived using additive subtraction and an inverse coordinate shift \emph{before} the remaining shape is forced. This is why exact cached metadata can accompany a deferred pop. It is also a restriction: an arbitrary noninvertible summary such as a minimum does not in general admit this residual calculation. FrameDeque is therefore not automatically a generic arbitrary-monoid catenable-deque wrapper.
+
+\paragraph{Preserving sharing and accounting for cold work.}
+Normalized views keep their effective tag and summary separate from a fixed-meaning memoized shape cell. Different positional transformations decorate the same structural result instead of duplicating its evaluation. The paper explicitly distinguishes block counts from flattened lengths, scales the underlying debit argument by bounded decoration work, and treats the inner ordinary deque and outer catenable deque together.
+
+The Python evaluator uses an explicit dependency stack and a restartable bounded local computation. This avoids APFT's specific recursive-force failure mode. It does not promise constant worst-case cold latency or stack size: the paper admits that a long unforced history can require substantial deferred work and a stack proportional to dependency depth. That is the correct distinction between amortized operational cost and a single cold evaluation.
+
+\paragraph{Bounds and appropriate use.}
+Endpoint updates and concatenation are constant amortized algebraic time; whole action, reversal, moments, and endpoint inspection are constant worst-case algebraic time. Enumeration is linear amortized. Fast arbitrary index, split, and subrange-update interfaces are deliberately absent. The source example combines a ramped block, a polynomial assignment block, reversal, and a final ramp while preserving both inputs; the rerun semantic and independent algebra suites passed.
+
+This is a strong candidate for assembling and consuming numerical fragments, applying drift/calibration corrections, and retaining exact moment queries. It is not a substitute for an editor rope with frequent arbitrary middle cuts. The constant-time claim fixes polynomial degree, dimension, and moment order, and counts ring operations rather than arbitrary-precision bit work. The theoretical periodic-frame extension is useful but should not be mistaken for an implemented public feature.
+
+\subsection{CascadeSeq: contextual scans with bounded history}
+\label{sec:cascade}
+
+\paragraph{The abstraction.}
+An APFT uniform action applies the same tag to both children. CascadeSeq allows the restricted tag for a child to depend on \emph{original sibling summaries}. Its policy supplies bounded composition, summary transformation, restriction to a cut, singleton evaluation, and reversal conjugation. An immutable AVL node then stores a normalized tag and effective summary over its unchanged children. Whole transformations alter only a root-level descriptor.\cite{cascade}
+
+For a prefix scan, the right child must receive the left child's accumulated input as a carry. Using the already transformed left summary can apply an old transformation twice. Similarly, reversing a singular tag cannot be implemented by assuming its inverse exists. The representation keeps access to the original oriented child summaries needed for the proper carry and reversal formulas. These are the main correctness obligations, and the paper addresses them directly.
+
+\paragraph{Semilattice scans.}
+Fix an associative, commutative, idempotent operation $\wedge$ with an identity. Let $P$ be inclusive prefix scan, $S$ inclusive suffix scan, and $T$ constant fill by the total meet. Then
+\[
+P^2=P,\qquad S^2=S,\qquad PS=SP=T.
+\]
+Together with uniform meet-clamps and literal assignment, a small five-mode tag family closes under arbitrary histories. For running minimum,
+\[
+[9,5,8,3,7]\xrightarrow{P}[9,5,5,3,3].
+\]
+This operation returns an editable implicit sequence with a bounded root change. It does not output all five values for free, nor does it promise the same for an arbitrarily large explicitly returned array.
+
+The semilattice operation is fixed for an instance. A running-minimum policy is not simultaneously a running-maximum policy, and a summary containing total minimum and endpoints does not automatically give the sum of every prefix minimum. Fixed-width bitwise masks fit the primitive model particularly naturally; variable-size sets bring their own operation costs.
+
+\paragraph{Graded numerical scans.}
+The numerical policy stores $D$ ordered channels. A tag is a lower-triangular matrix polynomial $A(P)$ in inclusive prefix summation, with degree bound
+\[
+\deg A_{ab}\le a-b\qquad (b\le a),
+\]
+and a positional polynomial drift whose degree is bounded by its channel grade. More precisely, drift uses integer-valued rising-binomial basis functions evaluated at the integer index before mapping into the coefficient ring; in positive characteristic this need not be an ordinary polynomial function of the index residue. Multiplication respects the budget because the degree of a path from channel $b$ to channel $a$ is at most the sum of its grade differences, namely $a-b$. Repeating transformations therefore does not increase tag dimension with history.
+
+A finite triangular family of endpoint sums supplies the correction when a transformed sequence is cut. For three channels the example source $u=[2,3,1,4]$ can produce
+\[
+v=Pu=[2,5,6,10],\qquad w=Pv=[2,7,13,23].
+\]
+Splitting after the second element preserves suffix values $(v,w)=(6,13),(10,23)$. Applying a fresh scan to the selected source interval $[1,4]$ instead starts at its own origin and yields $[1,5]$. The distinction is semantic, not a constant-factor detail.
+
+Reversal of powers of $P$ produces a polynomial in $(I-P)$ plus a boundary correction determined by original endpoint sums. This permits singular resets and reversals without storing an inverse action. The finite summary and tag budget is the substantive mechanism; a chain of unnormalized lazy scans would not have the same guarantee.
+
+\paragraph{What is excluded.}
+Unrestricted repeated in-place scalar integration would require arbitrarily high powers of $P$ on a diagonal channel and violates the grading. Later source edits also do not reactively recompute earlier derived fields: all operations have snapshot semantics. A new scan can compute a new derived field. These restrictions explain why fixed-size tags are possible and should appear near every constant-time headline.
+
+\paragraph{Costs and assessment.}
+The strict AVL implementation gives constant worst-case whole supported action and reversal, logarithmic worst-case access/edit/split/interval transformation, and height-gap concatenation. Its split reconstruction uses telescoping height gaps rather than independently charging a full logarithm to each visited node. Branching and self-concatenation need no amortization argument because operations path-copy immutable data.
+
+The numerical parameter factors can be substantial: the paper gives order-$D^3$ tag slots, order-$D^2$ summary slots, and a conservative order-$D^5$ coefficient-operation bound with required integer binomial coefficients available. Their generation and bit costs are additional. Temporary views may be allocated by queries. Exact integer coefficient growth and floating-point nonassociativity remain separate issues.
+
+CascadeSeq is among the most distinctive and carefully scoped proposals in the directory. Its best applications are versioned scan-derived records, cumulative masks or bounds, and repeated transformations inside a known finite algebra. Its gain is in those transformations, while the structural substrate intentionally retains logarithmic endpoint updates.
+
+\subsection{GaugeChain: noncommuting boundary frames}
+\label{sec:gauge}
+
+\paragraph{An unusually transparent algebraic speedup.}
+GaugeChain stores an editable sequence of transition matrices $A_0,\ldots,A_{n-1}$. A position-dependent frame $H$ transforms them by
+\[
+A_i\longmapsto H(i)^{-1}A_iH(i+1).
+\]
+The complete ordered product telescopes:
+\[
+\prod_{i=0}^{n-1}\left(H(i)^{-1}A_iH(i+1)\right)
+=H(0)^{-1}\left(\prod_{i=0}^{n-1}A_i\right)H(n).
+\]
+Only the two boundary frames are required to update a cached block product. Data factors may be singular because no $A_i$ or product of data factors is inverted.\cite{gauge}
+
+\paragraph{Restriction and composition are nontrivial.}
+At a cut after $s$ elements, the right child's frame becomes $H(t+s)$. Applying the same unshifted local frame independently to both children would generally be wrong. Over the integers with $m=3,r=1$, for example, $H(t)=I+t^2E_{02}$ acting on two identity factors produces $I+4E_{02}$ on the complete block, while two separately originated singleton actions produce $I+2E_{02}$.
+
+Chronological composition also matters. Applying $H$ first and $K$ second gives the frame $HK$:
+\[
+K(i)^{-1}H(i)^{-1}A_iH(i+1)K(i+1)
+=(H(i)K(i))^{-1}A_i(H(i+1)K(i+1)).
+\]
+The factors cannot be reversed in a noncommutative setting. The source and implementation use this convention consistently.
+
+\paragraph{Why history length does not appear.}
+Frames are upper unitriangular $m\times m$ polynomial matrices satisfying
+\[
+\deg H_{ab}\le r(b-a),\qquad a<b.
+\]
+Multiplication adds degree budgets along increasing index paths. Inversion is a finite nilpotent expansion, and translating the origin preserves degree. The number of variable coefficient positions is
+\[
+\frac{m(m-1)}2+\frac{r\,m(m^2-1)}6.
+\]
+For $m=3,r=1$, this is seven. If
+\[
+H=\begin{pmatrix}1&a&b\\0&1&c\\0&0&1\end{pmatrix},\quad
+K=\begin{pmatrix}1&\alpha&\beta\\0&1&\gamma\\0&0&1\end{pmatrix},
+\]
+the upper-right entry of $HK$ is $b+\beta+a\gamma$. The quadratic allowance in that entry is precisely what accommodates the product of two linear off-diagonal terms. Truncating every entry to degree one would break closure.
+
+\paragraph{Implementation and interface.}
+An immutable AVL rope caches an effective ordered product and a normalized frame tag. Exposure shifts the right child's tag before a rotation or join changes the local origin. Whole action and product read take constant worst-case algebraic time. Indexing, interval products, local edits, split, concat, and interval actions are logarithmic worst-case for fixed parameters. Queries allocate no rope nodes but do use temporary matrices/tags and a logarithmic traversal stack.
+
+The conservative algebra cost is $\Oh(m^3(rm+1)^2)$ for relevant policy operations, so fixing $m,r$ is a substantive requirement. The theorem also assumes unit-cost embedding of a stored coordinate $s$ as $s\,1_R$ in the coefficient ring; in a black-box ring this conversion needs a separate charge, potentially $\Oh(\log s)$ additions. It allows exact commutative coefficient rings and needs no division by a data factor. It does not permit arbitrary polynomial invertible frames of unbounded degree.
+
+\paragraph{Extensions and assessment.}
+Ordinary reversal is absent from the core. A reverse-and-adjoint construction and a graded-moment augmentation are mathematical extensions; the moment formulas have separate upstream checks but are not integrated into the core AVL metadata. A user wanting standard sequence reversal must not infer it from the word ``catenable.''
+
+GaugeChain is a strong, focused index for transition-product histories under changing coordinate frames: affine process logs, transfer calculations, and related exact algebraic models. The boundary cancellation is familiar, but the closed positional frame family, shift semantics, persistent edits, and singular-factor allowance form a coherent interface. The review found no defect in that core construction. Its advantage is over materializing every transformed factor, not a universal fastest matrix-product data structure or a numerical-stability theorem.

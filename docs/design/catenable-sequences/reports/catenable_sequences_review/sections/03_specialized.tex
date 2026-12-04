@@ -1,0 +1,173 @@
+\section{Sequences whose structure depends on history or content}
+\label{sec:history}
+
+\subsection{SeamDeque}
+\label{sec:seam}
+
+\paragraph{What one piece represents.}
+SeamDeque's leaves are signed intervals of a branchable ancestry path. One such interval may contain an arbitrarily long run of logical elements. A plus interval reads from a shallow node toward a deeper node; a minus interval reads in the opposite direction. The outer measured finger tree indexes pieces rather than elements. Adjacent compatible intervals are fused by exact ancestry-node identity tests, with no payload scan. This makes the representation fundamentally different from a rope with fixed-capacity chunks.\cite{seam}
+
+An endpoint insertion can extend a writable end by adding a new ancestry leaf, including when starting from a retained historical version. An insertion at the other end can create or extend an oppositely oriented piece. Reversal exchanges the outer orientation and piece signs. Crucially, growth does not force a long interval to be broken into bounded-size blocks.
+
+\paragraph{The fragmentation invariant is the central result.}
+For a nonempty version with $b$ logical piece occurrences, let
+\[
+\kappa=b-[\text{first sign is }-]-[\text{last sign is }+].
+\]
+The empty version has $\kappa=0$. Endpoint insertion and reversal preserve $\kappa$; slicing and endpoint deletion cannot increase it; splitting conserves the sum across the outputs up to a precisely identified seam correction. Concatenation increases the sum by at most two. In particular, starting from empty or a single imported path, versions produced without concatenation by endpoint operations, slicing, splitting, and reversal have at most two pieces. Two arbitrarily long versions of this kind therefore concatenate in constant amortized time.
+
+The paper also gives a sharp nonduplicating rearrangement bound: partitioning into $p$ nonempty fragments, optionally reversing them, and permuting each exactly once increases $\kappa$ by at most
+\[
+\min\{2(p-1),p+1\}.
+\]
+The logical-occurrence qualification matters. A shared self-concatenation can double the number of pieces while allocating few new objects. Counting only distinct descriptors, or only distinct concatenation calls in a compressed history, would give a false parameter.
+
+\paragraph{Two independent performance parameters.}
+For an ancestry provider with insertion cost $U(M)$ and ancestor-query cost $Q(M)$, the key bounds are
+\[
+\begin{array}{ll}
+\text{push:}&\Oh(1+U(M))\text{ amortized},\\
+\text{pop:}&\Oh(1+Q(M))\text{ amortized},\\
+\text{concat:}&\Oh(\log(2+\min(b_A,b_B)))\text{ amortized},\\
+\text{index/split:}&\Oh(\log(2+b)+Q(M))\text{ amortized}.
+\end{array}
+\]
+Concatenation performs no ancestor query. This is the strongest unconditional separation from an ordinary element-leaf finger tree: it replaces an element-count logarithm by a piece-count logarithm.
+
+The supplied dynamic ancestry backend uses Myers links, with logarithmic ancestor queries in historical depth. Bulk-imported directly indexed paths support constant-time access within the imported path, but newly appended branches do not automatically inherit that entire fast regime. The optimal constant-time incremental ancestry provider discussed in the paper is not implemented. The package clearly separates these instantiations, and the review preserves that distinction.
+
+\paragraph{Space and capability boundaries.}
+Historical ancestry paths and imported arrays can retain payloads outside the current slice. SeamDeque does not claim current-live-elements-only space. General arbitrary-monoid measurement is also absent from its supplied API; a restricted group-summary extension is discussed separately. Low fragmentation therefore does not mean every useful query becomes constant-time or every discarded element becomes collectible.
+
+\paragraph{Assessment.}
+This is one of the clearest structural proposals in the directory. Its gain has a measurable workload parameter and an explicit theorem explaining how common operations change that parameter. It is especially attractive for branching append/prepend histories, slicing, and modest block rearrangement. It is less attractive after extensive arbitrary fragmentation, for applications requiring general noninvertible measures, or where reclamation of sliced-away history is essential. The rerun backbone and integration suites passed; the stronger ancestry instantiation remains a conditional extension.
+
+\subsection{Content-Defined Fingerprint Rope (CDFR)}
+\label{sec:cdfr}
+
+\paragraph{Two mechanisms, two separate claims.}
+CDFR combines bounded-fanout content-anchored chunking with forward/backward polynomial fingerprints. The fingerprint identity
+\[
+h(XY)=h(X)\,\beta^{|Y|}+h(Y)\pmod p
+\]
+makes a root digest independent of tree shape. Dual directions support substring matching and palindrome tests. This mechanism is useful even if content-defined chunking contributes no benefit. Conversely, content anchors are intended to realign chunks after insertions, improving diff locality; that is a separate property requiring its own argument and probability model.\cite{cdfr}
+
+\paragraph{The sound core.}
+A valid lower-fanout/balance invariant controls height, including on periodic strings; an upper fanout cap alone is insufficient. Given such a balanced structure and constant-cost hash composition, cached root fingerprints can be compared in constant time, and substring fingerprints can be assembled along two boundary paths. These are fingerprint comparisons, not exact sequence equality certificates. They can be valuable as fast rejection tests or within a clearly specified randomized interface.
+
+\paragraph{The stated collision probability is not justified.}
+The source fixes both polynomial bases, then invokes Schwartz--Zippel. Fixed constants define no random experiment, so that invocation cannot give a per-input collision probability. If instead bases are independently sampled uniformly from the nonzero elements of their respective fields, and two fixed unequal strings induce nonzero difference polynomials in both fields, a standard root-count argument gives
+\[
+\Pr[\text{both collide}]
+\le
+\min\!\left\{1,\frac{L-1}{p_1-1}\right\}
+\min\!\left\{1,\frac{L-1}{p_2-1}\right\},
+\]
+where $L$ bounds their equal length. It does not yield the paper's $L/(p_1p_2)$. For the Unicode character encoding, nonzero coefficients in both fields can be justified because character differences are smaller than either prime. For unrestricted integer payloads in descendant hash helpers, that condition must be imposed separately. Adaptive inputs and many queries also need an appropriate adversary/union-bound account.
+
+This review deduction is simply the fact that a nonzero degree-$d$ polynomial has at most $d$ roots over a field, applied separately to two independent choices. It is not a claim that the displayed bound is always tight. The numerical shorthand using $2^{-92}$ should likewise be approximate: $(2^{61}-1)(2^{31}-1)$ is slightly smaller than $2^{92}$.
+
+\paragraph{Actual code paths defeat stronger bounds.}
+The supplied correctness suite passed, including periodic and shift-related tests. Independent probes nevertheless found three issues.
+
+First, global power arrays grow one entry at a time when a combination needs a larger exponent. After building a rope of $n$ repeated characters, its first self-concatenation added exactly $n$ entries to \emph{each} power table for every tested size from 1024 to 262144. The operation is therefore not worst-case logarithmic as implemented. Shared self-concatenation can expose this even though very little sequence structure needs rebuilding. Storing $\beta^{|X|}$ as part of each compositional summary avoids a dense power table indexed by logical length.
+
+Second, height-alignment helpers flatten a taller tree to the shorter tree's level before proceeding. Comparing a 64-character prefix with a longer random string required 57, 239, 937, 3660, and 14801 flatten-helper visits as the longer length grew through 1024, 4096, 16384, 65536, and 262144. The LCP remained 64. Diffing the same inputs returned one hunk but required 7, 24, 103, 376, and 1572 such visits. The call graph explains this linear traversal of a growing tree. These cases refute the implementation's claimed logarithmic-squared worst-case LCP and edit-region-sensitive diff behavior, even on nonperiodic data.
+
+Third, split reconstruction repeatedly calls a join that peels full boundary paths. This introduces a quadratic-height risk rather than the claimed constant work at each split level. The recorded peel counts support the code-level diagnosis, but the review does not promote a short finite table into a complete lower-bound theorem for every split.
+
+\paragraph{Expected resynchronization needs a model.}
+The rolling anchors are deterministic, and ``nonperiodic'' is not a probability distribution or an independence condition. A proof that assumes geometrically distributed anchor gaps must say over what randomness that assumption holds. Hard caps prevent oversized chunks but can interfere with canonical resynchronization. The code's diff also returns valid conservative hunks, not necessarily an optimal or minimal edit script. Thus the parameter $d$ must be defined independently of an algorithm that can combine many edits into one large hunk.
+
+\paragraph{Assessment.}
+CDFR is a useful fingerprint-rope prototype with overly strong analytical claims. Retain shape-independent dual fingerprints, use constant-size compositional power metadata, replace eager height flattening with lazy boundary iterators, repair split reconstruction, and specify hashing semantics. The literature already contains exact persistent dynamic-string comparisons; the value here is potential implementation simplicity and integration, not a universal asymptotic breakthrough.
+
+\section{Erasing transformations with current-output guarantees}
+\label{sec:erasure}
+
+\subsection{Prism Sequences}
+\label{sec:prism}
+
+\paragraph{The operation is stronger than a visibility flag.}
+Prism stores records with one of $q$ labels and an opaque payload. A policy $f:\Sigma\to\Sigma\cup\{\bot\}$ relabels or erases each record, preserving the order and identity of surviving payload occurrences. After applying it, indexing, splitting, and editing address the surviving word. They do not search an old large tree containing invisible leaves.\cite{prism}
+
+For a family $\mathcal F$ of label sets, Prism maintains the stable projection $\pi_A(S)$ for every $A\in\mathcal F$. Admissible policies preserve this family under inverse images. The identity
+\[
+\pi_A(f(S))=\widetilde f\!\left(\pi_{f^{-1}(A)}(S)\right)
+\]
+means that the new projected word is already present as an old root, followed by a length-preserving total relabeling. The total extension $\widetilde f$ is harmless because erased categories have already been excluded.
+
+The second key identity is positional: if a current prefix has category histogram $(c_a)$, its length inside projection $A$ is $\sum_{a\in A}c_a$. Splitting every projection at this corresponding rank keeps the whole family coherent. This is what turns cached filters into a genuinely editable sequence.
+
+\paragraph{Parameter costs are the price of the gain.}
+Writing $r=|\mathcal F|$, the strict AVL implementation supports whole erasing relabeling in $\Oh(qr)$, index in $\Oh(\log(2+n))$, and split/local edits in $\Oh(qr\log(2+n))$. Concatenation has the same general bound with a sharper sum of height-gap costs across projections. Pure filtering with the full family costs $\Oh(r)$ root operations. Whole reversal costs $\Oh(r)$.
+
+Unrestricted policies require all $2^q$ subsets within this one-root-per-projection architecture. Threshold policies can use $q+1$ roots; interval policies use $1+q(q+1)/2$, subject to their monotonicity and survivor-domain restrictions. A policy compiler can discover a smaller inverse-image-closed family for a prescribed generator set. These are operationally significant restrictions, not incidental constants. The architectural necessity of $2^q$ roots is not an exponential-space lower bound for every conceivable erasing-sequence data structure.
+
+\paragraph{Persistence and space.}
+The roots are actual balanced survivor ropes. New transformed root tuples are constructed directly rather than retaining a parent object containing all old roots. A current version has the stated $\Oh(qr(n+1))$ reachable structural-space bound, separate from deliberately retained historical versions and payload graphs. If an application keeps the source for undo, that source still retains its erased records; Prism does not claim otherwise. Reclamation latency also remains separate from logical pointer construction.
+
+\paragraph{Assessment.}
+Prism is one of the strongest broadly useful specialized designs in the collection. Its identities are simple, its fixed-family strict AVL bounds survive arbitrary version branching without amortization, and its claim ledger clearly states the endpoint regression and missing generic payload-monoid extension. It fits small category alphabets, repeated bulk filtering, retained variants, and immediate current-coordinate edits. For many labels or policies whose closure approaches all subsets, ordinary filtering or a different index may be preferable. A faster acted backend is a conditional integration, not already shipped Prism functionality.
+
+\subsection{ResidualRope}
+\label{sec:residual}
+
+\paragraph{From category filters to sequential context.}
+ResidualRope extends cached-image reasoning to a finite family of erasing sequential transformations. Each consumes one input symbol and emits zero or one output symbol, with no final output. The family includes identity, is closed under composition and residuals, and has a decisive extra property: consuming any prefix permutes its residual actions. The transformation on the suffix is therefore recoverable by an inverse permutation.\cite{residual}
+
+For a prefix $P$ and suffix $S$,
+\[
+f(PS)=f(P)\,\partial_P f(S).
+\]
+After splitting the identity image at a current output coordinate, stored summaries reveal the cut length $|f(P)|$ in every image and the residual $\partial_P f$. Splitting each image at that length yields prefix images and a permuted complete family of suffix images. Inverting the residual permutation reconstructs an editable suffix without scanning the discarded input.
+
+The permutation hypothesis concerns residual \emph{state evolution}, not invertibility of the transformation on strings. A transformation may erase almost everything. This is why an erasing filter can satisfy the hypothesis even though the original string cannot be recovered from its output. Being finite-state alone does not ensure a finite composition-closed family: iterating ``keep every second token'' produces distinct filters that keep every $2^t$-th token.
+
+\paragraph{A concrete useful example.}
+In the five-action marker family, identity retains all tokens, a zero action returns empty, another action removes all markers, and two actions retain payloads preceded by an even or odd number of marker tokens, respectively. Thus
+\[
+\texttt{alpha|secret|omega}\longmapsto\texttt{alphaomega}
+\]
+is a root selection. The resulting word is independently editable. A subsequent new marker insertion is interpreted in that new current word. The example captures mode-dependent extraction, not arbitrary regular-expression matching or every finite-state transducer.
+
+\paragraph{Why the current-output space bound is credible.}
+Plain AVL nodes store actual output words plus numeric residual/length summaries; they do not retain pointers back to source versions. A finite view graph links a record for $f(w)$ to records for its further transformed images $g(f(w))$. From a current record for $h(w)$, every reachable word is a nonexpanding image of $h(w)$, so its length is at most the current output length. Discarded construction arrays do not leave an accidental backpointer to every original image. This distinction is central to the claimed $\Oh(q^2(n+1))$ reachable structural-space bound. The view graph may contain cycles, so releasing an unreachable graph requires tracing or cycle-aware reclamation rather than plain acyclic reference counting.
+
+\paragraph{Costs and limits.}
+For $q$ registered actions, applying one is a single pointer lookup, $\Oh(1)$ time with no new rope node. Indexing costs $\Oh(\log(2+n))$. Split, concatenate, point edits, and interval operations cost $\Oh(q^2\log(2+n))$, and construction costs $\Oh(q^2(n+1))$. One factor of $q$ counts image ropes; the other counts their per-node action summaries and the finite control graph. The finite family must be compiled and validated in advance.
+
+\paragraph{Assessment.}
+ResidualRope has a technically convincing inverse-residual split construction and a careful reachability argument. It is more context-sensitive than basic category projection but requires a stronger finite-family hypothesis. As its paper acknowledges, phase-annotated Prism can match the small parity example; the uniform residual construction and reachability account are the stronger contribution. It is especially useful for small reversible mode machines and editable extraction results. It is not a generic parser, an unbounded-state filter, or a solution for arbitrary deleting transducers whose residual maps merge states irreversibly. The rerun family certificate, alternative-mode examples, and differential suite passed.
+
+\section{The Saturation Cost Tree}
+\label{sec:saturation}
+
+\paragraph{Its query is different from an ordinary sequence aggregate.}
+An event maps a scalar state by
+\[
+z=ax+b,\qquad y=\min(u,\max(\ell,z)),\qquad a>0,
+\]
+and charges a combination of holding cost in $y$, shortage below $\ell$, overflow above $u$, and a fixed term. The event parameters may vary. The structure maintains a prescribed sequence of events and answers its total cost for an arbitrary real initial state. Signed costs are supported. The first-budget query requires every event's cost to be nonnegative for every real input and a nonnegative budget, and returns the first \emph{strict} cumulative excess.\cite{saturation}
+
+A terminal-state map alone is insufficient: a block can end at a constant state while its total cost still has linearly many breakpoints. The contribution is a compactly editable \emph{representation} of the whole piecewise-affine cost profile, not a claim that its mathematical function always has constant descriptive complexity.
+
+\paragraph{The composition invariant.}
+Write a block summary as $(f,F)$, where $f$ is the terminal-state map and $F$ the accumulated cost. Concatenation obeys
+\[
+f_{AB}=f_B\circ f_A,\qquad F_{AB}=F_A+F_B\circ f_A.
+\]
+For these positively sloped clipped-affine dynamics, the terminal map has at most one active interval where it is nonconstant. On that interval every intermediate event is unsaturated, and the accumulated cost is affine. Outside it, the terminal map is constant on each tail.
+
+Suppose $f_A(x)=\operatorname{clip}(ax+b,\ell,u)$ and its active interval is nonempty. On the left tail, $F_{AB}$ is $F_A$ plus $F_B(\ell)$; on the right, it is $F_A$ plus $F_B(u)$. In the middle, $F_A$ is affine, so a shifted/scaled interval of $F_B$ can replace that segment. Composition therefore cuts, transforms, and joins three profile pieces. It avoids adding two arbitrary piecewise-linear functions breakpoint by breakpoint. If $f_A$ is constant, only a constant vertical shift of $F_A$ is needed.
+
+\paragraph{Two balanced layers and their costs.}
+An inner persistent balanced tree stores profile breakpoints with lazy affine transformations. An outer persistent event tree stores forward and backward block summaries. A profile splice costs logarithmic time. Updating logarithmically many outer ancestors gives $\Oh(\log^2(2+n))$ event edits, split, concat, splice, and range reversal. A whole-profile evaluation costs $\Oh(\log(2+n))$; the terminal state alone costs $\Oh(1)$. Whole reversal and retaining a root are constant-time.
+
+The claimed linear balanced build is consistent with the bottom-up size distribution: at level $j$, order-$n/2^j$ merges each cost order-$j$, and $\sum_j nj/2^j=\Oh(n)$. Structural sharing is essential to the corresponding build-space account. Per-update newly allocated profile and outer cells are logarithmic-squared, rather than a materialized copy of every affected profile.
+
+\paragraph{Model and domain boundaries.}
+The implementation uses exact rational arithmetic, so these are arithmetic-operation counts. Numerator and denominator growth can dominate elapsed time. Ordinary reversal reverses the event order; it does not invert clipping. Additional arbitrary cost kinks inside an event's active region would invalidate the simple splice invariant. General multidimensional systems, negative slopes, and optimal control policies are not provided by the core construction. Fixed-degree polynomial costs and repeated prescribed blocks are separately stated theoretical extensions, not generic implemented APIs.
+
+\paragraph{Assessment.}
+This is a particularly strong specialized contribution: a nontrivial invariant explains why an apparently linear-size aggregate can still be updated efficiently. It fits versioned inventory, storage, and scalar buffer simulations over many possible initial states. Its query power justifies the extra logarithmic factor in updates. The exact profile-backend and simulation suites passed, and the review found no counterexample to the central active-interval argument.

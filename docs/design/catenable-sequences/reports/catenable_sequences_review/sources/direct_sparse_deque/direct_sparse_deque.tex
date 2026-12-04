@@ -1,0 +1,110 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{120,40,31}
+\hypersetup{colorlinks=true,linkcolor=primary,citecolor=primary,urlcolor=primary}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{primary!8}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{2pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{2pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\title{\textbf{DirectSparseDeque: Breaking the $\Omega(\log n / \log\log n)$ Query Barrier with $O(1)$ Worst-Case Indexing, Range Queries, and Palindromes}}
+\author{Design Synthesis Note}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Every persistent catenable sequence with polylogarithmic updates must pay $\Omega(\log n / \log\log n)$ time per indexed access or prefix-sum query by the P\u{a}tra\c{s}cu--Demaine cell-probe lower bound. We introduce \textbf{DirectSparseDeque (DSD)}, a fully persistent acted catenable deque that deliberately crosses into the sub-linear update regime ($t_u = O(\sqrt{n} \log n)$ for height $d = 2$, and $O(n^{1/d} \log n)$ for any constant $d \ge 2$) to achieve \textbf{strictly $O(1)$ worst-case} \texttt{index}, arbitrary non-commutative monoidal \texttt{query\_range}, \texttt{is\_palindrome}, \texttt{substring\_equals}, \texttt{measure\_all}, \texttt{reverse}, \texttt{apply\_all}, and \texttt{equals\_by\_summary}. DSD combines variable-sized persistent acted leaf chunks ($\text{size} \in [B/2, 2B]$), a \textbf{Direct-Address Block Directory} of stride $s \ge B/2$ that locates any chunk in at most two array lookups, and two-level \textbf{Disjoint Sparse Tables} that evaluate any range product in at most three monoid combines, while sharing all untouched chunks persistently across edits.
+\end{abstract}
+
+\section{Crossing the Polylog-Update Lower Bound}
+
+By P\u{a}tra\c{s}cu and Demaine's cell-probe trade-off for dynamic prefix sums, any sequence supporting catenation or updates in time $t_u$ and indexed access or range queries in time $t_q$ satisfies $t_q = \Omega(\log n / \log(w \cdot t_u))$. All five designs in the \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/catenable-sequences}{ProveIt catenable-sequences catalog}---along with our previous \textbf{AFSD} ($B = \Theta(\log^{1/5} n)$) and \textbf{LLFD} ($B = \Theta(\log\log n)$)---operate in the polylogarithmic-update regime $t_u = O(\mathrm{polylog}\, n)$, where $\log(w \cdot t_u) = \Theta(\log\log n)$ and $t_q = \Omega(\log n / \log\log n)$ is insurmountable.
+
+When $t_u = O(n^\varepsilon \log n)$ for any fixed constant $\varepsilon = 1/d \in (0, 1/2]$, however, $\log(w \cdot t_u) = \Theta(\varepsilon \log n)$, collapsing the lower bound to $t_q = \Omega(1/\varepsilon) = O(1)$. \textbf{DirectSparseDeque (DSD)} realizes this query-optimal corner of the Pareto frontier for read-heavy persistent workloads (versioned text/genomic indexing, immutable array slicing, and high-frequency palindrome or range-monoid queries), as summarized in Table~\ref{tab:frontier}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Full persistent catenable sequence Pareto frontier (Word-RAM, $w = \Theta(\log n)$).}
+\label{tab:frontier}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Structure} & \texttt{push}/\texttt{pop} & \texttt{concat} & \texttt{index} / \texttt{query\_range} / \texttt{pal} & \texttt{split\_at} / \texttt{apply\_range} & \texttt{rev}/\texttt{apply\_all}/\texttt{eq} \\
+\midrule
+APFT & $O(1)$ am. & $O(\log \min)$ & $O(\log n)$ & $O(\log n)$ & $O(1)$ w.c. \\
+SpineFingerTree & $O(1)$ am. & $O(\log\log \min)$ & $O(\log n)$ & $O(\log n)$ & $O(1)$ w.c. \\
+LLFD ($B{=}\Theta(\log\log n)$) & $O(1)$ am. & $O(\log\log n)$ am. & $O(\log n / \log\log\log n)$ w.c. & $O(\frac{\log n \cdot \log\log n}{\log\log\log n})$ w.c. & $O(1)$ w.c. \\
+AFSD ($B{=}\Theta(\log^{1/5} n)$) & $O(1)$ am. & $O(\log^{1/5} n)$ am. & $O(\log n / \log\log n)$ w.c. & $O(\log^{6/5} n / \log\log n)$ w.c. & $O(1)$ w.c. \\
+\textbf{DSD ($d{=}2$, $B{=}\Theta(\sqrt{n})$)} & $O(\sqrt{n}\log n)$ & $O(\sqrt{n}\log n)$ & \textbf{$O(1)$ w.c.} & $O(\sqrt{n}\log n)$ & \textbf{$O(1)$ w.c.} \\
+\textbf{DSD ($d \ge 2$, $B{=}\Theta(n^{1/d})$)} & $O(n^{1/d}\log n)$ & $O(n^{1/d}\log n)$ & \textbf{$O(d) = O(1)$ w.c.} & $O(n^{1/d}\log n)$ & \textbf{$O(1)$ w.c.} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Direct-Address Block Directory and Two-Level Disjoint Sparse Tables}
+
+A 2-level DSD ($d = 2$) partitions a sequence of length $n$ into $m = \Theta(\sqrt{n})$ immutable leaf chunks $C_0, \dots, C_{m-1}$, each of size $|C_j| \in [B/2, 2B]$ (for $m \ge 2$) with adaptive target $B = \max(8, \lfloor \sqrt{n} \rfloor)$.
+
+\begin{enumerate}
+\item \textbf{Persistent Acted Leaf Chunks}: Each chunk $C_j$ stores its element tuple, a lazy involutive tag $(\mathit{rev}_j, \mathit{act}_j) \in \mathbb{Z}_2 \times A$ over APFT's dualized summary $\widehat{M} = \mathbb{N} \times M \times M$, and a \textbf{Disjoint Sparse Table (DST)} of size $O(|C_j| \log |C_j|)$. For any half-open range $[lo, hi)$ inside $C_j$ with $r = hi - 1 > lo$, letting $\ell = \lfloor \log_2(lo \oplus r) \rfloor$, the DST returns $\mathrm{combine}(\mathrm{table}[\ell][lo], \mathrm{table}[\ell][r])$ in \emph{one} monoid combine without requiring commutativity or inverses.
+\item \textbf{Direct-Address Block Directory}: Let $s = \min_j |C_j| \ge B/2$ and let $P_j = \sum_{u < j} |C_u|$ be the chunk prefix sizes. The root stores an array $\mathrm{dir}[0 \dots \lfloor n/s \rfloor]$ of size $O(n/B) = O(\sqrt{n})$ where $\mathrm{dir}[b]$ is the index of the chunk containing position $b \cdot s$.
+\item \textbf{Top-Level DST and Root Tag}: The root stores a DST over the $m$ chunk summaries (size $O(m \log m) = O(\sqrt{n} \log n)$) and a root tag $(\mathit{rev}, \mathit{act})$. Thus \texttt{reverse()} and \texttt{apply\_all()} share \texttt{chunks}, \texttt{dir}, and \texttt{top\_dst} by reference in $O(1)$ worst-case time.
+\end{enumerate}
+
+\begin{lemma}[Exact $O(1)$ Variable-Chunk Location]
+For any physical index $p \in [0, n)$, let $j_0 = \mathrm{dir}[\lfloor p / s \rfloor]$. Then the unique chunk containing $p$ is either $j_0$ (if $j_0 + 1 = m$ or $p < P_{j_0 + 1}$) or $j_0 + 1$ (otherwise).
+\end{lemma}
+
+\begin{proof}
+Let $b = \lfloor p / s \rfloor$, so $b s \le p < (b + 1) s$. By definition, $P_{j_0} \le b s < P_{j_0 + 1}$. If $j_0 + 1 < m$, then $|C_{j_0 + 1}| \ge s$, so $P_{j_0 + 2} = P_{j_0 + 1} + |C_{j_0 + 1}| > b s + s = (b + 1) s > p$. Hence $p < P_{j_0 + 2}$ always, so $p$ lies in $C_{j_0}$ or $C_{j_0 + 1}$.
+\end{proof}
+
+\takeaway{Zero Pointer-Chasing Queries}{Locating an element requires one integer division, two array lookups, and one comparison. Evaluating any arbitrary monoid range $[lo, hi)$ requires at most two directory lookups, one intra-chunk suffix DST lookup, one top-level DST lookup, and one intra-chunk prefix DST lookup---at most 3 monoid combines in total.}
+
+\section{Complexity Bounds and Height-$d$ Generalization}
+
+\begin{theorem}[DirectSparseDeque Bounds]
+With $B = \Theta(\sqrt{n})$ (re-chunked whenever $n \notin [B^2/4, 4B^2]$), DSD achieves:
+\begin{itemize}
+\item \texttt{index}, \texttt{query\_range}, \texttt{is\_palindrome}, \texttt{substring\_equals}, \texttt{measure\_all}, \texttt{reverse}, \texttt{apply\_all}, and \texttt{equals\_by\_summary} in \textbf{$O(1)$ worst-case time};
+\item \texttt{push\_left}, \texttt{push\_right}, \texttt{pop\_left}, \texttt{pop\_right}, \texttt{concat}, \texttt{split\_at}, \texttt{apply\_range}, and \texttt{reverse\_range} in \textbf{$O(\sqrt{n} \log n)$} time (amortized across global $B$-resizes, worst-case between resizes), sharing all untouched chunks persistently.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+By Lemma~1, physical chunk location is $O(1)$ worst-case. Both intra-chunk and top-level DST queries take $O(1)$ worst-case time (at most 1 combine each), so \texttt{query\_range\_dual} executes at most 3 combines plus $O(1)$ tag applications; under CDFR dual Mersenne-prime fingerprints ($P_1 = 2^{61}-1, P_2 = 2^{31}-1$), \texttt{is\_palindrome} and \texttt{substring\_equals} reduce to one or two \texttt{query\_range\_dual} calls. On any structural edit, pushing the root tag onto $m$ chunk references takes $O(m) = O(\sqrt{n})$ time without copying elements; at most $O(1)$ boundary or split chunks are rebuilt in $O(B \log B) = O(\sqrt{n} \log n)$ time; rebuilding \texttt{pref\_size}, \texttt{dir}, and \texttt{top\_dst} takes $O(m \log m) = O(\sqrt{n} \log n)$ time. Global re-chunking costs $O(n \log n)$ after $\Omega(n)$ edits, amortizing to $O(\log n)$.
+\end{proof}
+
+\begin{corollary}[General Height-$d$ Trade-Off]
+Recursively replacing the flat root with a constant-height $d$-level tree of branching factor $B = \Theta(n^{1/d})$ where every internal node stores a Direct-Address Block Directory and a DST over its $O(n^{1/d})$ children preserves \textbf{$O(d) = O(1)$ worst-case} queries while reducing every persistent structural edit to \textbf{$O(n^{1/d} \log n)$}.
+\end{corollary}
+
+\section{Experimental Verification}
+
+The accompanying Python implementation (\texttt{direct\_sparse\_deque.py}) passes both verification suites in the bundled test runner (\texttt{test\_direct\_sparse\_deque.py}):
+\begin{enumerate}
+\item \textbf{1,000-step persistent fuzz test} over 10 forked versions exercising \texttt{push\_left}, \texttt{push\_right}, \texttt{pop\_left}, \texttt{pop\_right}, \texttt{concat}, \texttt{reverse}, \texttt{apply\_all}, \texttt{split\_at}, \texttt{apply\_range}, \texttt{reverse\_range}, \texttt{index}, \texttt{query\_range}, and historical snapshot immutability under the affine-action sum monoid ($x \mapsto ax + b$).
+\item \textbf{Large-scale CDFR fingerprint test} ($n = 5{,}000$, $87$ chunks) verifying $O(1)$ \texttt{equals\_by\_summary} and \texttt{substring\_equals}, plus 300 random \texttt{is\_palindrome} queries after 25 persistent \texttt{reverse\_range} edits.
+\end{enumerate}
+
+\end{document}

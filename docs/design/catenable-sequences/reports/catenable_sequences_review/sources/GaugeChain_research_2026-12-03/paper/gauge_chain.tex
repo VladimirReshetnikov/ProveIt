@@ -1,0 +1,946 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx,xcolor}
+\usepackage{enumitem,listings}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=teal!70!black,urlcolor=teal!70!black]{hyperref}
+\definecolor{ink}{HTML}{18324A}
+\definecolor{accent}{HTML}{087F8C}
+\definecolor{muted}{HTML}{526271}
+\definecolor{pale}{HTML}{F1F5F7}
+\hypersetup{pdftitle={GaugeChain: Persistent Transition Sequences with Polynomial Frame Changes},pdfauthor={Research report prepared for Vladimir Reshetnikov}}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{1.1em}
+\setlength{\headheight}{14pt}
+\emergencystretch=2em
+\widowpenalty=10000
+\clubpenalty=10000
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{muted}{GaugeChain}}
+\fancyhead[R]{\small\textcolor{muted}{Persistent polynomial frame changes}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{itemsep=0.15em,topsep=0.3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\UT}{\operatorname{UT}}
+\newcommand{\TagGroup}{\mathcal G}
+\newcommand{\seqcat}{\mathbin{\|}}
+\newcommand{\shift}[1]{\mathsf S_{#1}}
+\newcommand{\Prod}{\operatorname{Prod}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newcommand{\Dtag}{D_{m,r}}
+\newcommand{\Ctag}{C_{m,r}}
+\newcommand{\Stag}{S_{m,r}}
+\newcommand{\logn}{\log(n+2)}
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{pale},frame=single,rulecolor=\color{ink!20},columns=fullflexible,keepspaces=true,breaklines=true,showstringspaces=false,xleftmargin=0.5em,xrightmargin=0.5em}
+\title{\vspace{-1.1em}\textbf{\color{ink}GaugeChain}\\[0.35em]\Large Persistent Transition Sequences with\\Polynomial Frame Changes}
+\author{Research report prepared for Vladimir Reshetnikov}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+We propose a persistent sequence of matrix transitions that supports a
+position-dependent change of frame without visiting the affected factors.
+For a sequence $A_0,\ldots,A_{n-1}$, the operation is
+$A_i\leftarrow H(i)^{-1}A_iH(i+1)$, where $H$ is an upper-unitriangular
+polynomial matrix satisfying $\deg H_{ab}\le r(b-a)$.
+This degree budget is closed under multiplication, inversion, and translation
+of the sequence origin. It therefore compresses arbitrarily long histories
+of noncommuting frame changes into a fixed-size tag. In the smallest
+position-dependent noncommuting instance, $m=3,r=1$, the tag has exactly
+seven variable coefficients.
+
+An immutable AVL rope stores the ordered product and a tag at each node.
+Cancellation of the interior frames updates a block product from its two
+boundary frames. For fixed matrix dimension and degree parameter, a whole
+sequence action takes $O(1)$ worst-case algebraic time and new space;
+interval actions, products, point edits, splitting, and concatenation take
+$O(\log(n+2))$. Any retained versions may be edited or concatenated, including
+self-concatenation. Factors may be singular, and no inverse of a factor or
+block product is needed. The bounds do not depend on version age or on how
+many sibling versions are created.
+
+We prove a linear-versus-constant or linear-versus-logarithmic separation
+from product trees that materialize every changed factor, and an optional
+graded-moment extension for additive statistics. The report includes a
+reference implementation, independent differential tests, and reproducible
+operation counts. Gauge cancellation, polynomial lazy propagation, balanced
+ropes, and persistence are established ingredients; the proposed contribution
+is the closed noncommuting positional action and its precise editable-sequence
+interface. Historical priority of the full combination is not established.
+\end{abstract}
+
+\section{A useful bulk operation that ordinary products hide}
+\label{sec:motivation}
+
+A transition log is an ordered list of linear or affine maps. Applications
+often need the effect of an arbitrary interval, a new branch of the log after
+an edit, and the ability to assemble a new log from old fragments. A measured
+rope already handles the sequence operations and cached products. A further
+requirement arises when the coordinate system varies with position: every
+transition must be expressed in the frames used at its two endpoints.
+
+Let row states evolve by $x_{i+1}=x_iA_i$. A new representation
+$x_i'=x_iH(i)$ gives
+\begin{equation}
+ x_{i+1}'=x_i'\,H(i)^{-1}A_iH(i+1).
+ \label{eq:frame-operation}
+\end{equation}
+Although this can change every stored matrix, the product transforms as
+\begin{equation}
+ \prod_{i=0}^{n-1}\bigl(H(i)^{-1}A_iH(i+1)\bigr)
+   =H(0)^{-1}\left(\prod_{i=0}^{n-1}A_i\right)H(n).
+ \label{eq:telescoping-intro}
+\end{equation}
+The product is ordered from left to right. Cancellation, rather than
+commutativity, explains the identity.
+
+Equation~\eqref{eq:telescoping-intro} alone does not give an efficient data
+structure. An unbounded list of pending functions would make later reads
+depend on the number of past updates. Restricting every matrix entry to a
+fixed polynomial degree is also insufficient: multiplying two such matrix
+functions generally increases the degree. After a split, the right piece
+must remember the old origin of the transformation. Rotations and
+concatenations must preserve already transformed values. GaugeChain addresses
+all these requirements with a degree budget that follows the triangular
+structure of the frames.
+
+\paragraph{Connection with the supplied repositories.}
+Durable7 provides persistent measured sequences and a separate lazy
+range-update sequence~\cite{durable7,durablecatalog}. ProveIt's APFT design
+requires one tag to distribute identically over both operands of a monoid
+product~\cite{apft}. Its FrameDeque design adds actions
+$x_i\leftarrow Ax_i+p(i)$ and moments, but explicitly excludes general
+position-dependent multipliers because their degrees can grow under
+composition~\cite{framedeque}. GaugeChain uses a shifted tag on the right
+operand, and its weighted triangular degrees remain bounded under
+noncommuting composition. It pays logarithmic time for endpoint edits and
+does not seek to improve finger-tree deque bounds.
+
+\paragraph{Claim being made.}
+This report gives a concrete new proposal, an elementary unconditional
+theorem, and an implementation of its core interface. It establishes an
+asymptotic improvement for its bulk frame operation over named explicit
+representations. It does not establish a universal data-structure lower
+bound, a new fastest general matrix-product oracle, or exhaustive literature
+priority. A generic lazy-tree library can implement the same idea once
+equipped with the algebra and origin-shift rules developed below.
+
+\section{Interface and computational model}
+\label{sec:interface}
+
+Fix a commutative ring $R$ with identity, a matrix dimension $m\ge2$, and a
+nonnegative integer $r$. Factors belong to $\Mat_m(R)$ and need not be
+invertible. A tag belongs to
+\begin{equation}
+ \TagGroup_{m,r}=
+ \{H\in\UT_m(R[t]):\deg H_{ab}\le r(b-a)\text{ for }a<b\}.
+ \label{eq:tag-family}
+\end{equation}
+Indices $a,b$ run from $0$ to $m-1$. Diagonal entries are $1$ and entries
+below the diagonal are $0$. The zero polynomial obeys every degree bound.
+We reserve coefficient slots up to the allowed degree, so the number of
+slots in a tag is exactly
+\begin{equation}
+ \Dtag=\sum_{0\le a<b<m}\bigl(r(b-a)+1\bigr)
+ =\frac{m(m-1)}2+\frac{r\,m(m^2-1)}6.
+ \label{eq:tag-size}
+\end{equation}
+
+A version represents a finite sequence $X$. Indices are zero based and
+intervals are half open. The operations have the following semantics.
+\begin{itemize}
+ \item $\mathsf{gauge}(X,H)$ applies
+ $A_i\gets H(i)^{-1}A_iH(i+1)$ to every factor of $X$.
+ \item $\mathsf{rangeGauge}(X,l,u,H)$ applies the same formula to
+ the slice $X[l:u]$ in its \emph{local} coordinates:
+ $A_i\gets H(i-l)^{-1}A_iH(i-l+1)$ for $l\le i<u$.
+ \item $\mathsf{product}(X,l,u)$ returns $A_l\cdots A_{u-1}$;
+ an empty interval has product $I_m$.
+ \item $\mathsf{split}(X,k)$ returns the prefix and suffix at $k$;
+ $\mathsf{concat}(X,Y)$ returns $X\seqcat Y$.
+ \item Point lookup, replacement, insertion, deletion, and a splice built
+ from a constant number of splits and concatenations are supported.
+ \item Length, a read of the cached whole product, and retaining an
+ additional version handle require constant pointer work.
+\end{itemize}
+
+An action is evaluated in the sequence coordinates at the time it is
+applied. Later insertion or concatenation does not retroactively change its
+values. A new action after concatenation uses the coordinates of the new
+combined sequence. This distinction is part of the public contract.
+
+\paragraph{Cost model.}
+The main bounds count ring operations, pointer operations, and arithmetic on
+lengths as unit-cost primitives. Converting a stored integer coordinate $s$
+to $s\cdot1_R$ is also a primitive; this is the usual numeric representation
+in the prototype's integer and residue-ring models. In a black-box ring
+that supplies only addition and multiplication, this conversion must instead
+be charged separately and may take $O(\log(|s|+2))$ additions. Set
+\begin{equation}
+ \Stag=m^2+\Dtag+O(1),\qquad
+ \Ctag=O\bigl(m^3(rm+1)^2\bigr).
+ \label{eq:parameter-cost}
+\end{equation}
+The latter is a conservative classical-arithmetic bound for one tag
+composition, inversion, or shift and the required matrix products. No fast
+matrix multiplication is assumed. Returning an immutable matrix handle
+takes constant time; copying all its entries takes $\Theta(m^2)$.
+
+\begin{theorem}[Core GaugeChain bound]
+\label{thm:core}
+There is a deterministic, fully and confluently persistent representation
+of the interface above with the costs in Table~\ref{tab:bounds}. All bounds
+are worst case. Each version can be updated independently, and any two
+versions can be concatenated, even when they share subtrees or are the same
+version. Arbitrarily many successive actions leave every tag within
+\eqref{eq:tag-family}.
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Operation & Algebraic time & New storage \\
+\midrule
+Build from $n$ explicit matrices & $O(nm^3)$ & $O(n\Stag)$ \\
+Retain version; length; cached product & $O(1)$ & $O(1)$ \\
+Whole-sequence gauge & $O(\Ctag)$ & $O(\Stag)$ \\
+Interval gauge; point edit; splice & $O(\Ctag\logn)$ & $O(\Stag\logn)$ \\
+Point lookup; interval product & $O(\Ctag\logn)$ & $O(\Stag\logn)$ temporary \\
+Split & $O(\Ctag\logn)$ & $O(\Stag\logn)$ \\
+Concatenate lengths $n_1,n_2$ & $O(\Ctag\log(n_1+n_2+2))$ & same node bound \\
+Enumerate $n$ factors & $O(n\Ctag)$ & output plus traversal space \\
+\bottomrule
+\end{tabularx}
+\caption{The last storage entry for concatenation means
+$O(\Stag\log(n_1+n_2+2))$. For fixed $m,r$, all parameter factors are
+constants. The prototype's queries create no rope nodes; temporary
+frame/matrix values and recursion are included in the stated space bound.}
+\label{tab:bounds}
+\end{table}
+
+\paragraph{Why the ring qualification matters.}
+Unitriangular frames are invertible over any commutative ring by a finite
+nilpotent expansion. Inverting a possibly singular data factor is never
+necessary. The prototype supports exact integers and residue rings,
+including composite moduli. Over unbounded integers these are algebraic
+bounds: coefficient growth and matrix multiplication bit costs must be paid.
+The same qualification applies to lengths of exponentially large shared
+sequences created by self-concatenation.
+
+\section{Boundary actions instead of uniform element actions}
+\label{sec:boundary}
+
+For a tag $H$ and integer $s$, let $\shift{s}H$ denote the translated tag
+$(\shift{s}H)(t)=H(t+s)$. Write $F_H(X)$ for the transformed sequence and
+$P(X)$ for its ordered product.
+
+\begin{lemma}[Three boundary identities]
+\label{lem:boundary}
+For sequences $X,Y$, tags $H,K$, and $a=|X|$,
+\begin{align}
+ F_H(X\seqcat Y)&=F_H(X)\seqcat F_{\shift{a}H}(Y),
+ \label{eq:restriction}\\
+ F_K(F_H(X))&=F_{HK}(X),
+ \label{eq:composition}\\
+ P(F_H(X))&=H(0)^{-1}P(X)H(|X|).
+ \label{eq:summary}
+\end{align}
+The multiplication $HK$ is pointwise multiplication of matrix functions.
+The order $HK$ in \eqref{eq:composition} is essential.
+\end{lemma}
+
+\begin{proof}
+A factor at position $j$ of $Y$ occupies position $a+j$ in the
+concatenation, giving \eqref{eq:restriction}. At position $i$ a second
+action produces
+\[
+ K(i)^{-1}H(i)^{-1}A_iH(i+1)K(i+1)
+  =(H(i)K(i))^{-1}A_i(H(i+1)K(i+1)),
+\]
+which proves \eqref{eq:composition} without commuting matrices. In the
+ordered product, each $H(i)$ cancels the adjacent $H(i)^{-1}$; the only
+remaining frames are at positions $0$ and $|X|$. The empty case is
+$H(0)^{-1}I_mH(0)=I_m$.
+\end{proof}
+
+\begin{proposition}[A general boundary-action compiler]
+\label{prop:compiler}
+Suppose a family of group-valued functions has a fixed-size representation
+closed under pointwise multiplication, inversion, translation, and evaluation.
+Suppose the evaluated frame group is a subgroup of the units of the factor
+monoid, so the cancellations in Lemma~\ref{lem:boundary} apply. Then a
+persistent balanced sequence with cached products can support these frame
+actions at the cost of a constant number of family operations per visited
+tree node. Whole actions visit one node; ordinary splits, joins, and interval
+operations visit $O(\log(n+2))$ nodes.
+\end{proposition}
+
+The proof is the representation invariant and algorithms in
+Section~\ref{sec:representation}. The nontrivial design obligation is to
+supply a useful family that really remains of fixed size. The weighted
+polynomial family of Section~\ref{sec:closure} supplies a noncommuting
+instance. A fixed-period table of invertible frames is another instance,
+with a cyclic table shift as translation; it is not implemented here.
+
+\paragraph{A direct failure of the same-tag law.}
+Let $m=3,r=1$ and $H(t)=I_3+t^2E_{02}$. For two identity factors the
+whole product after one action is $I_3+4E_{02}$. If the same locally
+originated tag is applied independently to each one-factor piece, their
+product is $I_3+2E_{02}$ over the integers. The right piece must receive
+$H(t+1)$. Thus the ordinary same-tag monoid-action law is insufficient.
+This does not prohibit an augmented lazy-tree implementation; it identifies
+the missing boundary information.
+
+\section{A closed noncommuting polynomial family}
+\label{sec:closure}
+
+\begin{theorem}[Weighted-degree closure]
+\label{thm:closure}
+$\TagGroup_{m,r}$ is a group under pointwise multiplication. It is closed
+under every integer translation, and all these operations preserve the
+coefficient-slot bound \eqref{eq:tag-size}.
+\end{theorem}
+
+\begin{proof}
+For $a<b$, multiplication has the form
+\[
+ (HK)_{ab}=H_{ab}+K_{ab}
+       +\sum_{a<c<b} H_{ac}K_{cb}.
+\]
+Every summand has degree at most
+$r(c-a)+r(b-c)=r(b-a)$. The diagonal and lower-triangular conditions
+are preserved. Write $H=I+N$ with $N$ strictly upper triangular. Then
+$N^m=0$ over the polynomial ring, so
+\[
+ H^{-1}=I-N+N^2-\cdots+(-1)^{m-1}N^{m-1}.
+\]
+An entry of $N^q$ is a sum over increasing index paths
+$a=i_0<i_1<\cdots<i_q=b$. A product along such a path has degree at
+most $\sum_j r(i_j-i_{j-1})=r(b-a)$. Hence inversion preserves the
+same budget; no division is involved. Substitution $t\mapsto t+s$
+does not increase polynomial degree. The identity lies in the family.
+Counting the allowed coefficients gives \eqref{eq:tag-size}.
+\end{proof}
+
+\paragraph{Why nilpotence controls an unlimited update history.}
+A product of ordinary degree-one matrix polynomials can have arbitrarily
+large degree. Here each nonconstant contribution moves strictly upward in
+the matrix index. An entry $(a,b)$ has only $b-a$ units of this movement
+available, independent of how many tags were composed. The degree budget is
+charged to this finite movement, not to history length. Coefficient
+\emph{magnitudes} may still grow over the integers.
+
+\subsection{Seven coefficients in a noncommuting positional case}
+
+For $m=3,r=1$, write
+\begin{equation}
+ H(t)=\begin{pmatrix}
+ 1&a(t)&b(t)\\0&1&c(t)\\0&0&1
+ \end{pmatrix},\qquad
+ \deg a,\deg c\le1,\quad \deg b\le2.
+ \label{eq:seven}
+\end{equation}
+There are two coefficients each in $a,c$ and three in $b$. If
+$K=(\alpha,\beta,\gamma)$ in the same notation, then
+\begin{align}
+ HK&=(a+\alpha,\ b+\beta+a\gamma,\ c+\gamma),
+ \label{eq:heisenberg}\\
+ H^{-1}&=(-a,\ ac-b,\ -c).
+ \label{eq:inverse-seven}
+\end{align}
+In particular, the tag with $a(t)=t$ and the tag with $c(t)=t$ do not
+commute: their product in one order has $b(t)=t^2$, and in the opposite
+order it has $b(t)=0$. Any implementation that merely adds coefficient
+vectors loses this cross term. Keeping only affine $b$ would lose it as well.
+
+\subsection{Parameter costs without suppressing dimension}
+
+The longest polynomial has degree at most $r(m-1)$. Classical polynomial
+multiplication costs $O((rm+1)^2)$ ring operations. Triangular matrix
+multiplication uses $O(m^3)$ such products, yielding
+$O(m^3(rm+1)^2)$. Inversion can use the triangular recurrence
+\[
+ (H^{-1})_{ab}=-H_{ab}-\sum_{a<c<b}H_{ac}(H^{-1})_{cb}
+\]
+in the same bound. Translating one degree-$d$ polynomial can use Horner
+substitution: repeatedly multiply the current polynomial by $t+s$ and add
+the next coefficient. This takes $O((d+1)^2)$ operations without division
+in $R$ and is the prototype's implementation. Across the tag the cost is
+$O(m^2(rm+1)^2)$. Evaluation takes $O(\Dtag)$ operations.
+Dense product updates take $O(m^3)$ operations. These bounds establish
+\eqref{eq:parameter-cost}; they are intentionally conservative rather than
+claims of dimension-optimal algebra.
+
+\section{Persistent representation and algorithms}
+\label{sec:representation}
+
+Use a leaf-oriented AVL rope. A leaf contains one dense factor. An internal
+node stores two child pointers, the sum of their lengths, its height, a
+cached effective product, and a tag. Child heights differ by at most one.
+All nodes and algebraic payloads are immutable. Identity tags may be shared.
+
+\begin{definition}[Node invariant]
+For an internal node $T=(L,R,H)$,
+\begin{equation}
+ \sem{T}=F_H\bigl(\sem{L}\seqcat\sem{R}\bigr),\qquad
+ P_T=H(0)^{-1}(P_LP_R)H(|T|).
+ \label{eq:invariant}
+\end{equation}
+The cached product $P_T$ already includes $H$, whereas the children do not.
+A leaf's stored matrix is its effective factor and its pending tag is the
+identity.
+\end{definition}
+
+\subsection{Applying and exposing a node}
+
+Applying $K$ returns a new root record. At an internal node, update
+\begin{equation}
+ P_T\gets K(0)^{-1}P_TK(|T|),\qquad H\gets HK.
+ \label{eq:apply}
+\end{equation}
+The children are reused. At a leaf, update its matrix using the same boundary
+formula and leave no pending tag. The identity action and empty sequence can
+return the input handle.
+
+To expose an internal node's children, return
+\begin{equation}
+ L'=F_H(L),\qquad R'=F_{\shift{|L|}H}(R).
+ \label{eq:expose}
+\end{equation}
+These are immutable root copies, not writes to $L$ and $R$. Reassembling them
+uses an identity-tagged parent whose product is $P_{L'}P_{R'}$.
+
+\begin{lstlisting}[caption={Core pseudocode. All records returned here are new or shared immutable records.}]
+apply(T, K):
+    if T is empty or K is identity: return T
+    Q = inverse(K(0)) * T.product * K(T.length)
+    if T is a leaf: return leaf(Q)
+    return node(T.left, T.right, T.height, T.length,
+                product=Q, tag=T.tag * K)
+
+expose(T):
+    assert T is internal
+    return (apply(T.left, T.tag),
+            apply(T.right, shift(T.tag, T.left.length)))
+
+make(L, R):
+    if one operand is empty: return the other
+    return node(L, R, 1+max(L.height,R.height),
+                L.length+R.length,
+                product=L.product * R.product, tag=identity)
+\end{lstlisting}
+
+\begin{lemma}[Local correctness]
+\label{lem:local}
+The operations above preserve the node invariant and do not change any
+sequence represented by a previously retained root.
+\end{lemma}
+\begin{proof}
+For \texttt{apply}, the sequence identity
+$F_K(F_H(Z))=F_{HK}(Z)$ proves the tag update, and
+\eqref{eq:summary} proves the product update. Equation~\eqref{eq:restriction}
+proves \texttt{expose}. The definition of ordered product proves
+\texttt{make}. All writes are to newly allocated records, and every reused
+record remains unchanged, proving persistence locally.
+\end{proof}
+
+\subsection{Joins, rotations, splits, and splices}
+
+Joining similarly high trees creates a parent. When their heights differ by
+more than one, descend the appropriate spine of the taller tree, join
+recursively, and rebalance on the way back. Before a rotation changes a
+tagged node's boundaries, expose its children using
+\eqref{eq:expose}. This rule ensures that a tag is interpreted in its old
+coordinate system before the tree shape changes. A rotation creates only a
+constant number of records and invokes only a constant number of tag
+operations.
+
+For a split at $k$, boundary cases $k=0,|T|$ return shared roots. Otherwise,
+expose the root, recurse into the child containing $k$, and join the
+untouched child to the appropriate returned piece. The standard AVL join
+bound is proportional to the difference in heights plus one. In a split,
+these height differences telescope along the search path, giving
+$O(\log(n+2))$ total work, rather than a separate logarithm for every
+ancestor. Join-based balanced-tree algorithms are established; the new
+obligation here is the origin-safe exposure rule~\cite{join}.
+
+An interval action splits at $l$ and $u$, applies $H$ to the middle root,
+and rejoins the three pieces. Point insertion creates one leaf between the
+split pieces; deletion drops a one-element middle slice; replacement
+substitutes a new leaf. An old pending transformation must not be applied to
+a newly inserted factor. Splitting before insertion enforces that semantic
+boundary. A splice can use any retained sequence as its replacement,
+including a slice or another reference to the original version.
+
+\subsection{Queries and enumeration}
+
+A whole-product query reads the cache. A partial range query descends along
+its two boundary paths with an inherited tag $K$. On a fully covered node,
+it returns $K(0)^{-1}P_TK(|T|)$: the node's own pending action is already
+included in $P_T$. On descent, it composes the node's pending action $H$
+before the later inherited action $K$, obtaining $HK$, and shifts that
+combined tag for the right child. Covered products are multiplied in
+left-to-right order. A range has $O(\log(n+2))$ canonical covered nodes in
+a balanced binary tree, so the query has the stated cost. The reference
+implementation creates no rope nodes during queries. It does create
+temporary frame and matrix values and uses a logarithmic recursion stack.
+
+Enumeration performs a depth-first traversal with effective inherited tags
+combined once per visited node. It costs $O(n\Ctag)$ to output all $n$ matrices.
+Repeated point lookup would instead cost $O(n\Ctag\log(n+2))$ and is not the
+enumeration algorithm used here.
+
+\subsection{Proof of the core theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:core}]
+Build a balanced leaf tree bottom up, storing dense products. This uses
+$n-1$ matrix products and $O(n)$ nodes. Theorem~\ref{thm:closure} bounds
+all tag payloads by $\Dtag$ coefficients regardless of prior actions.
+Lemma~\ref{lem:local} proves semantic correctness of every local rewrite.
+Standard AVL height and join/split bounds limit the number of rewritten or
+visited nodes as described above. Each local rewrite costs
+$O(\Ctag)$ operations and $O(\Stag)$ new storage. A whole action rewrites
+only the root. Point and interval queries visit logarithmically many nodes;
+enumeration visits linearly many.
+
+These are per-operation worst-case bounds. They do not use a potential that
+can be spent again on a sibling version, nor a cache that must have been
+warmed on an earlier query. Concatenation does not modify either operand,
+so overlap or identity of operands is harmless. The same local proof applies
+to an arbitrary directed acyclic graph of shared versions. Consequently
+full and confluent persistence preserve all stated bounds.
+\end{proof}
+
+\paragraph{Total storage over a history.}
+Starting from $N$ explicit input matrices, $g$ whole actions and local
+operations on logical sizes $n_1,\ldots,n_q$ allocate at most
+\[
+ O\!\left(N\Stag+g\Stag+
+        \Stag\sum_{j=1}^{q}\log(n_j+2)+q+g\right)
+\]
+cells, before garbage collection. Query temporaries are accounted for in
+their operation costs but need not be retained. This is an upper bound on
+allocation, not a claim that every version occupies a disjoint linear-size
+tree.
+
+\section{Provable asymptotic separations and their limits}
+\label{sec:separation}
+
+\begin{proposition}[An action can change every factor]
+\label{prop:separation}
+For every even $n\ge2$, there is a tag in $\TagGroup_{3,1}$ that maps the
+length-$n$ identity sequence to a sequence in which every factor changes,
+while its entire product remains the identity.
+\end{proposition}
+\begin{proof}
+Over $\mathbb Z$, take $H(t)=I_3+t(n-t)E_{02}$. Since $E_{02}^2=0$,
+\[
+ H(i)^{-1}H(i+1)=I_3+(n-2i-1)E_{02}.
+\]
+For even $n$, all $n$ coefficients $n-2i-1$ are nonzero. Yet
+$H(0)=H(n)=I_3$, so the full product is unchanged.
+\end{proof}
+
+An explicit factor array, or a product tree that explicitly replaces every
+changed leaf, must write $\Omega(n)$ factors on this instance. A batched
+rebuild can meet the linear scale; comparing against $n$ separate
+logarithmic point updates would overstate the separation. GaugeChain stores
+the action in one root in $O(1)$ time and new space for fixed parameters.
+The same construction inside a length-$k$ interval yields an
+$\Omega(k)$ explicit-update cost versus $O(\log(n+2))$ in GaugeChain.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Operation, fixed $m,r$ & Explicit-factor product rope & GaugeChain \\
+\midrule
+Whole polynomial frame change & $\Omega(n)$ writes; $O(n)$ rebuild & $O(1)$ \\
+Frame change on $k$ factors & $\Omega(k)$ writes & $O(\log(n+2))$ \\
+Range product & $O(\log(n+2))$ & $O(\log(n+2))$ \\
+Point edit, split, join & logarithmic & logarithmic \\
+Output all changed factors & $\Omega(k)$ output & $\Omega(k)$ output \\
+\bottomrule
+\end{tabularx}
+\caption{The lower bounds in the middle column concern an explicit-leaf
+representation, not every possible data structure. The new operation is a
+compact persistent update, not an explicit list of changed factors.}
+\label{tab:comparison}
+\end{table}
+
+\paragraph{Three invalid shortcuts ruled out by the example.}
+One cannot discard an action because the root product did not change.
+One cannot keep only the two boundary frames and forget the interior
+polynomial, because point reads depend on it. One cannot apply the same
+unshifted local tag to both children. These are separately tested failure
+modes in the artifact.
+
+\paragraph{What this comparison does not prove.}
+General-purpose lazy trees can adopt the boundary-action mechanism and
+match these bounds. A specialized representation with the same compressed
+frame family is not subject to the explicit-leaf lower bound. No claim is
+made that $O(\log n)$ is optimal for every local operation, or that this
+structure improves arbitrary matrix-factor updates. In particular, an
+arbitrary function $i\mapsto H(i)$ supplied as $n+1$ independent matrices
+already has linear input size.
+
+\section{Applications and a worked exact example}
+\label{sec:applications}
+
+\subsection{Affine process logs with polynomial changes of origin}
+
+Let $y_i$ be a row vector in $R^d$ and
+\[
+ y_{i+1}=y_iF_i+b_i.
+\]
+Use homogeneous row coordinates $[1,y_i]$ and store
+\[
+ A_i=\begin{pmatrix}1&b_i\\0&F_i\end{pmatrix},\qquad
+ H(t)=\begin{pmatrix}1&p(t)\\0&I_d\end{pmatrix}.
+\]
+Every coordinate of $p$ may have degree at most $r$, which is within the
+weighted-degree budget for $m=d+1$. The gauge operation keeps $F_i$ and
+changes the bias to
+\begin{equation}
+ b_i'=b_i+p(i+1)-p(i)F_i.
+ \label{eq:affine-bias}
+\end{equation}
+This is a drift correction of the \emph{state frame}, not merely adding
+the same polynomial to all biases: the varying transition matrix $F_i$
+appears in the correction. If the whole log has combined map
+$y_n=y_0F_*+b_*$, its new combined bias is simply
+\begin{equation}
+ b_*'=b_*+p(n)-p(0)F_*.
+ \label{eq:affine-product}
+\end{equation}
+The $F_i$ may be singular, so the interface includes resets and projections.
+
+For a scalar example, take
+\[
+ (F_0,F_1,F_2,F_3)=(2,0,3,1),\qquad
+ (b_0,b_1,b_2,b_3)=(1,-2,4,5),\qquad p(t)=t^2.
+\]
+The original combined map is $y_4=3$, independent of $y_0$ because of
+the reset $F_1=0$. Formula~\eqref{eq:affine-bias} gives new biases
+$(2,2,1,12)$. Their combined map is $y_4'=19$, agreeing with
+$3+p(4)-p(0)\cdot0=19$. GaugeChain creates this corrected historical
+version by one root action. A later local change can be made on either the
+original or corrected branch. The executable example in the archive checks
+all of these equalities using exact integers.
+
+\subsection{Transfer calculations and coordinate histories}
+
+Any calculation whose semantics is an ordered product of fixed-dimensional
+matrices fits the core interface. Examples include symbolic transfer
+calculations, affine simulation histories, and small state-space linear
+systems whose coordinate descriptions are repeatedly revised. The
+transformation preserves the represented evolution when boundary state
+coordinates are transformed consistently. Keeping old versions makes
+competing calibrations and local repairs independently queryable.
+
+The seven-coefficient case permits noncommuting time-varying shears, beyond
+the additive translation subgroup in the worked example. The allowed frames
+are a restricted polynomial family, however; arbitrary time-varying rotations
+or arbitrary stochastic reparameterizations are not covered. A gauge change
+can alter signs of matrix entries, so the result need not remain a stochastic
+matrix in its new coordinates.
+
+\subsection{Tensor-network motivation, with a precise boundary}
+
+Insertion of a matrix and its inverse at an internal bond is standard gauge
+freedom in matrix-product representations~\cite{schollwock}. GaugeChain
+uses the same cancellation identity as an editable-sequence operation.
+Its core stores one matrix per position. It does not implement a complete
+tensor-network optimizer, choose a useful gauge automatically, compress bond
+dimension, or prove numerical stability. A richer tensor payload would
+require compatible cached contractions; the core theorem should not be
+read as supplying those algorithms.
+
+\section{An optional graded-moment augmentation}
+\label{sec:moments}
+
+The product summary captures the combined transition. Some applications
+also need additive statistics of individual factors. A fixed number of
+ordinary entrywise moments is not generally closed under position-dependent
+mixing: an updated low-order moment can require a higher-order old moment.
+The same triangular grading gives a finite solution.
+
+Fix $K\ge0$. Define
+\begin{equation}
+ w_{ab}=m-1+a-b,\qquad
+ M_{ab,j}(X)=\sum_{i=0}^{|X|-1} i^j(A_i)_{ab},
+ \quad 0\le j\le K+r w_{ab}.
+ \label{eq:moments}
+\end{equation}
+Here $0^0=1$. The $w_{ab}$ are all nonnegative.
+
+\begin{theorem}[Closed additive summaries]
+\label{thm:moments}
+The moments in \eqref{eq:moments} are closed under concatenation,
+integer shifts of the origin, and every gauge in $\TagGroup_{m,r}$. They
+require exactly
+\[
+ m^2\bigl(K+1+r(m-1)\bigr)
+\]
+additional ring scalars per summary. Thus, for fixed $m,r,K$, GaugeChain
+can also maintain all entrywise moments of orders $0$ through $K$ with
+the same asymptotic dependence on sequence length.
+\end{theorem}
+
+\begin{proof}
+Let $H^{-1}(t)=B(t)$. The transformed entry is
+\[
+ (A_i')_{ab}=\sum_{u=a}^{m-1}\sum_{v=0}^{b}
+     B_{au}(i)(A_i)_{uv}H_{vb}(i+1).
+\]
+The coefficient multiplying $(A_i)_{uv}$ is a polynomial $q(t)$ of
+degree at most
+\[
+ r(u-a)+r(b-v)=r(w_{uv}-w_{ab}).
+\]
+If $q(t)=\sum_e q_e t^e$, the updated $M_{ab,j}$ is the sum of
+$q_e M_{uv,j+e}$. Whenever $j\le K+r w_{ab}$,
+\[
+ j+e\le K+r w_{uv},
+\]
+so every required old moment is stored. Concatenation at offset $s=|X|$
+uses the binomial shift
+\[
+ M_{ab,j}(X\seqcat Y)=M_{ab,j}(X)
+     +\sum_{e=0}^j \binom{j}{e}s^{j-e}M_{ab,e}(Y),
+\]
+which requires no moments beyond the same entry's budget. Summing the
+budgets over $(a,b)$, the contributions of $a-b$ cancel, giving the
+stated scalar count.
+\end{proof}
+
+With $Q=K+2r(m-1)$, direct coefficient construction and contraction
+take $O(m^4(Q+1)^2)$ operations per gauge-summary update. A more efficient
+two-stage formula first applies the upper-triangular left multiplier
+$H(i)^{-1}$ to the moments and then the right multiplier $H(i+1)$.
+Each stage stays within the same moment budgets. Writing
+$E=Q+1$ and $R_0=r(m-1)+1$, the two stages take $O(m^3ER_0)$ operations;
+concatenation takes $O(m^2E^2)$, in addition to tag and product costs.
+Both formulas are checked by the algebra experiment. For fixed parameters
+these costs are constant. The core implementation does not maintain
+these moments in AVL nodes. A separate algebra experiment checks the
+formulas against explicitly transformed matrices. Accordingly this section
+is a proved and algebraically tested extension, not an extra shipped query
+method.
+
+\section{Implementation and reproducible validation}
+\label{sec:validation}
+
+The archive contains a dependency-free Python implementation of the core
+structure. Its public contexts fix $m,r$ and the arithmetic domain; versions
+from different context objects are deliberately incompatible. Factors,
+polynomials, tags, and tree nodes are immutable tuples or immutable records.
+An optional mutable counter object records work without affecting sequence
+semantics. No randomized balancing or probabilistic equality is used.
+
+\paragraph{Independent reference semantics.}
+The differential tests represent each retained version as a plain Python
+list. They evaluate each frame at each position and explicitly multiply
+the two boundary frames into the factor. They then compare every checked
+factor and range product with the rope. They do not derive expected answers
+from cached tree products. Histories branch from old versions and join
+independently chosen versions, including self-concatenation. AVL balance,
+lengths, and cached products are checked structurally.
+
+\paragraph{Cases selected to distinguish the algebra.}
+Tests include singular and zero factors, composite moduli, exact integers,
+noncommuting chronological tags, translated suffixes, empty intervals, actions
+that preserve the root product while changing its leaves, and edits after
+pending whole-root actions. Invalid dimensions, excessive tag degrees,
+out-of-range indices, and mixed contexts are rejected. A repeated-action
+probe checks that coefficient slots do not grow with the history.
+
+\input{results.tex}
+
+\begin{samepage}
+\paragraph{What the measurements establish.}
+Operation counts expose the structural distinction between touching every
+factor and updating a boundary summary. They are not hardware-independent
+running-time ratios. They do not replace the proof of worst-case bounds;
+they help detect implementations that silently defer linear work or use
+per-factor updates despite the claimed interface. The prototype favors
+auditable arithmetic and invariants over tuned constant factors.\par
+\end{samepage}
+
+\section{Prior art and novelty boundary}
+\label{sec:prior}
+
+Persistence and structural sharing are classical~\cite{persistent}.
+Measured finger trees provide general persistent sequence operations with
+monoidal summaries~\cite{fingertrees}. Join-based balanced-tree algorithms
+supply efficient splitting and concatenation~\cite{join}. Polynomial
+updates with translation of child coordinates are also established lazy
+propagation techniques~\cite{laaksonen}. Gauge cancellation in matrix
+products is a standard change-of-basis identity~\cite{schollwock}. None of
+these individual ingredients is claimed as new.
+
+The closest supplied proposals are APFT and FrameDeque. APFT's explicit
+same-tag distributivity equation does not describe
+\eqref{eq:restriction}; it would need an origin-aware extension.
+FrameDeque's constant-matrix-plus-polynomial-offset actions are closed, but
+its stated limitations exclude unrestricted position-dependent matrix
+multipliers. GaugeChain supplies a concrete restricted family in which
+noncommuting position dependence is closed, and connects it to an ordered
+product whose interior frames cancel. Our worst-case AVL implementation
+trades away the constant amortized endpoint operations of finger trees and
+FrameDeque. It is a distinct interface, not a universal replacement.
+
+The repository audit~\cite{proveit} was pinned to Durable7 commit
+\texttt{6ca5902dba08} and ProveIt commit \texttt{c37de182ae20}; the full
+hashes are in the references and source-audit artifact.
+The latter includes the newly extracted BoundaryPatch, PrefixFold,
+DirectSparseDeque, CanopyBridge, and CohortCut proposals. The paper does not
+claim a gap based on their absence. A targeted search for matrix-product
+gauge data structures, positional polynomial lazy actions, and unitriangular
+segment trees did not locate the complete GaugeChain interface. That search
+is evidence of a research direction, not proof of historical priority.
+
+\section{Scope, limitations, and integration}
+\label{sec:limits}
+
+\paragraph{Fixed parameters and exact arithmetic.}
+Constant time means independent of sequence length for fixed $m,r$ (and
+$K$ for the moment extension). It does not mean independent of matrix
+dimension, polynomial degree, integer bit length, or memory-management
+costs. Large exact integer coefficients may be expensive. Floating-point
+substitution would need a separate numerical analysis: algebraic
+cancellation is not a numerical-stability guarantee.
+
+\paragraph{Admissible actions.}
+Frames must lie in the specified family. Arbitrary nonlinear maps,
+unrestricted polynomial matrix multipliers, and arbitrary changes to all
+factors do not acquire the same bound. The data factors themselves may be
+arbitrary and singular. The optional appendix explains a structured reversal,
+but ordinary sequence reversal is not a core operation: reversing factors
+without an anti-automorphism destroys the cancellation pattern.
+
+\paragraph{Queries and output.}
+GaugeChain supports transition products and factor reads. It does not provide
+constant-time equality of logical sequences, full diffs, matrix rank of an
+arbitrary collection, or a physical list of all changed factors for free.
+Enumerating an $n$-factor result remains linear in its output size. The
+moment extension supplies additive summaries only after its additional
+payload is implemented.
+
+\paragraph{Engineering status.}
+This is a tested research prototype and a mathematical proof, not a formally
+verified implementation or a nine-language Durable7 port. A practical port
+can specialize the seven-coefficient case and avoid generic polynomial
+containers. Immutable values and context compatibility should remain part
+of the contract. Instrumented bulk operations should be retained as
+complexity tests; checking only small semantic examples would not detect an
+accidental linear rebuild.
+
+\appendix
+\section{A compatible reverse-and-adjoint operation}
+\label{app:reversal}
+
+This extension is not exposed by the prototype. Let $J$ be the antidiagonal
+permutation matrix and set $A^\dagger=JA^{\mathsf T}J$. Then
+$(AB)^\dagger=B^\dagger A^\dagger$, and $\dagger$ maps upper
+unitriangular matrices to upper unitriangular matrices while preserving the
+distance from the diagonal. Define
+\[
+ R(X)_i=A_{n-1-i}^\dagger,\qquad
+ (\mathcal R_n H)(t)=\bigl(H(n-t)^\dagger\bigr)^{-1}.
+\]
+Direct substitution gives
+\[
+ R(F_H(X))=F_{\mathcal R_nH}(R(X)),\qquad
+ P(R(X))=P(X)^\dagger.
+\]
+Reflection, inverse, and $\dagger$ preserve the weighted-degree budget.
+A lazy reversal bit and this tag conjugation therefore give a whole
+reverse-and-adjoint operation in $O(\Ctag)$ time. It is deliberately
+distinguished from ordinary reversal and from reverse-and-inverse, the
+latter of which would require invertible data factors.
+
+\section{Artifact map and reproduction}
+\label{app:artifact}
+
+The top-level \texttt{README.md} gives the exact commands. The core source
+is \texttt{src/gauge\_chain.py}. The independent suite is under
+\texttt{tests/}; executable examples are under \texttt{examples/};
+operation-count data and validation receipts are under \texttt{artifacts/}.
+Scripts regenerate the counts, plots, and paper. The complete LaTeX source,
+figure files, and this compiled PDF are included. The research notes record
+the independent algebra review and source boundaries. No network access is
+needed to run the core tests or examples.
+
+\begin{thebibliography}{99}
+\small\raggedright
+\bibitem{durable7}
+Vladimir Reshetnikov. \emph{Durable7: Persistent collections in nine languages}.
+Repository snapshot, 2026.
+\url{https://github.com/VladimirReshetnikov/Durable7/tree/6ca5902dba08d1b8eab5892274f8fcdf875ca73c}.
+
+\bibitem{durablecatalog}
+Vladimir Reshetnikov. \emph{Durable7 data-structure catalog}.
+\url{https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/docs/reference/data-structure-catalog.md}.
+
+\bibitem{proveit}
+Vladimir Reshetnikov. \emph{ProveIt data-structure design catalog}.
+Repository snapshot, December 3, 2026.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/c37de182ae20350dabf76c87b55deb6bc39e5d48/docs/design/README.md}.
+
+\bibitem{apft}
+\emph{Acted Persistent Finger Trees: Unifying Constant-Time Persistent
+Deque Operations with Logarithmic Monoid-Action Range Updates}.
+Research proposal in ProveIt, 2026, acted-monoid definition and future work.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/c37de182ae20350dabf76c87b55deb6bc39e5d48/docs/design/catenable-sequences/acted_persistent_finger_tree/paper/apft_paper.tex}.
+
+\bibitem{framedeque}
+\emph{FrameDeque: Constant Amortized Catenation with Positional Actions
+and Exact Moments}. Research report in ProveIt, December 3, 2026,
+operation-scope discussion.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/c37de182ae20350dabf76c87b55deb6bc39e5d48/docs/design/catenable-sequences/FrameDeque_research/paper/pcd_paper.tex}.
+
+\bibitem{persistent}
+James R. Driscoll, Neil Sarnak, Daniel D. Sleator, and Robert E. Tarjan.
+Making data structures persistent. \emph{Journal of Computer and System
+Sciences}, 38(1):86--124, 1989.
+\url{https://www.cs.cmu.edu/~sleator/papers/making-data-structures-persistent.pdf}.
+
+\bibitem{fingertrees}
+Ralf Hinze and Ross Paterson. Finger trees: a simple general-purpose data
+structure. \emph{Journal of Functional Programming}, 16(2):197--217, 2006.
+\url{https://www.cs.ox.ac.uk/ralf.hinze/publications/FingerTrees.pdf}.
+
+\bibitem{join}
+Guy E. Blelloch, Daniel Ferizovic, and Yihan Sun. Just join for parallel
+ordered sets. \emph{SPAA}, 2016. DOI: 10.1145/2935764.2935768.
+\url{https://www.cs.cmu.edu/~blelloch/papers/BFS16.pdf}.
+
+\bibitem{laaksonen}
+Antti Laaksonen. \emph{Competitive Programmer's Handbook}.
+Draft July 3, 2018, polynomial updates in the segment-tree discussion.
+\url{https://cses.fi/book/book.pdf}.
+
+\bibitem{schollwock}
+Ulrich Schollw\"ock. DMRG: Ground States, Time Evolution, and Spectral
+Functions. In \emph{Emergent Phenomena in Correlated Matter}, Modeling and
+Simulation, vol.~3, Forschungszentrum J\"ulich, 2013; matrix-product
+gauge freedom, Eq.~(8).
+\url{https://www.cond-mat.de/events/correl13/manuscripts/schollwoeck.pdf}.
+\end{thebibliography}
+\end{document}

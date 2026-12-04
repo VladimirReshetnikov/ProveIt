@@ -1,0 +1,124 @@
+\section{Executive assessment}
+\label{sec:assessment}
+
+\textbf{There is no single winner across this collection.} The directory is better understood as a portfolio of sequence substrates and specialized augmentations than as a line of successively faster replacements for finger trees. A structure that can erase a registered category in constant time may require exponentially many maintained projections. A structure with constant-time concatenation may omit arbitrary splitting. A constant-time simulation summary may return only a terminal state, while the accumulated cost needs a much richer representation. These are different contracts, and each can be valuable.
+
+Three conclusions organize the review.
+
+\begin{enumerate}
+\item \textbf{The clearest advances come from restricting the expensive operation precisely.} CascadeSeq, GaugeChain, Prism, and ResidualRope pay for a closed action family in advance. Their claims are independent of the length of the transformation history because tags or cached images are normalized, not because an arbitrarily long deferred program is magically free. The Saturation Cost Tree uses a special invariant of clipped scalar dynamics to avoid arbitrary profile addition.
+\item \textbf{Concatenation must be assessed together with the rest of the interface.} FrameDeque offers a compelling endpoint/concatenation/action bundle, but it does not provide fast arbitrary indexing or splitting. SeamDeque gives a useful bound in the number of ancestry pieces, not a universal improvement in the number of elements. SpineFingerTree and the fusion descendants target a broader combination, but their more ambitious bounds require stronger structural and implementation evidence.
+\item \textbf{Correct returned values do not establish a complexity contract.} Every package's selected supplied Python correctness checks passed in this review. Independent probes nevertheless found cold allocations, whole-sequence normalization, root-router reconstruction, eager rechunking, and height-mismatch flattening that invalidate particular implementation claims. These are useful diagnostic findings, not grounds to discard the entire underlying ideas.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{0.25\linewidth}Y Y@{}}
+\toprule
+Design group & Most useful contribution & Principal qualification \\
+\midrule
+APFT & Actions and reversal over a lazy measured finger tree & Cold reads can allocate and force long dependency chains; dominance language is too broad. \\
+Spine / Fusion / ActedFusion / LogLogFusion & Bootstrapped spines, wide routing, and noncommutative range summaries & Proposed bounds and shipped code diverge; persistence-aware accounting needs further proof. \\
+DirectSparseDeque & Constant-time range products over a stable shallow layout & Expensive edits, extra space, and global resizing; the height-$d$ result is a sketch. \\
+SeamDeque & Concatenation in the number of ancestry pieces & General positional costs retain an ancestry-query term and retained-history space. \\
+CDFR & Shape-independent forward/backward fingerprints & Hash correctness is probabilistic only under a stated random model; several code paths are linear. \\
+FrameDeque & Constant amortized concatenation with positional actions and moments & A deque interface; scalar polynomial implementation, broader algebra in the paper. \\
+CascadeSeq / GaugeChain & Closed, history-independent bulk transformations & Fixed algebraic parameters and exact-operation accounting; strict AVL endpoint costs. \\
+Prism / ResidualRope & Fast erasure with balanced current-output access & Projection or action-family factors; substantial closure requirements. \\
+Saturation Cost Tree & Editable all-initial-state cost profiles & A restricted scalar process, with logarithmic-squared edit costs. \\
+\bottomrule
+\end{tabularx}
+\caption{Overall assessment. Detailed claims and code evidence follow in the design reviews and Section~\ref{sec:validation}.}
+\end{table}
+
+\section{Scope, provenance, and review method}
+\label{sec:scope}
+
+The target is exactly \code{docs/design/catenable-sequences} in
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/00c5480c999bbb5b70268c22fdb9b98164a0710a/docs/design/catenable-sequences}{VladimirReshetnikov/ProveIt}, pinned to the commit printed on the title page. The repository commit has timestamp 4 December 2026, 17:07:52 UTC. The directory listing at that commit was checked against the initially retrieved listing. It contains fourteen package directories and 222 tracked files: 183 text artifacts and 39 PDF/PNG artifacts. The review used the complete textual papers, their included TeX sections, implementations, tests, claim ledgers, and proof/source audits. The original rendered figures were not needed to determine algorithmic behavior. All 183 text artifacts are included in the review's source snapshot, with original Git blob identifiers and independently computed SHA-256 digests.
+
+The review is read-only with respect to the remote repository. It does not propose or apply a repository patch. It also does not assume that every claim in a source paper is correct. Mathematical arguments, executable behavior, and comparative rhetoric are assessed separately. Source documents dated December 2026 are treated as research manuscripts, not automatically as independently refereed results.
+
+The method has four layers:
+
+\begin{enumerate}
+\item \textbf{Contract extraction.} Identify the operations, their precise semantics, the parameters treated as constant, and whether a bound is worst-case, amortized, expected, or conditional.
+\item \textbf{Mechanism review.} Trace the representation invariant and the reason a claimed improvement should hold. For example, identify where a transform is normalized, where a suffix's coordinate frame is shifted, or where a persistent amortization charge is shared.
+\item \textbf{Implementation inspection and execution.} Read the relevant code before execution, rerun supplied correctness checks, and inspect whether the hot paths actually implement the mechanism in the proof.
+\item \textbf{Targeted adverse probes.} Exercise a concrete remaining risk: cold memoization, large size disparities, pending actions before structural edits, resizing under retained versions, or a growing fanout. Prefer operation/allocation counts over cross-package wall-clock rankings.
+\end{enumerate}
+
+\paragraph{Meaning of the judgments.}
+``Supported'' means that the reviewed argument and implementation agree within the stated model and the performed checks found no counterexample. It does not mean machine-checked verification. ``Conditional'' identifies a real hypothesis or an uncompleted construction. ``Implementation discrepancy'' means that a code path or reproducible execution contradicts a particular advertised bound or API claim. ``Proof gap'' means the argument does not yet justify a conclusion; it is not a counterexample to every possible implementation of that design. These distinctions are used throughout.
+
+\paragraph{Literature boundary.}
+The primary external comparisons are Hinze--Paterson finger trees, Kaplan--Tarjan catenable deques and their recent implementation, RRB vectors, dynamic-string structures, and the partial-sums lower-bound model. This is a technical comparative review, not an exhaustive priority search. A sound combination of established ideas can be useful without being a first result in the literature.
+
+\section{A common language for the comparison}
+\label{sec:model}
+
+\subsection{What a persistent catenable sequence promises}
+
+A sequence is an ordered word with multiplicity. If $S$ is concatenated with itself, the result has two logical occurrences of every element even when the representation shares all payload storage. Persistence means that a returned version leaves its arguments usable. Confluent use permits joining two retained versions, including versions that already share subtrees. Semantic immutability does not exclude internal memoization: a cached computation can be filled in without changing the represented sequence.
+
+For a broad sequence interface one should distinguish endpoint inspection, endpoint insertion/deletion, concatenation, index lookup, point replacement, rank split, interval aggregation, interval transformation, reversal, and enumeration. A catenable deque need only support a smaller endpoint-and-concatenation interface. It is not a full sequence merely because it can eventually enumerate a prefix to reach an index.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{0.13\linewidth}Y@{}}
+\toprule
+Symbol & Meaning in this review \\
+\midrule
+$n$ & Current logical sequence length; for binary operations use the combined length unless a smaller-operand expression is explicit. \\
+$m$ & Smaller operand length in a concatenation bound. \\
+$\delta$ & Distance of an index or cut from the nearer end; logarithms are regularized as $\log(2+\delta)$. \\
+$B$ & Fanout or block-size parameter, which may grow in a theoretical word-RAM family. \\
+$h$ & Structural height; a separate proof is needed to relate it to logical length. \\
+$b$ & Logical ancestry-piece occurrences in SeamDeque, not distinct allocated descriptors. \\
+$M$ & Published/retained ancestry size relevant to an ancestry provider. \\
+$q,r$ & Prism: $q$ labels and $r$ projections. ResidualRope uses $q$ for registered residual actions; these parameters are not interchangeable. \\
+$C_{\mathrm{alg}}$ & Cost of the selected algebra's summary, tag, or coefficient operations, suppressed only when parameters are fixed. \\
+\bottomrule
+\end{tabularx}
+\caption{Notation. Writing $\Oh(\log n)$ without these qualifications can conceal the decisive tradeoff.}
+\end{table}
+
+\subsection{Four costs that should not be merged}
+
+\textbf{Structural cost} counts visits, cells, pointers, and bounded metadata operations. \textbf{Algebraic cost} counts ring operations, comparisons, or monoid operations. \textbf{Bit cost} accounts for the size of exact integers and rational numbers. \textbf{Runtime cost} additionally includes allocation, reference counting, garbage collection, interpreter overhead, and stack behavior. A fixed-degree polynomial update can be constant algebraic work while its exact coefficients grow with history. A tree can expose a constant-time new root while dropping the last reference to the old root triggers linear reclamation.
+
+The same distinction applies to space: new permanent tree cells, temporary traversal storage, reachable storage from one current root, total storage across retained roots, and garbage awaiting reclamation are different quantities. ``No tree-node allocation'' does not imply ``no heap allocation'': tuples, action objects, matrices, and explicit stacks can still be allocated. If a query forces a memo cell whose evaluator builds nodes, those nodes must be counted even though the query's immediate traversal does not call a constructor.
+
+An asymptotic word-RAM statement normally assumes addresses and represented lengths fit the chosen word model. A Python prototype using arbitrary-precision arithmetic can demonstrate semantics on a shared word of length $2^{512}$, but this is not a native 64-bit benchmark and does not establish a constant-cost bit-manipulation primitive for such lengths.
+
+\subsection{Persistence and amortization}
+
+The usual mutable-array resizing argument charges a rebuild to earlier updates of the same live array. It does not automatically survive a fork from a retained old root: different branches can independently repeat the expensive rebuild. A persistent amortized argument needs shared memoized work, a valid credit/debit analysis across the version DAG, or enough cost charged to each branch before that branch rebuilds. The review asks where that mechanism lives, not merely whether old values remain correct.
+
+Cold and warm queries also differ. A first query can evaluate deferred work accumulated by construction; the next query may use its memoized result. This can be compatible with a sequence-wide amortized time bound. It is incompatible with an unconditional per-call zero-allocation or small-stack claim. Benchmarks should therefore identify which objects were warmed and retain construction costs in the relevant account.
+
+\subsection{A cached summary supports only compatible updates}
+
+Let $\mu(XY)=\mu(X)\otimes\mu(Y)$ be a monoidal summary. A lazy update $a$ is admissible only when its effect on elements and summaries can be computed in bounded time and the required compatibility law holds. Associativity alone does not make every update admissible. For example, a scalar sum cannot in general be updated after arbitrary elementwise clamping from the sum alone: $[0,2]$ and $[1,1]$ have equal sums, but clamping above at $1$ gives sums $1$ and $2$.
+
+Reversal of an arbitrary noncommutative summary is naturally represented by storing both directions:
+\[
+\widehat\mu(X)=(|X|,\mu(X),\mu(\operatorname{rev}X)),\qquad
+\widehat\mu(XY)=(|X|+|Y|,f_X\otimes f_Y,b_Y\otimes b_X).
+\]
+This solves order reversal. It does not, by itself, supply positional transformations, context-sensitive scans, erasing transforms, or cheap forcing of a lazy structural core. Those are distinct extensions.
+
+\section{Established baselines and what they do establish}
+\label{sec:baselines}
+
+\textbf{Measured 2--3 finger trees.} Hinze and Paterson provide amortized constant endpoint operations and concatenation/splitting logarithmic in the smaller relevant piece. Their monoidal annotation supports search and specialized interfaces. The authors' published correction explicitly warns that a smart constructor can force a recursive call and invalidate the laziness needed by the analysis. This is directly relevant to the reviewed action-tag and memoization designs.\cite{hinze2006}
+
+\textbf{Catenable deques.} Constant-time concatenation alone is established prior art. Kaplan and Tarjan give worst-case constant-time endpoint operations and concatenation. A 2026 paper by Viennot, Wendling, Gu\'eneau, and Pottier supplies OCaml and Rocq implementations; it carefully distinguishes the OCaml runtime bound from correctness of the Rocq code, whose retained indices obstruct the same extracted runtime guarantee. Neither fact supplies an arbitrary rank-split or indexed-search contract for a new augmented implementation.\cite{kaplan1999,viennot2026}
+
+\textbf{AVL ropes and RRB vectors.} A strict height-balanced join has cost proportional to one plus the height difference. Consequently equal-height concatenation can already be constant, while endpoint insertion generally follows a logarithmic path. RRB vectors are a practical wide-tree comparison: their routing and copying depend on fanout, with fixed fanout producing logarithmic asymptotics even if the height is small on machine-sized arrays. Their locality optimizations are not a license to omit fanout factors when $B$ grows.\cite{stucki2015}
+
+\textbf{Dynamic strings.} Gawrychowski and coauthors give persistent dynamic strings with logarithmic updates with high probability and constant-time exact comparison/LCP queries, with length measured over the collection. Randomness affects running time, not the correctness of returned answers. Thus a fingerprint rope should be assessed as a comparatively direct engineering construction, not as the first sublinear equality or dynamic comparison structure. The collection-size parameter and implementation complexity matter in a fair comparison.\cite{gawrychowski2018}
+
+\textbf{Lower bounds.} P\u{a}tra\c{s}cu--Demaine analyze partial sums with specified update values, word widths, and operation semantics. A reference to that theorem does not prove that every list's indexed lookup has the same lower bound. A reduction must preserve the available operations, their costs, the encoded size, and persistence/space assumptions. The structural papers' broad ``optimal indexing'' and ``Pareto-optimal'' language goes beyond the reduction supplied in those papers.\cite{patrascu2004}
+
+These baselines prevent two common mistakes: comparing an augmented structure only to a deliberately unaugmented scan implementation, and treating an asymptotic improvement over one baseline as dominance over every established data structure.

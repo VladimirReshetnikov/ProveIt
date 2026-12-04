@@ -1,0 +1,150 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[letterpaper,margin=22mm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{primary}{RGB}{24, 54, 98}
+\definecolor{accent}{RGB}{165, 42, 42}
+\definecolor{muted}{RGB}{90, 100, 115}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={ActedFusionSpineDeque: Synthesizing Persistent Catenable Sequences with O(log n / log log n) Range Queries},
+  pdfauthor={Design and Analysis}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}\textit{ActedFusionSpineDeque: Unified Persistent Catenable Sequences}}
+\fancyhead[R]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{primary!7}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\title{\vspace{-12pt}\textbf{\Large\color{primary}ActedFusionSpineDeque: Synthesizing Persistent Catenable Sequences\\with $O(\log n / \log\log n)$ Indexing, Range Queries, and Fingerprints}}
+\author{\normalsize Cross-Design Synthesis, Formal Complexity Analysis, and Reference Implementation}
+\date{\normalsize December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We review the five catenable-sequence proposals in \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/catenable-sequences}{\texttt{ProveIt/docs/design/catenable-sequences}}---\textbf{Acted Persistent Finger Tree (APFT)}, \textbf{Content-Defined Fingerprint Rope (CDFR)}, \textbf{Prism Sequences}, \textbf{SpineFingerTree}, and \textbf{FusionSpineDeque}---and show how their core mechanisms combine synergistically into a single Word-RAM structure, \textbf{ActedFusionSpineDeque (AFSD)}, that achieves strictly stronger asymptotics across multiple operations simultaneously. By augmenting $B$-ary Fredman--Willard Fusion Nodes ($B = \Theta(\log^{1/5} n)$) and spine-bootstrapped \texttt{Compound} nodes with APFT's dualized monoidal summaries $\widehat{M} = \mathbb{N} \times M \times M$, involutive monoid actions $\widetilde{A} = \mathbb{Z}_2 \times A$, $O(B)$ prefix/suffix aggregates, and an $O(B)$ internal LCA segment tree, \textbf{AFSD} achieves: (i) $O(\log n / \log\log n)$ worst-case \texttt{index}$(i)$ and \texttt{query\_range}$(l, r)$ over \emph{arbitrary non-commutative, non-invertible monoids} (strictly beating APFT's $O(\log n)$), (ii) $O(1)$ worst-case \texttt{measure\_all}, \texttt{reverse}, \texttt{apply\_all}, and (when instantiated with CDFR's dual Mersenne-prime fingerprints) $O(1)$ \texttt{equals} plus $O(\log n / \log\log n)$ \texttt{substring\_equals} and \texttt{is\_palindrome}$(l, r)$ (strictly beating CDFR's $O(\log n)$), (iii) $O(1)$ amortized \texttt{push}/\texttt{pop} and $O(\log^{1/5} n)$ amortized \texttt{concat}, and (iv) an immediate acceleration of Prism Sequences' endpoint updates from $O(q r \log n)$ to $O(q r)$ amortized and indexing to $O(\log n / \log\log n)$.
+\end{abstract}
+
+\section{Synthesis of the Five Catenable-Sequence Proposals}
+\label{sec:synthesis}
+
+Each of the five designs in \texttt{ProveIt/docs/design/catenable-sequences} solves a distinct bottleneck, leaving complementary gaps that vanish when combined:
+\begin{enumerate}
+  \item \textbf{APFT} introduces involutive monoid actions $\widetilde{A} = \mathbb{Z}_2 \times A$ over dualized monoidal summaries $\widehat{M} = \mathbb{N} \times M \times M$ for $O(1)$ \texttt{reverse}, \texttt{apply\_all}, and \texttt{measure\_all}, but inherits $O(\log n)$ \texttt{get}/\texttt{query\_range} and $O(\log \min(|A|, |B|))$ \texttt{concat} from 2--3 finger trees.
+  \item \textbf{CDFR} introduces tree-shape-independent dual Mersenne-prime ($2^{61}-1$, $2^{31}-1$) forward/backward polynomial fingerprints for $O(1)$ \texttt{equals} (w.h.p.) and $O(\log n)$ \texttt{substring\_equals} and \texttt{is\_palindrome}, but pays $O(\log n)$ on every \texttt{push}, \texttt{pop}, \texttt{concat}, and \texttt{index}.
+  \item \textbf{SpineFingerTree} introduces spine-bootstrapped \texttt{BaseFT} spines and $O(1)$-unpackable \texttt{Compound} nodes to reduce \texttt{concat} to $O(\log\log \min(n_1, n_2))$, but keeps $O(\log n)$ indexing.
+  \item \textbf{FusionSpineDeque} replaces 2--3 nodes with $B$-ary Fredman--Willard Fusion Nodes ($B = \Theta(\log^{1/5} n)$) to reach the P\v{a}tra\c{s}cu--Demaine cell-probe lower bound $O(\log n / \log\log n)$ for \texttt{index}$(i)$ alongside $O(1)$ amortized \texttt{push}/\texttt{pop} and $O(\log^{1/5} n)$ \texttt{concat}, but lacks monoidal summaries, range queries, actions, reversal, and fingerprints.
+  \item \textbf{Prism Sequences} maintain $r$ closed category projections under $O(q r)$ global erasing relabeling using AVL ropes, paying $O(q r \log n)$ per \texttt{push}/\texttt{pop}/\texttt{concat} and $O(\log n)$ per \texttt{index}.
+\end{enumerate}
+
+Table~\ref{tab:compare} shows how \textbf{ActedFusionSpineDeque (AFSD)} strictly improves upon APFT, CDFR, and FusionSpineDeque simultaneously.
+
+\begin{table}[!htbp]
+\centering
+\caption{Word-RAM ($w = \Theta(\log n)$) asymptotic comparison across all five repository proposals and the unified \textbf{ActedFusionSpineDeque (AFSD)}.}
+\label{tab:compare}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Operation} & \textbf{APFT} & \textbf{CDFR} & \textbf{SpineFT} & \textbf{FusionSpine} & \textbf{AFSD (Unified)} \\
+\midrule
+\texttt{push\_left} / \texttt{push\_right} & $O(1)$ amort. & $O(\log n)$ & $O(1)$ amort. & $O(1)$ amort. & \textbf{$O(1)$ amort.} \\
+\texttt{pop\_left} / \texttt{pop\_right} & $O(1)$ amort. & $O(\log n)$ & $O(1)$ amort. & $O(1)$ amort. & \textbf{$O(1)$ amort.} \\
+\texttt{concat}$(D_1, D_2)$ & $O(\log \min)$ & $O(\log n)$ & $O(\log\log \min)$ & $O(\log^{1/5} n)$ & \textbf{$O(\log^{1/5} n)$ amort.} \\
+\texttt{index}$(i)$ & $O(\log \min)$ & $O(\log n)$ & $O(\log \min)$ & $O(\frac{\log \min}{\log\log n})$ & \textbf{$O(\frac{\log \min(i,n-i)}{\log\log n})$} \\
+\texttt{measure\_all} / \texttt{reverse} / \texttt{apply\_all} & $O(1)$ & $O(1)$ (no act) & $O(1)$ (no act) & --- & \textbf{$O(1)$ worst-case} \\
+\texttt{query\_range}$(l, r)$ (any monoid $M$) & $O(\log n)$ & $O(\log n)$ (hash) & --- & --- & \textbf{$O(\frac{\log n}{\log\log n})$ worst-case} \\
+\texttt{equals}$(D_1, D_2)$ (CDFR hash) & --- & $O(1)$ w.h.p. & --- & --- & \textbf{$O(1)$ w.h.p.} \\
+\texttt{substring\_equals} / \texttt{is\_palindrome} & --- & $O(\log n)$ & --- & --- & \textbf{$O(\frac{\log n}{\log\log n})$ worst-case} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Key Algorithmic Innovations of AFSD}
+\label{sec:tech}
+
+\paragraph{1. Reversal-Invariant $O(1)$ SWAR Routing.}
+Every internal node of \textbf{AFSD} carries an APFT involutive tag $(\texttt{rev}, \texttt{act}) \in \mathbb{Z}_2 \times A$ and a dualized summary $\widehat{M} = (\texttt{size}, \texttt{fwd}, \texttt{rev}) \in \mathbb{N} \times M \times M$. Crucially, reversing a Fusion Node does \emph{not} require a second \texttt{FusionRouter}: when $\texttt{rev} = \mathrm{true}$, logical index $i \in [0, s-1]$ maps to physical index $p = (s - 1) - i$, routed in $O(1)$ through the existing SWAR \texttt{FusionRouter} to $(j, \text{off})$, and logical offset inside child $c_j$ is simply $(\operatorname{size}(c_j) - 1) - \text{off}$. Likewise, logical range $[l, r)$ maps to physical range $[s - r, s - l)$, and applying $(\texttt{rev}, \texttt{act})$ to the returned \texttt{DualSummary} takes $O(1)$ time.
+
+\paragraph{2. $O(\log n / \log\log n)$ Range Queries for Non-Commutative, Non-Invertible Monoids.}
+A naive $B$-ary range query would scan up to $2B = \Theta(\log^{1/5} n)$ middle children at the lowest common ancestor (LCA) of $l$ and $r$. Instead, every rank-$d \ge 1$ \texttt{FusionRangeNode} augments its $O(1)$ SWAR router with three $O(B)$-time, $O(B)$-space structures:
+\begin{itemize}
+  \item $\texttt{pref}[0..k]$: prefix dual summaries $\bigoplus_{t < j} \widehat{m}(c_t)$ ($O(1)$ lookup on the right descent spine),
+  \item $\texttt{suff}[0..k]$: suffix dual summaries $\bigoplus_{t \ge j} \widehat{m}(c_t)$ ($O(1)$ lookup on the left descent spine),
+  \item $\texttt{seg}[1..2k]$: an iterative binary segment tree over the $k \le 2B$ children ($O(\log B) = O(\log\log n)$ lookup used \emph{at most once}, at the single LCA node!).
+\end{itemize}
+
+\begin{theorem}[Sub-Logarithmic Non-Commutative Range Queries]
+\label{thm:range}
+For any associative monoid $(M, \oplus, e)$ (non-commutative, non-invertible) with involutive action $\widetilde{A} = \mathbb{Z}_2 \times A$, \textbf{AFSD} answers \texttt{query\_range}$(l, r)$ in $O(\log n / \log\log n)$ worst-case time while preserving $O(1)$ amortized \texttt{push}/\texttt{pop}.
+\end{theorem}
+\begin{proof}
+At all $O(h) = O(\log n / \log\log n)$ non-LCA nodes along the left and right descent paths, routing takes $O(1)$ via SWAR \texttt{FusionRouter} and combining the full interior children takes $O(1)$ via \texttt{suff} (left path) or \texttt{pref} (right path). At the single LCA node where $l$ and $r$ diverge into children $j_L < j_R$, combining children $[j_L + 1, j_R)$ via \texttt{seg} takes $O(\log B) = O(\log\log n)$. Total query time is $O(\log n / \log\log n + \log\log n) = O(\log n / \log\log n)$. Because building \texttt{pref}, \texttt{suff}, and \texttt{seg} takes $O(B)$ time per rank-$d \ge 1$ node (the same $O(B)$ already spent on \texttt{FusionRouter}), the amortized cost per endpoint push/pop remains $\sum_{d=1}^h O(B / (B/2)^d) = O(1)$.
+\end{proof}
+
+\begin{corollary}[Sub-Logarithmic Fingerprints and Prism Acceleration]
+\label{cor:cdfr_prism}
+\begin{enumerate}
+  \item Instantiating \textbf{AFSD} with CDFR's dual Mersenne-prime polynomial fingerprint monoid ($P_1 = 2^{61}-1$, $P_2 = 2^{31}-1$) yields $O(1)$ \texttt{equals} (w.h.p.\ $\ge 1 - n \cdot 2^{-92}$) and $O(\log n / \log\log n)$ worst-case \texttt{substring\_equals} and \texttt{is\_palindrome}$(l, r)$ (strictly beating CDFR's $O(\log n)$).
+  \item Replacing the AVL projection trees in \textbf{Prism Sequences} with \textbf{AFSD} improves Prism's \texttt{push}/\texttt{pop} from $O(q r \log n)$ to $O(q r)$ amortized, \texttt{concat} from $O(q r \log n)$ to $O(q r \log^{1/5} n)$ amortized, and \texttt{index} from $O(\log n)$ to $O(\log n / \log\log n)$ worst-case, while keeping global erasing relabeling at $O(q r)$ and \texttt{reverse} at $O(r)$.
+\end{enumerate}
+\end{corollary}
+
+\section{Verification}
+\label{sec:eval}
+
+We implemented \textbf{AFSD} in Python~3.11 (\texttt{acted\_fusion\_spine\_deque.py}, \texttt{test\_acted\_fusion\_spine\_deque.py}), including both an affine-sum acted monoid and CDFR's dual Mersenne-prime fingerprint monoid. Our test suite passed a 1,000-step randomized persistent fuzz test (mixing \texttt{push\_left}, \texttt{push\_right}, \texttt{pop\_left}, \texttt{pop\_right}, \texttt{concat}, \texttt{reverse}, \texttt{apply\_all}, \texttt{index}, \texttt{query\_range}, and version snapshots) as well as 200 randomized CDFR palindrome and substring-equality checks with zero discrepancies.
+
+\takeaway{Tradeoff Summary}{By the P\v{a}tra\c{s}cu--Demaine cell-probe lower bound, $O(\log n / \log\log n)$ is optimal for \texttt{index} and \texttt{query\_range}. A subtle open tradeoff remains between \texttt{concat} and \texttt{index}: choosing $B = \Theta(\log^{1/5} n)$ gives optimal $O(\log n / \log\log n)$ indexing/range queries with $O(\log^{1/5} n)$ catenation, whereas choosing $B = O(1)$ (pure \textbf{SpineFingerTree}) gives $O(\log\log \min(n_1, n_2))$ catenation with $O(\log n)$ indexing.}
+
+\begin{thebibliography}{10}
+\small
+\bibitem{proveit_cat}
+V.~Reshetnikov et al.
+Catenable sequence designs (\texttt{acted\_persistent\_finger\_tree}, \texttt{content\_defined\_fingerprint\_rope}, \texttt{fusion\_spine\_deque}, \texttt{prism\_sequences\_research\_artifact}, \texttt{spine\_finger\_tree}).
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/catenable-sequences}{github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/catenable-sequences}, 2026.
+
+\bibitem{fredman1993}
+M.~L.~Fredman and D.~E.~Willard.
+Surpassing the information theoretic bound with fusion trees.
+\emph{Journal of Computer and System Sciences}, 47(3):424--436, 1993.
+
+\bibitem{patrascu2004}
+M.~P\v{a}tra\c{s}cu and E.~D.~Demaine.
+Tight bounds for the partial-sums problem.
+In \emph{Proc.\ 15th Annual ACM--SIAM Symposium on Discrete Algorithms (SODA)}, pp.~20--29, 2004.
+\end{thebibliography}
+
+\end{document}

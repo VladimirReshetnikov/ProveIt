@@ -1,0 +1,62 @@
+{
+  "snapshot": "00c5480c999bbb5b70268c22fdb9b98164a0710a",
+  "tests": [
+    {
+      "package": "content_defined_fingerprint_rope",
+      "commands": [
+        "python3 src/test_cdfr.py"
+      ],
+      "exit_code": 0,
+      "scope": "supplied semantic suite"
+    },
+    {
+      "package": "ResidualRope_research_2026-12-03",
+      "commands": [
+        "python3 code/test_residual_rope.py",
+        "python3 code/certify_family.py",
+        "python3 code/demo_modes.py"
+      ],
+      "exit_code": 0,
+      "scope": "supplied semantic, finite family certificate, noncommuting modes checks; temporary copy"
+    },
+    {
+      "package": "Saturation_Cost_Tree",
+      "commands": [
+        "python3 code/test_profile_tree.py",
+        "python3 code/verify.py"
+      ],
+      "exit_code": 0,
+      "scope": "supplied profile and event-history suites; temporary copy"
+    },
+    {
+      "package": "SeamDeque_research_2026-12-03",
+      "commands": [
+        "python3 code/verify.py --output <external_result>",
+        "python3 code/verify_backbone.py --output <external_result>"
+      ],
+      "exit_code": 0,
+      "scope": "supplied integration and backbone suites"
+    },
+    {
+      "package": "prism_sequences_research_artifact",
+      "commands": [
+        "python3 code/test_prism.py --output <external_result>"
+      ],
+      "exit_code": 0,
+      "scope": "supplied semantic and algebra suite"
+    },
+    {
+      "package": "content_defined_fingerprint_rope",
+      "commands": [
+        "python3 analysis/audit_code/audit_cdfr.py"
+      ],
+      "exit_code": 0,
+      "scope": "independent structural probes; linear power-cache growth and flatten traversal detected"
+    }
+  ],
+  "notes": [
+    "No source-tree results overwritten.",
+    "Finite tests do not prove asymptotic bounds.",
+    "Temporary copies retained materialization newline until root normalized source; certificate hash of that copy is not original Git blob hash."
+  ]
+}

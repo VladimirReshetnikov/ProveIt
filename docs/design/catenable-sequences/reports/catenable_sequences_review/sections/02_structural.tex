@@ -1,0 +1,140 @@
+\section{General sequence substrates and the spine/fusion family}
+\label{sec:structural}
+
+\subsection{Acted Persistent Finger Tree (APFT)}
+\label{sec:apft}
+
+\paragraph{Contract and idea.}
+APFT offers one of the broadest general-purpose interfaces in the collection: endpoint operations, concatenation, indexed access, splitting, point edits, monoidal range queries, uniform lazy actions, and reversal. Its central representation is a measured tagged thunk
+\[
+ (\text{branch-specific tag},\ \text{effective dual summary},\ \text{shared memo cell}).
+\]
+The first two fields belong to a version's view; the last represents the common structural computation. Applying a new action need not evaluate that computation. Two differently transformed branches can therefore reuse one eventual structural result without confusing their logical values. This is a substantial and reusable design insight.\cite{apft}
+
+The algebra assumes bounded-time action composition and a compatible action on summaries. Uniform actions commute with reversal, allowing a direct product with a reversal bit. Noninvertible actions are allowed: assignment does not need to undo an older tag. This is a stronger and more useful interface than merely storing an invertible group action. It should not be read as support for every arbitrary function on elements or for every action/summary pairing.
+
+\paragraph{Advertised bounds, correctly qualified.}
+With fixed-cost algebra, whole action, whole reversal, whole measure, and endpoint inspection are worst-case constant. The paper states amortized constant endpoint updates, amortized smaller-operand logarithmic concatenation, and amortized finger-localized access and splitting. A range action has the two-cut bound
+\[
+\Oh\!\left(\log(2+\min(l,n-l))+
+\log(2+\min(r-l,n-r))\right).
+\]
+The regularized logarithms here avoid zero-size ambiguities. These are meaningful advantages for short prefix/suffix updates and highly asymmetric concatenation. They are not worst-case latency guarantees for cold operations.
+
+\paragraph{What the review confirms.}
+The supplied tests cover three distinct algebras, including noncommutative fingerprints and noninvertible operations, and all rerun checks passed. The separation of memo identity from branch tags is visible in the implementation. It addresses a real persistence problem: duplicating an unevaluated computation under each tag would let an adversary force the same expensive structural work separately in many branches.
+
+\paragraph{What must be corrected.}
+The unconditional zero-allocation/$\Oh(1)$-heap read claim is false for the supplied code. The traversal can call \code{MemoCell.force}, and its evaluator can construct nodes. In an independent probe, querying a fresh concatenation of warmed length-8192 operands allocated 27 counted tree nodes; the repeated warm query allocated none. A chain of concatenated two-element blocks caused the first near-front lookup to allocate 489 tree nodes at 256 blocks. At 512 blocks, with the default recursion limit in the reviewed Python runtime, the same pattern raised \code{RecursionError}. These results concern cold allocation and stack safety; they do not alone refute the paper's explicitly \emph{amortized} time bound.
+
+The paper's local safe/dangerous-digit debit argument also needs to account explicitly for concatenation producing new lazy middles under existing digit configurations. Naming the classical invariant does not establish that every new constructor preserves it. A complete proof should cover the whole operation set, retained versions, action wrappers, and cold forcing in one account.
+
+Finally, ``strictly dominates'' AVL and ordinary finger trees is too strong. A strict AVL join of equal-height operands already has a constant-time guarantee, whereas APFT's displayed general concatenation bound is logarithmic in the smaller operand. Separately, its range machinery can have higher practical constants; that is an engineering consideration rather than an asymptotic disproof. The strongest defensible statement is that APFT offers a particularly attractive combined interface with finger locality, subject to the corrected implementation and proof qualifications.
+
+\paragraph{Recommendation.}
+Treat APFT as a promising reusable general-purpose core. Before library adoption, make its read-allocation contract accurate, remove recursion-depth dependence on deferred history, and validate a complete persistent amortization argument. Prefer it when endpoint locality and bulk actions both matter; a strict acted AVL remains a simpler choice when predictable per-call logarithmic work is more valuable.
+
+\subsection{SpineFingerTree}
+\label{sec:spine}
+
+\paragraph{Proposed improvement.}
+SpineFingerTree stores the outer tree's spines in smaller measured finger trees. If an ordinary spine contains $h=\Oh(\log n)$ entries, an operation logarithmic in that spine length suggests a $\log\log n$ concatenation cost. \code{Compound} nodes package matched spine material instead of eagerly expanding it. The paper proposes smaller-operand doubly logarithmic amortized concatenation, constant worst-case concatenation at equal heights, constant amortized endpoint updates, and logarithmic finger search. It further suggests iterating the bootstrapping construction.\cite{spine}
+
+This is an attractive structural direction: it explicitly represents the sequence of decisions that a standard concatenation traverses. However, two separate facts must be proved. Bundled pieces must remain searchable with controlled rank descent, and updates to the \emph{inner} spine trees must receive a persistence-safe cost account. Treating a bundled object as constant-size does not make every operation on the structure it points to constant.
+
+\paragraph{Implementation evidence.}
+The code's supplied random and branching tests passed, and its monoidal measurement/search functionality is useful. The Python public class does not expose the advertised whole reversal or general rank-split methods: \code{reverse}, \code{split}, and \code{split\_at} are absent. A file-level description or theoretical discussion should not be treated as an implemented API.
+
+Two cost probes find more substantive discrepancies. First, equal-height concatenations can invoke recursive endpoint updates of the inner spine trees. On shared self-concatenation towers, the maximum observed inner recursive push count grows from 4 at outer height 5 to 10 at outer height 200. The claimed \emph{worst-case} constant bound is therefore not implemented by this eager inner update path. An amortized claim requires a separate argument.
+
+Second, the endpoint carry repair is eager rather than a shared memoized operation. Repeatedly pushing onto the same retained ``dangerous'' version repeats its entire carry chain. The probe found retained roots of lengths 25, 241, 727, 2185, and 6559 for which each of sixteen independent pushes traversed respectively 3, 5, 6, 7, and 8 carry levels. The general obstruction is that one can fork arbitrarily many times from an increasingly deep carry state. The original construction work is paid once, while the repair is repaid on every fork. A linear-history potential argument cannot prove the advertised unrestricted persistent constant amortized endpoint cost for this implementation.
+
+\paragraph{Assessment.}
+The spine compression idea deserves further work, but this package should not currently be used as an established asymptotic improvement preserving the full finger-tree contract. The iterated-logarithm extension is still less complete: outer concatenation must split an $h$-entry spine, and replacing only that spine's concatenation implementation does not remove its $\Oh(\log h)$ split cost. Each extra level needs a representation, invariant, and cost proof, not just substitution of one logarithm into another. A useful next artifact would be a small fully specified version with a persistent scheduler and direct adversarial carry tests.
+
+\subsection{FusionSpineDeque}
+\label{sec:fsd}
+
+\paragraph{Proposed improvement.}
+FusionSpineDeque replaces small rank nodes with $B$-ary nodes and routes through child-size prefix sums with word-parallel fusion-node machinery. With $B=\Theta(w^{1/5})$ and $w=\Theta(\log n)$, height becomes $\Oh(\log n/\log\log n)$. The intended bundle is faster indexed access, constant amortized endpoint updates, and $\Oh(B)$ amortized concatenation. It does not supply APFT's general monoidal action/range interface.\cite{fusion}
+
+The local routing problem and the global balancing problem must be separated. A correct constant-time predecessor query among a suitably small set of prefix boundaries is a useful primitive. It does not by itself bound the number of compounds traversed, the cost of building the routing data, or the cost of editing a persistent end buffer.
+
+\paragraph{Concrete gaps.}
+The rank-zero representation uses immutable tuples with up to order-$B$ entries. Copying such a tuple during an ordinary endpoint update costs $\Omega(B)$, including when no high-level carry occurs. That contradicts a uniform constant-time endpoint bound when $B$ grows. It disappears only if $B$ is treated as a fixed implementation constant, in which case the height is asymptotically logarithmic again. LogLogFusionDeque explicitly recognizes this difficulty and attempts a buffered replacement.
+
+Routing itself also has a gap: \code{\_extract\_sketch} loops over $r$ distinguishing bit positions on every extraction, so the Python query includes $\Oh(r)$ work. Building a degree-$k$ router performs $k$ such extractions. The native/compiled constant-time extraction primitive assumed by the ideal word-RAM analysis is not implemented here. The same simulation issue applies to AFSD and LLFD. Python integers demonstrate correctness of bit operations, but not native unit-cost arithmetic for arbitrarily large packed values. The passing routing suite is evidence for local routing semantics, not a proof of the complete word-RAM complexity theorem.
+
+The cited partial-sums lower bounds do not establish the stated universal indexed-access optimality without a reduction. A dynamic indexed list can be related to rank/select problems, but the precise updates and word model must be specified; citing a harder aggregate query is insufficient.
+
+\paragraph{Assessment.}
+This is a useful experimental wide-node/routing component, with a substantially incomplete end-to-end complexity case. The safe implementation claim is parameterized in the actual $B$, copying cost, router-build cost, and visited path length. Do not use the word ``optimal'' to summarize its present status.
+
+\subsection{ActedFusionSpineDeque (AFSD)}
+\label{sec:afsd}
+
+\paragraph{The strongest part of the synthesis.}
+AFSD combines wide routing with dual summaries and actions. Its noncommutative range-aggregation mechanism is well chosen. Each wide node stores prefix aggregates, suffix aggregates, and a binary segment tree over its children. Along the two boundary descents, prefix/suffix tables give constant work per level. Only the single lowest common ancestor needs an arbitrary middle-child interval, at cost $\Oh(\log B)$. Thus, assuming a valid height/routing bound,
+\[
+T_{\rm range}=\Oh(h+\log B),
+\]
+not $\Oh(h\log B)$. With $h=\Oh(\log n/\log\log n)$ in the proposed regime, the extra $\log B$ term is harmless asymptotically. No inverse or commutativity of the monoid is needed. This specific argument should be retained.\cite{afsd}
+
+\paragraph{Prototype behavior differs sharply.}
+The supplied implementation's tagged-root normalization materializes the sequence before some structural edits. The path \code{apply\_all((2,1)).push\_right(7)} visits exactly $n$ old elements in independent probes at $n=64,256,1024,4096$. Repeating an action then an endpoint edit repeatedly creates this cost; it is not a one-time setup that can be hidden by a potential argument for constant amortized endpoint operations.
+
+The constructor also rebuilds the top router and range summaries. Consequently even \code{reverse} and \code{apply\_all} process the top fanout rather than sharing all structural metadata as a constant-size view. With top degrees 5, 9, 17, and 33, each tested operation rebuilt a router of that degree. This is a parametric discrepancy: constant fanout makes the local cost constant, but then it cannot establish the claimed growing-fanout asymptotics.
+
+The fingerprint instantiation inherits CDFR's fixed-base probability problem. It additionally calls modular exponentiation inside summary combination; ordinary repeated-squaring computation takes $\Oh(\log \text{length})$ modular multiplications. Constant-time combines require cached/precomputed powers with accounted costs, or carrying the appropriate base power in every compositional summary. A fixed-size summary does not itself make exponentiation a constant-time primitive. ``Equals by summary'' also means exactly that: an arbitrary monoid summary need not determine the represented sequence.
+
+\paragraph{Prism integration is conditional.}
+Replacing Prism's backend can in principle change its structural costs, but the required backend contract includes length-preserving relabeling, projection metadata, current-coordinate splitting, and persistence. Merely obtaining faster access and endpoint operations does not deliver the entire Prism interface. Since the AFSD substrate's own advertised costs are not implemented, its claimed immediate Prism acceleration is a proposed composition, not a validated result.
+
+\paragraph{Assessment.}
+The range-query augmentation is a strong reusable idea. The shipped structure is a semantic prototype rather than an implementation of the full advertised frontier. The most direct repairs are to share top routing data across root views, eliminate materializing normalization, and prove/update the underlying spine schedule before reasserting the combined bounds.
+
+\subsection{LogLogFusionDeque (LLFD)}
+\label{sec:llfd}
+
+\paragraph{Why it is an improvement in design direction.}
+LLFD introduces small measured finger buffers at both ends, so an endpoint update need not copy a $B$-element leaf array on every call. It also uses acted small-fanout spines and wide range nodes. For the paper's proposed range $4\le B\le\Oh(\log^{1/5}n)$, the claimed parameterized tradeoff is
+\[
+T_{\rm query}=\Oh(\log_B n+\log B),\quad
+T_{\rm concat}=\Oh(B+\log\log n)\ \text{amortized},\quad
+T_{\rm split}=\Oh(B\log_B n),
+\]
+with constant amortized endpoints and constant whole actions. Choosing $B$ of order $\log\log n$ yields the paper's middle tradeoff between constant fanout and the larger fusion-node fanout. This is a meaningful design space, but the particular point is not an established Pareto optimum.\cite{llfd}
+
+\paragraph{Remaining implementation obstacles.}
+The constructor still rebuilds a \code{FusionRangeNode} for the top tuple on every new handle, including reversal, whole action, and a buffer-only endpoint update. The instrumented degrees are proportional to $B$. Thus the buffering does not by itself deliver a parametric constant-time endpoint or global-view bound in the current code.
+
+The split reconstruction contains another repeated-work path. It converts a spine to a deque rank by rank, while intermediate construction repeatedly peels boundary paths. On a family of shared self-concatenation towers with $B=4$, splitting at the midpoint plus one required 18, 154, 418, 810, 1330, 1978, 2754, and 3190 counted node-unpack calls at heights 3, 7, 11, 15, 19, 23, 27, and 29. These samples follow $4h^2-6h$. The code mechanism explains the quadratic-height accumulation, contradicting the advertised linear-in-height split reconstruction for fixed $B$. The probe never expands the exponentially large logical word.
+
+There is also a separate gap in the paper's parameter algebra: its reduction $h(B+\log\log n)=\Oh(Bh)$ requires $B=\Omega(\log\log n)$ and does not hold throughout the advertised range, in particular at fixed $B$. An important favorable distinction is that LLFD does address AFSD's untagged-materialization problem structurally; the review does not assume that every ancestor's defect automatically survives in every descendant. The remaining issues must be associated with the actual code paths just described.
+
+\paragraph{Assessment.}
+Of the fusion variants, LLFD presents the clearest attempt to account for wide-node endpoint costs. It is still a research implementation that needs router sharing, a telescoping split reconstruction, and a uniform persistent cost proof. A fixed small $B$ may be a sensible experiment, but that is a different claim from asymptotically sublogarithmic indexed access.
+
+\subsection{DirectSparseDeque (DSD)}
+\label{sec:dsd}
+
+\paragraph{A credible different tradeoff.}
+DSD deliberately pays much more for edits in exchange for constant-time queries. At two levels it uses chunks of size $B\asymp\sqrt n$, a direct-address directory to locate a chunk, and disjoint sparse tables both within chunks and across chunk summaries. For a fixed valid layout, arbitrary associative range products really can be answered with a constant number of table lookups and combines; neither idempotence nor inverses are required. Whole actions and reversal can be applied as views.\cite{dsd}
+
+The directory lemma is sound. If the directory stride $s$ is no larger than any chunk length, a position in one stride interval can cross at most one chunk boundary. Looking up the chunk at the interval's start and checking its next boundary identifies the target in constant time.
+
+\paragraph{Costs that belong in the contract.}
+When participating chunks already match a common scale and only $\Oh(1)$ boundary chunks need repair, an edit rebuilds order-$B$ leaf metadata and order-$n/B$ top metadata, with logarithmic factors from sparse-table construction. At $B\asymp\sqrt n$ this supports a bound of order $\sqrt n\log n$. The stored leaf sparse tables use $\Theta(n\log B)$ words in the ordinary noncompressed representation, not linear space. This can be a perfectly reasonable read-heavy tradeoff, but it should be made prominent.
+
+The claim of ``at most three monoid combines'' is too precise: the three component interval answers still have to be combined. The supplied implementation uses five dual-summary combines for the tested range $[1,4095)$ in a length-4096 sequence, or ten calls to the underlying monoid combine because both directions are stored. The asymptotic constant-time result survives this correction.
+
+\paragraph{The resizing argument does not cover the interface.}
+The paper charges a global rechunk to $\Omega(n)$ small edits. An arbitrary split can change a result's size scale immediately, and a retained source can be split repeatedly. In the implementation, splitting a length-$n$ root at $n/8$ rebuilds $n/8+\sqrt n$ elements in the tested powers-of-four family. At $n=16384$, it rebuilt 2176 element summaries. Reversing the first eighth rebuilt 10966. These are consequences of eager size-based rebuilding and intermediate split/concat layouts, not random noise. Concatenating operands with different chunk scales can also repair many underfull chunks without crossing the global size threshold; stable total length alone is insufficient.
+
+Thus the advertised between-resize bound is useful, but the blanket amortized $\Oh(\sqrt n\log n)$ structural-operation claim is not established for arbitrary persistent splits, range operations, and concatenations. A repair needs an explicit persistent global-rebuilding strategy or a contract restricted to a stable layout/size regime. Charging every branch to a single old construction is invalid.
+
+\paragraph{Higher fixed height.}
+The proposed height-$d$ tradeoff has queries $\Oh(d)$ and updates $\Oh(n^{1/d}\log n)$. A multi-level directory is plausible, but preserving directory-size, minimum-child-span, balance, sharing, and resizing invariants after arbitrary cuts and joins is a new construction problem. The current two-level code and a one-paragraph corollary do not establish it. The phrase ``breaking an indexing lower bound'' should also be removed: no contradiction is involved, and the cited bound was not proved for this abstract interface.
+
+\paragraph{Assessment.}
+Use DSD as a candidate for static snapshots or long read phases with infrequent, expensive edits. It is the most direct constant-time range-query mechanism in the collection, but not a drop-in high-update-rate deque. Its stable-layout theorem is much more persuasive than its unrestricted resizing story.

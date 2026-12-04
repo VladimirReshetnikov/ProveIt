@@ -1,0 +1,240 @@
+% Self-contained section fragment. Requires amsmath, amssymb, amsthm.
+% Suggested theorem environments: definition, lemma, theorem, corollary, remark.
+\section{A closed algebra of positional actions}
+\label{sec:positional-algebra}
+
+Fix a commutative ring $R$, a free $R$-module $V=R^r$, a polynomial
+degree bound $d\geq 0$, and a moment order $k\geq 0$.  The parameters
+$r,d,k$ are fixed independently of the sequence length.  All complexity
+bounds in this section count ring operations and operations on sequence
+lengths.  In particular, they are algebraic bounds, not assertions that
+arbitrarily large exact integers fit in one machine word.
+
+For $n\geq 0$ and $\epsilon\in\{+1,-1\}$, put
+\[
+  c_{\epsilon,n}=\begin{cases}0&\epsilon=+1,\\ n-1&\epsilon=-1,\end{cases}
+  \qquad
+  \rho_{\epsilon,n}(i)=\epsilon i+c_{\epsilon,n}.
+\]
+For a nonempty sequence, $\rho_{\epsilon,n}$ is either the identity
+permutation or reversal.  The empty sequence is handled separately;
+none of its indices is evaluated.  An action tag is a triple
+\[
+  t=(\epsilon,A,p),\qquad A\in R^{r\times r},\quad p\in V[X],
+  \quad \deg p\leq d.
+\]
+Its semantics on $x=(x_0,\ldots,x_{n-1})$ is
+\begin{equation}
+  (T_t^n x)_i=A x_{\rho_{\epsilon,n}(i)}+p(i).
+  \label{eq:tag-semantics}
+\end{equation}
+The identity is $(+1,I,0)$.  No invertibility condition is imposed on
+$A$.  Thus constant assignment, rank-deficient linear projections,
+translations, reversal, and additive polynomial ramps all belong to the
+same interface.
+
+\paragraph{The index frame is part of the semantics.}
+An action uses the indices of its argument at the moment it is applied.
+Subsequent catenation preserves the resulting values.  For example,
+applying $x_i\leftarrow x_i+i$ to $y$ and then forming $x\mathbin{\|}y$
+does not add $|x|$ to the values of $y$.  This convention is essential:
+an already pending polynomial must be transported with its existing
+frame, rather than silently interpreted in the frame of a new parent.
+
+\subsection{Composition and restriction}
+
+For $s\in R$, define $(\tau_s p)(X)=p(X+s)$.  Write the outer tag first
+in composition.  If $t=(\epsilon,A,p)$ and $u=(\delta,B,q)$, then
+\begin{equation}
+ t\circ_n u=
+ \left(\epsilon\delta,AB,
+ p+A\bigl(q(\epsilon X+c_{\epsilon,n})\bigr)\right).
+ \label{eq:tag-composition}
+\end{equation}
+Here $A$ acts on each vector coefficient of the polynomial.  The length
+$n$ in the composition is indispensable when the outer tag reverses.
+
+\begin{lemma}[Closed composition]
+For every length-$n$ sequence $x$,
+$T_t^n(T_u^n x)=T_{t\circ_n u}^n x$.  The composed polynomial has degree
+at most $d$, even when either matrix is singular.
+\end{lemma}
+\begin{proof}
+The $i$th output is
+\[
+ A\bigl(Bx_{\rho_{\delta,n}(\rho_{\epsilon,n}(i))}
+      +q(\rho_{\epsilon,n}(i))\bigr)+p(i).
+\]
+The two permutations compose to $\rho_{\epsilon\delta,n}$, and affine
+substitution does not increase polynomial degree.  This proves both
+claims.  Associativity of normalized tags follows either by expanding
+the same formula or by associativity of matrix multiplication and
+substitution; no inverse is used.
+\end{proof}
+
+Suppose $x$ is partitioned into consecutive blocks $x^{(0)},\ldots,
+x^{(b-1)}$, with lengths $\ell_j$ and original offsets
+$s_j=\sum_{h<j}\ell_h$.  A source block $j$ occurs at output offset
+\begin{equation}
+ a_j=\begin{cases}s_j&\epsilon=+1,\\ n-s_j-\ell_j&\epsilon=-1.
+ \end{cases}
+ \label{eq:block-offset}
+\end{equation}
+Give that block the restricted tag
+\begin{equation}
+  t\restriction_j=(\epsilon,A,\tau_{a_j}p).
+  \label{eq:tag-restrict}
+\end{equation}
+Visit the blocks in their original order for $\epsilon=+1$, and in the
+reverse order for $\epsilon=-1$.
+
+\begin{lemma}[Weighted block transport]
+The concatenation of the restricted, individually transformed blocks,
+in the stated order, is exactly $T_t^n x$.
+\end{lemma}
+\begin{proof}
+For positive orientation the local index $i$ of block $j$ has global
+output index $s_j+i$ and source index $s_j+i$.  For negative orientation
+its output index is $a_j+i$, while its source index is
+$s_j+\ell_j-1-i$.  In the latter case
+\[
+ n-1-(a_j+i)=s_j+\ell_j-1-i.
+\]
+Equation~\eqref{eq:tag-semantics} therefore agrees on every position
+with~\eqref{eq:tag-restrict}.
+\end{proof}
+
+If a child already carries a tag $u$, replace it by the single normalized
+tag $(t\restriction_j)\circ_{\ell_j}u$.  Do not create a chain of tag
+wrappers.  Most importantly, $s_j$ is the sum of the \emph{flattened
+element lengths} of preceding blocks.  It is not the rank of block $j$
+in an auxiliary deque of blocks.  This distinction makes the rule valid
+at every level of a bootstrapped catenable deque.
+
+\paragraph{Reversal does not commute with a ramp.}
+With $R=(-1,I,0)$ and $U=(+1,A,p)$,
+\[
+ R\circ_n U=(-1,A,p(n-1-X)),\qquad
+ U\circ_n R=(-1,A,p(X)).
+\]
+This explains why an orientation bit and an unchanged polynomial would
+give incorrect results after reversal.
+
+\subsection{Division-free cached moments}
+
+For a sequence $x$ of length $n$, define
+\[
+ M_j(x)=\sum_{i=0}^{n-1}i^j x_i\quad(0\leq j\leq k),
+ \qquad
+ G_j(n)=\sum_{i=0}^{n-1}i^j\quad(0\leq j\leq k+d).
+\]
+The convention $i^0=1$, including $i=0$, is used.  The $M_j$ are
+vector-valued data moments; the $G_j$ are scalar geometry moments.
+We cache the geometry moments rather than invoking a power-sum formula
+with divisions.  Consequently the construction works over an arbitrary
+commutative ring, including rings of small positive characteristic.
+
+An integer used as a ring scalar denotes its canonical image in $R$.
+No conversion of an arbitrarily large integer by repeated ring addition is
+hidden in the cost bound: the image of a block's length is already cached
+as $G_0(n)=n\,1_R$. During exposure, accumulate the images of child offsets
+by adding their $G_0$ entries; the reflection scalar uses $G_0(n)-1_R$.
+Structural length comparisons still use the separately stored integer length.
+
+For $|x|=n$, the catenation formulas are
+\begin{align}
+ M_j(x\mathbin{\|}y)
+  &=M_j(x)+\sum_{h=0}^{j}\binom{j}{h}n^{j-h}M_h(y),
+  \label{eq:moment-concat}\\
+ G_j(n+m)
+  &=G_j(n)+\sum_{h=0}^{j}\binom{j}{h}n^{j-h}G_h(m),
+  \label{eq:geometry-concat}
+\end{align}
+where $m=|y|$.  The empty summary is zero.  For a singleton,
+$G_0(1)=1$, $G_j(1)=0$ for $j>0$, $M_0((v))=v$, and $M_j((v))=0$
+for $j>0$.  These formulas define every cached summary without division.
+
+Write $p(X)=\sum_{q=0}^{d}p_qX^q$.  The action on data moments is
+\begin{equation}
+ M_j(T_t^n x)=
+ A\sum_{h=0}^{j}\binom{j}{h}c_{\epsilon,n}^{\,j-h}
+                 \epsilon^h M_h(x)
+ +\sum_{q=0}^{d}p_qG_{j+q}(n).
+ \label{eq:moment-action}
+\end{equation}
+The geometry moments and length are unchanged.
+
+\paragraph{Residual summaries for suspended deletions.}
+The ability to cache a summary before forcing a suspension is not
+automatic for an arbitrary monoid.  Our moment summaries have an
+additional property that resolves this issue.  If $z=x\mathbin{\|}y$
+and $\ell=|x|$, then
+\begin{align}
+ M_j(y)
+ &=\sum_{h=0}^{j}\binom{j}{h}(-\ell)^{j-h}
+          \bigl(M_h(z)-M_h(x)\bigr),
+ \label{eq:left-residual}\\
+ M_j(x)
+ &=M_j(z)-\sum_{h=0}^{j}\binom{j}{h}\ell^{j-h}M_h(y).
+ \label{eq:right-residual}
+\end{align}
+Identical formulas apply to geometry moments.  Thus, once the removed
+endpoint block is known, the summary of a delayed \texttt{tail} or
+\texttt{init} is available immediately, even if its new structural shape
+is not.  A delayed \texttt{cons}, \texttt{snoc}, or catenation obtains its
+summary directly from Equation~\eqref{eq:moment-concat}.
+
+\begin{lemma}[Residual correctness]
+Equations~\eqref{eq:left-residual} and~\eqref{eq:right-residual}
+recover the stated component moments without division or inversion of
+an action matrix.
+\end{lemma}
+\begin{proof}
+Subtracting the prefix moments from $M_h(z)$ leaves
+$\sum_{i=0}^{|y|-1}(\ell+i)^h y_i$.  A binomial shift by $-\ell$
+changes $(\ell+i)^h$ back into the powers $i^j$, which proves the first
+formula.  The second is a rearrangement of
+Equation~\eqref{eq:moment-concat}.  The proof uses additive inverses in
+$R$, but neither division nor an inverse of $A$.
+\end{proof}
+
+\begin{lemma}[Summary correctness]
+Equations~\eqref{eq:moment-concat}--\eqref{eq:moment-action} return the
+moments of the represented sequence, including for reversal, singular
+$A$, and empty sequences.
+\end{lemma}
+\begin{proof}
+For catenation expand $(n+i)^j$ by the binomial theorem.  For the linear
+part of an action substitute $r=\rho_{\epsilon,n}(i)$ in the finite sum;
+because $\rho_{\epsilon,n}$ is an involution, $i=\epsilon r+
+c_{\epsilon,n}$.  Expanding the latter $j$th power gives the first
+term in~\eqref{eq:moment-action}.  Expanding $p(i)$ gives its second
+term.  Empty sums are zero, so the empty case satisfies the formulas
+without evaluating an out-of-range sequence element.
+\end{proof}
+
+Using naive polynomial and matrix arithmetic, tag composition costs
+$O(r^3+(d+1)r^2+d^2r)$ ring operations; shifting a polynomial costs
+$O((d+1)^2r)$.  Updating all data moments under a tag costs
+$O((k+1)^2r+(k+1)r^2+(k+1)(d+1)r)$, and concatenating summaries costs
+$O((k+1)^2r+(k+d+1)^2)$, after preparing the bounded list of powers needed
+in the formulas.  These bounds are constants when $r,d,k$ are fixed.
+The stored summary occupies $O((k+1)r+k+d)$ ring elements, in addition
+to the length and tag.  A tag occupies $O(r^2+(d+1)r)$ ring elements.
+
+\paragraph{The affine-ramp instance.}
+For scalars, degree $d=1$, and $p(X)=b+cX$, a tag is
+$(\epsilon,a,b,c)$.  If the inner tag is $(\delta,a',b',c')$, then
+\[
+ (\epsilon,a,b,c)\circ_n(\delta,a',b',c')
+ =\bigl(\epsilon\delta,aa',
+        b+a(b'+c'c_{\epsilon,n}),\ c+a c'\epsilon\bigr).
+\]
+For $k=1$, the exposed aggregate formulas are
+\begin{align*}
+ M_0'&=aM_0+bG_0+cG_1,\\
+ M_1'&=a\epsilon M_1+a c_{\epsilon,n}M_0+bG_1+cG_2.
+\end{align*}
+They support sums and first moments during index-based drift correction,
+linear baseline subtraction, reversal, and catenation.
+

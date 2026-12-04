@@ -1,0 +1,401 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[letterpaper,margin=22mm]{geometry}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{caption}
+
+% Palette matching benchmark figure
+\definecolor{primary}{RGB}{27,79,114}
+\definecolor{accent}{RGB}{176,58,46}
+\definecolor{softbg}{RGB}{240,245,250}
+\definecolor{codebg}{RGB}{247,248,250}
+\definecolor{muted}{RGB}{90,100,112}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Acted Persistent Finger Trees: Unifying Constant-Time Persistent Deques with Logarithmic Monoid-Action Range Updates},
+  pdfauthor={Independent Technical Report}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=2em
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{muted}{\textit{Acted Persistent Finger Trees}}}
+\rhead{\small\textcolor{muted}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{invariant}[theorem]{Invariant}
+\newtheorem{remark}[theorem]{Remark}
+
+% Callout box
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{primary!8}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+% Listings styling for pseudocode
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{primary!25},
+  keywordstyle=\color{primary}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  columns=fullflexible,
+  keepspaces=true,
+  aboveskip=6pt,
+  belowskip=6pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  breaklines=true
+}
+
+\title{\vspace{-12pt}\textbf{\color{primary}Acted Persistent Finger Trees: Unifying Constant-Time Persistent Deques with Logarithmic Monoid-Action Range Updates}}
+\author{Research Proposal \& Reference Implementation Inspired by Durable7}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Persistent sequence libraries face a longstanding architectural split. On one side, Hinze--Paterson measured 2--3 finger trees provide $O(1)$ worst-case endpoint inspection, $O(1)$ amortized double-ended push and pop under full persistent branching, $O(\log \min(|A|, |B|))$ amortized concatenation, and $O(\log \min(i, n - i))$ finger-localized access and splitting, yet lack lazy range updates ($\Theta(r - l)$ to transform a subrange). On the other side, persistent range-update balanced search trees---such as the path-copied implicit AVL \texttt{RangeUpdateSequence} shipped separately alongside \texttt{FingerTree} in the cross-language \href{https://github.com/VladimirReshetnikov/Durable7}{Durable7} suite---support $O(1)$ whole-sequence actions and $O(\log n)$ lazy range updates, but pay $\Theta(\log n)$ for endpoint pushes and pops, $\Theta(|\log |A| - \log |B|| + 1)$ for asymmetric concatenation, and $\Theta(\log n)$ even for endpoint-adjacent queries and edits.
+
+We introduce the \textbf{Acted Persistent Finger Tree (APFT)}, a single fully persistent, branching-safe sequence structure that strictly dominates both families. APFT augments a lazy 2--3 finger tree with two orthogonal mechanisms: (i) an involutive monoid action $\widetilde{A} = \mathbb{Z}_2 \times A$ over dualized (possibly non-commutative) monoidal summaries $\widehat{M} = \mathbb{N} \times M \times M$, supporting arbitrary---including \emph{non-invertible}---range updates (such as constant range assignment, affine scaling, and monotone clamping) together with $O(1)$ whole-sequence reversal and $O(\log n)$ subrange reversal; and (ii) \textbf{Measured Tagged Thunks} $(\mathrm{tag}, \mathrm{dual}, \mathrm{cell})$, which compose pending actions and update exact effective subtree summaries in $O(1)$ worst-case time without forcing shared memoized suspensions. Using Okasaki's banker's-method debit invariant with explicit safe-to-dangerous debit discharge, we prove that APFT preserves $O(1)$ amortized endpoint operations and $O(\log \min(|A|, |B|))$ amortized concatenation under arbitrary persistent branching, achieves finger-localized $O(\log(\min(l, n - l) + 1) + \log(\min(r - l, n - r) + 1)) \subseteq O(\log n)$ range updates and range reversals, and supports zero-allocation ($O(1)$ heap space) indexed lookup and range queries. A zero-dependency Python implementation passes 9{,}000 randomized branching-persistence differential tests across three algebras and confirms all asymptotic separations empirically up to $n = 32{,}768$ (including a $145\times$ speedup over standard finger trees on interior range updates and $4.2\times$--$7.9\times$ speedups over persistent implicit AVL trees on sliding-window, asymmetric concatenation, and branching workloads).
+\end{abstract}
+
+\section{Introduction and Motivation}
+
+Persistent (immutable, structurally shared) data structures allow every historical version of a collection to remain accessible and independently modifiable after updates~\cite{driscoll1989}. In modern systems---including text editors with branching undo histories, streaming analytics engines with sliding windows, transactional key-value stores, and functional compilers---developers routinely require a persistent sequence supporting \emph{both} fast double-ended queue operations and bulk range transformations with monoidal range queries.
+
+This tension is vividly illustrated by the \href{https://github.com/VladimirReshetnikov/Durable7}{Durable7} persistent collections library, which ships a unified suite of persistent data structures across nine programming languages (C, C++, C\#, Haskell, Kotlin, OCaml, Python, Rust, and TypeScript) alongside seven research-derived frontier collections~\cite{durable7,durable7frontier}. As documented in Durable7's \href{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/reference/semantic-contracts.md}{semantic contracts}~\cite{durable7contracts}, the library maintains \emph{two separate core sequence engines}:
+\begin{enumerate}
+  \item A lazy Hinze--Paterson measured 2--3 finger tree (\texttt{FingerTree} and \texttt{ReversibleDeque})~\cite{hinze2006}, which achieves $O(1)$ amortized endpoint updates under branching persistence and $O(\log \min(|A|, |B|))$ concatenation, but explicitly \emph{does not support lazy range-update tags}.
+  \item A separate path-copied implicit AVL tree (\texttt{RangeUpdateSequence}), which supports $O(1)$ whole-sequence lazy tags and $O(\log n)$ range updates and queries, but forfeits $O(1)$ endpoint updates, $O(\log \min(|A|, |B|))$ asymmetric concatenation, and $O(\log \min(i, n - i))$ finger-localized access.
+\end{enumerate}
+
+\takeaway{Core Research Question}{Can a single fully persistent, branching-safe sequence structure simultaneously achieve the $O(1)$ amortized deque bounds, $O(\log \min(|A|, |B|))$ concatenation, and finger-localized access of Hinze--Paterson finger trees \emph{and} the $O(1)$ whole-sequence actions and $O(\log n)$ lazy range updates---including non-invertible actions and subrange reversals over non-commutative monoids---of persistent lazy balanced search trees?}
+
+Naively adding lazy action tags to a persistent finger tree fails for three concrete reasons:
+\begin{enumerate}
+  \item \textbf{Non-invertible actions break naive endpoint pushes:} If a root \texttt{Deep} node carries a pending non-invertible tag $a$ (e.g., constant range assignment $x \mapsto c$ or monotone clamping $x \mapsto \mathrm{clamp}(x, \ell, u)$), a newly pushed element $x_{\mathrm{new}}$ cannot be inserted under $a$ because $a^{-1}(x_{\mathrm{new}})$ does not exist.
+  \item \textbf{Tag propagation risks forcing lazy spines:} Pushing a tag down into the middle spine must not force the middle suspension; otherwise, a single \texttt{pushFront} or \texttt{applyAll} could cascade down $\Theta(\log n)$ levels and destroy $O(1)$ amortization under persistent branching.
+  \item \textbf{Strict-language measure maintenance without cancellation:} In strict languages (eight of Durable7's nine targets), popping from a digit of a \texttt{Deep} node requires recomputing the root's cached monoidal measure without subtracting the popped element (impossible for non-cancellative monoids such as $\min$, $\max$, or matrix products) and without forcing the middle suspension.
+\end{enumerate}
+
+\textbf{Our Contributions.} We resolve all three obstacles with the \textbf{Acted Persistent Finger Tree (APFT)}:
+\begin{itemize}
+  \item \textbf{Involutive Acted Monoid Abstraction (Section~\ref{sec:algebra}):} We pair any (possibly non-commutative) monoid $(M, \oplus, \varepsilon)$ with a dualized measure $\widehat{M} = \mathbb{N} \times M \times M$ and a (possibly non-invertible) action monoid $A$ extended by sequence reversal $\widetilde{A} = \mathbb{Z}_2 \times A$.
+  \item \textbf{Measured Tagged Thunks (Section~\ref{sec:structure}):} Every middle spine suspension is represented as a triple $(\mathrm{tag}, \mathrm{dual}, \mathrm{cell})$, separating per-branch pending tags and strictly maintained effective dual measures from a shared memoized suspension cell. Composing a tag onto a suspension or reading its exact summary takes $O(1)$ worst-case time with \emph{zero forcing} and \emph{zero interference} across persistent branches.
+  \item \textbf{Tight Persistent Complexity Bounds (Section~\ref{sec:analysis}):} Using Okasaki's banker's-method debit analysis~\cite{okasaki1998} with explicit safe-to-dangerous debit discharge, we prove that APFT matches or strictly improves every operation of both Hinze--Paterson finger trees and persistent lazy implicit AVL trees (Table~\ref{tab:comparison}), including finger-localized range updates and zero-allocation read-only queries.
+  \item \textbf{Reference Implementation \& Empirical Validation (Section~\ref{sec:eval}):} We provide a complete, zero-dependency Python implementation with four concrete algebras, 9{,}000 randomized branching-persistence differential tests, and scaling benchmarks confirming all theoretical separations.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{Asymptotic complexity comparison of fully persistent sequence structures of length $n$ (and $m$ for binary concatenation). Bounds marked ``am.'' are amortized under arbitrary persistent branching; ``w.c.'' denotes worst-case. Finger-localized range bound $\Phi(l, r, n) \coloneqq \log(\min(l, n - l) + 1) + \log(\min(r - l, n - r) + 1) \le 2\log(n + 1)$.}
+\label{tab:comparison}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Operation} & \textbf{APFT (Ours)} & \textbf{Hinze--Paterson FT~\cite{hinze2006}} & \textbf{Implicit AVL (\texttt{RangeUpdateSeq}~\cite{durable7contracts})} & \textbf{Persistent SegTree} \\
+\midrule
+\texttt{peekFront} / \texttt{peekBack} & $O(1)$ w.c. & $O(1)$ w.c. & $O(\log n)$ (or $O(1)$ w/ cache) & $O(\log n)$ \\
+\texttt{pushFront} / \texttt{pushBack} & \textbf{$O(1)$ am.} & $O(1)$ am. & $O(\log n)$ w.c. & $\Theta(n)$ \\
+\texttt{popFront} / \texttt{popBack} & \textbf{$O(1)$ am.} & $O(1)$ am. & $O(\log n)$ w.c. & $\Theta(n)$ \\
+\texttt{measureAll} & $O(1)$ w.c. & $O(1)$ w.c. & $O(1)$ w.c. & $O(1)$ w.c. \\
+\texttt{applyAll}$(a)$ (non-inv.) & \textbf{$O(1)$ w.c.} & $\Theta(n)$ & $O(1)$ w.c. & $O(1)$ w.c. \\
+\texttt{reverse}$()$ & \textbf{$O(1)$ w.c.} & $O(1)$ (\texttt{RevDeque}) & $O(1)$ w.c. (with rev tag) & $\Theta(n)$ \\
+\texttt{concat}$(A, B)$ & \textbf{$O(\log \min(n, m))$ am.} & $O(\log \min(n, m))$ am. & $O(|\log n - \log m| + 1)$ & $\Theta(n + m)$ \\
+\texttt{get}$(i)$ & \textbf{$O(\log \min(i, n - i))$ am.} ($O(1)$ sp.) & $O(\log \min(i, n - i))$ & $O(\log n)$ ($O(1)$ sp.) & $O(\log n)$ ($O(1)$ sp.) \\
+\texttt{set}$(i, x)$ / \texttt{splitAt}$(i)$ & \textbf{$O(\log \min(i, n - i))$ am.} & $O(\log \min(i, n - i))$ & $O(\log n)$ & $O(\log n)$ / N/A \\
+\texttt{applyRange}$(l, r, a)$ & \textbf{$O(\Phi(l, r, n)) \subseteq O(\log n)$ am.} & $\Theta(r - l + \log n)$ & $O(\log n)$ & $O(\log n)$ \\
+\texttt{reverseRange}$(l, r)$ & \textbf{$O(\Phi(l, r, n)) \subseteq O(\log n)$ am.} & $\Theta(r - l + \log n)$ & $O(\log n)$ (with rev tag) & $\Theta(r - l)$ \\
+\texttt{queryRange}$(l, r)$ & $O(\log n)$ ($O(1)$ sp., finger-local) & $O(\log n)$ & $O(\log n)$ ($O(1)$ sp.) & $O(\log n)$ ($O(1)$ sp.) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Algebraic Specification: Involutive Acted Monoids}
+\label{sec:algebra}
+
+To support arbitrary bulk transformations and sequence reversals over both commutative and non-commutative aggregates, APFT is parameterized by an \emph{acted monoid} $(T, M, A)$.
+
+\begin{definition}[Acted Monoid]
+An \emph{acted monoid} consists of an element set $T$, a monoid $(M, \oplus, \varepsilon)$ (not required to be commutative or cancellative), an element measure $\mu : T \to M$, and an action monoid $(A, \circ, \mathrm{id}_A)$ (not required to be a group; elements may be non-invertible) acting on the left of $T$ via $(a, x) \mapsto a \cdot_T x$ and on length-annotated summaries via $(a, m, k) \mapsto a \cdot_M^{(k)} m$ ($k \in \mathbb{N}$), satisfying for all $a, b \in A$, $x \in T$, and $m_1, m_2 \in M$ of lengths $k_1, k_2$:
+\begin{align}
+  \mathrm{id}_A \cdot_T x &= x, &
+  (a \circ b) \cdot_T x &= a \cdot_T (b \cdot_T x), \label{eq:act-elem} \\
+  \mathrm{id}_A \cdot_M^{(k)} m &= m, &
+  (a \circ b) \cdot_M^{(k)} m &= a \cdot_M^{(k)} \bigl(b \cdot_M^{(k)} m\bigr), \label{eq:act-meas} \\
+  a \cdot_M^{(0)} \varepsilon &= \varepsilon, &
+  a \cdot_M^{(1)} \mu(x) &= \mu(a \cdot_T x), \label{eq:act-compat} \\
+  a \cdot_M^{(k_1 + k_2)} (m_1 \oplus m_2) &= \bigl(a \cdot_M^{(k_1)} m_1\bigr) \oplus \bigl(a \cdot_M^{(k_2)} m_2\bigr). \label{eq:act-hom}
+\end{align}
+\end{definition}
+
+Equations~\eqref{eq:act-elem}--\eqref{eq:act-hom} ensure that lazily applying $a \in A$ to a cached subtree summary yields the exact summary of applying $a$ element-wise to the subtree's leaves. To support $O(1)$ sequence reversal even when $(M, \oplus)$ is non-commutative, APFT internally lifts $(M, \oplus, \varepsilon)$ to the \textbf{dualized measure monoid} $\widehat{M} = \mathbb{N} \times M \times M$ with elements $d = (k, m_{\to}, m_{\leftarrow})$, where:
+\begin{align*}
+  \widehat{\varepsilon} &= (0, \varepsilon, \varepsilon), &
+  \widehat{\mu}(x) &= (1, \mu(x), \mu(x)), \\
+  (k_1, f_1, b_1) \mathbin{\widehat{\oplus}} (k_2, f_2, b_2) &= (k_1 + k_2,\; f_1 \oplus f_2,\; b_2 \oplus b_1).
+\end{align*}
+We lift the action monoid to the \textbf{involutive tag monoid} $\widetilde{A} = \mathbb{Z}_2 \times A$ with elements $t = (r, a)$ ($r \in \{0, 1\}$ indicating reversal), identity $\mathrm{id}_{\widetilde{A}} = (0, \mathrm{id}_A)$, and composition $(r_1, a_1) \circ (r_2, a_2) = (r_1 \oplus_2 r_2,\; a_1 \circ a_2)$. Because uniform element-wise actions commute with sequence reversal, $\widetilde{A}$ acts on $\widehat{M}$ by
+\[
+  (r, a) \cdot (k, m_{\to}, m_{\leftarrow}) =
+  \begin{cases}
+    \bigl(k,\; a \cdot_M^{(k)} m_{\to},\; a \cdot_M^{(k)} m_{\leftarrow}\bigr) & \text{if } r = 0, \\
+    \bigl(k,\; a \cdot_M^{(k)} m_{\leftarrow},\; a \cdot_M^{(k)} m_{\to}\bigr) & \text{if } r = 1.
+  \end{cases}
+\]
+When $(M, \oplus)$ is commutative, $m_{\leftarrow} = m_{\to}$ identically and the second component is elided in code.
+
+\begin{remark}[Concrete Widely Useful Instances]
+Three practical instances shipped in our reference implementation demonstrate the breadth of this interface:
+\begin{enumerate}
+  \item \textbf{Affine + Non-Invertible Range Assignment with $(\mathrm{sum}, \min, \max)$:} Actions $(\alpha, \beta)$ send $x \mapsto \alpha x + \beta$. Setting $\alpha = 0$ yields non-invertible constant range assignment $x \mapsto \beta$; $\alpha < 0$ swaps $\min$ and $\max$.
+  \item \textbf{Monotone Clamping with $(\min, \max)$:} Actions $(\ell, u)$ with $\ell \le u$ send $x \mapsto \min(\max(x, \ell), u)$, generalizing Durable7's \texttt{PersistentMonotoneActionHeap}~\cite{durable7frontier} from heaps to indexed reversible sequences with range clamping.
+  \item \textbf{Non-Commutative Polynomial Rolling Hash:} Over $\mathbb{Z}_P$ with base $B$, $\mu(x) = (x \bmod P, B)$, $(h_1, p_1) \oplus (h_2, p_2) = ((h_1 p_2 + h_2) \bmod P,\; p_1 p_2 \bmod P)$, and affine/assign action $(\alpha, \beta)$ maps $(h, B^k) \mapsto ((\alpha h + \beta (B^k - 1)(B - 1)^{-1}) \bmod P,\; B^k)$. Dualized measures maintain forward and reverse hashes simultaneously, enabling $O(\log n)$ substring palindrome queries after arbitrary range assignments, shifts, reversals, splits, and concatenations.
+\end{enumerate}
+\end{remark}
+
+\section{Data Structure Design: Measured Tagged Thunks}
+\label{sec:structure}
+
+An Acted Persistent Finger Tree $\mathsf{APFT}\langle E \rangle$ is a non-uniformly nested 2--3 finger tree~\cite{hinze2006} augmented with lazy tags at every structural boundary:
+\begin{align*}
+  \mathsf{Node}\langle E \rangle &\coloneqq \mathsf{Node}(\mathrm{tag}: \widetilde{A},\; \mathrm{dual}: \widehat{M},\; \mathrm{ch}: E^2 \cup E^3), \\
+  \mathsf{Digit}\langle E \rangle &\coloneqq E^1 \cup E^2 \cup E^3 \cup E^4, \\
+  \mathsf{MemoCell}\langle E \rangle &\coloneqq \text{write-once memoized suspension producing } \mathsf{APFT}\langle \mathsf{Node}\langle E \rangle \rangle, \\
+  \mathsf{TaggedThunk}\langle E \rangle &\coloneqq \mathsf{TT}(\mathrm{tag}: \widetilde{A},\; \mathrm{dual}: \widehat{M},\; \mathrm{cell}: \mathsf{MemoCell}\langle E \rangle), \\
+  \mathsf{APFT}\langle E \rangle &\coloneqq \mathsf{Empty} \;\mid\; \mathsf{Single}(e: E,\; \mathrm{dual}: \widehat{M}) \\
+  &\quad \mid\; \mathsf{Deep}\bigl(\mathrm{tag}: \widetilde{A},\; \mathrm{dual}: \widehat{M},\; \mathrm{pr}: \mathsf{Digit}\langle E \rangle,\; \mathrm{mid}: \mathsf{TaggedThunk}\langle E \rangle,\; \mathrm{sf}: \mathsf{Digit}\langle E \rangle\bigr).
+\end{align*}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_architecture.pdf}
+\caption{Anatomy of an APFT \texttt{Deep} node and its \textbf{Measured Tagged Thunk}. Pending tags compose onto \texttt{TaggedThunk.tag} and update \texttt{TaggedThunk.dual} in $O(1)$ without forcing the shared \texttt{MemoCell}, isolating distinct persistent branches while preserving memoized debit sharing.}
+\label{fig:architecture}
+\end{figure}
+
+\textbf{Semantic Invariants.} Every \texttt{Node}, \texttt{TaggedThunk}, and \texttt{Deep} stores its \emph{effective} dual measure \texttt{dual}—that is, the summary \emph{after} applying its own \texttt{tag} to its contents. Specifically:
+\begin{enumerate}
+  \item \texttt{Node}$(t, d, (c_1, \dots, c_k))$ represents $\mathrm{act}(t, c_1 \mathbin{\Vert} \dots \mathbin{\Vert} c_k)$ with $d = t \cdot (\widehat{\mu}(c_1) \mathbin{\widehat{\oplus}} \dots \mathbin{\widehat{\oplus}} \widehat{\mu}(c_k))$.
+  \item \texttt{TaggedThunk}$(t, d, c)$ represents $\mathrm{act}(t, \mathrm{force}(c))$ with $d = t \cdot \mathrm{dual}(\mathrm{force}(c))$.
+  \item \texttt{Deep}$(t, d, \mathrm{pr}, \mathrm{mid}, \mathrm{sf})$ represents $\mathrm{act}(t, \mathrm{pr} \mathbin{\Vert} \mathrm{flatten}(\mathrm{mid}) \mathbin{\Vert} \mathrm{sf})$ with $d = t \cdot (\mathrm{dual}(\mathrm{pr}) \mathbin{\widehat{\oplus}} \mathrm{mid.dual} \mathbin{\widehat{\oplus}} \mathrm{dual}(\mathrm{sf}))$.
+\end{enumerate}
+
+\textbf{Constant-Time Tag Application and One-Level Push.} Because every structural level carries a single tag and cached effective measure, applying any tag $t \in \widetilde{A}$ to any component takes strictly $O(1)$ worst-case time with zero recursion and zero suspension forcing:
+\begin{itemize}
+  \item $\mathsf{actNode}(t, \mathsf{Node}(s, d, \mathrm{ch})) \coloneqq \mathsf{Node}(t \circ s,\; t \cdot d,\; \mathrm{ch})$ ($O(1)$ worst-case).
+  \item $\mathsf{actDigit}(t, \mathrm{dig})$ applies $t$ to each of the $\le 4$ elements and reverses the tuple if $t.r = 1$ ($O(1)$ worst-case).
+  \item $\mathsf{actThunk}(t, \mathsf{TT}(s, d, c)) \coloneqq \mathsf{TT}(t \circ s,\; t \cdot d,\; c)$ ($O(1)$ worst-case, \emph{does not force $c$}, and shares the exact same \texttt{MemoCell} $c$!).
+  \item $\mathsf{actTree}(t, \mathsf{Deep}(s, d, \mathrm{pr}, \mathrm{mid}, \mathrm{sf})) \coloneqq \mathsf{Deep}(t \circ s,\; t \cdot d,\; \mathrm{pr}, \mathrm{mid}, \mathrm{sf})$ ($O(1)$ worst-case).
+  \item $\mathsf{pushDeep}(\mathsf{Deep}(t, d, \mathrm{pr}, \mathrm{mid}, \mathrm{sf}))$ returns $(\mathrm{sf}', \mathrm{mid}', \mathrm{pr}')$ if $t.r = 1$ else $(\mathrm{pr}', \mathrm{mid}', \mathrm{sf}')$, where $\mathrm{pr}' = \mathsf{actDigit}(t, \mathrm{pr})$, $\mathrm{sf}' = \mathsf{actDigit}(t, \mathrm{sf})$, and $\mathrm{mid}' = \mathsf{actThunk}(t, \mathrm{mid})$ ($O(1)$ worst-case, \emph{never forces \texttt{mid}}!).
+  \item $\mathsf{unpackNode}(\mathsf{Node}(t, d, \mathrm{ch})) \coloneqq \mathsf{actDigit}(t, \mathrm{ch})$ pushes a 2--3 node's tag one level down onto its 2 or 3 children ($O(1)$ worst-case).
+\end{itemize}
+
+\textbf{Strict Measure Maintenance Without Forcing.} A key subtlety in strict languages is computing $\mathrm{mid.dual}$ whenever a new lazy suspension is constructed without forcing existing suspensions. We verify all five suspension constructors:
+\begin{enumerate}
+  \item \texttt{pushFront} (when $|\mathrm{pr}| = 4$, packing $(b,c,d)$ into $\mathrm{node}_3$):
+  \[\mathrm{mid}' = \mathsf{TT}\bigl(\mathrm{id},\; \mathrm{node}_3.\mathrm{dual} \mathbin{\widehat{\oplus}} \mathrm{mid}.\mathrm{dual},\; \mathbf{lazy}\;\mathsf{pushFront}(\mathrm{node}_3, \mathsf{forceThunk}(\mathrm{mid}))\bigr).\]
+  \item \texttt{pushBack} (symmetric):
+  \[\mathrm{mid}' = \mathsf{TT}\bigl(\mathrm{id},\; \mathrm{mid}.\mathrm{dual} \mathbin{\widehat{\oplus}} \mathrm{node}_3.\mathrm{dual},\; \mathbf{lazy}\;\mathsf{pushBack}(\mathsf{forceThunk}(\mathrm{mid}), \mathrm{node}_3)\bigr).\]
+  \item \texttt{popFrontLazy} (when $|\mathrm{pr}| = 1$): the remaining sequence is identically $\mathrm{mid} \mathbin{\Vert} \mathrm{sf}$, so its exact dual measure is $\mathrm{mid}.\mathrm{dual} \mathbin{\widehat{\oplus}} \mathrm{dual}(\mathrm{sf})$, computed in $O(1)$ \emph{without forcing \texttt{mid}}!
+  \item \texttt{popBackLazy} (when $|\mathrm{sf}| = 1$): symmetric, with dual measure $\mathrm{dual}(\mathrm{pr}) \mathbin{\widehat{\oplus}} \mathrm{mid}.\mathrm{dual}$.
+  \item \texttt{concat} ($\mathsf{app3}$ on two \texttt{Deep} trees): after packing $\mathrm{sf}_1 \mathbin{\Vert} \mathrm{ts} \mathbin{\Vert} \mathrm{pr}_2$ into bridge nodes $B$, the new middle dual measure is $\mathrm{mid}_1.\mathrm{dual} \mathbin{\widehat{\oplus}} \mathrm{dual}(B) \mathbin{\widehat{\oplus}} \mathrm{mid}_2.\mathrm{dual}$, again in $O(1)$ without forcing $\mathrm{mid}_1$ or $\mathrm{mid}_2$.
+\end{enumerate}
+
+\begin{lstlisting}[language=Python, caption={Core \texttt{push\_front} with $O(1)$ \texttt{push\_deep} and explicit banker's-method debit discharge on $3 \to 4$.}]
+def _push_front(ops, elem, tree, is_leaf):
+    ed = _elem_dual(ops, elem, is_leaf)
+    if isinstance(tree, _Empty):  return _Single(elem, ed)
+    if isinstance(tree, _Single): return _Deep(ops.id_tag, ops.combine_dual(ed, tree.dual),
+                                               (elem,), ops.empty_thunk, (tree.elem,))
+    new_dual = ops.combine_dual(ed, tree.dual)
+    pr, mid, sf = _push_deep(ops, tree, is_leaf)          # O(1) w.c., zero forcing!
+    if len(pr) < 4:
+        if len(pr) == 3: mid.cell.force()                 # Discharge 1 debit (3 -> 4)
+        return _Deep(ops.id_tag, new_dual, (elem,) + pr, mid, sf)
+    a, b, c, d_el = pr
+    node3 = _make_node(ops, (b, c, d_el), is_leaf)        # O(1) w.c.
+    new_mid_dual = ops.combine_dual(node3.dual, mid.dual) # O(1) w.c., zero forcing!
+    new_mid = _TaggedThunk(ops.id_tag, new_mid_dual,
+        _MemoCell(lambda: _push_front(ops, node3, _force_thunk(ops, mid), False)))
+    return _Deep(ops.id_tag, new_dual, (elem, a), new_mid, sf)
+\end{lstlisting}
+
+\textbf{Zero-Allocation Read-Only Queries.} Both \texttt{get}$(i)$ and \texttt{queryRange}$(l, r)$ traverse the tree carrying an accumulated tag $\mathrm{acc} \in \widetilde{A}$ down the recursion without calling \texttt{pushDeep} or allocating any tree nodes. Whenever $\mathrm{eff} = \mathrm{acc} \circ \mathrm{node.tag}$ has reversal bit $r = 1$, we mirror the index $i \mapsto n - 1 - i$ (or range $[l, r) \mapsto [n - r, n - l)$) across the subtree of size $n$ and clear $r$ for the child traversal, flipping the returned dual measure $(n', f, b) \mapsto (n', b, f)$ on unwind. Because \texttt{mid.dual} is cached strictly on \texttt{TaggedThunk}, a \texttt{queryRange} that covers \texttt{mid} completely returns $\mathsf{actDual}(\mathrm{eff}, \mathrm{mid.dual})$ in $O(1)$ without forcing \texttt{mid}.
+
+\section{Correctness and Persistent Complexity Analysis}
+\label{sec:analysis}
+
+\begin{theorem}[Algebraic Correctness]
+Every operation of APFT preserves the semantic invariants of Section~\ref{sec:structure} and produces outputs observationally identical to an ephemeral sequence under the acted monoid $(T, M, A)$ and sequence reversal, while leaving all previously constructed versions immutable.
+\end{theorem}
+\begin{proof}
+By structural induction on the nesting level. For \texttt{actTree}, associativity of $\circ$ on $\widetilde{A}$ and Equations~\eqref{eq:act-elem}--\eqref{eq:act-hom} guarantee that composing $t$ onto a root \texttt{Deep} tag and updating $\mathrm{dual} \leftarrow t \cdot \mathrm{dual}$ yields the exact summary of applying $t$ to every leaf. For \texttt{pushDeep}, distributing $t = (r, a)$ across $\mathrm{pr} \mathbin{\Vert} \mathrm{flatten}(\mathrm{mid}) \mathbin{\Vert} \mathrm{sf}$ swaps $\mathrm{pr}$ and $\mathrm{sf}$ when $r = 1$ and applies $t$ to each component; since $\mathrm{actThunk}$ composes $t$ onto $\mathrm{mid.tag}$ without mutating the shared \texttt{MemoCell}, all other persistent versions referencing that \texttt{MemoCell} retain their own tags and summaries unaffected. For \texttt{queryRange}, if $S$ has length $n$, then $\mathrm{rev}(S)[l{:}r] = \mathrm{rev}(S[n - r {:} n - l])$, so mirroring $[l, r)$ and swapping the dual measure components $(m_\to, m_\leftarrow)$ preserves non-commutative summaries exactly.
+\end{proof}
+
+\begin{theorem}[Persistent Amortized Endpoint Complexity]
+\label{thm:deque}
+Assuming $O(1)$-time monoid and action operations, \texttt{peekFront}, \texttt{peekBack}, \texttt{measureAll}, \texttt{applyAll}, and \texttt{reverse} run in $O(1)$ worst-case time, and \texttt{pushFront}, \texttt{pushBack}, \texttt{popFront}, and \texttt{popBack} run in $O(1)$ amortized time even under arbitrary persistent branching.
+\end{theorem}
+\begin{proof}
+The $O(1)$ worst-case bounds follow immediately from direct root inspection and \texttt{actTree}. For the amortized deque bounds under full persistence, we apply Okasaki's banker's method~\cite{okasaki1998} following Hinze and Paterson~\cite{hinze2006}. Classify a digit $d$ as \emph{safe} if $|d| \in \{2, 3\}$ and \emph{dangerous} if $|d| \in \{1, 4\}$, and let $s(v) \in \{0, 1, 2\}$ denote the number of safe digits of a \texttt{Deep} node $v$. Measure work in units of $c = O(1)$, the worst-case cost of one level of \texttt{push}/\texttt{pop} (including \texttt{pushDeep}, \texttt{actDigit}, \texttt{actThunk}, \texttt{actTree}, \texttt{unpackNode}, and dual-measure combination).
+
+\textbf{Debit Invariant.} Every \texttt{Deep} node $v$ carries at most $s(v)$ debits on its middle suspension \texttt{mid.cell}; moreover, whenever $v$ has a dangerous digit ($s(v) \le 1$) created by a safe-to-dangerous transition ($3 \to 4$ or $2 \to 1$), its \texttt{mid.cell} is forced so that its suspension depth at that level is bounded by $1$ and its debits are discharged to at most $s(v)$.
+
+Consider every operation on a \texttt{Deep} node $v$:
+\begin{itemize}
+  \item \texttt{applyAll} / \texttt{reverse} (\texttt{actTree}): Preserves digit sizes (up to swapping $\mathrm{pr}$ and $\mathrm{sf}$, which preserves $s(v)$), creates zero suspensions, and adds zero debits.
+  \item \texttt{pushFront} / \texttt{pushBack} when the target digit has size $1$ or $2$: $s(v)$ increases or stays unchanged, zero suspensions are created, and real work is $O(1)$.
+  \item \texttt{pushFront} / \texttt{pushBack} when the target digit has size $3 \to 4$ (safe $\to$ dangerous), or \texttt{popFront} / \texttt{popBack} when the target digit has size $2 \to 1$ (safe $\to$ dangerous): $s(v)$ decreases by $1$. We discharge $1$ debit by forcing \texttt{mid.cell} (memoized across all branches), restoring $\text{debits}(v) \le s(v) - 1$ at $O(1)$ amortized cost.
+  \item \texttt{pushFront} / \texttt{pushBack} on a $4$-digit ($4 \to 2$, dangerous $\to$ safe): Because the prior $3 \to 4$ transition already discharged the level's debit, \texttt{mid.cell} is evaluated. Creating the new suspension $\mathsf{TT}(\mathrm{id}, \mathrm{dual}', \mathbf{lazy}\;\mathsf{push}(\dots))$ incurs $1$ debit, which is absorbed by the $+1$ increase in $s(v)$.
+  \item \texttt{popFront} / \texttt{popBack} on a $1$-digit ($1 \to 2\text{ or }3$, dangerous $\to$ safe): Any remaining $\le 1$ debit on \texttt{mid.cell} is discharged ($O(1)$), \texttt{mid} is forced to obtain a head/tail 2--3 \texttt{Node} unpacked in $O(1)$ into a safe digit ($s(v)$ increases by $+1$), and the remaining middle tree is wrapped in a new \texttt{TaggedThunk} whose $1$ debit is absorbed by the $+1$ increase in $s(v)$.
+\end{itemize}
+Because every suspension resides in a shared \texttt{MemoCell} separated from branch-specific tags inside \texttt{TaggedThunk}, paying a debit once pays for all persistent branches sharing that cell. Hence all four deque operations run in $O(1)$ amortized time under arbitrary persistent branching.
+\end{proof}
+
+\begin{theorem}[Concatenation, Finger-Localized Splitting, and Range Operations]
+\label{thm:range}
+In an APFT of size $n$ (and $m$ for concatenation):
+\begin{enumerate}
+  \item \texttt{concat}$(A, B)$ runs in $O(\log \min(n, m))$ amortized time.
+  \item \texttt{splitAt}$(i)$, \texttt{get}$(i)$, and \texttt{set}$(i, x)$ run in $O(\log(\min(i, n - i) + 1))$ amortized time; \texttt{get}$(i)$ allocates $O(1)$ heap space.
+  \item \texttt{applyRange}$(l, r, a)$ and \texttt{reverseRange}$(l, r)$ run in $O(\Phi(l, r, n)) \subseteq O(\log n)$ amortized time, where
+  \[
+    \Phi(l, r, n) \coloneqq \log(\min(l, n - l) + 1) + \log(\min(r - l, n - r) + 1).
+  \]
+  In particular, full-range updates take $O(1)$, prefix/suffix updates of length $k$ take $O(\log(k + 1))$, and trimmed interior updates $[k_1, n - k_2)$ take $O(\log(k_1 + 1) + \log(k_2 + 1))$.
+  \item \texttt{queryRange}$(l, r)$ runs in $O(\log n)$ amortized time with $O(1)$ heap allocation.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Every internal \texttt{Node} at nesting depth $h \ge 1$ spans between $2^h$ and $3^h$ leaves.
+\begin{enumerate}
+  \item In $\mathsf{app3}(A, \mathrm{ts}, B)$, each recursive call peels one nesting level of both trees in $O(1)$ work (via \texttt{pushDeep} and packing $\le 12$ items into $\le 4$ nodes) and terminates as soon as the shallower tree reaches \texttt{Empty} or \texttt{Single}, which occurs at depth $O(\log \min(n, m))$. Discharging at most $2$ debits per forced level adds $O(\log \min(n, m))$.
+  \item At nesting depth $h$, the prefix and suffix digits cover $\Theta(2^h)$ elements from the left and right ends respectively. Thus an index $i$ at distance $d = \min(i, n - i)$ from the nearer endpoint is located at depth $h = O(\log(d + 1))$, with $O(1)$ work per level for \texttt{pushDeep}/\texttt{unpackNode} (or tag composition in \texttt{get}).
+  \item \texttt{applyRange}$(l, r, a)$ performs $(L, R_1) \leftarrow \mathsf{splitAt}(T, l)$ in $O(\log(\min(l, n - l) + 1))$, $(M, R) \leftarrow \mathsf{splitAt}(R_1, r - l)$ in $O(\log(\min(r - l, n - r) + 1))$, $M' \leftarrow \mathsf{actTree}((0, a), M)$ in $O(1)$, and $\mathsf{concat}(L, \mathsf{concat}(M', R))$ in $O(\log(\min(r - l, n - r) + 1) + \log(\min(l, n - l) + 1))$. \texttt{reverseRange} is identical with tag $(1, \mathrm{id}_A)$.
+  \item \texttt{queryRange} descends only along the left and right boundary paths of $[l, r)$ (at most two paths of length $O(\log n)$), reading completely covered subtrees and \texttt{TaggedThunk.dual} in $O(1)$ without allocating tree nodes. \qedhere
+\end{enumerate}
+\end{proof}
+
+\section{Empirical Evaluation and Verification}
+\label{sec:eval}
+
+We implemented APFT (\texttt{apft.py}) in pure Python 3.10+ with zero external dependencies, alongside two faithful baselines (\texttt{baselines.py}): (i) \texttt{PersistentImplicitAVL}, matching Durable7's path-copied implicit AVL \texttt{RangeUpdateSequence} architecture with lazy monoid actions and reversal; and (ii) \texttt{StandardFingerTreeBaseline}, a persistent measured finger tree without lazy action tags (where range updates rebuild the affected slice).
+
+\textbf{Differential \& Branching-Persistence Verification.} Our test suite (\texttt{test\_apft.py}) executes 9{,}000 randomized operations across 40 simultaneously live historical snapshots---repeatedly branching from past versions with \texttt{pushFront}, \texttt{pushBack}, \texttt{popFront}, \texttt{popBack}, \texttt{applyAll}, \texttt{reverse}, \texttt{applyRange}, \texttt{reverseRange}, \texttt{concat}, \texttt{splitAt}, \texttt{get}, \texttt{set}, and \texttt{queryRange}---verified against both a naive ground-truth list and \texttt{PersistentImplicitAVL} across all three algebras (exact integer affine + non-invertible range-assign + sign-flip, non-invertible monotone clamping, and non-commutative polynomial rolling hash). All 9{,}000 randomized checks, plus predicate-split and palindrome tests, passed with zero discrepancies.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_benchmarks.pdf}
+\caption{Empirical scaling benchmarks (Python 3.10, single-threaded) across $n \in \{128, 512, 2048, 8192, 32768\}$. (a)~Sliding-window deque operations remain flat $O(1)$ in APFT while scaling as $\Theta(\log n)$ in implicit AVL. (b)~Interior range updates scale as $O(\log n)$ in APFT and AVL versus $\Theta(n)$ in standard finger trees ($145\times$ faster at $n = 32{,}768$). (c)~Asymmetric concatenation ($k = 8$ onto $n$) stays flat $O(1)$ in APFT versus $\Theta(\log n)$ in AVL. (d)~Prefix range assignment $[0, 16)$ stays flat $O(1)$ in APFT while AVL grows as $\Theta(\log n)$.}
+\label{fig:benchmarks}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Measured mean latency ($\mu$s/op) at $n = 128$ and $n = 32{,}768$ (and $n = 16{,}384$ for the 500-way branching stress test).}
+\label{tab:bench}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+\textbf{Workload} & \textbf{APFT ($n{=}128$)} & \textbf{APFT ($n{=}32\text{k}$)} & \textbf{AVL ($n{=}32\text{k}$)} & \textbf{Std FT ($n{=}32\text{k}$)} & \textbf{APFT Scaling} \\
+\midrule
+(a) Sliding-window deque & 7.33 & \textbf{8.08} & 33.85 & 8.65 & Flat $O(1)$ ($4.2\times$ vs AVL) \\
+(b) Interior range update $[n/4, 3n/4)$ & 162.46 & \textbf{421.20} & 136.37 & 61{,}041.16 & $O(\log n)$ ($145\times$ vs Std FT) \\
+(c) Asymmetric concat ($k{=}8$ onto $n$) & 15.34 & \textbf{10.92} & 57.75 & --- & Flat $O(1)$ ($5.3\times$ vs AVL) \\
+(d) Prefix range assign $[0, 16)$ & 89.77 & \textbf{74.62} & 51.03 & --- & Flat $O(1)$ vs AVL $\Theta(\log n)$ \\
+(e) 500-way branching pop/push ($n{=}16\text{k}$) & --- & \textbf{6.21} & 49.25 & --- & Memoized $O(1)$ ($7.9\times$ vs AVL) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\textbf{Discussion of Constant Factors.} Figure~\ref{fig:benchmarks} and Table~\ref{tab:bench} confirm every asymptotic separation while transparently highlighting constant-factor trade-offs. On endpoint deque operations, asymmetric concatenation, and 500-way branching persistence from a globally transformed and reversed snapshot, APFT achieves flat $O(1)$ latency ($4.2\times$--$7.9\times$ faster than implicit AVL at $n = 16\text{k}$--$32\text{k}$). On interior range updates, APFT matches implicit AVL's $O(\log n)$ slope while outperforming standard finger trees by $145\times$ at $n = 32{,}768$; implicit AVL retains a $\sim 3\times$ smaller constant factor on deep interior splits because binary AVL nodes avoid 2--3 digit packing/unpacking. On prefix range assignment $[0, 16)$, APFT is completely invariant to $n$ ($\sim 74\,\mu\text{s}$), whereas AVL grows linearly in $\log n$ ($18.3 \to 51.0\,\mu\text{s}$), crossing over at larger $n$.
+
+\section{Applications and Integration Path}
+
+Because APFT unifies deque, rope, and lazy range-update semantics in a single persistent engine, it directly benefits several domains:
+\begin{itemize}
+  \item \textbf{Durable7 Unification:} APFT eliminates the need to maintain separate \texttt{FingerTree} and \texttt{RangeUpdateSequence} cores in \href{https://github.com/VladimirReshetnikov/Durable7}{Durable7}~\cite{durable7,durable7contracts}; because \texttt{TaggedThunk} caches its dual measure strictly, it ports cleanly to all nine Durable7 languages (including strict, non-GC targets like C, C++, and Rust).
+  \item \textbf{Persistent Streaming Windows with Bulk Recalibration:} Generalizes \texttt{DabaLite}~\cite{durable7} to full persistent branching with $O(1)$ amortized window slide, $O(1)$ global affine/clamp recalibration, and $O(\log n)$ sub-window adjustments.
+  \item \textbf{Collaborative Text Editors and Ropes:} Combines $O(1)$ undo snapshots, $O(\log n)$ cut/paste and bulk range styling/indentation, and non-commutative line/column or rolling-hash queries.
+\end{itemize}
+
+\textbf{Limitations and Future Work.} Endpoint operations in APFT are $O(1)$ \emph{amortized} ($O(\log n)$ worst-case per individual call); adapting Kaplan--Tarjan redundant-digit real-time deques~\cite{kaplan1999} with Measured Tagged Thunks to achieve $O(1)$ \emph{worst-case} endpoint bounds alongside $O(\log n)$ range actions is an attractive open problem. Additionally, extending $\widetilde{A}$ from the direct product $\mathbb{Z}_2 \times A$ to a semidirect product $\mathbb{Z}_2 \ltimes A$ naturally accommodates position-dependent actions (such as adding an arithmetic progression $x_i \mapsto x_i + c \cdot i$) that transform non-trivially under sequence reversal.
+
+\begin{thebibliography}{9}
+
+\bibitem{durable7}
+V.~Reshetnikov.
+\newblock \emph{Durable7: Persistent collections in 9 languages}.
+\newblock GitHub repository, 2026.
+\newblock \url{https://github.com/VladimirReshetnikov/Durable7}.
+
+\bibitem{durable7contracts}
+V.~Reshetnikov.
+\newblock \emph{Durable7 Semantic Contracts Reference}.
+\newblock GitHub repository documentation, 2026.
+\newblock \url{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/reference/semantic-contracts.md}.
+
+\bibitem{durable7frontier}
+V.~Reshetnikov.
+\newblock \emph{Durable7 Frontier Structure Catalog}.
+\newblock GitHub repository documentation, 2026.
+\newblock \url{https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/reference/frontier-structure-catalog.md}.
+
+\bibitem{hinze2006}
+R.~Hinze and R.~Paterson.
+\newblock Finger trees: a simple general-purpose data structure.
+\newblock \emph{Journal of Functional Programming}, 16(2):197--217, 2006.
+\newblock \url{https://www.cs.ox.ac.uk/ralf.hinze/publications/FingerTrees.pdf}.
+
+\bibitem{okasaki1998}
+C.~Okasaki.
+\newblock \emph{Purely Functional Data Structures}.
+\newblock Cambridge University Press, 1998.
+
+\bibitem{kaplan1999}
+H.~Kaplan and R.~E.~Tarjan.
+\newblock Purely functional, real-time deques with catenation.
+\newblock \emph{Journal of the ACM}, 46(5):577--603, 1999.
+\newblock \url{https://www.math.tau.ac.il/~haimk/adv-ds-2000/jacm-final.pdf}.
+
+\bibitem{driscoll1989}
+J.~R.~Driscoll, N.~Sarnak, D.~D.~Sleator, and R.~E.~Tarjan.
+\newblock Making data structures persistent.
+\newblock \emph{Journal of Computer and System Sciences}, 38(1):86--124, 1989.
+\newblock \url{https://www.cs.cmu.edu/~sleator/papers/another-persistence.pdf}.
+
+\end{thebibliography}
+
+\end{document}

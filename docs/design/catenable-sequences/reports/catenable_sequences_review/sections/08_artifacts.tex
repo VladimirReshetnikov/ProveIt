@@ -1,0 +1,61 @@
+\section{Artifact map and reproducibility}
+\label{sec:artifacts}
+
+The archive is a self-contained review and source-level audit package. It contains the compiled report, all review TeX sources and bibliography, machine-readable comparisons and evidence locators, review-specific instrumented probes, raw rerun logs, and a byte-verified text snapshot of the fourteen reviewed packages. The original packages' binary PDF/PNG files are cataloged but not duplicated. Their text sources may therefore refer to original figures absent from this snapshot; the \emph{review's} figures and complete build inputs are included.
+
+\begin{longtable}{@{}P{5.0cm}P{8.2cm}@{}}
+\toprule Path & Purpose \\
+\midrule\endhead
+\path{review.pdf}, \path{review.tex} & Compiled review and main editable source. \\
+\path{sections/}, \path{references.bib} & Complete chapter sources and pinned primary references. \\
+\path{comparison.csv}, \path{comparison.json} & Fourteen-design contract/qualification matrix. \\
+\path{evidence.csv} & Exact source paths, line locators, claim classification, and reproduction artifacts for material findings. \\
+\path{source_manifest.json}, \path{source_manifest.csv} & Original Git blob identifiers, verified text-file SHA-256 values, sizes, and pinned URLs; inventory of omitted binaries. \\
+\path{sources/} & All 183 reviewed text artifacts, preserving upstream package names, documentation, code, tests, and supplied result files. \\
+\path{analysis/audit_code/} & Three review-specific scripts: structural-family instrumentation, APFT cold-query probes, and CDFR cost probes. \\
+\path{analysis/tests/} & This review's supplied-suite logs and JSON receipts, kept separate from upstream results. \\
+\path{analysis/structural_audit_results.json} & Structural-family counters and selected semantic checks. \\
+\path{audit_counts.csv}, \path{figures/} & Tidy measured event series and review plot. \\
+\path{reproduce_checks.py} & Verifies source hashes and can rerun supplied suites or review probes using the included source snapshot. \\
+\path{build_review.py}, \path{make_audit_figure.py} & Rebuild the review and its figure; require pdfLaTeX/BibTeX or Tectonic, and Matplotlib respectively. \\
+\path{SHA256SUMS} & Checksums for the delivered package contents, excluding this checksum file itself. \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Commands.}
+From the extracted archive directory, use:
+\begin{lstlisting}
+python3 reproduce_checks.py --verify-sources
+python3 reproduce_checks.py --audits
+python3 reproduce_checks.py --supplied
+python3 make_audit_figure.py
+python3 build_review.py
+\end{lstlisting}
+
+The code checks use the Python standard library. The figure needs Matplotlib; the report needs a conventional pdfLaTeX/BibTeX installation with the packages named in \path{review.tex}, or Tectonic. The build script selects an available engine and also accepts an explicit engine choice. The supplied-suite runner copies sources to a temporary directory before invoking scripts that may write their own results. Runtime-dependent elapsed seconds will differ. The known APFT default-recursion failure is caught and recorded by the audit script; it is an expected review finding, not silently treated as a successful query.
+
+\paragraph{Source integrity.}
+Every included source file's Git blob hash was recomputed as SHA-1 of the Git blob header and exact bytes and matched the pinned inventory. SHA-256 digests provide an additional delivery check. During retrieval, an extra final newline was introduced in some working copies; it was removed only when doing so reproduced the original Git blob exactly. This formatting-only restoration does not alter the tested algorithms. Raw upstream/test-copy certificate receipts are not the source-identity authority; \path{source_manifest.json} is. The wrapper records fresh output when tests are rerun from the verified snapshot.
+
+\section{Selected exact source locators}
+
+The bibliography points to each pinned primary paper. For implementation discrepancies, the following locators make the review directly checkable without searching the whole corpus. Paths are relative to \path{docs/design/catenable-sequences/} in the pinned commit; additional positive-theorem and test locators are in \path{evidence.csv}.
+
+\begin{longtable}{@{}P{3.1cm}P{7.7cm}P{2.4cm}@{}}
+\toprule Finding & Source file & Lines \\
+\midrule\endhead
+APFT cold forcing & \path{acted_persistent_finger_tree/src/apft.py} & 397--402, 777--814, 979--997 \\
+APFT allocation claims & \path{acted_persistent_finger_tree/paper/apft_paper.tex} & 254, 291--306 \\
+Spine eager inner updates & \path{spine_finger_tree/spine_finger_tree.py} & 638--664 \\
+Spine public API & \path{spine_finger_tree/spine_finger_tree.py} & 848--1037 \\
+Fusion sketch extraction & \path{fusion_spine_deque/fusion_spine_deque.py} & 54--85, 153--160 \\
+AFSD materialization & \path{acted_fusion_spine_deque/acted_fusion_spine_deque.py} & 1044--1067 \\
+AFSD root router & \path{acted_fusion_spine_deque/acted_fusion_spine_deque.py} & 880--911, 932--939 \\
+LLFD root router & \path{loglog_fusion_deque/loglog_fusion_deque.py} & 964--973 \\
+LLFD reconstruction & \path{loglog_fusion_deque/loglog_fusion_deque.py} & 980--1020, 1305--1313 \\
+DSD rechunking & \path{direct_sparse_deque/direct_sparse_deque.py} & 325--352 \\
+CDFR hash claim & \path{content_defined_fingerprint_rope/paper/cdfr_paper.tex} & 115--124, 153--164 \\
+CDFR fixed bases & \path{content_defined_fingerprint_rope/src/cdfr.py} & 28--40 \\
+\bottomrule
+\end{longtable}
+

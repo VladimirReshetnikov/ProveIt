@@ -1,0 +1,45 @@
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Validation category & Completed cases \\
+\midrule
+Source words, $q\le3$ and length at most 4 & 157 \\
+All erasing/relabeling maps on these words & 8,033 \\
+Splits after maps, followed by recombination & 29,079 \\
+Indexed reads after maps & 21,046 \\
+Implementation map-composition pairs & 4,181 \\
+Pure-filter cases & 1,102 \\
+Restricted-family filter cases & 28 \\
+Generator-compiler minimality cases & 75 \\
+Seeded operations across persistent branches & 12,000 \\
+\bottomrule
+\end{tabular}
+\caption{The final supplied test script passed in one invocation. The random
+workload retains 128 branches and bounds individual words at 256 records.}
+\label{tab:tests}
+\end{table}
+
+The independent flat-model algebra checks include 33,100 inverse-image
+composition cases, 498,147 word-map composition cases, 63,088 routing
+identities, and 229,044 split-coordinate identities. The complete run
+records 10,828,675 assertions, 107,822 fully checked versions, and
+1,081,655 structural-node inspections. These aggregate counts include
+repeated invariant checks and are not counts of independent theorems.
+
+The family compiler is compared with exhaustive enumeration of candidate
+closed families, rather than with another copy of its queue algorithm.
+Suffix and interval policy admissibility are independently enumerated for
+$q\le3$. The random tests cover both endpoints, point replacement, current
+splits, independent and self-concatenation, noninjective maps, erasures,
+range transformations, reversal, and old-version reuse.
+
+In a dedicated regression, sources of lengths 1, 32, 1,024, and 16,384
+are reduced to one distinguished surviving occurrence. Each output full
+tree has height one, and indexed access visits one node. A traversal over
+\emph{all} output roots reaches precisely the surviving payload identity.
+The erasing/relabeling operation takes eight root routes, four copied
+nodes, and no record reads at each source size; pure filtering creates no
+AVL nodes. Erasing everything yields only empty roots. Source and test
+hashes, exact counts, the random seed, and runtime details are recorded in
+\code{results/verification.json}.

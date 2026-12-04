@@ -1,0 +1,898 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx,xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{17324D}
+\definecolor{teal}{HTML}{167D8D}
+\definecolor{muted}{HTML}{586575}
+\definecolor{pale}{HTML}{F2F6F9}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=teal,
+  pdftitle={FrameDeque: Constant Amortized Catenation with Positional Actions and Exact Moments},
+  pdfauthor={Research report prepared for Vladimir Reshetnikov}}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{1.2em}
+\setlength{\headheight}{14pt}
+\emergencystretch=2em
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{muted}{FrameDeque}}
+\fancyhead[R]{\small\textcolor{muted}{Positional actions on catenable deques}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{itemsep=0.2em,topsep=0.35em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\cat}{\mathbin{\|}}
+\newcommand{\rev}{\operatorname{rev}}
+\newcommand{\len}[1]{|#1|}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\smalllog}[1]{\log(2+#1)}
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{pale},
+  frame=single,rulecolor=\color{ink!20},columns=fullflexible,
+  keepspaces=true,breaklines=true,showstringspaces=false,
+  xleftmargin=0.6em,xrightmargin=0.6em}
+
+\title{\vspace{-1.3em}\textbf{\color{ink}FrameDeque}\\[0.3em]
+  \Large Constant Amortized Catenation with\\
+  Positional Actions and Exact Moments}
+\author{Research report prepared for Vladimir Reshetnikov}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We propose a confluently persistent catenable deque for numerical sequences.
+For fixed dimension, polynomial degree, and number of moments, it supports
+insertion and deletion at either end and catenation in constant amortized
+algebraic time. It additionally supports constant worst-case algebraic-time
+reversal, positional transformations
+$x_i\leftarrow A x_i+p(i)$, and reads of exact cached moments
+$\sum_i i^j x_i$. The matrix $A$ may be singular: polynomial assignment is
+included. An action uses the indices of its argument when applied; its values
+remain correct after later catenation, reversal, and deletion.
+
+The representation combines Okasaki's classical implicit catenable deque with
+normalized coordinate-aware views. The technical obligations are addressed
+explicitly: recursive block ranks are distinguished from flattened lengths,
+reversal conjugates pending polynomials, residual moment formulas summarize
+delayed deletions without forcing them, and differently transformed versions
+share the original memoized structural computation. A local simulation and
+the symmetric persistence-aware debit invariant transfer the classical bound.
+Compared with a similarly augmented 2--3 finger tree, the guaranteed catenation
+bound improves from logarithmic in the smaller operand to constant amortized
+time. Efficient arbitrary splitting and indexed access are not provided.
+
+Constant-time catenation and polynomial lazy propagation are established
+ingredients. The proposed contribution is their concrete integration with
+positional moments and confluent persistence. We supply a scalar Python
+implementation, independent differential and algebra tests, reproducible
+operation-count probes, and a theorem-level extension to fixed periodic and
+other finite-dimensional coordinate systems. Historical priority of the full
+combination is not established by this report.
+\end{abstract}
+
+\section{Problem, contribution, and prior-art boundary}
+
+A catenable deque represents a sequence, allows updates at either end, and
+joins two sequences without destroying either operand. Persistence matters
+when applications keep checkpoints, assemble new sequences from old fragments,
+or run many transformations from the same snapshot. For numerical data,
+sequence position is often meaningful as well: a sensor sample has an offset
+within a window; a trajectory has a local time; and a block of simulation
+results has a local coordinate origin.
+
+Consider a sequence $x=(x_0,\ldots,x_{n-1})$. In addition to the ordinary deque
+interface, we want to apply a bounded-degree polynomial correction,
+\begin{equation}
+  x_i\longleftarrow A x_i+p(i),
+  \label{eq:intro-action}
+\end{equation}
+reverse the sequence, and read a fixed number of weighted sums. A whole-window
+linear drift correction is the scalar case $p(i)=b+ci$. The transformation
+must remain meaningful after structural changes. A previously applied ramp
+must not be re-evaluated using the new rank of an element after a prepend.
+
+\paragraph{The baseline in the supplied repositories.}
+Durable7's current deque and reversible-deque families use lazy measured
+Hinze--Paterson finger trees. Their useful contract includes constant amortized
+end operations and catenation logarithmic in the smaller operand
+\cite{durable7,durablecatalog,hinze2006}. The supplied ProveIt design collection
+contains Acted Persistent Finger Trees (APFT), which adds uniform monoid actions
+and reversal while retaining this catenation bound. Its future-work section
+explicitly proposes positional arithmetic-progressions and the associated
+noncommuting reversal algebra \cite{apft}. FrameDeque develops that direction
+and replaces the catenation substrate.
+
+\paragraph{What is already known.}
+Classical catenable deques already improve on finger-tree catenation.
+Kaplan--Tarjan provide constant \emph{worst-case} time for the five ordinary
+deque operations, including catenation \cite{kaplan1999}. Okasaki's implicit
+catenable deque provides constant \emph{amortized} time using shared laziness
+\cite{okasaki1996,okasaki1997}. The later Kaplan--Okasaki--Tarjan construction
+is another constant-amortized design \cite{kot2000}; it is not the five-segment
+implementation used here. Reversal and minimum augmentation are also classical.
+Recent work supplies substantial implementations and verification of these
+structures \cite{viennot2026,ponsonnet2026}.
+
+Polynomial lazy updates with translated child coordinates occur in ordinary
+segment-tree techniques \cite{laaksonen2018}. Position-aware tag splitting and
+mirroring also appear in sequence-tree interfaces \cite{cplang}. Therefore,
+neither polynomial substitution nor the idea of a constant-time catenable
+deque is claimed as new. Brodal--Makris--Tsichlas even obtain constant-time
+join with logarithmic general search and updates in a different purely
+functional structure \cite{brodal2006}. The present work does not claim to
+settle the stronger problem of retaining all finger-tree searches and splits
+while making every join constant-time.
+
+\paragraph{The contribution claimed here.}
+FrameDeque is a proposed new integration with a precise interface and
+implementation discipline. Its contribution comprises the following related
+parts: positional actions on variable-size recursively nested blocks; exact
+moment and residual caches for suspended structural operations; normalization
+of actions and reversal outside shared shape cells; and a concrete check that
+the constant-amortized catenation proof survives this augmentation. The finite
+frame extension in Appendix~\ref{app:finite-frames} applies the same method to
+periodic calibration as well as polynomial drift. A targeted literature and
+repository survey did not locate this complete interface with these bounds;
+this is a scoped proposal, not a claim of exhaustive priority verification.
+
+\section{Interface and main result}
+\label{sec:main-result}
+
+Fix a commutative ring $R$, a dimension $r$, an additive polynomial degree $d$,
+and a moment order $k$. Values belong to $R^r$. Every operation returns a new
+version and leaves its operands available. Catenation accepts any two retained
+versions, including two references to the same version. We count ring
+operations, pointer operations, and operations on stored lengths; the bit-cost
+qualification is discussed in Section~\ref{sec:limits}.
+
+\begin{theorem}[FrameDeque]
+\label{thm:main}
+For fixed $r,d,k$, there is a confluently persistent deque supporting:
+\begin{enumerate}
+\item \texttt{pushFront}, \texttt{pushBack}, \texttt{popFront},
+      \texttt{popBack}, and \texttt{concat} in $O(1)$ amortized algebraic time
+      and allocation per operation;
+\item \texttt{peekFront}, \texttt{peekBack}, length, fixed-order moments,
+      whole-sequence reversal, and
+      $x_i\leftarrow A x_i+p(i)$ in $O(1)$ worst-case algebraic time;
+\item constant-space version handles and immutable semantic snapshots,
+      with only write-once memoization of deferred structural computations.
+\end{enumerate}
+More precisely, any sequential history beginning with empty deques, containing
+$I$ inserted elements and $T$ other operations from this interface, uses
+$O(I+T)$ total algebraic work and allocated constant-size records. A bulk
+initialization of $N$ explicitly supplied elements costs $O(N)$ amortized
+work and can be charged as $N$ insertions. The constants depend on $r,d,k$.
+\end{theorem}
+
+The proof is completed in Section~\ref{sec:cost-proof}. It is an amortized
+history theorem, not a per-call latency promise. A cold structural suspension
+can cause a single removal or catenation to do much more than constant work.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Interface comparison. Here $u=\min(n,m)$ for two operands.
+``Am.'' means the guaranteed amortized bound. Both columns use fixed-size
+summaries and, where indicated, the same positional-action algebra.}
+\label{tab:bounds}
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Operation & Tagged 2--3 finger tree & FrameDeque\\
+\midrule
+Inspect either end & $O(1)$ & $O(1)$\\
+Insert/remove at either end & $O(1)$ am. & $O(1)$ am.\\
+Catenate retained versions & $O(\smalllog{u})$ am. & $\mathbf{O(1)}$ am.\\
+Read cached moments & $O(1)$ & $O(1)$\\
+Whole positional action & $O(1)$ with this augmentation & $O(1)$\\
+Whole reversal & $O(1)$ with tags & $O(1)$\\
+Index / arbitrary split & Logarithmic, finger-sensitive & Not supplied\\
+Enumerate $n$ values & $O(n)$ am. & $O(n)$ am.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The finger-tree action entry is a fair augmented comparator: the same algebra
+can decorate its bounded-width nodes. An ordinary unaugmented finger tree
+would instead require an elementwise map and summary reconstruction for such
+an action. FrameDeque's structural improvement is catenation even after this
+advantage is given to the comparator. Its specialization is deliberate: it
+does not dominate finger trees over their full interface.
+
+\paragraph{A small exact example.}
+Start with $L=(10,20,30)$ and $R=(7,8)$. Apply $x_i\leftarrow x_i+2i$ to $L$
+and $x_i\leftarrow1+3i$ to $R$. The resulting versions are $(10,22,34)$ and
+$(1,4)$, although the second action is noninvertible. Catenate them, reverse,
+and add a fresh ramp $i$:
+\[
+ (10,22,34)\cat(1,4)
+ \ \longmapsto\ (4,1,34,22,10)
+ \ \longmapsto\ (4,2,36,25,14).
+\]
+The last sequence has moments $(M_0,M_1,M_2)=(81,205,595)$.
+The old versions retain their original values. In particular, the ramp on
+$R$ used its own local indices $0,1$ and was not reinterpreted as $3,4$ during
+catenation.
+
+\input{algebra}
+
+\section{A representation with explicit coordinate views}
+\label{sec:representation}
+
+We instantiate the algebra on Okasaki's implicit catenable deque
+\cite[Section 8.5]{okasaki1996}. The following description specifies the
+augmentation and the actual representation used by the implementation; it
+does not appeal to a black-box catenable-deque API.
+
+\subsection{Two structural layers}
+
+An ordinary implicit deque $D(E)$ stores elements of type $E$. It has either
+a digit of zero to three elements, or the form
+\[
+  \operatorname{DeepD}(f,\theta_D,r),
+  \qquad 1\leq |f|,|r|\leq3,
+\]
+where $\theta_D$ is a suspended ordinary deque of pairs of $E$-elements.
+The front and rear digits are always directly available. A carry packs two
+items into a pair and suspends a push on the middle. A borrow exposes one
+middle pair and suspends the corresponding middle deletion. Every pair is
+itself a semantic block carrying the same kind of view.
+
+The catenable layer $C(E)$ is either a shallow ordinary deque or a five-part
+record
+\[
+ \operatorname{DeepC}(F,A,M,B,R).
+\]
+Here $F,M,R$ are ordinary deques of $E$-elements, $|F|,|R|\geq3$, and
+$|M|\geq2$. The fields $A,B$ are suspended catenable deques of compound
+elements. A compound is either
+\[
+ \operatorname{Simple}(D)
+ \quad\text{or}\quad
+ \operatorname{Compound}(U,C,V),
+\]
+where $D,U,V$ contain at least two current-level elements and $C$ is another
+suspended catenable deque of compounds. All meanings are flattenings in the
+displayed order. In particular,
+\[
+ \sem{\operatorname{DeepC}(F,A,M,B,R)}
+ =\sem F\cat\sem A\cat\sem M\cat\sem B\cat\sem R.
+\]
+
+\begin{definition}[Two lengths]
+The \emph{structural count} of an ordinary deque counts its immediate
+elements at its current recursive level. The \emph{flattened length} counts
+the original ground values in the semantic sequence. Buffer thresholds use
+structural counts. Polynomial offsets, actions, and summaries use flattened
+lengths.
+\end{definition}
+
+For example, a buffer containing three compound items can represent thousands
+of ground values. It is a three-item buffer for the balancing rules. Its
+second item begins at the flattened length of its first item, not at index
+one. Confusing these counts can preserve ordinary deque behavior while making
+every positional update wrong at a sufficiently deep level.
+
+\subsection{Handles, cells, and bounded exposure}
+
+A handle is
+\[
+ h=(\theta,t,\sigma,c),
+\]
+where $\theta$ is a pointer to a ready constructor or a shared memo cell, $t$
+is one normalized tag, $\sigma$ is the exact effective summary after $t$, and
+$c$ is the structural item count where the ordinary-deque layer needs it.
+The raw cell has a fixed semantic meaning. Its child handles may already
+contain earlier tags; ``raw'' means independent of the \emph{external} view,
+not recursively free of tags.
+
+Applying a tag $u$ allocates a new handle with the same $\theta$, tag
+$u\circ_{\len h}t$, and updated summary. It creates no structural
+suspension and forces none. The empty handle is unchanged.
+
+To expose a handle, first force $\theta$ in its captured original frame,
+memoizing the resulting constructor if necessary. Then list that constructor's
+immediate semantic children in output order, and attach the restricted external
+tag to each child. The largest constructor exposes at most seven children:
+three front items, one suspended middle, and three rear items of an ordinary
+deque. A five-part catenable record exposes five; a compound exposes at most
+three; a pair exposes two. A shallow catenable record exposes its one buffer,
+not all the items in that buffer.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=1.0cm,
+ box/.style={draw=ink!70,rounded corners=2pt,fill=pale,align=center,
+   minimum height=0.8cm,font=\small},
+ edge/.style={->,draw=ink!70,thick}]
+\node[box] (v1) {View 1\\tag $t_1$, effective summary};
+\node[box,right=1.0cm of v1] (v2) {View 2\\tag $t_2$, effective summary};
+\node[box,below=1.1cm of v1,xshift=2.0cm] (cell)
+ {One shared shape cell $\theta$\\original captured computation};
+\node[box,below=1.0cm of cell] (record)
+ {Cached bounded-width constructor\\children retain their own views};
+\draw[edge] (v1) -- (cell);
+\draw[edge] (v2) -- (cell);
+\draw[edge] (cell) -- (record);
+\end{tikzpicture}
+\caption{Different positional views share deferred structural work. Tags are
+applied to the bounded exposed constructor after forcing; a view never changes
+the cell's captured computation.}
+\label{fig:sharing}
+\end{figure}
+
+Reversal reverses both the order of compound items and each item's flattened
+contents. The same rule applies to nested pairs. Keeping compound payloads
+atomic during reversal would violate the ground-sequence semantics.
+
+\subsection{Strict metadata for lazy operations}
+
+Every suspended result receives its summary before evaluation. A delayed
+insertion or catenation uses Equation~\eqref{eq:moment-concat}. A delayed
+deletion uses Equation~\eqref{eq:left-residual} or
+\eqref{eq:right-residual} and the already exposed removed block. Replacing
+the first block by $Z$ has summary
+\[
+  \sigma_Z\star\operatorname{removePrefix}(\sigma_Q,\sigma_{\mathrm{first}(Q)}),
+\]
+where $\star$ denotes the moment catenation law. This rule also supplies the
+summary of a delayed replacement followed by catenation.
+
+This is why the theorem is stated for moments over a ring, rather than for an
+arbitrary noncancellative monoid. We use additive cancellation in summaries;
+we never invert the value action $A$. An assignment action with $A=0$ is
+therefore safe.
+
+\section{Structural operations and their semantic proof}
+\label{sec:operations}
+
+Every operation begins by exposing only the constructors it needs. It then
+performs the ordinary structural rewrite on the exposed child handles.
+Reassembly computes new summaries from those handles and uses an identity
+external tag. Newly inserted values consequently lie outside any old pending
+assignment or ramp.
+
+\subsection{Catenation}
+
+The central distinction from finger-tree catenation is that a deep/deep join
+does not recursively join the two middle spines. Suppose the exposed operands
+are $Q_j=(F_j,A_j,M_j,B_j,R_j)$ for $j=1,2$. Remove the last element $u$ of
+$R_1$ and the first element $v$ of $F_2$, leaving $R_1^-$ and $F_2^-$. Put
+\begin{align*}
+  H&=[u,v],\\
+  E_1&=\operatorname{Compound}(M_1,B_1,R_1^-),\\
+  E_2&=\operatorname{Compound}(F_2^-,A_2,M_2),\\
+  A'&=\operatorname{delay}(\operatorname{snoc}(A_1,E_1)),\\
+  B'&=\operatorname{delay}(\operatorname{cons}(E_2,B_2)).
+\end{align*}
+Return $(F_1,A',H,B',R_2)$. The two recursive operations are end insertions,
+not another deep catenation. The residual buffers still contain at least two
+items, so the compound invariants hold.
+
+\begin{lemma}[Deep catenation correctness]
+The returned record represents $\sem{Q_1}\cat\sem{Q_2}$ with correct
+positional values and summaries.
+\end{lemma}
+\begin{proof}
+Expanding the result's flattening gives
+\[
+ F_1\cat A_1\cat M_1\cat B_1\cat R_1^-\cat[u,v]
+ \cat F_2^-\cat A_2\cat M_2\cat B_2\cat R_2,
+\]
+where each term denotes its semantic sequence. The two removed endpoint items
+restore $R_1=R_1^-\cat[u]$ and $F_2=[v]\cat F_2^-$. Thus the sequence is
+exactly the required catenation. Each operand was exposed using its own
+coordinate view before the pieces were moved. The new summary is computed by
+the catenation law, which reindexes the aggregate without changing an already
+transformed payload value. This proof applies unchanged when the operands
+share cells or are the same version.
+\end{proof}
+
+For shallow/shallow operands, move at most three items if either buffer has
+fewer than four. Otherwise use the same two-item bridge and empty compound
+spines. For a shallow/deep pair, a shallow buffer of fewer than three items is
+moved into the existing front; a larger one becomes the new front and the old
+front becomes one suspended compound insertion. Deep/shallow is symmetric.
+An empty operand is returned by identity. These are the remaining classical
+cases; no case scans an unbounded buffer.
+
+\subsection{Insertion and removal}
+
+Insertion at the front changes only the front ordinary deque, or the ordinary
+deque inside a shallow record. The rear operation is the mirror image. A
+singleton is constructed in its own identity coordinate frame.
+
+For front deletion of a deep record, a front buffer with more than three items
+can simply lose its first item. When it has exactly three, remove the first
+item and write the remaining two-item buffer as $F^-$. The following table
+specifies the repair; $\oplus$ here means moving the at-most-two items of
+$F^-$ into an ordinary deque, not general ordinary-deque catenation.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Repairs when the front buffer has exactly three items. The fields
+not listed retain their exposed handles. All recursive expressions shown
+inside $\operatorname{delay}$ remain suspended.}
+\label{tab:repairs}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Available compound & Replacement fields\\
+\midrule
+$\operatorname{first}(A)=\operatorname{Simple}(D)$
+ & $F'=F^-\oplus D$;
+   $A'=\operatorname{delay}(\operatorname{tail}(A))$.\\[0.5em]
+$\operatorname{first}(A)=\operatorname{Compound}(U,C,V)$
+ & $F'=F^-\oplus U$;
+   $A'=\operatorname{delay}(C\cat
+          \operatorname{replaceHead}(\operatorname{Simple}(V),A))$.\\[0.5em]
+$A=\varnothing$, $\operatorname{first}(B)=\operatorname{Simple}(D)$
+ & $F'=F^-\oplus M$, $A'=\varnothing$, $M'=D$,
+   $B'=\operatorname{delay}(\operatorname{tail}(B))$.\\[0.5em]
+$A=\varnothing$, $\operatorname{first}(B)=\operatorname{Compound}(U,C,V)$
+ & $F'=F^-\oplus M$,
+   $A'=\operatorname{delay}(\operatorname{cons}(\operatorname{Simple}(U),C))$,
+   $M'=V$, $B'=\operatorname{delay}(\operatorname{tail}(B))$.\\[0.5em]
+$A=B=\varnothing$
+ & Return $\operatorname{Shallow}(F^-\oplus M)
+          \cat\operatorname{Shallow}(R)$.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The rear operation follows by reversing the view, applying the front
+operation, and reversing back. When returning an internal item from the rear,
+the item's own orientation is reversed as well. This matters when the item is
+a pair or compound representing many ground values.
+
+\begin{lemma}[Deletion and insertion correctness]
+All cases in Table~\ref{tab:repairs}, ordinary-deque carries and borrows, and
+endpoint insertions preserve their structural invariants and return the
+specified ground sequence with exact cached moments.
+\end{lemma}
+\begin{proof}
+For the first repair, $A$ begins with the flattening of $D$; moving $D$ next to
+$F^-$ and removing its compound handle changes no order. For the second,
+$A=(U\cat C\cat V)\cat A_{\mathrm{rest}}$ as ground sequences. The new front
+is $F^-\cat U$, and the new left spine flattens to
+$C\cat V\cat A_{\mathrm{rest}}$. The two $B$ cases are the same identity
+after moving the old middle into the new front. When both spines are empty,
+the remaining sequence is $F^-\cat M\cat R$, exactly the final catenation.
+Every new front has at least four items in a repair that imports a compound
+buffer, and the new middle has at least two. The simple-removal case retains
+at least three front items.
+
+An ordinary-deque carry replaces two adjacent elements by their pair in the
+suspended middle; a borrow reverses that operation. Its digits satisfy the
+one-to-three bounds by inspection. All rewrites concatenate the same semantic
+pieces in the same order. The block-transport and summary lemmas therefore
+lift these identities to acted values and cached moments. Exposing an old
+tag before insertion leaves the new singleton unacted, so no inverse of $A$
+is required. Reversal correctness follows from its involutive permutation
+and the tag composition law.
+\end{proof}
+
+\section{Persistent amortization and implementation costs}
+\label{sec:cost-proof}
+
+\subsection{A sharing-preserving local simulation}
+
+Erase numerical tags and summaries from an execution, while retaining the
+identity of every structural memo cell and each view's orientation. An
+ordinary local rewrite exposes or constructs only boundedly many semantic
+pieces. At fixed $r,d,k$, transport, normalization, and summary maintenance
+cost a constant for each piece. The algebraic cost per inspected record can
+therefore be bounded by one constant $K_{r,d,k}$.
+
+The erasure must preserve \emph{computation sharing}, not just the abstract
+sequence. If two handles are $(\theta,t_1,\sigma_1)$ and
+$(\theta,t_2,\sigma_2)$, they force the same original $\theta$. They do not
+force two new suspensions of ``map the result of $\theta$''. After a cell is
+evaluated, both views see its cached constructor. Each view may still perform
+fresh bounded decoration on exposure; that work is charged to that view's
+local inspection. It must not be charged only to first-time cell evaluations.
+
+\begin{lemma}[Local simulation]
+Each structural step of FrameDeque corresponds to a bounded number of steps
+of the reversible implicit catenable deque, with the same old memo-cell
+identities and first-force status. It costs at most a fixed factor more at
+fixed $r,d,k$. Whole actions and reversal introduce no new structural
+suspensions and do not force old ones.
+\end{lemma}
+\begin{proof}
+The raw constructors in Section~\ref{sec:representation} have at most seven
+immediate semantic fields. The block-transport lemma gives exact decoration
+of those fields, and the composition formula keeps one tag per handle.
+All structural decisions use item counts or emptiness and never inspect a
+payload value. The rewrite cases in Section~\ref{sec:operations} consequently
+match the unaugmented cases. Each recursive operation stays suspended at its
+original location. Its exact summary is available from bounded metadata by
+the catenation and residual formulas, so annotation does not force a
+recursive result. Finally, a whole action changes only a handle descriptor
+and its summary, preserving the cell pointer.
+\end{proof}
+
+\subsection{The debit invariant, including reversal}
+
+Okasaki's persistence-aware proof assigns unpaid work to shared suspensions,
+with admissible debt depending on nearby buffer slack
+\cite[Theorem 8.4]{okasaki1996}. In normalized units, the allowances for a
+deep catenable record are
+\begin{align}
+ d_A &=4\ind[|F|>3]+\ind[|R|>3],\label{eq:debitA}\\
+ d_B &=\ind[|F|>3]+4\ind[|R|>3],\label{eq:debitB}
+\end{align}
+and a compound's center has allowance four. Here the sizes are structural
+item counts. The base proof discharges or passes a constant number of debit
+units per operation: at most four for catenation and five for either
+removal. These are proof units, not literal Python instruction counts.
+
+Multiply the units by a constant covering each decorated local step. A value
+action changes no buffer count and creates no structural work, so it changes
+no obligation. Reversal maps
+\[
+ (F,A,M,B,R)\mapsto(\rev R,\rev B,\rev M,\rev A,\rev F).
+\]
+Equations~\eqref{eq:debitA}--\eqref{eq:debitB} exchange exactly under this
+map. A compound center keeps the same allowance. Reversal therefore introduces
+no unpaid repair debt either.
+
+When old versions are reused, a pre-existing suspension retains its identity
+and is completed only once. New branch-specific deletions can create new
+tail suspensions, just as in the classical persistent proof; these are charged
+to the new operations. Self-catenation shares old cells but creates the
+bounded new bridge and compound handles specified by the join rule. The same
+scaled proof applies. This rules out the invalid argument that ordinary
+ephemeral potential can simply be spent again on each branch.
+
+\subsection{The ordinary-deque layer}
+
+The reference uses an implicit ordinary deque whose own digits have sizes
+one through three. Size two provides slack; one and three are the boundary
+states. Its shared carry/borrow suspensions have the standard symmetric
+persistent amortized analysis \cite[Section 8.4]{okasaki1996}, and the same
+local transport argument applies to its pair constructors.
+
+To compose the analyses, first count outer catenable work with each logical
+ordinary-deque operation priced as one. The catenable proof bounds that count
+linearly in the public history. All ordinary deques arise from empty or
+bounded-size constructors and charged operations. Their calls form valid
+persistent histories, so their actual total cost is linear in the number of
+those calls. Ordinary-deque forcing never invokes catenable-deque operations;
+there is no circular accounting. Scaling the outer constant absorbs the
+inner cost.
+
+\subsection{An explicit force stack in the Python artifact}
+
+Cold lazy histories can have long dependency chains. Direct recursive forcing
+is an unnecessary implementation limit: an early version failed Python's
+recursion limit on a cold 511-element drain. The delivered version uses an
+explicit dependency stack. A local suspended computation that encounters an
+unready input cell requests that dependency. The driver completes it, then
+retries the bounded local computation. Only a successfully produced
+constructor is published in the original cell.
+
+This requires a restart-safety condition. A local computation must not create
+a fresh pending cell and then demand that new cell before returning; otherwise
+every retry could manufacture the same unsatisfied dependency again. In the
+listed algorithms, newly suspended middles are returned unforced. The short
+transfer loops move at most three items, the two-item repair prefix is already
+short, and replacement performs a safe removal/insertion on an exposed
+buffer. Thus each unmet dependency belongs to the stable captured inputs.
+There are only boundedly many such dependency requests per local computation.
+Retries and discarded temporary records increase the constant, not the
+asymptotic history bound. The artifact separately counts attempts and successful
+cell publications.
+
+The explicit stack can be linear in a cold history's pending dependency depth.
+Neither the theorem nor the implementation claims logarithmic temporary stack
+space or worst-case constant update latency.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Correctness follows by the action, summary, insertion, deletion, and
+catenation lemmas. The scaled debit invariant and two-layer accounting bound
+all structural work and allocation over the history by $O(I+T)$. The force
+driver adds a constant factor by restart safety. Whole actions and reversal
+allocate at most a new constant-size handle and update its fixed-size cache;
+they do not change structural debt. Top-level endpoint inspection reads the
+ready outer record and a ready endpoint digit, then the scalar or fixed-size
+vector payload, so it takes constant time. Length and moment reads inspect
+the handle's ready cache. Immutable handles and constructors preserve every
+old semantic version; a cell changes only by publishing its fixed result.
+\end{proof}
+
+\section{Uses, extensions, and boundaries}
+\label{sec:limits}
+
+\paragraph{Block-oriented numerical pipelines.}
+Suppose retained fragments have already been collected, and an application
+assembles new sequences from these fragments, corrects drift, reverses scan
+direction, and consumes values from either end. FrameDeque performs each join
+and consumption step in constant amortized time. A binary tree of $b$ fragment
+joins costs $O(b)$ additional amortized work, independent of the lengths of
+the fragments. All old fragments remain available. Reassembling many scenarios
+from shared fragments is a natural fit for confluent persistence.
+Previously deferred work inside a cold fragment remains charged to its
+creation history; $O(b)$ is the additional amortized charge, not a claim
+about the actual latency of an isolated cold assembly phase.
+
+\paragraph{Streaming windows and linear fitting.}
+With scalar $d\geq1$ and $k\geq1$, the structure maintains
+$\sum x_i$ and $\sum i x_i$. Removing an old sample correctly reindexes all
+remaining moments without touching each sample. Together with the geometry
+sums, these statistics suffice for the normal equations of a least-squares
+line in the sample index over a field when the denominator is nonzero.
+Subtracting a fitted line is a single positional action. The exact ring
+statement does not promise numerically stable floating-point regression;
+floating-point error is a separate engineering issue.
+
+\paragraph{Trajectories and coordinate changes.}
+The vector theorem supports fixed-dimensional affine coordinate transforms
+plus time-polynomial offsets, including projections. Reversal is suitable for
+reading a path in its other direction. Catenating already transformed path
+segments preserves their local transformations, and applying a later global
+drift uses the newly joined sequence's indices. The supplied implementation
+specializes to scalar values; the matrix theorem is checked separately by the
+algebra oracle.
+
+\paragraph{Periodic calibration.}
+Appendix~\ref{app:finite-frames} proves a more general finite-dimensional
+coordinate-frame theorem. For fixed period $h$, it includes
+\[
+ x_i\longleftarrow A x_i+p(i)+b_{i\bmod h}.
+\]
+The polynomial and periodic coefficients remain in their application-time
+frame through later edits. That extension is proved and checked algebraically,
+but it is not exposed by the scalar Python deque API.
+
+\paragraph{Operation scope.}
+Fast arbitrary indexing, splitting, middle insertion, and subrange actions
+are not supplied by this construction. Repeated endpoint removals implement
+a prefix extraction in time proportional to the number removed; this is not
+a replacement for finger-tree logarithmic splitting. The theorem also does
+not cover an arbitrary position-dependent multiplier $A(i)$: repeated
+composition generally increases its degree and destroys the fixed-size tag
+invariant. Arbitrary nonlinear maps and unrestricted min/max queries under
+polynomial offsets are outside the stated summary algebra.
+
+\paragraph{Arithmetic and logical size.}
+In a bounded-word implementation, lengths must fit the chosen word domain,
+and ring operations must have their stated primitive cost. In the exact
+Python implementation, integers and sequence lengths can grow, so bit costs
+must be charged. Repeated self-catenation can produce logical length $2^t$
+with only $O(t)$ public joins and shared records in the algebraic model. Its
+length already needs $t+1$ bits. We therefore make no claim of constant
+\emph{bit} time for arbitrarily large lengths or integer coefficients. Modular
+tests include small composite moduli because the formulas require neither
+field division nor invertible actions.
+
+\paragraph{Memory and concurrency.}
+The space bound is cumulative allocated records over the operation history,
+not the sum of logical lengths of all versions. A retained handle can keep
+shared old cells reachable. Reclamation cost and a language runtime's garbage
+collection pauses are outside the primitive-operation model. The reference
+is designed for sequential use. Its write-once memoization is not a proof of
+thread safety; concurrent evaluation would need synchronization or a verified
+memo-cell implementation.
+
+\section{Executable artifacts and validation}
+\label{sec:validation}
+
+The package includes a dependency-free Python reference, a flat-list
+differential suite, two independent algebra checkers, structural-work probes,
+and the full \LaTeX{} sources. The source files are organized as follows.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+File & Purpose\\
+\midrule
+\texttt{src/pcd.py} & Scalar polynomial-action deque, memo cells, summaries,
+and structural event counters.\\
+\texttt{tests/test\_pcd.py} & Independent sequence oracles and branching,
+reversal, modular, assignment, and cold-history tests.\\
+\texttt{tests/check\_algebra.py} & Matrix-valued positional algebra checked
+against explicitly enumerated finite sequences.\\
+\texttt{tests/check\_frames.py} & Polynomial, periodic, and direct-sum frame
+identities checked over small rings.\\
+\texttt{tests/probe\_costs.py} & Reproducible structural event counts,
+including action-only and shared-history workloads.\\
+\texttt{results/} & Execution logs and machine-readable probe results.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\input{validation_results}
+
+The independent algebra checker exercises matrix dimensions one through three,
+degrees and moment orders zero through four, empty pieces, both orientations,
+singular matrices, and six small modular rings. It checks tag composition,
+block restriction, action summaries, catenation, and both residuals. The frame
+checker additionally tests periodic and direct-sum coordinate frames. These
+tests can catch algebraic mistakes, but finite testing does not replace the
+proofs above.
+
+The semantic suite includes construction and refill boundaries, a matrix of
+225 operand-size pairs, complete drains from both ends, noninvertible actions,
+small-characteristic arithmetic, updates with application-time positional
+semantics, self-catenation, and retained transformed branches. Its four seeded
+branching histories perform 2,400 public operations. Every step checks exact
+moments and endpoint values; selected steps and retained snapshots additionally
+undergo a full list comparison. A separate cold-history test avoids observing
+the structure until after 90 catenation/action stages.
+
+The probes count primitive events rather than publish speedup claims. A
+whole-action probe checks that hundreds of actions and reversals force no
+shape cells, allocate no new shape cells, and retain the original root-cell
+identity. Build-and-drain probes account for construction as well as forced
+work. Repeated catenation probes explicitly describe their warmed operands.
+An immediate constant-time return from a lazy join, by itself, would not
+establish a constant amortized bound, so the proof does not rest on that
+observation. No head-to-head wall-clock superiority over optimized library
+finger trees is claimed.
+
+\section{Further research questions}
+
+\begin{enumerate}
+\item Can the same positional interface be implemented on a genuinely
+      real-time catenable deque, with a complete treatment of its shortcut
+      contexts and no amortization? Fixed-arity tree diagrams alone do not
+      justify this transfer.
+\item Can useful indexed access or splitting be added while preserving
+      constant-time catenation and the branch-safe action invariant? The
+      specialized interface here deliberately leaves this separate.
+\item Which noncancellative summaries admit an alternative strict-summary
+      discipline? The residual method used here relies on additive inverses,
+      even though the value actions themselves can be noninvertible.
+\item What are the best engineering constants for a native implementation
+      with unboxed fixed-degree tags, a direct state-machine force driver,
+      and chunked leaves? The Python reference favors inspectable invariants.
+\item Can the operational simulation, exact cell-sharing invariant, and
+      restart-safe force driver be formalized together in Lean or Rocq,
+      including a cost semantics for the executed implementation?
+\item How should the finite-frame theorem be exposed in a portable API so
+      periodic, polynomial, and vector-valued instances share one verified
+      implementation without hiding their algebraic costs?
+\end{enumerate}
+
+\appendix
+\input{frames}
+
+\section{Reproduction and source provenance}
+
+From the package root, the following commands reproduce the semantic and
+algebra checks and the structural probes. Python 3.10 or newer is sufficient
+for the implementation and tests. Plot regeneration additionally uses
+Matplotlib. The delivered PDF was compiled with Tectonic; a complete
+pdf\LaTeX{} installation with the listed standard packages is also suitable.
+
+\begin{lstlisting}
+python3 -m unittest discover -s tests -v
+python3 tests/check_algebra.py
+python3 tests/check_frames.py
+python3 tests/probe_costs.py
+python3 tests/plot_results.py
+cd paper
+tectonic pcd_paper.tex
+\end{lstlisting}
+
+The repository review is pinned to the following commits:
+\begin{center}
+\small
+\begin{tabular}{ll}
+Durable7 & \texttt{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}\\
+ProveIt & \texttt{9037d5e2053b5c5bdd513cf559944b01fa79e938}
+\end{tabular}
+\end{center}
+The source manifest lists
+the particular files inspected. No repository was modified. The reference
+implementation is an independently written augmentation of the cited
+algorithms; the structural catenation mechanism is attributed to Okasaki.
+The paper's claims concern the stated construction and model. The delivered
+artifacts include executable checks, not a machine-checked verification of
+the full deque implementation.
+
+\begin{thebibliography}{99}
+
+\bibitem{durable7}
+V.~Reshetnikov.
+\emph{Durable7: Persistent collections in nine languages}.
+GitHub repository, reviewed at commit \texttt{6ca5902}, 2026.
+\url{https://github.com/VladimirReshetnikov/Durable7}.
+
+\bibitem{durablecatalog}
+V.~Reshetnikov.
+\emph{Durable7 data-structure catalog and Python API notes}.
+\href{https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/docs/reference/data-structure-catalog.md}{Data-structure catalog at the pinned commit}.
+
+\bibitem{apft}
+\emph{Acted Persistent Finger Trees: Unifying Constant-Time Persistent
+Deques with Logarithmic Monoid-Action Range Updates}.
+ProveIt research design, December 2026; reviewed at commit \texttt{9037d5e}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/9037d5e2053b5c5bdd513cf559944b01fa79e938/docs/design/persistent-collections/acted_persistent_finger_tree/paper/apft_paper.tex}{APFT paper source at the pinned commit}.
+
+\bibitem{hinze2006}
+R.~Hinze and R.~Paterson.
+Finger trees: a simple general-purpose data structure.
+\emph{Journal of Functional Programming}, 16(2):197--217, 2006.
+\href{https://doi.org/10.1017/S0956796805005769}{doi:10.1017/S0956796805005769}.
+Author page and important laziness erratum:
+\url{https://www.staff.city.ac.uk/~ross/papers/FingerTree.html}.
+
+\bibitem{okasaki1996}
+C.~Okasaki.
+\emph{Purely Functional Data Structures}.
+PhD thesis, Carnegie Mellon University, CMU-CS-96-177, September 1996.
+Sections 3, 8.4, and 8.5; Figures 8.2, 8.5, and 8.6; Theorem 8.4.
+\url{https://www.cs.cmu.edu/~rwh/students/okasaki.pdf}.
+
+\bibitem{okasaki1997}
+C.~Okasaki.
+Catenable double-ended queues.
+In \emph{Proceedings of ICFP}, pages 66--74, 1997.
+\href{https://doi.org/10.1145/258948.258956}{doi:10.1145/258948.258956}.
+
+\bibitem{kaplan1999}
+H.~Kaplan and R.~E.~Tarjan.
+Purely functional, real-time deques with catenation.
+\emph{Journal of the ACM}, 46(5):577--603, 1999.
+\href{https://doi.org/10.1145/324133.324139}{doi:10.1145/324133.324139}.
+
+\bibitem{kot2000}
+H.~Kaplan, C.~Okasaki, and R.~E.~Tarjan.
+Simple confluently persistent catenable lists.
+\emph{SIAM Journal on Computing}, 30(3):965--977, 2000.
+\href{https://doi.org/10.1137/S0097539798339430}{doi:10.1137/S0097539798339430}.
+
+\bibitem{brodal2006}
+G.~S.~Brodal, C.~Makris, and K.~Tsichlas.
+Purely functional worst case constant time catenable sorted lists.
+In \emph{ESA}, pages 172--183, 2006.
+\href{https://doi.org/10.1007/11841036_18}{doi:10.1007/11841036\_18}.
+\url{https://www.cs.au.dk/~gerth/papers/esa06trees.pdf}.
+
+\bibitem{viennot2026}
+J.~Viennot, A.~Wendling, A.~Gu\'eneau, and F.~Pottier.
+Verified purely functional catenable real-time deques.
+\emph{Logical Methods in Computer Science}, 22(4:16):1--65, 2026.
+\href{https://doi.org/10.46298/LMCS-22(4:16)2026}{doi:10.46298/LMCS-22(4:16)2026}.
+
+\bibitem{ponsonnet2026}
+J.~Ponsonnet and F.~Pottier.
+Verified persistent catenable deques.
+\emph{Journ\'ees Francophones des Langages Applicatifs}, 2026.
+\url{https://iris-project.org/pdfs/2026-jfla-kot.pdf}.
+
+\bibitem{laaksonen2018}
+A.~Laaksonen.
+\emph{Competitive Programmer's Handbook}.
+Draft of July 3, 2018, section ``Polynomial updates'', pages 260--261.
+\url{https://cses.fi/book/book.pdf}.
+
+\bibitem{cplang}
+CP Lang.
+\emph{Standard library reference: lazy; LazyTreap positional tags}.
+Official implementation documentation, accessed December 3, 2026.
+\url{https://cp-lang.org/docs/ref/std/lazy/}.
+
+\end{thebibliography}
+\end{document}

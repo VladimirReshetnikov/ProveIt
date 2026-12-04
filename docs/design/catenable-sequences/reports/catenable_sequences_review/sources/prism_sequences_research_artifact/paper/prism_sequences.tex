@@ -1,0 +1,1021 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx}
+\usepackage{xcolor,graphicx,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!55!black]{hyperref}
+\definecolor{prismblue}{HTML}{204E78}
+\definecolor{prismteal}{HTML}{007F7A}
+\definecolor{prismgray}{HTML}{F2F5F8}
+\hypersetup{pdftitle={Prism Sequences: Catenation, Splitting, and Bulk Erasing Relabelings},pdfauthor={AI-assisted research note prepared for Vladimir Reshetnikov}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\Fam}{\mathcal F}
+\newcommand{\Pol}{\mathcal H}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\botc}{\bot}
+\newcommand{\proj}[1]{\pi_{#1}}
+\newcommand{\cat}{\mathbin{\Vert}}
+\newcommand{\len}[1]{\lvert #1\rvert}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\lgp}[1]{\bigl(1+\log_2(#1+1)\bigr)}
+\newcommand{\act}{\operatorname{act}}
+\newcommand{\hist}{\operatorname{hist}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\height}{\operatorname{ht}}
+\newcommand{\pre}{\operatorname{pre}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\Prism}{\textsc{Prism}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist{itemsep=3pt,topsep=5pt}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{prismgray},breaklines=true,showstringspaces=false}
+\setlength{\emergencystretch}{2em}
+
+\title{\textbf{Prism Sequences}\\[3pt]
+\Large Catenation, Splitting, and Bulk Erasing Relabelings\\
+through Closed Projection Families}
+\author{Research note prepared for Vladimir Reshetnikov\\
+\small AI-assisted design, mathematical analysis, and reference implementation}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We propose a persistent catenable sequence for records carrying an arbitrary
+payload and one of $q$ category labels. Its distinctive operation applies a
+table $f:\Sig\to\Sig\cup\{\botc\}$ to the entire sequence: labels are changed,
+records mapped to $\botc$ are deleted, and the order of surviving payloads is
+preserved. For a fixed label alphabet, this operation takes constant time in
+the sequence length, while subsequent indexing, splitting, and concatenation
+operate on balanced trees of the surviving records.
+
+The representation maintains a coherent family of stable projections, one
+for each member of a set family $\Fam$ closed under the inverse images of the
+allowed transformations. The central identity is
+$\proj A(f(S))=\widetilde f(\proj{f^{-1}(A)}(S))$, where $\widetilde f$ is any
+total extension on the already selected records. A prefix histogram makes
+splitting all projections at a current sequence position possible without
+searching the deleted history.
+
+We prove a deterministic implementation using immutable, lazily relabeled
+AVL ropes. Writing $r=\len\Fam$, bulk erasing relabeling costs $\OO(qr)$,
+split and local edits cost $\OO(qr\log(n+2))$, and indexing costs
+$\OO(\log(n+2))$, with $n$ the current length. Unrestricted policies use
+$r=2^q$; threshold policies need $q+1$ projections, and interval policies
+need $1+q(q+1)/2$. Pure filtering in the full family costs $\OO(2^q)$
+root-pointer operations. The cost is paid in maintained projections and
+ordinary updates, rather than in a scan at filtering time. We provide
+proofs, a policy-family compiler, executable validation, and a limited
+prior-art audit. This is a proposed synthesis, not a claim of universal
+dominance or established publication priority.
+\end{abstract}
+
+\section{The result and the comparison being made}
+\label{sec:result}
+
+A sequence in this paper is a word of records $(a,p)$, where the category
+$a$ belongs to a small, fixed set $\Sig$ and the payload $p$ can be any
+immutable value or immutable object reference. The payload alphabet is
+unrestricted. The category alphabet is the explicit source of the
+space--time tradeoff.
+
+For example, a compiler's token stream might distinguish substantive tokens,
+comments, whitespace, and generated annotations. A transformation can delete
+comments and whitespace, merge two annotation categories, and leave the
+remaining payloads in their original order. The result is a sequence on
+which one can immediately split at its tenth surviving record, insert a new
+token, concatenate an independently built stream, or branch from an earlier
+version. All those operations use the current coordinates.
+
+The usual Hinze--Paterson finger tree provides amortized constant-time end
+operations and concatenation and splitting logarithmic in the smaller
+piece~\cite{hinze2006}. An ordinary eager category filter visits the input;
+the documented \code{Data.Sequence.filter} operation, in the finger-tree
+implementation of \code{containers}, has $\OO(n)$ cost~\cite{containers}.
+Our improvement concerns this stable bulk filtering and erasing-relabeling
+operation. It is achieved by maintaining an additional index. It is not a
+lower bound on every imaginable augmentation of a finger tree.
+
+\paragraph{Main unconditional result.}
+There is a deterministic, confluently persistent representation with the
+bounds in Table~\ref{tab:bounds}. All bounds are worst-case logical work, excluding
+garbage-collection work and the cost of outputting records. They apply to
+the implemented AVL version, without an amortization assumption. The
+finger-tree variant described in Section~\ref{sec:backend} is a separate,
+conditional backend-lifting result.
+
+\begin{table}[ht]
+\centering\small\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.31\linewidth}YY@{}}
+\toprule
+Operation & Ordinary finger-tree baseline & Prism with strict AVL projections \\
+\midrule
+Length & $\OO(1)$ & $\OO(1)$ \\
+Index a record & $\OO(\log(n+2))$ & $\OO(\log(n+2))$ \\
+Push/pop at an end & $\OO(1)$ amortized & $\OO(qr\log(n+2))$ \\
+Concatenate lengths $n,m$ & $\OO(\log(\min(n,m)+2))$ amortized & $\OO(qr\log(n+m+2))$; refined bound below \\
+Split at a current position & $\OO(\log(n+2))$ & $\OO(qr\log(n+2))$ \\
+Bulk erasing relabel & Eager scan, $\OO(n)$ & $\OO(qr)$ \\
+Pure category filter, full family & Eager scan, $\OO(n)$ & $\OO(r)$, $r=2^q$ \\
+Filter/relabel a range of length $k$ & Scan-based $\OO(k+\log(n+2))$ & $\OO(qr\log(n+2))$ \\
+Retained structural space for one current version & $\OO(n+1)$ & $\OO(qr(n+1))$ words \\
+\bottomrule
+\end{tabularx}
+\caption{The category and projection factors are displayed rather than hidden.
+The filter rows compare a materialized categorical index with the ordinary
+scan operation, not with a lower bound for all indexed sequences. The AVL
+version gives up the constant amortized end-operation guarantee.}
+\label{tab:bounds}
+\end{table}
+
+For fixed $q$ and a fixed admissible policy family, $r$ is fixed too. Bulk
+erasure then costs $\OO(1)$ as $n$ grows; a range erasure costs $\OO(\log n)$,
+even if it removes a linear number of scattered records within that range.
+The logarithmic bounds after a severe deletion depend on the surviving
+length, not the length before the deletion.
+
+There is also a useful native catenation case. If every pair of corresponding
+projection roots has height difference at most one, concatenation costs
+$\OO(qr)$. In particular, $S\cat S$ has this bound. This is the familiar
+equal-height AVL join property inherited by the new representation; we do
+not claim it as a new constant-time-catenation result. Equal total sequence
+lengths alone do not imply equal projection heights.
+
+\section{Prior work and the specific proposed contribution}
+\label{sec:prior}
+
+\paragraph{Catenable sequences.}
+Fast concatenation itself is well established. Kaplan and Tarjan give
+purely functional real-time catenable deques~\cite{kaplan1999}. Recent work
+supplies an OCaml implementation of the five worst-case constant-time
+operations and a separate Rocq implementation with machine-checked
+functional correctness~\cite{viennot2026}. Brodal, Makris, and Tsichlas give constant-time
+join with logarithmic search and update, while explicitly discussing the
+difficulty of efficient split in their representation~\cite{brodal2006}.
+These results prevent a credible novelty claim based simply on joining
+two root pointers. The present contribution adds a different bulk operation
+and maintains its compatibility with indexed splitting.
+
+\paragraph{Practical sequence representations.}
+Ropes, finger trees, RRB vectors, and transient sequences address overlapping
+sequence interfaces~\cite{ropes,hinze2006,rrb,sek2026}. The 2026 transient
+sequence paper gives a detailed chunk-size-dependent analysis; it does not
+claim the erasing category-map operation studied here. Dynamic-string work
+supports powerful comparison and longest-common-prefix queries under
+concatenation and split~\cite{dynamicstrings}. Those query guarantees concern
+a different interface.
+
+\paragraph{Repository-specific exclusions.}
+We inspected Durable7 at commit \code{6ca5902dba08} and ProveIt's design
+collection at commit \code{9037d5e2053b}~\cite{durable7,proveit}.
+The references link to the full immutable revisions; their complete hashes
+and inspected source paths are also recorded in the artifact audit.
+Durable7 already provides lazy measured finger trees, ropes, reversible
+sequences, range-update sequences, and contextual event rank/select. Its
+contextual sequence keeps the original input and returns event positions
+in that input; it does not return the compact filtered catenable sequence
+of this paper~\cite{contextual}. Its ancestry-based deque deliberately
+excludes general concatenation~\cite{ancestral}.
+
+ProveIt's Acted Persistent Finger Tree proposal already treats lazy
+length-preserving actions and reversal~\cite{apft}. Merely adding those
+features would repeat that design. Prism uses such actions only after
+selecting an already compact projection, thereby handling deletion without
+leaving hidden leaves in the navigated tree. The content-defined fingerprint
+rope addresses equality and difference queries~\cite{cdfr}; these are not
+the contribution claimed here.
+
+\paragraph{Novelty scope.}
+The proposed contribution is the coherent projection-family representation,
+its inverse-image routing rule, its current-coordinate split construction,
+and the resulting current-length guarantee. Persistent path copying,
+materialized views, histograms, lazy maps, and balanced rope joins are
+established ingredients. A targeted primary-source search did not identify
+the same combination. A finite literature search cannot establish priority;
+the archive includes the search scope and the main exclusions so that the
+claim can be examined independently.
+
+\section{Model, semantics, and policy families}
+\label{sec:model}
+
+Fix an integer $q\ge 1$ and $\Sig=\{0,\ldots,q-1\}$. Write
+$S=((a_0,p_0),\ldots,(a_{n-1},p_{n-1}))$. Concatenation is $S\cat T$ and
+all positions are zero-based gaps or record indices in the current word.
+Splitting at $k\in\{0,\ldots,n\}$ returns $S[0:k]$ and $S[k:n]$.
+
+An \emph{erasing relabeling} is a table
+$f:\Sig\to\Sig\cup\{\botc\}$. It induces a word homomorphism by
+\[
+ f(a,p)=
+ \begin{cases}
+ \eps,&f(a)=\botc,\\
+ (f(a),p),&f(a)\in\Sig.
+ \end{cases}
+\]
+Thus $f(S\cat T)=f(S)\cat f(T)$. Erasure is absorbing under composition:
+$g(\botc)=\botc$. Deleted payloads never reappear in the resulting version;
+an earlier persistent version remains available separately.
+
+For $A\subseteq\Sig$, the \emph{stable projection} $\proj A(S)$ keeps exactly
+the records whose category lies in $A$, preserving their categories, payloads,
+and order. Projection is not a set operation on records: repeated occurrences
+are retained with their multiplicity. Define
+\[
+ f^{-1}(A)=\{a\in\Sig:f(a)\in A\};
+ \qquad \dom f=f^{-1}(\Sig).
+\]
+The erased value is never a member of $A$.
+
+\begin{definition}[Admissible projection system]
+A family $\Fam\subseteq 2^\Sig$ contains $\varnothing$ and $\Sig$. An erasing
+map $f$ is admissible for $\Fam$ if $f^{-1}(A)\in\Fam$ for every $A\in\Fam$.
+Write $r=\len\Fam$.
+\end{definition}
+
+The admissible maps automatically contain the identity and are closed under
+composition, because
+$(g\circ f)^{-1}(A)=f^{-1}(g^{-1}(A))$. A request for an inadmissible map is
+rejected before constructing a new sequence. Simply having $A\in\Fam$ does
+not, for an arbitrary family, make filtering to $A$ admissible: the required
+intersections with all other members must also belong to the family.
+
+\paragraph{Machine model.}
+We count word operations with word size sufficient for every represented
+length, address, and $q$-bit subset mask in the workload. Integer counters,
+bit operations, and payload-reference copies cost one word operation.
+Map tables and histograms occupy $q$ words. A sorted family table supports
+deterministic membership lookup in $\OO(\log r)\subseteq\OO(q)$ time;
+the full family uses its subset mask directly as an array index.
+If lengths grow beyond a machine word, arithmetic bit complexity must be
+charged in addition. Self-concatenation can grow logical lengths
+exponentially, so this assumption matters.
+
+All payloads are treated as immutable. A noncommutative payload monoid can
+be added if its leaf measure is independent of category and its combination
+is constant cost. A category-dependent aggregate needs a separately proved
+action on that aggregate; no such action is assumed for an arbitrary
+user-supplied function.
+
+\section{The representation and its invariant}
+\label{sec:representation}
+
+A Prism value is an immutable array of roots
+\[
+ E(S)=(T_A)_{A\in\Fam},\qquad
+ \operatorname{word}(T_A)=\proj A(S).
+ \tag{1}\label{eq:coherence}
+\]
+Each $T_A$ is an independently balanced sequence tree. The public sequence
+is $T_\Sig$. In particular, the full root has exactly $n$ leaves; a projection
+root has exactly $n_A=\len{\proj A(S)}$ leaves. Each internal node caches its
+height, leaf count, and category histogram. Each tree also permits a lazy,
+\emph{length-preserving} total category map.
+
+\begin{definition}[Coherence and compactness]
+An envelope is coherent if \eqref{eq:coherence} holds for one word $S$.
+It is compact if every projection tree consists only of the leaves of
+that projected word, with balanced height in its own leaf count. Pending
+label maps do not alter its topology or its leaf count.
+\end{definition}
+
+The compactness condition is stronger than attaching a visibility bit to
+a tree for a longer historical source. That alternative may have a small
+visible count while keeping a long navigation path. Prism's projection
+root has no such invisible descendants. The root array is eager, but its
+subtrees and immutable payloads are shared across roots and versions.
+
+For $q=3$ the full family contains eight roots. If
+\[
+ S=(0,u)\,(1,v)\,(2,w)\,(0,x)\,(1,y),
+\]
+then $T_{\{0,2\}}$ already represents $(0,u)(2,w)(0,x)$. Deleting class 1
+selects this root for the new full sequence. Other new roots are selected
+at the same time so that the result remains closed under future operations.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex,
+ box/.style={draw=prismblue,rounded corners,fill=prismgray,align=center,minimum height=12mm,text width=61mm}]
+\node[box] (old) {$T_{\{0,2\}}$ already stores\\$(0,u)\ (2,w)\ (0,x)$};
+\node[box,right=13mm of old] (new) {$T'_{\Sig}$ after erasing class $1$\\$(0,u)\ (2,w)\ (0,x)$};
+\draw[->,thick,prismteal] (old) -- node[above]{reuse} (new);
+\node[below=8mm of old,align=center,text width=61mm] {Balanced for three records before\\the operation begins.};
+\node[below=8mm of new,align=center,text width=61mm] {Split at current position $2$:\\$(0,u)(2,w)\ \mid\ (0,x)$.};
+\end{tikzpicture}
+\caption{Filtering reuses a compact projection. It does not retain a larger
+tree and ask future searches to skip erased records. All root-table entries
+are reselected, not just the public full root.}
+\label{fig:idea}
+\end{figure}
+
+\section{Bulk transformation by inverse-image routing}
+\label{sec:routing}
+
+\begin{lemma}[Projection--transformation identity]
+\label{lem:routing}
+Let $f$ be an erasing relabeling and $A\subseteq\Sig$. Let
+$\widetilde f:\Sig\to\Sig$ agree with $f$ wherever $f$ is not erased.
+Then
+\[
+ \proj A(f(S))=\widetilde f\bigl(\proj{f^{-1}(A)}(S)\bigr).
+ \tag{2}\label{eq:route}
+\]
+\end{lemma}
+\begin{proof}
+A record $(a,p)$ occurs on the left exactly when $f(a)\in A$. This is
+equivalent to $a\in f^{-1}(A)$, the membership test on the right. For such
+a record, $f(a)\ne\botc$, so the right-hand total map gives the same label
+$f(a)$ and the same payload $p$. Both sides preserve the input order.
+This argument applies separately to each occurrence, including duplicates.
+\end{proof}
+
+The totalization is essential. Applying an erasing map directly as a lazy
+AVL tag would invalidate the leaf-count and balance interpretation. Instead,
+we choose a tree whose leaves are all survivors and then apply a total map.
+For convenience, take $\widetilde f(a)=a$ when $f(a)=\botc$. This choice
+also makes the totalization of a pure erasure the identity.
+
+\begin{lstlisting}[caption={Bulk erasing relabeling, at the root-table level.}]
+transform(E, f):
+    for A in family:                         # validate first
+        source[A] = family.index(preimage(f, A))
+    g[a] = a if f[a] is ERASE else f[a]
+    for A in family:
+        new_root[A] = act(g, E.root[source[A]])
+    return Envelope(family, new_root)
+\end{lstlisting}
+
+\begin{theorem}[Eager bulk transformation]
+\label{thm:transform}
+If $E(S)$ is compact and coherent and $f$ is admissible, the algorithm
+returns a compact coherent envelope for $f(S)$. It takes $\OO(qr)$ time
+and allocates $\OO(qr)$ words, independently of $\len S$ and the number
+of erased records. It does not inspect a payload or descend a tree.
+\end{theorem}
+\begin{proof}
+There are $r$ preimages, each computable in $\OO(q)$ time from the table of
+$f$. Family lookup costs at most $\OO(q)$ per mask. Applying a total map
+to one root costs $\OO(q)$ by Section~\ref{sec:avl}. Correctness follows from
+Lemma~\ref{lem:routing} entry by entry. A total map preserves topology and leaf
+count; the selected root was already balanced in exactly the required
+survivor count. The new array refers only to these selected roots and their
+descendants, never to the previous array as a parent object.
+\end{proof}
+
+\begin{corollary}[Pure filtering in the full family]
+\label{cor:pure}
+For $\Fam=2^\Sig$, keeping categories in a mask $D$ takes $\OO(r)$ time and
+$\OO(r)$ new pointer words. No tree nodes or histograms need be changed:
+\[
+ T'_A=T_{A\cap D}.
+\]
+\end{corollary}
+\begin{proof}
+The preimage of $A$ under the identity-on-$D$ erasing map is $A\cap D$.
+The full family is indexed directly by bit masks, and intersection is a
+word operation. The totalization is the identity.
+\end{proof}
+
+\paragraph{Composing transformations.}
+Lazy total tags are normalized by table composition at their existing root.
+The implementation copies that root's fields and points directly to its
+children; it never places a new map-wrapper node around an old root.
+Consequently, a history of $t$ global changes does not create a length-$t$
+chain through which later queries must pass. Noninjective relabelings are
+permitted. If categories merge, future filtering sees the merged categories;
+it does not retain a hidden ability to distinguish their former labels.
+
+\section{Concatenation and splitting in current coordinates}
+\label{sec:split}
+
+\begin{lemma}[Catenation coherence]
+\label{lem:cat}
+For envelopes using the same category schema and projection family,
+\[
+ T'_A=\operatorname{join}(T_A(S),T_A(T))
+\]
+is a compact coherent envelope for $S\cat T$.
+\end{lemma}
+\begin{proof}
+Stable projection commutes with concatenation:
+$\proj A(S\cat T)=\proj A(S)\cat\proj A(T)$. Each backend join returns a
+balanced tree for that exact word. Sharing the same input root twice is
+legal; the two occurrences in the logical result are counted separately.
+\end{proof}
+
+Splitting must preserve the same cross-projection coherence. Splitting every
+root at the original number $k$ is incorrect: different projections may
+have deleted different numbers of records before that position.
+
+\begin{lemma}[Prefix-rank translation]
+\label{lem:rank}
+Let $S=L\cat R$ with $\len L=k$, and let
+$c_a=\#\{i<k:a_i=a\}$. Then, for every $A\subseteq\Sig$,
+\[
+ k_A=\sum_{a\in A}c_a=\len{\proj A(L)},
+ \quad
+ \proj A(S)[0:k_A]=\proj A(L),
+ \quad
+ \proj A(S)[k_A:]=\proj A(R).
+ \tag{3}\label{eq:split}
+\]
+\end{lemma}
+\begin{proof}
+All surviving occurrences from $L$ precede all surviving occurrences from
+$R$. Their number is the sum of the prefix counts in $A$. This identifies
+the boundary exactly, including when $k_A=0$ or the entire projected length.
+\end{proof}
+
+\begin{lstlisting}[caption={A split produces two complete coherent envelopes.}]
+split(E, k):
+    left_full, right_full = tree_split(E.root[ALL], k)
+    c = histogram(left_full)
+    left[ALL], right[ALL] = left_full, right_full
+    for A in family except ALL:
+        k_A = sum(c[a] for a in A)
+        left[A], right[A] = tree_split(E.root[A], k_A)
+    return Envelope(family, left), Envelope(family, right)
+\end{lstlisting}
+
+\begin{theorem}[Current-coordinate split]
+\label{thm:split}
+Given a compact coherent envelope for a current word of length $n$, splitting
+at $k$ returns compact coherent envelopes for $S[0:k]$ and $S[k:n]$ in
+$\OO(qr\log(n+2))$ time and new words using the strict AVL backend. The
+bound contains no historical length or transformation-history parameter.
+\end{theorem}
+\begin{proof}
+The full-root split obtains the current prefix histogram. Every other rank
+is computed in $\OO(q)$ time, and Lemma~\ref{lem:rank} proves the semantics of
+each resulting root. Every input projection length is at most $n$, so
+Lemma~\ref{lem:avl-split} bounds each backend split by $\OO(q\log(n+2))$.
+There are $r$ roots. Returned trees are individually balanced and contain
+exactly their respective projected records. Nothing in this process
+navigates an earlier sequence version.
+\end{proof}
+
+\paragraph{Local changes and range transformations.}
+Point insertion, deletion, and replacement are expressible with a constant
+number of coherent splits and joins and a singleton envelope. To transform
+$S[l:u]$, first split at $l$, split the suffix at $u-l$, transform the middle
+envelope, and concatenate the three pieces. The interval is interpreted
+before transformation. Its output may shrink; the final suffix starts at
+its new current position. The resulting cost is
+$\OO(qr\log(n+2))$, independent of how many records within the interval
+are erased. Iterating over the output still costs at least its output size.
+
+\paragraph{Example.}
+Starting with
+$(0,u)(1,v)(2,w)(0,x)(1,y)$, erase class 1 and relabel class 2 to 0. The
+new word is $(0,u)(0,w)(0,x)$. A split at current position 2 has prefix
+histogram $(2,0,0)$. Every projection containing category 0 splits at 2;
+every other projection splits at 0. A subsequent insertion of $(1,z)$ is
+a fresh visible record. It is not subjected to an old erasing policy.
+
+\section{A strict acted AVL backend}
+\label{sec:avl}
+
+We give a standalone backend so that the main claims do not depend on
+a persistence-sensitive amortized finger-tree extension. Empty trees have
+height 0; a leaf has height 1. An internal node has two nonempty children,
+height $1+\max(h_L,h_R)$, and $|h_L-h_R|\le 1$.
+
+Each node stores length, height, a $q$-entry histogram, and a pending total
+category-map table. A leaf stores one payload reference and its category.
+The prototype additionally supports a lazy reversal bit. Both category
+maps and reversal preserve lengths and heights.
+
+\paragraph{Tag action.}
+For a total map $g$, histogram transformation is the pushforward
+\[
+ (g_*c)_b=\sum_{a:g(a)=b}c_a.
+ \tag{4}\label{eq:hist}
+\]
+At an internal node with existing pending tag $t$, applying $g$ replaces
+the tag by $g\circ t$ and the effective histogram by $g_*c$, both in
+$\OO(q)$ time. Child pointers remain the same. A leaf retains its base record
+and a normalized pending map; observation applies the map to the base label.
+When a structural operation needs a node's children,
+it distributes the tag to the two child roots before examining or
+rebuilding them. This makes insertion under a noninjective map safe: the
+new element is never accidentally transformed by an old tag.
+
+All structural updates path-copy; existing nodes and tag tuples are immutable.
+Two branches can transform the same root differently without interference.
+Reversal commutes with a pointwise category map, so its bit can be propagated
+independently by swapping child order and reversing the children when needed.
+No action forces a recursive computation because this backend has no
+structural suspensions.
+
+\begin{lemma}[Height and acted join]
+\label{lem:avl-join}
+An AVL rope with $n$ leaves has height $\OO(\log(n+2))$.
+Two nonempty roots of heights $h_1,h_2$ can be joined persistently in
+$\OO(q(1+|h_1-h_2|))$ time and new words. If a root is empty the nonempty
+root is reused. The result height is at most $1+\max(h_1,h_2)$ and at least
+$\max(h_1,h_2)$.
+\end{lemma}
+\begin{proof}
+The minimum leaf count at height $h$ satisfies the Fibonacci lower bound
+$N(h)\ge N(h-1)+N(h-2)$, proving logarithmic height. If the input heights
+differ by at most one, one parent suffices. Otherwise descend the inner
+spine of the taller tree until the heights are compatible, join there,
+and rebalance while returning. Height decreases by one or two per descent;
+there are $\OO(1+|h_1-h_2|)$ touched levels. Each level pushes at most a
+constant number of tags, creates a constant number of nodes, and performs
+at most a constant number of AVL rotations, with $\OO(q)$ cached-summary
+work. The usual single- and double-rotation cases preserve order and the
+stated height interval. Path copying leaves all inputs valid.
+\end{proof}
+
+\begin{lemma}[Acted AVL split]
+\label{lem:avl-split}
+Splitting a root at any current rank costs $\OO(q\log(n+2))$ time and new
+words, and neither output height exceeds the input height.
+\end{lemma}
+\begin{proof}
+Descend the rank path using cached left-subtree lengths, pushing tags only
+at visited nodes. At a return step, join the partial answer on that side
+with the untouched sibling. Correctness follows by induction on the path.
+The same induction and the join height bound show that each partial output
+has height at most the corresponding original subtree.
+
+For the time bound, consider the accumulating prefix; the suffix is symmetric.
+At any join, let $b$ be the current prefix height and $s$ the sibling height.
+The AVL invariant and the preceding height bound give $b\le s+1$.
+If $s>b$, the work proportional to $s-b$ is charged to the increase in
+the accumulator height, which reaches at least $s$. If $b>s$, their
+difference is at most one. Accumulator height never decreases, so the sum
+of positive height increases telescopes to at most the original height.
+The constant charge for each visited level is logarithmic too. Multiplying
+by the $\OO(q)$ tag and histogram cost proves the claim; there is no
+extra logarithmic factor from composing joins.
+\end{proof}
+
+\paragraph{Indexing without composing whole tables.}
+Index navigation depends only on subtree lengths and reversal bits. Store
+the category-map tables encountered on the root-to-leaf path, then apply
+them from the leaf toward the root to the one returned category. Each
+application is a single table lookup. Thus indexing takes
+$\OO(\log(n+2))$ time and auxiliary stack words, not $q$ times that bound.
+No tree nodes are allocated. Iteration may compose tables once per visited
+internal node; this gives $\OO(q(n+1))$ time and a traversal stack. These
+are separate algorithms with different reasons for their bounds.
+
+\begin{theorem}[Prism--AVL complexity]
+\label{thm:main}
+For an admissible system with $q$ categories and $r$ projections, a compact
+coherent Prism value admits the bounds in Table~\ref{tab:bounds}. More precisely,
+concatenation costs
+\[
+ \OO\!\left(q\sum_{A\in\Fam}
+     (1+|\height(T_A(S))-\height(T_A(T))|)\right),
+ \tag{5}\label{eq:joincost}
+\]
+where empty-root joins can be omitted except for their table entry. One
+current version has $\OO(qr(n+1))$ reachable structural words. These
+guarantees hold under arbitrary persistent branching and self-concatenation.
+\end{theorem}
+\begin{proof}
+Combine Theorems~\ref{thm:transform} and~\ref{thm:split},
+Lemmas~\ref{lem:cat} and~\ref{lem:avl-join}, and the local
+edit constructions. The full-root length is cached. Indexing uses the
+procedure above. The coarse concat bound follows from logarithmic height.
+For space, each projected word has at most $n$ leaves, fewer than $n$
+internal nodes, and $\OO(q)$ metadata per node. Sum over $r$ roots and add
+the root array. Sharing reduces this upper bound. Immutability makes these
+per-operation bounds independent of a version's number of descendants;
+there is no ephemeral potential being spent repeatedly by different branches.
+\end{proof}
+
+\paragraph{Equal-height catenation.}
+If each nonempty corresponding height pair differs by at most one,
+\eqref{eq:joincost} is $\OO(qr)$. Self-concatenation is one example. The
+data structure remains an ordinary indexed sequence after this operation;
+it does not add a repetition wrapper with an accumulating navigation depth.
+This is a useful consequence of the backend choice, but is known AVL
+behavior and is not the proposed novelty.
+
+\section{No hidden history, and what space does mean}
+\label{sec:space}
+
+\begin{theorem}[Current-length and reachability guarantee]
+\label{thm:ghost}
+After any sequence of admitted operations, every projection root is balanced
+in its current output length. If $f$ deletes records, the envelope for
+$f(S)$ has no structural reference to a deleted payload solely because it
+was in $S$, and no reference to the old envelope array. Retaining $S$ as a
+separate version retains its data, as persistence requires.
+\end{theorem}
+\begin{proof}
+Use induction over the operation graph. Construction explicitly builds
+exact projected words. Join and split preserve exact words and balance.
+For transformation, each new root is a shape-preserving relabeling of
+$T_{f^{-1}(A)}$. Every leaf in that source has a nonerased image. Copying
+a tagged root uses its child pointers, not a parent pointer to the source
+root or the source envelope. Category-map tables contain only categories,
+and histograms contain only counts. Therefore neither metadata nor child
+reachability reintroduces a deleted occurrence. Apply the same argument to
+every new root. The height claim follows from the AVL invariant for the
+actual leaves. If a surviving payload reference itself points to other
+objects, that application-level reachability is outside the structural claim.
+\end{proof}
+
+This property would fail for a superficially cheaper handle containing
+``old envelope plus new predicate.'' The selected full root might be compact,
+but the handle would retain every unused old projection and every deleted
+payload they reference. Prism eagerly rebuilds the root table to avoid that
+retention. Conversely, the reachable-space bound does not bound all allocated
+history when a caller deliberately retains many old versions.
+
+\paragraph{Reclamation is a separate cost.}
+Deleting the last references to many nodes may trigger linear work in an
+eager reference-counting runtime. The $\OO(qr)$ update bound is for logical
+construction and allocation under traced or deferred reclamation, or when
+the input version is retained. It is not a constant-time guarantee for
+synchronously destroying all unreachable nodes. The Python experiments
+retain the source across the measured operation and report this convention.
+Payload destructors and tracing an entire heap are likewise outside the
+operation count. This distinction is essential for an honest bulk-deletion
+claim.
+
+\section{Compiling a small family of projections}
+\label{sec:policies}
+
+The full power set is appropriate only for a small category alphabet. Often
+the application needs a restricted family of transformations. The inverse-
+image condition gives a systematic way to exploit that restriction.
+
+\begin{theorem}[Minimal family from generators]
+\label{thm:compiler}
+Let $G$ be a finite collection of partial category maps, and let $\Pol$ be
+the monoid they generate, including identity. The smallest family containing
+$\varnothing,\Sig$ and closed under preimages of all maps in $G$ is
+\[
+ \Fam_{\min}=\{\dom h:h\in\Pol\}\cup\{\varnothing\}.
+ \tag{6}\label{eq:minimum}
+\]
+It can be computed by repeatedly adding generator preimages of the masks
+already discovered. At most $2^q$ masks are discovered.
+\end{theorem}
+\begin{proof}
+Every required family contains $h^{-1}(\Sig)=\dom h$ for every composition
+$h$, by induction over its generators. Hence it contains the right side of
+\eqref{eq:minimum}. Conversely,
+$g^{-1}(\dom h)=\dom(h\circ g)$, and $g^{-1}(\varnothing)=\varnothing$,
+so that right side is closed. The queue algorithm computes precisely the
+least fixed point of these operations on a finite set of masks.
+\end{proof}
+
+Computing one generator preimage costs $\OO(q)$. With deterministic
+balanced-set membership costing $\OO(\log r)\le\OO(q)$, the compiler takes
+$\OO(r+|G|qr)$ time and $\OO(r+|G|q)$ working words, apart from output indexes.
+The reference compiler uses Python integer sets during this one-time
+construction; its set-membership cost is expected rather than the
+deterministic balanced-set bound. Runtime sequence operations use the
+fixed sorted family and do not rely on that expected-time step.
+
+\begin{table}[ht]
+\centering\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}Y@{}}
+\toprule
+Family & Roots $r$ & Allowed maps and representative uses \\
+\midrule
+All subsets & $2^q$ & Arbitrary erasing relabelings: remove chosen categories, merge, or permute. \\
+Suffixes and empty & $q+1$ & Nondecreasing maps in $\botc<0<\cdots<q-1$: drop low levels or merge adjacent levels. \\
+Intervals and empty & $1+q(q+1)/2$ & Interval survivor domain and monotone or antitone map there: keep a category band or reverse class order. \\
+Generated family & $r\le 2^q$ & Preimages remain in the compiled family: application-specific finite policy commands. \\
+\bottomrule
+\end{tabularx}
+\caption{Category order is an order on labels, not a requirement that the
+sequence be sorted. Each projection preserves arbitrary sequence order.}
+\label{tab:families}
+\end{table}
+
+\paragraph{Suffix policies.}
+Let $\Fam=\{\varnothing,\{a,a+1,\ldots,q-1\}:0\le a<q\}$. A map
+nondecreasing in the extended order $\botc<0<\cdots<q-1$ has suffix
+preimages for all suffixes, so is admissible. This includes erasing any
+initial block of categories and merging neighboring priority levels.
+The sequence itself may alternate category values arbitrarily.
+
+\paragraph{Interval policies.}
+Let $\Fam$ contain all nonempty intervals of the ordered alphabet and the
+empty set. Suppose the nonerased domain of $f$ is an interval and $f$ is
+nondecreasing or nonincreasing on that domain. The inverse image of an
+interval is an interval (possibly empty), so $f$ is admissible. This class
+of maps is closed under composition: the domain of a composition is the
+preimage of an interval intersected with an interval, and the composition
+of monotone or antitone maps is again monotone or antitone on that domain.
+The resulting storage factor is polynomial rather than exponential in $q$.
+
+\begin{proposition}[Why unrestricted policies require every mask here]
+\label{prop:exponential}
+Within this one-root-per-projection, inverse-image-routing architecture,
+admitting every erasing relabeling forces $\Fam=2^\Sig$.
+\end{proposition}
+\begin{proof}
+For any $D\subseteq\Sig$, let $e_D$ be identity on $D$ and erasing elsewhere.
+Since $\Sig\in\Fam$, closure requires $D=e_D^{-1}(\Sig)\in\Fam$.
+\end{proof}
+
+This is a minimality theorem for the proposed architecture. It is not an
+exponential-space lower bound for every data structure solving the same
+problem. A different representation might trade more query work for fewer
+views. For the full family, the exact sum of projected leaf counts is
+$2^{q-1}n$, since each occurrence belongs to half of the subsets; the
+$q$-word metadata at tree nodes still contributes its explicit factor.
+
+\section{A backend-lifting theorem and its boundary}
+\label{sec:backend}
+
+The algebra is independent of AVL balancing. Suppose a backend supports
+immutable sequence roots with length, category histogram, total relabel
+actions, join, split, and rank lookup. Suppose its guarantees hold for
+arbitrary branching and confluent histories \emph{including} total relabel
+actions and repeated reuse of the same root.
+
+\begin{theorem}[Projection-family lifting]
+\label{thm:lifting}
+Such a backend can be lifted to Prism with at most $r$ backend calls per
+join or split, one full-root query for a public lookup, $\OO(qr)$ overhead
+for split-rank translation, and $r$ root actions for an erasing relabeling.
+Its persistence guarantees transfer to the lifted operation graph.
+\end{theorem}
+\begin{proof}
+The representation invariants and the three identities in
+Lemmas~\ref{lem:routing}, \ref{lem:cat}, and~\ref{lem:rank} prove correctness. A lifted operation
+expands into the indicated finite backend operations, including calls
+sharing inputs or combining branches. The backend's assumed guarantee
+already covers this graph. Summing it over the expanded sequence of calls
+gives the lifted bound; no independent ephemeral amortization argument is
+inserted at the outer layer.
+\end{proof}
+
+For a compatible acted finger-tree backend with $\OO(q)$ summary/action
+cost, the conditional bounds become $\OO(qr)$ amortized end updates,
+$\OO(qr\log(\min(n,m)+2))$ amortized concatenation, and
+$\OO(qr\log(\min(k,n-k)+2))$ splitting. For the latter, every projected
+left piece has length at most $k$ and every projected right piece has
+length at most $n-k$, so the same smaller-piece upper bound applies.
+
+The APFT proposal in ProveIt is a candidate backend~\cite{apft}. Its
+persistence-sensitive guarantees are not re-established by this paper, and
+the supplied prototype is the strict AVL implementation. In particular,
+the experiments below do not verify a finger-tree amortization theorem.
+Hinze and Paterson's own correction illustrates why casually forcing a
+recursive measured spine invalidates that analysis~\cite{hinze2006}.
+The strict AVL main theorem is independent of this optional instantiation.
+
+\section{Implementation and validation}
+\label{sec:validation}
+
+The archive provides dependency-free Python source, an independent
+differential test suite, a reproducible structural scaling experiment,
+raw JSON/CSV results, the paper source, and build instructions. The runtime
+representation uses frozen nodes and immutable tuples. A mutable statistics
+object is optional instrumentation and is not part of a sequence value.
+The implemented annotations are length and category histograms. Generic
+payload-monoid annotations, including forward and backward aggregates for
+noncommutative summaries under reversal, are theoretical extensions and
+are not claimed as implemented or tested features.
+
+\paragraph{What is exercised.}
+The validation checks every maintained projection against a flat reference
+word, not just the public sequence. This detects cross-projection errors
+that may remain invisible until a later filter. It also checks effective
+histograms, AVL heights, actual survivor counts, and persistence after
+branching, self-concatenation, and divergent transformations.
+
+\input{validation_results.tex}
+
+\paragraph{Structural scaling.}
+The experiment fixes the category policy and grows the sequence length.
+It measures projection routes, action applications, node allocations,
+tree visits, and record reads. It deliberately avoids treating a wall-clock
+speedup as a proof of an asymptotic bound. A flat stable filter is included
+as an explicit scan baseline, not labeled as a benchmark of the entire
+Durable7 library or of an optimized finger-tree implementation.
+
+\input{scaling_results.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{scaling_plot.pdf}
+\caption{Operation-count scaling from the supplied experiment. The two
+panels display the event categories they actually measure; they are not
+execution-time ratios. Root routing remains fixed for a fixed policy
+family, while the explicit scan examines every input record.}
+\label{fig:scaling}
+\end{figure}
+
+\paragraph{What validation does not establish.}
+These are executable finite checks and structural measurements. They do
+not constitute a machine-checked proof of the asymptotic theorems, a
+production port across Durable7's languages, or a proof of novelty. No
+formal proof checker is claimed. The mathematical guarantees are established
+by the invariants and proofs above, with the stated machine and reclamation
+model. Practical performance, especially allocation and cache behavior,
+still requires workload-specific evaluation.
+
+\section{Where the tradeoff can be useful}
+\label{sec:applications}
+
+\paragraph{Token and syntax pipelines.}
+A small stable set of token classes often coexists with arbitrarily large
+payloads. Different compilation or display stages may retain different
+classes, then perform positional edits and concatenate fragments. The full
+family offers arbitrary class policies when $q$ is genuinely small. It
+does not provide constant-time filtering by an arbitrary newly supplied
+predicate on payload contents; such a predicate would need a maintained
+category classification or a scan.
+
+\paragraph{Priority- or visibility-tiered records.}
+A sequence of event records can carry a small ordered level. Suffix policies
+remove low levels, and interval policies select a band. These variants
+require only $q+1$ or $1+q(q+1)/2$ projections. The order of events need not
+follow the level order. A filtered result can immediately be split at a
+current event rank or concatenated with an independently built filtered
+stream under the same schema.
+
+\paragraph{Branching document views.}
+Comments, formatting markers, annotations, and substantive content can be
+separate categories. Persistent branches preserve the original view while
+producing compact editable subsequences. Class changes are table-driven;
+a map can merge classes as well as erase them. An application should choose
+the policy generators before building the index and use the smallest
+compiled family that supports its commands.
+
+\paragraph{When an ordinary finger tree is preferable.}
+If the workload is dominated by end pushes and pops, the implemented AVL
+Prism incurs a logarithmic cost that a finger tree avoids amortized. If the
+number of categories is large, unrestricted projections are unsuitable.
+If filters are rare, scanning may be cheaper overall than maintaining many
+views during every update. If the desired predicate changes based on
+arbitrary payload computation, the finite-policy assumption is absent.
+The proposal is therefore a specialized sequence index with a clear
+operation-level improvement, not a replacement for every sequence library.
+
+\section{Further questions}
+
+The main unresolved engineering question is how much of the projection
+redundancy can be shared without sacrificing current-length navigation.
+The explicit family is deliberately simple enough to prove and audit.
+More compact layouts, chunked leaves, or partial materialization may improve
+practical memory, but each needs a new bound that does not hide deleted
+history in a view chain.
+
+A second direction is a fully verified acted finger-tree backend, followed
+by an instantiation of Theorem~\ref{thm:lifting}. A third is a formal development
+of the projection identities and coherence invariant; the finite algebra
+checks in the archive are useful development aids but not replacements for
+that proof. Finally, there may be a broader lower bound trading policy
+expressiveness, maintained space, and update/query time. The architectural
+minimality result of Proposition~\ref{prop:exponential} does not settle that question.
+
+\appendix
+\section{A worked noninjective example}
+
+Let $\Sig=\{0,1,2\}$ and
+$S=(0,u)(1,v)(2,w)(1,x)(0,y)$. Apply $f=(2,\botc,2)$, which deletes class 1
+and merges classes 0 and 2 into class 2. The output is
+$S'=(2,u)(2,w)(2,y)$. For any output mask $A$,
+\[
+ f^{-1}(A)=
+ \begin{cases}
+ \{0,2\},&2\in A,\\
+ \varnothing,&2\notin A.
+ \end{cases}
+\]
+Thus four output roots are tagged copies of the same compact old projection,
+and four are empty. No record from the erased class is represented. Apply
+$g=(0,1,0)$ next. The three records become class 0; the deleted records
+remain absent. The lazy tags compose as $g\circ\widetilde f$ on each
+selected subtree. A new insertion of $(1,z)$ appears as class 1, because
+join exposes and distributes the old root tag before adding a new leaf.
+
+Now split $S'$ after two records. The prefix histogram is $(0,0,2)$.
+Every mask containing 2 splits its root after two leaves; all other roots
+split at zero. The left and right results can independently undergo any
+future admissible map, including different maps on the two branches.
+
+\section{Reproducibility and artifact boundaries}
+
+Run the test and experiment commands in the archive's \code{README.md}.
+They use only the Python standard library; the optional plot generator
+requires Matplotlib. The paper builds with \code{pdflatex} or
+\code{latexmk}. Generated result tables are included, so the supplied PDF
+can be reproduced without rerunning the experiments.
+
+\code{SOURCE\_AUDIT.md} records immutable repository revisions and the exact
+source paths reviewed. \code{CLAIMS.md} distinguishes the proved AVL bounds,
+the optional backend theorem, the supported operation model, and exclusions.
+The reference implementation is original code for this archive; inspected
+third-party repository code is not silently incorporated. The archive
+contains no claimed production integration or unrequested remote repository
+changes.
+
+\begin{thebibliography}{99}
+\small\raggedright
+\bibitem{hinze2006}
+R.~Hinze and R.~Paterson.
+Finger trees: a simple general-purpose data structure.
+\emph{Journal of Functional Programming} 16(2), 197--217, 2006.
+\href{https://doi.org/10.1017/S0956796805005769}{doi:10.1017/S0956796805005769}.
+Author page and correction:
+\url{https://www.staff.city.ac.uk/~ross/papers/FingerTree.html}.
+
+\bibitem{containers}
+The Haskell \code{containers} maintainers.
+\emph{Data.Sequence}, version 0.8, implementation and complexity documentation.
+\url{https://hackage-content.haskell.org/package/containers-0.8/docs/Data-Sequence.html}.
+Accessed December 3, 2026.
+
+\bibitem{kaplan1999}
+H.~Kaplan and R.~E.~Tarjan.
+Purely functional, real-time deques with catenation.
+\emph{Journal of the ACM} 46(5), 577--603, 1999.
+\url{https://doi.org/10.1145/324133.324139}.
+
+\bibitem{viennot2026}
+J.~Viennot, A.~Wendling, A.~Gu\'eneau, and F.~Pottier.
+Verified purely functional catenable real-time deques.
+\emph{Logical Methods in Computer Science} 22(4), article 16, 2026.
+\url{https://cambium.inria.fr/~fpottier/publis/viennot-wendling-gueneau-pottier-verified-catenable-deques.pdf}.
+
+\bibitem{brodal2006}
+G.~S.~Brodal, C.~Makris, and K.~Tsichlas.
+Purely functional worst case constant time catenable sorted lists.
+In \emph{ESA 2006}, LNCS 4168, 172--183.
+\url{https://cs.au.dk/~gerth/papers/esa06trees.pdf}.
+
+\bibitem{ropes}
+H.-J.~Boehm, R.~Atkinson, and M.~Plass.
+Ropes: an alternative to strings.
+\emph{Software: Practice and Experience} 25(12), 1315--1330, 1995.
+\url{https://doi.org/10.1002/spe.4380251203}.
+
+\bibitem{rrb}
+P.~Bagwell and T.~Rompf.
+RRB-Trees: efficient immutable vectors.
+EPFL technical report, 2011.
+\url{https://infoscience.epfl.ch/record/169879/files/RMTrees.pdf}.
+
+\bibitem{sek2026}
+A.~Chargu\'eraud and F.~Pottier.
+A catenable, splittable, transient sequence data structure.
+\emph{Proceedings of the ACM on Programming Languages} 10, ICFP, article 308, 2026.
+\href{https://doi.org/10.1145/3828706}{doi:10.1145/3828706}.
+\url{https://cambium.inria.fr/~fpottier/publis/chargueraud-pottier-sek.pdf}.
+
+\bibitem{dynamicstrings}
+P.~Gawrychowski, A.~Karczmarz, T.~Kociumaka, J.~\L{}\k{a}cki, and P.~Sankowski.
+Optimal dynamic strings.
+In \emph{SODA 2018}, 1509--1528.
+\url{https://arxiv.org/abs/1511.02612}.
+
+\bibitem{durable7}
+V.~Reshetnikov et al. \emph{Durable7}.
+Repository snapshot \code{6ca5902dba08}.
+\href{https://github.com/VladimirReshetnikov/Durable7/tree/6ca5902dba08d1b8eab5892274f8fcdf875ca73c}{Immutable repository source}.
+
+\bibitem{proveit}
+V.~Reshetnikov et al. \emph{ProveIt: data-structure designs}.
+Snapshot \code{9037d5e2053b}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/9037d5e2053b5c5bdd513cf559944b01fa79e938/docs/design}{Immutable design collection}.
+
+\bibitem{contextual}
+Durable7. \emph{Contextual Rank Sequence}, proposal dated July 25, 2026.
+At the Durable7 snapshot above.
+\href{https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/docs/proposals/contextual-rank-sequence-2026-07-25.md}{Immutable proposal source}.
+
+\bibitem{ancestral}
+Durable7. \emph{Bilateral Ancestral Deque}, proposal dated July 25, 2026.
+At the Durable7 snapshot above.
+\href{https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/docs/proposals/bilateral-ancestral-deque-2026-07-25.md}{Immutable proposal source}.
+
+\bibitem{apft}
+ProveIt. \emph{Acted Persistent Finger Tree}, design proposal.
+At the ProveIt snapshot above.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/9037d5e2053b5c5bdd513cf559944b01fa79e938/docs/design/persistent-collections/acted_persistent_finger_tree/paper/apft_paper.tex}{Immutable paper source}.
+
+\bibitem{cdfr}
+ProveIt. \emph{Content-Defined Fingerprint Rope}, design proposal.
+At the ProveIt snapshot above.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/9037d5e2053b5c5bdd513cf559944b01fa79e938/docs/design/persistent-collections/content_defined_fingerprint_rope/paper/cdfr_paper.tex}{Immutable paper source}.
+\end{thebibliography}
+\end{document}

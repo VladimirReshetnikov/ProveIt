@@ -1,0 +1,72 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.86in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,tabularx,array,pdflscape}
+\usepackage{graphicx,xcolor,enumitem,fancyhdr,listings,float,needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy]{hyperref}
+\definecolor{navy}{RGB}{24,57,82}
+\definecolor{teal}{RGB}{0,110,113}
+\definecolor{pale}{RGB}{239,245,247}
+\definecolor{muted}{RGB}{80,91,99}
+\definecolor{rust}{RGB}{153,65,37}
+\hypersetup{pdftitle={Catenable Sequences in ProveIt: A Comparative Technical Review},pdfauthor={ChatGPT}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.8}
+\setlist{nosep,leftmargin=1.5em,topsep=5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}ProveIt catenable sequences: comparative review}
+\fancyhead[R]{\small\color{muted}4 December 2026}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\Oh}{\mathcal{O}}
+\newcommand{\Lof}[1]{\log(2+#1)}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\status}[1]{\textbf{\color{teal}#1}}
+\newcommand{\finding}[1]{\textbf{\color{rust}#1}}
+\newcommand{\src}[2]{\textit{Source locator:} \code{\detokenize{#1}}, #2.}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\hyphenation{Spine-Finger-Tree Fusion-Spine-Deque Frame-Deque Gauge-Chain Residual-Rope Direct-Sparse-Deque Cascade-Seq Seam-Deque}
+\newtheorem{observation}{Review observation}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,rulecolor=\color{pale},backgroundcolor=\color{pale},columns=fullflexible,keepspaces=true}
+\title{\vspace{-1.5em}\color{navy}\textbf{Catenable Sequences in ProveIt}\\[0.5em]\Large A comparative technical review of fourteen designs}
+\author{Technical review prepared with ChatGPT}
+\date{4 December 2026\\[0.4em]\small Repository snapshot: \texttt{00c5480c999bbb5b70268c22fdb9b98164a0710a}}
+\begin{document}
+\maketitle
+\begin{abstract}
+The reviewed directory contains fourteen persistent sequence designs with very different contracts. Some seek faster structural concatenation or indexing; others make a restricted bulk transformation constant time, exploit a low-fragmentation edit history, or maintain a specialized simulation query. Comparing their headline big-O bounds without these distinctions produces misleading conclusions. This review normalizes the interfaces, computational models, parameter dependence, persistence guarantees, and implementation status; examines the central algebraic and structural arguments; and reports rerun correctness suites and new targeted cost probes.
+
+The most persuasive results are scoped constructions whose representation explains a specific improvement: positional frames in FrameDeque, closed contextual actions in CascadeSeq, telescoping frame changes in GaugeChain, coherent projections in Prism, invertible residual routing in ResidualRope, ancestry intervals in SeamDeque, and spliced cost profiles in the Saturation Cost Tree. APFT is an attractive general-purpose synthesis but needs corrections to its read-allocation claims and careful treatment of cold evaluation. The spine/fusion family contains useful mechanisms, yet its proposed asymptotic frontier is not established by the supplied implementations. CDFR's fingerprint core is useful, but its probability statement and several query/update bounds require revision. DirectSparseDeque offers a credible static or stable-layout read-heavy tradeoff; arbitrary persistent resizing and its multilevel generalization need additional work. All conclusions distinguish observed code behavior, reviewed mathematical reasoning, and open proof obligations.
+\end{abstract}
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\newpage
+\input{sections/01_scope}
+\input{sections/02_structural}
+\input{sections/03_specialized}
+\input{sections/04_algebra}
+\input{sections/05_comparison}
+\input{sections/06_validation}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{plain}
+\bibliography{references}
+\appendix
+\input{sections/08_artifacts}
+\end{document}

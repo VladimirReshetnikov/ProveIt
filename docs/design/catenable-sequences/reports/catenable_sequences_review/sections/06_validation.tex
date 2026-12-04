@@ -1,0 +1,129 @@
+\section{Reproduced checks and review-specific evidence}
+\label{sec:validation}
+
+\subsection{Supplied correctness suites}
+
+All selected supplied Python correctness invocations completed successfully. The environment used Python 3.12.16. Table~\ref{tab:tests} records the scope, rather than collapsing unlike assertions into one impressive but uninformative total. Random operation counts, assertions, algebra cases, and checked nodes are different quantities. Exact commands and full output are included in the package.
+
+\begin{longtable}{@{}P{3.3cm}P{9.9cm}@{}}
+\caption{Rerun supplied checks. All rows passed.}\label{tab:tests}\\
+\toprule
+Package & Scope of the executed evidence \\
+\midrule\endfirsthead
+\toprule Package & Scope of the executed evidence \\
+\midrule\endhead
+APFT & 9,000 randomized branching operations over three algebras, plus predicate and fingerprint examples. \\
+SpineFingerTree & Supplied 2,000-step persistent fuzz function. The full timing benchmark was not rerun. \\
+FusionSpineDeque & 18,688 routing comparisons and 2,400 persistent fuzz steps; supplied height-scale output retained in the log. \\
+AFSD & 1,000 persistent fuzz steps plus fingerprint tests. \\
+LLFD & 1,000 persistent fuzz steps, a 5,000-element multi-height stress case, and hash/range-reversal checks. \\
+DSD & 1,000 persistent fuzz steps; 5,000-element fingerprint case, including 300 palindrome queries after 25 range reversals. \\
+CDFR & 2,000 randomized branching operations plus periodic and shifted-document checks. \\
+FrameDeque & 14 semantic groups including 2,400 persistent/confluent operations; 30,000 independent algebra checks; 9,600 finite-frame checks. \\
+CascadeSeq & 15 unit-test groups, including semilattice algebra, numerical policies, and branching/edit integration. \\
+GaugeChain & Seven independent groups; 432 algebra cases, 1,260 mutations, 6,808 retained-version checks, 35,463 range checks, and 600 whole actions. \\
+Prism & 12,000 retained-branch operations; exhaustive/algebra/space checks totaling 10,828,675 package-counted assertions. \\
+ResidualRope & 16,000 branch operations; finite-family certificate with 125 associativity triples and 50 local action/token cases; four-mode demonstration. \\
+Saturation & 56,876 exact profile-backend comparisons; 23,731 full simulations; 4,761 subranges; symbolic-cell, budget, and branching checks. \\
+SeamDeque & 337,572 integration assertions including 9,000 persistent and 3,500 endpoint-branch operations; separate 6,000-operation backbone suite. \\
+\bottomrule
+\end{longtable}
+
+Tests that write result files were run in temporary copies or given external output destinations, preserving the retrieved upstream result artifacts. Those upstream receipts remain separate from this review's logs. In particular, an upstream recorded benchmark is not presented as a rerun benchmark. GaugeChain's optional moment-extension test was inspected but not rerun. No original-paper figure generation or full cross-package timing campaign was performed.
+
+Cargo, GHC, and runghc were unavailable. The Rust and Haskell ports included for SpineFingerTree and AFSD were inspected but not compiled or executed. The AFSD materializing normalization pattern is also present in both ports, but this is source-inspection evidence, not a port execution result. No supplied Lean/Rocq development certifies the reviewed prototypes' complete algorithms or asymptotic bounds.
+
+\subsection{Cost probes that distinguish semantics from complexity}
+
+The new audit scripts instrument selected functions in memory and leave source files unchanged. They count actual constructors, materialized elements, router degrees, helper visits, or unpack calls. These are meaningful witnesses to specific costs; they are not interchangeable CPU-operation counts. The numerical tables and Figure~\ref{fig:audits} are generated from saved JSON results.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{2.0cm}P{4.3cm}Y@{}}
+\toprule
+Design & Reproducible workload & Observation and implication \\
+\midrule
+APFT & Warm operands, fresh concat, cold singleton read & 3 to 27 new tree nodes for operand lengths 8 to 8192; repeated warm read: zero. Refutes unconditional zero-allocation language. \\
+APFT & Repeated concat of $[0,1]$, then index 1 & 489 tree nodes at 256 blocks; recursion failure at 512 blocks under the default limit. Exposes cold dependency depth. \\
+SpineFT & Repeated push from one retained carry state & Every branch repeats 3 to 8 carry levels as chosen state depth grows. Shared-root semantics do not share this eager repair work. \\
+AFSD & Whole affine action followed by push & Exactly $n$ old elements materialized at each tested $n$. Refutes the implemented constant amortized pair cost. \\
+LLFD & Shared tower, midpoint-plus-one split & 18 to 3190 unpack calls over heights 3 to 29; sampled counts $4h^2-6h$. Reveals repeated boundary reconstruction. \\
+DSD & Split at $n/8$; reverse first eighth & Split rebuilds $n/8+\sqrt n$ elements in the aligned family; the range reversal can also rebuild a linear number despite unchanged total size. \\
+CDFR & First selfconcat after building $\texttt{a}^n$ & Exactly $n$ new entries in each power table. The claimed worst-case logarithmic concat is not implemented. \\
+CDFR & 64-character prefix versus longer random word & LCP helper visits grow from 57 to 14801; diff visits from 7 to 1572 with one hunk. Height alignment eagerly traverses the large tree. \\
+\bottomrule
+\end{tabularx}
+\caption{Review-specific probes and the particular claims they test. Full series are in the JSON/CSV artifacts.}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/audit_counts.pdf}
+\caption{Measured structural events in four targeted audits. Each panel has its own units and workload; absolute values should not be compared across panels. Lines connect observations rather than extrapolate performance. The LLFD inputs are compactly shared words, not expanded arrays of their logical length.}
+\label{fig:audits}
+\end{figure}
+
+\paragraph{What the probes prove and what they do not.}
+An explicit loop materializing all $n$ elements supplies an asymptotic explanation, and the counter confirms that the relevant path is reached by valid public operations. A finite curve alone would not prove an asymptotic bound. The same discipline applies in the favorable direction: passing millions of assertions does not establish a persistent amortization theorem or an expected running-time model.
+
+Fanout probes vary the configured $B$ to expose hidden loops. They are not claims that ordinary materialized test sizes instantiate every theoretical relation between $B$, word size, and $n$. Likewise, shared self-concatenation towers test representation and reconstruction depth, not cache behavior on exponentially many independent objects. The scripts validate selected returned lengths, measures, and values without expanding those towers.
+
+The APFT recursion failure is an implementation resource limit with default interpreter settings, not a proof that its mathematical semantics are inconsistent. Increasing the recursion limit can postpone that symptom but does not make cold allocation constant. The corrected solution should address evaluation dependencies or document a suitable resource contract.
+
+\subsection{Evidence quality varies independently of ambition}
+
+The best-scoped packages make it easy to check the relationship between theorem and code: they identify the implemented backend, retained parameter factors, unimplemented extensions, and explicit output/reclamation costs. That is a strength of FrameDeque, CascadeSeq, GaugeChain, Prism, ResidualRope, SeamDeque, and Saturation. Their claims are narrower than some synthesis papers, but are more actionable.
+
+Conversely, a passing randomized sequence test can coexist with a wrong amortized bound, because the test usually checks values and may rarely revisit an expensive retained version. A routing test can establish exact child selection while omitting the extraction loop from its complexity model. An equal-size benchmark can miss an unequal-height flattening path. A warmed query can hide all cold allocations. The audit scripts target these specific blind spots.
+
+\Needspace{40\baselineskip}
+\section{Recommendations and a concrete research agenda}
+\label{sec:recommendations}
+
+\subsection{Which design to investigate first}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{4.0cm}P{2.8cm}Y@{}}
+\toprule
+Required workload & First candidate & Condition that determines the choice \\
+\midrule
+General indexed sequence with end locality and uniform range actions & APFT & Correct cold allocation/stack contracts and complete the persistent cost argument. \\
+Concatenate numerical fragments, apply ramps, read moments, consume ends & FrameDeque & Arbitrary rank split/index is not required; fixed polynomial/frame parameters suffice. \\
+Repeated editable prefix/suffix transforms & CascadeSeq & The desired transformations fit a supported closed semilattice or graded numerical policy. \\
+Matrix transition products with positional changes of frame & GaugeChain & Restricted unitriangular polynomial frames are appropriate; no ordinary reversal is needed. \\
+Repeated category erasure and relabeling & Prism & Small alphabet or small inverse-image-closed policy family; projection storage is acceptable. \\
+Registered context-sensitive extraction with editable outputs & ResidualRope & A finite composition-closed nonexpanding family with permutation residuals exists. \\
+Long branching runs and modest cut/paste fragmentation & SeamDeque & Piece count stays small, and the actual ancestry/query and retention costs are acceptable. \\
+Repeated initial-state queries on edited scalar histories & Saturation Cost Tree & Positive clipped-affine dynamics and the supported cost model match the application. \\
+Read-mostly associative range queries on stable snapshots & DSD & Extra sparse-table space and expensive or restricted scale-changing edits are acceptable. \\
+Versioned text fingerprints and heuristic diffing & Revised CDFR & Repair probability, power metadata, and height-alignment paths; specify exact versus fingerprint semantics. \\
+Research on fast structural concat/index tradeoffs & Spine / Fusion / LLFD family & Treat the target bounds as a research program with explicit remaining invariants and implementation work. \\
+\bottomrule
+\end{tabularx}
+\caption{Workload-based recommendations. These are technical judgments from the review, not production-readiness certifications.}
+\end{table}
+
+\subsection{Corrections that should precede stronger claims}
+
+\textbf{First, align public contracts with actual methods and code paths.} Remove nonexistent SpineFingerTree reverse/split operations from implementation summaries or implement them. Qualify APFT's cold reads. Document DSD's global rebuild cost explicitly. In all fusion designs, make routing simulation and growing-fanout assumptions visible. Hash-based equality must name its probability model and any exact-verification fallback.
+
+\textbf{Second, repair the concrete repeated-work paths.} Share top routers and aggregate tables across view-only changes. Replace AFSD's flatten-and-rebuild normalization with structural tag propagation. Reconstruct an LLFD split from all ranked fragments in one coordinated pass. Carry polynomial base powers in a fingerprint summary instead of maintaining a dense table indexed by the largest represented length. Traverse mismatched CDFR heights lazily rather than flattening whole layers.
+
+\textbf{Third, prove costs over the actual persistent operation graph.} Endpoint repair, global resizing, and lazy query forcing need accounts that survive retained-root replay and self-concatenation. Linear-history amortization is not enough. The tests supplied here should become regression cases, but a regression suite remains evidence supporting a proof rather than its substitute.
+
+\textbf{Fourth, keep scoped improvements scoped.} The collection can make a persuasive case for useful new integrations without universal dominance, unproved lower-bound optimality, or unsupported ``Pareto frontier'' language. State the comparison baseline, the additional maintained metadata, and the omitted operations near the result itself.
+
+\subsection{Further research questions}
+
+\begin{enumerate}
+\item \textbf{A persistence-safe bootstrapped spine.} Can the doubly logarithmic concatenation idea be specified with an explicit scheduler, proved rank/search invariants, and endpoint costs valid over a version DAG? What split capability is needed before iterating the bootstrapping step?
+\item \textbf{A minimal contextual backend contract.} Which finite summaries allow a contextual transformation to coexist with lazy deletion and concatenation without forcing? FrameDeque's residual moments provide one positive example; noninvertible aggregates mark a boundary worth characterizing.
+\item \textbf{Efficient residual families.} Can a compiler recognize useful finite composition/residual-closed families, minimize their representations, and produce checkable local-law certificates? What weaker condition than a global residual permutation still permits suffix reconstruction with controlled extra views?
+\item \textbf{Projection-family selection.} For a concrete policy workload, can the smallest practical family and its memory budget be computed before committing to Prism? Can selected projections be materialized adaptively while retaining clear worst-case or amortized guarantees?
+\item \textbf{Persistent adaptive shallow layouts.} Can DSD support arbitrary cuts and joins across different scales with genuinely sublinear amortized updates under branching, without retaining a linear deferred rebuild in every output?
+\item \textbf{Fragmentation with richer measures.} Which useful annotations can be added to ancestry intervals without requiring inverses or scanning long pieces? Can reclamation be improved while preserving exact identity-based fusion?
+\item \textbf{Beyond scalar saturation.} Which transition/cost classes preserve a small number of active intervals and a spliceable profile? The scalar proof suggests a structural criterion; arbitrary multidimensional dynamics do not inherit it.
+\item \textbf{Formal verification in useful units.} Prioritize algebraic closure and current-output reachability for Prism/ResidualRope, tag restriction and singular reversal for CascadeSeq, and an executable cost semantics for the lazy cores. Verified values, verified allocation counts, and verified runtime bounds should be separately stated.
+\end{enumerate}
+

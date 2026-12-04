@@ -1,0 +1,807 @@
+{
+  "status": "passed",
+  "experiment": "structural scaling",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "q": 3,
+  "r": 8,
+  "caveats": [
+    "This is not a wall-clock benchmark or an implemented finger-tree comparison.",
+    "The flat scan actually inspects every input record.",
+    "Routes, node visits, node copies, histogram cells and tag cells are distinct event categories.",
+    "Route-table validation and map construction also cost time; zero leaf reads does not mean zero work.",
+    "Sources stay alive during updates; reclamation and payload work are excluded.",
+    "Constant self-concat allocation is the standard equal-height AVL join property, not a novelty claim."
+  ],
+  "cases": [
+    {
+      "n": 32,
+      "q": 3,
+      "projection_roots": 8,
+      "input_pattern": "Record(i % 3, i)",
+      "flat_records_examined": 32,
+      "filter": {
+        "keep_mask": 5,
+        "output_length": 21,
+        "counts": {
+          "node_copies": 0,
+          "action_applications": 0,
+          "projection_routes": 8,
+          "node_visits": 0,
+          "join_visits": 0,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 0,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "erase_merge": {
+        "mapping": [
+          2,
+          null,
+          2
+        ],
+        "output_length": 21,
+        "counts": {
+          "node_copies": 4,
+          "action_applications": 8,
+          "projection_routes": 8,
+          "node_visits": 0,
+          "join_visits": 0,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 24,
+          "tag_cells": 12,
+          "label_table_reads": 0
+        }
+      },
+      "middle_erase": {
+        "first": 8,
+        "end": 24,
+        "mapping": [
+          0,
+          null,
+          2
+        ],
+        "output_length": 27,
+        "counts": {
+          "node_copies": 59,
+          "action_applications": 0,
+          "projection_routes": 8,
+          "node_visits": 87,
+          "join_visits": 50,
+          "split_visits": 37,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 177,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "self_concat": {
+        "output_length": 64,
+        "counts": {
+          "node_copies": 7,
+          "action_applications": 0,
+          "projection_routes": 0,
+          "node_visits": 8,
+          "join_visits": 8,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 21,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "validation": "full flat equality"
+    },
+    {
+      "n": 128,
+      "q": 3,
+      "projection_roots": 8,
+      "input_pattern": "Record(i % 3, i)",
+      "flat_records_examined": 128,
+      "filter": {
+        "keep_mask": 5,
+        "output_length": 85,
+        "counts": {
+          "node_copies": 0,
+          "action_applications": 0,
+          "projection_routes": 8,
+          "node_visits": 0,
+          "join_visits": 0,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 0,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "erase_merge": {
+        "mapping": [
+          2,
+          null,
+          2
+        ],
+        "output_length": 85,
+        "counts": {
+          "node_copies": 4,
+          "action_applications": 8,
+          "projection_routes": 8,
+          "node_visits": 0,
+          "join_visits": 0,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 24,
+          "tag_cells": 12,
+          "label_table_reads": 0
+        }
+      },
+      "middle_erase": {
+        "first": 32,
+        "end": 96,
+        "mapping": [
+          0,
+          null,
+          2
+        ],
+        "output_length": 107,
+        "counts": {
+          "node_copies": 99,
+          "action_applications": 0,
+          "projection_routes": 8,
+          "node_visits": 133,
+          "join_visits": 82,
+          "split_visits": 51,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 297,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "self_concat": {
+        "output_length": 256,
+        "counts": {
+          "node_copies": 7,
+          "action_applications": 0,
+          "projection_routes": 0,
+          "node_visits": 8,
+          "join_visits": 8,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 21,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "validation": "full flat equality"
+    },
+    {
+      "n": 512,
+      "q": 3,
+      "projection_roots": 8,
+      "input_pattern": "Record(i % 3, i)",
+      "flat_records_examined": 512,
+      "filter": {
+        "keep_mask": 5,
+        "output_length": 341,
+        "counts": {
+          "node_copies": 0,
+          "action_applications": 0,
+          "projection_routes": 8,
+          "node_visits": 0,
+          "join_visits": 0,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 0,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "erase_merge": {
+        "mapping": [
+          2,
+          null,
+          2
+        ],
+        "output_length": 341,
+        "counts": {
+          "node_copies": 4,
+          "action_applications": 8,
+          "projection_routes": 8,
+          "node_visits": 0,
+          "join_visits": 0,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 24,
+          "tag_cells": 12,
+          "label_table_reads": 0
+        }
+      },
+      "middle_erase": {
+        "first": 128,
+        "end": 384,
+        "mapping": [
+          0,
+          null,
+          2
+        ],
+        "output_length": 427,
+        "counts": {
+          "node_copies": 123,
+          "action_applications": 0,
+          "projection_routes": 8,
+          "node_visits": 169,
+          "join_visits": 106,
+          "split_visits": 63,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 369,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "self_concat": {
+        "output_length": 1024,
+        "counts": {
+          "node_copies": 7,
+          "action_applications": 0,
+          "projection_routes": 0,
+          "node_visits": 8,
+          "join_visits": 8,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 21,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "validation": "full flat equality"
+    },
+    {
+      "n": 2048,
+      "q": 3,
+      "projection_roots": 8,
+      "input_pattern": "Record(i % 3, i)",
+      "flat_records_examined": 2048,
+      "filter": {
+        "keep_mask": 5,
+        "output_length": 1365,
+        "counts": {
+          "node_copies": 0,
+          "action_applications": 0,
+          "projection_routes": 8,
+          "node_visits": 0,
+          "join_visits": 0,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 0,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "erase_merge": {
+        "mapping": [
+          2,
+          null,
+          2
+        ],
+        "output_length": 1365,
+        "counts": {
+          "node_copies": 4,
+          "action_applications": 8,
+          "projection_routes": 8,
+          "node_visits": 0,
+          "join_visits": 0,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 24,
+          "tag_cells": 12,
+          "label_table_reads": 0
+        }
+      },
+      "middle_erase": {
+        "first": 512,
+        "end": 1536,
+        "mapping": [
+          0,
+          null,
+          2
+        ],
+        "output_length": 1707,
+        "counts": {
+          "node_copies": 147,
+          "action_applications": 0,
+          "projection_routes": 8,
+          "node_visits": 205,
+          "join_visits": 130,
+          "split_visits": 75,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 441,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "self_concat": {
+        "output_length": 4096,
+        "counts": {
+          "node_copies": 7,
+          "action_applications": 0,
+          "projection_routes": 0,
+          "node_visits": 8,
+          "join_visits": 8,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 21,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "validation": "full flat equality"
+    },
+    {
+      "n": 8192,
+      "q": 3,
+      "projection_roots": 8,
+      "input_pattern": "Record(i % 3, i)",
+      "flat_records_examined": 8192,
+      "filter": {
+        "keep_mask": 5,
+        "output_length": 5461,
+        "counts": {
+          "node_copies": 0,
+          "action_applications": 0,
+          "projection_routes": 8,
+          "node_visits": 0,
+          "join_visits": 0,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 0,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "erase_merge": {
+        "mapping": [
+          2,
+          null,
+          2
+        ],
+        "output_length": 5461,
+        "counts": {
+          "node_copies": 4,
+          "action_applications": 8,
+          "projection_routes": 8,
+          "node_visits": 0,
+          "join_visits": 0,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 24,
+          "tag_cells": 12,
+          "label_table_reads": 0
+        }
+      },
+      "middle_erase": {
+        "first": 2048,
+        "end": 6144,
+        "mapping": [
+          0,
+          null,
+          2
+        ],
+        "output_length": 6827,
+        "counts": {
+          "node_copies": 171,
+          "action_applications": 0,
+          "projection_routes": 8,
+          "node_visits": 241,
+          "join_visits": 154,
+          "split_visits": 87,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 513,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "self_concat": {
+        "output_length": 16384,
+        "counts": {
+          "node_copies": 7,
+          "action_applications": 0,
+          "projection_routes": 0,
+          "node_visits": 8,
+          "join_visits": 8,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 21,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "validation": "length, histogram, representative reads"
+    },
+    {
+      "n": 32768,
+      "q": 3,
+      "projection_roots": 8,
+      "input_pattern": "Record(i % 3, i)",
+      "flat_records_examined": 32768,
+      "filter": {
+        "keep_mask": 5,
+        "output_length": 21845,
+        "counts": {
+          "node_copies": 0,
+          "action_applications": 0,
+          "projection_routes": 8,
+          "node_visits": 0,
+          "join_visits": 0,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 0,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "erase_merge": {
+        "mapping": [
+          2,
+          null,
+          2
+        ],
+        "output_length": 21845,
+        "counts": {
+          "node_copies": 4,
+          "action_applications": 8,
+          "projection_routes": 8,
+          "node_visits": 0,
+          "join_visits": 0,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 24,
+          "tag_cells": 12,
+          "label_table_reads": 0
+        }
+      },
+      "middle_erase": {
+        "first": 8192,
+        "end": 24576,
+        "mapping": [
+          0,
+          null,
+          2
+        ],
+        "output_length": 27307,
+        "counts": {
+          "node_copies": 195,
+          "action_applications": 0,
+          "projection_routes": 8,
+          "node_visits": 277,
+          "join_visits": 178,
+          "split_visits": 99,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 585,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "self_concat": {
+        "output_length": 65536,
+        "counts": {
+          "node_copies": 7,
+          "action_applications": 0,
+          "projection_routes": 0,
+          "node_visits": 8,
+          "join_visits": 8,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 21,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "validation": "length, histogram, representative reads"
+    },
+    {
+      "n": 65536,
+      "q": 3,
+      "projection_roots": 8,
+      "input_pattern": "Record(i % 3, i)",
+      "flat_records_examined": 65536,
+      "filter": {
+        "keep_mask": 5,
+        "output_length": 43691,
+        "counts": {
+          "node_copies": 0,
+          "action_applications": 0,
+          "projection_routes": 8,
+          "node_visits": 0,
+          "join_visits": 0,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 0,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "erase_merge": {
+        "mapping": [
+          2,
+          null,
+          2
+        ],
+        "output_length": 43691,
+        "counts": {
+          "node_copies": 4,
+          "action_applications": 8,
+          "projection_routes": 8,
+          "node_visits": 0,
+          "join_visits": 0,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 24,
+          "tag_cells": 12,
+          "label_table_reads": 0
+        }
+      },
+      "middle_erase": {
+        "first": 16384,
+        "end": 49152,
+        "mapping": [
+          0,
+          null,
+          2
+        ],
+        "output_length": 54613,
+        "counts": {
+          "node_copies": 207,
+          "action_applications": 0,
+          "projection_routes": 8,
+          "node_visits": 295,
+          "join_visits": 190,
+          "split_visits": 105,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 621,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "self_concat": {
+        "output_length": 131072,
+        "counts": {
+          "node_copies": 7,
+          "action_applications": 0,
+          "projection_routes": 0,
+          "node_visits": 8,
+          "join_visits": 8,
+          "split_visits": 0,
+          "index_visits": 0,
+          "leaf_reads": 0,
+          "histogram_cells": 21,
+          "tag_cells": 0,
+          "label_table_reads": 0
+        }
+      },
+      "validation": "length, histogram, representative reads"
+    }
+  ],
+  "sparse_survivor_regression": [
+    {
+      "source_length": 1,
+      "surviving_length": 1,
+      "reachable_nodes": 4,
+      "reachable_leaf_nodes": 4,
+      "distinct_reachable_payloads": 1,
+      "root_height": 1,
+      "transform_counts": {
+        "node_copies": 4,
+        "action_applications": 8,
+        "projection_routes": 8,
+        "node_visits": 0,
+        "join_visits": 0,
+        "split_visits": 0,
+        "index_visits": 0,
+        "leaf_reads": 0,
+        "histogram_cells": 24,
+        "tag_cells": 12,
+        "label_table_reads": 0
+      },
+      "query_counts": {
+        "node_copies": 0,
+        "action_applications": 0,
+        "projection_routes": 0,
+        "node_visits": 1,
+        "join_visits": 0,
+        "split_visits": 0,
+        "index_visits": 1,
+        "leaf_reads": 1,
+        "histogram_cells": 0,
+        "tag_cells": 0,
+        "label_table_reads": 1
+      },
+      "erase_all_counts": {
+        "node_copies": 0,
+        "action_applications": 0,
+        "projection_routes": 8,
+        "node_visits": 0,
+        "join_visits": 0,
+        "split_visits": 0,
+        "index_visits": 0,
+        "leaf_reads": 0,
+        "histogram_cells": 0,
+        "tag_cells": 0,
+        "label_table_reads": 0
+      }
+    },
+    {
+      "source_length": 32,
+      "surviving_length": 1,
+      "reachable_nodes": 4,
+      "reachable_leaf_nodes": 4,
+      "distinct_reachable_payloads": 1,
+      "root_height": 1,
+      "transform_counts": {
+        "node_copies": 4,
+        "action_applications": 8,
+        "projection_routes": 8,
+        "node_visits": 0,
+        "join_visits": 0,
+        "split_visits": 0,
+        "index_visits": 0,
+        "leaf_reads": 0,
+        "histogram_cells": 24,
+        "tag_cells": 12,
+        "label_table_reads": 0
+      },
+      "query_counts": {
+        "node_copies": 0,
+        "action_applications": 0,
+        "projection_routes": 0,
+        "node_visits": 1,
+        "join_visits": 0,
+        "split_visits": 0,
+        "index_visits": 1,
+        "leaf_reads": 1,
+        "histogram_cells": 0,
+        "tag_cells": 0,
+        "label_table_reads": 1
+      },
+      "erase_all_counts": {
+        "node_copies": 0,
+        "action_applications": 0,
+        "projection_routes": 8,
+        "node_visits": 0,
+        "join_visits": 0,
+        "split_visits": 0,
+        "index_visits": 0,
+        "leaf_reads": 0,
+        "histogram_cells": 0,
+        "tag_cells": 0,
+        "label_table_reads": 0
+      }
+    },
+    {
+      "source_length": 1024,
+      "surviving_length": 1,
+      "reachable_nodes": 4,
+      "reachable_leaf_nodes": 4,
+      "distinct_reachable_payloads": 1,
+      "root_height": 1,
+      "transform_counts": {
+        "node_copies": 4,
+        "action_applications": 8,
+        "projection_routes": 8,
+        "node_visits": 0,
+        "join_visits": 0,
+        "split_visits": 0,
+        "index_visits": 0,
+        "leaf_reads": 0,
+        "histogram_cells": 24,
+        "tag_cells": 12,
+        "label_table_reads": 0
+      },
+      "query_counts": {
+        "node_copies": 0,
+        "action_applications": 0,
+        "projection_routes": 0,
+        "node_visits": 1,
+        "join_visits": 0,
+        "split_visits": 0,
+        "index_visits": 1,
+        "leaf_reads": 1,
+        "histogram_cells": 0,
+        "tag_cells": 0,
+        "label_table_reads": 1
+      },
+      "erase_all_counts": {
+        "node_copies": 0,
+        "action_applications": 0,
+        "projection_routes": 8,
+        "node_visits": 0,
+        "join_visits": 0,
+        "split_visits": 0,
+        "index_visits": 0,
+        "leaf_reads": 0,
+        "histogram_cells": 0,
+        "tag_cells": 0,
+        "label_table_reads": 0
+      }
+    },
+    {
+      "source_length": 16384,
+      "surviving_length": 1,
+      "reachable_nodes": 4,
+      "reachable_leaf_nodes": 4,
+      "distinct_reachable_payloads": 1,
+      "root_height": 1,
+      "transform_counts": {
+        "node_copies": 4,
+        "action_applications": 8,
+        "projection_routes": 8,
+        "node_visits": 0,
+        "join_visits": 0,
+        "split_visits": 0,
+        "index_visits": 0,
+        "leaf_reads": 0,
+        "histogram_cells": 24,
+        "tag_cells": 12,
+        "label_table_reads": 0
+      },
+      "query_counts": {
+        "node_copies": 0,
+        "action_applications": 0,
+        "projection_routes": 0,
+        "node_visits": 1,
+        "join_visits": 0,
+        "split_visits": 0,
+        "index_visits": 1,
+        "leaf_reads": 1,
+        "histogram_cells": 0,
+        "tag_cells": 0,
+        "label_table_reads": 1
+      },
+      "erase_all_counts": {
+        "node_copies": 0,
+        "action_applications": 0,
+        "projection_routes": 8,
+        "node_visits": 0,
+        "join_visits": 0,
+        "split_visits": 0,
+        "index_visits": 0,
+        "leaf_reads": 0,
+        "histogram_cells": 0,
+        "tag_cells": 0,
+        "label_table_reads": 0
+      }
+    }
+  ],
+  "source_sha256": {
+    "prism_core.py": "498f618f901193eff3c72e8c6231a5967a89291e35deb2d2d93130e60d8a60ae",
+    "experiment_prism.py": "617ae2472a9c4e35f0130fffd680d3357a50f23ff4e2c68b3bf2ac694be34c8f"
+  },
+  "plot_created": true
+}

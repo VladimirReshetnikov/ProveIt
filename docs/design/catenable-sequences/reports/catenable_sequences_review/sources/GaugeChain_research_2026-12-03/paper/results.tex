@@ -1,0 +1,75 @@
+\subsection{Observed validation results}
+
+The final recorded core suite passed all \textbf{7} test groups, including
+432 independent algebra cases, 1,260 newly produced randomized versions,
+6,808 retained-version checks, and 35,463 independent range-product checks.
+It also checked 600 successive whole actions with bounded tag storage and
+a self-concatenated sequence of $2^{20}$ factors. The validation runner
+passed both executable examples after the core suite.
+
+The separate extension experiment passed 756 scenarios over 189 parameter
+configurations, checking 16,065 equalities and 201,600 scalar moment comparisons.
+It covers $m=2,3,4$, $r=0,1,2$, $K=0,1,2$, the integers, and residue
+rings modulo $1,2,5,8,12,97$. It checks the direct and two-stage moment
+formulas, origin shifts, composition, inversion, and the reverse-and-adjoint
+identity. These are finite deterministic checks, not a formal proof assistant.
+
+\subsection{Structural complexity probes}
+
+The probes use $m=3,r=1$ over $\mathbb Z/1{,}000{,}003\mathbb Z$,
+deterministic dense factors, and sizes from $32$ through $32{,}768$.
+Some factors have repeated rows. Interval actions use
+$[\lfloor n/3\rfloor,\lfloor2n/3\rfloor+1)$ on an already tagged source.
+The measured counts are in Table~\ref{tab:counts}; the full CSV includes
+tag composition, shifting, evaluation, inversion, and polynomial-operation
+counters as well.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & Whole & Whole & Interval & Point & Range \\
+    & nodes & matrix products & nodes & visits & visits \\
+\midrule
+32 & 1 & 2 & 29 & 6 & 11 \\
+128 & 1 & 2 & 41 & 8 & 17 \\
+512 & 1 & 2 & 53 & 10 & 23 \\
+2,048 & 1 & 2 & 65 & 12 & 29 \\
+8,192 & 1 & 2 & 77 & 14 & 35 \\
+32,768 & 1 & 2 & 89 & 16 & 41 \\
+\bottomrule
+\end{tabular}
+\caption{Actual structural counts. Whole actions allocate one node and
+use two dense matrix products at every tested size. Point and range queries
+allocate zero rope nodes. Visits count recursive calls, not scalar operations.}
+\label{tab:counts}
+\end{table}
+
+At each size, a second action on an already tagged root still allocates
+one node and uses two dense matrix products; it additionally composes one
+bounded tag. One hundred distinct sibling actions from the same retained
+tagged source allocate exactly one hundred nodes and use two hundred dense
+matrix products, at every tested size. There are no acted-leaf allocations
+for these whole-root actions. The seven variable coefficient slots never
+become a history list. The implementation also stores three fixed diagonal
+units, so its generic coefficient-capacity diagnostic is ten.
+
+After measurement, the probe checks exact values and retained versions and
+applies conservative logarithmic regression guards. The eager comparator
+is executed through $n=8192$. Larger eager counts and the eager sibling
+comparator are explicitly marked analytical in the CSV. Finite measurements
+and regression guards do not establish asymptotic optimality.
+
+\clearpage
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/operation_counts.pdf}
+\caption{Operation counts, not timing ratios. Left: only the dense
+matrix-multiplication counter for a whole action. The eager factor-by-factor
+baseline is executed through $n=8192$; its final hollow point is the
+analytical count $2n$. Tag arithmetic is separately recorded in the CSV.
+Right: fresh rope nodes for interval action, split/rejoin, and whole action.
+All GaugeChain points are measured.}
+\label{fig:counts}
+\end{figure}
+

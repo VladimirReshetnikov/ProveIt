@@ -1,0 +1,94 @@
+\section{Normalized comparisons and compatibility}
+\label{sec:comparison}
+
+\subsection{Operation bounds that can be compared directly}
+
+Table~\ref{tab:scoped} summarizes the better-supported scoped contracts. Every entry suppresses only fixed algebraic parameters unless a factor is displayed. All logarithms are regularized, and $n$ denotes current length or the combined operand length. The APFT row records the paper's amortized contract with the specific caveats from Section~\ref{sec:apft}. A dash means that no efficient interface is supplied, not that the operation is mathematically impossible.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}P{2.1cm}P{2.05cm}P{2.0cm}P{2.5cm}Y@{}}
+\toprule
+Structure & End update & Concat & Index / split & Distinctive operation \\
+\midrule
+APFT & $\Oh(1)$ am. & $\Oh(\log m)$ am. & Finger-logarithmic, am. & Uniform action/reverse $\Oh(1)$; cold-query caveats. \\
+FrameDeque & $\Oh(1)$ am. & $\Oh(1)$ am. & --- / --- & Positional action, reversal, moments $\Oh(1)$. \\
+CascadeSeq & $\Oh(\log n)$ & Height-gap join & $\Oh(\log n)$ & Supported cumulative action/reverse $\Oh(1)$. \\
+GaugeChain & $\Oh(\log n)$ & Height-gap join & $\Oh(\log n)$ & Frame change/product $\Oh(1)$; no ordinary reversal. \\
+Prism & $\Oh(qr\log n)$ & $\Oh(qr\log n)$ & $\Oh(\log n)$ / $\Oh(qr\log n)$ & Erasing relabel $\Oh(qr)$; full-family filter $\Oh(r)$. \\
+ResidualRope & $\Oh(q^2\log n)$ & $\Oh(q^2\log n)$ & $\Oh(\log n)$ / $\Oh(q^2\log n)$ & Registered action $\Oh(1)$ with no new rope node. \\
+SeamDeque & Push $\Oh(1+U)$; pop $\Oh(1+Q)$, am. & $\Oh(\log b_{\min})$ am. & $\Oh(\log b+Q)$ am. & Low-fragmentation histories; concat needs no ancestor query. \\
+Saturation & $\Oh(\log^2 n)$ & $\Oh(\log^2 n)$ & No direct index API / split $\Oh(\log^2 n)$ & Whole cost $\Oh(\log n)$; state $\Oh(1)$. \\
+\bottomrule
+\end{tabularx}
+\caption{Scoped operation comparison. ``am.'' means amortized, including deferred structural work. Other entries are worst-case structural/algebraic bounds. $U,Q$ are ancestry-provider costs; $b_{\min}=\min(b_A,b_B)$.}
+\label{tab:scoped}
+\end{table}
+
+The wide-node proposals require a different presentation: their target bounds should remain visible, but should not be silently promoted into audited implementation guarantees. Table~\ref{tab:targets} gives that separation. Their mathematical ideas can be evaluated and reused independently of the excessive headline claims.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}P{4.5cm}Y@{}}
+\toprule
+Structure & Principal proposed target & Audited implementation qualification \\
+\midrule
+SpineFingerTree & Doubly logarithmic concat, am.; constant amortized endpoints; logarithmic search & Eager carries repeat on retained roots; equal-height worst-case constant claim fails; reverse/split API absent. \\
+Fusion\-Spine\-Deque & Query $\Oh(\log_B n)$, concat $\Oh(B+\log\log n)$ am.; $\Oh(B)$ at the proposed large fanout & Sketch extraction loops, tuple copying, and top-router rebuilds add $B$-dependent work. \\
+AFSD & Fusion query bounds plus actions and arbitrary-monoid range queries & Tagged structural edits materialize $n$ elements; global views rebuild router; no full split API. \\
+LLFD & Query $\Oh(\log_B n+\log B)$; concat $\Oh(B+\log\log n)$ am.; split $\Oh(B\log_B n)$ & Router sharing and query primitive incomplete; split shows quadratic-height reconstruction; small-$B$ proof gap. \\
+DSD & Constant queries; $\Oh(\sqrt n\log n)$ amortized structural edits at two levels & Constant query mechanism supported; arbitrary splits/range edits can trigger linear materialization and costly rechunking. \\
+CDFR & Constant hash equality; logarithmic edits; $\Oh(\log^2 n)$ LCP worst-case; edit-sensitive diff & Power-cache growth and height flattening can be linear; split proof inadequate; probability claim needs correction. \\
+\bottomrule
+\end{tabularx}
+\caption{Targets and implementation evidence. This table deliberately does not draw an established Pareto frontier through unverified points.}
+\label{tab:targets}
+\end{table}
+
+\subsection{Four kinds of ``constant-time transformation''}
+
+The same asymptotic label conceals four different operations:
+
+\begin{enumerate}
+\item \textbf{Pointwise action:} APFT applies a summary-compatible value map, independent of position and neighboring values.
+\item \textbf{Positional or boundary action:} FrameDeque translates/reflexes a finite coordinate frame; GaugeChain shifts a matrix frame and uses boundary cancellation.
+\item \textbf{Contextual action:} CascadeSeq restricts a tag using original neighboring summaries, allowing finite closed scan families.
+\item \textbf{Selection of a maintained image:} Prism routes projection roots; ResidualRope follows a finite control edge. Their work was paid in maintaining alternative images and metadata.
+\end{enumerate}
+
+This is a taxonomy of requirements, not an inclusion theorem for complete data structures. FrameDeque's positional action has a faster concatenation substrate but a smaller search API. GaugeChain lacks ordinary reversal. CascadeSeq's contextual policy does not automatically provide the residual summary of a suspended deletion. A shared vocabulary clarifies potential composition without pretending every property transfers for free.
+
+\Needspace{22\baselineskip}
+\subsection{When a proposed combination needs a new proof}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{4.0cm}Y@{}}
+\toprule
+Proposed combination & Missing obligation to check \\
+\midrule
+Prism over APFT or a fusion backend & Coherent per-projection histograms, total relabeling, current-coordinate split, metadata cost, and persistent update bounds. \\
+CascadeSeq over a lazy catenable core & Strict summaries for unevaluated results, original-input carries, reversal conjugation, and deletion residuals without excessive forcing. \\
+GaugeChain with reversal & A valid closed reverse/adjoint operation on frames and products; ordinary reordering does not inherit the same tag law. \\
+CDFR fingerprints over another core & Constant-cost power metadata, valid probability model, dual-order handling, and no confusion between fingerprints and exact equality. \\
+DSD at height $d>2$ & Directory-density and child-weight invariants at every level, persistent split/join rebalancing, and adaptive scale changes. \\
+Iterated spine bootstrapping & The spine split/rank-alignment cost as well as concatenation, plus a complete version-DAG cost argument. \\
+\bottomrule
+\end{tabularx}
+\caption{Useful synthesis directions with explicit proof obligations.}
+\end{table}
+
+\subsection{How workload changes the choice}
+
+For a mostly stable length-$n$ workload with $F$ global filters and $U$ ordinary edits, a scan-based representation spends order-$Fn$ on filtering. Prism spends order-$Fqr$ but increases ordinary maintenance to order-$Uqr\log n$ and pays its projection construction cost. That accounting explains the intended regime: a small policy family, substantial reuse, and repeated global transformations. It does not justify a numerical break-even point without measured constants and actual evolving lengths.
+
+The same reasoning applies differently elsewhere. DSD spends storage and edit work to save query work; its benefit depends on a long read phase. SeamDeque benefits when piece count $b$ stays much smaller than $n$, which its invariant can predict from an edit program. FrameDeque benefits when concatenation and end consumption dominate, but one frequent arbitrary middle lookup can require a different representation. Saturation benefits when many initial-state queries reuse one prescribed event history or when small edits must preserve a rich cost profile.
+
+For each application, match \emph{both} the operation semantics and the cost parameter. An implicit result is useful precisely because subsequent supported queries and edits avoid expansion. If the next step always enumerates all $n$ values, the output cost can dominate any constant-time root transformation.
+
+\subsection{Memory and engineering comparisons}
+
+The collection exhibits several different memory tradeoffs. DSD stores sparse-table redundancy. Prism stores projection families, and ResidualRope stores image families and a cyclic finite control graph. SeamDeque retains ancestry outside a current slice. Lazy APFT and FrameDeque can retain unforced computation and allocate during observation. Strict AVL designs avoid suspension debt but copy paths and carry algebraic metadata at every touched node. Saturation shares profile subtrees across an outer event tree.
+
+These distinctions are more useful than a single ``persistent: yes'' column. A deployment comparison should measure retained-history memory, live-root memory, peak allocation during cold operations, destruction latency, and the cost of the selected algebra. The present review supplies structural evidence and exact contracts; it does not claim a head-to-head runtime ranking of incompatible prototypes.
