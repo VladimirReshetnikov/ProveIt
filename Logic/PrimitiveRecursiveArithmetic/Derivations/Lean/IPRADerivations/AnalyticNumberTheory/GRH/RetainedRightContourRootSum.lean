@@ -453,6 +453,13 @@ theorem retained_right_window (p y h q ordinal J k S H a M : PTm n)
       perRootFold (roots (sndT T) q (fstT T) J k) V W M :=
   fold_eq_per_root_window _ _ _ _ _ _ _ hbox (retained_rows q ordinal J k S H hq ho hS hJ hk hs)
 
+/-- The window from −U/S to U/S fits within the original right mesh. -/
+theorem right_height_window_fits (S H U : PTm n) (hU : Γ ⊢[PRAAx] le U (S*H)) :
+    Γ ⊢[PRAAx] le (monus (S*H) U+two*U) (rowCount S H) := by
+  apply le_of_eq_add (d := monus (S*H) U)
+  dsimp only [rowCount]
+  ipra_lc 2*natEq (eq_add_of_le hU)
+
 /-- Right side from −U/S to U/S in the original mesh for a rational
 selected height. The ordinary right side is the case U = S*H. -/
 theorem retained_right_height (p y h q ordinal J k S H U : PTm n)
@@ -467,12 +474,8 @@ theorem retained_right_height (p y h q ordinal J k S H U : PTm n)
     let V := segment (queryRows J S H) a M
     let W := segment (weightRows p y h S H) a M
     Γ ⊢[PRAAx] quotientFold (buffer q ordinal J k) V W M ≐
-      perRootFold (roots (sndT T) q (fstT T) J k) V W M := by
-  let a := monus (S*H) U
-  have hbox : Γ ⊢[PRAAx] le (a+two*U) (rowCount S H) := by
-    apply le_of_eq_add (d := a)
-    dsimp only [rowCount]
-    ipra_lc 2*natEq (eq_add_of_le hU)
-  exact retained_right_window p y h q ordinal J k S H a (two*U) hq ho hS hJ hk hbox hs
+      perRootFold (roots (sndT T) q (fstT T) J k) V W M :=
+  retained_right_window p y h q ordinal J k S H (monus (S*H) U) (two*U) hq ho hS hJ hk
+    (right_height_window_fits S H U hU) hs
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightContourRootSum

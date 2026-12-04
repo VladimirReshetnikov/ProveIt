@@ -34,7 +34,7 @@ open RetainedContourAppendPoint (appendPoint append_point_last append_point_leng
 open RetainedRegularContourColumns (windowWeights)
 open RetainedRightContourPrecision (windowQueries)
 open RetainedRightContourRootSum (cell_at foldData subst_foldData fold_eq_per_root_window
-  perRootFold queryRows quotient_at quotientBody quotientFold rootCell rootContribution rowCount weightRows)
+  perRootFold queryRows quotient_at quotientBody quotientFold rootCell rootContribution right_height_window_fits weightRows)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -47,14 +47,9 @@ theorem principal_right_quotient_fold (K y h q J L S H U : PTm n)
     let V := windowQueries J S H U
     let W := windowWeights K y h S H U
     Γ ⊢[PRAAx] quotientFold (splitBuffer q J t) V W (two*U) ≐
-      perRootFold (roots q J t) V W (two*U) := by
-  let a := monus (S*H) U
-  have hbox : Γ ⊢[PRAAx] le (a+two*U) (rowCount S H) := by
-    apply le_of_eq_add (d := a)
-    dsimp only [rowCount]
-    ipra_lc 2*natEq (eq_add_of_le hU)
-  exact fold_eq_per_root_window _ _ (queryRows J S H) (weightRows K y h S H) _ a (two*U) hbox
-    (principal_right_rows q J L S H hq hL hS hH)
+      perRootFold (roots q J t) V W (two*U) :=
+  fold_eq_per_root_window _ _ (queryRows J S H) (weightRows K y h S H) _ (monus (S*H) U) (two*U)
+    (right_height_window_fits S H U hU) (principal_right_rows q J L S H hq hL hS hH)
 
 /-- The weighted principal quotient and the weighted reciprocal of the
 fixed pole are evaluated at the identical query before subtraction. -/
