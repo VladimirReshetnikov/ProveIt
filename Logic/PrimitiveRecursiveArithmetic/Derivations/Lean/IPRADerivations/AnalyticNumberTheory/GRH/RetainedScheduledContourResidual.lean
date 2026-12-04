@@ -26,7 +26,7 @@ open RetainedScheduledOccurrenceContour (kernelPrecision meshFactor scaleFactor 
 open RetainedContourOccurrenceReserve (reserve)
 open RetainedContourGuardScaling (refined_guards refined_side_guards)
 open RetainedContourStrictCrossing (strict_crossing_of_right_ne right_ne_of_clearance)
-open RetainedHorizontalContourClearance (heightGuard height_guard_at rootGapNumerator rootGapDenominator)
+open RetainedHorizontalContourClearance (heightGuard rootGapDenominator)
 open RetainedVerticalContourClearance (realGuard real_guard_at realGapNumerator)
 open RetainedInteriorCommonMesh (commonDenominator)
 open RetainedRightCrossingSeparation (crossed_root_right_ne right_clearance_of_ne root_denominator_le_common)
@@ -211,37 +211,24 @@ theorem scheduled_residual (y h q ordinal J k H S L U E D z : PTm n)
   exact distance_radius_mono _ qzero _ V one D hV hD
     (le_congr (.eqRefl _) (one_mul V).eqSymm (le_succ_self _)) e
 
+private theorem clearance_guard_widen {P : Fm PTm (n+1)} {den gap : PTm (n+1)} {E W : PTm n}
+    (h : Γ ⊢[PRAAx] Fm.all (P ⟶ le den (Syn.shift E*gap)))
+    (leEW : Γ ⊢[PRAAx] le E W) :
+    Γ ⊢[PRAAx] Fm.all (P ⟶ le den (Syn.shift W*gap)) := by
+  refine .allI (.impI ?_)
+  have grow : P :: Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift E) (Syn.shift W) := by
+    simpa only [Fm.shift, subst_le, Syn.shift] using leEW.shift.wk
+  exact le_trans (.impE h.allOpen.wk .hyp0) (mul_le_mul_right gap grow)
+
 private theorem height_guard_widen (R S a b E W : PTm n)
     (h : Γ ⊢[PRAAx] heightGuard R S a b one E) (leEW : Γ ⊢[PRAAx] le E W) :
-    Γ ⊢[PRAAx] heightGuard R S a b one W := by
-  refine .allI (.impI ?_)
-  let s (x : PTm n) := Syn.shift x
-  let i : PTm (n+1) := var 0
-  let r := entry (s R) i
-  let Δ := lt i (length (s R)) :: Γ.map Fm.shift
-  have hg : Δ ⊢[PRAAx] heightGuard (s R) (s S) (s a) (s b) one (s E) :=
-    by simpa [Δ,s,Fm.shift,Syn.shift] using h.shift.wk
-  have grow : Δ ⊢[PRAAx] le (s E) (s W) :=
-    by simpa [Δ,s,Fm.shift,Syn.shift] using leEW.shift.wk
-  have paid := le_trans (height_guard_at (s R) (s S) (s a) (s b) one (s E) i hg .hyp0)
-    (mul_le_mul_right (rootGapNumerator (s S) (s a) (s b) r) grow)
-  simpa [Δ,s,i,r,Syn.shift,one] using paid
+    Γ ⊢[PRAAx] heightGuard R S a b one W :=
+  clearance_guard_widen h leEW
 
 private theorem real_guard_widen (R J x S E W : PTm n)
     (h : Γ ⊢[PRAAx] realGuard R J x S one E) (leEW : Γ ⊢[PRAAx] le E W) :
-    Γ ⊢[PRAAx] realGuard R J x S one W := by
-  refine .allI (.impI ?_)
-  let s (x : PTm n) := Syn.shift x
-  let i : PTm (n+1) := var 0
-  let r := entry (s R) i
-  let Δ := lt i (length (s R)) :: Γ.map Fm.shift
-  have hg : Δ ⊢[PRAAx] realGuard (s R) (s J) (s x) (s S) one (s E) :=
-    by simpa [Δ,s,Fm.shift,Syn.shift] using h.shift.wk
-  have grow : Δ ⊢[PRAAx] le (s E) (s W) :=
-    by simpa [Δ,s,Fm.shift,Syn.shift] using leEW.shift.wk
-  have paid := le_trans (real_guard_at (s R) (s J) (s x) (s S) one (s E) i hg .hyp0)
-    (mul_le_mul_right (realGapNumerator (s J) (s x) (s S) r) grow)
-  simpa [Δ,s,i,r,Syn.shift,one] using paid
+    Γ ⊢[PRAAx] realGuard R J x S one W :=
+  clearance_guard_widen h leEW
 
 private theorem crossed_clearance_from_split (q ordinal J k S L U H T E : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
