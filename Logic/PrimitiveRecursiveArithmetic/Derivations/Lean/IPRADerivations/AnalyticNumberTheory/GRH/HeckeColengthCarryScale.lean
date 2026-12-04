@@ -28,14 +28,16 @@ open HeckeColengthPivotSelection (choosePivot subst_choosePivot carryColumn chos
 open HeckeColengthQuotientWitness (scaledUnit)
 open HeckeColengthCarryPrefix
   (carryShearPrefix subst_carryShearPrefix subst_carryColumn monic_carry_prefix_preserves_determinant)
-open HeckeColengthCarryPrefixCells (carry_shear_pivot_cell_at)
+open HeckeColengthCarryPrefixCells (carry_shear_pivot_cell_at carry_shear_nonpivot_cell_at)
+open HeckeColengthResidueAdd (sum_vector_at)
 open HeckeColengthCarryClearance (monic_carry_shear_source_column_zero)
 open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_certified)
 open HeckeColengthMonicUnitReading (monic_tensor_unit_search_succeeds)
 open HeckeColengthPivotUnitReading (scaled_unit_times_vector_at)
-open HeckeColengthResidueAlgebra (productVector subst_productVector)
+open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_at)
+open TerminalJetResidueProducts (product_coordinate_lt)
 open HeckeColengthMonicFoldScale (monic_raw_product_fold_one_factor_scale)
 open HeckeColengthResidueDeterminant
   (factorData subst_factorData factorBody factor_body_at productTerm residueDeterminant residue_determinant_scale_terms_at)
@@ -116,6 +118,32 @@ private theorem scaled_carry_factor_at (P C A a m c i j : PTm k)
   change Γ ⊢[PRAAx] productVector (modulus P) (productTable P C) (width P) K (cell B i j) ≐ _
   ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
     with [.eqRefl (modulus P), .eqRefl (productTable P C), .eqRefl (width P), scalar, .eqRefl (cell B i j)]
+
+/-- Both the scaled pivot row and every sheared row have canonical
+residue coordinates, without a reduction premise on the input matrix. -/
+theorem scaled_carry_coordinate_reduced (P C A a m c i j l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one (modulus P))
+    (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) (hl : Γ ⊢[PRAAx] lt l (width P))
+    (hp : Γ ⊢[PRAAx] lt (choosePivot P C (sourceColumn A m c) m) m) :
+    Γ ⊢[PRAAx] lt (entry (cell (scaledCarryTable P C A a m c) i j) l) (modulus P) := by
+  let Q := modulus P
+  let d := width P
+  let T := productTable P C
+  let p := choosePivot P C (sourceColumn A m c) m
+  let B := carryShearPrefix P C A a m c m
+  refine .orE (eq_or_ne i p) ?_ ?_
+  · let K := scaledUnit P a
+    let X := cell B i j
+    have scale := scaled_carry_factor_at P C A a m c i j hi.wk hj.wk hp.wk Prf.hyp0
+    have read := (entry_congr scale (.eqRefl l)).eqTrans (product_vector_at Q T d K X l hl.wk)
+    exact lt_congr read.eqSymm (.eqRefl Q) (product_coordinate_lt Q T d K X l hq.wk)
+  · let K := cell (carryColumn P C A a m c) i p
+    let Y := productVector Q T d K (cell A p j)
+    have scale := scaled_carry_nonpivot_at P C A a m c i j hi.wk hj.wk Prf.hyp0
+    have shear := carry_shear_nonpivot_cell_at P C A a m c i j hp.wk hi.wk hj.wk Prf.hyp0
+    have read := (entry_congr (scale.eqTrans shear) (.eqRefl l)).eqTrans
+      (sum_vector_at Q d (cell A i j) Y l hl.wk)
+    exact lt_congr read.eqSymm (.eqRefl Q) (rem_lt _ _ hq.wk)
 
 /-- The chosen pivot row is multiplied by the original scalar at
 each cell and each live residue coordinate. -/
