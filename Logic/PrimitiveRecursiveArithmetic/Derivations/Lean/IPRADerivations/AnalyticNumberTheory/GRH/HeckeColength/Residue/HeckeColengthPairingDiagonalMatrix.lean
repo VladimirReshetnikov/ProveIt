@@ -206,7 +206,7 @@ def scaledPairingIdentity (R P p f : PTm k) : PTm k :=
   scalarDiagonal (var 1) R (exponentCount P) (pw p (pairingPower P f))
 ipra_subst scaledPairingIdentity [subst_scalarDiagonal, subst_exponentCount, subst_pairingPower, pw, subst_ap2]
 
-private theorem scaled_pairing_identity_at (R P p f i j : PTm k)
+theorem scaled_pairing_identity_at (R P p f i j : PTm k)
     (hi : Γ ⊢[PRAAx] lt i (exponentCount P)) (hj : Γ ⊢[PRAAx] lt j (exponentCount P)) :
     Γ ⊢[PRAAx] cell (scaledPairingIdentity R P p f) i j ≐
       sel (eqb i j) (scalarVector (modulus R) (width R) (pw p (pairingPower P f)) (unitVector R)) (zeroVector R) := by
