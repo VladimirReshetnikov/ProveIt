@@ -469,7 +469,8 @@ private theorem inside_at (f : PTm 2) (J R a x i : PTm n) (top : Bool) :
   simp only [inst2,insideBody,subst_natScale]
   exact natScale_congr (disk_body_at _ _ _ _ _ _) (underlying_at _ _ _ _ _ _)
 
-private theorem outside_at (f : PTm 2) (J R a x i : PTm n) (top : Bool) :
+/-- Read the complementary mask on an actual Gaussian column. -/
+theorem outside_at (f : PTm 2) (J R a x i : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] inst2 (outsideBody f top) i (maskData J R a x) ≐
       natScale (monus one (diskBit J R a (entry R i) top)) (inst2 f i x) := by
   simp only [inst2,outsideBody,subst_natScale,PTm.subst_monus,PTm.subst_succ,PTm.subst_zero]

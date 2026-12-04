@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalDiskFactorPartition
+import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRationalRootLogDerivative
 
 /-! # The complementary polynomial for the original horizontal mask -/
 
@@ -155,5 +156,288 @@ theorem selected_factorization_of_full_product (J R a lead f z : PTm n) (top : B
   h.eqTrans ((qmul_congr (.eqRefl _) (linear_partition J R a z top)).eqTrans
     ((qmul_congr (.eqRefl _) (qmul_commutative _ _)).eqTrans
       ((qmul_associative _ _ _).eqSymm.eqTrans (qmul_congr (outside_product J R a lead z top).eqSymm (.eqRefl _)))))
+
+
+open GaussianRationalBlockSums (maskedPrefix filtered_sum)
+open GaussianRationalFiniteSum (sum)
+open GaussianRationalFiniteSumReversal (reverse_body_at sum_reverse)
+open GaussianRationalRootLogDerivative (rootSum scaled_log_derivative)
+open GaussianRationalReciprocal (reciprocal subst_reciprocal normNumerator)
+open GaussianRationalMetric (qsub subst_qsub)
+open GaussianRationalSyntheticDivision (qsub_congr)
+
+private def chartPoleData (J R z : PTm n) : PTm n := pairT (pairT J R) z
+
+ipra_subst chartPoleData
+
+private def chartPoleBody (top : Bool) : PTm 2 :=
+  let p := fstT (var 1)
+  reciprocal (qsub (sndT (var 1)) (normalizedRoot (fstT p) (entry (sndT p) (var 0)) top))
+
+private theorem chart_pole_at (J R z i : PTm n) (top : Bool) :
+    Γ ⊢[PRAAx] inst2 (chartPoleBody top) i (chartPoleData J R z) ≐
+      reciprocal (qsub z (normalizedRoot J (entry R i) top)) := by
+  simp only [inst2,chartPoleBody,subst_reciprocal,subst_qsub,subst_normalizedRoot,subst_entry,
+    subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  have p := fst_pair (Γ := Γ) (pairT J R) z
+  ipra_congr (reciprocal (qsub (var 0) (normalizedRoot (var 1) (entry (var 2) (var 3)) top)) : PTm 4)
+    with [snd_pair _ _,p.fstE,p.sndE,.eqRefl i] using [chartPoleData,subst_normalizedRoot]
+
+/-- The original omitted occurrences contribute their signed Gaussian poles
+in the normalized report chart. -/
+def omittedChartPoleSum (J R a z : PTm n) (top : Bool) : PTm n :=
+  maskedPrefix (omitMask top) (chartPoleBody top) (diskData J R a) (chartPoleData J R z) (length R)
+
+ipra_subst omittedChartPoleSum [GaussianRationalBlockSums.subst_maskedPrefix,subst_diskData,
+  subst_chartPoleData,subst_length]
+
+private theorem omitted_chart_sum (J R a z : PTm n) (top : Bool) :
+    Γ ⊢[PRAAx] omittedChartPoleSum J R a z top ≐
+      rootSum (reversedOmitted J R a top) (omittedCount J R a top) z := by
+  let N := omittedCount J R a top
+  let K := omitMask top
+  let p := diskData J R a
+  let x := chartPoleData J R z
+  let t := GaussianRationalRootLogDerivative.rootBody
+  let U := reversedOmitted J R a top
+  refine ((filtered_sum K (chartPoleBody top) (length R) p x).eqSymm.eqTrans ?_).eqTrans
+    (sum_reverse t N (pairT U z))
+  change Γ ⊢[PRAAx] sum (selectedBody K (chartPoleBody top)) N (filteredData (length R) p x) ≐
+    sum (GaussianRationalFiniteSumReversal.reverseBody t) N (pairT N (pairT U z))
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  let s (u : PTm n) := Syn.shift u
+  let i : PTm (n+1) := var 0
+  let Δ := lt i (s N) :: Γ.map Fm.shift
+  have hi : Δ ⊢[PRAAx] lt i (omittedCount (s J) (s R) (s a) top) := by
+    have h : Δ ⊢[PRAAx] lt i (s N) := Prf.hyp0
+    simpa only [N,s,Syn.shift,subst_omittedCount] using h
+  let j := sel (omitMask top) i (length (s R)) (diskData (s J) (s R) (s a))
+  let U' := reversedOmitted (s J) (s R) (s a) top
+  let N' := omittedCount (s J) (s R) (s a) top
+  have left : Δ ⊢[PRAAx] inst2 (selectedBody K (chartPoleBody top)) i
+      (s (filteredData (length R) p x)) ≐
+        reciprocal (qsub (s z) (normalizedRoot (s J) (entry (s R) j) top)) := by
+    simpa only [j,s,K,p,x,Syn.shift,subst_filteredData,subst_diskData,subst_chartPoleData,subst_length] using
+      (selected_body_at (Γ := Δ) K (chartPoleBody top) (length (s R))
+        (diskData (s J) (s R) (s a)) (chartPoleData (s J) (s R) (s z)) i).eqTrans
+        (chart_pole_at (s J) (s R) (s z) j top)
+  have L := reversed_omitted_entry (s J) (s R) (s a) i top hi
+  have right : Δ ⊢[PRAAx] inst2 (GaussianRationalFiniteSumReversal.reverseBody t) i (s (pairT N (pairT U z))) ≐
+        reciprocal (qsub (s z) (normalizedRoot (s J) (entry (s R) j) top)) := by
+    have re : Δ ⊢[PRAAx] reciprocal (qsub (s z) (entry U' (monus N' (succ i)))) ≐
+        reciprocal (qsub (s z) (normalizedRoot (s J) (entry (s R) j) top)) := by
+      ipra_congr (reciprocal (var 0) : PTm 1) with [qsub_congr (.eqRefl _) L]
+    simpa only [s,N,U,N',U',t,Syn.shift,subst_pairT,subst_omittedCount,subst_reversedOmitted,GaussianRationalFiniteSumReversal.data] using
+      (reverse_body_at (Γ := Δ) t i N' (pairT U' (s z))).eqTrans
+      ((GaussianRationalRootLogDerivative.term_at U' (s z) (monus N' (succ i))).eqTrans re)
+  exact left.eqTrans right.eqSymm
+
+/-- The actual omitted-pole row is the logarithmic derivative of the
+computed complementary polynomial. The chart uses the original mark. -/
+theorem omitted_chart_log_derivative (J R a lead z : PTm n) (top : Bool)
+    (h : Γ ⊢[PRAAx] le one (normNumerator (evaluate (outsidePolynomial J R a lead top) z))) :
+    let P := outsidePolynomial J R a lead top
+    Γ ⊢[PRAAx] qmul (GaussianRationalHornerDerivative.evaluate P z) (reciprocal (evaluate P z)) ≐
+      omittedChartPoleSum J R a z top :=
+  (scaled_log_derivative (reversedOmitted J R a top) (omittedCount J R a top) z lead h).eqTrans
+    (omitted_chart_sum J R a z top).eqSymm
+
+
+open GaussianRationalTravelScaling (radius inverse inverse_radius)
+open GaussianRationalHorner (canonical qzero)
+open GaussianRationalLowerBounds (lower)
+open GaussianRationalFiniteSum (multiplyBody multiply_body_at sum_multiply)
+open GaussianRationalSyntheticDivision (qone qmul_zero_right)
+open GaussianRationalPowerAlgebra (qmul_shuffle)
+open GaussianRationalBlockSums (maskBody mask_zero mask_kept)
+open RetainedHorizontalCostFold (count_body_at)
+open RetainedHorizontalCostDiskMask (center diskBit disk_bit_cases)
+
+private def inverseRadius : PTm n := inverse (num 63) (num 32)
+
+@[simp] private theorem subst_inverseRadius {m : ℕ} (σ : Fin n → PTm m) :
+    Syn.subst σ (inverseRadius : PTm n) = inverseRadius := by
+  simp only [inverseRadius,GaussianRationalTravelScaling.subst_inverse,PTm.subst_num]
+
+/-- Reciprocal rescaling from the chart to the original centered query. -/
+theorem chart_pole_to_physical (J z r G : PTm n) (top : Bool)
+    (hG : Γ ⊢[PRAAx] le one G) (h : Γ ⊢[PRAAx] lower (qsub z r) one G) :
+    Γ ⊢[PRAAx] reciprocal (qsub z r) ≐ qmul inverseRadius
+      (reciprocal (qsub (normalizedRoot J z top) (normalizedRoot J r top))) := by
+  let a := qsub z r
+  let x := qsub (normalizedRoot J z top) (normalizedRoot J r top)
+  let u : PTm n := inverseRadius
+  let d : PTm n := radius (num 63) (num 32)
+  have hdu : Γ ⊢[PRAAx] qmul d u ≐ qone :=
+    (qmul_commutative _ _).eqTrans
+      (inverse_radius _ _ (Common.one_le_succ (num 62)) (Common.one_le_succ (num 31)))
+  have hxa : Γ ⊢[PRAAx] x ≐ qmul u a := by
+    change Γ ⊢[PRAAx] qsub (qmul u (qsub z (center J top))) (qmul u (qsub r (center J top))) ≐ qmul u a
+    refine (GaussianRationalRoundedPower.multiplication_difference _ _ _).eqTrans (qmul_congr (.eqRefl _) ?_)
+    exact GaussianNameArithmetic.sum_difference_cancel_right z r (GaussianRationalMetric.qnegative (center J top))
+  have ea : Γ ⊢[PRAAx] qmul d x ≐ a :=
+    (qmul_congr (.eqRefl _) hxa).eqTrans
+      (GaussianRationalInvertibleNorm.qmul_roundtrip _ _ _ hdu (GaussianRationalMetric.qsub_canonical _ _))
+  have ha := GaussianRationalLowerBounds.norm_positive a one G (le_refl one) hG h
+  have hn : Γ ⊢[PRAAx] neg (x ≐ qzero) := .impI
+    (.impE (GaussianRationalRootLogDerivative.nonzero_of_norm_positive a ha).wk
+      (ea.wk.eqSymm.eqTrans ((qmul_congr (.eqRefl _) Prf.hyp0).eqTrans (qmul_zero_right _))))
+  have hx := GaussianRationalFiniteRoots.norm_positive_of_nonzero x
+    (GaussianRationalMetric.qsub_canonical _ _) hn
+  let b := qmul u (reciprocal x)
+  have inv : Γ ⊢[PRAAx] qmul a b ≐ qone :=
+    (qmul_congr ea.eqSymm (.eqRefl _)).eqTrans ((qmul_shuffle d x u (reciprocal x)).eqTrans
+      ((qmul_congr hdu (GaussianRationalReciprocal.reciprocal_identity x hx)).eqTrans
+        (GaussianReciprocalHorner.qmul_one_right qone GaussianRationalSyntheticDivision.qone_canonical)))
+  have original := GaussianRationalReciprocal.reciprocal_identity a ha
+  have roundtrip := GaussianRationalInvertibleNorm.qmul_roundtrip (reciprocal a) a b
+    ((qmul_commutative _ _).eqTrans original) (GaussianRationalHorner.qmul_canonical _ _)
+  exact ((qmul_congr (.eqRefl _) inv).eqTrans
+    (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalReciprocal.reciprocal_canonical _))).eqSymm.eqTrans roundtrip
+
+private def physicalPoleBody : PTm 2 :=
+  reciprocal (qsub (sndT (var 1)) (entry (sndT (fstT (var 1))) (var 0)))
+
+private theorem physical_pole_at (J R z i : PTm n) :
+    Γ ⊢[PRAAx] inst2 physicalPoleBody i (chartPoleData J R z) ≐ reciprocal (qsub z (entry R i)) := by
+  simp only [inst2,physicalPoleBody,subst_reciprocal,subst_qsub,subst_entry,subst_fstT,subst_sndT,
+    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  have p := fst_pair (Γ := Γ) (pairT J R) z
+  ipra_congr (reciprocal (qsub (var 0) (entry (var 1) (var 2))) : PTm 3)
+    with [snd_pair _ _,p.sndE,.eqRefl i] using [chartPoleData]
+
+/-- The unweighted signed exterior row at an original centered query. -/
+def omittedPhysicalPoleSum (J R a z : PTm n) (top : Bool) : PTm n :=
+  maskedPrefix (omitMask top) physicalPoleBody (diskData J R a) (chartPoleData J R z) (length R)
+
+ipra_subst omittedPhysicalPoleSum [GaussianRationalBlockSums.subst_maskedPrefix,subst_diskData,
+  subst_chartPoleData,subst_length]
+
+/-- All original returned poles clear the query at the given denominator. -/
+def poleClearance (R z G : PTm n) : Fm PTm n := .all
+  (lt (var 0) (length (Syn.shift R)) ⟶
+    lower (qsub (Syn.shift z) (entry (Syn.shift R) (var 0))) one (Syn.shift G))
+
+ipra_subst poleClearance [subst_length,GaussianRationalLowerBounds.subst_lower,Syn.subst_shift,Syn.shift_subst,
+  one,PTm.subst_succ,PTm.subst_zero]
+
+theorem pole_clearance_at (R z G i : PTm n)
+    (h : Γ ⊢[PRAAx] poleClearance R z G) (hi : Γ ⊢[PRAAx] lt i (length R)) :
+    Γ ⊢[PRAAx] lower (qsub z (entry R i)) one G := by
+  have p := h.allE i
+  simp only [Fm.subst_imp,subst_lt,subst_length,GaussianRationalLowerBounds.subst_lower,subst_qsub,subst_entry,one,
+    PTm.subst_succ,PTm.subst_zero,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at p
+  exact p.impE hi
+
+private theorem omit_complement_at (J R a i : PTm n) (top : Bool) :
+    Γ ⊢[PRAAx] inst2 (omitMask top) i (diskData J R a) ≐ monus one (diskBit J R a (entry R i) top) := by
+  unfold omitMask
+  rw [GaussianRationalFilteredProduct.complement_entry]
+  exact congrMonus (.eqRefl _) ((RetainedHorizontalContourGeometry.top_span _).eqTrans (count_body_at J R a i top))
+
+private theorem masked_physical_chart_at (J R a z G i : PTm n) (top : Bool)
+    (hG : Γ ⊢[PRAAx] le one G) (h : Γ ⊢[PRAAx] lower (qsub z (entry R i)) one G) :
+    Γ ⊢[PRAAx] inst2 (maskBody (omitMask top) physicalPoleBody) i
+      (pairT (diskData J R a) (chartPoleData J R z)) ≐ qmul inverseRadius
+        (inst2 (maskBody (omitMask top) (chartPoleBody top)) i
+          (pairT (diskData J R a) (chartPoleData J R (normalizedRoot J z top)))) := by
+  let K := omitMask top
+  let r := entry R i
+  let p := diskData J R a
+  let x := chartPoleData J R z
+  let y := chartPoleData J R (normalizedRoot J z top)
+  have cut := omit_complement_at (Γ := Γ) J R a i top
+  refine .orE (disk_bit_cases J R a r top) ?_ ?_
+  · let Δ := (diskBit J R a r top ≐ zero) :: Γ
+    have nz : Δ ⊢[PRAAx] neg (inst2 K i p ≐ zero) := by
+      have hh : Δ ⊢[PRAAx] diskBit J R a r top ≐ zero := Prf.hyp0
+      have e := cut.wk.eqTrans (monus_eq_of_right_zero hh)
+      exact .impI (succ_ne_zero (e.wk.eqSymm.eqTrans Prf.hyp0))
+    have orig := (mask_kept K physicalPoleBody p x i nz).eqTrans (physical_pole_at J R z i)
+    have chart := (mask_kept K (chartPoleBody top) p y i nz).eqTrans
+      (chart_pole_at J R (normalizedRoot J z top) i top)
+    exact orig.eqTrans ((chart_pole_to_physical J z r G top hG.wk h.wk).eqTrans
+      (qmul_congr (.eqRefl _) chart.eqSymm))
+  · let Δ := (diskBit J R a r top ≐ one) :: Γ
+    have hh : Δ ⊢[PRAAx] diskBit J R a r top ≐ one := Prf.hyp0
+    have ez := cut.wk.eqTrans (monus_eq_zero_of_eq hh)
+    exact (mask_zero K physicalPoleBody p x i ez).eqTrans
+      (((qmul_congr (.eqRefl _) (mask_zero K (chartPoleBody top) p y i ez)).eqTrans (qmul_zero_right _)).eqSymm)
+
+/-- Exact rescaling of the signed exterior row, retaining the original
+omitted occurrences at every query. -/
+theorem omitted_physical_chart (J R a z G : PTm n) (top : Bool)
+    (hG : Γ ⊢[PRAAx] le one G) (hg : Γ ⊢[PRAAx] poleClearance R z G) :
+    Γ ⊢[PRAAx] omittedPhysicalPoleSum J R a z top ≐
+      qmul inverseRadius (omittedChartPoleSum J R a (normalizedRoot J z top) top) := by
+  let K := omitMask top
+  let N := length R
+  let f := maskBody K physicalPoleBody
+  let g := maskBody K (chartPoleBody top)
+  let p := diskData J R a
+  let x := pairT p (chartPoleData J R z)
+  let y := pairT p (chartPoleData J R (normalizedRoot J z top))
+  change Γ ⊢[PRAAx] sum f N x ≐ qmul inverseRadius (sum g N y)
+  refine (GaussianRationalFiniteSum.sum_congr_bounded f (multiplyBody g) N x (pairT inverseRadius y)
+    (.allI (.impI ?_))).eqTrans (sum_multiply g inverseRadius N y)
+  let s (u : PTm n) := Syn.shift u
+  let i : PTm (n+1) := var 0
+  let Δ := lt i (s N) :: Γ.map Fm.shift
+  have hi : Δ ⊢[PRAAx] lt i (length (s R)) := by
+    have h0 : Δ ⊢[PRAAx] lt i (s N) := Prf.hyp0
+    simpa only [N,s,Syn.shift,subst_length] using h0
+  have hp : Δ ⊢[PRAAx] poleClearance (s R) (s z) (s G) := by
+    simpa only [Δ,s,Fm.shift,Syn.shift,subst_poleClearance] using hg.shift.wk
+  have cell := masked_physical_chart_at (s J) (s R) (s a) (s z) (s G) i top (Order.shift_one_le hG).wk
+    (pole_clearance_at _ _ _ _ hp hi)
+  have mul := multiply_body_at (Γ := Δ) g inverseRadius i
+    (pairT (diskData (s J) (s R) (s a)) (chartPoleData (s J) (s R) (normalizedRoot (s J) (s z) top)))
+  simpa only [f,g,K,p,x,y,s,Δ,i,Syn.shift,subst_pairT,subst_diskData,subst_chartPoleData,
+    subst_normalizedRoot,subst_inverseRadius] using cell.eqTrans mul.eqSymm
+
+/-- The unweighted literal exterior row is the physically scaled
+logarithmic derivative of the computed complementary polynomial. -/
+theorem omitted_physical_log_derivative (J R a lead z G : PTm n) (top : Bool)
+    (hG : Γ ⊢[PRAAx] le one G) (hg : Γ ⊢[PRAAx] poleClearance R z G)
+    (h : Γ ⊢[PRAAx] le one (normNumerator
+      (evaluate (outsidePolynomial J R a lead top) (normalizedRoot J z top)))) :
+    let w := normalizedRoot J z top
+    let P := outsidePolynomial J R a lead top
+    Γ ⊢[PRAAx] omittedPhysicalPoleSum J R a z top ≐ qmul inverseRadius
+      (qmul (GaussianRationalHornerDerivative.evaluate P w) (reciprocal (evaluate P w))) :=
+  (omitted_physical_chart J R a z G top hG hg).eqTrans
+    (qmul_congr (.eqRefl _) (omitted_chart_log_derivative J R a lead _ top h).eqSymm)
+
+
+/-- Read one physical masked pole as a Gaussian scale by the complement
+of the report's original binary disk predicate. -/
+theorem omitted_physical_pole_at (J R a z i : PTm n) (top : Bool) :
+    Γ ⊢[PRAAx] inst2 (maskBody (omitMask top) physicalPoleBody) i
+      (pairT (diskData J R a) (chartPoleData J R z)) ≐
+      GaussianRationalNaturalScale.natScale (monus one (diskBit J R a (entry R i) top))
+        (reciprocal (qsub z (entry R i))) := by
+  open GaussianRationalNaturalScale (natScale_congr natScale_zero natScale_one_canonical) in
+  let K := omitMask top
+  let r := entry R i
+  let p := diskData J R a
+  let x := chartPoleData J R z
+  let u := diskBit J R a r top
+  let w := reciprocal (qsub z r)
+  have cut := omit_complement_at (Γ := Γ) J R a i top
+  refine .orE (disk_bit_cases J R a r top) ?_ ?_
+  · let Δ := (u ≐ zero) :: Γ
+    have hh : Δ ⊢[PRAAx] u ≐ zero := Prf.hyp0
+    have mark : Δ ⊢[PRAAx] monus one u ≐ one := monus_eq_of_right_zero hh
+    have e := cut.wk.eqTrans mark
+    have nz : Δ ⊢[PRAAx] neg (inst2 K i p ≐ zero) :=
+      .impI (succ_ne_zero (e.wk.eqSymm.eqTrans Prf.hyp0))
+    exact ((mask_kept K physicalPoleBody p x i nz).eqTrans (physical_pole_at J R z i)).eqTrans
+      (((natScale_congr mark (.eqRefl w)).eqTrans
+        (natScale_one_canonical w (GaussianRationalReciprocal.reciprocal_canonical _))).eqSymm)
+  · let Δ := (u ≐ one) :: Γ
+    have hh : Δ ⊢[PRAAx] u ≐ one := Prf.hyp0
+    have mark : Δ ⊢[PRAAx] monus one u ≐ zero := monus_eq_zero_of_eq hh
+    exact (mask_zero K physicalPoleBody p x i (cut.wk.eqTrans mark)).eqTrans
+      (((natScale_congr mark (.eqRefl w)).eqTrans (natScale_zero w)).eqSymm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalDiskOutsidePolynomial
