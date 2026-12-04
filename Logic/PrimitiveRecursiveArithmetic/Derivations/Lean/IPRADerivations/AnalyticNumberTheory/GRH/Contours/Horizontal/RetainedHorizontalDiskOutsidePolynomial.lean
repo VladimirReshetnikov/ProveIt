@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalDiskFactorPartition
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRationalRootLogDerivative
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.GaussianRationalFiniteLowerProduct
 
 /-! # The complementary polynomial for the original horizontal mask -/
 
@@ -259,6 +260,13 @@ private def inverseRadius : PTm n := inverse (num 63) (num 32)
     Syn.subst σ (inverseRadius : PTm n) = inverseRadius := by
   simp only [inverseRadius,GaussianRationalTravelScaling.subst_inverse,PTm.subst_num]
 
+private theorem chart_factor (J z r : PTm n) (top : Bool) :
+    Γ ⊢[PRAAx] qsub (normalizedRoot J z top) (normalizedRoot J r top) ≐ qmul inverseRadius (qsub z r) := by
+  change Γ ⊢[PRAAx] qsub (qmul inverseRadius (qsub z (center J top)))
+    (qmul inverseRadius (qsub r (center J top))) ≐ qmul inverseRadius (qsub z r)
+  refine (GaussianRationalRoundedPower.multiplication_difference _ _ _).eqTrans (qmul_congr (.eqRefl _) ?_)
+  exact GaussianNameArithmetic.sum_difference_cancel_right z r (GaussianRationalMetric.qnegative (center J top))
+
 /-- Reciprocal rescaling from the chart to the original centered query. -/
 theorem chart_pole_to_physical (J z r G : PTm n) (top : Bool)
     (hG : Γ ⊢[PRAAx] le one G) (h : Γ ⊢[PRAAx] lower (qsub z r) one G) :
@@ -271,10 +279,7 @@ theorem chart_pole_to_physical (J z r G : PTm n) (top : Bool)
   have hdu : Γ ⊢[PRAAx] qmul d u ≐ qone :=
     (qmul_commutative _ _).eqTrans
       (inverse_radius _ _ (Common.one_le_succ (num 62)) (Common.one_le_succ (num 31)))
-  have hxa : Γ ⊢[PRAAx] x ≐ qmul u a := by
-    change Γ ⊢[PRAAx] qsub (qmul u (qsub z (center J top))) (qmul u (qsub r (center J top))) ≐ qmul u a
-    refine (GaussianRationalRoundedPower.multiplication_difference _ _ _).eqTrans (qmul_congr (.eqRefl _) ?_)
-    exact GaussianNameArithmetic.sum_difference_cancel_right z r (GaussianRationalMetric.qnegative (center J top))
+  have hxa : Γ ⊢[PRAAx] x ≐ qmul u a := chart_factor J z r top
   have ea : Γ ⊢[PRAAx] qmul d x ≐ a :=
     (qmul_congr (.eqRefl _) hxa).eqTrans
       (GaussianRationalInvertibleNorm.qmul_roundtrip _ _ _ hdu (GaussianRationalMetric.qsub_canonical _ _))
@@ -439,5 +444,77 @@ theorem omitted_physical_pole_at (J R a z i : PTm n) (top : Bool) :
     have mark : Δ ⊢[PRAAx] monus one u ≐ zero := monus_eq_zero_of_eq hh
     exact (mask_zero K physicalPoleBody p x i (cut.wk.eqTrans mark)).eqTrans
       (((natScale_congr mark (.eqRefl w)).eqTrans (natScale_zero w)).eqSymm)
+
+
+open GaussianDominantPairAlgebra (radiusNumerator radius_represents radius_numerator_norm)
+open GaussianRationalHorner (positive_product)
+open GaussianRationalLowerBounds (lower_from_representation lower_congr product_lower norm_positive)
+open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
+
+private theorem inverse_radius_lower : Γ ⊢[PRAAx] lower (inverseRadius : PTm n) one (num 63) := by
+  let D : PTm n := num 63
+  let A : PTm n := num 32
+  have hD : Γ ⊢[PRAAx] le one D := Common.one_le_succ (num 62)
+  have hA : Γ ⊢[PRAAx] le one A := Common.one_le_succ (num 31)
+  have prod := mul_le_mul_left (D*D) (positive_product A A hA hA)
+  exact lower_from_representation _ _ _ _ _ hD hD (radius_represents A D hD)
+    (le_congr (by ipra_ring)
+      (congrMul (.eqRefl _) (radius_numerator_norm A).eqSymm) prod)
+
+private theorem chart_factor_lower (J z r G : PTm n) (top : Bool)
+    (hG : Γ ⊢[PRAAx] le one G) (h : Γ ⊢[PRAAx] lower (qsub z r) one G) :
+    Γ ⊢[PRAAx] lower (qsub (normalizedRoot J z top) (normalizedRoot J r top)) one (num 63*G) :=
+  lower_congr (chart_factor J z r top).eqSymm (one_mul one) (.eqRefl _)
+    (product_lower _ _ _ _ _ _ (Common.one_le_succ (num 62)) hG inverse_radius_lower h)
+
+/-- The actual complementary polynomial has a positive denominator norm
+whenever its original leading coefficient and all poles clear the query. -/
+theorem outside_norm_positive (J R a lead z G : PTm n) (top : Bool)
+    (hG : Γ ⊢[PRAAx] le one G) (hg : Γ ⊢[PRAAx] poleClearance R z G)
+    (hLead : Γ ⊢[PRAAx] le one (normNumerator lead)) :
+    Γ ⊢[PRAAx] le one (normNumerator
+      (evaluate (outsidePolynomial J R a lead top) (normalizedRoot J z top))) := by
+  let w := normalizedRoot J z top
+  let P := outsidePolynomial J R a lead top
+  let N := length R
+  let B := num 63*G
+  let D := rawDen lead
+  let f := factorBody top
+  let x := factorData J R w
+  let full := qmul lead (fullLinearProduct J R w top)
+  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ (Common.one_le_succ (num 62)) hG
+  have hD : Γ ⊢[PRAAx] le one D := raw_den_positive lead
+  have hf : Γ ⊢[PRAAx] GaussianRationalFiniteLowerProduct.factorsLower f N x B := by
+    refine .allI (.impI ?_)
+    let sh (t : PTm n) := Syn.shift t
+    let i : PTm (n+1) := var 0
+    let Δ := lt i (sh N) :: Γ.map Fm.shift
+    have hi : Δ ⊢[PRAAx] lt i (length (sh R)) := by
+      have h0 : Δ ⊢[PRAAx] lt i (sh N) := Prf.hyp0
+      simpa only [sh,N,Syn.shift,subst_length] using h0
+    have hp : Δ ⊢[PRAAx] poleClearance (sh R) (sh z) (sh G) := by
+      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_poleClearance] using hg.shift.wk
+    have lowerFactor := chart_factor_lower (sh J) (sh z) (entry (sh R) i) (sh G) top
+      (Order.shift_one_le hG).wk (pole_clearance_at _ _ _ _ hp hi)
+    simpa only [f,w,x,B,Δ,sh,i,Syn.shift,subst_factorData,subst_normalizedRoot,
+      PTm.subst_mul,PTm.subst_num] using
+      lower_congr (factor_body_at (sh J) (sh R) (normalizedRoot (sh J) (sh z) top) i top).eqSymm
+        (.eqRefl _) (.eqRefl _) lowerFactor
+  have lowerLead : Γ ⊢[PRAAx] lower lead one D :=
+    lower_from_representation _ _ _ _ _ hD hD (raw_represents lead)
+      (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (D*D) hLead))
+  have hBN : Γ ⊢[PRAAx] le one (pw B N) := pw_one_le hB N
+  have lowerFull : Γ ⊢[PRAAx] lower full one (D*pw B N) :=
+    lower_congr (.eqRefl _) (one_mul one) (.eqRefl _)
+      (product_lower _ _ _ _ _ _ hD hBN lowerLead
+        (GaussianRationalFiniteLowerProduct.uniform_product_lower f N x B hB hf))
+  have hFull := norm_positive full one _ (le_refl one) (positive_product _ _ hD hBN) lowerFull
+  have eq := selected_factorization_of_full_product (Γ := Γ) J R a lead full w top (.eqRefl _)
+  have hEval : Γ ⊢[PRAAx] neg (evaluate P w ≐ qzero) := .impI
+    (.impE (GaussianRationalRootLogDerivative.nonzero_of_norm_positive full hFull).wk
+      (eq.wk.eqTrans ((qmul_congr Prf.hyp0 (.eqRefl _)).eqTrans
+        (GaussianRationalSyntheticDivision.qmul_zero_left _))))
+  exact GaussianRationalFiniteRoots.norm_positive_of_nonzero (evaluate P w)
+    (GaussianRationalHorner.horner_canonical _ _ _) hEval
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalDiskOutsidePolynomial

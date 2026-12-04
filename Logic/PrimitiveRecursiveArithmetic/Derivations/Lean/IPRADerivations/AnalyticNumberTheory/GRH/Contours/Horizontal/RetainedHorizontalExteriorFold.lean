@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalReturnedCost
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalDiskOutsidePolynomial
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianUniformFiniteSumBound
 
 /-! Read the actual exterior fold as a weighted sum of signed pole rows. -/
 
@@ -164,5 +165,133 @@ theorem exterior_fold_as_rows (J R a V B M : PTm n) (top : Bool) :
       (grid_row (Γ := Δ) (sh J) (sh R) (sh a) (sh V) (sh B) j top).eqTrans
         (exterior_row_at (sh J) (sh R) (sh a) (sh V) (sh B) j top).eqSymm
   exact col.eqTrans ((GaussianRationalFubini.fubini (gridBody top) M (length R) X).eqSymm.eqTrans row)
+
+
+open GaussianRationalMetric (bounded subst_bounded)
+open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one_left normNumerator)
+open GaussianRationalHorner (positive_product)
+open GaussianRationalTravelScaling (inverse)
+open GaussianDominantPairAlgebra (radius_bounded)
+open GaussianCoefficientNameBounds (bounded_radius_mono)
+open GaussianUniformFiniteSumBound (uniform_sum_bound)
+open GaussianTaylorSplitLogDerivative (logDerivative)
+open RetainedHorizontalDiskOutsidePolynomial
+  (poleClearance outsidePolynomial subst_outsidePolynomial omitted_physical_log_derivative outside_norm_positive)
+open RetainedHorizontalDiskSelectedRoots (normalizedRoot subst_normalizedRoot)
+open RetainedHorizontalContourClearance (heightGuard height_guard_at subst_heightGuard factor_lower)
+open RetainedHorizontalContourFold (queryRows subst_queryRows query_lookup)
+open RetainedHorizontalContourGeometry (rowCount subst_rowCount)
+open RetainedHorizontalReturnedCost (weightBounds subst_weightBounds)
+ipra_subst logDerivative [GaussianRationalHorner.subst_qmul,GaussianRationalReciprocal.subst_reciprocal,
+  GaussianRationalHorner.subst_evaluate,GaussianRationalHornerDerivative.subst_evaluate]
+
+/-- The remaining signed analytic cap, stated on the computed complementary
+polynomial at exactly the active horizontal queries. -/
+def chartLogCaps (J R a lead V M A E : PTm n) (top : Bool) : Fm PTm n :=
+  .all (lt (var 0) (Syn.shift M) ⟶ bounded
+    (logDerivative (outsidePolynomial (Syn.shift J) (Syn.shift R) (Syn.shift a) (Syn.shift lead) top)
+      (normalizedRoot (Syn.shift J) (entry (Syn.shift V) (var 0)) top))
+    (Syn.shift A) (Syn.shift E))
+
+ipra_subst chartLogCaps [subst_logDerivative,subst_outsidePolynomial,subst_normalizedRoot,
+  Syn.subst_shift,Syn.shift_subst]
+
+private theorem chart_log_cap_at (J R a lead V M A E j : PTm n) (top : Bool)
+    (cap : Γ ⊢[PRAAx] chartLogCaps J R a lead V M A E top) (hj : Γ ⊢[PRAAx] lt j M) :
+    Γ ⊢[PRAAx] bounded
+      (logDerivative (outsidePolynomial J R a lead top) (normalizedRoot J (entry V j) top)) A E := by
+  have read := cap.allE j
+  simp only [Fm.subst_imp,subst_lt,subst_bounded,subst_logDerivative,subst_outsidePolynomial,
+    subst_normalizedRoot,subst_entry,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at read
+  exact read.impE hj
+
+private theorem query_pole_clearance (J R S L tpos tneg G j : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hG : Γ ⊢[PRAAx] le one G)
+    (guard : Γ ⊢[PRAAx] heightGuard R S tpos tneg one G)
+    (hj : Γ ⊢[PRAAx] lt j (rowCount S L)) :
+    Γ ⊢[PRAAx] poleClearance R (entry (queryRows J S L tpos tneg) j) G := by
+  let z := entry (queryRows J S L tpos tneg) j
+  refine .allI (.impI ?_)
+  let sh (t : PTm n) := Syn.shift t
+  let i : PTm (n+1) := var 0
+  let Δ := lt i (length (sh R)) :: Γ.map Fm.shift
+  have h' : Δ ⊢[PRAAx] heightGuard (sh R) (sh S) (sh tpos) (sh tneg) one (sh G) := by
+    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_heightGuard,PTm.subst_succ,PTm.subst_zero] using guard.shift.wk
+  have hj' : Δ ⊢[PRAAx] lt (sh j) (rowCount (sh S) (sh L)) := by
+    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,subst_rowCount] using hj.shift.wk
+  have read := query_lookup (Γ := Δ) (sh J) (sh S) (sh L) (sh tpos) (sh tneg) (sh j) hj'
+  have hS' : Δ ⊢[PRAAx] le one (sh S) := (Order.shift_one_le hS).wk
+  have hG' : Δ ⊢[PRAAx] le one (sh G) := (Order.shift_one_le hG).wk
+  have gap := factor_lower (sh J) (sh L+sh j) (sh S) (sh tpos) (sh tneg) (entry (sh R) i)
+    one (sh G) hS' hG' (height_guard_at (sh R) (sh S) (sh tpos) (sh tneg) one (sh G) i h' Prf.hyp0)
+  simpa only [sh,z,Δ,Syn.shift,subst_entry,subst_queryRows] using
+    GaussianRationalLowerBounds.lower_congr
+      (GaussianRationalSyntheticDivision.qsub_congr read (.eqRefl _)).eqSymm (.eqRefl _) (.eqRefl _) gap
+
+private theorem bounded_inverse_radius : Γ ⊢[PRAAx] bounded (inverse (num 63) (num 32)) one one := by
+  have h63 : Γ ⊢[PRAAx] le one (num 63 : PTm n) := Common.one_le_succ (num 62)
+  have grow : Γ ⊢[PRAAx] le (num 32 : PTm n) (num 63) :=
+    le_of_eq_add (d := num 31) (by ipra_ring)
+  exact bounded_radius_mono _ _ _ _ _ h63 (le_refl one)
+    (le_congr (Common.mul_one_right _).eqSymm (one_mul _).eqSymm grow) (radius_bounded _ _ h63)
+
+/-- Pay the signed exterior horizontal fold from a chart logarithmic
+derivative bound. The original horizontal clearance pays the denominator
+of every actual row, including after changing to chart coordinates. -/
+theorem horizontal_exterior_fold_of_chart_caps
+    (p y h J R a lead S L tpos tneg G K D A E : PTm n) (top : Bool)
+    (hS : Γ ⊢[PRAAx] le one S) (hG : Γ ⊢[PRAAx] le one G)
+    (hD : Γ ⊢[PRAAx] le one D) (hE : Γ ⊢[PRAAx] le one E)
+    (hLead : Γ ⊢[PRAAx] le one (normNumerator lead))
+    (guard : Γ ⊢[PRAAx] heightGuard R S tpos tneg one G)
+    (weights : Γ ⊢[PRAAx] weightBounds
+      (RetainedHorizontalContourFold.weightRows p y h S L tpos tneg) (rowCount S L) K D)
+    (cap : Γ ⊢[PRAAx] chartLogCaps J R a lead (queryRows J S L tpos tneg) (rowCount S L) A E top) :
+    let V := queryRows J S L tpos tneg
+    let B := RetainedHorizontalContourFold.weightRows p y h S L tpos tneg
+    let M := rowCount S L
+    Γ ⊢[PRAAx] bounded (exteriorFold J R a V B M top) (M*(K*A)) (D*E) := by
+  let V := queryRows J S L tpos tneg
+  let B := RetainedHorizontalContourFold.weightRows p y h S L tpos tneg
+  let M := rowCount S L
+  refine bound_congr (exterior_fold_as_rows J R a V B M top).eqSymm (.eqRefl _) (.eqRefl _)
+    (uniform_sum_bound _ _ _ _ _ (positive_product _ _ hD hE) (.allI (.impI ?_)))
+  let sh (t : PTm n) := Syn.shift t
+  let j : PTm (n+1) := var 0
+  let Δ := lt j (sh M) :: Γ.map Fm.shift
+  let z := entry (sh V) j
+  have hj : Δ ⊢[PRAAx] lt j (rowCount (sh S) (sh L)) := by
+    have h0 : Δ ⊢[PRAAx] lt j (sh M) := Prf.hyp0
+    simpa only [M,sh,Syn.shift,subst_rowCount] using h0
+  have hG' : Δ ⊢[PRAAx] le one (sh G) := (Order.shift_one_le hG).wk
+  have guard' : Δ ⊢[PRAAx] heightGuard (sh R) (sh S) (sh tpos) (sh tneg) one (sh G) := by
+    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_heightGuard,PTm.subst_succ,PTm.subst_zero] using guard.shift.wk
+  have gap : Δ ⊢[PRAAx] poleClearance (sh R) z (sh G) := by
+    simpa only [z,V,sh,Δ,Syn.shift,subst_queryRows] using
+      query_pole_clearance (sh J) (sh R) (sh S) (sh L) (sh tpos) (sh tneg) (sh G) j
+        (Order.shift_one_le hS).wk hG' guard' hj
+  have hl : Δ ⊢[PRAAx] le one (normNumerator (sh lead)) := by
+    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,PTm.subst_succ,PTm.subst_zero,
+      GaussianRationalReciprocal.normNumerator,ComplexLogarithmRemainder.subst_normSq,GaussianRationalL1.subst_rawGaussian] using hLead.shift.wk
+  have eq := omitted_physical_log_derivative (sh J) (sh R) (sh a) (sh lead) z (sh G) top hG' gap
+    (outside_norm_positive _ _ _ _ _ _ top hG' gap hl)
+  have ca : Δ ⊢[PRAAx] chartLogCaps (sh J) (sh R) (sh a) (sh lead) (sh V) (sh M) (sh A) (sh E) top := by
+    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_chartLogCaps] using cap.shift.wk
+  have jM : Δ ⊢[PRAAx] lt j (sh M) := Prf.hyp0
+  have b := chart_log_cap_at _ _ _ _ _ _ _ _ j top ca jM
+  have hE' : Δ ⊢[PRAAx] le one (sh E) := (Order.shift_one_le hE).wk
+  have row : Δ ⊢[PRAAx] bounded (omittedPhysicalPoleSum (sh J) (sh R) (sh a) z top) (sh A) (sh E) :=
+    bound_congr eq.eqSymm (one_mul _) (.eqRefl _)
+      (bounded_product_one_left hE' bounded_inverse_radius b)
+  have wb : Δ ⊢[PRAAx] weightBounds (sh B) (sh M) (sh K) (sh D) := by
+    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_weightBounds] using weights.shift.wk
+  have wm : Δ ⊢[PRAAx] bounded (entry (sh B) j) (sh K) (sh D) := by
+    have wb' := wb.allE j
+    simp only [Fm.subst_imp,subst_lt,subst_bounded,subst_entry,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at wb'
+    exact wb'.impE jM
+  have total := bounded_product _ _ _ _ _ _ (Order.shift_one_le hD).wk hE' wm row
+  have read := exterior_row_at (Γ := Δ) (sh J) (sh R) (sh a) (sh V) (sh B) j top
+  simpa only [z,Δ,sh,Syn.shift,subst_exteriorRowData,PTm.subst_mul] using
+    bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) total
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalExteriorFold
