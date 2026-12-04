@@ -22,7 +22,7 @@ open GaussianRationalHorner (qadd qmul qzero subst_qadd subst_qmul canonical_uni
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint natural_point_represents)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
 open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open TerminalRowWeightedGram (weightedGram weighted_gram_at)
@@ -200,6 +200,36 @@ theorem dot_scale_right (w f g : PTm 2) (b a x : PTm n) :
   exact (qmul_congr (qmul_commutative _ _) (.eqRefl _)).eqTrans
     ((qmul_associative _ _ _).eqTrans read.eqSymm)
 
+private theorem dot_scale_both (w f g : PTm 2) (b a x : PTm n) :
+    Γ ⊢[PRAAx] dot (withParameter w) (multiplyBody f) (multiplyBody g) b (pairT a x) ≐
+      qmul (qmul (point a) a) (dot w f g b x) := by
+  let scale := qmul (point a) a
+  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ b (pairT a x) (pairT scale x)
+    (.allI (.impI ?_))).eqTrans (GaussianRationalFiniteSum.sum_multiply (dotBody w f g) scale b x)
+  simp only [scale, Syn.shift, subst_pairT, subst_qmul, subst_point]
+  rw [dot_body_at]
+  let i : PTm (n + 1) := var 0
+  let a' := Syn.shift a
+  let x' := Syn.shift x
+  let Δ := lt (var 0) (Syn.shift b) :: Γ.map Fm.shift
+  let wt := naturalPoint (inst2 w i x')
+  let fst := point (inst2 f i x')
+  let snd := inst2 g i x'
+  have hw : Δ ⊢[PRAAx] naturalPoint (inst2 (withParameter w) i (pairT a' x')) ≐ wt := by
+    ipra_congr (naturalPoint (var 0) : PTm 1) with [with_parameter_at w i a' x']
+      using [subst_naturalPoint]
+  have left := (point_congr (multiply_body_at (Γ := Δ) f a' i x')).eqTrans
+    (point_mul a' (inst2 f i x'))
+  have right := multiply_body_at (Γ := Δ) g a' i x'
+  have factor : Δ ⊢[PRAAx] qmul wt (qmul (point a') fst) ≐ qmul (point a') (qmul wt fst) :=
+    (qmul_associative _ _ _).eqSymm.eqTrans
+      ((qmul_congr (qmul_commutative _ _) (.eqRefl _)).eqTrans (qmul_associative _ _ _))
+  have read := multiply_body_at (Γ := Δ) (dotBody w f g) (qmul (point a') a') i x'
+  rw [dot_body_at] at read
+  exact (qmul_congr (qmul_congr hw left) right).eqTrans
+    ((qmul_congr factor (.eqRefl _)).eqTrans ((qmul_shuffle (point a') (qmul wt fst) a' snd).eqTrans read.eqSymm))
+
+
 /-- The coded stream with the indicated two scalar multiples of columns added. -/
 def columnCombination (f g : PTm 2) : PTm 2 :=
   GaussianRationalFiniteSum.addBody (multiplyBody (withParameter f)) (withParameter (multiplyBody g))
@@ -235,6 +265,104 @@ theorem dot_projection_orthogonal (w u v : PTm 2) (b x : PTm n) :
         (GaussianRationalSyntheticDivision.qmul_zero_right d)))
 
 
+private theorem column_combination_at (f g : PTm 2) (r a c x : PTm n) :
+    Γ ⊢[PRAAx] inst2 (columnCombination f g) r (pairT a (pairT c x)) ≐
+      qadd (qmul a (inst2 f r x)) (qmul c (inst2 g r x)) := by
+  simp only [columnCombination, GaussianRationalFiniteSum.inst2_addBody]
+  apply qadd_congr
+  · exact (multiply_body_at (withParameter f) a r (pairT c x)).eqTrans
+      (qmul_congr (.eqRefl _) (with_parameter_at f r c x))
+  · exact (with_parameter_at (multiplyBody g) r a (pairT c x)).eqTrans
+      (multiply_body_at g c r x)
+
+private theorem squared_product_congr (w f g : PTm 2) (b x : PTm n)
+    (h : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual f g b x x) :
+    Γ ⊢[PRAAx] dot w f f b x ≐ dot w g g b x := by
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ b x x (.allI (.impI ?_))
+  have hs : Γ.map Fm.shift ⊢[PRAAx]
+      GaussianRationalFiniteSum.termsEqual f g (Syn.shift b) (Syn.shift x) (Syn.shift x) := by
+    simpa only [Fm.shift, GaussianRationalFiniteSum.subst_termsEqual, Syn.shift] using h.shift
+  have read := GaussianRationalFiniteSum.term_equal_at f g _ _ _ (var 0) hs.wk Prf.hyp0
+  simp only [dot_body_at]
+  exact qmul_congr (qmul_congr (.eqRefl _) (point_congr read)) read
+
+private theorem combined_projection_row (u v : PTm 2) (r d a x : PTm n) :
+    Γ ⊢[PRAAx] inst2 (GaussianRationalFiniteSum.addBody (withParameter (columnCombination v u))
+      (multiplyBody (withParameter (withParameter u)))) r (pairT a (pairT d (pairT (qnegative a) x))) ≐
+      inst2 (withParameter (multiplyBody (withParameter v))) r (pairT a (pairT d (pairT (qnegative a) x))) := by
+  let z := pairT (qnegative a) x
+  let u₀ := inst2 u r x
+  let v₀ := inst2 v r x
+  have residual := (with_parameter_at (Γ := Γ) (columnCombination v u) r a (pairT d z)).eqTrans
+    (column_combination_at v u r d (qnegative a) x)
+  have parallel := (multiply_body_at (Γ := Γ) (withParameter (withParameter u)) a r (pairT d z)).eqTrans
+    (qmul_congr (.eqRefl _) ((with_parameter_at (withParameter u) r d z).eqTrans
+      (with_parameter_at u r (qnegative a) x)))
+  have scaled := (with_parameter_at (Γ := Γ) (multiplyBody (withParameter v)) r a (pairT d z)).eqTrans
+    ((multiply_body_at (withParameter v) d r z).eqTrans
+      (qmul_congr (.eqRefl _) (with_parameter_at v r (qnegative a) x)))
+  have cancel : Γ ⊢[PRAAx] qadd (qmul (qnegative a) u₀) (qmul a u₀) ≐ qzero :=
+    (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)).eqTrans
+      ((qmul_add u₀ (qnegative a) a).eqSymm.eqTrans
+        ((qmul_congr (.eqRefl _) ((GaussianReciprocalHorner.qadd_commutative _ _).eqTrans
+          (qsub_self a))).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_right u₀)))
+  simp only [GaussianRationalFiniteSum.inst2_addBody]
+  exact (qadd_congr residual parallel).eqTrans
+    ((GaussianRationalSumAlgebra.qadd_associative (qmul d v₀) (qmul (qnegative a) u₀) (qmul a u₀)).eqTrans
+      ((qadd_congr (.eqRefl _) cancel).eqTrans
+        ((GaussianReciprocalHorner.qadd_zero_right _ (GaussianRationalHorner.qmul_canonical _ _)).eqTrans
+          scaled.eqSymm)))
+
+/-- The squared norm removed by one cleared projection is exactly the pivot times the squared
+modulus of the original mixed inner product. -/
+theorem dot_projection_squared_norm (w u v : PTm 2) (b x : PTm n) :
+    Γ ⊢[PRAAx] qadd
+      (dot (withParameter (withParameter w)) (columnCombination v u) (columnCombination v u) b
+        (residualData w u v b x))
+      (qmul (qmul (point (dot w u v b x)) (dot w u v b x)) (dot w u u b x)) ≐
+      qmul (qmul (dot w u u b x) (dot w u u b x)) (dot w v v b x) := by
+  let d := dot w u u b x
+  let a := dot w u v b x
+  let z := pairT (qnegative a) x
+  let data := residualData w u v b x
+  let lifted := pairT a data
+  let w₂ := withParameter (withParameter w)
+  let u₂ := withParameter (withParameter u)
+  let r₀ := columnCombination v u
+  let r := withParameter r₀
+  let s := multiplyBody u₂
+  let p := withParameter (multiplyBody (withParameter v))
+  let W := withParameter w₂
+  have orth := (dot_conjugate (Γ := Γ) w₂ u₂ r₀ b data).eqSymm.eqTrans
+    ((point_congr (dot_projection_orthogonal w u v b x)).eqTrans point_zero)
+  have orthScaled : Γ ⊢[PRAAx] dot W r s b lifted ≐ qzero :=
+    (dot_scale_right w₂ r₀ u₂ b a data).eqTrans
+      ((qmul_congr (.eqRefl _) orth).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_right a))
+  have normResidual := dot_with_parameter (Γ := Γ) w₂ r₀ r₀ b a data
+  have normParallel : Γ ⊢[PRAAx] dot W s s b lifted ≐ qmul (qmul (point a) a) d :=
+    (dot_scale_both w₂ u₂ u₂ b a data).eqTrans
+      (qmul_congr (.eqRefl _) ((dot_with_parameter (withParameter w) (withParameter u)
+        (withParameter u) b d z).eqTrans (dot_with_parameter w u u b (qnegative a) x)))
+  have normScaled : Γ ⊢[PRAAx] dot W p p b lifted ≐
+      qmul (qmul d d) (dot w v v b x) := by
+    refine (dot_with_parameter w₂ (multiplyBody (withParameter v))
+      (multiplyBody (withParameter v)) b a data).eqTrans ?_
+    exact (dot_scale_both (withParameter w) (withParameter v) (withParameter v) b d z).eqTrans
+      (qmul_congr (qmul_congr (dot_diagonal_real w u b x) (.eqRefl _))
+        (dot_with_parameter w v v b (qnegative a) x))
+  have reassemble : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual
+      (GaussianRationalFiniteSum.addBody r s) p b lifted lifted := by
+    refine .allI (.impI ?_)
+    change _ ⊢[PRAAx] inst2 (GaussianRationalFiniteSum.addBody r s) (var 0) (Syn.shift lifted) ≐
+      inst2 p (var 0) (Syn.shift lifted)
+    simpa only [p, r, s, r₀, u₂, lifted, data, residualData, a, d, Syn.shift, subst_pairT, subst_dot,
+      GaussianRationalMetric.subst_qnegative] using
+      (combined_projection_row u v (var 0) (Syn.shift d) (Syn.shift a) (Syn.shift x))
+  exact (qadd_congr normResidual.eqSymm normParallel.eqSymm).eqTrans
+    ((dot_orthogonal_sum_norm W r s b lifted orthScaled).eqSymm.eqTrans
+      ((squared_product_congr W (GaussianRationalFiniteSum.addBody r s) p b lifted reassemble).eqTrans normScaled))
+
+
 private theorem gram_weight_at (w : PTm 2) (A x i j r : PTm n) :
     Γ ⊢[PRAAx] inst2 (gramWeight w) r (pairT A (pairT x (pairT i j))) ≐ inst2 w r x := by
   let z := pairT A (pairT x (pairT i j))
@@ -263,11 +391,14 @@ private theorem right_column_at (A x i j r : PTm n) :
   ipra_congr (cell (var 0) (var 1) (var 2) : PTm 3)
     with [fst_pair _ _, .eqRefl r, (congrSnd tail).eqTrans (snd_pair _ _)] using [subst_cell]
 
-private theorem original_pivot_diagonal (w : PTm 2) (A b N x i j : PTm n)
-    (hi : Γ ⊢[PRAAx] lt i N) :
-    Γ ⊢[PRAAx] cell (weightedGram w A b N x) i i ≐
-      dot (gramWeight w) leftColumn leftColumn b (pairT A (pairT x (pairT i j))) := by
-  refine (original_weighted_gram_entry w A b N x hi hi).eqTrans
+private theorem original_selected_diagonal (w : PTm 2) (A b N x i j : PTm n) (other : Bool)
+    (hk : Γ ⊢[PRAAx] lt (if other then j else i) N) :
+    let k := if other then j else i
+    let f := if other then rightColumn else leftColumn
+    Γ ⊢[PRAAx] cell (weightedGram w A b N x) k k ≐
+      dot (gramWeight w) f f b (pairT A (pairT x (pairT i j))) := by
+  intro k f
+  refine (original_weighted_gram_entry w A b N x hk hk).eqTrans
     (GaussianRationalFiniteSum.sum_congr_bounded _ _ b _ _ (.allI (.impI ?_)))
   simp only [Syn.shift, subst_pairT]
   rw [dot_body_at, dot_body_at]
@@ -276,15 +407,18 @@ private theorem original_pivot_diagonal (w : PTm 2) (A b N x i j : PTm n)
   let x' := Syn.shift x
   let i' := Syn.shift i
   let j' := Syn.shift j
+  let k' := Syn.shift k
   let r : PTm (n + 1) := var 0
-  have weight := (gram_weight_at (Γ := Δ) w A' x' i' i' r).eqTrans
+  have selected : Δ ⊢[PRAAx] inst2 f r (pairT A' (pairT x' (pairT i' j'))) ≐ cell A' r k' := by
+    cases other
+    · exact left_column_at A' x' i' j' r
+    · exact right_column_at A' x' i' j' r
+  have weight := (gram_weight_at (Γ := Δ) w A' x' k' k' r).eqTrans
     (gram_weight_at w A' x' i' j' r).eqSymm
-  have left := (left_column_at (Γ := Δ) A' x' i' i' r).eqTrans
-    (left_column_at A' x' i' j' r).eqSymm
-  have right := (right_column_at (Γ := Δ) A' x' i' i' r).eqTrans
-    (left_column_at A' x' i' j' r).eqSymm
+  have left := (left_column_at (Γ := Δ) A' x' k' k' r).eqTrans selected.eqSymm
+  have right := (right_column_at (Γ := Δ) A' x' k' k' r).eqTrans selected.eqSymm
   have natural : Δ ⊢[PRAAx]
-      naturalPoint (inst2 (gramWeight w) r (pairT A' (pairT x' (pairT i' i')))) ≐
+      naturalPoint (inst2 (gramWeight w) r (pairT A' (pairT x' (pairT k' k')))) ≐
       naturalPoint (inst2 (gramWeight w) r (pairT A' (pairT x' (pairT i' j')))) := by
     ipra_congr (naturalPoint (var 0) : PTm 1) with [weight] using [subst_naturalPoint]
   exact qmul_congr (qmul_congr natural (point_congr left)) right
@@ -294,6 +428,19 @@ def originalResidualData (w : PTm 2) (A b N x i j : PTm n) : PTm n :=
   pairT (cell (weightedGram w A b N x) i i)
     (pairT (qnegative (cell (weightedGram w A b N x) i j)) (pairT A (pairT x (pairT i j))))
 
+private theorem original_residual_data_reads (w : PTm 2) (A b N x i j : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] originalResidualData w A b N x i j ≐
+      residualData (gramWeight w) leftColumn rightColumn b (pairT A (pairT x (pairT i j))) := by
+  let z := pairT A (pairT x (pairT i j))
+  have d := original_selected_diagonal (Γ := Γ) w A b N x i j false hi
+  have a := original_weighted_gram_entry (Γ := Γ) w A b N x hi hj
+  have neg : Γ ⊢[PRAAx] qnegative (cell (weightedGram w A b N x) i j) ≐
+      qnegative (dot (gramWeight w) leftColumn rightColumn b z) := by
+    ipra_congr (qnegative (var 0) : PTm 1) with [a] using [GaussianRationalMetric.subst_qnegative]
+  unfold originalResidualData residualData
+  ipra_congr (pairT (var 0) (pairT (var 1) (var 2)) : PTm 3) with [d, neg, .eqRefl z]
+
 /-- The residual for column `j` is orthogonal to column `i` of the actual original Gram table. -/
 theorem original_weighted_projection_orthogonal (w : PTm 2) (A b N x i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
@@ -301,15 +448,7 @@ theorem original_weighted_projection_orthogonal (w : PTm 2) (A b N x i j : PTm n
       (withParameter (withParameter leftColumn)) (columnCombination rightColumn leftColumn) b
       (originalResidualData w A b N x i j) ≐ qzero := by
   let z := pairT A (pairT x (pairT i j))
-  have d := original_pivot_diagonal (Γ := Γ) w A b N x i j hi
-  have a := original_weighted_gram_entry (Γ := Γ) w A b N x hi hj
-  have read : Γ ⊢[PRAAx] originalResidualData w A b N x i j ≐
-      residualData (gramWeight w) leftColumn rightColumn b z := by
-    unfold originalResidualData residualData
-    have neg : Γ ⊢[PRAAx] qnegative (cell (weightedGram w A b N x) i j) ≐
-        qnegative (dot (gramWeight w) leftColumn rightColumn b z) := by
-      ipra_congr (qnegative (var 0) : PTm 1) with [a] using [GaussianRationalMetric.subst_qnegative]
-    ipra_congr (pairT (var 0) (pairT (var 1) (var 2)) : PTm 3) with [d, neg, .eqRefl z]
+  have read := original_residual_data_reads w A b N x i j hi hj
   have changeData : Γ ⊢[PRAAx] dot (withParameter (withParameter (gramWeight w)))
       (withParameter (withParameter leftColumn)) (columnCombination rightColumn leftColumn) b
       (originalResidualData w A b N x i j) ≐
@@ -321,5 +460,29 @@ theorem original_weighted_projection_orthogonal (w : PTm 2) (A b N x i j : PTm n
       using [subst_dot]
   exact changeData.eqTrans (dot_projection_orthogonal _ _ _ b z)
 
+/-- The original diagonal and mixed Gram entries pay exactly for the norm of the cleared residual. -/
+theorem original_weighted_projection_squared_norm (w : PTm 2) (A b N x i j : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
+    let G := weightedGram w A b N x
+    let d := cell G i i
+    let a := cell G i j
+    let q := cell G j j
+    let r := columnCombination rightColumn leftColumn
+    Γ ⊢[PRAAx] qadd
+      (dot (withParameter (withParameter (gramWeight w))) r r b (originalResidualData w A b N x i j))
+      (qmul (qmul (point a) a) d) ≐ qmul (qmul d d) q := by
+  intro G d a q r
+  let z := pairT A (pairT x (pairT i j))
+  let W := withParameter (withParameter (gramWeight w))
+  have hd := original_selected_diagonal (Γ := Γ) w A b N x i j false hi
+  have hq := original_selected_diagonal (Γ := Γ) w A b N x i j true hj
+  have ha := original_weighted_gram_entry (Γ := Γ) w A b N x hi hj
+  have hData := original_residual_data_reads (Γ := Γ) w A b N x i j hi hj
+  have nr : Γ ⊢[PRAAx] dot W r r b (originalResidualData w A b N x i j) ≐
+      dot W r r b (residualData (gramWeight w) leftColumn rightColumn b z) := by
+    ipra_congr (dot W r r (var 0) (var 1) : PTm 2) with [.eqRefl b, hData] using [subst_dot]
+  exact (qadd_congr nr (qmul_congr (qmul_congr (point_congr ha) ha) hd)).eqTrans
+    ((dot_projection_squared_norm (gramWeight w) leftColumn rightColumn b z).eqTrans
+      (qmul_congr (qmul_congr hd hd) hq).eqSymm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGramProjection
