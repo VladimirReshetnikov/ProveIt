@@ -54,9 +54,9 @@ these designs.
 | [`polynomial-products/`](polynomial-products/) | coefficients of products of persistent polynomials, group-algebra elements and linear factors | 3 |
 | [`quantile-indexes/`](quantile-indexes/) | quantiles and range queries over all pairwise sums or two-edge paths | 2 |
 | [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions, modes and set intersections over ranges of persistent arrays | 8 |
-| [`catenable-sequences/`](catenable-sequences/) | finger trees, catenable deques and ropes: persistent sequences with fast concatenation and splitting, and the summaries they maintain | 8 |
+| [`catenable-sequences/`](catenable-sequences/) | finger trees, catenable deques and ropes: persistent sequences with fast concatenation and splitting, and the summaries they maintain | 9 |
 | [`persistent-collections/`](persistent-collections/) | interval sets, interval maps over an edited line, priority search queues and mergeable affine arrays, with richer operations than the classical structures they extend | 4 |
-| [`persistent-distributions/`](persistent-distributions/) | weighted distributions on a fixed ordered support: sampling, scaling, comparison, transport and coupling between versions | 6 |
+| [`persistent-distributions/`](persistent-distributions/) | weighted distributions on a fixed ordered support: sampling, scaling, comparison, transport, coupling and consensus between versions | 7 |
 | [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability, partition counts and marginals over a tree under factor or clause edits | 4 |
 | [`subgraph-counting/`](subgraph-counting/) | four-clique and four-cycle counts of a graph under persistent edge edits | 2 |
 | [`string-indexes/`](string-indexes/) | comparisons between substrings, windows or point sequences, exactly or up to an affine map, a projective map or a renaming of symbols | 5 |
@@ -390,7 +390,7 @@ exponent, by different rebuilding identities.
 
 Persistent sequences whose distinguishing operations are concatenation
 and splitting: finger trees, catenable deques and ropes. ActedFusionSpineDeque
-is a synthesis of the first five. All eight are unconditional, build on
+is a synthesis of the first five. All nine are unconditional, build on
 structures of the Durable7 suite, and include tested reference
 implementations.
 
@@ -433,6 +433,18 @@ implementations.
   - Stable projections are maintained for a family of r label sets
     closed under inverse images. Bulk relabeling costs O(qr), split and
     edits O(qr·log(n+2)), and indexing O(log(n+2)).
+- [`ResidualRope_research_2026-12-03/`](catenable-sequences/ResidualRope_research_2026-12-03/paper/residual_rope.tex):
+  **Residual Ropes**, constant-time stateful filtering in persistent
+  editable sequences. It extends Prism Sequences from one relabeling to
+  erasing sequential transformations.
+  - Covers a finite family of q erasing transductions closed under
+    composition, where consuming a symbol permutes their residuals.
+  - A whole-string transformation is one pointer lookup. Indexing costs
+    O(log(n+2)), and split, concatenation and edits O(q²·log(n+2)), all
+    worst case under branching.
+  - The key step is an inverse-residual split rule: splitting every cached
+    image at its prefix-output length yields all suffix images, up to a
+    permutation.
 - [`acted_fusion_spine_deque/`](catenable-sequences/acted_fusion_spine_deque/acted_fusion_spine_deque.tex):
   **ActedFusionSpineDeque**, a synthesis of the five designs above in one
   word-RAM structure.
@@ -561,6 +573,15 @@ independent write-ups of one design, which overlaps PrefixTransport.
     optimal Kantorovich potential with O(min(n, k+1)) pieces.
   - The 2026-12-03 version allows unequal support gaps. The other ships
     more code and experiments.
+- [`cdfmerge_research_2026-12-03/`](persistent-distributions/cdfmerge_research_2026-12-03/paper/cdfmerge.tex):
+  **CDFMerge**, persistent Wasserstein medians and other consensus
+  distributions built without scanning the support.
+  - For a fixed number of inputs, k edits from one retained ancestor: the
+    weighted pointwise CDF quantile, or any ordered weighted average of the
+    CDFs, costs O(1 + k·log(1+n/k)). At quantile 1/2 this is a Wasserstein
+    median, and its minimum W1 objective comes at the same cost.
+  - The output is an ordinary scalar-tagged weight tree, so later edits
+    and queries stay logarithmic regardless of merge depth.
 
 ## Tree-structured counting
 

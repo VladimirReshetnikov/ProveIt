@@ -1,0 +1,945 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,graphicx,xcolor,enumitem}
+\usepackage{hyperref,fancyhdr,listings}
+\definecolor{ink}{HTML}{17394D}
+\definecolor{teal}{HTML}{087E8B}
+\definecolor{warm}{HTML}{C56832}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=teal,
+ pdftitle={CDFMerge: Constructing Persistent Wasserstein Medians without Scanning the Support},
+ pdfauthor={Research study prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small CDFMerge: persistent distribution aggregation}
+\fancyhead[R]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Gcost}{\mathcal G}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+ frame=single,rulecolor=\color{black!15},breaklines=true,showstringspaces=false}
+\title{\vspace{-1.2em}\textbf{\color{ink}CDFMerge}\\[0.35em]
+ \Large Constructing Persistent Wasserstein Medians\\without Scanning the Support}
+\author{Research study prepared for Vladimir Reshetnikov}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We propose a persistent data structure that constructs exact consensus
+distributions from related snapshots of a weighted ordered universe.
+For a fixed number of inputs obtained from one retained ancestor through a
+combined total of $k$ point assignments and interval multiplications, it
+constructs their weighted pointwise CDF quantile in
+$\OO(1+k\log(1+n/k))$ arithmetic operations and fresh persistent records.
+The same bound holds for any fixed ordered weighted average of the CDFs.
+At quantile $1/2$, the result is a Wasserstein median; its minimum weighted
+$W_1$ objective can be returned at the same cost.
+The output is an ordinary scalar-tagged weight tree, so subsequent edits,
+prefix queries and inverse-CDF searches remain logarithmic independently
+of previous merge depth.
+
+The construction synchronizes immutable cores. Inside a shared profile,
+each input CDF is an affine function of one nondecreasing prefix. A stable
+ordering certificate lets an entire output subtree reuse that profile;
+an atom where the ordering changes receives an exact CDF-jump correction.
+A union-of-paths argument bounds both edits and rank changes. An explicit
+three-input family requires only nine range edits, differs from every input
+on $\Theta(n)$ atoms, and is constructed in $\OO(\log n)$ time and fresh space.
+
+CDF medians, ordered weighted averaging, persistence, and the scalar/core
+representation are established ingredients. The proposed contribution is
+their constructive multi-version interface, the rank-change analysis, and
+closure into a reusable persistent output. The result is unconditional and
+deterministic in an exact-arithmetic model. The accompanying package includes
+proofs, an original exact-rational implementation, independent dense and
+primal-transport oracles, and reproducible structural measurements.
+\end{abstract}
+
+\section{The operation to make cheap}\label{sec:problem}
+
+An ordered distribution often has several nearby versions: alternative
+calibrations of one forecast, regional adjustments to a common histogram,
+candidate changes to a latency profile, or branches of a scenario model.
+An interval multiplier can alter thousands of bins, and normalization can
+alter every probability. Persistence makes each individual branch cheap
+to retain. It does not by itself supply an inexpensive \emph{new consensus
+version} of those branches.
+
+Durable7 provides persistent collections and range-action machinery
+\cite{durable}. The ProveIt designs RatioBridge and PrefixTransport exploit
+shared structure for two-version distribution comparisons
+\cite{ratio,prefix}. CDFMerge addresses a different operation:
+\emph{construct the aggregate distribution itself}, with the same ordinary
+representation and future update bounds as its inputs.
+
+Fix coordinates $x_0<\cdots<x_{n-1}$. A version stores nonnegative raw
+weights $w_i$ of positive total $W$, representing $p_i=w_i/W$.
+Write
+\[
+ F_P(i)=\sum_{t=0}^i p_t,\qquad F_P(-1)=0.
+\]
+For three equally important inputs, the principal operation returns the
+probability vector $q$ satisfying
+\begin{equation}\label{eq:median-interface}
+ F_Q(i)=\operatorname{median}\{F_{P_1}(i),F_{P_2}(i),F_{P_3}(i)\}.
+\end{equation}
+Thus the operation combines cumulative probabilities, not atom weights.
+The distinction is necessary for correctness and for the transport meaning.
+
+\subsection{Main guarantee}
+
+Define
+\[
+ \Gcost(n,0)=1,\qquad
+ \Gcost(n,k)=1+k\log_2(1+n/k)\quad(k>0).
+\]
+The parameter $k$ is a property of actual retained ancestry paths. It is not
+the number of final unequal probabilities. An algorithm need not be given
+the ancestor, its edit log, or $k$.
+
+\begin{theorem}[Persistent CDF aggregation]\label{thm:main}
+Fix the number $m\geq1$ of inputs. There is a fully persistent weight-tree
+representation with linear initialization and the following properties.
+Point assignments and interval multiplications cost $\OO(\log(n+1))$
+time and fresh space. Forking, total mass, normalization and global
+multiplication cost $\OO(1)$.
+
+Given $m$ positive-total versions on the same coordinate arena, CDFMerge
+constructs either a fixed weighted CDF quantile or an ordered weighted CDF
+average. The result is a normalized ordinary version in the same
+representation. If all inputs arise from one common version through a
+combined total of $k$ point/interval edits, construction costs
+$\OO_m(\Gcost(n,k))$ exact arithmetic operations and fresh records.
+The constants depend on $m$, not on history depth, support length, or
+how many output probabilities differ.
+
+For the weighted CDF quantile, the minimum integrated pinball loss is
+available in the same bound. At level $1/2$, twice that loss is the minimum
+weighted sum of $W_1$ distances. All old versions remain valid; the output
+supports further logarithmic edits and queries without a deferred merge
+expression.
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\caption{Interface and deterministic arithmetic costs. $m$ is fixed.
+All nontrivial inputs use one fixed ordered support.}
+\label{tab:interface}
+\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule
+Operation & Cost\\
+\midrule
+Build one initial version & $\OO(n)$ time and space\\
+Fork, total mass, global scale, normalize & $\OO(1)$\\
+Assign one raw weight; scale an index interval & $\OO(\log(n+1))$\\
+Read a weight, CDF or interval mass; inverse-CDF search & $\OO(\log(n+1))$\\
+Construct a weighted CDF quantile / rank-weighted mean & $\OO_m(\Gcost(n,k))$\\
+Construct weighted Wasserstein median and objective & $\OO_m(\Gcost(n,k))$\\
+Fresh output records for either construction & $\OO_m(\Gcost(n,k))$\\
+Expand the complete output vector & $\Theta(n)$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+When $k=\OO(1)$, the construction is logarithmic. When $k=n^\alpha$ with
+$0<\alpha<1$, it is $\OO_m(n^\alpha\log n)$. When sharing is exhausted,
+it may visit the entire tree; no sublinear guarantee is claimed for
+unrelated inputs.
+
+\section{Prior work and the precise improvement}\label{sec:prior}
+
+The statistical operation is not new. Hora, Fransen, Hawkins and Susel
+studied median aggregation of cumulative probabilities in 2013
+\cite{hora}. Carlier, Chenchene and Eichinger characterize one-dimensional
+Wasserstein medians through vertical CDF median selections
+\cite{carlier}. Their associated implementation explicitly constructs
+cumulative arrays, computes a median at each coordinate, and differences
+the result \cite{median-code}. At fixed $m$, that dense construction takes
+$\Theta(n)$ work and emits $n$ weights. Ordered weighted averaging is also
+classical \cite{yager}; this paper uses increasing-rank weights explicitly.
+
+Persistence and path copying are classical \cite{dsst}. Durable7 supplies
+the practical context of immutable weighted and ordered collections
+\cite{durable}. RatioBridge separates a scalar handle from an immutable
+core so that rescaling preserves a certificate of proportionality
+\cite{ratio}. PrefixTransport already uses that certificate for exact
+pairwise cumulative distances, polynomial CDF statistics and transport
+certificates, with a closely related edit-boundary charge \cite{prefix}.
+We use these ideas rather than presenting them as new.
+
+\begin{table}[ht]
+\centering\small
+\caption{Nearest interfaces and the proposed additional operation.}
+\begin{tabularx}{\linewidth}{@{}p{.24\linewidth}X@{}}
+\toprule
+Prior ingredient & Relation to this study\\
+\midrule
+CDF medians / Wasserstein medians & Defines the desired aggregate and its
+variational meaning; dense algorithms visit the support.\\
+Ordered weighted averaging & Defines rank-dependent pooling; no claim is
+made to invent this statistic.\\
+Persistent weight trees & Supply historical versions and logarithmic
+individual edits and queries.\\
+RatioBridge & Supplies proportionality-preserving handles and shared
+profile synchronization.\\
+PrefixTransport & Supplies exact pairwise CDF evaluation and the
+crossing-path viewpoint; it does not construct the multi-input aggregate.\\
+CDFMerge proposal & Uses a stable ordering certificate, repairs switching
+atoms, and builds a reusable output with edit-sensitive time and space.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The central comparison is therefore against \emph{dense construction of an
+explicit reusable distribution}. A simple deferred node containing its
+operands and an aggregation rule can be created in constant time. For a
+single such level, some CDF queries are already inexpensive. That is a
+useful alternative. It retains an expression whose cost can depend on
+nested aggregation depth; it does not establish the ordinary-tree
+construction and depth-independent future operation guarantees proved
+here. We do not claim that CDFMerge dominates every possible deferred or
+specialized representation.
+
+The repository inventory and targeted primary-literature search did not
+locate this exact construction interface and bound. That is a scoped
+prior-art finding, not a certification of worldwide priority. In
+particular, a newly added PrefixTransport paper was discovered during this
+study, and the initial pairwise-transport direction was discarded because
+it duplicated that paper. The revision ledger in the package records the
+sources used for the resulting distinct design.
+
+\section{Aggregation semantics}\label{sec:semantics}
+
+Let $z=(z_1,\ldots,z_m)$. We consider two families of scalar aggregators
+$H:\R^m\to\R$.
+
+\paragraph{Weighted quantile.}
+Choose importance weights $\lambda_j\geq0$ with $\sum_j\lambda_j=1$ and
+a level $\tau\in[0,1]$. Sort $(z_j,j)$ lexicographically. For
+$0<\tau\leq1$, select the first value at which the cumulative positive
+importance reaches $\tau$. For $\tau=0$, select the smallest value of a
+positive-importance input. This is the lower quantile convention. A fixed
+input index breaks ties, although equal values give the same scalar.
+
+\paragraph{Ordered weighted average (OWA).}
+Choose increasing-rank weights $\theta_1,\ldots,\theta_m\geq0$ with sum
+one, and let $z_{(1)}\leq\cdots\leq z_{(m)}$. Set
+\[
+ H_\theta(z)=\sum_{r=1}^m\theta_r z_{(r)}.
+\]
+These weights attach to ranks, not to input identities. They give minima,
+maxima, order statistics and trimmed means, as well as the ordinary mean.
+Input importance and rank weights are distinct API modes.
+
+Both operators are coordinatewise nondecreasing, translation equivariant,
+and satisfy $H(c\one)=c$. Define
+\begin{equation}\label{eq:qdef}
+ G(i)=H(F_{P_1}(i),\ldots,F_{P_m}(i)),\qquad
+ q_i=G(i)-G(i-1).
+\end{equation}
+
+\begin{lemma}[A valid distribution and local mass bounds]\label{lem:cdf}
+Equation~\eqref{eq:qdef} defines a probability distribution on the same
+support. Moreover,
+\[
+ \min_j p_{j,i}\ \leq q_i\ \leq\max_j p_{j,i}
+ \quad\text{for every }i.
+\]
+In particular no atom appears where every input has zero mass.
+\end{lemma}
+\begin{proof}
+Every input cumulative vector is coordinatewise nondecreasing in $i$.
+Monotonicity of $H$ gives $q_i\geq0$, and telescoping gives
+$\sum_iq_i=H(\one)-H(0)=1$.
+Put $a=\min_jp_{j,i}$ and $b=\max_jp_{j,i}$. The two consecutive input
+CDF vectors $C,C'$ satisfy $C+a\one\leq C'\leq C+b\one$. Apply
+monotonicity and translation equivariance to obtain
+$H(C)+a\leq H(C')\leq H(C)+b$.
+\end{proof}
+
+\subsection{Transport optimality of the median}
+
+Let $\ell_i=x_{i+1}-x_i$ for $i<n-1$, and $\ell_{n-1}=0$.
+The classical one-dimensional transport identity is
+\begin{equation}\label{eq:w1}
+ W_1(P,Q)=\sum_{i=0}^{n-1}\ell_i\,|F_P(i)-F_Q(i)|.
+\end{equation}
+For completeness, every unit of net prefix surplus must cross the gap to
+its right, so the right side is a lower bound. Sending that surplus along
+the line, equivalently matching quantiles in order, achieves the bound.
+
+\begin{proposition}[Classical median characterization]\label{prop:optimal}
+For $\tau=1/2$, the distribution in~\eqref{eq:qdef} minimizes
+\[
+ \sum_{j=1}^m\lambda_jW_1(P_j,Q)
+\]
+over probability distributions on the line. It is therefore a Wasserstein
+median. For general $\tau$, it minimizes the integrated pinball objective
+\begin{equation}\label{eq:pinball}
+ \sum_i\ell_i\sum_j\lambda_j
+ \left(\tau\pos{F_{P_j}(i)-G(i)}
+ +(1-\tau)\pos{G(i)-F_{P_j}(i)}\right)
+\end{equation}
+among CDFs, with the analogous continuous integral outside this finite
+notation.
+\end{proposition}
+\begin{proof}
+A lower weighted $\tau$-quantile minimizes the scalar pinball loss. At
+$\tau=1/2$, that loss is half the weighted absolute deviation. Thus
+$G(i)$ minimizes each integrand separately. Lemma~\ref{lem:cdf} proves
+that these pointwise choices form one admissible CDF. Integrating the
+pointwise inequalities proves the assertion. Outside the common support
+the input and constructed CDFs all equal zero or one, with loss zero.
+\end{proof}
+
+This characterization and the CDF-median statistic are credited to the
+earlier literature \cite{hora,carlier}; the proof is included to make the
+data-structure contract self-contained. General OWA outputs are valid
+distributions, but are not asserted to minimize this median objective.
+
+\section{The persistent representation}\label{sec:representation}
+
+Pad to $N=2^{\lceil\log_2n\rceil}$ leaves, with zero weights on padding.
+All versions in an arena use this fixed interval skeleton. An immutable
+core $u$ has child handles, its unscaled mass $M(u)$, and its unscaled
+first spatial moment
+\[
+ X(u)=\sum_{i\in I(u)}x_i u_i.
+\]
+Padding coordinates are assigned $x_{n-1}$, and the gap convention extends
+as $\ell_i=0$ for every $n-1\leq i<N$. A handle $(a,u)$ represents
+$a u$ for $a\geq0$, with mass $aM(u)$ and moment $aX(u)$.
+There is one position-specific unit core at each leaf. Assigning weight
+$w$ at position $i$ returns $(w,u_i)$, so assignments preserve the leaf's
+core identity across versions.
+
+For child handles $(a_L,u_L),(a_R,u_R)$, a new parent has
+\[
+ M=a_LM(u_L)+a_RM(u_R),\qquad
+ X=a_LX(u_L)+a_RX(u_R).
+\]
+There is one scalar per handle, not a chain of action wrappers. When
+descending through $(a,u)$, multiply $a$ into each stored child scale.
+This does not modify any core.
+
+Whole-subtree multiplication changes only the external scalar. A partial
+interval update rebuilds the ancestors on its two boundary paths. Point
+assignment rebuilds one path. Thus the base bounds in
+Table~\ref{tab:interface} follow by path copying. Scaling by zero is
+allowed and requires no division: subsequent assignment into that branch
+leaves every other affected coordinate zero.
+
+For merging, divide each root scale by that version's positive total once.
+Thereafter all traversed handles denote normalized restrictions of their
+input probabilities. Global positive rescalings consequently cancel
+exactly. A zero-total version can be stored and edited, but cannot be a
+probability input to a merge.
+
+\subsection{Why a first spatial moment is enough}
+
+If $u$ represents interval $[l,r)$ and
+$U_i=\sum_{t=l}^iu_t$, put
+$\bar x_r=x_{\min(r,n-1)}$. Then
+\begin{equation}\label{eq:J}
+ J(u):=\sum_{i=l}^{r-1}\ell_iU_i
+       =\bar x_rM(u)-X(u).
+\end{equation}
+Indeed each $u_t$ appears in all gaps from $t$ through $r-1$, of total
+length $\bar x_r-x_t$. The total gap length of the node is
+$L(u)=\bar x_r-x_{\min(l,n-1)}$. These formulas also handle padding and
+the final zero-length gap. They permit the optional objective computation
+without adding large summaries.
+
+\section{A compiler based on stable CDF order}\label{sec:compiler}
+
+At interval $I=[l,r)$, the recursive procedure receives normalized input
+handles $h_1,\ldots,h_m$ and the entering cumulative vector
+\[
+ C_j=F_{P_j}(l-1).
+\]
+Set $C'_j=C_j+\operatorname{mass}(h_j)$.
+Its invariant is to return exactly the output weights in $I$, with mass
+\begin{equation}\label{eq:invariant}
+ H(C')-H(C).
+\end{equation}
+
+Ignore zero-mass handles for the sharing test. If all positive-mass
+handles use the same core $u$, write their effective scales as
+$a_1,\ldots,a_m$, using $a_j=0$ for a zero local profile. Then
+\begin{equation}\label{eq:affine}
+ F_{P_j}(i)=C_j+a_jU_i\qquad(i\in I),
+ \quad 0\leq U_i\leq M(u).
+\end{equation}
+An all-zero node is also certified, with every $a_j=0$.
+
+\begin{lemma}[Stable order certificate]\label{lem:order}
+Sort $(C_j,j)$ and $(C_j+a_jM(u),j)$ lexicographically. If the two
+permutations agree, that permutation sorts $(C_j+a_jt,j)$ for every
+$t\in[0,M(u)]$.
+\end{lemma}
+\begin{proof}
+For a pair of inputs, the difference
+$(C_j-C_h)+(a_j-a_h)t$ is affine. If the pair has the same tie-broken
+ordering at both endpoints, it has that ordering throughout the segment.
+In particular, a zero endpoint cannot create an interior reversal and
+return: an affine function with the required weak endpoint signs has the
+same weak sign everywhere, and a fixed index resolves exact equality.
+Apply this to every pair.
+\end{proof}
+
+On a certified node the quantile-selected input $j_*$ is fixed, so
+$H(C+a t)=H(C)+a_{j_*}t$. Return the scaled core
+$(a_{j_*},u)$. For OWA with stable order $\pi$, return
+\begin{equation}\label{eq:owa-scale}
+ \left(\sum_{r=1}^m\theta_r a_{\pi(r)},u\right).
+\end{equation}
+This constructs all output atom increments of the node at once.
+
+If sharing or the ordering certificate fails, recurse on the left and
+right children, carrying their true input prefix vectors, and join the
+two returned handles. At a leaf use the exact rule
+\begin{equation}\label{eq:leaf}
+ q_i=H(C')-H(C).
+\end{equation}
+The leaf rule is used even when some inputs share the unit leaf core.
+
+\begin{lstlisting}[caption={Core compiler; all input handles are normalized.}]
+Merge(handles h[1..m], entering C):
+    Cnext[j] := C[j] + mass(h[j])
+    if current interval is a leaf:
+        return unit_leaf * (H(Cnext) - H(C))
+    if all positive local handles have a common core u:
+        a[j] := effective scale, or zero for a zero local profile
+        pi0 := stable order of (C[j], j)
+        pi1 := stable order of (Cnext[j], j)
+        if pi0 == pi1:
+            return u * aggregate_slope(a, pi0)
+    L := effective left handles of all inputs
+    R := effective right handles of all inputs
+    middle[j] := C[j] + mass(L[j])
+    return Join(Merge(L,C), Merge(R,middle))
+\end{lstlisting}
+
+\begin{theorem}[Correctness and persistence]\label{thm:correctness}
+The compiler returns the weights in~\eqref{eq:qdef}, preserves every old
+version, and returns an ordinary root of total mass one.
+\end{theorem}
+\begin{proof}
+Use induction on the interval tree. Equation~\eqref{eq:leaf} is the
+definition at a leaf. On a shared, order-certified node,
+Lemma~\ref{lem:order} makes $H(C+a t)$ affine with the returned slope,
+so all consecutive increments and~\eqref{eq:invariant} are correct.
+Otherwise the induction hypothesis applies to each child. Their masses
+telescope through the middle cumulative vector, and their ordered
+concatenation gives the required vector. Every returned weight is
+nonnegative by Lemma~\ref{lem:cdf}. At the root, the mass is
+$H(\one)-H(0)=1$. Nodes are immutable and joins only allocate new nodes,
+so persistence follows directly.
+\end{proof}
+
+\subsection{Two shortcuts that would be wrong}\label{sec:pitfalls}
+
+First, copying the mass of the input selected at a leaf's outgoing CDF
+is not valid. For
+\[
+ P=(2/3,0,1/3),\qquad R=(1/3,2/3,0),
+\]
+the lower two-input CDF median has weights $(1/3,1/3,1/3)$. Its middle
+mass equals neither input's middle mass. The selected CDF changes at that
+atom, and~\eqref{eq:leaf} supplies the missing correction.
+
+Second, the identity of the median alone need not remain stable between
+two endpoints even when it is the same at both endpoints. Consider the
+three local lines
+\[
+ A(t)=1/5+(2/5)t,\quad B(t)=1/10+(4/5)t,\quad
+ C(t)=3/10+(1/10)t,\qquad 0\leq t\leq1.
+\]
+The median is $A$ at both endpoints but switches inside. A full ordering
+certificate, as in Lemma~\ref{lem:order}, prevents this error. It is a
+sufficient certificate, and may decline to reuse a block whose median
+would happen to stay unchanged.
+
+\section{Why construction depends on edits}\label{sec:complexity}
+
+Let $V$ be the actual number of visited nodes. With stable sorting, each
+visit costs $\OO(m\log(m+1))$. Each expanded internal node allocates one
+new core, while a stop returns a shared core plus a scalar handle. Therefore
+the intrinsic bounds for arbitrary inputs are
+\begin{equation}\label{eq:intrinsic}
+ \OO(m\log(m+1)V)\text{ time},\qquad
+ \OO(V)\text{ fresh persistent records}.
+\end{equation}
+Transient recursion storage is $\OO(m\log(n+1))$. This intrinsic statement
+does not require any short-history hypothesis.
+
+\subsection{Edit boundaries}
+
+Choose a common ancestor. Put cuts at all interval-update endpoints and
+on both sides of every assigned atom, retaining those strictly inside
+the padded interval $(0,N)$. In particular, retain a cut at $n$ when
+$n<N$ and it is an edit boundary. If their number is $b$, then $b\leq2k$;
+intersecting the induced cells with the real support gives at most
+$b+1$ nonempty cells. A global multiplication is implemented on the
+whole padded root and introduces no interior cut.
+
+\begin{lemma}[Unchanged profiles away from boundaries]\label{lem:profile}
+If an internal skeleton node contains no edit cut strictly inside it,
+the inputs all retain its ancestral core. Within each nonsingleton cell,
+each final normalized input profile is a nonnegative scalar multiple of
+the ancestral profile. Assigned singleton cells need no such
+proportionality assumption.
+\end{lemma}
+\begin{proof}
+Every edit either misses the node or covers it entirely, except at a
+cut-containing node. Whole-node scaling preserves the core. Assignment
+can fully cover only a leaf, where the position-specific unit core is
+retained. On a nonsingleton cell no assignment occurs internally; all
+affecting edits are whole-cell multipliers. Normalization adds one global
+scalar to each input.
+\end{proof}
+
+Consequently, any expansion because of nonsharing lies on a path marked
+by an edit boundary. No canonicalization or hashing is needed.
+
+\subsection{Ordering changes}
+
+Call atom $i$ a \emph{switch atom} if the stable lexicographic order of
+$(F_{P_j}(i-1),j)$ differs from that of $(F_{P_j}(i),j)$.
+
+\begin{lemma}[Few switch atoms per ancestral cell]\label{lem:switch}
+The number $c$ of switch atoms satisfies
+\[
+ c\leq {m\choose2}(b+1).
+\]
+\end{lemma}
+\begin{proof}
+On a nonsingleton cell, every pair of CDFs differs by an affine function
+of one nondecreasing ancestral prefix. Its tie-broken comparison changes
+at most once: a nonconstant affine difference crosses zero once, and the
+fixed index assigns equality consistently to one side. Zero-mass
+plateaus therefore cause no repeated switching. A singleton cell has
+only one possible switch atom per pair. Every total-order change
+contains at least one pair change, so summing gives the bound.
+\end{proof}
+
+A shared-core node whose endpoint orders differ must contain a switch
+atom, since its endpoint prefix states are joined by a finite sequence
+of consecutive prefix states. Thus any expansion because of order
+instability lies on a root-to-switch-atom path. An order change occurring
+inside an atomic CDF jump is charged to that atom, precisely where the
+leaf correction is necessary.
+
+\subsection{The union-of-paths bound}
+
+\begin{lemma}[Balanced-tree path union]\label{lem:entropy}
+In a complete $N$-leaf binary tree, the union of paths to $s$ specified
+atoms or interior boundaries, together with children of those paths,
+contains $\OO(\Gcost(N,s))$ nodes. At $s=0$ only a constant-size root
+visit is needed.
+\end{lemma}
+\begin{proof}
+At depth $d$, at most $\min(2^d,s)$ nodes are marked, up to a fixed
+constant for the two kinds of marks. Sum over depths. For $1\leq s\leq N$,
+the initial levels contribute $\OO(s)$ and the remaining levels contribute
+$\OO(s\log(N/s))$. For larger $s$, the complete tree has $\OO(N)$ nodes.
+Each expanded marked node contributes at most two children. This is
+$\OO(1+s\log(1+N/s))$ in all cases.
+\end{proof}
+
+\begin{theorem}[History-sensitive construction bound]\label{thm:time}
+For $k>0$, put
+\[
+ s=b+{m\choose2}(b+1),\qquad b\leq2k.
+\]
+The compiler visits $\OO(\Gcost(n,s))$ nodes. Its time is
+$\OO(m\log(m+1)\Gcost(n,s))$, and its fresh persistent space is
+$\OO(\Gcost(n,s))$. For fixed $m$, both are
+$\OO_m(\Gcost(n,k))$. For $k=0$, construction takes $\OO(m\log(m+1))$
+time and constant fresh persistent space.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:profile}, every nonsharing expansion is marked by an
+edit boundary. By Lemma~\ref{lem:switch}, every unstable shared node
+contains one of at most ${m\choose2}(b+1)$ switch atoms. Apply
+Lemma~\ref{lem:entropy} and~\eqref{eq:intrinsic}; $N<2n$ except for
+the trivial one-leaf case. When $m$ is fixed and $k>0$, $s=\OO_m(k)$.
+When $k=0$, all normalized inputs coincide at the common root, so its
+sharing and order certificates succeed immediately. A one-leaf root
+also takes constant tree work.
+\end{proof}
+
+This proof is worst-case and pays for each actual call. It does not spend
+amortized credits that could be replayed by repeatedly forking an old
+version. The full-tree cap gives $\OO(mn\log(m+1))$ time on arbitrary
+inputs. The dependence on $m$ is not claimed to be optimal.
+
+\subsection{What closure does and does not say}
+
+A merged output contains ordinary cores and scalar handles. If it is
+chosen as a new common ancestor and edited into $m$ branches, the theorem
+applies again. No previous merge depth enters a base-operation bound.
+
+An arbitrary old merge call must not be counted as one ordinary scale
+edit in a later invocation's $k$. The intrinsic bound~\eqref{eq:intrinsic}
+always applies. Relative to an original ancestor, one merge can also be
+described by $\OO(m^2(k+1))$ scale regions and exceptional singleton
+corrections at originally assigned atoms and switch atoms. Between
+these exceptions and region boundaries the selected slope is fixed;
+the exceptional atoms use~\eqref{eq:leaf}. This explains
+structural closure but does not make unbounded nonlinear merge histories
+automatically inexpensive.
+
+\section{Returning the exact optimum too}\label{sec:objective}
+
+The weighted-quantile compiler can accumulate~\eqref{eq:pinball} during
+the same traversal. On a stable common-core node, let $j_*$ be selected.
+The residual of input $j$ is
+\[
+ (C_j-C_{j_*})+(a_j-a_{j_*})U_i.
+\]
+Its sign is fixed by the certified order. Let $\eta_j=\tau$ for a residual
+on the nonnegative side of the selected rank, and
+$\eta_j=-(1-\tau)$ for a residual on the negative side. Then the local
+loss equals $A+B U_i$, where
+\[
+ A=\sum_j\lambda_j\eta_j(C_j-C_{j_*}),\qquad
+ B=\sum_j\lambda_j\eta_j(a_j-a_{j_*}).
+\]
+Its integrated contribution is exactly
+\begin{equation}\label{eq:objective-block}
+ A L(u)+B J(u),
+\end{equation}
+using~\eqref{eq:J}. Equality residuals contribute zero under either
+consistent rank-side choice. At a leaf, evaluate the pinball loss at its
+\emph{outgoing} CDF vector and multiply by that leaf's following gap.
+
+This adds $\OO(m)$ work per visited node. It also handles an interval
+where every input has zero weight but their entering CDFs differ: the
+output mass is zero, yet $A L(u)$ can be positive. Skipping such an
+interval would give an incorrect objective.
+
+For arbitrary OWA, the average line can cross an input line even when
+the input order is stable. We therefore do not reuse this fixed-sign
+objective shortcut in OWA mode. The shipped objective API is restricted
+to weighted quantiles and reports normalized importance weights.
+
+\section{An explicit asymptotic separation}\label{sec:family}
+
+Let $n=3L$, where $30$ divides $L$. Start with an all-one ancestor and
+split the support into three consecutive blocks of $L$ atoms. Three
+versions assign the following constant raw weight to every atom of each
+block:
+\[
+ \begin{array}{c|ccc}
+       &\text{block 1}&\text{block 2}&\text{block 3}\\\hline
+ A&5&1&4\\
+ B&3&4&3\\
+ C&2&6&2
+ \end{array}
+\]
+Each total is $10L$. At most nine interval scalings produce the versions;
+one multiplier is the identity and may be omitted.
+
+In the second block, write $t=j/L$ for the local cumulative fraction.
+The three CDFs are
+\[
+ F_A=\tfrac12+\tfrac1{10}t,\quad
+ F_B=\tfrac3{10}+\tfrac25t,\quad
+ F_C=\tfrac15+\tfrac35t.
+\]
+The median selects $B,C,A,B$ successively, with switch fractions
+$1/2,3/5,2/3$. In blocks one and three it selects $B$. Because the
+switches align with atomic boundaries, the output's second-block masses
+are the slopes $2/5,3/5,1/10,2/5$, each divided by $L$, on those four
+subintervals.
+
+The output differs from $B$ on $L/6=n/18$ atoms and from $A$ and $C$
+on every atom of block one. More precisely, the counts are
+$44L/15$, $L/6$, and $29L/10$, respectively. All are $\Theta(n)$.
+Nevertheless Theorem~\ref{thm:time} constructs this ordinary reusable
+output in $\OO(\log n)$ time and fresh space.
+
+On coordinates $0,1,\ldots,3L-1$, its minimum equally weighted objective is
+\begin{equation}\label{eq:family-objective}
+ \frac13\bigl(W_1(A,Q)+W_1(B,Q)+W_1(C,Q)\bigr)
+ =\frac{229L}{1800}=\frac{229n}{5400}.
+\end{equation}
+One way to check this is that the sum of three absolute deviations from
+their median is the maximum minus the minimum. Integrate that piecewise
+linear CDF envelope. All breakpoints align with the grid and its boundary
+values are zero, so the discrete gap sum equals the corresponding
+piecewise-linear integral. The experiment script checks the exact rational
+identity at every reported size.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../figures/median_family.pdf}
+\caption{The three-block family. The aggregate selects different CDFs
+inside the middle block and produces a full output distribution that is
+different from every input. The plot uses $L=60$; the construction scales
+without expanding the support.}
+\label{fig:family}
+\end{figure}
+
+The comparison is specific: dense emission or dense CDF aggregation
+requires $\Omega(n)$ output work, while an ordinary persistent tree can
+share large subtrees. Equation~\eqref{eq:family-objective} and the dense
+change counts do not establish a universal lower bound for every
+conceivable compressed representation.
+
+\section{Implementation and validation}\label{sec:validation}
+
+\code{src/cdfmerge.py} is an original Python reference implementation
+using exact \code{Fraction} values. The code does not import or copy the
+earlier repositories' implementations. It implements the base persistent
+operations, weighted CDF quantiles, OWA, and the optional optimal pinball
+objective. Its counters distinguish visited merge nodes, ordinary
+structure splits, order splits, leaf corrections and new cores.
+
+The independently written \code{tests/dense\_oracles.py} constructs dense
+CDF aggregates directly. It also provides a greedy primal transport
+computation, finite-simplex minimization, and exact adversarial fixtures.
+The main suite checks random branching histories, old versions after
+future edits, further edits to merged roots, median and OWA semantics,
+importance weights, normalization, tie plateaus, zeroed regions,
+non-power-of-two sizes and nonuniform coordinates. The two invalid
+shortcuts in Section~\ref{sec:pitfalls} have explicit regression cases.
+
+The objective tests compare the tree computation both with a dense CDF
+sum and, on small cases, with primal transport and exhaustive simplex
+search. The latter is finite validation evidence, not a replacement for
+Proposition~\ref{prop:optimal}. Structural audits inspect immutable-core
+mass and moment equations independently of the public query routines.
+
+The delivered suite passed all 13 test methods with no failures or
+errors. It includes 17 exact fixtures, 720 random branching operations,
+223 independent objective checks, 15 exhaustively verified simplex
+optima, 986 structural audits, 2880 historical-version checks and 3740
+mass-selection checks. There are 215 merges consuming earlier merge
+outputs, 162 edits to earlier merged outputs, and an 80-generation OWA
+chain with controlled rational bit growth. The coverage counters and
+deterministic seeds are retained in \code{results/test\_summary.json}.
+
+\subsection{Reproducible operation counts}
+
+The supplied experiments count structural work rather than claim a
+machine-dependent wall-clock speedup. The initial $\OO(n)$ build and
+dense validation are outside each measured merge. Both CSV files and the
+complete JSON output are included.
+
+\input{experiment_table.tex}
+
+In the three-block experiment, increasing $L$ from $30$ to $30\cdot2^{10}$
+increases $n$ by a factor of $1024$, while measured merge visits rise from
+$53$ to $133$ and newly allocated cores from $26$ to $66$. At the largest
+size $n=92\,160$, the result differs from its three inputs at
+$90\,112$, $5\,120$, and $89\,088$ atoms, respectively. These are
+exact observed counts, not inferred timing ratios.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../figures/structural_counts.pdf}
+\caption{Measured tree visits and fresh cores. Left: the fixed-edit
+three-block family, compared with the number of cells in a dense output.
+Right: deterministic mixed point and interval edits at $n=8192$.
+The curves count different kinds of structural work; they are not runtime
+measurements or a benchmark against optimized numerical libraries.}
+\label{fig:counts}
+\end{figure}
+
+An additional independent code review used exact rational probes covering
+zero local profiles, nonuniform coordinates, endpoint quantiles and
+post-merge edits. The package includes the review notes and executable
+validation summary. No Lean, Rocq or other machine-checked proof is
+claimed.
+
+\section{Applications, guarantees, and limits}\label{sec:scope}
+
+\paragraph{Where it is useful.}
+The natural setting is a small ensemble of related ordered histograms:
+scenario branches, versioned forecast distributions, calibrated risk or
+latency bins, and proposed reweightings of a common empirical profile.
+Median pooling, weighted tail quantiles, and trimmed CDF means can all be
+chosen at query time. The output can immediately become the baseline of
+another round of edits. This avoids paying for all bins merely to retain
+and continue editing the consensus.
+
+\paragraph{Semantic properties.}
+The operation is idempotent on identical normalized inputs. Equal-weight
+medians and OWA are invariant under input permutations; weighted quantiles
+are invariant when their input weights are permuted with them. All
+operators are monotone in each input CDF and nonexpansive in the maximum
+coordinatewise CDF discrepancy: if every input CDF changes by at most
+$\varepsilon$, translation equivariance and monotonicity bound the
+output change by $\varepsilon$. Lemma~\ref{lem:cdf} bounds each output
+atom between the smallest and largest corresponding input masses.
+These are algebraic guarantees, not empirical claims about statistical
+calibration for arbitrary applications.
+
+\paragraph{Nonassociativity.}
+A median of previously merged medians need not equal a median of all
+original voters. CDFMerge computes the aggregation of its stated current
+inputs. Persistence preserves the original voters if a different later
+aggregation is desired; it does not make median aggregation associative.
+
+\paragraph{Structural, rather than semantic, sensitivity.}
+Independently built equal arrays need not share internal cores. Histories
+whose changes cancel need not restore old core identities. Such cases
+can take linear work even when the output happens to equal an input.
+Pointer identity is a sound early-stop certificate, never a test whose
+failure affects correctness. Semantic canonicalization is outside the
+proposed guarantee.
+
+\paragraph{Computational model.}
+Bounds count exact field arithmetic, comparisons, pointer tests and
+constant-size records. Arbitrary rationals are not assumed to fit in a
+machine word. Repeated multiplication and normalization can increase bit
+lengths; actual bit costs must multiply the structural counts by the
+relevant exact-arithmetic costs. The implementation rejects floats so
+that tie and order certificates are exact. A floating-point production
+implementation would need a separate numerical error analysis.
+
+\paragraph{Interface boundary.}
+Coordinates are fixed and ordered, inputs have nonnegative weights, and
+normalization totals are positive. The work does not provide arbitrary
+coordinate insertions, geometric movement, higher-dimensional transport,
+or a similar theorem for squared-Wasserstein barycenters. Enumeration of
+all output atoms still costs $\Theta(n)$. The bounded-number-of-inputs
+assumption is material, and the explicit variable-$m$ theorem exposes
+its cost.
+
+\section{Research conclusion}
+
+The proposed new operation is the construction of an exact, ordinary
+persistent distribution from a nonlinear cumulative consensus. Its
+statistical definition is classical. The structural step is to certify
+where the CDF ordering stays fixed, reuse the common weight profile on
+those regions, and reconstruct the atoms at order changes. The resulting
+construction has an edit-sensitive worst-case bound and returns a result
+whose future operations have no dependence on aggregate-expression depth.
+The proofs and exact implementation support this scoped claim. Broader
+priority, optimal dependence on the number of inputs, and production
+performance remain separate questions.
+
+\appendix
+\section{Reproduction and artifact map}\label{app:artifacts}
+
+From the package root, the standard-library validation command is
+\begin{lstlisting}
+python3 -m unittest discover -s tests -v
+\end{lstlisting}
+The independent oracle module can also be run directly. Reproduce the
+operation-count data and figures with
+\begin{lstlisting}
+python3 experiments/run_experiments.py
+\end{lstlisting}
+Matplotlib is needed only to redraw figures; \code{--no-plots} runs the
+numeric experiments without it. The exact algorithm, tests and oracles
+need only the Python standard library. The package records the Python
+version used for its delivered results.
+
+Rebuild the paper with
+\begin{lstlisting}
+cd paper
+pdflatex -interaction=nonstopmode -halt-on-error cdfmerge.tex
+pdflatex -interaction=nonstopmode -halt-on-error cdfmerge.tex
+\end{lstlisting}
+The provided figures and table source make the paper independently
+rebuildable without rerunning experiments. A short example appears in
+\code{example.py}. \code{README.md} records the API, assumptions and
+verification outcome; \code{sources.md} records the literature and pinned
+repository revisions. \code{results/} contains test summaries, exact
+experiment data and logs. \code{research\_review.md} records the separate
+code audit. Checksums cover the deliverable files.
+
+\clearpage
+\section{Source revision and attribution boundary}
+
+The reviewed repository objects were:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}X@{}}
+\toprule
+Object & Revision or content identifier\\
+\midrule
+ProveIt commit & \code{66fe37293e7e88c4d796ef02a70e00e779012e0d}\\
+PrefixTransport blob & \code{2b4abd96ae96f1476cfea4929c6960ddaa2030d5}\\
+RatioBridge blob & \code{3d78b1aab63aead915bbd91ef1d3a4f15b7c57cf}\\
+Durable7 tree & \code{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}\\
+Dense median code blob & \code{af3ffa73b65689dc72b5520438b0646eaaa42728}\\
+\bottomrule
+\end{tabularx}\end{center}
+These sources were read for comparison; their implementation files are
+not redistributed as new work in this package.
+
+The source inventory is deliberately explicit because the repository
+changed during the investigation. The accompanying source ledger also
+records the final check. The package makes no claim to modify either
+repository or to have passed Durable7's multi-language release gates.
+
+\begin{thebibliography}{10}
+\raggedright
+\bibitem{dsst}
+J. R. Driscoll, N. Sarnak, D. D. Sleator and R. E. Tarjan.
+Making data structures persistent.
+\emph{Journal of Computer and System Sciences} 38(1), 86--124, 1989.
+\href{https://doi.org/10.1016/0022-0000(89)90034-2}{doi:10.1016/0022-0000(89)90034-2}.
+
+\bibitem{hora}
+S. C. Hora, B. R. Fransen, N. Hawkins and I. Susel.
+Median aggregation of distribution functions.
+\emph{Decision Analysis} 10(4), 279--291, 2013.
+\href{https://doi.org/10.1287/deca.2013.0282}{doi:10.1287/deca.2013.0282}.
+
+\bibitem{carlier}
+G. Carlier, E. Chenchene and K. Eichinger.
+Wasserstein medians: robustness, PDE characterization, and numerics.
+\emph{SIAM Journal on Mathematical Analysis} 56(5), 6483--6520, 2024.
+\href{https://doi.org/10.1137/23M1624786}{doi:10.1137/23M1624786}.
+Revised author version: \url{https://arxiv.org/html/2307.01765v2}.
+
+\bibitem{median-code}
+G. Carlier, E. Chenchene and K. Eichinger.
+Code accompanying \emph{Wasserstein medians}, \code{structures.py}.
+\href{https://github.com/TraDE-OPT/wasserstein-medians/blob/main/structures.py}{Authors' repository: \code{TraDE-OPT/wasserstein-medians}}.
+Accessed December 3, 2026; reviewed blob recorded in Appendix B.
+
+\bibitem{yager}
+R. R. Yager.
+On ordered weighted averaging aggregation operators in multicriteria
+decisionmaking. \emph{IEEE Transactions on Systems, Man, and Cybernetics}
+18(1), 183--190, 1988.
+\href{https://doi.org/10.1109/21.87068}{doi:10.1109/21.87068}.
+
+\bibitem{durable}
+V. Reshetnikov. Durable7: persistent collections.
+\url{https://github.com/VladimirReshetnikov/Durable7}.
+In particular, \path{docs/reference/data-structure-catalog.md}
+and the range-action and persistent-weight collection documentation.
+Accessed December 3, 2026.
+
+\bibitem{ratio}
+\emph{RatioBridge: Edit-Sensitive Comparison and Maximal Coupling of
+Persistent Discrete Distributions}. ProveIt design collection, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/66fe37293e7e88c4d796ef02a70e00e779012e0d/docs/design/persistent-distributions/RatioBridge_2026-12-03/paper/ratio_bridge.tex}{Pinned paper source in ProveIt}.
+
+\bibitem{prefix}
+\emph{PrefixTransport}. ProveIt design collection, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/66fe37293e7e88c4d796ef02a70e00e779012e0d/docs/design/persistent-distributions/prefix_transport_research_2026-12-03/paper.tex}{Pinned paper source in ProveIt}.
+The same snapshot's \code{docs/design/README.md} supplies the design inventory.
+\end{thebibliography}
+\end{document}

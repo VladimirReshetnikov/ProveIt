@@ -1,0 +1,983 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,graphicx,xcolor,enumitem,listings}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=teal!65!black,citecolor=teal!65!black,urlcolor=teal!65!black,
+ pdftitle={Residual Ropes: Constant-Time Stateful Filtering in Fully Persistent Editable Sequences},
+ pdfauthor={OpenAI ChatGPT; research artifact prepared for Vladimir Reshetnikov}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Residual Ropes}\fancyhead[R]{\small Research design, December 2026}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\F}{\mathcal F}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\join}{\operatorname{join}}
+\newcommand{\spl}{\operatorname{split}}
+\newcommand{\Root}{\operatorname{root}}
+\newcommand{\Views}{\operatorname{views}}
+\newcommand{\LL}{\mathsf L}
+\newcommand{\DD}{\mathsf D}
+\newcommand{\act}[1]{\mathsf{#1}}
+\newcommand{\logn}{\log(n+2)}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,showstringspaces=false,
+ frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},breaklines=true,
+ aboveskip=9pt,belowskip=9pt}
+\title{\textbf{Residual Ropes}\\[5pt]
+\large Constant-Time Stateful Filtering in Fully Persistent Editable Sequences}
+\author{Research artifact prepared for Vladimir Reshetnikov\\
+\small Design, proofs, and reference implementation assisted by OpenAI ChatGPT}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A context-sensitive filter can delete almost an entire string while leaving an
+output that must immediately support new edits, splits, and concatenations.
+We give a persistent sequence construction for a finite family of erasing
+sequential transformations closed under composition, provided that consuming
+an input symbol permutes the family's residual transformations. With $q$
+registered actions and current length $n$, a whole-string transformation is
+one pointer lookup, indexed access costs $O(\log(n+2))$, and splitting,
+concatenation, and point or interval edits cost $O(q^2\log(n+2))$, with the
+combined operand length used for concatenation. All bounds are worst-case
+structural bounds and survive arbitrary branching and shared concatenation.
+Only $O(q^2(n+1))$ structural words are reachable from a current version.
+
+The central step is an inverse-residual split rule: splitting every cached
+image at its prefix-output length produces the complete family of suffix
+images after a permutation of their indices. A finite graph of immutable
+view records makes transformations constant time without retaining erased
+source ropes. A five-action instance extracts data from either side of
+alternating markers and removes the markers. We provide complete proofs,
+an original Python implementation, independent checks, and reproducible
+operation counts. The contribution is a scoped extension of projection-based
+sequences and established grammar-transduction techniques; it is not a
+claim of priority for cached automaton summaries or a universal improvement
+over every specialized filtering structure.
+\end{abstract}
+
+\section{The problem and the result}
+
+Suppose a sequence contains payload records and control records that change
+how later payload is interpreted. An application may ask for just the
+payload in one mode, commit that result as a new sequence, insert fresh
+controls into it, and later concatenate it with another edited result.
+Undo and branching previews should preserve all earlier versions.
+
+A conventional materializing filter scans the input. A contextual rank/select
+index can locate the $i$th selected input position without such a scan, but
+a selected view and a new independently editable sequence are different
+interfaces. In particular, after erasing a million-record prefix, subsequent
+coordinates should refer to the surviving sequence, and its search height
+should reflect the surviving length. The data structure developed here
+provides that interface for a precisely specified class of filters.
+
+\subsection{An example}
+
+Write \texttt{|} for a control token that toggles between outside and inside
+mode. Every other token is an opaque payload. Consider
+\[
+  w=\texttt{ab|cde|fg}.
+\]
+The outside filter returns \texttt{abfg}; the inside filter returns
+\texttt{cde}. Both erase the control tokens. The returned object is itself a
+complete ResidualRope. Inserting \texttt{|X|} at its current gap~1 turns
+\texttt{cde} into \texttt{c|X|de}. Filtering outside again returns
+\texttt{cde}, and filtering inside returns \texttt{X}. The original $w$
+remains unchanged. These are toggle-marker semantics, with no hidden rule
+for escapes, matching quotes, or arbitrary programming-language comments.
+
+The operation that computes an already registered whole-word filter is a
+single precomputed pointer lookup. The work has been paid for by maintaining
+a constant number of balanced image ropes during ordinary edits. This is a
+deliberate preprocessing and maintenance tradeoff.
+
+\subsection{Main theorem}
+
+The finite-family assumptions are made explicit in Section~\ref{sec:family}.
+A family is \emph{nonexpanding} when each transition emits either no token
+or one token; it has no terminal output. A \emph{residual} is the action
+that remains to be run on a suffix after a prefix has been consumed.
+
+\begin{theorem}[ResidualRope compilation]\label{thm:main}
+Let $\F$ be a precompiled family of $q$ nonexpanding sequential actions,
+including identity and closed under composition and residuals. Suppose
+each input token induces a permutation of the residual action indices.
+Then there is a fully persistent sequence representation with the bounds
+in Table~\ref{tab:bounds}. Every bound is worst-case in a word-operation
+model. Any retained versions may be concatenated, including a version
+with itself. From one current version of length $n$, only
+$O(q^2(n+1))$ structural words are reachable.
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Operation & Time & Fresh structural words\\
+\midrule
+Build from $n$ explicit tokens & $O(q^2(n+1))$ & $O(q^2(n+1))$\\
+Registered whole-word action & $O(1)$ & $0$\\
+Retain/fork; read length & $O(1)$ & $0$\\
+Read current token $i$ & $O(\log(n+2))$ & $0$\\
+Split at current gap $k$ & $O(q^2\log(n+2))$ & $O(q^2\log(n+2))$\\
+Concatenate lengths $n,m$ & $O(q^2\log(n+m+2))$ & same\\
+Insert/delete/replace one token & $O(q^2\log(n+2))$ & same\\
+Delete an interval; transform an interval & $O(q^2\log(n+2))$ & same\\
+Enumerate current tokens & $O(n+1)$ & $O(\log(n+2))$ stack\\
+\bottomrule
+\end{tabularx}
+\caption{Explicit dependence on the registered action count $q$. Here $n$ is
+the input version's \emph{current} length. An insertion of $k$ raw tokens also
+pays $O(q^2(k+1))$ to build them; insertion of an existing rope uses the
+combined length in the logarithm. Output enumeration and memory reclamation
+are separate from returning a persistent handle.}\label{tab:bounds}
+\end{table}
+
+For a fixed family, $q$ is a constant. Thus registered filtering costs
+$O(1)$ and arbitrary positional edits cost $O(\log n)$. This version uses
+AVL ropes and does not preserve a finger tree's $O(1)$ amortized endpoint
+updates. It also does not promise an arbitrary user-supplied filter at
+constant cost. The registered family is part of the data structure's type
+or stable policy.
+
+\subsection{What improves, and what is being compared}
+
+The named baseline is a persistent rope with a materializing state-machine
+filter: it scans $n$ tokens and builds the selected output. That operation
+takes $\Theta(n)$ inspections even if the output is short. ResidualRope
+returns the registered output in $O(1)$ after linear-size preprocessing for
+fixed $q$, while its maintenance operations remain logarithmic. If the
+output has length $m$, its next indexed lookup costs $O(\log(m+2))$.
+
+This is an asymptotic improvement for that operation and contract, not a
+lower bound for all possible prior structures. Caching every needed output
+is an established idea. The work here is to make the outputs jointly
+maintainable under current-coordinate splitting and editing, with a small
+explicit family and a proof of the resulting bounds. Section~\ref{sec:related}
+compares stronger neighboring structures, including a matching specialized
+phase-annotation approach for the parity example.
+
+\section{A finite family of residual actions}\label{sec:family}
+
+Let $\Sigma$ be a token alphabet. A token may carry an immutable opaque
+payload; classification, emission of a token reference, and table operations
+are assumed constant time. For a finite-table certificate one can use a
+finite set of token kinds, treating payload-preserving transitions
+parametrically.
+
+\begin{definition}[Registered sequential system]
+The system consists of a finite action-index set $\F$, an identity $e$,
+an associative composition table $\circ$ with identity $e$, and, for each
+$f\in\F$ and $a\in\Sigma$,
+\[
+ \lambda(f,a)\in\Sigma\cup\{\eps\},\qquad \delta_a(f)\in\F.
+\]
+Interpret actions recursively by
+\[
+ f(\eps)=\eps,\qquad f(aw)=\lambda(f,a)\,\delta_a(f)(w).
+\]
+Require $\lambda(e,a)=a$, $\delta_a(e)=e$, and
+$(g\circ f)(w)=g(f(w))$. Finally require $\delta_a:\F\to\F$ to be a
+permutation for every token $a$.
+\end{definition}
+
+The family can contain distinct indices with extensionally equal actions;
+the declared table laws must still hold on indices. Composition means
+``inner first'': $g\circ f$ applies $f$, then $g$. Set
+\[
+ \delta_\eps(f)=f,\qquad
+ \delta_{uv}(f)=\delta_v(\delta_u(f)).
+\]
+Each $\delta_w$ is a permutation, as a composition of token permutations.
+It need not be a monoid automorphism of the composition table.
+
+\begin{lemma}[Prefix decomposition]\label{lem:sequential}
+For all $f,u,v$,
+\begin{equation}
+ f(uv)=f(u)\,\delta_u(f)(v).\label{eq:sequential}
+\end{equation}
+Also $|f(w)|\leq |w|$.
+\end{lemma}
+\begin{proof}
+Induct on $|u|$ using the recursive definition of an action. The empty
+case is immediate. The first transition emits $\lambda(f,a)$ and changes
+the action to $\delta_a(f)$; the induction hypothesis supplies the remaining
+prefix and suffix. Every input transition emits at most one token, proving
+nonexpansion by induction on $|w|$.
+\end{proof}
+
+\paragraph{A finite certificate for composition.}
+Given the composition table, it suffices to check the following two local
+identities for every pair $g,f$ and every token kind $a$:
+\begin{align}
+ \lambda(g\circ f,a)&=g(\lambda(f,a)),\label{eq:localout}\\
+ \delta_a(g\circ f)&=
+ \delta_{\lambda(f,a)}(g)\circ\delta_a(f).\label{eq:localstate}
+\end{align}
+An action on $\eps$ emits $\eps$ and has unchanged residual. Induction on the
+input word now proves the full composition law: first compare the emitted
+prefixes by~\eqref{eq:localout}, then apply the induction hypothesis to the
+residual indices in~\eqref{eq:localstate}. Associativity, identities, and
+permutation checks are finite as well. Their setup cost is separate from
+each sequence operation. The artifact includes such a certificate for the
+five-action example; it is not merely a test on a bounded set of words.
+
+\paragraph{Reversible states do not mean invertible outputs.}
+The permutations act on residual indices. The string functions themselves
+may erase all payload. No inverse filter is required, and filtering cannot
+recover erased tokens from its result. Recovery is available only through
+an explicitly retained older persistent version.
+
+\section{Ordinary output ropes and their summaries}\label{sec:ropes}
+
+The underlying structure is an immutable binary AVL rope. A nonempty leaf
+stores one actual token; an internal node concatenates its two nonempty
+children. Empty is a null root. Standard node fields are leaf count and
+height. Every node whose word is $w$ also stores two arrays:
+\[
+ \LL_f(w)=|f(w)|,\qquad \DD_f(w)=\delta_w(f)\quad(f\in\F).
+\]
+For the empty word, these are $0$ and $f$. For a leaf they come from the
+registered local transition. For children $u,v$, recompute them by
+\begin{align}
+ \LL_f(uv)&=\LL_f(u)+\LL_{\DD_f(u)}(v),\label{eq:length}\\
+ \DD_f(uv)&=\DD_{\DD_f(u)}(v).\label{eq:residual}
+\end{align}
+
+\begin{lemma}[Summary invariant]\label{lem:summary}
+Equations~\eqref{eq:length}--\eqref{eq:residual} compute the exact image
+length and residual of every node. Recomputing one node costs $O(q)$ time
+and words. The summary composition is associative.
+\end{lemma}
+\begin{proof}
+Correctness follows from~\eqref{eq:sequential}. For three adjacent words,
+both parenthesizations produce residual
+$\DD_{\DD_{\DD_f(u)}(v)}(z)$ and length
+$\LL_f(u)+\LL_{\DD_f(u)}(v)+\LL_{\DD_{\DD_f(u)}(v)}(z)$.
+There are $q$ constant-size entries, so a complete recomputation costs
+$O(q)$.
+\end{proof}
+
+These are ordinary all-start-state transducer summaries. Durable7's
+ContextualRankSequence uses the same transition-and-count algebra for
+contextual event queries~\cite{durable-context}; the algebra itself is
+not a new contribution.
+
+An ordinary rope node stores \emph{no image-rope pointers}, source views,
+or ancestral input positions. It contains its own children, its token when
+it is a leaf, and scalar summaries. Thus rebalancing an image rope never
+recursively demands construction of all images of that image. This
+separation is essential to both the complexity and space arguments.
+
+\begin{lemma}[Persistent AVL primitives]\label{lem:avl}
+Joining ropes of heights $h_1,h_2$ creates
+$O(1+|h_1-h_2|)$ nodes. Splitting a length-$N$ rope at one gap creates
+$O(\log(N+2))$ nodes. Their times are these node bounds multiplied by
+$O(q)$. Indexed access costs $O(\log(N+2))$ without a $q$ factor.
+\end{lemma}
+\begin{proof}
+A join descends the taller rope's inside spine until the two heights differ
+by at most one, then rebuilds and rotates a constant number of nodes per
+level. A split follows one search path, returning two fragments and joining
+the untouched siblings onto the appropriate fragment as it unwinds.
+A join's height lies between the larger operand height and that height
+plus one. Induction on split then shows that neither returned fragment
+has greater height than its input.
+The join costs in this unwinding telescope, rather than multiplying into
+a second logarithm. To see this, consider one of the two accumulators.
+If it has height $a$ before the next join and the untouched sibling has
+height $s$, AVL balance and the fact that splitting cannot increase the
+height of a fragment give $a\le s+1$. The join cost is
+$O(1+\max\{0,s-a\})$. The new accumulator height $a'$ is at least $s$
+and at least $a$, so this is $O(1+a'-a)$. Summing over both accumulators
+charges $O(1)$ per search-path node plus their total height growth,
+which is $O(\log(N+2))$. Each constructed node is summarized by
+Lemma~\ref{lem:summary}. Search for a token reads only child sizes on one
+root-to-leaf path. All new nodes are copied; old roots remain valid.
+\end{proof}
+
+One may read a prefix summary by a search descent and composition of
+included subtree summaries. The implementation instead first splits the
+identity image and reads the prefix's cached summary. The same
+$O(q\log(N+2))$ bound applies, and the resulting prefix rope is reused in
+the full split algorithm.
+
+\section{Complete views and constant-time transformations}\label{sec:views}
+
+For one word $w$, maintain an independently balanced ordinary rope $R_f$
+for each image $f(w)$. It is not sufficient to promise that these roots
+exist: the descriptor for a filtered result must also expose all its
+future images without keeping an unneeded original source alive.
+
+\subsection{The finite control graph}
+
+Allocate $q$ view records $V_f$ privately. Give them fields
+\begin{equation}
+ \Root(V_f)=R_f,\qquad
+ V_f.\mathrm{next}[g]=V_{g\circ f}.\label{eq:views}
+\end{equation}
+Finish all initialization, then publish $V_e$. This factory uses $O(q^2)$
+time and words. The records are immutable after publication. Their control
+edges can contain cycles, whereas their ordinary rope-child graphs are
+acyclic. No record keeps a pointer to a builder array of all records or
+roots. The temporary arrays used during initialization are released.
+
+Applying action $g$ to a current view $V$ returns $V.\mathrm{next}[g]$.
+It allocates nothing and follows exactly one pointer. Repeated actions do
+not build a wrapper chain.
+
+\begin{lemma}[View coherence]\label{lem:view}
+If $V$ represents $x$, then $V.\mathrm{next}[g]$ represents $g(x)$ and
+itself exposes a correct complete family of future images.
+\end{lemma}
+\begin{proof}
+Within a factory for $w$, take $V=V_f$. Its successor root is
+$R_{g\circ f}$, representing $g(f(w))$. For any further $h$, associativity
+gives
+$h\circ(g\circ f)=(h\circ g)\circ f$, so the next table of the result
+has exactly the required interpretation.
+\end{proof}
+
+\subsection{Erasure and reachable space}
+
+A simpler descriptor consisting of an original root array and a composed
+action index would also give cheap transformations. It would, however,
+retain unselected original roots after erasing most of the input. The
+control graph above avoids that retention.
+
+\begin{theorem}[Current-version reachability]\label{thm:space}
+Let the current view represent a word $x$ of length $n$. At most
+$O(q^2(n+1))$ structural words are reachable from it, independent of the
+lengths of previously erased inputs.
+\end{theorem}
+\begin{proof}
+Suppose the current record is $V_f$ in a factory for $w$, so $x=f(w)$.
+Every reachable control record has an index in the left ideal
+$\F\circ f=\{g\circ f:g\in\F\}$. Its root represents $g(x)$, of length
+at most $n$. There are at most $q$ such records with $q$ control pointers
+each. Each of at most $q$ reachable binary ropes unfolds to at most $n$
+leaves and hence $O(n)$ nodes; sharing can only decrease the count of
+distinct reachable nodes. Each node has $O(q)$ scalar fields. The total
+is $O(q^2)+O(q\cdot n\cdot q)$.
+\end{proof}
+
+If $n=0$, every reachable rope root is empty. If earlier versions are
+retained, they intentionally keep their own data. The theorem measures
+reachability, not instantaneous deallocation. Control cycles require
+tracing or cycle-aware collection; reclamation work is outside the
+operation bounds. The prototype's arena owns the stable policy and
+counters, but owns no sequence roots. Payload-internal references are
+outside the structural storage model.
+
+\section{Concatenation and the inverse-residual split}\label{sec:split}
+
+\subsection{Concatenation}
+
+Let current views $U,V$ represent words $u,v$, with no required relationship
+between their histories. For each action $f$, read
+$d_f=\DD_f(u)$ from $U$'s current root and construct
+\begin{equation}
+ R'_f=\join\bigl(\Root(U.\mathrm{next}[f]),
+                    \Root(V.\mathrm{next}[d_f])\bigr).\label{eq:concat}
+\end{equation}
+Run the view factory on these $q$ roots and return its identity view.
+By~\eqref{eq:sequential}, the new root $R'_f$ represents
+$f(u)\delta_u(f)(v)=f(uv)$. It is important that the second image is
+indexed by $d_f$, which can differ from $f$, even in self-concatenation.
+
+The $q$ joins cost $O(q^2\log(|u|+|v|+2))$ including the control factory.
+A more refined bound is
+\[
+ O\!\left(q^2+q\sum_{f\in\F}
+    (1+|h_f(u)-h_{d_f}(v)|)\right),
+\]
+where $h_f(u)$ is the height of the already stored image rope.
+
+\subsection{Splitting at a current output coordinate}
+
+Let current view $W$ represent $w=PS$, where $|P|=k$ is the requested gap.
+From the current identity rope obtain, for all $f$,
+\[
+ \ell_f=\LL_f(P),\qquad \rho(f)=\DD_f(P).
+\]
+The map $\rho$ is a permutation. Independently split every image root:
+\begin{equation}
+ (A_f,B_f)=\spl\bigl(\Root(W.\mathrm{next}[f]),\ell_f\bigr).
+ \label{eq:imagesplit}
+\end{equation}
+Build the prefix and suffix arrays by
+\begin{equation}
+ R^{\rm left}_f=A_f,\qquad R^{\rm right}_{\rho(f)}=B_f.
+ \label{eq:route}
+\end{equation}
+Run a view factory for each array.
+
+\begin{theorem}[Inverse-residual split]\label{thm:split}
+Equations~\eqref{eq:imagesplit}--\eqref{eq:route} produce complete
+ResidualRopes for $P$ and $S$ in
+$O(q^2\log(n+2))$ worst-case time and fresh words.
+\end{theorem}
+\begin{proof}
+Prefix decomposition says
+$f(w)=f(P)\rho(f)(S)$. Thus splitting after exactly $|f(P)|$ output tokens
+gives $A_f=f(P)$ and $B_f=\rho(f)(S)$. The left array is already indexed
+correctly. Because $\rho$ is a permutation, the right routing writes every
+slot once and writes the root for $g(S)$ into slot $g$. Both arrays therefore
+satisfy the complete-image invariant, and Lemma~\ref{lem:view} applies to
+both new view graphs.
+
+The current prefix summary costs $O(q\log(n+2))$. There are $q$ ordinary
+splits, each costing $O(q\log(n+2))$, and two factories cost $O(q^2)$.
+Every image length is at most $n$. Lemma~\ref{lem:avl} gives the claimed
+time and fresh-space bounds. No term depends on the history length or an
+older source size.
+\end{proof}
+
+The implementation routes directly by $\rho(f)$; explicitly constructing
+an inverse table is unnecessary. Conceptually this is inverse reindexing:
+the suffix root for action $g$ comes from the split associated with
+$\rho^{-1}(g)$.
+
+\paragraph{The erased-prefix test case.}
+Split \texttt{|abc} immediately after the marker. For the outside action
+$\act O$, the prefix emits nothing and its residual is $\act H$. For
+$\act H$, the prefix also emits nothing but its residual is $\act O$.
+The whole outside image is empty and the whole inside image is
+\texttt{abc}. The two suffix roots must be swapped. The returned right
+word is \texttt{abc}, whose fresh outside image is \texttt{abc}. Merely
+splitting each image at rank zero without reindexing would be wrong.
+
+\paragraph{Pseudocode.}
+Here \textsc{PlainSplit} and \textsc{PlainJoin} are immutable AVL operations.
+Empty summaries use length zero and the identity residual permutation.
+\begin{lstlisting}
+Transform(V, g):
+    return V.next[g]
+
+Concat(U, V):
+    d = U.root.residuals
+    for f in actions:
+        R[f] = PlainJoin(U.next[f].root, V.next[d[f]].root)
+    return Views(R)
+
+Split(W, k):
+    (P, S) = PlainSplit(W.root, k)
+    ell, rho = summary(P)
+    for f in actions:
+        (A, B) = PlainSplit(W.next[f].root, ell[f])
+        Left[f] = A
+        Right[rho[f]] = B
+    return (Views(Left), Views(Right))
+\end{lstlisting}
+The actual implementation reuses $(P,S)$ for the identity slot, handles
+empty operands explicitly, and validates positions before publication.
+
+\section{Updates, construction, and persistence}
+
+Insert a token by splitting at its gap, creating its singleton image
+family, and joining the three pieces. Delete or replace one token using
+two splits and at most two joins. Deleting a long interval needs the same
+constant number of structural operations as deleting a short one; it does
+not enumerate the removed tokens. Inserting $k$ raw tokens must read them
+and pays their construction cost. Splicing an existing rope uses its
+already constructed image roots.
+
+To transform the interval $[a,b)$, split it from the current word, apply
+the chosen action to that middle rope, and concatenate the three resulting
+pieces. The interval action starts in its own registered initial state.
+If an application instead wants the context of the original prefix $P$,
+apply action $\delta_P(f)$ to the middle. This variant uses the same cached
+prefix summary and has the same bound; the reference API supplies the
+local-start variant.
+
+For an explicit input of length $n$, independently run the $q$ actions to
+obtain their outputs, build a balanced plain rope for each, and wire its
+view graph. The scans take $O(qn)$; at most $qn$ output tokens receive
+$O(q)$-sized node summaries. Construction thus costs $O(q^2(n+1))$ time
+and words. No imported fast algebra, probabilistic fingerprint, or
+hash-consing assumption is used.
+
+All published rope nodes and view records are immutable. Path copying
+preserves earlier roots. New control cycles are completely initialized
+before publication. Thus each retained result can be edited and
+concatenated independently; the bounds are per operation and need no
+amortization argument over a linear history. Mutable diagnostic counters
+are excluded from the logical sequence value.
+
+An execution beginning with $n_0$ explicit tokens, performing $a$
+whole-word actions and $u$ other structural operations, uses total
+construction work bounded by
+\[
+ O\!\left(q^2(n_0+1)+a+
+          q^2\sum_{j=1}^{u}\log(N_j+2)\right),
+\]
+apart from raw inserted-token builds and reporting. Here $N_j$ is the
+current length or combined current operand length relevant to operation
+$j$. A comparable bound holds for cumulative fresh storage, with no $a$
+term because a whole-word action allocates nothing. The currently
+reachable space from an individual handle has the stronger
+Theorem~\ref{thm:space} bound.
+
+\section{A five-action instance and a broader family}\label{sec:examples}
+
+\subsection{Alternating markers}
+
+The example uses $\F=\{\act I,\act Z,\act A,\act O,\act H\}$.
+Identity $\act I$ preserves everything; $\act Z$ erases everything;
+$\act A$ erases only markers. Action $\act O$ keeps data at even marker
+parity, and $\act H$ keeps data at odd marker parity. Both erase all
+markers. Table~\ref{tab:transitions} gives their local transitions.
+
+\begin{table}[ht]\centering
+\begin{tabular}{ccccc}
+\toprule
+& \multicolumn{2}{c}{Payload $x$} & \multicolumn{2}{c}{Marker $\vert$}\\
+Action & Output & Residual & Output & Residual\\
+\midrule
+$\act I$ & $x$ & $\act I$ & $\vert$ & $\act I$\\
+$\act Z$ & $\eps$ & $\act Z$ & $\eps$ & $\act Z$\\
+$\act A$ & $x$ & $\act A$ & $\eps$ & $\act A$\\
+$\act O$ & $x$ & $\act O$ & $\eps$ & $\act H$\\
+$\act H$ & $\eps$ & $\act H$ & $\eps$ & $\act O$\\
+\bottomrule
+\end{tabular}
+\caption{Payload leaves are never compared or hashed. The marker swaps
+two residual states; a payload fixes every residual state.}
+\label{tab:transitions}
+\end{table}
+
+\begin{table}[ht]\centering
+\begin{tabular}{c|ccccc}
+\toprule
+$g\circ f$ & $f=\act I$ & $\act Z$ & $\act A$ & $\act O$ & $\act H$\\
+\midrule
+$g=\act I$ & $\act I$ & $\act Z$ & $\act A$ & $\act O$ & $\act H$\\
+$\act Z$ & $\act Z$ & $\act Z$ & $\act Z$ & $\act Z$ & $\act Z$\\
+$\act A$ & $\act A$ & $\act Z$ & $\act A$ & $\act O$ & $\act H$\\
+$\act O$ & $\act O$ & $\act Z$ & $\act A$ & $\act O$ & $\act H$\\
+$\act H$ & $\act H$ & $\act Z$ & $\act Z$ & $\act Z$ & $\act Z$\\
+\bottomrule
+\end{tabular}
+\caption{Composition table. Every nonidentity inner action produces a
+marker-free word. On such a word, $\act A$ and $\act O$ preserve all data,
+whereas $\act H$ and $\act Z$ erase it.}\label{tab:composition}
+\end{table}
+
+\begin{proposition}
+Tables~\ref{tab:transitions} and~\ref{tab:composition} meet the assumptions
+of Theorem~\ref{thm:main} with $q=5$.
+\end{proposition}
+\begin{proof}
+Identity and nonexpansion are immediate. Marker residuals exchange
+$\act O,\act H$ and fix the other actions; payload residuals are identity
+permutations. Every nonidentity output is marker-free, giving the composition
+table exactly as its caption describes. The functions represented by the
+five indices are distinct, so associativity of function composition proves
+associativity of the table. Equivalently, the finite local certificate
+checks all cases of~\eqref{eq:localout}--\eqref{eq:localstate}, all $125$
+associativity triples, and identity laws.
+\end{proof}
+
+Inserting one marker near the beginning can change which of $\Theta(n)$
+payloads survive a registered filter. It still costs $O(\log n)$ for this
+fixed family: right-hand image ropes are selected by their new residual
+indices and joined, rather than rebuilding each affected payload.
+
+\subsection{Reversible mode machines}
+
+\begin{theorem}[Mode-filter family]\label{thm:modes}
+Let a machine have $r$ modes, an accepting subset of modes, and control
+tokens that act as permutations of the modes. Let every payload token
+leave the mode unchanged. Include a filter $F_p$ for each initial mode $p$,
+which emits a payload exactly in accepting modes and erases every control.
+Together with identity, erase-all, and strip-controls, these actions form
+a registered family with at most $r+3$ indices satisfying the assumptions
+of Theorem~\ref{thm:main}.
+\end{theorem}
+\begin{proof}
+After a control $c$, the residual of $F_p$ is $F_{\sigma_c(p)}$.
+Because $\sigma_c$ is a permutation, this permutes the filter indices;
+the three additional indices are fixed. A payload fixes every residual
+index. All nonidentity outputs contain only inert payload. An outer
+$F_p$ therefore either preserves a whole such output, when $p$ is
+accepting, or erases it. Strip-controls preserves it; erase-all erases it.
+This supplies a closed composition table, with identity treated separately.
+The same transition argument verifies the local composition laws. If two
+modes define equal functions, the indices may remain distinct with this
+table. No minimization is needed.
+The index table is associative even with these duplicates: away from
+identity, an outer action either returns the inner index or returns the
+fixed erase index, and the erase index always erases. Both
+parenthesizations therefore agree.
+\end{proof}
+
+For instance, controls can advance cyclic modes, and an application can
+extract the data of a chosen lane. Several reversible controls may generate
+a noncommutative permutation group. The theorem uses $r+3$ action indices,
+not one category for every permutation in that potentially much larger
+group. The explicit general bound is $O((r+3)^2\log n)$ per structural
+edit. A small number of finite modes is the intended practical setting.
+
+\subsection{Avoiding an exponential explicit context alphabet}
+
+The small parity example can be reproduced by enriching Prism with prefix
+phase labels. The more general mode family clarifies why an explicit
+context-category compilation can become expensive as the number of modes
+grows. The following lower bound concerns that particular representation
+model, not every possible implementation of contextual filtering.
+
+\begin{proposition}[Explicit context categories]\label{prop:categories}
+Let $r\ge2$, let the accepting set $E$ have size $b$, and suppose the
+control permutations generate the full symmetric group on the $r$ modes.
+Consider a representation that assigns one category to a fixed payload
+token according to its control-only prefix, and whose keep/drop decision
+for each initial-mode filter is determined solely by that category.
+It needs at least $\binom rb$ distinct categories. For
+$b=\lfloor r/2\rfloor$, this is at least $2^r/(r+1)$.
+\end{proposition}
+\begin{proof}
+If the prefix induces permutation $\pi$, the set of initial modes that
+retain the following payload is
+\[
+ K_\pi=\pi^{-1}(E).
+\]
+Every $b$-element subset of the modes occurs as $K_\pi$, because all
+permutations are generated by the controls. Two distinct such subsets
+differ on some initial mode $p$, so the corresponding payloads cannot
+share a category: their keep/drop answers for $F_p$ differ. This proves
+the binomial bound. The central binomial coefficient is the largest of
+the $r+1$ coefficients whose sum is $2^r$, giving the final inequality.
+\end{proof}
+
+Only two control kinds are needed: a transposition and a full cycle
+generate the symmetric group. The lower bound therefore does not arise
+from a large original token alphabet. In contrast, Theorem~\ref{thm:modes}
+uses $q=r+3$ action indices and $O((r+3)^2\log(n+2))$ structural edits,
+with constant-time registered actions. It never enumerates the possible
+sets $K_\pi$ or all the generated permutations.
+
+Applied literally, Prism's full-category histogram would introduce the
+exponential category parameter from Proposition~\ref{prop:categories}.
+This is a separation from that explicit compilation, not a lower bound
+for a compressed or action-aware Prism extension. An implementation that
+keeps only selected membership counts and compact permutation summaries
+may recover polynomial dependence. ResidualRope supplies such polynomial
+dependence directly through action-indexed summaries and inverse-residual
+suffix reconstruction, without storing prefix categories on the tokens.
+
+\section{Applications and semantic boundaries}
+
+\paragraph{Interactive extraction with undo.}
+An editor or analysis tool can alternate between marked source and extracted
+inside/outside payload, preserving all branches. A selected extraction
+supports immediate current-coordinate insertion and splicing. This applies
+to explicitly tokenized toggles; a language lexer with escapes or nested
+syntax requires a separate analysis of its registered family.
+
+\paragraph{Mode-dependent record streams.}
+Control records may toggle a visibility state or advance a finite cyclic
+mode, while payloads are transactions, measurements, or events. Each
+registered output can become an editable scenario. The sequence structure
+does not inspect the payload contents, so the same implementation can hold
+large immutable records through references.
+
+\paragraph{Branching preprocessing pipelines.}
+Applications can concatenate independently extracted sequences, insert
+new controls, and apply another registered filter. Every new transformation
+acts on the current output. Previously erased controls do not continue to
+affect its interpretation. Persistent source branches remain available
+for alternative extractions.
+
+\paragraph{The finite-family restriction is substantial.}
+A finite-state transducer need not generate a finite family under
+composition. Keeping every second token, iterated $t$ times, keeps every
+$2^t$th token; these are infinitely many different functions. A fixed
+constant-size table cannot encode all such iterates as distinct registered
+actions. This paper makes no constant-time claim for unrestricted filters,
+arbitrary regular expressions, nested parsing, or arbitrary changes to
+the family after construction.
+
+\paragraph{Why residual bijectivity is used.}
+If two actions acquire the same residual after a prefix, the suffix routing
+in~\eqref{eq:route} can write one slot twice and miss another. This is an
+obstruction to this particular complete-bundle split algorithm, not an
+impossibility theorem for every data structure. For example, a filter that
+begins emitting only after its first control has a state transition that
+merges ``waiting'' and ``already emitting.'' Additional information or a
+different algorithm may handle such a filter; Theorem~\ref{thm:main} does
+not cover it.
+
+\paragraph{Cost model and practical tradeoffs.}
+Action indices, pointers, and lengths fit machine words, and local policy
+steps take constant time. If very large DAG-generated lengths require
+multiple words, their arithmetic cost must be charged. The Python
+implementation deliberately exposes this distinction. It uses one token
+per leaf and $q$ summary entries per node, and is a correctness-oriented
+prototype rather than a cache-tuned text library. Empty-image roots and
+structural sharing help in practice, but the $q^2$ dependence and the
+additional control records remain real costs. No timing superiority over
+Durable7's optimized ports is asserted.
+
+\section{Implementation and reproducible evidence}\label{sec:validation}
+
+The artifact contains an original standard-library Python implementation.
+The family interface supplies local emissions, residuals, and composition.
+The parity instance uses a unique \texttt{MARK} object, recognized by
+identity. All other token objects are payloads. Frozen nodes and frozen
+view records implement persistence; the view factory uses private
+initialization before publishing cyclic records.
+
+\subsection{Independent semantic and structural checks}
+
+The flat reference filter in \texttt{test\_residual\_rope.py} scans a list
+with an independent parity variable. It does not call the implementation's
+family functions. The exhaustive suite checks all words over two payload
+symbols and a marker through length six, all action compositions, all
+split gaps, and all output images of both split results. Randomized tests
+choose old retained versions as update sources and compare every action
+image with the independent list model. These tests cover local interval
+actions, replacement of controls, self-concatenation, and edits to filtered
+results.
+
+\begin{table}[ht]\centering\small
+\input{validation_table.tex}
+\caption{Delivered executable validation; every listed suite passed. The
+finite-family table certificate is additional to these semantic checks.
+The tests are not a proof-assistant formalization.}\label{tab:validation}
+\end{table}
+
+A separate weak-reference experiment discards the original source while
+retaining only its filtered view. Collection releases the erased payloads;
+the surviving payload remains reachable. Filtering to empty leaves no
+reachable ordinary rope nodes. These checks specifically target accidental
+source-array retention, which semantic output tests alone would miss.
+
+A DAG stress case concatenates a one-token version with itself eighty
+times. Its logical length is $2^{80}$; validation traverses distinct physical
+nodes rather than expanding the word. The case exercises arbitrary shared
+concatenation and illustrates why the structural theorem states its
+word-size assumption. An independently defined three-mode family checks
+that suffix reconstruction is not hard-coded to a two-state swap.
+
+The separate \texttt{demo\_modes.py} artifact instantiates four modes, two
+noncommuting control permutations, and seven actions. An independent oracle
+checks $200$ random strings, $9{,}800$ sequential compositions, and
+$21{,}770$ suffix images after splitting. This checks the general
+mode-machine theorem beyond cyclic control examples.
+
+\subsection{Operation counts}
+
+The structural experiment builds an input containing one large hidden
+block between markers followed by sixteen surviving tokens. It then
+measures the outside filter, a marker insertion into the original input,
+and lookup/insertion in the sixteen-token output. A marker inserted at
+the front changes the outside output from sixteen tokens to the entire
+previously hidden block.
+
+\begin{table}[ht]\centering\small
+\input{scaling_table.tex}
+\caption{Deterministic counts from the delivered implementation. ``Filter
+nodes'' is the number of new rope nodes; every filter also uses exactly
+one control lookup and allocates zero control records. ``Output get''
+counts visited nodes; the two edit columns count newly allocated rope
+nodes. These are named structural counters, not all machine instructions.}
+\label{tab:scaling}
+\end{table}
+
+In these runs, source lengths range from $256$ to $65{,}536$. Every global
+filter uses one control lookup and zero allocations. The filtered rope has
+height five, so its last-element lookup visits five nodes for every source
+size. Insertion into its middle allocates six ordinary rope nodes. The
+front marker insertion in the original source allocates from nine to
+seventeen ordinary nodes, plus the fixed control-graph work.
+These observations support the implementation's correspondence with the
+proved structural costs; they are not the proof of asymptotic complexity.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{../figures/structural_scaling.pdf}
+\caption{The registered filter has constant control work, and subsequent
+operations use the fixed output length. The upper panel compares different
+explicitly labeled primitive counts; it is not a wall-clock speed ratio.}
+\label{fig:scaling}
+\end{figure}
+
+\paragraph{Reproduction.}
+From the archive's root directory, run the commands below. The core and
+tests require Python 3.10 or later and no third-party packages. Plot
+regeneration additionally uses Matplotlib; \texttt{--no-plot} still
+regenerates the raw counters and tables. The delivered plots are included.
+\begin{lstlisting}
+python3 code/certify_family.py
+python3 code/test_residual_rope.py
+python3 code/experiment_residual_rope.py
+make pdf
+\end{lstlisting}
+The last command uses Tectonic when available, with a conventional
+two-pass \texttt{pdflatex} target as an alternative. The source, generated tables,
+figures, raw JSON/CSV results, code, and a source audit are all included.
+
+\section{Prior work and the novelty boundary}\label{sec:related}
+
+\paragraph{Persistent sequences.}
+Ropes provide shared structured strings~\cite{ropes}; persistent data
+structures preserve earlier versions~\cite{persistence}. Finger trees
+provide a particularly general measured sequence interface with favorable
+endpoint and concatenation bounds~\cite{fingertrees}. We use conventional
+persistent AVL join and split machinery. None of these ingredients is
+claimed as new.
+
+\paragraph{The two supplied repositories.}
+Durable7 already implements a broad suite of persistent collections,
+including range actions and contextual rank/select. Its
+ContextualRankSequence caches finite-state transitions and event counts,
+providing context-sensitive navigation with logarithmic updates
+\cite{durable-context}. ResidualRope adds a different operation: an emitted
+sequence becomes the complete new editable word, with search height and
+reachable structure governed by that word.
+
+ProveIt's Prism sequences maintain a closed family of category projections
+for bulk erasure and relabeling~\cite{prism}. For letterwise erasing
+homomorphisms the residual is unchanged, so our split rule reduces to
+prefix-output-rank splitting. Stateful residual routing is the additional
+step. The ordinary summary arrays are not a substitute for the image
+family; both are used for different purposes.
+
+The parity example does admit a close specialized alternative: enrich
+Prism's categories with prefix parity, toggle the labels of an affected
+suffix under a marker edit, and reset the labels after committing an
+extraction. With suitable cached context information, that construction
+can match the fixed-family headline asymptotics. We therefore do not
+claim a separation from every augmented Prism construction. ResidualRope
+provides a direct uniform theorem for the registered residual system,
+with $q$ image roots and explicit polynomial $q^2$ overhead, without
+requiring such phase annotations. The more general reversible-mode
+instance also avoids explicitly enumerating its generated permutation
+group. This is an advantage of the stated representation and parameter
+bound, not a lower bound against every possible compilation to categories.
+
+\paragraph{Transducers on compressed words.}
+Bertoni, Choffrut, and Radicioni construct deterministic-transducer images
+of straight-line programs by carrying all starting states through grammar
+productions~\cite{bertoni}. Their concatenation rule is the established
+precursor of~\eqref{eq:concat}. Boja\'nczyk and Lohrey establish broader
+compatibility between transductions and grammar compression~\cite{bojanczyk}.
+These works already process transformed outputs without first expanding
+the input word. Our claim is therefore not that transduction of a shared
+string was previously unavailable. The present theorem addresses an online
+editable interface, including inverse-residual splitting and balanced
+current-output operations.
+
+\paragraph{Dynamic regular query evaluation.}
+Bourhis, Capelli, Mengel, and Riveros support dynamic direct access to MSO
+query answers with substantial document-editing operations~\cite{bourhis}.
+Schmid and Schweikardt study query evaluation over SLP-represented document
+databases with complex editing~\cite{schmid}. These are stronger neighbors
+than a scan baseline in their query expressiveness. We do not derive a
+lower bound for them or claim faster arbitrary regular-query evaluation.
+The feature developed here is constant-time transition to a complete
+editable output under the finite reversible-residual assumptions.
+
+\paragraph{What is claimed as the proposed design.}
+The main contributions are the complete-family suffix recovery rule,
+the combination of independently balanced image ropes with numeric-only
+ordinary-node summaries, and the finite control graph whose reachability
+tracks the current output. The proofs establish the advertised costs.
+The reviewed primary sources did not expose this exact combined contract;
+that bounded search result does not certify historical priority. The
+included \texttt{SOURCE\_AUDIT.md} records primary links and the pinned
+repository artifacts. No theorem catalog assumption or unverified
+matrix-multiplication exponent enters the result.
+
+\section{Remaining questions}
+
+The current representation deliberately pays $O(q)$ summary words for
+each node of up to $q$ image ropes. Sharing equal images and exploiting
+sparse action tables may reduce constants, but no stronger generic
+parameter bound is asserted. A useful research question is when
+nonbijective residuals can be supported by extra suffix information while
+preserving the current-output bounds. Another is whether a suitable
+finger-tree or real-time catenable backend can recover constant-time
+endpoint updates without compromising the complete-image invariant
+under branching.
+
+The immediate deliverable is a proved and executable construction for
+fixed finite reversible-mode policies. Its intended use is repeated
+filtering interleaved with edits and branching, where preserving a compact,
+independently editable output is part of the operation's semantics.
+
+\begin{thebibliography}{10}
+\small\raggedright
+\bibitem{ropes}
+H.-J. Boehm, R. Atkinson, and M. Plass.
+\emph{Ropes: An Alternative to Strings}.
+Software: Practice and Experience 25(12), 1315--1330, 1995.
+\href{https://doi.org/10.1002/spe.4380251203}{doi:10.1002/spe.4380251203}.
+
+\bibitem{persistence}
+J. R. Driscoll, N. Sarnak, D. D. Sleator, and R. E. Tarjan.
+\emph{Making Data Structures Persistent}.
+Journal of Computer and System Sciences 38(1), 86--124, 1989.
+\href{https://www.cs.cmu.edu/~sleator/papers/making-data-structures-persistent.pdf}{Author-hosted paper}.
+
+\bibitem{fingertrees}
+R. Hinze and R. Paterson.
+\emph{Finger Trees: A Simple General-Purpose Data Structure}.
+Journal of Functional Programming 16(2), 197--217, 2006.
+\href{https://www.staff.city.ac.uk/~ross/papers/FingerTree.html}{Author page and corrections};
+doi:10.1017/S0956796805005769.
+
+\bibitem{durable-context}
+V. Reshetnikov, Durable7 repository.
+\emph{Contextual Rank Sequence: Persistent Rank/Select Over Finite Left Context},
+proposal dated July 25, 2026, and accompanying implementations.
+Inspected repository revision \texttt{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}.
+\href{https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/docs/proposals/contextual-rank-sequence-2026-07-25.md}{Pinned proposal}.
+
+\bibitem{prism}
+ProveIt research design artifact.
+\emph{Prism Sequences: Catenation, Splitting, and Bulk Erasing Relabelings
+through Closed Projection Families}, December 3, 2026.
+Archive at revision \texttt{080019946c7fbda1ad0ad6fb81b1fda2da331afd},
+member \texttt{prism\_sequence/paper/prism\_sequences.tex}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/080019946c7fbda1ad0ad6fb81b1fda2da331afd/docs/design/prism_sequences_research_artifact.zip}{Pinned archive}.
+
+\bibitem{bertoni}
+A. Bertoni, C. Choffrut, and R. Radicioni.
+\emph{Literal Shuffle of Compressed Words}.
+IFIP TCS 2008, IFIP vol.~273, 87--100.
+\href{https://doi.org/10.1007/978-0-387-09680-3_6}{doi:10.1007/978-0-387-09680-3\_6}.
+\href{https://opendl.ifip-tc6.org/db/conf/ifipTCS/ifipTCS2008/BertoniCR08.pdf}{Primary full text}.
+
+\bibitem{bojanczyk}
+M. Boja\'nczyk and M. Lohrey.
+\emph{Transducers on Compressed Strings}.
+ICALP 2026, LIPIcs 374, 170:1--170:22.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2026.170}{doi:10.4230/LIPIcs.ICALP.2026.170}.
+
+\bibitem{bourhis}
+P. Bourhis, F. Capelli, S. Mengel, and C. Riveros.
+\emph{Dynamic Direct Access of MSO Query Evaluation over Strings}.
+ICDT 2025, LIPIcs 328, 26:1--26:18.
+\href{https://doi.org/10.4230/LIPIcs.ICDT.2025.26}{doi:10.4230/LIPIcs.ICDT.2025.26}.
+
+\bibitem{schmid}
+M. L. Schmid and N. Schweikardt.
+\emph{Query Evaluation over SLP-Represented Document Databases with Complex
+Document Editing}.
+PODS 2022, 79--89.
+\href{https://doi.org/10.1145/3517804.3524158}{doi:10.1145/3517804.3524158}.
+This source is included as adjacent work; the full publisher text was not
+available in the audit.
+\end{thebibliography}
+\end{document}

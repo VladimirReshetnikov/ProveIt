@@ -1,0 +1,834 @@
+{
+  "certificate_version": 1,
+  "passed": true,
+  "family": "ResidualRope five-action parity family",
+  "implementation": {
+    "module": "code/residual_rope.py",
+    "export": "PARITY_FAMILY",
+    "sha256": "bb0e4f3564db6cd128c5f6a256ab315531f071836e5336ebed017e513d52b334"
+  },
+  "actions_in_table_order": [
+    "I",
+    "Z",
+    "A",
+    "O",
+    "H"
+  ],
+  "identity": "I",
+  "composition_convention": "row outer after column inner",
+  "composition_table": [
+    [
+      "I",
+      "Z",
+      "A",
+      "O",
+      "H"
+    ],
+    [
+      "Z",
+      "Z",
+      "Z",
+      "Z",
+      "Z"
+    ],
+    [
+      "A",
+      "Z",
+      "A",
+      "O",
+      "H"
+    ],
+    [
+      "O",
+      "Z",
+      "A",
+      "O",
+      "H"
+    ],
+    [
+      "H",
+      "Z",
+      "Z",
+      "Z",
+      "Z"
+    ]
+  ],
+  "alphabet_classes": {
+    "marker": "The distinguished MARK singleton.",
+    "payload": "Any other atomic object, preserved by identity when emitted."
+  },
+  "transition_table": [
+    {
+      "action": "I",
+      "input": "marker",
+      "output": [
+        "marker"
+      ],
+      "residual": "I"
+    },
+    {
+      "action": "Z",
+      "input": "marker",
+      "output": [],
+      "residual": "Z"
+    },
+    {
+      "action": "A",
+      "input": "marker",
+      "output": [],
+      "residual": "A"
+    },
+    {
+      "action": "O",
+      "input": "marker",
+      "output": [],
+      "residual": "H"
+    },
+    {
+      "action": "H",
+      "input": "marker",
+      "output": [],
+      "residual": "O"
+    },
+    {
+      "action": "I",
+      "input": "payload",
+      "output": [
+        "payload"
+      ],
+      "residual": "I"
+    },
+    {
+      "action": "Z",
+      "input": "payload",
+      "output": [],
+      "residual": "Z"
+    },
+    {
+      "action": "A",
+      "input": "payload",
+      "output": [
+        "payload"
+      ],
+      "residual": "A"
+    },
+    {
+      "action": "O",
+      "input": "payload",
+      "output": [
+        "payload"
+      ],
+      "residual": "O"
+    },
+    {
+      "action": "H",
+      "input": "payload",
+      "output": [],
+      "residual": "H"
+    }
+  ],
+  "residual_permutations_in_action_order": {
+    "marker": [
+      "I",
+      "Z",
+      "A",
+      "H",
+      "O"
+    ],
+    "payload": [
+      "I",
+      "Z",
+      "A",
+      "O",
+      "H"
+    ]
+  },
+  "checks": {
+    "composition_entries_in_range": 25,
+    "left_identity_equations": 5,
+    "right_identity_equations": 5,
+    "associativity_triples": 125,
+    "transition_entries_nonexpanding_and_closed": 10,
+    "symbol_residual_permutations": 2,
+    "identity_symbol_outputs_and_residuals": 2,
+    "local_composition_cases": 50,
+    "local_output_equations": 50,
+    "local_derivative_equations": 50
+  },
+  "local_composition_laws": [
+    {
+      "outer": "I",
+      "inner": "I",
+      "input": "marker",
+      "composite": "I",
+      "inner_output": [
+        "marker"
+      ],
+      "inner_residual": "I",
+      "outer_residual_after_inner_output": "I",
+      "output_both_sides": [
+        "marker"
+      ],
+      "residual_both_sides": "I",
+      "passed": true
+    },
+    {
+      "outer": "I",
+      "inner": "I",
+      "input": "payload",
+      "composite": "I",
+      "inner_output": [
+        "payload"
+      ],
+      "inner_residual": "I",
+      "outer_residual_after_inner_output": "I",
+      "output_both_sides": [
+        "payload"
+      ],
+      "residual_both_sides": "I",
+      "passed": true
+    },
+    {
+      "outer": "I",
+      "inner": "Z",
+      "input": "marker",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "Z",
+      "outer_residual_after_inner_output": "I",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "I",
+      "inner": "Z",
+      "input": "payload",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "Z",
+      "outer_residual_after_inner_output": "I",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "I",
+      "inner": "A",
+      "input": "marker",
+      "composite": "A",
+      "inner_output": [],
+      "inner_residual": "A",
+      "outer_residual_after_inner_output": "I",
+      "output_both_sides": [],
+      "residual_both_sides": "A",
+      "passed": true
+    },
+    {
+      "outer": "I",
+      "inner": "A",
+      "input": "payload",
+      "composite": "A",
+      "inner_output": [
+        "payload"
+      ],
+      "inner_residual": "A",
+      "outer_residual_after_inner_output": "I",
+      "output_both_sides": [
+        "payload"
+      ],
+      "residual_both_sides": "A",
+      "passed": true
+    },
+    {
+      "outer": "I",
+      "inner": "O",
+      "input": "marker",
+      "composite": "O",
+      "inner_output": [],
+      "inner_residual": "H",
+      "outer_residual_after_inner_output": "I",
+      "output_both_sides": [],
+      "residual_both_sides": "H",
+      "passed": true
+    },
+    {
+      "outer": "I",
+      "inner": "O",
+      "input": "payload",
+      "composite": "O",
+      "inner_output": [
+        "payload"
+      ],
+      "inner_residual": "O",
+      "outer_residual_after_inner_output": "I",
+      "output_both_sides": [
+        "payload"
+      ],
+      "residual_both_sides": "O",
+      "passed": true
+    },
+    {
+      "outer": "I",
+      "inner": "H",
+      "input": "marker",
+      "composite": "H",
+      "inner_output": [],
+      "inner_residual": "O",
+      "outer_residual_after_inner_output": "I",
+      "output_both_sides": [],
+      "residual_both_sides": "O",
+      "passed": true
+    },
+    {
+      "outer": "I",
+      "inner": "H",
+      "input": "payload",
+      "composite": "H",
+      "inner_output": [],
+      "inner_residual": "H",
+      "outer_residual_after_inner_output": "I",
+      "output_both_sides": [],
+      "residual_both_sides": "H",
+      "passed": true
+    },
+    {
+      "outer": "Z",
+      "inner": "I",
+      "input": "marker",
+      "composite": "Z",
+      "inner_output": [
+        "marker"
+      ],
+      "inner_residual": "I",
+      "outer_residual_after_inner_output": "Z",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "Z",
+      "inner": "I",
+      "input": "payload",
+      "composite": "Z",
+      "inner_output": [
+        "payload"
+      ],
+      "inner_residual": "I",
+      "outer_residual_after_inner_output": "Z",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "Z",
+      "inner": "Z",
+      "input": "marker",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "Z",
+      "outer_residual_after_inner_output": "Z",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "Z",
+      "inner": "Z",
+      "input": "payload",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "Z",
+      "outer_residual_after_inner_output": "Z",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "Z",
+      "inner": "A",
+      "input": "marker",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "A",
+      "outer_residual_after_inner_output": "Z",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "Z",
+      "inner": "A",
+      "input": "payload",
+      "composite": "Z",
+      "inner_output": [
+        "payload"
+      ],
+      "inner_residual": "A",
+      "outer_residual_after_inner_output": "Z",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "Z",
+      "inner": "O",
+      "input": "marker",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "H",
+      "outer_residual_after_inner_output": "Z",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "Z",
+      "inner": "O",
+      "input": "payload",
+      "composite": "Z",
+      "inner_output": [
+        "payload"
+      ],
+      "inner_residual": "O",
+      "outer_residual_after_inner_output": "Z",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "Z",
+      "inner": "H",
+      "input": "marker",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "O",
+      "outer_residual_after_inner_output": "Z",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "Z",
+      "inner": "H",
+      "input": "payload",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "H",
+      "outer_residual_after_inner_output": "Z",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "A",
+      "inner": "I",
+      "input": "marker",
+      "composite": "A",
+      "inner_output": [
+        "marker"
+      ],
+      "inner_residual": "I",
+      "outer_residual_after_inner_output": "A",
+      "output_both_sides": [],
+      "residual_both_sides": "A",
+      "passed": true
+    },
+    {
+      "outer": "A",
+      "inner": "I",
+      "input": "payload",
+      "composite": "A",
+      "inner_output": [
+        "payload"
+      ],
+      "inner_residual": "I",
+      "outer_residual_after_inner_output": "A",
+      "output_both_sides": [
+        "payload"
+      ],
+      "residual_both_sides": "A",
+      "passed": true
+    },
+    {
+      "outer": "A",
+      "inner": "Z",
+      "input": "marker",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "Z",
+      "outer_residual_after_inner_output": "A",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "A",
+      "inner": "Z",
+      "input": "payload",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "Z",
+      "outer_residual_after_inner_output": "A",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "A",
+      "inner": "A",
+      "input": "marker",
+      "composite": "A",
+      "inner_output": [],
+      "inner_residual": "A",
+      "outer_residual_after_inner_output": "A",
+      "output_both_sides": [],
+      "residual_both_sides": "A",
+      "passed": true
+    },
+    {
+      "outer": "A",
+      "inner": "A",
+      "input": "payload",
+      "composite": "A",
+      "inner_output": [
+        "payload"
+      ],
+      "inner_residual": "A",
+      "outer_residual_after_inner_output": "A",
+      "output_both_sides": [
+        "payload"
+      ],
+      "residual_both_sides": "A",
+      "passed": true
+    },
+    {
+      "outer": "A",
+      "inner": "O",
+      "input": "marker",
+      "composite": "O",
+      "inner_output": [],
+      "inner_residual": "H",
+      "outer_residual_after_inner_output": "A",
+      "output_both_sides": [],
+      "residual_both_sides": "H",
+      "passed": true
+    },
+    {
+      "outer": "A",
+      "inner": "O",
+      "input": "payload",
+      "composite": "O",
+      "inner_output": [
+        "payload"
+      ],
+      "inner_residual": "O",
+      "outer_residual_after_inner_output": "A",
+      "output_both_sides": [
+        "payload"
+      ],
+      "residual_both_sides": "O",
+      "passed": true
+    },
+    {
+      "outer": "A",
+      "inner": "H",
+      "input": "marker",
+      "composite": "H",
+      "inner_output": [],
+      "inner_residual": "O",
+      "outer_residual_after_inner_output": "A",
+      "output_both_sides": [],
+      "residual_both_sides": "O",
+      "passed": true
+    },
+    {
+      "outer": "A",
+      "inner": "H",
+      "input": "payload",
+      "composite": "H",
+      "inner_output": [],
+      "inner_residual": "H",
+      "outer_residual_after_inner_output": "A",
+      "output_both_sides": [],
+      "residual_both_sides": "H",
+      "passed": true
+    },
+    {
+      "outer": "O",
+      "inner": "I",
+      "input": "marker",
+      "composite": "O",
+      "inner_output": [
+        "marker"
+      ],
+      "inner_residual": "I",
+      "outer_residual_after_inner_output": "H",
+      "output_both_sides": [],
+      "residual_both_sides": "H",
+      "passed": true
+    },
+    {
+      "outer": "O",
+      "inner": "I",
+      "input": "payload",
+      "composite": "O",
+      "inner_output": [
+        "payload"
+      ],
+      "inner_residual": "I",
+      "outer_residual_after_inner_output": "O",
+      "output_both_sides": [
+        "payload"
+      ],
+      "residual_both_sides": "O",
+      "passed": true
+    },
+    {
+      "outer": "O",
+      "inner": "Z",
+      "input": "marker",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "Z",
+      "outer_residual_after_inner_output": "O",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "O",
+      "inner": "Z",
+      "input": "payload",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "Z",
+      "outer_residual_after_inner_output": "O",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "O",
+      "inner": "A",
+      "input": "marker",
+      "composite": "A",
+      "inner_output": [],
+      "inner_residual": "A",
+      "outer_residual_after_inner_output": "O",
+      "output_both_sides": [],
+      "residual_both_sides": "A",
+      "passed": true
+    },
+    {
+      "outer": "O",
+      "inner": "A",
+      "input": "payload",
+      "composite": "A",
+      "inner_output": [
+        "payload"
+      ],
+      "inner_residual": "A",
+      "outer_residual_after_inner_output": "O",
+      "output_both_sides": [
+        "payload"
+      ],
+      "residual_both_sides": "A",
+      "passed": true
+    },
+    {
+      "outer": "O",
+      "inner": "O",
+      "input": "marker",
+      "composite": "O",
+      "inner_output": [],
+      "inner_residual": "H",
+      "outer_residual_after_inner_output": "O",
+      "output_both_sides": [],
+      "residual_both_sides": "H",
+      "passed": true
+    },
+    {
+      "outer": "O",
+      "inner": "O",
+      "input": "payload",
+      "composite": "O",
+      "inner_output": [
+        "payload"
+      ],
+      "inner_residual": "O",
+      "outer_residual_after_inner_output": "O",
+      "output_both_sides": [
+        "payload"
+      ],
+      "residual_both_sides": "O",
+      "passed": true
+    },
+    {
+      "outer": "O",
+      "inner": "H",
+      "input": "marker",
+      "composite": "H",
+      "inner_output": [],
+      "inner_residual": "O",
+      "outer_residual_after_inner_output": "O",
+      "output_both_sides": [],
+      "residual_both_sides": "O",
+      "passed": true
+    },
+    {
+      "outer": "O",
+      "inner": "H",
+      "input": "payload",
+      "composite": "H",
+      "inner_output": [],
+      "inner_residual": "H",
+      "outer_residual_after_inner_output": "O",
+      "output_both_sides": [],
+      "residual_both_sides": "H",
+      "passed": true
+    },
+    {
+      "outer": "H",
+      "inner": "I",
+      "input": "marker",
+      "composite": "H",
+      "inner_output": [
+        "marker"
+      ],
+      "inner_residual": "I",
+      "outer_residual_after_inner_output": "O",
+      "output_both_sides": [],
+      "residual_both_sides": "O",
+      "passed": true
+    },
+    {
+      "outer": "H",
+      "inner": "I",
+      "input": "payload",
+      "composite": "H",
+      "inner_output": [
+        "payload"
+      ],
+      "inner_residual": "I",
+      "outer_residual_after_inner_output": "H",
+      "output_both_sides": [],
+      "residual_both_sides": "H",
+      "passed": true
+    },
+    {
+      "outer": "H",
+      "inner": "Z",
+      "input": "marker",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "Z",
+      "outer_residual_after_inner_output": "H",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "H",
+      "inner": "Z",
+      "input": "payload",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "Z",
+      "outer_residual_after_inner_output": "H",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "H",
+      "inner": "A",
+      "input": "marker",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "A",
+      "outer_residual_after_inner_output": "H",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "H",
+      "inner": "A",
+      "input": "payload",
+      "composite": "Z",
+      "inner_output": [
+        "payload"
+      ],
+      "inner_residual": "A",
+      "outer_residual_after_inner_output": "H",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "H",
+      "inner": "O",
+      "input": "marker",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "H",
+      "outer_residual_after_inner_output": "H",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "H",
+      "inner": "O",
+      "input": "payload",
+      "composite": "Z",
+      "inner_output": [
+        "payload"
+      ],
+      "inner_residual": "O",
+      "outer_residual_after_inner_output": "H",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "H",
+      "inner": "H",
+      "input": "marker",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "O",
+      "outer_residual_after_inner_output": "H",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    },
+    {
+      "outer": "H",
+      "inner": "H",
+      "input": "payload",
+      "composite": "Z",
+      "inner_output": [],
+      "inner_residual": "H",
+      "outer_residual_after_inner_output": "H",
+      "output_both_sides": [],
+      "residual_both_sides": "Z",
+      "passed": true
+    }
+  ],
+  "semantic_model": {
+    "empty_input_output": "epsilon for every action",
+    "terminal_output": "none; this is part of the sequential-extension model",
+    "payload_parametricity": "ParityFamily.step branches only on token is MARK. Its emitted token is the input token itself. Thus one uninterpreted payload class suffices."
+  },
+  "proof_schema": [
+    "Define each word transformation by iterating its transition table, with empty initial output and no terminal output.",
+    "Induction on input length gives the sequential residual concatenation identity.",
+    "The local output and derivative composition equations imply equality of composed transformations on every word by induction on input length.",
+    "The empty-input base case holds because every initial output and terminal output is empty.",
+    "Compositions of the certified symbol permutations are permutations, so every prefix has an invertible residual action.",
+    "The per-transition output-length bound gives nonexpansion on every word.",
+    "This is a finite defining-table certificate, not a proof by checking finitely many test words."
+  ]
+}
