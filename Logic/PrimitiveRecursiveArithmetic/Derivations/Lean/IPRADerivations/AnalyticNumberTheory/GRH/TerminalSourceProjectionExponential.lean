@@ -42,7 +42,7 @@ open RationalArithmetic (add)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem add_real (f g : PR 2) (x y : PTm n)
+theorem add_real (f g : PR 2) (x y : PTm n)
     (hf : Γ ⊢[PRAAx] realSamples f x) (hg : Γ ⊢[PRAAx] realSamples g y) :
     Γ ⊢[PRAAx] realSamples (addF f g) (addData x y) := by
   refine .allI ?_
