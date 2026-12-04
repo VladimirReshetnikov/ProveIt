@@ -45,6 +45,47 @@ def realNumerator (A z : PTm n) : PTm n :=
 def imaginaryPositive (z : PTm n) : PTm n := (im (rawGaussian z)).pos
 def imaginaryNegative (z : PTm n) : PTm n := (im (rawGaussian z)).neg
 
+/-- Recover the nonnegative physical real numerator from a centered
+radius at most A - 1/d, at the original raw denominator. -/
+theorem real_from_radius (A d z : PTm n)
+    (hA : Γ ⊢[PRAAx] le one A) (hd : Γ ⊢[PRAAx] le one d)
+    (hz : Γ ⊢[PRAAx] bounded z (monus (d*A) one) d) :
+    let E := rawDen z
+    let a := realNumerator A z
+    let x := re (rawGaussian z)
+    Γ ⊢[PRAAx] le one E ⋏ le E (d*a) ⋏ (A*E+x.pos ≐ x.neg+a) := by
+  intro E a
+  let G := rawGaussian z
+  let R := monus (d*A) one
+  let P := (re G).pos
+  let N := (re G).neg
+  let x := ad P N
+  have hE : Γ ⊢[PRAAx] le one E := raw_den_positive z
+  have raw := (bounded_iff z G E R d hE hd (raw_represents z)).iffMp hz
+  have hx : Γ ⊢[PRAAx] le (d*x) (R*E) := by
+    apply Common.le_of_sq_le
+    have norm : Γ ⊢[PRAAx] le (x*x) (normSq G) := le_add_right _ _
+    exact le_congr (by ipra_ring) (by ipra_ring)
+      (le_trans (mul_le_mul_left (d*d) norm) raw)
+  have hR : Γ ⊢[PRAAx] d*A ≐ one+R :=
+    eq_add_of_le (Common.one_le_mul _ _ hd hA)
+  have hsum : Γ ⊢[PRAAx] le (d*x+E) (d*(A*E)) := by
+    have e := natEq hR
+    ipra_le sl hx using
+      linear_combination 𝔞 E*e
+  have hn : Γ ⊢[PRAAx] le N (P+x) :=
+    le_trans (Common.le_add_monus N P) (add_le_add_left P (le_add_left _ _))
+  have htotal : Γ ⊢[PRAAx] le (d*N+E) (d*(A*E+P)) := by
+    ipra_le 𝔞 d*sl hn + sl hsum
+  have hnp : Γ ⊢[PRAAx] le N (A*E+P) :=
+    le_of_lt (Order.lt_of_mul_add_le_mul hE htotal)
+  have haEq : Γ ⊢[PRAAx] A*E+P ≐ N+a := eq_add_of_le hnp
+  have ha : Γ ⊢[PRAAx] le E (d*a) := by
+    have e := natEq haEq
+    ipra_le sl htotal using
+      linear_combination -𝔞 d*e
+  exact .andI hE (.andI ha haEq)
+
 /-- An exact rational code at the centered radius (A-1/16) gives
 a positive real raw numerator at least one sixteenth of its denominator. -/
 theorem read_from_radius (A z : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hc : Γ ⊢[PRAAx] canonical z)
@@ -55,37 +96,12 @@ theorem read_from_radius (A z : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hc : Γ �
       displacement A a E (imaginaryPositive z) (imaginaryNegative z) E ≐ z := by
   intro E a
   let G := rawGaussian z
-  let R := monus (num 16*A) one
-  let P := (re G).pos
-  let N := (re G).neg
-  let x := ad P N
   let tpos := imaginaryPositive z
   let tneg := imaginaryNegative z
-  have h16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
-  have hE : Γ ⊢[PRAAx] le one E := raw_den_positive z
-  have raw := (bounded_iff z G E R (num 16) hE h16 (raw_represents z)).iffMp hz
-  have hx : Γ ⊢[PRAAx] le (num 16*x) (R*E) := by
-    apply Common.le_of_sq_le
-    have norm : Γ ⊢[PRAAx] le (x*x) (normSq G) := le_add_right _ _
-    exact le_congr (by ipra_ring) (by ipra_ring)
-      (le_trans (mul_le_mul_left (num 16*num 16) norm) raw)
-  have hR : Γ ⊢[PRAAx] num 16*A ≐ one+R :=
-    eq_add_of_le (Common.one_le_mul _ _ h16 hA)
-  have hsum : Γ ⊢[PRAAx] le (num 16*x+E) (num 16*(A*E)) := by
-    have e := natEq hR
-    ipra_le sl hx using
-      linear_combination 𝔞 E*e
-  have hn : Γ ⊢[PRAAx] le N (P+x) :=
-    le_trans (Common.le_add_monus N P) (add_le_add_left P (le_add_left _ _))
-  have htotal : Γ ⊢[PRAAx] le (num 16*N+E) (num 16*(A*E+P)) := by
-    ipra_le 16*sl hn + sl hsum
-  have hnp : Γ ⊢[PRAAx] le N (A*E+P) :=
-    le_of_lt (Order.lt_of_mul_add_le_mul hE htotal)
-  have haEq : Γ ⊢[PRAAx] A*E+P ≐ N+a := eq_add_of_le hnp
-  have ha : Γ ⊢[PRAAx] le E (num 16*a) := by
-    have e := natEq haEq
-    ipra_le sl htotal using
-      linear_combination -16*e
+  have read := real_from_radius A (num 16) z hA (Common.one_le_succ (num 15)) hz
+  have hE := read.andE₁
+  have ha := read.andE₂.andE₁
+  have haEq := read.andE₂.andE₂
   let C := coordinate a E tpos tneg E
   let D := ComplexLogarithmRemainder.add (radiusNumerator a) (ComplexPhase.numerator tpos tneg)
   let U := scale E (radiusNumerator A)
