@@ -27,7 +27,8 @@ def smithMatrixCells (A n : PTm k) : PTm k :=
 
 ipra_subst smithMatrixCells [subst_sequence, subst_pairT, PTm.subst_mul]
 
-private theorem smith_matrix_cells_index_at (A n t : PTm k) (ht : Γ ⊢[PRAAx] lt t (n*n)) :
+/-- A live flat address is decoded using its row and column quotient and remainder. -/
+theorem smith_matrix_cells_index_at (A n t : PTm k) (ht : Γ ⊢[PRAAx] lt t (n*n)) :
     Γ ⊢[PRAAx] entry (smithMatrixCells A n) t ≐ cell A (quo t n) (rem t n) := by
   refine (sequence_decode cellsBody ht).eqTrans ?_
   simp only [cellsBody, inst2, subst_cell, quo, rem, subst_ap2, subst_fstT, subst_sndT,

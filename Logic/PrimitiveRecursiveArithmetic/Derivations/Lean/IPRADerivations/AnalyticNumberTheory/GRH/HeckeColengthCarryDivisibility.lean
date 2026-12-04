@@ -56,7 +56,9 @@ private theorem equal_zero_of_divisible (q D b A : PTm k)
   simpa only [Δ, b', D', A', l, Syn.shift, subst_digitRows, ConciseIPRA.PTm.subst_zero] using
     left.eqTrans (((congrAp2 remF right (.eqRefl b')).eqTrans (rem_zero b')).eqSymm)
 
-private theorem product_rem_zero_of_divisible (q D b t T A B l : PTm k)
+/-- Multiplication by any residue vector preserves a common divisor
+of the right operand within the modulus. -/
+theorem product_rem_zero_of_divisible (q D b t T A B l : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b) (precision : Γ ⊢[PRAAx] q ≐ b*t)
     (hl : Γ ⊢[PRAAx] lt l D) (h : Γ ⊢[PRAAx] divisibleResidueRow q D b B) :
     Γ ⊢[PRAAx] rem (entry (productVector q T D A B) l) b ≐ zero := by

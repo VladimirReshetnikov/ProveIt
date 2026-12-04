@@ -22,7 +22,8 @@ open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (sourceColumn source_column_at negativeWord negative_word_at rowQuotient)
 open HeckeColengthPivotSelection (choosePivot choose_pivot_eligible eligible_quotient_at carryColumn)
 open HeckeColengthQuotientWitness (quotientProduct)
-open HeckeColengthPivotQuotient (quotient_coordinate_at)
+open HeckeColengthPivotQuotient (findQuotient quotient_coordinate_at)
+open HeckeColengthQuotientSearch (quotientBound)
 open HeckeColengthSelectedDeterminant (residueWordVector residue_word_vector_at)
 open HeckeColengthCarryShear (chosen_carry_shear_coefficient)
 open HeckeColengthCarryPrefix (carryShearPrefix)
@@ -94,6 +95,36 @@ private theorem add_negative_remainder (q x : PTm k) (hq : Γ ⊢[PRAAx] le one 
     ((congrAp2 remF ((add_comm _ _).eqTrans (neg_scale_add q x hq)) (.eqRefl q)).eqTrans
       (remainder_multiple q x hq))
 
+/-- Applying the negative of a successful quotient to its divisor
+cancels the target residue in every live coordinate. -/
+theorem monic_quotient_clearing_sum_at (q D F S X Y l : PTm k)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) :
+    let C := monicProductWord q D F
+    let P := rawPacketFromTensor q D C S
+    let W := findQuotient P C X Y
+    (Γ ⊢[PRAAx] lt W (quotientBound P)) →
+    (Γ ⊢[PRAAx] lt l (width P)) →
+    (Γ ⊢[PRAAx] rem (entry Y l + entry
+      (productVector (modulus P) (productTable P C) (width P) (negativeWord P W) X) l) (modulus P) ≐ zero) := by
+  intro C P W found hl
+  let Q := modulus P
+  let d := width P
+  let T := productTable P C
+  let R := residueWordVector Q d W
+  let N := negativeWord P W
+  have positive : Γ ⊢[PRAAx] le one Q := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
+  have multiply := quotient_coordinate_at P C X Y l found hl
+  have neg := negative_word_is_scaled P W positive
+  have comm := monic_raw_product_vector_comm q D F S R X (le_trans le_one_two hq) hD
+  have mag : Γ ⊢[PRAAx] entry (productVector Q T d R X) l ≐ entry Y l :=
+    (entry_congr comm (.eqRefl l)).eqTrans multiply
+  have cancel : Γ ⊢[PRAAx] entry (productVector Q T d N X) l ≐ rem (monus Q one * entry Y l) Q := by
+    refine (product_vector_at Q T d N X l hl).eqTrans
+      ((product_coordinate_scale_left Q T d R N X (monus Q one) l positive neg).eqTrans ?_)
+    exact congrAp2 remF (congrMul (.eqRefl _) ((product_vector_at Q T d R X l hl).eqSymm.eqTrans mag)) (.eqRefl Q)
+  exact (congrAp2 remF (congrAdd (.eqRefl (entry Y l)) cancel) (.eqRefl Q)).eqTrans
+    (add_negative_remainder Q (entry Y l) positive)
+
 /-- The chosen quotient clears the original coordinate by addition
 of the exact negative coefficient times the pivot coordinate. -/
 theorem monic_carry_clearing_sum_at (q D F S A a m c i l : PTm k)
@@ -113,32 +144,18 @@ theorem monic_carry_clearing_sum_at (q D F S A a m c i l : PTm k)
   let X := entry Z p
   let Y := entry Z i
   let W := rowQuotient P C Z p i
-  let q₀ := modulus P
-  let D₀ := width P
+  let Q := modulus P
+  let d := width P
   let T := productTable P C
-  let R := residueWordVector q₀ D₀ W
-  let N := negativeWord P W
-  let V := productVector q₀ T D₀ N X
-  have positive : Γ ⊢[PRAAx] le one q₀ := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
   have found := eligible_quotient_at P C Z m p i (choose_pivot_eligible P C Z m hp) hi
-  have multiply := quotient_coordinate_at P C X Y l found hl
-  have neg := negative_word_is_scaled P W positive
-  have comm := monic_raw_product_vector_comm q D F S R X (le_trans le_one_two hq) hD
-  have mag : Γ ⊢[PRAAx] entry (productVector q₀ T D₀ R X) l ≐ entry Y l :=
-    (entry_congr comm (.eqRefl l)).eqTrans multiply
-  have cancel : Γ ⊢[PRAAx] entry V l ≐ rem (monus q₀ one * entry Y l) q₀ := by
-    refine (product_vector_at q₀ T D₀ N X l hl).eqTrans
-      ((product_coordinate_scale_left q₀ T D₀ R N X (monus q₀ one) l positive neg).eqTrans ?_)
-    exact congrAp2 remF (congrMul (.eqRefl _) ((product_vector_at q₀ T D₀ R X l hl).eqSymm.eqTrans mag)) (.eqRefl q₀)
+  have clear := monic_quotient_clearing_sum_at q D F S X Y l hq hD found hl
   have coeff := chosen_carry_shear_coefficient P C A a m c i hi hp hne
-  have product : Γ ⊢[PRAAx] productVector q₀ T D₀
-      (cell (carryColumn P C A a m c) i p) (cell A p c) ≐ V := by
-    unfold V
+  have product : Γ ⊢[PRAAx] productVector Q T d
+      (cell (carryColumn P C A a m c) i p) (cell A p c) ≐ productVector Q T d (negativeWord P W) X := by
     ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      with [.eqRefl q₀, .eqRefl T, .eqRefl D₀, coeff, (source_column_at A m c p hp).eqSymm]
+      with [.eqRefl Q, .eqRefl T, .eqRefl d, coeff, (source_column_at A m c p hp).eqSymm]
   have row := entry_congr (source_column_at A m c i hi).eqSymm (.eqRefl l)
-  exact (congrAp2 remF (congrAdd row ((entry_congr product (.eqRefl l)).eqTrans cancel)) (.eqRefl q₀)).eqTrans
-    (add_negative_remainder q₀ (entry Y l) positive)
+  exact (congrAp2 remF (congrAdd row (entry_congr product (.eqRefl l))) (.eqRefl Q)).eqTrans clear
 
 /-- In the completed unscaled shear, every live nonpivot row has a
 zero in the chosen source column, at each live residue coordinate. -/
