@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevelGridMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedRightOrdinateDifference
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedTaylorUniformDerivativeBound
 import IPRADerivations.Analysis.Polynomials.Horner.GaussianRationalContractiveDifference
@@ -12,10 +13,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedTaylorRightDividedDif
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open ChangedLevelGridMesh (centered_vertex_scale subst_centeredVertex)
 open GaussianEuclideanResidualRadius (coefficientBounds)
 open GaussianRationalContractiveDifference (dividedValue value_increment divided_derivative_bound)
-open GaussianRationalHorner (canonical evaluate ofGaussian_represents qmul)
+open GaussianRationalHorner (canonical evaluate ofGaussian_represents positive_product qmul)
 open GaussianRationalHornerDerivativeDilation (derivative_unscaled)
+open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
 open GaussianRationalMetric (bounded bounded_of_same_denominator distanceBounded qsub)
 open GaussianRationalPolynomialDilation (dilated dilation_evaluation)
@@ -121,5 +124,37 @@ theorem scheduled_right_derivative_error (q o J k S H j : PTm n)
     (magnitude q J*R*R*one*R) S (le_refl one) hS invCap slope
   exact bound_congr ((qsub_congr quotient derivative.eqSymm).eqTrans (multiplication_difference ir D P)).eqSymm
     (by ipra_ring) (by ipra_ring) error
+
+/-- Refining the original mesh decreases the actual forward quotient
+error at the identical original derivative query. -/
+theorem scheduled_refined_right_derivative_error (q o J k S H j m : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hS : Γ ⊢[PRAAx] le one S) (hm : Γ ⊢[PRAAx] le one m)
+    (hj : Γ ⊢[PRAAx] lt j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
+    let C := tableAt q o J k (coefficientPrecisionFor q J k)
+    let z := centeredVertex J S H (two*S) j
+    let T := S*m
+    let z' := centeredVertex J T H (two*T) (j*m)
+    let w' := centeredVertex J T H (two*T) (succ (j*m))
+    let R := outerNumerator J
+    Γ ⊢[PRAAx] distanceBounded
+      (qmul (inverseOrdinateStep T) (qsub (evaluate C w') (evaluate C z')))
+      (GaussianRationalHornerDerivative.evaluate C z) (magnitude q J*R*R*R) T := by
+  intro C z T z' w' R
+  have hT : Γ ⊢[PRAAx] le one T := positive_product S m hS hm
+  have hj' : Γ ⊢[PRAAx] lt (j*m) (two*(T*H)) :=
+    lt_congr (.eqRefl _) (by dsimp only [T]; ipra_ring) (Order.mul_lt_mul_right hm hj)
+  have column : Γ ⊢[PRAAx] centeredVertex J T H ((two*S)*m) (j*m) ≐ z' := by
+    ipra_congr (centeredVertex (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+      with [.eqRefl J,.eqRefl T,.eqRefl H,(by dsimp only [T]; ipra_ring),.eqRefl (j*m)]
+      using [subst_centeredVertex]
+  have same : Γ ⊢[PRAAx] z ≐ z' :=
+    (centered_vertex_scale J S H (two*S) j m hS hm).eqTrans column
+  have derivative : Γ ⊢[PRAAx] GaussianRationalHornerDerivative.evaluate C z' ≐
+      GaussianRationalHornerDerivative.evaluate C z := by
+    ipra_congr (GaussianRationalHornerDerivative.evaluate (var 0) (var 1) : PTm 2)
+      with [.eqRefl C,same.eqSymm] using [GaussianRationalHornerDerivative.subst_evaluate]
+  exact distance_congr (.eqRefl _) derivative (.eqRefl _) (.eqRefl _)
+    (scheduled_right_derivative_error q o J k T H (j*m) hq ho hT hj' hH)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedTaylorRightDividedDifference
