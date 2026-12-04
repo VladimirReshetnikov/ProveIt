@@ -32,7 +32,7 @@ open GeneratedExponentTables (count)
 open RetainedPrimePowerCoefficients (base base_prime base_divides indicator)
 open RetainedEulerWeightedProduct (logWeight)
 open RetainedPrimePowerConvolution
-  (divisorBit divisorLog logData subst_logData divisorLogSum convolution)
+  (divisorBit divisorLog logData subst_logData log_body_at divisorLogSum convolution)
 open RetainedPrimePowerConvolutionClock (computedClock convolution_at_computed_clock)
 open RetainedWeightedMangoldtAgreement (weightedBody weighted_body_at weighted_divisor_sum)
 open RetainedHarmonicCommonScale (commonLogNumerator subst_commonLogNumerator log_at_common_scale
@@ -46,7 +46,7 @@ def weightBody : PTm 2 := commonLogNumerator (fstT (var 1)) (sndT (var 1)) (var 
 
 ipra_subst weightData [subst_pairT]
 
-private theorem weight_body_at (Q J d : PTm n) :
+theorem weight_body_at (Q J d : PTm n) :
     Γ ⊢[PRAAx] inst2 weightBody d (weightData Q J) ≐ commonLogNumerator Q J d := by
   simp only [weightBody,weightData,inst2,subst_commonLogNumerator,subst_fstT,subst_sndT,
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
@@ -118,13 +118,7 @@ theorem divisor_log_as_valuation (l m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     let Δ := lt j (succ m') :: Γ.map Fm.shift
     have live : Δ ⊢[PRAAx] le j m' := Order.le_of_lt_succ Prf.hyp0
     have hM : Δ ⊢[PRAAx] le one m' := (Order.shift_one_le hm).wk
-    have first : Δ ⊢[PRAAx] inst2 RetainedPrimePowerConvolution.logBody j (logData l' m') ≐ divisorLog l' m' j := by
-      simp only [RetainedPrimePowerConvolution.logBody,logData,inst2,RetainedPrimePowerConvolution.subst_divisorLog,subst_fstT,subst_sndT,
-        Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-      ipra_congr (divisorLog (var 0) (var 1) (var 2) : PTm 3)
-        with [fst_pair l' m',snd_pair l' m',.eqRefl _]
-        using [RetainedPrimePowerConvolution.subst_divisorLog]
-    exact first.eqTrans ((divisor_log_row_at_scale l' m' j hM live).eqTrans
+    exact (log_body_at l' m' j).eqTrans ((divisor_log_row_at_scale l' m' j hM live).eqTrans
       (radius_body_at w (fact (mesh l'*succ m')) (pairT m' (weightData (mesh l') (succ m'))) j).eqSymm)
   exact (GaussianRationalFiniteSum.sum_congr_bounded RetainedPrimePowerConvolution.logBody (radiusBody w) (succ m) (logData l m) (pairT F x) rows).eqTrans
     ((sum_at_common_scale w (succ m) F x (factorial_positive _)).eqTrans

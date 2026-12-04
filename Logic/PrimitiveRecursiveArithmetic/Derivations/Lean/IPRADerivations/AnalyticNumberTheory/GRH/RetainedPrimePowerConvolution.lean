@@ -186,7 +186,7 @@ ipra_subst logData [subst_pairT]
 /-- The exact Gaussian weighted divisor logarithm of the dividend. -/
 def divisorLogSum (l m : PTm n) : PTm n := sum logBody (succ m) (logData l m)
 
-private theorem log_body_at (l m d : PTm n) :
+theorem log_body_at (l m d : PTm n) :
     Γ ⊢[PRAAx] inst2 logBody d (logData l m) ≐ divisorLog l m d := by
   simp only [logBody,logData,inst2,subst_divisorLog,subst_fstT,subst_sndT,
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]

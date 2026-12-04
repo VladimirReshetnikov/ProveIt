@@ -27,9 +27,10 @@ open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalFiniteSum (sum subst_sum sum_zero sum_succ sum_congr_bounded)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open RetainedHarmonicCommonScale (commonLogNumerator subst_commonLogNumerator log_at_common_scale
+open RetainedHarmonicCommonScale (commonLogNumerator log_at_common_scale
   radiusBody radius_body_at sum_at_common_scale)
-open RetainedPrimePowerDivisorLogScale (weightBody weightData subst_weightData valuationNumerator divisor_log_as_valuation)
+open RetainedPrimePowerDivisorLogScale
+  (weightBody weightData subst_weightData weight_body_at valuationNumerator divisor_log_as_valuation)
 open RetainedPrimePowerConvolution (divisorLogSum)
 open RetainedSampledIntegerLogarithm (log_one log_product log_power)
 
@@ -132,14 +133,8 @@ private theorem weighted_row (Q J m d : PTm n) :
     Γ ⊢[PRAAx] inst2 (ellB weightBody) d (pairT m (weightData Q J)) ≐
       (isP d*val d m)*commonLogNumerator Q J d := by
   rw [inst2_ell]
-  have h : Γ ⊢[PRAAx] inst2 weightBody d (sndT (pairT m (weightData Q J))) ≐ commonLogNumerator Q J d := by
-    have sndEq := snd_pair (Γ := Γ) m (pairT Q J)
-    simp only [weightBody,weightData,inst2,subst_commonLogNumerator,subst_fstT,subst_sndT,
-      Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-    ipra_congr (commonLogNumerator (var 0) (var 1) (var 2) : PTm 3)
-      with [(congrFst sndEq).eqTrans (fst_pair Q J),(congrSnd sndEq).eqTrans (snd_pair Q J),.eqRefl _]
-      using [subst_commonLogNumerator]
-  exact congrMul (congrMul (.eqRefl _) (Mobius.congrVal (.eqRefl _) (fst_pair _ _))) h
+  exact congrMul (congrMul (.eqRefl _) (Mobius.congrVal (.eqRefl _) (fst_pair _ _)))
+    ((congrInst2 weightBody (.eqRefl _) (snd_pair _ _)).eqTrans (weight_body_at Q J d))
 
 private theorem row_at_common_scale (l m d : PTm n) (hd : Γ ⊢[PRAAx] le d m) :
     Γ ⊢[PRAAx] valuationRow l m d ≐
