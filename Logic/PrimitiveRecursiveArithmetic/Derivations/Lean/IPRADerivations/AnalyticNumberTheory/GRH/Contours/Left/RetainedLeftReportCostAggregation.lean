@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftReportCellTransport
+import IPRADerivations.Core.SumReflect
 
 /-! Sum the rounded left-row transfer over the literal bin membership mask. -/
 
@@ -22,6 +23,19 @@ open RetainedSelectedMeshSchedule (reportHeightDivisions safetyDenominator)
 open RetainedVerticalContourClearance (realGuard subst_realGuard)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- Read the original left row order as reflected negative rows, the center,
+and then positive rows with the center skipped. -/
+theorem split_left_row_sum (body : PTm 2) (U p : PTm n) (hU : Γ ⊢[PRAAx] le one U) :
+    Γ ⊢[PRAAx] ap2 (sumF body) (two*U) p ≐
+      (ap2 (sumF (rflBody body)) U (pairT U p)+inst2 body U p) +
+        ap2 (sumF (offB body)) (pred U) (pairT (succ U) p) := by
+  have size : Γ ⊢[PRAAx] two*U ≐ succ U+pred U :=
+    (show Γ ⊢[PRAAx] two*U ≐ U+U by ipra_ring).eqTrans
+      ((congrAdd (.eqRefl U) (Common.pos_of_one_le hU)).eqTrans (by ipra_ring))
+  exact (congrAp2 (sumF body) size (.eqRefl p)).eqTrans
+    ((sum_split body (succ U) (pred U) p).eqTrans
+      (congrAdd ((sum_succ' body U p).eqTrans (congrAdd (sum_reflect body U p) (.eqRefl _))) (.eqRefl _)))
 
 private def rowData (R p z : PTm n) : PTm n := pairT (pairT R p) z
 

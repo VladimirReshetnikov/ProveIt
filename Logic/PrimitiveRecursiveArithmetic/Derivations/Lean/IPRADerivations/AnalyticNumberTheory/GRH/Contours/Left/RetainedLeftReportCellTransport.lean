@@ -53,6 +53,39 @@ def reportIndex (F j U : PTm n) (top : Bool) : PTm n :=
 
 ipra_subst reportIndex [subst_rowMagnitude, quo, PTm.subst_pred]
 
+/-- Reflecting the lower half of the literal row list puts every positive
+magnitude in its quotient block, starting with magnitude one. -/
+theorem lower_reflected_report_index (F U k : PTm n) (hk : Γ ⊢[PRAAx] lt k U) :
+    let j := monus U (succ k)
+    Γ ⊢[PRAAx] lt j U ⋏ (reportIndex F j U false ≐ quo k F) := by
+  intro j
+  have split : Γ ⊢[PRAAx] U ≐ j+succ k :=
+    (eq_add_of_le hk).eqTrans (add_comm _ _)
+  refine .andI (le_of_eq_add (d := k) (split.eqTrans (by ipra_ring))) ?_
+  change Γ ⊢[PRAAx] quo (pred (monus U j)) F ≐ quo k F
+  exact congrAp2 quoF
+    ((congrPred (Common.monus_monus_of_le (a := succ k) (b := U) hk)).eqTrans (pred_succ k))
+    (.eqRefl F)
+
+/-- Above zero the literal row offset starts one step after the center.
+Its report index is the same quotient as on the reflected lower half. -/
+theorem upper_shifted_report_index (F U k : PTm n) (hk : Γ ⊢[PRAAx] lt (succ k) U) :
+    let j := U+succ k
+    Γ ⊢[PRAAx] lt j (two*U) ⋏ le U j ⋏ (reportIndex F j U true ≐ quo k F) := by
+  intro j
+  have inside : Γ ⊢[PRAAx] le (succ j) (U+U) :=
+    le_congr (add_succ U (succ k)) (.eqRefl _) (add_le_add_left U hk)
+  refine .andI (lt_congr (.eqRefl j) (by ipra_ring) inside) (.andI (le_add_right _ _) ?_)
+  change Γ ⊢[PRAAx] quo (pred (monus (U+succ k) U)) F ≐ quo k F
+  exact congrAp2 quoF ((congrPred (add_monus' (succ k) U)).eqTrans (pred_succ k)) (.eqRefl F)
+
+/-- Zero is the first report index for either sign convention. -/
+theorem center_report_index (F U : PTm n) (top : Bool) :
+    Γ ⊢[PRAAx] reportIndex F U U top ≐ zero := by
+  have center : rowMagnitude U U top = monus U U := by cases top <;> rfl
+  rw [reportIndex, center]
+  exact (congrAp2 quoF ((congrPred (monus_self U)).eqTrans pred_zero) (.eqRefl F)).eqTrans (quo_zero F)
+
 private theorem closed_cell (x D B : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le one B) (hx : Γ ⊢[PRAAx] le x (D*B)) :
     let i := quo (pred x) D
