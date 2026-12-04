@@ -20,7 +20,7 @@ open GaussianRationalFiniteSum (sum sum_canonical)
 open GaussianAbelVariation (weightDifference)
 open ComplexQuarticAbel (productBody phaseBody)
 open ComplexQuarticShellTail (rootData root_at root_at_zero next_root_at phase_at monotoneDropRows subst_rootData)
-open ComplexQuarticVariation (weightedPhase subst_weightedPhase weighted_phase_geometric_shell_at weight_relative_decay)
+open ComplexQuarticVariation (weightedPhase subst_weightedPhase weighted_phase_geometric_shell_unit_at weight_relative_decay)
 open PrincipalMeanFreeTable (centeredTable windowBody windowData window_row weighted_window weighted_window_half
   subst_windowData subst_centeredTable)
 open PrincipalMeanFreePrefix (centeredHead baseRegularized regularizingFactor regularized_split)
@@ -88,7 +88,7 @@ private theorem cutoff_eq (q start N K p a b tpos tneg den : PTm n) :
     subst_windowData,ConciseIPRA.PTm.subst_succ,CharacterMeanZeroTable.row_body_at] using row.eqTrans rhs.eqSymm
 
 private def bandScale (p B t : PTm n) : PTm n := num 3*(unit t*B*unit p)
-private def bandAllowance (K p R B : PTm n) : PTm n := unit K*(num 9*R*unit p+two*B)
+private def bandAllowance (K p R B : PTm n) : PTm n := unit K*(num 3*R*unit p+two*B)
 private def bandDen (K p B t : PTm n) : PTm n := unit K*(unit t*B*unit p)
 
 ipra_subst bandScale [subst_unit]
@@ -120,7 +120,7 @@ private theorem drop_row (q start i K p a b tpos tneg den R d t B : PTm n)
   have e' := next_root_at (Γ := Γ) start i K a b
   refine .andI (le_congr e'.eqSymm e.eqSymm (rw_anti K a b (le_succ_self N)))
     (.andI (le_congr e.eqSymm (root_at_zero start K a b).eqSymm (rw_anti K a b first)) ?_)
-  have gap := weighted_phase_geometric_shell_at K p a b tpos tneg den N R d t B
+  have gap := weighted_phase_geometric_shell_unit_at K p a b tpos tneg den N R d t B
     (.andI (Common.one_le_succ _) hd) hR (le_trans hRs hN) hb hab (le_trans ht hN) hB (le_trans hBs hN)
   have w := weight_row (Γ := Γ) q start K p a b tpos tneg den i
   have w' : Γ ⊢[PRAAx] inst2 weightBody (succ i) (windowData q (succ start) (phaseData start K p a b tpos tneg den)) ≐
@@ -172,7 +172,7 @@ private theorem shell_drop_rows (q start L K p a b tpos tneg den R d t B : PTm n
 
 /-- On one geometric band, the literal mean-free cutoff change is
 paid by an explicit geometric radius. -/
-theorem shell_distance_at (q start L K p a b tpos tneg den R d t B S : PTm n)
+theorem shell_distance_unit_at (q start L K p a b tpos tneg den R d t B S : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a))
     (hd : Γ ⊢[PRAAx] le one den) (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
     (hRs : Γ ⊢[PRAAx] le R start) (ht : Γ ⊢[PRAAx] le (unit (d*t)) start)
@@ -180,7 +180,7 @@ theorem shell_distance_at (q start L K p a b tpos tneg den R d t B S : PTm n)
     (hL : Γ ⊢[PRAAx] le (q*L) (S*B)) (hP : Γ ⊢[PRAAx] le B (unit p)) :
     Γ ⊢[PRAAx] distanceBounded (centeredHead (start+q*L) q K p a b tpos tneg den)
       (centeredHead start q K p a b tpos tneg den)
-      (two*(q*two)*(num 3+S*(num 9*R+two))) (unit t) := by
+      (two*(q*two)*(num 3+S*(num 3*R+two))) (unit t) := by
   let cap := two*(q*two)
   let N := q*L
   let x := phaseData start K p a b tpos tneg den
@@ -199,11 +199,24 @@ theorem shell_distance_at (q start L K p a b tpos tneg den R d t B S : PTm n)
     (bound_congr (cutoff_eq q start N K p a b tpos tneg den).eqSymm (.eqRefl _) (.eqRefl _) down)
   let scalar := fun u => Groth.ι (IPRA.Q.mk Γ u)
   ipra_le 3*scalar cap*scalar (unit t)*scalar B*scalar (unit p)*sl hW +
-    9*scalar cap*scalar (unit K)*scalar R*scalar (unit p)*scalar (unit t)*sl hL +
+    3*scalar cap*scalar (unit K)*scalar R*scalar (unit p)*scalar (unit t)*sl hL +
     2*scalar cap*scalar (unit K)*scalar (unit t)*scalar B*sl hNV using
     dsimp only [bandScale,bandAllowance,bandDen,scalar,N,cap]
     ipra_simps
     ring
+
+theorem shell_distance_at (q start L K p a b tpos tneg den R d t B S : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a))
+    (hd : Γ ⊢[PRAAx] le one den) (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
+    (hRs : Γ ⊢[PRAAx] le R start) (ht : Γ ⊢[PRAAx] le (unit (d*t)) start)
+    (hB : Γ ⊢[PRAAx] le one B) (hBs : Γ ⊢[PRAAx] le B start)
+    (hL : Γ ⊢[PRAAx] le (q*L) (S*B)) (hP : Γ ⊢[PRAAx] le B (unit p)) :
+    Γ ⊢[PRAAx] distanceBounded (centeredHead (start+q*L) q K p a b tpos tneg den)
+      (centeredHead start q K p a b tpos tneg den)
+      (two*(q*two)*(num 3+S*(num 9*R+two))) (unit t) := by
+  exact GaussianRationalDistanceOrder.distance_radius_mono_same (unit_positive t)
+    (le_of_eq_add (d := two*(q*two)*S*(num 6*R)) (by ipra_ring))
+    (shell_distance_unit_at q start L K p a b tpos tneg den R d t B S hq hb hab hd hR hRs ht hB hBs hL hP)
 
 /-- On one geometric band, the literal mean-free cutoff change is
 paid by an explicit geometric radius. -/
@@ -233,14 +246,14 @@ theorem short_shell_distance (q start L K p a b tpos tneg den R d t : PTm n)
 
 /-- On an interval of length at most its start, the exact
 centered prefix discrepancy puts the Abel bound at q/2. -/
-theorem short_shell_distance_half (q start L K p a b tpos tneg den R d t : PTm n)
+theorem short_shell_distance_half_unit (q start L K p a b tpos tneg den R d t : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a))
     (hd : Γ ⊢[PRAAx] le one den) (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
     (hRs : Γ ⊢[PRAAx] le R start) (ht : Γ ⊢[PRAAx] le (unit (d*t)) start)
     (hL : Γ ⊢[PRAAx] le (q*L) start) (hP : Γ ⊢[PRAAx] le start (unit p)) :
     Γ ⊢[PRAAx] distanceBounded (centeredHead (start+q*L) q K p a b tpos tneg den)
       (centeredHead start q K p a b tpos tneg den)
-      (q*(num 9*R+num 5)) (two*unit t) := by
+      (q*(num 3*R+num 5)) (two*unit t) := by
   let N := q*L
   let x := phaseData start K p a b tpos tneg den
   let y := rootData start K a b
@@ -261,11 +274,24 @@ theorem short_shell_distance_half (q start L K p a b tpos tneg den R d t : PTm n
     (bound_congr (cutoff_eq q start N K p a b tpos tneg den).eqSymm (.eqRefl _) (.eqRefl _) down)
   let scalar := fun u => Groth.ι (IPRA.Q.mk Γ u)
   ipra_le 6*scalar q*scalar (unit t)*scalar start*scalar (unit p)*sl hW +
-    18*scalar q*scalar (unit K)*scalar R*scalar (unit p)*scalar (unit t)*sl hL +
+    6*scalar q*scalar (unit K)*scalar R*scalar (unit p)*scalar (unit t)*sl hL +
     4*scalar q*scalar (unit K)*scalar (unit t)*scalar start*sl hNV using
     dsimp only [bandScale,bandAllowance,bandDen,scalar,N,E]
     ipra_simps
     ring
+
+theorem short_shell_distance_half (q start L K p a b tpos tneg den R d t : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a))
+    (hd : Γ ⊢[PRAAx] le one den) (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
+    (hRs : Γ ⊢[PRAAx] le R start) (ht : Γ ⊢[PRAAx] le (unit (d*t)) start)
+    (hL : Γ ⊢[PRAAx] le (q*L) start) (hP : Γ ⊢[PRAAx] le start (unit p)) :
+    Γ ⊢[PRAAx] distanceBounded (centeredHead (start+q*L) q K p a b tpos tneg den)
+      (centeredHead start q K p a b tpos tneg den)
+      (q*(num 9*R+num 5)) (two*unit t) := by
+  exact GaussianRationalDistanceOrder.distance_radius_mono_same
+    (positive_product _ _ Common.one_le_two (unit_positive t))
+    (le_of_eq_add (d := num 6*q*R) (by ipra_ring))
+    (short_shell_distance_half_unit q start L K p a b tpos tneg den R d t hq hb hab hd hR hRs ht hL hP)
 
 /-- On the same geometric band, the only additional cutoff error
 for the pole-corrected principal value is the unrestricted boundary

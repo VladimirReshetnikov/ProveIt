@@ -19,7 +19,7 @@ open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open PrincipalDyadicVariationBudget (weight pathRows path_bound subst_pathRows)
 open PrincipalMeanFreePrefix (centeredHead subst_centeredHead)
-open PrincipalMeanFreeShell (short_shell_distance_half)
+open PrincipalMeanFreeShell (short_shell_distance_half_unit)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pack subst_pack)
 
@@ -65,11 +65,11 @@ private theorem adjacent (M V q K p a b tpos tneg den R d J i : PTm n)
     (hRs : Γ ⊢[PRAAx] le R (q*V)) (hp : Γ ⊢[PRAAx] le (q*M) (unit p))
     (hi : Γ ⊢[PRAAx] lt i J) :
     Γ ⊢[PRAAx] distanceBounded (state M V q K p a b tpos tneg den (succ i))
-      (state M V q K p a b tpos tneg den i) ((q*(num 9*R+num 5))*weight d J i) (two*unit J) := by
+      (state M V q K p a b tpos tneg den i) ((q*(num 3*R+num 5))*weight d J i) (two*unit J) := by
   let t := quo i d
   let B := scale V i
   let D := two*unit J
-  let C := q*(num 9*R+num 5)
+  let C := q*(num 3*R+num 5)
   let u := weight d J i
   let X := state M V q K p a b tpos tneg den (succ i)
   let Y := state M V q K p a b tpos tneg den i
@@ -104,7 +104,7 @@ private theorem adjacent (M V q K p a b tpos tneg den R d J i : PTm n)
     have RV : Δ ⊢[PRAAx] le R (q*B) :=
       le_trans hRs.wk (le_congr (Common.mul_one_right _) (by unfold B scale; ipra_ring)
         (mul_le_mul_left (q*V) (unit_positive i)))
-    have raw := short_shell_distance_half q (q*B) L K p a b tpos tneg den R d t
+    have raw := short_shell_distance_half_unit q (q*B) L K p a b tpos tneg den R d t
       hq.wk hb.wk hab.wk hd.wk hR.wk RV (le_trans (GaussianExponentialReference.unit_monotone ht') below)
       (mul_le_mul_left q lSmall) (le_trans (mul_le_mul_left q hM) hp.wk)
     have pref := state_congr q K p a b tpos tneg den (congrMul (.eqRefl q) (clipped_active M V i hM))
@@ -141,17 +141,17 @@ private theorem state_at (M V q K p a b tpos tneg den i : PTm n) :
 
 /-- The half-period Abel bound and the dyadic variation sum together
 control the whole actual finite mean-free tail at the fixed clocks. -/
-theorem aligned_tail (M V q K p a b tpos tneg den R d : PTm n)
+theorem aligned_tail_unit (M V q K p a b tpos tneg den R d : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hV : Γ ⊢[PRAAx] le one V) (hVM : Γ ⊢[PRAAx] le V M)
     (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a)) (hd : Γ ⊢[PRAAx] le one den)
     (hd' : Γ ⊢[PRAAx] le one d)
     (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
     (hRs : Γ ⊢[PRAAx] le R (q*V)) (hp : Γ ⊢[PRAAx] le (q*M) (unit p)) :
     Γ ⊢[PRAAx] distanceBounded (centeredHead (q*M) q K p a b tpos tneg den)
-      (centeredHead (q*V) q K p a b tpos tneg den) (d*(q*(num 9*R+num 5))) one := by
+      (centeredHead (q*V) q K p a b tpos tneg den) (d*(q*(num 3*R+num 5))) one := by
   let J := binaryLength M
   let z := stateData M V q K p a b tpos tneg den
-  let C := q*(num 9*R+num 5)
+  let C := q*(num 3*R+num 5)
   have rows : Γ ⊢[PRAAx] pathRows stateBody z d J C := by
     refine .allI (.impI ?_)
     let sh (u : PTm n) := Syn.shift u
@@ -184,5 +184,17 @@ theorem aligned_tail (M V q K p a b tpos tneg den R d : PTm n)
   have e1 := (state_at (Γ := Γ) M V q K p a b tpos tneg den J).eqTrans
     (state_congr q K p a b tpos tneg den (congrMul (.eqRefl _) finish))
   exact distance_congr e1 e0 (.eqRefl _) (.eqRefl _) (path_bound _ _ _ _ _ hd' rows)
+
+theorem aligned_tail (M V q K p a b tpos tneg den R d : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hV : Γ ⊢[PRAAx] le one V) (hVM : Γ ⊢[PRAAx] le V M)
+    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a)) (hd : Γ ⊢[PRAAx] le one den)
+    (hd' : Γ ⊢[PRAAx] le one d)
+    (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
+    (hRs : Γ ⊢[PRAAx] le R (q*V)) (hp : Γ ⊢[PRAAx] le (q*M) (unit p)) :
+    Γ ⊢[PRAAx] distanceBounded (centeredHead (q*M) q K p a b tpos tneg den)
+      (centeredHead (q*V) q K p a b tpos tneg den) (d*(q*(num 9*R+num 5))) one := by
+  exact distance_radius_mono_same (le_refl one)
+    (le_of_eq_add (d := num 6*d*q*R) (by ipra_ring))
+    (aligned_tail_unit M V q K p a b tpos tneg den R d hq hV hVM hb hab hd hd' hR hRs hp)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalMeanFreeDyadicBound

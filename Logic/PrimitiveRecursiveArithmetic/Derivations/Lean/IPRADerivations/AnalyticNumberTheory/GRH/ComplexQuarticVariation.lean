@@ -98,10 +98,10 @@ theorem weighted_phase_bound (K p a b tpos tneg den n : PTm k) (h : Γ ⊢[PRAAx
       (ComplexPhaseMagnitude.sample_bound_three p n tpos tneg den h))
 
 /-- The change is bounded by three times the root-weight drop plus the next root weight times the phase gap. -/
-theorem weighted_phase_adjacent (K p q a b tpos tneg den n R : PTm k)
+theorem weighted_phase_adjacent_unit (K p q a b tpos tneg den n R : PTm k)
     (h : Γ ⊢[PRAAx] ComplexPhase.source n den)
     (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one) (hRn : Γ ⊢[PRAAx] le R n) :
-    let A := num 9*R*unit p*unit q+n*(unit p+unit q)
+    let A := num 3*R*unit p*unit q+n*(unit p+unit q)
     let D := n*unit p*unit q
     Γ ⊢[PRAAx] distanceBounded (weightedPhase K p a b tpos tneg den (succ n))
       (weightedPhase K q a b tpos tneg den n)
@@ -115,12 +115,12 @@ theorem weighted_phase_adjacent (K p q a b tpos tneg den n R : PTm k)
   let P := ComplexPhase.sample p (succ n) tpos tneg den
   let Q := ComplexPhase.sample q n tpos tneg den
   let D := n*unit p*unit q
-  let A := num 9*R*unit p*unit q+n*(unit p+unit q)
+  let A := num 3*R*unit p*unit q+n*(unit p+unit q)
   let U := unit K
   have hU := unit_positive (Γ := Γ) K
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (positive_product _ _ h.andE₁ (unit_positive p)) (unit_positive q)
   have hUD := positive_product _ _ hU hD
-  have phase := ComplexPhaseVariation.sample_adjacent p q n tpos tneg den R h hR hRn
+  have phase := ComplexPhaseVariation.sample_adjacent_unit p q n tpos tneg den R h hR hRn
   have varyPhase : Γ ⊢[PRAAx] distanceBounded (qmul u P) (qmul u Q) (w*A) (U*D) :=
     GaussianRationalReciprocal.bound_congr
       (GaussianRationalRoundedPower.multiplication_difference u P Q).eqSymm (.eqRefl _) (.eqRefl _)
@@ -134,6 +134,22 @@ theorem weighted_phase_adjacent (K p q a b tpos tneg den n R : PTm k)
     (le_of_eq_add (d := zero) (by ipra_ring)) varyWeight
   exact distance_congr (.eqRefl _) (.eqRefl _) (by dsimp only [drop, w, D, A]; ipra_ring) (.eqRefl _)
     (distance_triangle_same _ _ _ _ _ _ hUD varyPhase sameDen)
+
+theorem weighted_phase_adjacent (K p q a b tpos tneg den n R : PTm k)
+    (h : Γ ⊢[PRAAx] ComplexPhase.source n den)
+    (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one) (hRn : Γ ⊢[PRAAx] le R n) :
+    let A := num 9*R*unit p*unit q+n*(unit p+unit q)
+    let D := n*unit p*unit q
+    Γ ⊢[PRAAx] distanceBounded (weightedPhase K p a b tpos tneg den (succ n))
+      (weightedPhase K q a b tpos tneg den n)
+      (num 3*monus (rootWeight K a b n) (rootWeight K a b (succ n))*D+rootWeight K a b (succ n)*A)
+      (unit K*D) := by
+  dsimp only
+  have hDen := positive_product _ _ (unit_positive K)
+    (positive_product _ _ (positive_product _ _ h.andE₁ (unit_positive p)) (unit_positive q))
+  exact GaussianRationalDistanceOrder.distance_radius_mono_same hDen
+    (le_of_eq_add (d := rootWeight K a b (succ n)*(num 6*R*unit p*unit q)) (by ipra_ring))
+    (weighted_phase_adjacent_unit K p q a b tpos tneg den n R h hR hRn)
 
 /-- At `n ≥ 2^(d*t)`, the literal normalized weight is at most
 `2^(-t)` when `b ≤ d*a`. -/
@@ -170,7 +186,7 @@ theorem weighted_phase_half_plane (K p a b tpos tneg den n t : PTm k)
 
 /-- The decay precision and the denominator used to bound the phase
 increment can be chosen independently on the same shell. -/
-theorem weighted_phase_geometric_shell_at (K p a b tpos tneg den n R d t B : PTm k)
+theorem weighted_phase_geometric_shell_unit_at (K p a b tpos tneg den n R d t B : PTm k)
     (h : Γ ⊢[PRAAx] ComplexPhase.source n den)
     (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one) (hRn : Γ ⊢[PRAAx] le R n)
     (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a)) (hn : Γ ⊢[PRAAx] le (unit (d*t)) n)
@@ -181,7 +197,7 @@ theorem weighted_phase_geometric_shell_at (K p a b tpos tneg den n R d t B : PTm
     let E := T*B*V
     let drop := monus (rootWeight K a b n) (rootWeight K a b (succ n))
     Γ ⊢[PRAAx] distanceBounded (weightedPhase K p a b tpos tneg den (succ n))
-      (weightedPhase K p a b tpos tneg den n) (num 3*drop*E+U*(num 9*R*V+two*B)) (U*E) := by
+      (weightedPhase K p a b tpos tneg den n) (num 3*drop*E+U*(num 3*R*V+two*B)) (U*E) := by
   dsimp only
   let T := unit t
   let U := unit K
@@ -196,9 +212,28 @@ theorem weighted_phase_geometric_shell_at (K p a b tpos tneg den n R d t B : PTm
   apply distance_radius_mono _ _ _ _ _ _
     (positive_product _ _ hU (positive_product _ _ (positive_product _ _ h.andE₁ hV) hV))
     (positive_product _ _ hU (positive_product _ _ (positive_product _ _ hT hB) hV)) _
-    (weighted_phase_adjacent K p p a b tpos tneg den n R h hR hRn)
+    (weighted_phase_adjacent_unit K p p a b tpos tneg den n R h hR hRn)
   let natCast := fun x => Groth.ι (IPRA.Q.mk Γ x)
-  ipra_le 9*natCast U*natCast R*(natCast V)^3*sl decayB + 2*natCast U*natCast n*natCast B*(natCast V)^2*sl decay
+  ipra_le 3*natCast U*natCast R*(natCast V)^3*sl decayB + 2*natCast U*natCast n*natCast B*(natCast V)^2*sl decay
+
+theorem weighted_phase_geometric_shell_at (K p a b tpos tneg den n R d t B : PTm k)
+    (h : Γ ⊢[PRAAx] ComplexPhase.source n den)
+    (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one) (hRn : Γ ⊢[PRAAx] le R n)
+    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a)) (hn : Γ ⊢[PRAAx] le (unit (d*t)) n)
+    (hB : Γ ⊢[PRAAx] le one B) (hBn : Γ ⊢[PRAAx] le B n) :
+    let T := unit t
+    let U := unit K
+    let V := unit p
+    let E := T*B*V
+    let drop := monus (rootWeight K a b n) (rootWeight K a b (succ n))
+    Γ ⊢[PRAAx] distanceBounded (weightedPhase K p a b tpos tneg den (succ n))
+      (weightedPhase K p a b tpos tneg den n) (num 3*drop*E+U*(num 9*R*V+two*B)) (U*E) := by
+  dsimp only
+  have hDen := positive_product _ _ (unit_positive K)
+    (positive_product _ _ (positive_product _ _ (unit_positive t) hB) (unit_positive p))
+  exact GaussianRationalDistanceOrder.distance_radius_mono_same hDen
+    (le_of_eq_add (d := unit K*(num 6*R*unit p)) (by ipra_ring))
+    (weighted_phase_geometric_shell_unit_at K p a b tpos tneg den n R d t B h hR hRn hb hab hn hB hBn)
 
 /-- On a geometric shell above `B = 2^(d*t)`, the adjacent error is
 the cleared root drop times `3/2^K`, plus `9R/(2^t*B)` and the phase
