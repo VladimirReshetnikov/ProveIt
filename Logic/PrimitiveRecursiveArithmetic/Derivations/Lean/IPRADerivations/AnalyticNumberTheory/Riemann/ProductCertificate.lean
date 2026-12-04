@@ -1,5 +1,5 @@
 import ConciseIPRA.Interpretation
-import IPRADerivations.AnalyticNumberTheory.GRH.ExcessReading
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.ExcessReading
 import IPRADerivations.AnalyticNumberTheory.Riemann.ObjectForms
 
 /-! Imported from the packet `analytic-number-theory/riemann_ipra_prime_criteria_2026-11-20`,
