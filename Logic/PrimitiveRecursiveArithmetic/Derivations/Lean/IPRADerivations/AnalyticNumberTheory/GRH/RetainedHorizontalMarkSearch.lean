@@ -125,6 +125,41 @@ private theorem formula_heightSyntax (R M U V G : PTm n) :
   simp only [heightSyntax, heightGuard, formula, BFm.le, le, Syn.shift, subst_length, one,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
 
+private def clearanceSyntax (J R b : PTm n) : BFm n :=
+  let M := reportHeightDivisions R
+  let U := J*M+b
+  let G := safetyDenominator R
+  .and (heightSyntax R M U zero G) (heightSyntax R M zero U G)
+
+private theorem subst_clearanceSyntax {m : ℕ} (σ : Fin n → PTm m) (J R b : PTm n) :
+    (clearanceSyntax J R b).subst σ =
+      clearanceSyntax (Syn.subst σ J) (Syn.subst σ R) (Syn.subst σ b) := by
+  simp only [clearanceSyntax, BFm.subst, subst_heightSyntax, subst_reportHeightDivisions,
+    subst_safetyDenominator, PTm.subst_mul, PTm.subst_add, ConciseIPRA.PTm.subst_zero]
+
+private def clearanceTemplate : BFm 3 := clearanceSyntax (var 0) (var 1) (var 2)
+
+/-- The bit for both literal signed height clearances on the original grid. -/
+def clearanceBit (J R b : PTm n) : PTm n := bit clearanceTemplate ![J,R,b]
+
+ipra_subst clearanceBit [bit_subst]
+
+theorem clearance_bit_cases (J R b : PTm n) :
+    Γ ⊢[PRAAx] (clearanceBit J R b ≐ zero) ⋎ (clearanceBit J R b ≐ one) :=
+  LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases clearanceTemplate ![J,R,b]
+
+theorem clearance_bit_reflect (J R b : PTm n) :
+    let M := reportHeightDivisions R
+    let U := J*M+b
+    let G := safetyDenominator R
+    Γ ⊢[PRAAx] Fm.iff (clearanceBit J R b ≐ one)
+      (heightGuard R M U zero one G ⋏ heightGuard R M zero U one G) := by
+  have reflected : Γ ⊢[PRAAx] Fm.iff (clearanceBit J R b ≐ one) (formula (clearanceSyntax J R b)) := by
+    simpa only [clearanceBit, ← formula_subst, clearanceTemplate, subst_clearanceSyntax, Syn.subst_var,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using
+      bounded_reflection (Γ := Γ) clearanceTemplate ![J,R,b]
+  simpa only [clearanceSyntax, formula, formula_heightSyntax] using reflected
+
 private theorem eligible_formula (q J R a c b : PTm n) :
     formula (markSyntax b J R a c (quadratureCount R) (valueRounding R) (denominator q J (num 16))
       (lowerNumerator q J (num 16)) (upperNumerator q J (num 16))) = eligible q J R a c b := by

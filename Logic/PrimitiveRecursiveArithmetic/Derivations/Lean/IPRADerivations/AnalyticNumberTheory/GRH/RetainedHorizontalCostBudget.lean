@@ -14,12 +14,18 @@ open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 
 variable {n : ℕ}
 
-/-- Compare the sum of the two rounded side costs plus their mesh errors to
-the original `7200*d` budget. The same denominator `B` reads the bounds
-`dlo/B ≤ d ≤ dhi/B` on the same original logarithmic report charge. -/
+/-- The exact integer score of the paired cost comparison. -/
+def costScore (Q W G B dhi count total : PTm n) : PTm n :=
+  num 28*((num 1700*dhi+num 4*B)*Q*W+B*total)+num 49*B*count*G*G*W
+
+/-- The fixed integer threshold of the original paired cost budget. -/
+def costLimit (Q W dlo : PTm n) : PTm n := num 115200*dlo*Q*W
+
+ipra_subst costScore [PTm.subst_num]
+ipra_subst costLimit [PTm.subst_num]
+
 def costSyntax (Q W G B dlo dhi count total : PTm n) : BFm n :=
-  BFm.le (num 28*((num 1700*dhi+num 4*B)*Q*W+B*total)+num 49*B*count*G*G*W)
-    (num 115200*dlo*Q*W)
+  BFm.le (costScore Q W G B dhi count total) (costLimit Q W dlo)
 
 def costBudget (Q W G B dlo dhi count total : PTm n) : Fm PTm n :=
   formula (costSyntax Q W G B dlo dhi count total)
@@ -28,7 +34,7 @@ theorem subst_costSyntax {m : ℕ} (σ : Fin n → PTm m) (Q W G B dlo dhi count
     (costSyntax Q W G B dlo dhi count total).subst σ =
       costSyntax (Syn.subst σ Q) (Syn.subst σ W) (Syn.subst σ G) (Syn.subst σ B)
         (Syn.subst σ dlo) (Syn.subst σ dhi) (Syn.subst σ count) (Syn.subst σ total) := by
-  simp only [costSyntax, BFm.le, BFm.subst, PTm.subst_monus, PTm.subst_mul, PTm.subst_add, PTm.subst_num,
+  simp only [costSyntax, BFm.le, BFm.subst, PTm.subst_monus, subst_costScore, subst_costLimit,
     ConciseIPRA.PTm.subst_zero]
 
 /-- The paired cost comparison is exact at positive denominator values. -/
