@@ -664,15 +664,28 @@ private theorem equal_residues_at (q D A B i : PTm k)
       Prf.allE i h
   exact hI.impE hi
 
-private theorem equal_residue_row_sum (q T D A B A₀ B₀ i l : PTm k)
+/-- Two multiplication-table slices agree modulo the same modulus
+at every live pair of basis inputs. -/
+def equalResidueSlice (q D l T T₀ : PTm k) : Fm PTm k :=
+  .all (lt (var 0) (Syn.shift D) ⟶ .all (lt (var 0) (Syn.shift (Syn.shift D)) ⟶
+    rem (basisProductEntry (Syn.shift (Syn.shift T)) (var 1) (var 0) (Syn.shift (Syn.shift l)))
+      (Syn.shift (Syn.shift q)) ≐
+    rem (basisProductEntry (Syn.shift (Syn.shift T₀)) (var 1) (var 0) (Syn.shift (Syn.shift l)))
+      (Syn.shift (Syn.shift q))))
+
+private theorem equal_residue_row_sum (q T T₀ D A B A₀ B₀ i l : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt i D)
-    (ha : Γ ⊢[PRAAx] equalResidues q D A A₀) (hb : Γ ⊢[PRAAx] equalResidues q D B B₀) :
+    (ha : Γ ⊢[PRAAx] equalResidues q D A A₀) (hb : Γ ⊢[PRAAx] equalResidues q D B B₀)
+    (hT : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
+      rem (basisProductEntry (Syn.shift T) (Syn.shift i) (var 0) (Syn.shift l)) (Syn.shift q) ≐
+        rem (basisProductEntry (Syn.shift T₀) (Syn.shift i) (var 0) (Syn.shift l)) (Syn.shift q))) :
     Γ ⊢[PRAAx] rem (ap2 (sumF (rowB body)) D (pairT i (data T A B l))) q ≐
-      rem (ap2 (sumF (rowB body)) D (pairT i (data T A₀ B₀ l))) q := by
+      rem (ap2 (sumF (rowB body)) D (pairT i (data T₀ A₀ B₀ l))) q := by
   refine rem_sum_congr (rowB body) (rowB body) _ _ D (Common.pos_of_one_le hq) (.allI (.impI ?_))
   let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
   let q' := Syn.shift q
   let T' := Syn.shift T
+  let T₀' := Syn.shift T₀
   let D' := Syn.shift D
   let A' := Syn.shift A
   let B' := Syn.shift B
@@ -689,23 +702,27 @@ private theorem equal_residue_row_sum (q T D A B A₀ B₀ i l : PTm k)
     simpa only [Δ, q', D', B', B₀', Fm.shift, Syn.shift, subst_equalResidues] using hb.shift.wk
   have eqB := equal_residues_at q' D' B' B₀' j hb' Prf.hyp0
   have hM := Common.pos_of_one_le hq'
+  have eqT : Δ ⊢[PRAAx] rem (basisProductEntry T' i' j l') q' ≐ rem (basisProductEntry T₀' i' j l') q' :=
+    hT.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt j D')
   have eq : Δ ⊢[PRAAx] rem (summand T' A' B' i' j l') q' ≐
-      rem (summand T' A₀' B₀' i' j l') q' :=
-    rem_mul_congr hM (rem_mul_congr hM eqA eqB) (.eqRefl _)
+      rem (summand T₀' A₀' B₀' i' j l') q' :=
+    rem_mul_congr hM (rem_mul_congr hM eqA eqB) eqT
   have result := (congrAp2 remF (row_body_at (Γ := Δ) T' A' B' i' j l') (.eqRefl q')).eqTrans
-    (eq.eqTrans (congrAp2 remF (row_body_at T' A₀' B₀' i' j l').eqSymm (.eqRefl q')))
-  simpa only [Δ, q', T', A', B', A₀', B₀', i', j, l', Syn.shift, subst_data, subst_pairT] using result
+    (eq.eqTrans (congrAp2 remF (row_body_at T₀' A₀' B₀' i' j l').eqSymm (.eqRefl q')))
+  simpa only [Δ, q', T', T₀', A', B', A₀', B₀', i', j, l', Syn.shift, subst_data, subst_pairT] using result
 
-/-- The literal residue contraction depends only on the remainders
-of the live input entries. -/
-theorem product_coordinate_congr_residues (q T D A B A₀ B₀ l : PTm k)
+/-- A residue contraction depends only on the residues of its live
+input vectors and the table slice at its output coordinate. -/
+theorem product_coordinate_congr_residue_slice (q T T₀ D A B A₀ B₀ l : PTm k)
     (hq : Γ ⊢[PRAAx] le one q)
-    (ha : Γ ⊢[PRAAx] equalResidues q D A A₀) (hb : Γ ⊢[PRAAx] equalResidues q D B B₀) :
-    Γ ⊢[PRAAx] productCoordinate q T D A B l ≐ productCoordinate q T D A₀ B₀ l := by
+    (ha : Γ ⊢[PRAAx] equalResidues q D A A₀) (hb : Γ ⊢[PRAAx] equalResidues q D B B₀)
+    (hs : Γ ⊢[PRAAx] equalResidueSlice q D l T T₀) :
+    Γ ⊢[PRAAx] productCoordinate q T D A B l ≐ productCoordinate q T₀ D A₀ B₀ l := by
   refine rem_sum_congr (oB body) (oB body) _ _ D (Common.pos_of_one_le hq) (.allI (.impI ?_))
   let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
   let q' := Syn.shift q
   let T' := Syn.shift T
+  let T₀' := Syn.shift T₀
   let D' := Syn.shift D
   let A' := Syn.shift A
   let B' := Syn.shift B
@@ -718,10 +735,23 @@ theorem product_coordinate_congr_residues (q T D A B A₀ B₀ l : PTm k)
     simpa only [Δ, q', D', A', A₀', Fm.shift, Syn.shift, subst_equalResidues] using ha.shift.wk
   have hb' : Δ ⊢[PRAAx] equalResidues q' D' B' B₀' := by
     simpa only [Δ, q', D', B', B₀', Fm.shift, Syn.shift, subst_equalResidues] using hb.shift.wk
+  have slice : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D') ⟶
+      rem (basisProductEntry (Syn.shift T') (Syn.shift i) (var 0) (Syn.shift l')) (Syn.shift q') ≐
+        rem (basisProductEntry (Syn.shift T₀') (Syn.shift i) (var 0) (Syn.shift l')) (Syn.shift q')) := by
+    simpa only [Δ, q', D', T', T₀', l', i, Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one] using
+      hs.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt i D')
   have result := (congrAp2 remF (oB_at (Γ := Δ) body i D' (data T' A' B' l')) (.eqRefl q')).eqTrans
-    ((equal_residue_row_sum q' T' D' A' B' A₀' B₀' i l' hq' Prf.hyp0 ha' hb').eqTrans
-      (congrAp2 remF (oB_at body i D' (data T' A₀' B₀' l')).eqSymm (.eqRefl q')))
-  simpa only [Δ, q', T', D', A', B', A₀', B₀', i, l', Syn.shift, subst_data, subst_pairT] using result
+    ((equal_residue_row_sum q' T' T₀' D' A' B' A₀' B₀' i l' hq' Prf.hyp0 ha' hb' slice).eqTrans
+      (congrAp2 remF (oB_at body i D' (data T₀' A₀' B₀' l')).eqSymm (.eqRefl q')))
+  simpa only [Δ, q', T', T₀', D', A', B', A₀', B₀', i, l', Syn.shift, subst_data, subst_pairT] using result
+
+/-- The literal residue contraction depends only on the remainders
+of the live input entries. -/
+theorem product_coordinate_congr_residues (q T D A B A₀ B₀ l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q)
+    (ha : Γ ⊢[PRAAx] equalResidues q D A A₀) (hb : Γ ⊢[PRAAx] equalResidues q D B B₀) :
+    Γ ⊢[PRAAx] productCoordinate q T D A B l ≐ productCoordinate q T D A₀ B₀ l :=
+  product_coordinate_congr_residue_slice q T T D A B A₀ B₀ l hq ha hb (.allI (.impI (.allI (.impI (.eqRefl _)))))
 
 /-- The literal output lies in the canonical residue interval in iPRA. -/
 theorem product_coordinate_lt (q T D A B l : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
