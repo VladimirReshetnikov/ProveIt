@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthResidueMatrixTriple
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthMonicCommutative
 
-/-! Associativity of the actual square matrix product in the monic residue basis. -/
+/-! Associativity of a square coefficient matrix acting on a rectangular family in the monic residue basis. -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueMatrixAssociative
 
@@ -18,10 +18,11 @@ open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthResidueAlgebra (productVector subst_productVector)
-open HeckeColengthResidueMatrixProduct (residueMatrixProduct subst_residueMatrixProduct residue_matrix_product_at)
+open HeckeColengthResidueMatrixProduct
+  (residueMatrixProduct subst_residueMatrixProduct residueMatrixProductRect residue_matrix_product_rect_at)
 open HeckeColengthResidueMatrixProductFold (matrix_product_cell_mul_left)
 open HeckeColengthResidueMatrixTriple
-  (matrixTripleData subst_matrixTripleData matrixTripleBody matrix_triple_col_at residue_matrix_product_right_nested_at)
+  (matrixTripleData subst_matrixTripleData matrixTripleBody matrix_triple_col_at residue_matrix_product_rect_right_nested_at)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
 open HeckeColengthResidueVectorSumFold (leftMultiplyData subst_leftMultiplyData leftMultiplySummand left_multiply_summand_at)
 open HeckeColengthResidueVectorSumReading (residue_vector_sum_fold_at)
@@ -98,19 +99,19 @@ private theorem matrix_triple_col_sum_at (q D F S A B E n i j t l : PTm k)
     subst_cell, modulus, width, subst_fstT, subst_sndT, subst_rawPacketFromTensor, subst_monicProductWord,
     ConciseIPRA.PTm.subst_zero] using read
 
-private theorem residue_matrix_product_left_nested_at (q D F S A B E n i j l : PTm k)
+private theorem residue_matrix_product_rect_left_nested_at (q D F S A B E n r i j l : PTm k)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D))
-    (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j n) :
+    (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j r) :
     let C := monicProductWord q D F
     let P := rawPacketFromTensor q D C S
     let X := residueMatrixProduct P C A B n
     let x := matrixTripleData P C A B E i j l
     (Γ ⊢[PRAAx] lt l (width P)) →
-    (Γ ⊢[PRAAx] entry (cell (residueMatrixProduct P C X E n) i j) l ≐
+    (Γ ⊢[PRAAx] entry (cell (residueMatrixProductRect P C X E n r) i j) l ≐
       rem (ap2 (sumF (pB matrixTripleBody)) n (pairT n x)) (modulus P)) := by
   intro C P X x hl
   have pos := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
-  refine (residue_matrix_product_at P C X E n i j l hi hj hl).eqTrans ?_
+  refine (residue_matrix_product_rect_at P C X E n r i j l hi hj hl).eqTrans ?_
   refine rem_sum_congr dotBody (pB matrixTripleBody) (dotData P C X E i j l) (pairT n x) n
     (Common.pos_of_one_le pos) (.allI (.impI ?_))
   let t : PTm (k+1) := var 0
@@ -150,6 +151,22 @@ private theorem residue_matrix_product_left_nested_at (q D F S A B E n i j l : P
 
 /-- The two parentheses of the literal monic matrix product agree at
 all live output coordinates. Both read the same double summation. -/
+theorem monic_residue_matrix_product_rect_assoc_at (q D F S A B E n r i j l : PTm k)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D))
+    (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j r) :
+    let C := monicProductWord q D F
+    let P := rawPacketFromTensor q D C S
+    let mul := residueMatrixProductRect P C
+    (Γ ⊢[PRAAx] lt l (width P)) →
+    (Γ ⊢[PRAAx] entry (cell (mul (residueMatrixProduct P C A B n) E n r) i j) l ≐
+      entry (cell (mul A (mul B E n r) n r) i j) l) := by
+  intro C P mul hl
+  have pos := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
+  have left := residue_matrix_product_rect_left_nested_at q D F S A B E n r i j l hq hD hF hi hj hl
+  have right := residue_matrix_product_rect_right_nested_at P C A B E n r i j l pos hi hj hl
+  have swap := congrAp2 remF (fubini (Γ := Γ) matrixTripleBody n n (matrixTripleData P C A B E i j l)) (.eqRefl (modulus P))
+  exact left.eqTrans (swap.eqSymm.eqTrans right.eqSymm)
+
 theorem monic_residue_matrix_product_assoc_at (q D F S A B E n i j l : PTm k)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D))
     (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j n) :
@@ -158,12 +175,7 @@ theorem monic_residue_matrix_product_assoc_at (q D F S A B E n i j l : PTm k)
     let mul := residueMatrixProduct P C
     (Γ ⊢[PRAAx] lt l (width P)) →
     (Γ ⊢[PRAAx] entry (cell (mul (mul A B n) E n) i j) l ≐
-      entry (cell (mul A (mul B E n) n) i j) l) := by
-  intro C P mul hl
-  have pos := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
-  have left := residue_matrix_product_left_nested_at q D F S A B E n i j l hq hD hF hi hj hl
-  have right := residue_matrix_product_right_nested_at P C A B E n i j l pos hi hj hl
-  have swap := congrAp2 remF (fubini (Γ := Γ) matrixTripleBody n n (matrixTripleData P C A B E i j l)) (.eqRefl (modulus P))
-  exact left.eqTrans (swap.eqSymm.eqTrans right.eqSymm)
+      entry (cell (mul A (mul B E n) n) i j) l) :=
+  monic_residue_matrix_product_rect_assoc_at q D F S A B E n n i j l hq hD hF hi hj
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueMatrixAssociative
