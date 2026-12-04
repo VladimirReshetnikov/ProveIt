@@ -18,7 +18,8 @@ open CountedDiskCauchyUnitCircle (unitCircleCap subst_unitCircleCap)
 open CountedDiskPrincipalBoundaryPhase (phase_bound_from_coordinate)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open GaussianEuclideanDistanceName (fraction)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric norm_from_distance_same)
+open GaussianRationalDistanceOrder
+  (distance_congr distance_symmetric distance_triangle_same norm_from_distance_same)
 open GaussianRationalHorner (canonical)
 open GaussianRationalMetric (bounded qnormSq)
 open GaussianRationalPowerAlgebra (unit_bounded)
@@ -29,11 +30,10 @@ open PrincipalBoundaryLaterSample
 open PrincipalRawBoundaryReportArithmetic (initial_alignment initial_blocks_le)
 open PrincipalRawWeightDefect (chart_coordinate)
 open RawCharacterWeightedPhaseAgreement (coordinate)
-open PrincipalTaylorPrescribedAgreement (sample against_prescribed)
+open PrincipalTaylorPrescribedAgreement (against_prescribed)
 open PrincipalTaylorPrescribedBudget (prescribedStage)
 open QuarticTaylorBudgets (anchor_positive)
 open QuarticTaylorCoefficientProgram (anchor)
-open RetainedHorizontalChartProduct (subst_atPoint)
 open RetainedHorizontalMarkOfSplit (principalChart)
 open RetainedHorizontalMarkSearch (eligible findMark)
 open RetainedHorizontalPrincipalChart (scorerCircleCap split_circle_cap prescribed_principal_mark)
@@ -96,22 +96,17 @@ theorem scorer_cap_at (q J L w : PTm n) (top : Bool)
   have raw := raw_circle_cap q J M (laterWeight q J L a D p r D B) (laterPhase q J L a D p r D B)
     a D p r D (anchor J) z hq hD hd hD positive step.andE₂.andE₂.andE₂ hV phase mult pole
   have retime := against_original q J L a D p r D z B hq hD hD disk
-  have original := norm_from_distance_same (le_refl one)
-    (distance_symmetric _ _ _ _ (le_refl one) retime) raw
   have against := against_prescribed q J L zero a D p r D hq hL hD hD (zero_le _) inner
-  have scorer := norm_from_distance_same (le_refl one)
-    (distance_symmetric _ _ _ _ (le_refl one) (distance_congr
-      (.eqRefl _) (.eqRefl _) (.eqRefl _) (pw_zero two) against)) original
+  have scheduledToRaw := distance_triangle_same _ _ _ _ _ _ (le_refl one)
+    (distance_symmetric _ _ _ _ (le_refl one)
+      (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (pw_zero two) against))
+    (distance_symmetric _ _ _ _ (le_refl one) retime)
+  have scorer := norm_from_distance_same (le_refl one) scheduledToRaw raw
   have e : Γ ⊢[PRAAx] principalValue q J (prescribedStage q J L) z ≐
       principalValue q J (prescribedStage q J L) (atPoint J w top) := by
     ipra_congr (principalValue (var 0) (var 1) (var 2) (var 3) : PTm 4)
       with [.eqRefl _,.eqRefl _,.eqRefl _,eq] using [subst_principalValue]
   exact bound_congr e (by unfold scorerBudget; ipra_ring) (.eqRefl _) scorer
-
-private theorem subst_stage {m : ℕ} (σ : Fin n → PTm m) (q J L : PTm n) :
-    Syn.subst σ (prescribedStage q J L) = prescribedStage (Syn.subst σ q) (Syn.subst σ J) (Syn.subst σ L) := by
-  simp only [prescribedStage,PrincipalRightGridFormula.samplingPrecisionT,QuarticTaylorBudgets.subst_strictBinaryLength,
-    PrincipalTaylorPrescribedAcceptance.subst_resolutionT,PTm.subst_add,PTm.subst_num,PTm.subst_succ,PTm.subst_zero]
 
 theorem scorer_circle_cap (q J L : PTm n) (top : Bool)
     (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L) :
@@ -121,7 +116,7 @@ theorem scorer_circle_cap (q J L : PTm n) (top : Bool)
   let w : PTm (n+1) := var 0
   let Δ := (canonical w ⋏ qnormSq w ≐ fraction one one) :: Γ.map Fm.shift
   have l : Δ ⊢[PRAAx] le (num 8) (s L) := by
-    simpa only [Δ,Fm.shift,s,Syn.shift,subst_le,PTm.subst_num] using hL.shift.wk
+    simpa only [Δ,s,Syn.shift,PTm.subst_num] using (Order.shift_le hL).wk
   have unit := unit_bounded w (Prf.hyp0 : Δ ⊢[PRAAx] canonical w ⋏ qnormSq w ≐ fraction one one).andE₂
   simpa only [Δ,w,s,Syn.shift,subst_scorerBudget] using
     scorer_cap_at (s q) (s J) (s L) w top (Order.shift_one_le hq).wk l unit
