@@ -99,6 +99,37 @@ theorem returned_root_window_euler_error (v p y h q o J k S H U : PTm n)
   exact distance_congr root (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (returned_euler_window_error v p y h q o J k S H U hy hh hq ho hS hH hU hs hk)
 
+/-- Compare the literal root sum with a separately selected original
+Euler stage. The stage need only pay the window precision and is
+independent of the Taylor derivative comparison clock. -/
+theorem returned_root_window_euler_error_at (v s p y h q o J k S H U : PTm n)
+    (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le H (J+num 8))
+    (hU : Γ ⊢[PRAAx] le U (S*H))
+    (hs : let T := entry (block q) o
+      Γ ⊢[PRAAx] status (sndT T) q (fstT T) J k ≐ one)
+    (late : Γ ⊢[PRAAx] le (succ (succ (valueClock v y h H))) s)
+    (hk : Γ ⊢[PRAAx] le (comparisonStage (succ (succ (valueClock v y h H))) q J) (succ k)) :
+    let T := entry (block q) o
+    let a := monus (S*H) U
+    let M := two*U
+    let V := segment (queryRows J S H) a M
+    let W := segment (weightRows p y h S H) a M
+    Γ ⊢[PRAAx] distanceBounded (perRootFold (roots (sndT T) q (fstT T) J k) V W M)
+      (signedEulerWindow p s y h q o S H U) one (unit v) := by
+  let r := valueClock v y h H
+  let R := succ (succ r)
+  let t := observationPrecision (succ R) q J
+  have ht : Γ ⊢[PRAAx] le R t :=
+    le_trans (le_succ_self R) (le_trans (le_add_right (succ R) (num 6)) (le_add_right _ _))
+  have rows := RetainedRightContourEulerRows.split_euler_distance_retime r s t q o J k S H
+    hq ho hS late ht (split_euler_distance_of_returned R q o J k S H hq ho hS hH hs hk)
+  have root := retained_right_height p y h q o J k S H U hq ho hS hH
+    (original_split_floor R q J k hk) hU hs
+  exact distance_congr root (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (signed_euler_window_error v r p s y h q o J k S H U hy hh hS hU (le_refl r) rows)
+
 /-- The literal sum over returned roots compares to the finite Perron
 fold with the coefficients and scalar weights in their original order. -/
 theorem returned_root_window_perron_error (v p y h q o J k S H U : PTm n)
