@@ -79,7 +79,8 @@ def volumeBudget (N R allowance : PTm n) : PTm n :=
 ipra_subst volumeBudget [GaussianBoundedIntegerExponentialSample.subst_sampleBudget,
   GaussianBoundedIntegerExponentialStages.subst_majorant]
 
-private theorem add_fraction_upper (a b A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+/-- A one-sided observation bound gives exact rational order after adding its allowance. -/
+theorem order_of_upper_fraction (a b A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (h : Γ ⊢[PRAAx] upper a b A B) : Γ ⊢[PRAAx] rationalLE a (add b (fraction A B)) := by
   let P := denominatorOf a
   let Q := denominatorOf b
@@ -121,7 +122,7 @@ private theorem raised_caps (f : PR 2) (w : PTm 2) (t A b N x R y : PTm n)
   have first := diagonal_constant_at (Γ := Δ) w (sh t) (sh A) (sh b) (sh x) (var 0)
   have cmp' := upper_two_errors_same (unit_positive (sh t))
     (upper_congr first (.eqRefl _) (.eqRefl _) (.eqRefl _) cmp)
-  have raised := add_fraction_upper _ _ _ _ (unit_positive (sh t)) cmp'
+  have raised := order_of_upper_fraction _ _ _ _ (unit_positive (sh t)) cmp'
   simpa only [d, Δ, sh, raisedCap, raisedCapWith, capAt, Syn.shift, RationalArithmetic.subst_add, GaussianEuclideanDistanceName.subst_fraction,
     GaussianCoefficientNameBounds.subst_unit, subst_fstT, subst_ap2, subst_singleData, two, one, PTm.subst_succ, PTm.subst_zero] using raised
 

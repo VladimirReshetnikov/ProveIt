@@ -17,18 +17,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceShortObserver
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open TerminalSourceShortNorm (stackedRows subst_stackedRows sourceNormCaps)
+open TerminalSourceShortNorm (stackedRows subst_stackedRows sourceShortNorm subst_sourceShortNorm sourceNormCaps)
 open TerminalSourceShortRowsVariation (classEntriesBounded classEntriesClose stacked_entries_bounded fixed_filling_entries_close)
 open TerminalRowGramVariation (entriesBounded entriesClose subst_entriesBounded subst_entriesClose unit_weights_bounded)
 open TerminalWeightedGramObserver (nameF data clock observedTable observe tablesBounded tablesRegular name_regular)
-open TerminalWeightedGramNamedCovolume (volumeData raisedCapWith)
+open TerminalWeightedGramNamedCovolume (singleData volumeData capAt subst_capAt raisedCapWith order_of_upper_fraction)
 open TerminalWeightedGramCofinalCovolume (source_cofinal_covolume)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (positive_product)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianRadiusExponentialName (input)
 open GaussianSignedNameExponentialOrder (realSamples)
-open GaussianNamedPositiveExponentialOrder (realOrder)
+open GaussianNamedPositiveExponentialOrder (realOrder real_order_at)
 open GaussianBoundedIntegerExponentialStages (expF)
 open TerminalRowWeightedGram (weightedGram subst_weightedGram)
 open GaussianScalarDeterminant (scalarDet subst_scalarDet)
@@ -157,5 +157,29 @@ theorem source_observed_covolume (a f : PR 2) (F c b N k S R C z radius y allowa
   simpa only [d, Syn.shift, TerminalWeightedGramObserver.subst_data, subst_sourceClock, subst_rowData,
     PTm.subst_mul, PTm.subst_zero] using source_sample_at (Γ := Γ.map Fm.shift) a (var 0) (Syn.shift F) (Syn.shift c)
     (Syn.shift b) (Syn.shift N) (Syn.shift k) (Syn.shift S) (Syn.shift R) (Syn.shift C) (Syn.shift z)
+
+/-- A named bound for the original Weyl norm supplies the corresponding finite cap at the
+same clock. The norm observation is read on the exact class-coordinate table used by the
+source determinant, and the two observation errors allow equality in the named bound. -/
+theorem source_caps_from_named_observations (norm f : PR 2) (p F X c b N k R y : PTm n) (normData : PTm (n+1))
+    (read : Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift k) ⟶
+      fstT (ap2 norm (Syn.shift p) normData) ≐
+        sourceShortNorm (Syn.shift F) (Syn.shift X) (Syn.shift c) (Syn.shift b) (Syn.shift N) (Syn.shift k) (var 0))
+    (cap : Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift k) ⟶
+      realOrder norm (expF f) normData (singleData (Syn.shift k) (Syn.shift R) (Syn.shift y))) :
+    Γ ⊢[PRAAx] sourceNormCaps F X c b N k (raisedCapWith f p k R y two) := by
+  refine .allI (.impI ?_)
+  let sh (v : PTm n) := Syn.shift v
+  let Δ := lt (var 0) (sh k) :: Γ.map Fm.shift
+  have v := read.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (sh k))
+  have h := cap.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (sh k))
+  have observed := RationalValueBounds.upper_two_errors_same (unit_positive (sh p))
+    (real_order_at norm (expF f) normData (singleData (sh k) (sh R) (sh y)) (sh p) (sh p) h)
+  have exactObserved := RationalValueBounds.upper_congr v (.eqRefl _) (.eqRefl _) (.eqRefl _) observed
+  have proof := order_of_upper_fraction _ _ _ _ (unit_positive (sh p)) exactObserved
+  simpa only [Δ, sh, raisedCapWith, Syn.shift, RationalArithmetic.subst_add, subst_capAt, capAt, subst_fstT, subst_ap2,
+    TerminalWeightedGramNamedCovolume.subst_singleData,
+    GaussianEuclideanDistanceName.subst_fraction, GaussianCoefficientNameBounds.subst_unit,
+    two, one, PTm.subst_succ, PTm.subst_zero] using proof
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceShortObserver
