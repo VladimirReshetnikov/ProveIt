@@ -74,11 +74,11 @@ def tablesRegular (a : PR 2) (b N C z : PTm n) : Fm PTm n := .all (.all
 ipra_subst tablesBounded [subst_entriesBounded, Syn.subst_shift, Syn.shift_subst]
 ipra_subst tablesRegular [subst_entriesClose, subst_unit, Syn.subst_shift, Syn.shift_subst]
 
-private theorem table_bound_at (a : PR 2) (p b N R z : PTm n) (h : Γ ⊢[PRAAx] tablesBounded a b N R z) :
+theorem table_bound_at (a : PR 2) (p b N R z : PTm n) (h : Γ ⊢[PRAAx] tablesBounded a b N R z) :
     Γ ⊢[PRAAx] entriesBounded (ap2 a p z) b N R := by
   simpa only [tablesBounded, subst_entriesBounded, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h.allE p
 
-private theorem table_error_at (a : PR 2) (p q b N C z : PTm n) (h : Γ ⊢[PRAAx] tablesRegular a b N C z) :
+theorem table_error_at (a : PR 2) (p q b N C z : PTm n) (h : Γ ⊢[PRAAx] tablesRegular a b N C z) :
     Γ ⊢[PRAAx] entriesClose (ap2 a p z) (ap2 a q z) b N (C*(unit p+unit q)) (unit p*unit q) := by
   have expr : Γ ⊢[PRAAx] .all (entriesClose (ap2 a (Syn.shift p) (Syn.shift z)) (ap2 a (var 0) (Syn.shift z))
       (Syn.shift b) (Syn.shift N) (Syn.shift C*(unit (Syn.shift p)+unit (var 0))) (unit (Syn.shift p)*unit (var 0))) := by
