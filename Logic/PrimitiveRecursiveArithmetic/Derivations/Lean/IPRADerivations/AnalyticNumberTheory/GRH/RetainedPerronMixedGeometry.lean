@@ -55,15 +55,37 @@ theorem closing_radius_covers_window (M H : PTm n) :
 private def sideCost (s M H : PTm n) : PTm n :=
   num 12*pw (num 3) ((two*shell s)*outerSideRadius M H)+num 46
 
-/-- One positive precision pays the mixed aggregate and the literal outer-side disk. -/
-def closingPrecision (b s v H : PTm n) : PTm n :=
+/-- Pay the mixed aggregate at its phase height bound and the outer-side
+disk at the selected closing width. -/
+def closingPrecisionAtHeight (b s v H Mh : PTm n) : PTm n :=
   let M := closingHeight b s v
-  succ (binaryLength (precisionCost s b M v+sideCost s M H))
+  succ (binaryLength (precisionCost s b Mh v+sideCost s M H))
+
+/-- The original common precision for equal side and phase heights. -/
+def closingPrecision (b s v H : PTm n) : PTm n :=
+  closingPrecisionAtHeight b s v H (closingHeight b s v)
 
 private theorem length_of_paid {a p : PTm n} (pay : Γ ⊢[PRAAx] le a (unit p)) :
     Γ ⊢[PRAAx] le (binaryLength a) p :=
   (lt_or_le p (binaryLength a)).orE
     (.botE _ (.impE (binary_length_minimal a p Prf.hyp0) pay.wk)) Prf.hyp0
+
+theorem closing_precision_at_height_guards (b s v H Mh : PTm n) :
+    let M := closingHeight b s v
+    let G := two*shell s
+    let V := outerSideRadius M H
+    let p := closingPrecisionAtHeight b s v H Mh
+    Γ ⊢[PRAAx] le one p ⋏ le (binaryLength (precisionCost s b Mh v)) p ⋏
+      le (sidePrecision G V) p ⋏ le (num 12*pw (num 3) (G*V)+num 46) (unit p) := by
+  let M := closingHeight b s v
+  let C := precisionCost s b Mh v
+  let D := sideCost s M H
+  have total : Γ ⊢[PRAAx] le (C+D) (unit (closingPrecisionAtHeight b s v H Mh)) :=
+    le_trans (binary_length_correct (C+D)).andE₁ (unit_monotone (le_succ_self _))
+  have budget := le_trans (le_add_right C D) total
+  have side := le_trans (le_add_left D C) total
+  exact .andI (Common.one_le_succ _) (.andI (length_of_paid budget)
+    (.andI (length_of_paid side) side))
 
 theorem closing_precision_guards (b s v H : PTm n) :
     let M := closingHeight b s v
@@ -71,15 +93,7 @@ theorem closing_precision_guards (b s v H : PTm n) :
     let V := outerSideRadius M H
     let p := closingPrecision b s v H
     Γ ⊢[PRAAx] le one p ⋏ le (binaryLength (precisionCost s b M v)) p ⋏
-      le (sidePrecision G V) p ⋏ le (num 12*pw (num 3) (G*V)+num 46) (unit p) := by
-  let M := closingHeight b s v
-  let C := precisionCost s b M v
-  let D := sideCost s M H
-  have total : Γ ⊢[PRAAx] le (C+D) (unit (closingPrecision b s v H)) :=
-    le_trans (binary_length_correct (C+D)).andE₁ (unit_monotone (le_succ_self _))
-  have budget := le_trans (le_add_right C D) total
-  have side := le_trans (le_add_left D C) total
-  exact .andI (Common.one_le_succ _) (.andI (length_of_paid budget)
-    (.andI (length_of_paid side) side))
+      le (sidePrecision G V) p ⋏ le (num 12*pw (num 3) (G*V)+num 46) (unit p) :=
+  closing_precision_at_height_guards b s v H (closingHeight b s v)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronMixedGeometry
