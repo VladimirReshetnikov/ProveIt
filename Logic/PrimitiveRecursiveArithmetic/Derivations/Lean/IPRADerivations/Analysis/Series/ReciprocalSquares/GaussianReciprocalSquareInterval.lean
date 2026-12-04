@@ -21,6 +21,7 @@ open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bounded_sum bound_congr)
+open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -69,7 +70,7 @@ private theorem interval_zero (t : PTm 2) (N C D x : PTm n)
 
 private theorem interval_step (t : PTm 2) (N r C D x : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hD : Γ ⊢[PRAAx] le one D)
-    (hrow : Γ ⊢[PRAAx] scaledRowsBounded t N C D x)
+    (hrow : Γ ⊢[PRAAx] bounded (inst2 t r x) C (D*(succ (N+r)*succ (N+r))))
     (ih : Γ ⊢[PRAAx] bounded (sum t r x) (C*r) (D*denominator N r)) :
     Γ ⊢[PRAAx] bounded (sum t (succ r) x) (C*succ r) (D*denominator N (succ r)) := by
   let k := succ (N+r)
@@ -81,7 +82,7 @@ private theorem interval_step (t : PTm 2) (N r C D x : PTm n)
   have hE := positive_product D (k*k) hD (positive_product k k hk hk)
   have hF := positive_product D (denominator N (succ r)) hD (denominator_positive N (succ r) hN)
   have added := bounded_sum (sum t r x) (inst2 t r x) (C*r) A C E hA hE ih
-    (scaled_row_bound_at t N C D x r hrow)
+    hrow
   have budget : Γ ⊢[PRAAx] le ((C*r*E+C*A)*F) ((C*succ r)*(A*E)) := by
     apply le_of_eq_add (d := C*D*D*N*N*k)
     dsimp only [A,E,F,k,denominator]
@@ -105,7 +106,7 @@ theorem scaled_interval_bound (t : PTm 2) (N r C D x : PTm n)
         by simpa [Fm.shift,Syn.shift,sh] using hrow.shift
       simpa only [GaussianRationalMetric.subst_bounded,GaussianRationalFiniteSum.subst_sum,subst_denominator,
         PTm.subst_mul,Syn.subst_var,Syn.repl_zero,subst_repl_shift,sh] using
-        interval_step t (sh N) (var 0) (sh C) (sh D) (sh x) hN'.wk hD'.wk hrow'.wk Prf.hyp0
+        interval_step t (sh N) (var 0) (sh C) (sh D) (sh x) hN'.wk hD'.wk (scaled_row_bound_at t _ _ _ _ _ hrow'.wk) Prf.hyp0
   simpa only [GaussianRationalMetric.subst_bounded,GaussianRationalFiniteSum.subst_sum,subst_denominator,
     PTm.subst_mul,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,sh] using all.allE r
 
@@ -115,6 +116,63 @@ theorem scaled_tail_bound (t : PTm 2) (N r C D x : PTm n)
   bounded_radius_mono _ _ _ _ _ (positive_product _ _ hD (denominator_positive N r hN))
     (positive_product _ _ hD hN) (le_of_eq_add (d := C*D*N*N) (by unfold denominator; ipra_ring))
     (scaled_interval_bound t N r C D x hN hD hrow)
+
+/-- Bounds on the rows that actually occur in the finite interval. -/
+def scaledRowsBoundedOn (t : PTm 2) (N r C D x : PTm n) : Fm PTm n := .all
+  (lt (var 0) (Syn.shift r) ⟶ bounded (inst2 t (var 0) (Syn.shift x)) (Syn.shift C)
+    (Syn.shift D*(succ (Syn.shift N+var 0)*succ (Syn.shift N+var 0))))
+
+ipra_subst scaledRowsBoundedOn [Syn.subst_shift,Syn.shift_subst]
+
+theorem scaled_row_bound_on_at (t : PTm 2) (N r C D x i : PTm n)
+    (h : Γ ⊢[PRAAx] scaledRowsBoundedOn t N r C D x) (hi : Γ ⊢[PRAAx] lt i r) :
+    Γ ⊢[PRAAx] bounded (inst2 t i x) C (D*(succ (N+i)*succ (N+i))) := by
+  have step := h.allE i
+  simp only [Fm.subst_imp,subst_lt,GaussianRationalMetric.subst_bounded,subst_inst2,PTm.subst_mul,
+    PTm.subst_add,ConciseIPRA.PTm.subst_succ,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at step
+  exact .impE step hi
+
+/-- The same interval bound, with no premises on out-of-range rows. -/
+theorem scaled_interval_bound_on (t : PTm 2) (N r C D x : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hD : Γ ⊢[PRAAx] le one D)
+    (hrow : Γ ⊢[PRAAx] scaledRowsBoundedOn t N r C D x) :
+    Γ ⊢[PRAAx] bounded (sum t r x) (C*r) (D*denominator N r) := by
+  let sh (u : PTm n) := Syn.shift u
+  have all : Γ ⊢[PRAAx] .all (le (var 0) (sh r) ⟶ bounded (sum t (var 0) (sh x)) (sh C*var 0)
+      (sh D*denominator (sh N) (var 0))) := by
+    refine PRA.qfInd _ ⟨le_QF _ _,trivial⟩ ?_ ?_
+    · simpa only [Fm.subst_imp,subst_le,GaussianRationalMetric.subst_bounded,GaussianRationalFiniteSum.subst_sum,
+        subst_denominator,PTm.subst_mul,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,sh] using
+        (Prf.impI (interval_zero t N C D x hN hD).wk : Γ ⊢[PRAAx] le zero r ⟶ _)
+    · let i : PTm (n+1) := var 0
+      let prev := le i (sh r) ⟶ bounded (sum t i (sh x)) (sh C*i) (sh D*denominator (sh N) i)
+      let Δ := prev :: Γ.map Fm.shift
+      let Δ' := le (succ i) (sh r) :: Δ
+      have hrow' : Γ.map Fm.shift ⊢[PRAAx] scaledRowsBoundedOn t (sh N) (sh r) (sh C) (sh D) (sh x) :=
+        by simpa only [Fm.shift,Syn.shift,sh,subst_scaledRowsBoundedOn] using hrow.shift
+      have hi : Δ' ⊢[PRAAx] lt i (sh r) := Prf.hyp0
+      have hp : Δ' ⊢[PRAAx] prev := (Prf.hyp0 : Δ ⊢[PRAAx] prev).wk
+      have ih : Δ' ⊢[PRAAx] bounded (sum t i (sh x)) (sh C*i) (sh D*denominator (sh N) i) :=
+        .impE hp (le_trans (le_succ_self i) hi)
+      have step : Δ ⊢[PRAAx] le (succ i) (sh r) ⟶ bounded (sum t (succ i) (sh x))
+          (sh C*succ i) (sh D*denominator (sh N) (succ i)) :=
+        .impI (interval_step t (sh N) i (sh C) (sh D) (sh x)
+          (Order.shift_one_le hN).wk.wk (Order.shift_one_le hD).wk.wk
+          (scaled_row_bound_on_at t _ _ _ _ _ i hrow'.wk.wk hi) ih)
+      simpa only [Fm.subst_imp,subst_le,GaussianRationalMetric.subst_bounded,GaussianRationalFiniteSum.subst_sum,
+        subst_denominator,PTm.subst_mul,Syn.subst_var,Syn.repl_zero,subst_repl_shift,sh,i,Δ,prev] using step
+  have at_r := all.allE r
+  simp only [Fm.subst_imp,subst_le,GaussianRationalMetric.subst_bounded,GaussianRationalFiniteSum.subst_sum,
+    subst_denominator,PTm.subst_mul,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,sh] at at_r
+  exact .impE at_r (le_refl r)
+
+/-- Reciprocal-square tail estimate using only its finite support. -/
+theorem scaled_tail_bound_on (t : PTm 2) (N r C D x : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hD : Γ ⊢[PRAAx] le one D)
+    (hrow : Γ ⊢[PRAAx] scaledRowsBoundedOn t N r C D x) : Γ ⊢[PRAAx] bounded (sum t r x) C (D*N) :=
+  bounded_radius_mono _ _ _ _ _ (positive_product _ _ hD (denominator_positive N r hN))
+    (positive_product _ _ hD hN) (le_of_eq_add (d := C*D*N*N) (by unfold denominator; ipra_ring))
+    (scaled_interval_bound_on t N r C D x hN hD hrow)
 
 private theorem rows_with_unit_scale (t : PTm 2) (N C x : PTm n)
     (h : Γ ⊢[PRAAx] rowsBounded t N C x) : Γ ⊢[PRAAx] scaledRowsBounded t N C one x := by
