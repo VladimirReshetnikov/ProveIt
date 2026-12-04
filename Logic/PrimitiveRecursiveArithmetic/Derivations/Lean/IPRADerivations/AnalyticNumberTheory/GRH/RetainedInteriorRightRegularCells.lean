@@ -46,7 +46,7 @@ open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem ordinate_translation (X : ZT n) (S H U j : PTm n)
+theorem ordinate_translation (X : ZT n) (S H U j : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hU : Γ ⊢[PRAAx] le U (S*H)) :
     let a := monus (S*H) U
     Γ ⊢[PRAAx] ofGaussian (code X (⟨a+j,S*H⟩ : ZT n)) S ≐
@@ -68,7 +68,7 @@ private theorem ordinate_translation (X : ZT n) (S H U j : PTm n)
   exact canonical_unique _ _ B S (ofGaussian_canonical _ _ hS) (ofGaussian_canonical _ _ hS) hS
     (represents_congr (.eqRefl _) E (.eqRefl _) (ofGaussian_represents A S hS)) (ofGaussian_represents B S hS)
 
-private theorem window_weight_at (K y h S H U j : PTm n)
+theorem window_weight_at (K y h S H U j : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hU : Γ ⊢[PRAAx] le U (S*H)) (hj : Γ ⊢[PRAAx] lt j (two*U)) :
     let a := monus (S*H) U
     Γ ⊢[PRAAx] entry (windowWeights K y h S H U) j ≐
