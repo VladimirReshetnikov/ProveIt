@@ -23,7 +23,7 @@ open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open GaussianRationalHorner (qmul qzero qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
-open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one_left)
+open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GeneratedExponentTables (count)
 open StandardGaussianFiniteFolds (naturalPoint)
@@ -54,12 +54,16 @@ theorem base_divides (N : PTm n) (hN : Γ ⊢[PRAAx] le two N) :
   exact .andI ((congrAp2 remF eq (.eqRefl _)).eqSymm.eqTrans d.andE₁)
     (le_congr (.eqRefl _) eq d.andE₂)
 
+private theorem prime_power_at_least_two (p j : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hj : Γ ⊢[PRAAx] le one j) :
+    Γ ⊢[PRAAx] le two (pw p j) :=
+  le_trans hp.andE₁
+    (le_congr (pw_one p) (.eqRefl _) (PowerCleared.pw_le_exp (p_pos hp.andE₁) hj))
+
 theorem base_at_power (p j : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hj : Γ ⊢[PRAAx] le one j) :
     Γ ⊢[PRAAx] base (pw p j) ≐ p := by
-  have lePow : Γ ⊢[PRAAx] le p (pw p j) :=
-    le_congr (pw_one p) (.eqRefl _) (PowerCleared.pw_le_exp (p_pos hp.andE₁) hj)
   let N := pw p j
-  have d := (base_divides N (le_trans hp.andE₁ lePow)).andE₁
+  have d := (base_divides N (prime_power_at_least_two p j hp hj)).andE₁
   have h := base_prime (Γ := Γ) N
   exact prime_eq_of_dvd hp h.andE₁ (prime_dvd_pw h d)
 
@@ -97,9 +101,7 @@ theorem indicator_at_power (p j : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hj : Γ �
   have b := base_at_power p j hp hj
   have e : Γ ⊢[PRAAx] exponent N ≐ j :=
     (congrVal b (.eqRefl N)).eqTrans (val_pw j hp.andE₁)
-  have atLeastTwo : Γ ⊢[PRAAx] le two N := le_trans hp.andE₁
-    (le_congr (pw_one p) (.eqRefl _) (PowerCleared.pw_le_exp (p_pos hp.andE₁) hj))
-  exact (indicator_iff N).iffMpr (.andI atLeastTwo (congrPw b e))
+  exact (indicator_iff N).iffMpr (.andI (prime_power_at_least_two p j hp hj) (congrPw b e))
 
 private theorem indicator_cases (N : PTm n) :
     Γ ⊢[PRAAx] (indicator N ≐ zero) ⋎ (indicator N ≐ one) :=
@@ -126,8 +128,7 @@ theorem coefficient_inactive (q ordinal c p N : PTm n) (h : Γ ⊢[PRAAx] indica
   have mask : Γ ⊢[PRAAx] naturalPoint (indicator N) ≐ naturalPoint zero := by
     ipra_congr (naturalPoint (var 0) : PTm 1) with [h]
       using [NonprincipalExponentCoefficient.subst_naturalPoint]
-  exact (qmul_congr (mask) (.eqRefl _)).eqTrans
-    (qmul_zero_left _)
+  exact (qmul_congr mask (.eqRefl _)).eqTrans (qmul_zero_left _)
 
 theorem coefficient_at_zero (q ordinal c p : PTm n) :
     Γ ⊢[PRAAx] coefficient q ordinal c p zero ≐ qzero :=
@@ -137,20 +138,26 @@ theorem coefficient_at_one (q ordinal c p : PTm n) :
     Γ ⊢[PRAAx] coefficient q ordinal c p one ≐ qzero :=
   coefficient_inactive q ordinal c p one (indicator_at_small one (le_refl two))
 
+private theorem coefficient_active (q ordinal c p N : PTm n) (h : Γ ⊢[PRAAx] indicator N ≐ one) :
+    Γ ⊢[PRAAx] coefficient q ordinal c p N ≐
+      qmul (sample q ordinal c N) (logSample p (base N)) := by
+  have mask : Γ ⊢[PRAAx] naturalPoint (indicator N) ≐ naturalPoint one := by
+    ipra_congr (naturalPoint (var 0) : PTm 1) with [h]
+      using [NonprincipalExponentCoefficient.subst_naturalPoint]
+  exact (qmul_congr mask (.eqRefl _)).eqTrans
+    ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
+      (GaussianReciprocalHorner.qmul_one_right _ (qmul_canonical _ _)))
+
 theorem coefficient_at_power (q ordinal c p b j : PTm n) (hb : Γ ⊢[PRAAx] prime b)
     (hj : Γ ⊢[PRAAx] le one j) :
     Γ ⊢[PRAAx] coefficient q ordinal c p (pw b j) ≐
       qmul (sample q ordinal c (pw b j)) (logSample p b) := by
   let N := pw b j
-  have mask : Γ ⊢[PRAAx] naturalPoint (indicator N) ≐ naturalPoint one := by
-    ipra_congr (naturalPoint (var 0) : PTm 1) with [indicator_at_power b j hb hj]
-      using [NonprincipalExponentCoefficient.subst_naturalPoint]
   have log : Γ ⊢[PRAAx] logSample p (base N) ≐ logSample p b := by
     ipra_congr (logSample (var 0) (var 1) : PTm 2) with [.eqRefl _,base_at_power b j hb hj]
       using [ComplexPhase.subst_logSample]
-  exact (qmul_congr mask (qmul_congr (.eqRefl _) log)).eqTrans
-    ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-      (GaussianReciprocalHorner.qmul_one_right _ (qmul_canonical _ _)))
+  exact (coefficient_active q ordinal c p N (indicator_at_power b j hb hj)).eqTrans
+    (qmul_congr (.eqRefl _) log)
 
 /-- The original unit reserve and dyadic logarithm bound combine on
 every actual coefficient index up to `Y`. -/
@@ -164,25 +171,20 @@ theorem coefficient_bound (q ordinal c p N Y : PTm n)
   refine .orE (indicator_cases N) ?_ ?_
   · have z := coefficient_inactive (Γ := (indicator N ≐ zero) :: Γ) q ordinal c p N Prf.hyp0
     exact bound_congr z.eqSymm (.eqRefl B) (.eqRefl D)
-      ((GaussianReconstructionRoots.distance_zero_iff _ _ _ hD.wk).iffMp
-        (GaussianRationalDistanceOrder.distance_radius_mono_same hD.wk (zero_le B)
-          (GaussianRationalPowerDifference.distance_refl_zero qzero D hD.wk)))
-  · have hN := ((indicator_iff (Γ := (indicator N ≐ one) :: Γ) N).iffMp Prf.hyp0).andE₁
-    have bp := base_prime (Γ := (indicator N ≐ one) :: Γ) N
+      (GaussianMonicResidualRadius.zero_bounded B D hD.wk)
+  · let Δ := (indicator N ≐ one) :: Γ
+    have active : Δ ⊢[PRAAx] indicator N ≐ one := Prf.hyp0
+    have hN := ((indicator_iff N).iffMp active).andE₁
+    have bp := base_prime (Γ := Δ) N
     have live := (base_divides N hN).andE₂
     have hlog := NonprincipalHarmonicLogDyadicBound.log_sample_bounded p (base N) (binaryLength Y)
       (le_trans Common.one_le_two bp.andE₁)
       (le_trans live (le_trans hY.wk (binary_length_correct Y).andE₁))
-    have hchar := LocalEulerScheduledUnit.sample_unit_reserve (Γ := (indicator N ≐ one) :: Γ) q ordinal c N
+    have hchar := LocalEulerScheduledUnit.sample_unit_reserve (Γ := Δ) q ordinal c N
       (Common.pos_of_one_le hq.wk) ho.wk hc.wk
-    have product := bound_congr (.eqRefl _) (.eqRefl B) (Common.mul_one_right D)
+    exact bound_congr (coefficient_active q ordinal c p N active).eqSymm (.eqRefl B)
+      (Common.mul_one_right D)
       (bounded_product _ _ _ _ _ _ hD.wk (le_refl one) hchar hlog)
-    have active : (indicator N ≐ one) :: Γ ⊢[PRAAx] indicator N ≐ one := Prf.hyp0
-    have mask := GaussianCoefficientNameBounds.bounded_radius_mono_one
-      (le_congr active.eqSymm (.eqRefl one) (le_refl one))
-      (CharacterPiRadius.natural_point_bounded (indicator N))
-    exact bound_congr (.eqRefl _) (one_mul B) (.eqRefl D)
-      (bounded_product_one_left hD.wk mask product)
 
 /-- Data shared by the prime-power coefficient sum at both cutoffs. -/
 def coefficientData (q ordinal c p : PTm n) : PTm n :=
