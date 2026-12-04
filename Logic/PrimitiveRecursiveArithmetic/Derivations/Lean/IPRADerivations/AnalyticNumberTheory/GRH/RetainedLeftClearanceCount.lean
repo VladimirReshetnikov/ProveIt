@@ -74,10 +74,15 @@ private theorem column_count (J R N i : PTm n) :
     subst_entry, subst_safetyDenominator] using cell.eqTrans (congrSg
       (band_body_at (s J) (s N) (entry (s R) (s i)) (safetyDenominator (s R)) (var 0))).eqSymm
 
-private def badBody : PTm 2 := sg (oB badMatrix)
+/-- The bit indicating that at least one root excludes the given mark. -/
+def badBody : PTm 2 := sg (oB badMatrix)
+
+def badData (J R N : PTm n) : PTm n := pairT (length R) (data J R N)
+
+ipra_subst badData [subst_length, subst_data]
 
 def badCount (J R N : PTm n) : PTm n :=
-  ap2 (sumF badBody) (succ N) (pairT (length R) (data J R N))
+  ap2 (sumF badBody) (succ N) (badData J R N)
 
 private theorem bad_count_le (J R N W : PTm n)
     (perRoot : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (length R)) ⟶
@@ -188,6 +193,21 @@ private theorem clear_of_row_zero (J R N b : PTm n) (hz : Γ ⊢[PRAAx] badRow J
   exact LeanProofs.IPRA.AnalyticNumberTheory.PhiDivides.sg_zero_inv
     ((bad_at (s J) (s R) (s N) (s b) (var 0)).eqSymm.eqTrans
       ((congrInst3 badMatrix (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqSymm.eqTrans cell))
+
+theorem bad_bit_cases (J R N b : PTm n) :
+    Γ ⊢[PRAAx] (inst2 badBody b (badData J R N) ≐ zero) ⋎
+      (inst2 badBody b (badData J R N) ≐ one) := by
+  let a := inst2 badBody b (badData J R N)
+  let e : Γ ⊢[PRAAx] a ≐ sg (badRow J R N b) := bad_body_at J R N b
+  exact .orE (Common.sg_zero_or_one (badRow J R N b))
+    (.orI₁ (e.wk.eqTrans Prf.hyp0)) (.orI₂ (e.wk.eqTrans Prf.hyp0))
+
+theorem guard_of_bad_bit_zero (J R N M b : PTm n)
+    (h : Γ ⊢[PRAAx] inst2 badBody b (badData J R N) ≐ zero) :
+    Γ ⊢[PRAAx] realGuard R J (leftNumerator N M b) (meshDenominator N M) one (safetyDenominator R) := by
+  have rowZero := LeanProofs.IPRA.AnalyticNumberTheory.PhiDivides.sg_zero_inv
+    ((bad_body_at J R N b).eqSymm.eqTrans h)
+  exact common_guard_of_clear J R N M b (clear_of_row_zero J R N b rowZero)
 
 /-- The first fully clear mark on the prescribed left abscissa mesh. -/
 def findClear (J R N : PTm n) : PTm n :=
