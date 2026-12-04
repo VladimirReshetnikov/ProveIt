@@ -30,8 +30,7 @@ open RetainedKernelNumeratorPolynomial (mesh degreeCount)
 open RetainedPerronNumeratorPolynomial (numeratorBuffer subst_numeratorBuffer)
 open RetainedPerronRightNumeratorWindow (subst_mesh subst_degreeCount)
 open RetainedPerronRegularChartBuffer (physicalArgument)
-open RetainedPerronRationalWinding (chartDilation chartDenominator chartLeft)
-open RetainedPerronWindingGeometry (closingScale)
+open RetainedPerronRationalWinding (chartDenominator chartLeft subst_chartDenominator subst_chartLeft)
 open RetainedPerronClosureClearance (refined_chart_bounds)
 open RetainedPerronOuterSideGeometry (farVertex)
 open RetainedPerronOuterSideArgument (shiftedArgument shifted_argument_bounds)
@@ -80,20 +79,6 @@ private theorem grid_numerator_cap (p B N G J M H S₀ U A x j : PTm n) (left : 
   exact bounded_radius_mono_den (le_refl one) (power_positive N two hN)
     (numerator_bound_at p B N G V z left hB hN hBG hNG hz hw' order sign pay)
 
-private theorem shift_le (P : Fm PTm (n+1)) (a b : PTm n) (h : Γ ⊢[PRAAx] le a b) :
-    (P :: Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift a) (Syn.shift b) := by
-  simpa only [Fm.shift,Syn.shift,subst_le] using h.shift.wk
-
-private theorem subst_chart_left {m : ℕ} (σ : Fin n → PTm m) (M S₀ : PTm n) :
-    Syn.subst σ (chartLeft M S₀) = chartLeft (Syn.subst σ M) (Syn.subst σ S₀) := by
-  simp only [chartLeft,closingScale,PTm.subst_add,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero]
-
-private theorem subst_chart_denominator {m : ℕ} (σ : Fin n → PTm m) (M S₀ : PTm n) (left : Bool) :
-    Syn.subst σ (chartDenominator M S₀ left) =
-      chartDenominator (Syn.subst σ M) (Syn.subst σ S₀) left := by
-  cases left <;> simp only [chartDenominator,chartDilation,closingScale,Bool.false_eq_true,
-    if_false,if_true,PTm.subst_add,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero]
-
 /-- The same pointwise bound in a row formula's shifted context. -/
 private theorem shifted_grid_numerator_cap (p B N G J M H S₀ U A : PTm n) (left : Bool)
     (P : Fm PTm (n+1)) (x j : PTm (n+1))
@@ -109,26 +94,24 @@ private theorem shifted_grid_numerator_cap (p B N G J M H S₀ U A : PTm n) (lef
     let V := outerSideRadius M H
     let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
     (P :: Γ.map Fm.shift) ⊢[PRAAx] bounded (sideNumerator (Syn.shift C) (Syn.shift M) (Syn.shift S₀)
-      (Syn.shift U) (Syn.shift A) x j left) (Syn.shift (two*pw B (num 3))) one := by
+      (Syn.shift U) (Syn.shift A) x j left) (Syn.shift (two*pw B (num 3))) (Syn.shift one) := by
   let Δ := P :: Γ.map Fm.shift
   let s (q : PTm n) := Syn.shift q
   have ord : Δ ⊢[PRAAx] if left then le (s N) (s B) else le (s B) (s N) := by
-    cases left
-    · exact shift_le P B N order
-    · exact shift_le P N B order
+    cases left <;> exact (Order.shift_le order).wk
   have exactCap := grid_numerator_cap (Γ := Δ) (s p) (s B) (s N) (s G) (s J) (s M) (s H) (s S₀)
     (s U) (s A) x j left
-    (by simpa only [s,Syn.shift,PTm.subst_succ,PTm.subst_zero] using shift_le P _ _ hB)
-    (by simpa only [s,Syn.shift,PTm.subst_succ,PTm.subst_zero] using shift_le P _ _ hN)
-    (by simpa only [s,Syn.shift,subst_unit] using shift_le P _ _ hBG)
-    (by simpa only [s,Syn.shift,subst_unit] using shift_le P _ _ hNG)
-    (by simpa only [s,Syn.shift,PTm.subst_succ,PTm.subst_zero] using shift_le P _ _ hM)
-    (by simpa only [s,Syn.shift,PTm.subst_succ,PTm.subst_zero] using shift_le P _ _ hS₀)
-    (by simpa only [s,Syn.shift,PTm.subst_succ,PTm.subst_zero] using shift_le P _ _ hA)
-    (by simpa only [s,Syn.shift,PTm.subst_mul] using shift_le P _ _ hU)
+    (Order.shift_one_le hB).wk
+    (Order.shift_one_le hN).wk
+    (by simpa only [s,Syn.shift,subst_unit] using (Order.shift_le hBG).wk (ψ := P))
+    (by simpa only [s,Syn.shift,subst_unit] using (Order.shift_le hNG).wk (ψ := P))
+    (by simpa only [s,Syn.shift,PTm.subst_succ,PTm.subst_zero] using (Order.shift_le hM).wk (ψ := P))
+    (Order.shift_one_le hS₀).wk
+    (Order.shift_one_le hA).wk
+    (by simpa only [s,Syn.shift,PTm.subst_mul] using (Order.shift_le hU).wk (ψ := P))
     hj hl hr ord
     (by simpa only [s,Syn.shift,PTm.subst_add,PTm.subst_mul,PTm.subst_num,pw,subst_ap2,subst_outerSideRadius,
-      subst_unit] using shift_le P _ _ pay)
+      subst_unit] using (Order.shift_le pay).wk (ψ := P))
   simpa only [s,Δ,Syn.shift,subst_numeratorBuffer,subst_mesh,subst_degreeCount,subst_outerSideRadius,
     PTm.subst_add,PTm.subst_mul,PTm.subst_num,PTm.subst_succ,PTm.subst_zero,pw,subst_ap2] using exactCap
 
@@ -164,9 +147,9 @@ theorem closure_numerator_caps (p B N G J M H S₀ U A : PTm n) (left : Bool)
   let s (u : PTm n) := Syn.shift u
   let i : PTm (n+1) := var 0
   have sL : s L = s A*chartLeft (s M) (s S₀) := by
-    simp only [s,L,Syn.shift,PTm.subst_mul,subst_chart_left]
+    simp only [s,L,Syn.shift,PTm.subst_mul,subst_chartLeft]
   have sS : s S = s A*chartDenominator (s M) (s S₀) left := by
-    simp only [s,S,Syn.shift,PTm.subst_mul,subst_chart_denominator]
+    simp only [s,S,Syn.shift,PTm.subst_mul,subst_chartDenominator]
   have sW : s W = rowCount (s S) (s L) := subst_rowCount _ _ _
   have sQ : s Q = s A*s U := by simp only [s,Q,Syn.shift,PTm.subst_mul]
   have s2Q : s (two*Q) = two*(s A*s U) := by
@@ -175,8 +158,8 @@ theorem closure_numerator_caps (p B N G J M H S₀ U A : PTm n) (left : Bool)
   have far := far_vertex_in_range M S₀ A left width
   have shiftedWidth (P : Fm PTm (n+1)) : (P :: Γ.map Fm.shift) ⊢[PRAAx] le (s L) (two*(s S)) := by
     rw [sL, sS]
-    simpa only [s,Syn.shift,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero,subst_chart_left,
-      subst_chart_denominator] using shift_le P _ _ width
+    simpa only [s,Syn.shift,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero,subst_chartLeft,
+      subst_chartDenominator] using (Order.shift_le width).wk (ψ := P)
   have horiz (top : Bool) : Γ ⊢[PRAAx] horizontalNumeratorCap C M S₀ U A K left top := by
     let j := if top then zero+two*Q else zero
     refine .allI (.impI ?_)
@@ -217,11 +200,11 @@ theorem closure_numerator_caps (p B N G J M H S₀ U A : PTm n) (left : Bool)
       exact le_of_lt h0
     have hlo : Δ ⊢[PRAAx] le (s A*chartLeft (s M) (s S₀)) (s X) := by
       rw [← sL]
-      exact shift_le P _ _ far.andE₁
+      exact (Order.shift_le far.andE₁).wk
     have hhi : Δ ⊢[PRAAx] le (s X) (two*(s A*chartDenominator (s M) (s S₀) left)) := by
       have rwS : s (two*S) = two*(s S) := by simp only [s,Syn.shift,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero]
       rw [← sS, ← rwS]
-      exact shift_le P _ _ far.andE₂
+      exact (Order.shift_le far.andE₂).wk
     exact shifted_grid_numerator_cap p B N G J M H S₀ U A left P (s X) i
       hB hN hBG hNG hM hS₀ hA hU ordinate hlo hhi order pay
   exact .andI (horiz false) (.andI (horiz true) vert)

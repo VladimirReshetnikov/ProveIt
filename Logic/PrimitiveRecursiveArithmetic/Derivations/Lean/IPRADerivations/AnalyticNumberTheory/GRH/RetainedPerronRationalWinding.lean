@@ -37,6 +37,14 @@ def chartDenominator (M S₀ : PTm n) (left : Bool) : PTm n := S₀*chartDilatio
 /-- Both affine positive charts have the same left grid numerator. -/
 def chartLeft (M S₀ : PTm n) : PTm n := S₀*closingScale M
 
+ipra_subst chartLeft [closingScale]
+
+theorem subst_chartDenominator {m : ℕ} (σ : Fin n → PTm m) (M S₀ : PTm n) (left : Bool) :
+    Syn.subst σ (chartDenominator M S₀ left) =
+      chartDenominator (Syn.subst σ M) (Syn.subst σ S₀) left := by
+  cases left <;> simp only [chartDenominator,chartDilation,closingScale,Bool.false_eq_true,
+    if_false,if_true,PTm.subst_add,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero]
+
 def chartPoleNumerator (M S₀ : PTm n) (left atZero : Bool) : PTm n :=
   S₀*(if left then poleNumerator M atZero else if atZero then M else pred M)
 

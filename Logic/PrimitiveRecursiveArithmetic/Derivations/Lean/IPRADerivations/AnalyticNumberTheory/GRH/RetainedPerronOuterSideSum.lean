@@ -22,7 +22,7 @@ open GaussianRationalRiemannRefinement (termsDistance constantBody constant_entr
 open GaussianNamedDifference (difference_distance)
 open RetainedRectangleSubdivision (segment segmentBody segmentData segment_at subst_segmentData)
 open RetainedHorizontalContourGeometry (rowCount)
-open RetainedPerronRationalWinding (chartDilation chartDenominator chartLeft)
+open RetainedPerronRationalWinding (chartDenominator chartLeft subst_chartDenominator subst_chartLeft)
 open RetainedPerronWindingGeometry (closingScale)
 open RetainedPerronClosureFold (rowF closureData subst_closureData)
 open RetainedPerronOuterSideGeometry (farVertex farAbscissa far_abscissa_positive)
@@ -54,10 +54,6 @@ private theorem segment_bound (f : PR 3) (a b d m B D : PTm n)
     distance_congr (segment_at (Γ := Δ) f (s a) (s b) (s d) i).eqSymm
       (.eqRefl _) (.eqRefl _) (.eqRefl _) cells
 
-private theorem shift_le (p : Fm PTm (n+1)) (a b : PTm n) (h : Γ ⊢[PRAAx] le a b) :
-    (p :: Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift a) (Syn.shift b) := by
-  simpa only [Fm.shift,Syn.shift,subst_le] using h.shift.wk
-
 /-- A cap for the actual common numerator at each horizontal boundary
 cell, including its original selected rational height. -/
 def horizontalNumeratorCapWithDenominator (C M S₀ U A B N : PTm n) (left top : Bool) : Fm PTm n :=
@@ -88,8 +84,8 @@ theorem subst_far_vertex {m : ℕ} (σ : Fin n → PTm m) (M S₀ A : PTm n) (le
     Syn.subst σ (farVertex M S₀ A left) =
       farVertex (Syn.subst σ M) (Syn.subst σ S₀) (Syn.subst σ A) left := by
   cases left <;>
-    simp only [farVertex,chartDenominator,chartDilation,chartLeft,closingScale,Bool.false_eq_true,if_true,if_false,
-      RetainedHorizontalContourGeometry.subst_rowCount,PTm.subst_add,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero]
+    simp only [farVertex,Bool.false_eq_true,if_true,if_false,subst_chartDenominator,subst_chartLeft,
+      RetainedHorizontalContourGeometry.subst_rowCount,PTm.subst_add,PTm.subst_mul]
 
 private theorem horizontal_segment_bound (C J M S₀ U A B N : PTm n) (left top : Bool)
     (hM : Γ ⊢[PRAAx] le two M) (hS₀ : Γ ⊢[PRAAx] le one S₀)
@@ -122,16 +118,15 @@ private theorem horizontal_segment_bound (C J M S₀ U A B N : PTm n) (left top 
       cases top <;> simp only [s,j,V,Syn.shift,Bool.false_eq_true,if_false,if_true,PTm.subst_mul,
         PTm.subst_add,PTm.subst_succ,PTm.subst_zero]
     have sQ : s Q = s A*chartDenominator (s M) (s S₀) left := by
-      cases left <;> simp only [s,Q,Syn.shift,chartDenominator,chartDilation,closingScale,Bool.false_eq_true,
-        if_true,if_false,PTm.subst_mul,PTm.subst_add,PTm.subst_succ,PTm.subst_zero]
+      simp only [s,Q,Syn.shift,PTm.subst_mul,subst_chartDenominator]
     have sV : s V = s A*s U := by simp only [s,V,Syn.shift,PTm.subst_mul]
     have num : Δ ⊢[PRAAx] bounded (sideNumerator (s C) (s M) (s S₀) (s U) (s A) (s L+i) (s j) left) (s B) (s N) :=
       .impE numBound.allOpen.wk Prf.hyp0
     have h := horizontal_cell_bound_with_denominator (Γ := Δ) (s C) (s J) (s M) (s S₀) (s U) (s A) (s L+i) (s B) (s N) left top
-      (by simpa only [s,Syn.shift,PTm.subst_succ,PTm.subst_zero] using shift_le p _ _ hM)
-      (by simpa only [s,Syn.shift,PTm.subst_succ,PTm.subst_zero] using shift_le p _ _ hS₀)
-      (by simpa only [s,Syn.shift,PTm.subst_succ,PTm.subst_zero] using shift_le p _ _ hU)
-      (by simpa only [s,Syn.shift,PTm.subst_succ,PTm.subst_zero] using shift_le p _ _ hA)
+      (by simpa only [s,Syn.shift,PTm.subst_succ,PTm.subst_zero] using (Order.shift_le hM).wk (ψ := p))
+      (Order.shift_one_le hS₀).wk
+      (Order.shift_one_le hU).wk
+      (Order.shift_one_le hA).wk
       (Order.shift_one_le hN).wk (by simpa only [sj] using num)
     have sd : s d = closureData (s C) (s M) (s Q) (s V) := subst_closureData _ _ _ _ _
     have sBP : s (B*P) = s B*(s A*s S₀) := by simp only [s,P,Syn.shift,PTm.subst_mul]
@@ -176,8 +171,7 @@ private theorem vertical_segment_bound (C J M S₀ U A B N : PTm n) (left : Bool
     let Δ := p :: Γ.map Fm.shift
     have sx : s x = farVertex (s M) (s S₀) (s A) left := subst_far_vertex _ _ _ _ _
     have sQ : s Q = s A*chartDenominator (s M) (s S₀) left := by
-      cases left <;> simp only [s,Q,Syn.shift,chartDenominator,chartDilation,closingScale,Bool.false_eq_true,
-        if_true,if_false,PTm.subst_mul,PTm.subst_add,PTm.subst_succ,PTm.subst_zero]
+      simp only [s,Q,Syn.shift,PTm.subst_mul,subst_chartDenominator]
     have sV : s V = s A*s U := by simp only [s,V,Syn.shift,PTm.subst_mul]
     have sE : s E = s M*farAbscissa (s M) left false := by
       cases left <;> simp only [s,E,Syn.shift,farAbscissa,Bool.false_eq_true,if_true,if_false,
@@ -185,9 +179,9 @@ private theorem vertical_segment_bound (C J M S₀ U A B N : PTm n) (left : Bool
     have num : Δ ⊢[PRAAx] bounded (sideNumerator (s C) (s M) (s S₀) (s U) (s A) (s x) i left) (s B) (s N) :=
       .impE numBound.allOpen.wk Prf.hyp0
     have h := vertical_cell_bound_with_denominator (Γ := Δ) (s C) (s J) (s M) (s S₀) (s U) (s A) i (s B) (s N) left
-      (by simpa only [s,Syn.shift,PTm.subst_succ,PTm.subst_zero] using shift_le p _ _ hM)
-      (by simpa only [s,Syn.shift,PTm.subst_succ,PTm.subst_zero] using shift_le p _ _ hS₀)
-      (by simpa only [s,Syn.shift,PTm.subst_succ,PTm.subst_zero] using shift_le p _ _ hA)
+      (by simpa only [s,Syn.shift,PTm.subst_succ,PTm.subst_zero] using (Order.shift_le hM).wk (ψ := p))
+      (Order.shift_one_le hS₀).wk
+      (Order.shift_one_le hA).wk
       (Order.shift_one_le hN).wk (by simpa only [sx] using num)
     have sd : s d = closureData (s C) (s M) (s Q) (s V) := subst_closureData _ _ _ _ _
     have sc : s ((P*E)*N) = ((s A*s S₀)*(s M*farAbscissa (s M) left false))*s N := by
