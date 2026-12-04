@@ -24,7 +24,7 @@ open RetainedUniformRootPhaseCaps (capOfRoots)
 open RetainedScheduledOccurrenceContour (kernelPrecision meshFactor scaleFactor sampleClock scale_factor_positive
   scheduled_column_of_crossed_clearance)
 open RetainedContourOccurrenceReserve (reserve)
-open RetainedContourGuardScaling (refined_guards refined_side_guards)
+open RetainedContourGuardScaling (refined_right_guard refined_side_guards)
 open RetainedContourStrictCrossing (strict_crossing_of_right_ne right_ne_of_clearance)
 open RetainedHorizontalContourClearance (heightGuard rootGapDenominator)
 open RetainedVerticalContourClearance (realGuard real_guard_at realGapNumerator)
@@ -163,9 +163,18 @@ theorem scheduled_occurrences (y h B E H J S L U R z V : PTm n)
     let K := sampleClock C p B H J y h V R S
     Γ ⊢[PRAAx] occurrenceTolerance K y h J S L U A H R (ap2 fullTurnName (clock C V) z) two V := by
   intro C p A K
-  have gs := refined_guards A R J S L U one E hb ht hr hl
+  have right := refined_right_guard A R J S one E hr
   exact scheduled_occurrences_of_crossed_clearance y h B E H J S L U R z V hy hh hB hS hL hlo hU hE hV
-    can hb ht hl (crossed_clearance_of_real_guard R J S L U (A*S) E gs.andE₂.andE₂.andE₁)
+    can hb ht hl (crossed_clearance_of_real_guard R J S L U (A*S) E right)
+
+private theorem selected_roots_canonical (q J k O : PTm n)
+    (hs : Γ ⊢[PRAAx] status (sndT O) q (fstT O) J k ≐ one) :
+    Γ ⊢[PRAAx] canonicalCoefficients (roots (sndT O) q (fstT O) J k) := by
+  let S := source (sndT O) q (fstT O) J (succ k)
+  let B := horizon q J (succ k)
+  let t := splitStage q J k
+  exact GaussianTaylorSplitCore.returned_roots_canonical S B t
+    ((GaussianTaylorSplitCore.returned_status S B t).eqSymm.eqTrans hs)
 
 /-- For a successful retained split and the four coarse rational gap
 certificates, the original sampled residual is within 1/D of zero
@@ -192,22 +201,17 @@ theorem scheduled_residual (y h q ordinal J k H S L U E D z : PTm n)
     (Γ ⊢[PRAAx] realGuard R J L S one E) →
     (Γ ⊢[PRAAx] distanceBounded (value (clock C V+num 3) K y h q ordinal J k H (A*S) (A*L) (A*U)) qzero one D) := by
   intro O R B C V p A K hb ht hr hl
-  let S₁ := source (sndT O) q (fstT O) J (succ k)
-  let B₁ := horizon q J (succ k)
-  let τ := splitStage q J k
-  have htag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status S₁ B₁ ≐ one :=
-    (GaussianTaylorSplitCore.returned_status S₁ B₁ τ).eqSymm.eqTrans hs
-  have can : Γ ⊢[PRAAx] canonicalCoefficients R := GaussianTaylorSplitCore.returned_roots_canonical S₁ B₁ τ htag
+  have can : Γ ⊢[PRAAx] canonicalCoefficients R := selected_roots_canonical q J k O hs
   have hB : Γ ⊢[PRAAx] le (y+h) (unit B) := (binary_length_correct _).andE₁
   have hV : Γ ⊢[PRAAx] le one V := Common.one_le_succ _
   have hA : Γ ⊢[PRAAx] le one A := scale_factor_positive C p B H J y h V R
   have hs' := positive_product _ _ hA hS
   have hu' : Γ ⊢[PRAAx] le (A*U) ((A*S)*H) :=
     le_congr (.eqRefl _) (mul_assoc A S H).eqSymm (mul_le_mul_left A hU)
-  have g := refined_guards A R J S L U one E hb ht hr hl
+  have sides := refined_side_guards A R J S L U one E hb ht hl
   have roots := scheduled_occurrences y h B E H J S L U R z V hy hh hB hS hL hlo hU hE hV can hb ht hr hl
   have e := original_residual_of_occurrences (clock C V) z K y h q ordinal J k H S L U A one E two V
-    hq ho hs' hJ hk hu' hA (le_refl one) hE hV hs g.andE₁ g.andE₂.andE₁ g.andE₂.andE₂.andE₂ roots
+    hq ho hs' hJ hk hu' hA (le_refl one) hE hV hs sides.andE₁ sides.andE₂.andE₁ sides.andE₂.andE₂ roots
   exact distance_radius_mono _ qzero _ V one D hV hD
     (le_congr (.eqRefl _) (one_mul V).eqSymm (le_succ_self _)) e
 
@@ -313,12 +317,7 @@ theorem scheduled_residual_of_three_guards (y h q ordinal J k H S L U E D z : PT
     (Γ ⊢[PRAAx] realGuard R J L S one E) →
     (Γ ⊢[PRAAx] distanceBounded (value (clock C V+num 3) K y h q ordinal J k H (A*S) (A*L) (A*U)) qzero one D) := by
   intro O R B C V W p A K hb ht hl
-  let S₁ := source (sndT O) q (fstT O) J (succ k)
-  let B₁ := horizon q J (succ k)
-  let τ := splitStage q J k
-  have htag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status S₁ B₁ ≐ one :=
-    (GaussianTaylorSplitCore.returned_status S₁ B₁ τ).eqSymm.eqTrans hs
-  have can : Γ ⊢[PRAAx] canonicalCoefficients R := GaussianTaylorSplitCore.returned_roots_canonical S₁ B₁ τ htag
+  have can : Γ ⊢[PRAAx] canonicalCoefficients R := selected_roots_canonical q J k O hs
   have hB : Γ ⊢[PRAAx] le (y+h) (unit B) := (binary_length_correct _).andE₁
   have hV : Γ ⊢[PRAAx] le one V := Common.one_le_succ _
   have hA : Γ ⊢[PRAAx] le one A := scale_factor_positive C p B H J y h V R

@@ -120,6 +120,12 @@ theorem refined_side_guards (F R J S L U G E : PTm n)
   have t := height_guard_scale_to F R S U zero (F*U) zero G E (.eqRefl _) e.eqSymm ht
   exact .andI b (.andI t (real_guard_scale F R J L S G E hl))
 
+/-- Scale the right-side clearance while preserving its literal coordinate. -/
+theorem refined_right_guard (F R J S G E : PTm n)
+    (hr : Γ ⊢[PRAAx] realGuard R J (two*S) S G E) :
+    Γ ⊢[PRAAx] realGuard R J (two*(F*S)) (F*S) G E :=
+  real_guard_scale_to F R J (two*S) (two*(F*S)) S G E (swap_factors two F S) hr
+
 /-- The signed coordinate conventions of all original sides are
 preserved when scaling the contour by one common positive factor. -/
 theorem refined_guards (F R J S L U G E : PTm n)
@@ -130,7 +136,7 @@ theorem refined_guards (F R J S L U G E : PTm n)
     Γ ⊢[PRAAx] heightGuard R (F*S) zero (F*U) G E ⋏
       (heightGuard R (F*S) (F*U) zero G E ⋏
         (realGuard R J (two*(F*S)) (F*S) G E ⋏ realGuard R J (F*L) (F*S) G E)) := by
-  have r := real_guard_scale_to F R J (two*S) (two*(F*S)) S G E (swap_factors two F S) hr
+  have r := refined_right_guard F R J S G E hr
   have sides := refined_side_guards F R J S L U G E hb ht hl
   exact .andI sides.andE₁ (.andI sides.andE₂.andE₁ (.andI r sides.andE₂.andE₂))
 
