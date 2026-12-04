@@ -14,7 +14,7 @@ open GaussianCoefficientNameBounds (unit bounded_radius_mono_one)
 open GaussianRationalDistanceOrder (distance_congr norm_from_distance_same)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalRoundedPower (distance_mul_left_one)
-open PrincipalMeanFreeDyadicBound (aligned_tail)
+open PrincipalMeanFreeDyadicBound (aligned_tail_unit)
 open PrincipalMeanFreePrefix (baseRegularized regularizingFactor regularized_split)
 open PrincipalRawInitialCap (prefix_cap)
 open PrincipalTaylorCommonClock (add_distances)
@@ -22,6 +22,43 @@ open PrincipalTaylorPoleCorrection (mean_bounded)
 open PrincipalTaylorSharedObservation (rawCorrected)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- Combine the exact centered and pole tails at a complete initial block. -/
+theorem regularized_cap_of_centered (M V q K p a b tpos tneg den A z C D E : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hV : Γ ⊢[PRAAx] le one V)
+    (hp0 : Γ ⊢[PRAAx] le one p) (hd : Γ ⊢[PRAAx] le one den)
+    (hC : Γ ⊢[PRAAx] bounded (regularizingFactor A z) C one)
+    (hTail : Γ ⊢[PRAAx] distanceBounded
+      (PrincipalMeanFreePrefix.centeredHead (q*M) q K p a b tpos tneg den)
+      (PrincipalMeanFreePrefix.centeredHead (q*V) q K p a b tpos tneg den) D one)
+    (hBase : Γ ⊢[PRAAx] distanceBounded (baseRegularized (q*M) K p a b tpos tneg den A z)
+      (baseRegularized (q*V) K p a b tpos tneg den A z) E one) :
+    Γ ⊢[PRAAx] bounded (rawCorrected (q*M) q K p a b tpos tneg den A z)
+      (C*D+E+two*(q*V)*(C+one)) one := by
+  have hq' := Common.pos_of_one_le hq
+  have hdist : Γ ⊢[PRAAx] distanceBounded (rawCorrected (q*M) q K p a b tpos tneg den A z)
+      (rawCorrected (q*V) q K p a b tpos tneg den A z) (C*D+E) one :=
+    distance_congr (regularized_split q (q*M) K p a b tpos tneg den A z hq').eqSymm
+    (regularized_split q (q*V) K p a b tpos tneg den A z hq').eqSymm
+    (by ipra_ring) (.eqRefl _) (add_distances (le_refl one)
+      (distance_mul_left_one (le_refl one) hC hTail)
+      (distance_mul_left_one (le_refl one) (mean_bounded q hq) hBase))
+  exact norm_from_distance_same (le_refl one) hdist
+    (prefix_cap (q*V) q K p a b tpos tneg den A z C hq (Common.one_le_mul _ _ hq hV) hp0 hd hC)
+
+theorem regularized_cap_unit (M V q K p a b tpos tneg den A z C R d E : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hV : Γ ⊢[PRAAx] le one V) (hVM : Γ ⊢[PRAAx] le V M)
+    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a)) (hd : Γ ⊢[PRAAx] le one den)
+    (hd' : Γ ⊢[PRAAx] le one d) (hp0 : Γ ⊢[PRAAx] le one p)
+    (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
+    (hRs : Γ ⊢[PRAAx] le R (q*V)) (hp : Γ ⊢[PRAAx] le (q*M) (unit p))
+    (hC : Γ ⊢[PRAAx] bounded (regularizingFactor A z) C one)
+    (hBase : Γ ⊢[PRAAx] distanceBounded (baseRegularized (q*M) K p a b tpos tneg den A z)
+        (baseRegularized (q*V) K p a b tpos tneg den A z) E one) :
+    Γ ⊢[PRAAx] bounded (rawCorrected (q*M) q K p a b tpos tneg den A z)
+      (C*(d*(q*(num 3*R+num 5)))+E+two*(q*V)*(C+one)) one := by
+  exact regularized_cap_of_centered M V q K p a b tpos tneg den A z C _ E hq hV hp0 hd hC
+    (aligned_tail_unit M V q K p a b tpos tneg den R d hq hV hVM hb hab hd hd' hR hRs hp) hBase
 
 theorem regularized_cap (M V q K p a b tpos tneg den A z C R d E : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hV : Γ ⊢[PRAAx] le one V) (hVM : Γ ⊢[PRAAx] le V M)
@@ -34,17 +71,9 @@ theorem regularized_cap (M V q K p a b tpos tneg den A z C R d E : PTm n)
         (baseRegularized (q*V) K p a b tpos tneg den A z) E one) :
     Γ ⊢[PRAAx] bounded (rawCorrected (q*M) q K p a b tpos tneg den A z)
       (C*(d*(q*(num 9*R+num 5)))+E+two*(q*V)*(C+one)) one := by
-  have hTail := aligned_tail M V q K p a b tpos tneg den R d hq hV hVM hb hab hd hd' hR hRs hp
-  have hq' := Common.pos_of_one_le hq
-  have hdist : Γ ⊢[PRAAx] distanceBounded (rawCorrected (q*M) q K p a b tpos tneg den A z)
-      (rawCorrected (q*V) q K p a b tpos tneg den A z) (C*(d*(q*(num 9*R+num 5)))+E) one :=
-    distance_congr (regularized_split q (q*M) K p a b tpos tneg den A z hq').eqSymm
-    (regularized_split q (q*V) K p a b tpos tneg den A z hq').eqSymm
-    (by ipra_ring) (.eqRefl _) (add_distances (le_refl one)
-      (distance_mul_left_one (le_refl one) hC hTail)
-      (distance_mul_left_one (le_refl one) (mean_bounded q hq) hBase))
-  exact norm_from_distance_same (le_refl one) hdist
-    (prefix_cap (q*V) q K p a b tpos tneg den A z C hq (Common.one_le_mul _ _ hq hV) hp0 hd hC)
+  exact bounded_radius_mono_one (le_of_eq_add (d := C*(num 6*d*q*R)) (by ipra_ring))
+    (regularized_cap_unit M V q K p a b tpos tneg den A z C R d E hq hV hVM hb hab hd hd' hp0 hR hRs hp hC hBase)
+
 
 theorem report_budget (B q V C R E : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hV : Γ ⊢[PRAAx] le (q*V) (num 11*B))

@@ -12,9 +12,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalMeanFreePrefix
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt' gcd_rem)
 open GaussianRationalHorner (qzero qadd qmul qmul_canonical ofGaussian_canonical)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qmul_zero_right qzero_canonical)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qmul_zero_right qmul_zero_left qzero_canonical)
 open GaussianRationalMetric (qsub)
 open GaussianRationalLinearProduct (add_sub_right)
 open GaussianReciprocalHorner (qmul_associative qadd_commutative qadd_zero_right)
@@ -26,7 +27,7 @@ open ComplexQuarticAbel (phaseBody)
 open ComplexQuarticShellTail (phase_at)
 open ComplexQuarticVariation (weightedPhase)
 open PrincipalTaylorCommonHead (unitSample unitTable unit_table_at)
-open PrincipalMeanFreeTable (centeredTable centered_entry subst_centeredTable)
+open PrincipalMeanFreeTable (centeredTable centered_entry subst_centeredTable centered_cycle_zero)
 open PrincipalTaylorPoleCorrection (mean boundaryValue)
 open PrincipalTaylorCommonRowError (rawHead)
 open PrincipalTaylorSharedObservation (rawCorrected)
@@ -42,6 +43,39 @@ def centeredHead (H q K p a b tpos tneg den : PTm n) : PTm n :=
 
 ipra_subst plainHead [ComplexQuarticEvaluator.subst_data]
 ipra_subst centeredHead [subst_tableData,subst_centeredTable]
+
+/-- Modulus one has no mean-free part in the actual centered prefix. -/
+theorem centered_modulus_one (H K p a b tpos tneg den : PTm n) :
+    Γ ⊢[PRAAx] centeredHead H one K p a b tpos tneg den ≐ qzero := by
+  let f := CorrectedCharacterWeightedTail.body
+  let g := GaussianRationalRiemannRefinement.constantBody
+  let T : PTm n := centeredTable one
+  let x := tableData T one K p a b tpos tneg den
+  have rows : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual f g H x qzero := by
+    refine .allI (.impI ?_)
+    let s (v : PTm n) := Syn.shift v
+    let i : PTm (n+1) := var 0
+    let Δ := lt i (s H) :: Γ.map Fm.shift
+    let V : PTm (n+1) := centeredTable one
+    have first : Δ ⊢[PRAAx] entry V zero ≐
+        qsub (unitSample one zero) (mean one) := centered_entry one zero (zero_lt_succ zero)
+    have can := GaussianRationalHorner.canonical_congr first
+      (GaussianRationalMetric.qsub_canonical _ _)
+    have singleton := GaussianRationalFiniteSum.sum_singleton CharacterMeanZeroTable.rowBody V
+      (by simpa only [CharacterMeanZeroTable.row_body_at] using
+        (Prf.eqRefl (entry V zero) : Δ ⊢[PRAAx] entry V zero ≐ entry V zero)) can
+    have zeroEntry := singleton.eqSymm.eqTrans (centered_cycle_zero (Γ := Δ) one (le_refl one))
+    have remEq := LeanProofs.IPRA.AnalyticNumberTheory.Euler.rem_one (Γ := Δ) (succ i)
+    have row := (body_at (Γ := Δ) V one (s K) (s p) (s a) (s b) (s tpos) (s tneg) (s den) i).eqTrans
+      ((qmul_congr
+        ((LeanProofs.IPRA.Foundations.SequenceComposition.entry_congr (.eqRefl V) remEq).eqTrans zeroEntry) (.eqRefl _)).eqTrans
+        (qmul_zero_left _))
+    simpa only [f,g,x,T,V,s,i,Δ,one,Syn.shift,subst_tableData,subst_centeredTable,
+      GaussianRationalHorner.subst_qzero,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,
+      GaussianRationalRiemannRefinement.constant_entry] using row
+  exact (GaussianRationalFiniteSum.sum_congr_bounded f g H x qzero rows).eqTrans
+    ((GaussianRationalRiemannRefinement.constant_sum qzero H).eqTrans
+      ((GaussianRationalNaturalScale.natScale_as_product H qzero).eqTrans (qmul_zero_right _)))
 
 private theorem centered_row (q K p a b tpos tneg den i : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
