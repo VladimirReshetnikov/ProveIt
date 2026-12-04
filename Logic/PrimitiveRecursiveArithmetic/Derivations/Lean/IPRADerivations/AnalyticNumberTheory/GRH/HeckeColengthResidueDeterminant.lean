@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthResidueSums
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthResidueZeroFold
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthResidueUnitFold
 import IPRADerivations.AnalyticNumberTheory.GRH.RuntimeDeterminantSignReading
 
 /-!
@@ -27,9 +28,10 @@ open StandardArithmetic (eval_eq_single eval_zero eval_monus)
 open StandardGaussianFiniteFolds (eval_numeral)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry)
 open HeckeColengthResidueAlgebra
-  (productFold subst_productFold product_fold_reads_prod readResidueVector read_residue_vector_of_value_eq)
+  (productFold subst_productFold productVector product_fold_reads_prod readResidueVector read_residue_vector_of_value_eq)
 open TerminalJetResidueProducts (zeroCoordinates zero_coordinates_congr zero_coordinates_at)
 open HeckeColengthResidueZeroFold (product_fold_zero_at)
+open HeckeColengthResidueUnitFold (product_fold_single_factor)
 open HeckeColengthResidueSums
   (weightedVector subst_weightedVector weighted_vector_at weighted_vector_reads_sum weightedCoordinate
     weighted_coordinate_single)
@@ -79,6 +81,23 @@ theorem product_term_zero_at (q T D U A m s i : PTm k) (hi : Γ ⊢[PRAAx] lt i 
     Γ ⊢[PRAAx] zeroCoordinates (productTerm q T D U A m s) D :=
   product_fold_zero_at factorBody q T D U m i (factorData A m (wordCode m s)) hi
     (zero_coordinates_congr D (factor_body_at A m (wordCode m s) i).eqSymm h)
+
+/-- A retained product with one distinguished factor reduces to that
+factor under the actual residue multiplication step equations. -/
+theorem product_term_single_factor (q T D U V A m s p : PTm k) (hp : Γ ⊢[PRAAx] lt p m)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift m) ⟶
+      cell (Syn.shift A) (digit (Syn.shift m) (wordCode (Syn.shift m) (Syn.shift s)) (var 0)) (var 0) ≐
+        sel (eqb (var 0) (Syn.shift p)) (Syn.shift V) (Syn.shift U)))
+    (hUU : Γ ⊢[PRAAx] productVector q T D U U ≐ U)
+    (hUV : Γ ⊢[PRAAx] productVector q T D U V ≐ V)
+    (hVU : Γ ⊢[PRAAx] productVector q T D V U ≐ V) :
+    Γ ⊢[PRAAx] productTerm q T D U A m s ≐ V := by
+  refine product_fold_single_factor factorBody q T D U V m p (factorData A m (wordCode m s)) hp ?_ hUU hUV hVU
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
+  have eq := (factor_body_at (Γ := Δ) (Syn.shift A) (Syn.shift m)
+    (wordCode (Syn.shift m) (Syn.shift s)) (var 0)).eqTrans (h.allOpen.wk.impE Prf.hyp0)
+  simpa only [Δ, Syn.shift, subst_factorData, subst_wordCode] using eq
 
 private def productBody : PTm 2 :=
   productTerm (fstT (fstT (var 1))) (sndT (fstT (var 1)))
