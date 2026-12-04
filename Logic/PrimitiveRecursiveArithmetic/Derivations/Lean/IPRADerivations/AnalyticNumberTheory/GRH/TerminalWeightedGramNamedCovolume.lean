@@ -1,4 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.TerminalWeightedGramExponentialCap
+import IPRADerivations.AnalyticNumberTheory.GRH.TerminalRowGramHadamard
+import IPRADerivations.Analysis.Exponential.IntegerPowers.GaussianBoundedIntegerExponentialSample
+import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianSignedNameExponentialOrder
+import IPRADerivations.Analysis.Names.Rates.Order.GaussianNamedRealOrderTransport
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentedUpper
 
 /-!
@@ -17,7 +20,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalWeightedGramNamedCovo
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open TerminalWeightedGramExponentialCap (singleData volumeData capAt subst_singleData subst_volumeData)
 open TerminalRowWeightedGram (weightedGram subst_weightedGram)
 open TerminalRowGramDiagonal (diagonalValue subst_diagonalValue normBody)
 open TerminalRowGramHadamard (weighted_gram_hadamard)
@@ -27,7 +29,7 @@ open GaussianNamedPositiveExponentialOrder (realOrder subst_realOrder real_order
 open GaussianSignedNameExponentialOrder (realSamples real_sample_at)
 open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianRadiusExponentialName (input)
-open GaussianBoundedIntegerExponentialStages (expF point majorant)
+open GaussianBoundedIntegerExponentialStages (expF expData subst_expData point majorant)
 open GaussianBoundedIntegerExponentialSample (prefix_error point_bound sampleBudget stage_input)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_den)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
@@ -42,6 +44,19 @@ open GaussianRationalHorner (qadd positive_product)
 open GaussianNamedRealOrderTransport (upperSlack precision remove_upper_slack)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- The data of the exponential of one copy of the original logarithmic cap. -/
+def singleData (N R y : PTm n) : PTm n := expData (succ N) one R y
+
+/-- The actual exponential of the original logarithmic cap multiplied by the column count. -/
+def volumeData (N R y : PTm n) : PTm n := expData (succ N) N R y
+
+/-- The rational real component at an original unit-exponential observation. -/
+def capAt (f : PR 2) (p N R y : PTm n) : PTm n := fstT (ap2 (expF f) p (singleData N R y))
+
+ipra_subst singleData [subst_expData, PTm.subst_succ, PTm.subst_zero]
+ipra_subst volumeData [subst_expData, PTm.subst_succ]
+ipra_subst capAt [subst_fstT, subst_ap2, subst_singleData]
 
 def namedColumnCaps (f : PR 2) (w : PTm 2) (A b N x R y : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift N) ⟶ realOrder constantF (expF f)
@@ -73,6 +88,12 @@ private theorem add_fraction_upper (a b A B : PTm n) (hB : Γ ⊢[PRAAx] le one 
     ZT.toZ_mul, ZT.toZ_ofNat, PolynomialBisection.slack, IPRA.Q.mk_mul, map_mul] at e ⊢
   linear_combination e
 
+/-- Every observation of a constant named diagonal reads the exact rational norm. -/
+theorem diagonal_constant_at (w : PTm 2) (p A b x i : PTm n) :
+    Γ ⊢[PRAAx] fstT (ap2 constantF p (embed (diagonalValue w A b x i))) ≐ diagonalValue w A b x i :=
+  (congrFst (constant_at p _)).eqTrans ((fst_pair _ _).eqTrans (RationalNormalForm.normalize_fixed_point _
+    (RationalFiniteSum.sum_well_formed (normBody w) b (pairT A (pairT x (pairT i i))))))
+
 private theorem raised_caps (f : PR 2) (w : PTm 2) (t A b N x R y : PTm n)
     (hc : Γ ⊢[PRAAx] namedColumnCaps f w A b N x R y) :
     Γ ⊢[PRAAx] columnCaps w A b N x (raisedCap f t N R y) := by
@@ -86,9 +107,7 @@ private theorem raised_caps (f : PR 2) (w : PTm 2) (t A b N x R y : PTm n)
     ipra_simpa_inst [namedColumnCaps, d, Fm.subst_imp, subst_lt, subst_realOrder, RationalGaussianEmbedding.subst_embed,
       subst_diagonalValue, subst_singleData] using c'.allE (var 0)
   have cmp := real_order_at _ _ _ _ (sh t) (sh t) (inst.impE Prf.hyp0)
-  have first := (congrFst (constant_at (Γ := Δ) (sh t) (embed d))).eqTrans
-    ((fst_pair _ _).eqTrans (RationalNormalForm.normalize_fixed_point _
-      (RationalFiniteSum.sum_well_formed (normBody w) (sh b) (pairT (sh A) (pairT (sh x) (pairT (var 0) (var 0)))))))
+  have first := diagonal_constant_at (Γ := Δ) w (sh t) (sh A) (sh b) (sh x) (var 0)
   have cmp' := upper_two_errors_same (unit_positive (sh t))
     (upper_congr first (.eqRefl _) (.eqRefl _) (.eqRefl _) cmp)
   have raised := add_fraction_upper _ _ _ _ (unit_positive (sh t)) cmp'

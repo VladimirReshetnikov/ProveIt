@@ -1,60 +1,35 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.TerminalRowGramHadamardReal
-import IPRADerivations.Analysis.Exponential.Names.Identities.GaussianNamedRepeatedExponential
-import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianSignedNameExponentialOrder
-import IPRADerivations.Analysis.Names.Rates.Order.GaussianNamedRealOrderTransport
+import IPRADerivations.AnalyticNumberTheory.GRH.TerminalWeightedGramNamedCovolume
 
 /-!
-# The original weighted Gram bound at a named exponential cap
+# The weighted Gram covolume from exact sample caps
 
-The finite norm certificate is read at the actual sample clock of the
-repeated exponential. Hadamard gives an exact rational bound at that clock.
-The existing repeated-exponential identity then gives the bound at the
-original exponent multiplied by the original number of columns.
+Exact finite column caps imply the named column inequalities, so the
+same covolume theorem covers both forms of the original cap.
 -/
+
+set_option autoImplicit false
+set_option linter.unusedSimpArgs false
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalWeightedGramExponentialCap
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open TerminalRowWeightedGram (weightedGram subst_weightedGram)
-open TerminalRowGramHadamard (weighted_gram_hadamard)
-open TerminalRowGramHadamardSchedule (columnCaps subst_columnCaps)
-open TerminalRowGramPivotOrder (determinantValue)
-open GaussianScalarDeterminant (scalarDet subst_scalarDet)
+open TerminalRowWeightedGram (weightedGram)
+open TerminalRowGramDiagonal (diagonalValue subst_diagonalValue)
+open TerminalRowGramHadamardSchedule (columnCaps subst_columnCaps column_caps_at)
+open GaussianScalarDeterminant (scalarDet)
 open GaussianRadiusExponentialName (input)
-open GaussianBoundedIntegerExponentialStages (expF expData subst_expData majorant)
-open GaussianNamedRepeatedExponential (repeatedData subst_repeatedData repeated_exponential)
-open GaussianNamedRepeatedProduct (repeatF)
-open GaussianNamedFiniteProductName (nameF name_at clock)
-open GaussianSignedNameExponentialOrder (realSamples real_sample_at)
+open GaussianBoundedIntegerExponentialStages (expF)
+open GaussianSignedNameExponentialOrder (realSamples)
 open GaussianNamedPositiveExponentialOrder (realOrder)
-open GaussianGammaCanonicalExponent (constantF constant_at)
-open GaussianNamedRealOrderTransport (transport)
-open GaussianNameEquivalence (cross_symm)
-open RationalGaussianEmbedding (embed axis axis_roundtrip)
-open GaussianTranslatedNonconstant (recode_eq)
-open RationalScalarPowerGaussianEmbedding (power_embedding power_canonical)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianGammaCanonicalExponent (constantF)
 open GaussianCoefficientNameBounds (unit)
-open RationalValueBounds (upper upper_of_order)
-open RationalArgmin (rationalLE)
+open RationalGaussianEmbedding (embed subst_embed)
+open TerminalWeightedGramNamedCovolume (namedColumnCaps diagonal_constant_at weighted_gram_named_covolume)
 
-set_option autoImplicit false
+export TerminalWeightedGramNamedCovolume (singleData volumeData capAt subst_singleData subst_volumeData subst_capAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-/-- The data of the exponential of one copy of the original logarithmic cap. -/
-def singleData (N R y : PTm n) : PTm n := expData (succ N) one R y
-
-/-- The actual exponential of the original logarithmic cap multiplied by the column count. -/
-def volumeData (N R y : PTm n) : PTm n := expData (succ N) N R y
-
-/-- The rational real component at an original unit-exponential observation. -/
-def capAt (f : PR 2) (p N R y : PTm n) : PTm n := fstT (ap2 (expF f) p (singleData N R y))
-
-ipra_subst singleData [subst_expData, PTm.subst_succ, PTm.subst_zero]
-ipra_subst volumeData [subst_expData, PTm.subst_succ]
-ipra_subst capAt [subst_fstT, subst_ap2, subst_singleData]
 
 /-- Every original column is bounded at each literal cap observation. -/
 def sampleCaps (f : PR 2) (w : PTm 2) (A b N x R y : PTm n) : Fm PTm n := .all
@@ -68,68 +43,37 @@ private theorem sample_caps_at (f : PR 2) (w : PTm 2) (A b N x R y p : PTm n)
     Γ ⊢[PRAAx] columnCaps w A b N x (capAt f p N R y) := by
   ipra_simpa_inst [sampleCaps, subst_columnCaps, subst_capAt] using h.allE p
 
-private theorem real_power_code (a j : PTm n)
-    (h : Γ ⊢[PRAAx] GaussianRationalHorner.canonical a ⋏ axis a) :
-    Γ ⊢[PRAAx] fstT (GaussianRationalReciprocal.power a j) ≐
-      RationalScalarPowerGaussianEmbedding.power (fstT a) j := by
-  let c := RationalScalarPowerGaussianEmbedding.power (fstT a) j
-  have embedded := (recode_eq a h.andE₁).eqSymm.eqTrans (axis_roundtrip a h.andE₂)
-  have same : Γ ⊢[PRAAx] GaussianRationalReciprocal.power a j ≐
-      GaussianRationalReciprocal.power (embed (fstT a)) j := by
-    ipra_congr (GaussianRationalReciprocal.power (var 0) (var 1) : PTm 2)
-      with [embedded, .eqRefl j] using [GaussianRationalReciprocal.subst_power]
-  have pow : Γ ⊢[PRAAx] GaussianRationalReciprocal.power a j ≐ embed c :=
-    same.eqTrans (power_embedding (fstT a) j).eqSymm
-  exact ((congrFst pow).eqTrans (fst_pair _ _)).eqTrans
-    (RationalNormalForm.normalize_fixed_point _ (power_canonical (fstT a) j))
-
-private theorem repeated_power_real (f : PR 2) (p N R y : PTm n)
-    (hr : Γ ⊢[PRAAx] realSamples (expF f) (singleData N R y)) :
-    let j := clock N (majorant (succ N) R) one p
-    Γ ⊢[PRAAx] fstT (ap2 (nameF (repeatF (expF f))) p (repeatedData N (succ N) R y)) ≐
-      RationalScalarPowerGaussianEmbedding.power (capAt f j N R y) N := by
-  intro j
-  have h := (name_at (Γ := Γ) (repeatF (expF f)) p N (majorant (succ N) R) one (singleData N R y)).eqTrans
-    (GaussianNamedRepeatedProduct.sample_power (expF f) j N (singleData N R y))
-  exact (congrFst h).eqTrans
-    (real_power_code _ N (real_sample_at (expF f) (singleData N R y) j hr))
-
-private theorem repeated_volume_order (f : PR 2) (w : PTm 2) (A b N x R y : PTm n)
-    (hr : Γ ⊢[PRAAx] realSamples (expF f) (singleData N R y))
-    (hc : Γ ⊢[PRAAx] sampleCaps f w A b N x R y) :
-    Γ ⊢[PRAAx] realOrder constantF (nameF (repeatF (expF f))) (scalarDet (weightedGram w A b N x) N)
-      (repeatedData N (succ N) R y) := by
-  refine .allI (.allI ?_)
-  let sh (v : PTm n) := Syn.shift (Syn.shift v)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
-  let p : PTm (n + 2) := var 1
-  let q : PTm (n + 2) := var 0
-  let j := clock (sh N) (majorant (succ (sh N)) (sh R)) one q
-  have hrs : Δ ⊢[PRAAx] realSamples (expF f) (singleData (sh N) (sh R) (sh y)) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, GaussianSignedNameExponentialOrder.subst_realSamples,
-      subst_singleData] using hr.shift.shift
-  have hcs : Δ ⊢[PRAAx] sampleCaps f w (sh A) (sh b) (sh N) (sh x) (sh R) (sh y) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_sampleCaps] using hc.shift.shift
-  have bound := weighted_gram_hadamard w (sh A) (sh b) (sh N) (sh x) (capAt f j (sh N) (sh R) (sh y))
-    (sample_caps_at f w (sh A) (sh b) (sh N) (sh x) (sh R) (sh y) j hcs)
-  have left := congrFst (constant_at (Γ := Δ) p (scalarDet (weightedGram w (sh A) (sh b) (sh N) (sh x)) (sh N)))
-  have right := repeated_power_real f q (sh N) (sh R) (sh y) hrs
-  have e := RationalValueBounds.upper_congr left.eqSymm right.eqSymm (.eqRefl (unit p + unit q))
-    (.eqRefl (unit p*unit q)) (upper_of_order _ _ _ _ bound)
-  simpa only [Δ, sh, p, q, Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one, subst_scalarDet,
-    subst_weightedGram, subst_repeatedData, PTm.subst_succ] using e
+private theorem named_caps_of_sample_caps (f : PR 2) (w : PTm 2) (A b N x R y : PTm n)
+    (h : Γ ⊢[PRAAx] sampleCaps f w A b N x R y) : Γ ⊢[PRAAx] namedColumnCaps f w A b N x R y := by
+  refine .allI (.impI (.allI (.allI ?_)))
+  let Δ₁ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+  let Δ := (Δ₁.map Fm.shift).map Fm.shift
+  let sh (v : PTm n) := Syn.shift (Syn.shift (Syn.shift v))
+  let i : PTm (n+3) := var ((0 : Fin (n+1)).succ.succ)
+  let p₁ : PTm (n+3) := var 1
+  let q₁ : PTm (n+3) := var 0
+  have caps : Δ ⊢[PRAAx] sampleCaps f w (sh A) (sh b) (sh N) (sh x) (sh R) (sh y) := by
+    have atColumn : Δ₁ ⊢[PRAAx] sampleCaps f w (Syn.shift A) (Syn.shift b) (Syn.shift N)
+        (Syn.shift x) (Syn.shift R) (Syn.shift y) := by
+      simpa only [Δ₁, Fm.shift, Syn.shift, subst_sampleCaps] using h.shift.wk (ψ := lt (var 0) (Syn.shift N))
+    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_sampleCaps] using atColumn.shift.shift
+  have hi : Δ ⊢[PRAAx] lt i (sh N) := by
+    simpa only [Δ, Δ₁, sh, i, Fm.shift, Syn.shift, subst_lt, Syn.subst_var] using
+      (Prf.hyp0 : Δ₁ ⊢[PRAAx] lt (var 0) (Syn.shift N)).shift.shift
+  have col := column_caps_at w (sh A) (sh b) (sh N) (sh x) (capAt f q₁ (sh N) (sh R) (sh y)) i
+    (sample_caps_at f w (sh A) (sh b) (sh N) (sh x) (sh R) (sh y) q₁ caps) hi
+  have eq := diagonal_constant_at (Γ := Δ) w p₁ (sh A) (sh b) (sh x) i
+  have up := RationalValueBounds.upper_congr eq.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (RationalValueBounds.upper_of_order _ _ (unit p₁+unit q₁) (unit p₁*unit q₁) col)
+  simpa only [Δ, Δ₁, sh, i, p₁, q₁, Syn.shift, subst_diagonalValue, subst_embed,
+    subst_singleData, Syn.subst_var, TerminalWeightedGramNamedCovolume.capAt] using up
 
 /-- The original determinant is bounded by the named exponential of the scaled logarithmic cap. -/
 theorem weighted_gram_exponential_cap (f : PR 2) (w : PTm 2) (A b N x R y : PTm n)
     (hf : Γ ⊢[PRAAx] input f R y)
     (hr : Γ ⊢[PRAAx] realSamples (expF f) (singleData N R y))
     (hc : Γ ⊢[PRAAx] sampleCaps f w A b N x R y) :
-    Γ ⊢[PRAAx] realOrder constantF (expF f) (scalarDet (weightedGram w A b N x) N) (volumeData N R y) := by
-  let D := scalarDet (weightedGram w A b N x) N
-  have h := repeated_exponential f N (succ N) R y hf (Common.one_le_succ _) (le_succ_self _)
-  have same := GaussianSignedNameExponentialOrder.constant_equal_cross (Γ := Γ) D D (.eqRefl _)
-  exact transport constantF constantF (nameF (repeatF (expF f))) (expF f)
-    D D (repeatedData N (succ N) R y) (volumeData N R y) same (cross_symm _ _ _ _ h)
-    (repeated_volume_order f w A b N x R y hr hc)
+    Γ ⊢[PRAAx] realOrder constantF (expF f) (scalarDet (weightedGram w A b N x) N) (volumeData N R y) :=
+  weighted_gram_named_covolume f w A b N x R y hf hr (named_caps_of_sample_caps f w A b N x R y hc)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalWeightedGramExponentialCap
