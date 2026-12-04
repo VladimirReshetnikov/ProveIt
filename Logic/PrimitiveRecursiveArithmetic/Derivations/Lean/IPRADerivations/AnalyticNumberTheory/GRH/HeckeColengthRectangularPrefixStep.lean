@@ -32,6 +32,29 @@ set_option maxHeartbeats 620000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
+/-- The next cumulative coefficient product acts by the chosen
+original square carrier at every column of the rectangular family. -/
+theorem monic_rectangular_prefix_next_product_at (q D F S A p E n r c i j l : PTm k)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D)
+    (hF : Γ ⊢[PRAAx] lt F (pw q D)) (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j r) :
+    let C := monicProductWord q D F
+    let P := rawPacketFromTensor q D C S
+    let K := rectangularCoefficientPrefix P C A p E n r c
+    let L := rectangularCoefficientPrefix P C A p E n r (succ c)
+    let B := residueMatrixProductRect P C K A n r
+    let M := carryColumn P C B (pw p (entry E c)) n c
+    (Γ ⊢[PRAAx] lt l (width P)) →
+    (Γ ⊢[PRAAx] entry (cell (residueMatrixProductRect P C L A n r) i j) l ≐
+      entry (cell (residueMatrixProductRect P C M B n r) i j) l) := by
+  intro C P K L B M hl
+  let K' := residueMatrixProduct P C M K n
+  have next : Γ ⊢[PRAAx] L ≐ K' := rectangular_coefficient_prefix_succ P C A p E n r c
+  have product : Γ ⊢[PRAAx] residueMatrixProductRect P C L A n r ≐ residueMatrixProductRect P C K' A n r := by
+    ipra_congr (residueMatrixProductRect (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
+      with [.eqRefl P, .eqRefl C, next, .eqRefl A, .eqRefl n, .eqRefl r]
+  exact (entry_congr (entry_congr (entry_congr product (.eqRefl i)) (.eqRefl j)) (.eqRefl l)).eqTrans
+    (monic_residue_matrix_product_rect_assoc_at q D F S M K A n r i j l hq hD hF hi hj hl)
+
 /-- The actual next prefix carries the new projection coordinate
 into its prescribed ideal and scales the coefficient determinant by the
 same prime power. -/
@@ -67,11 +90,7 @@ theorem monic_rectangular_prefix_step_at (p D S A E n r H c i l : PTm k)
   have carry := monic_rectangular_carry_column_at q D F S B K a n r c i l t hq hD fit hi hc positive
     precise live hl
   have next : Γ ⊢[PRAAx] L ≐ K' := rectangular_coefficient_prefix_succ P C A p E n r c
-  have changeProduct : Γ ⊢[PRAAx] residueMatrixProductRect P C L A n r ≐ residueMatrixProductRect P C K' A n r := by
-    ipra_congr (residueMatrixProductRect (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-      with [.eqRefl P, .eqRefl C, next, .eqRefl A, .eqRefl n, .eqRefl r]
-  have assoc := monic_residue_matrix_product_rect_assoc_at q D F S M K A n r i c l hq hD fit hi hc hl
-  have action := (entry_congr (entry_congr (entry_congr changeProduct (.eqRefl i)) (.eqRefl c)) (.eqRefl l)).eqTrans assoc
+  have action := monic_rectangular_prefix_next_product_at q D F S A p E n r c i c l hq hD fit hi hc hl
   have det : Γ ⊢[PRAAx] determinantDigit P C L n l ≐ determinantDigit P C K' n l := by
     ipra_congr (determinantDigit (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
       with [.eqRefl P, .eqRefl C, next, .eqRefl n, .eqRefl l]
