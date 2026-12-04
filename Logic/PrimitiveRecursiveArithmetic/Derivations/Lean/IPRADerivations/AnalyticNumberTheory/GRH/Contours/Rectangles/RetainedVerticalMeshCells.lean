@@ -13,9 +13,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.Probability.MedianWeighted (ad_mul)
-open ComplexLogarithmRemainder (code re normSq normSq_eval scale eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code re im normSq normSq_eval scale eval_re_code eval_im_code)
 open GaussianRootAlgebra (equal_of_values re_sub im_sub re_scale im_scale)
 open GaussianRationalL1 (rawDen rawGaussian)
 open GaussianRationalHorner (ofGaussian positive_product represents_rescale
@@ -34,6 +35,70 @@ open QuarticTaylorCoefficientProgram (anchor)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- Multiplying both coordinates and their denominator preserves the literal
+centered Gaussian rational. -/
+theorem centered_rescale (J L S u v K : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hK : Γ ⊢[PRAAx] le one K) :
+    Γ ⊢[PRAAx] centered J L S u v ≐ centered J (K*L) (K*S) (K*u) (K*v) := by
+  let x := code (⟨L,S*anchor J⟩ : ZT n) (⟨u,v⟩ : ZT n)
+  let y := code (⟨K*L,(K*S)*anchor J⟩ : ZT n) (⟨K*u,K*v⟩ : ZT n)
+  have hD := positive_product _ _ hK hS
+  have scaled : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (scale K x) y := by
+    apply equal_of_values
+    · rw [re_scale]
+      dsimp only [x,y]
+      rw [eval_re_code,eval_re_code]
+      simp only [ZT.toZ]
+      ipra_simps
+      ring
+    · rw [im_scale]
+      dsimp only [x,y]
+      rw [eval_im_code,eval_im_code]
+      simp only [ZT.toZ]
+      ipra_simps
+      ring
+  exact canonical_unique _ _ y (K*S) (ofGaussian_canonical x S hS)
+    (ofGaussian_canonical y (K*S) hD) hD
+    (represents_congr (.eqRefl _) scaled (mul_comm S K) (represents_rescale _ x S K (ofGaussian_represents x S hS)))
+    (ofGaussian_represents y (K*S) hD)
+
+/-- On a fixed real line the exact coordinate displacement is paid by
+the cleared gap of the signed ordinate numerators. -/
+theorem centered_ordinate_distance (J L S u v a b E : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (gap : Γ ⊢[PRAAx] le (ad (u+b) (v+a)) E) :
+    Γ ⊢[PRAAx] distanceBounded (centered J L S u v) (centered J L S a b) E S := by
+  let x := code (⟨L,S*anchor J⟩ : ZT n) (⟨u,v⟩ : ZT n)
+  let y := code (⟨L,S*anchor J⟩ : ZT n) (⟨a,b⟩ : ZT n)
+  let d := code (ZT.ofNat zero) (⟨u+b,v+a⟩ : ZT n)
+  have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (GaussianRootAlgebra.sub x y) d := by
+    apply equal_of_values
+    · rw [re_sub]
+      dsimp only [x,y,d]
+      rw [eval_re_code,eval_re_code,eval_re_code,ZT.toZ_ofNat]
+      ipra_simps
+      ring
+    · rw [im_sub]
+      dsimp only [x,y,d]
+      rw [eval_im_code,eval_im_code,eval_im_code]
+      simp only [ZT.toZ]
+      ipra_simps
+      ring
+  have difference : Γ ⊢[PRAAx] qsub (centered J L S u v) (centered J L S a b) ≐ ofGaussian d S :=
+    canonical_unique _ _ d S (qsub_canonical _ _) (ofGaussian_canonical d S hS) hS
+      (represents_congr (.eqRefl _) e (.eqRefl _)
+        (qsub_represents _ _ x y S hS (ofGaussian_represents x S hS) (ofGaussian_represents y S hS)))
+      (ofGaussian_represents d S hS)
+  have reZero : Γ ⊢[PRAAx] zabs (re d) ≐ zero :=
+    (zabs_congr (v := ZT.ofNat zero) (by dsimp only [d]; rw [eval_re_code])).eqTrans (GaussianL1.abs_ofNat zero)
+  have imGap : Γ ⊢[PRAAx] zabs (im d) ≐ ad (u+b) (v+a) :=
+    zabs_congr (v := ⟨u+b,v+a⟩) (by dsimp only [d]; rw [eval_im_code])
+  have normEq : Γ ⊢[PRAAx] GaussianL1.norm1 d ≐ ad (u+b) (v+a) :=
+    (congrAdd reZero imGap).eqTrans (zero_add _)
+  have L1 := le_congr normEq.eqSymm (.eqRefl _) gap
+  exact bound_congr difference.eqSymm (.eqRefl _) (.eqRefl _)
+    (bounded_of_same_denominator hS (ofGaussian_represents d S hS)
+      (le_trans (GaussianL1.normSq_le_norm1_square d) (Common.mul_le_mul L1 L1)))
 
 /-- The fine index moves from its exact coincident coarse ordinate by
 the remainder over the fine denominator. -/
