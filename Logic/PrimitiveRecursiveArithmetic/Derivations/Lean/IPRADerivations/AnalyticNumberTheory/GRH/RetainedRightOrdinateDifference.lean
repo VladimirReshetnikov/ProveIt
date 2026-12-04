@@ -19,6 +19,7 @@ open GaussianNameEquivalence (crossEquivalent cross_refl)
 open GaussianNamedDifferenceQuotientProperness (difference_proper)
 open GaussianRationalHorner (canonical_pair ofGaussian ofGaussian_represents canonical_unique represents_congr
   qadd qadd_canonical qadd_represents qmul qmul_canonical qmul_represents)
+open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (qone_represents_scaled)
 open GaussianRationalSyntheticDivision (qone qone_canonical)
 open ComplexLogarithmRemainder (add mul scale eval_re_code eval_im_code oneCode)
@@ -27,10 +28,29 @@ open QuadraticRightBoxGrid (centeredVertex)
 open RationalNormalForm (normalize_well_formed)
 open RetainedFullReportEvaluatorAgreement (rawData cross_agreement_at_vertex)
 open RetainedReportVertexAgreement (equivalent_inner_radius)
+open RetainedTaylorDegreeBudget (innerNumerator)
 open RetainedWideVertexAgreement (vertex_ordinate_bound)
 open RightGridVertexTranslation (centered_vertex_inner_disk centered_vertex_represents vertexNumerator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+private theorem right_column_bounds (S : PTm n) :
+    Γ ⊢[PRAAx] le S (num 32*(two*S)) ⋏ le (two*S) (num 4*S) :=
+  .andI (le_of_eq_add (d := num 63*S) (by ipra_ring))
+    (le_of_eq_add (d := two*S) (by ipra_ring))
+
+/-- The fixed right-edge column of the report grid gives a canonical query in the Taylor disk. -/
+theorem right_vertex_admitted (J S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
+    let z := centeredVertex J S H (two*S) j
+    Γ ⊢[PRAAx] GaussianRationalHorner.canonical z ⋏ bounded z (innerNumerator J) (num 128) := by
+  intro z
+  have column := right_column_bounds (Γ := Γ) S
+  have height : Γ ⊢[PRAAx] le j (two*(H*S)) :=
+    le_congr (.eqRefl _) (congrMul (.eqRefl _) (mul_comm S H)) hj
+  exact .andI (canonical_pair _ _ (normalize_well_formed _ _ hS) (normalize_well_formed _ _ hS))
+    (equivalent_inner_radius J z
+      (centered_vertex_inner_disk J S H (two*S) j hS column.andE₁ column.andE₂ height hH))
 
 private theorem right_names (q o J S H j : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q)) (hS : Γ ⊢[PRAAx] le one S)
@@ -43,25 +63,20 @@ private theorem right_names (q o J S H j : PTm n)
     Γ ⊢[PRAAx] pointCN T x ⋏ pointCN R y ⋏ crossEquivalent T R x y := by
   intro i T R x y
   let z := centeredVertex J S H i j
-  have hlo : Γ ⊢[PRAAx] le S (num 32*i) :=
-    le_of_eq_add (d := num 63*S) (by dsimp only [i]; ipra_ring)
-  have hhi : Γ ⊢[PRAAx] le i (num 4*S) :=
-    le_of_eq_add (d := two*S) (by dsimp only [i]; ipra_ring)
-  have hj' : Γ ⊢[PRAAx] le j (two*(H*S)) :=
-    le_congr (.eqRefl _) (congrMul (.eqRefl _) (mul_comm _ _)) hj
-  have disk := equivalent_inner_radius J z (centered_vertex_inner_disk J S H i j hS hlo hhi hj' hH)
-  have can : Γ ⊢[PRAAx] GaussianRationalHorner.canonical z :=
-    canonical_pair _ _ (normalize_well_formed _ _ hS) (normalize_well_formed _ _ hS)
+  have column := right_column_bounds (Γ := Γ) S
+  have query := right_vertex_admitted J S H j hS hj hH
   have hT : Γ ⊢[PRAAx] pointCN T x :=
-    RetainedTaylorEvaluationName.name_pointCN q o J z (.andI (Common.pos_of_one_le hq) (.andI ho (.andI can disk)))
+    RetainedTaylorEvaluationName.name_pointCN q o J z
+      (.andI (Common.pos_of_one_le hq) (.andI ho query))
   have hLeft : Γ ⊢[PRAAx] le S ((two*num 16)*i) :=
-    le_congr (.eqRefl _) (by ipra_ring) hlo
+    le_congr (.eqRefl _) (by dsimp only [i]; ipra_ring) column.andE₁
   have source : Γ ⊢[PRAAx] RawCharacterStridedName.source q o i S j (S*H) S H (num 16) :=
     .andI hq (.andI ho (.andI hS (.andI hLeft (.andI hS
       (.andI (vertex_ordinate_bound S H j hS hj) (Common.one_le_succ (num 15)))))))
   have hR : Γ ⊢[PRAAx] pointCN R y :=
     RawCharacterStridedName.name_pointCN q o i S j (S*H) S H (num 16) source
-  exact .andI hT (.andI hR (cross_agreement_at_vertex q o J S H i j hq ho hS hlo hhi hj hH))
+  exact .andI hT (.andI hR
+    (cross_agreement_at_vertex q o J S H i j hq ho hS column.andE₁ column.andE₂ hj hH))
 
 /-- The exact reciprocal of the forward imaginary mesh step. -/
 def inverseOrdinateStep (S : PTm n) : PTm n :=
