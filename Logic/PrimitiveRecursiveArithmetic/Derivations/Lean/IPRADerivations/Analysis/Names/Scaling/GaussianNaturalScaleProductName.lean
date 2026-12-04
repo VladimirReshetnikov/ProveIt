@@ -23,6 +23,7 @@ open GaussianRationalHorner (positive_product)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNameEquivalence (point_at crossEquivalent)
+open GaussianEuclideanDistanceName (pointCN)
 open GaussianRadiusExponentialName (input bounded_samples_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -33,7 +34,12 @@ def clock (f : PR 2) (p i x : PTm n) : PTm n :=
   GaussianFastValueCut.exponent (multiplyModulus constantF f (naturalPoint i) x) p
 def sample (f : PR 2) (p i x : PTm n) : PTm n := ap2 (productF f) p (productData f i x)
 
+/-- The same-clock error budget for the normalized product with a natural constant. -/
+def sampleCost (f : PR 2) (i x : PTm n) : PTm n :=
+  multiplyModulus constantF f (naturalPoint i) x+one
+
 ipra_subst productData
+ipra_subst sampleCost
 
 theorem product_at (f : PR 2) (p i x : PTm n) : Γ ⊢[PRAAx]
     sample f p i x ≐ natScale i (ap2 f (clock f p i x) x) := by
@@ -46,6 +52,16 @@ theorem product_at (f : PR 2) (p i x : PTm n) : Γ ⊢[PRAAx]
 
 theorem clock_later (f : PR 2) (p i x : PTm n) : Γ ⊢[PRAAx] le p (clock f p i x) :=
   le_add_right _ _
+
+/-- Compare the actual normalized product with the exact natural scale
+of the original sample at the same requested precision. -/
+theorem sample_error (f : PR 2) (i x p : PTm n) (h : Γ ⊢[PRAAx] pointCN f x) :
+    Γ ⊢[PRAAx] distanceBounded (sample f p i x)
+      (natScale i (ap2 f p x)) (sampleCost f i x) (unit p) :=
+  distance_congr (.eqRefl _)
+    ((GaussianRationalSyntheticDivision.qmul_congr (constant_at p (naturalPoint i))
+      (.eqRefl (ap2 f p x))).eqTrans (natScale_as_product _ _).eqSymm) (.eqRefl _) (.eqRefl _)
+    (GaussianNameRingLaws.multiply_sample_error constantF f (naturalPoint i) x p (constant_regular _) h)
 
 theorem same_precision (f : PR 2) (p E i R x : PTm n) (h : Γ ⊢[PRAAx] input f R x) :
     Γ ⊢[PRAAx] distanceBounded (GaussianNamedNaturalScale.sample f p E i x) (sample f p i x) (two*i) (unit p) := by

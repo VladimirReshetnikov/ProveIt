@@ -23,10 +23,10 @@ open GaussianEuclideanDistanceName (pointCN)
 open GaussianNamedPositiveExponentialOrder (realOrder subst_realOrder real_order_at scalar_coordinate_distance)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans cross_to_diagonal)
-open GaussianNaturalScaleProductName (productF productData subst_productData)
+open GaussianNaturalScaleProductName (productF productData subst_productData sampleCost subst_sampleCost sample_error)
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint natural_point_represents natural_point_add
   natural_point_mul natScale natScale_as_product)
-open GaussianNameArithmetic (addF addData add_fast add_equivalent multiplyModulus subst_multiplyModulus)
+open GaussianNameArithmetic (addF addData add_fast add_equivalent)
 open GaussianNamedRealOrderEnvelope (order_from_envelope envelope)
 open GaussianNamedRealOrderTransport (transport)
 open GaussianGammaEulerRationalLogOrder (add_order)
@@ -103,9 +103,9 @@ private theorem natural_constant_sum (x y : PTm n) :
     (read.eqTrans (recoded.eqTrans (e.eqTrans (constant_at p _).eqSymm)))
 
 private def scaleCost (f : PR 2) (t z : PTm n) : PTm n :=
-  multiplyModulus constantF f (naturalPoint t) z+one+t*two
+  sampleCost f t z+t*two
 
-ipra_subst scaleCost [subst_multiplyModulus, subst_naturalPoint, PTm.subst_succ, PTm.subst_zero]
+ipra_subst scaleCost [subst_sampleCost, PTm.subst_succ, PTm.subst_zero]
 
 private theorem scaled_order_at (f : PR 2) (t z Y p : PTm n)
     (reg : Γ ⊢[PRAAx] pointCN f z) (h : Γ ⊢[PRAAx] realOrder f constantF z (naturalPoint Y)) :
@@ -118,10 +118,7 @@ private theorem scaled_order_at (f : PR 2) (t z Y p : PTm n)
   have scaled := GaussianRationalNaturalScaleOrder.scale_upper t b c two (unit p) common
   have read := (natScale_as_product (Γ := Γ) t c).eqTrans ((qmul_congr (.eqRefl _) (constant_at p _)).eqTrans
     ((natural_point_mul t Y).eqTrans (constant_at p _).eqSymm))
-  have err := GaussianNameRingLaws.multiply_sample_error constantF f (naturalPoint t) z p (constant_regular _) reg
-  have raw := (qmul_congr (constant_at (Γ := Γ) p (naturalPoint t)) (.eqRefl b)).eqTrans
-    (natScale_as_product t b).eqSymm
-  have perturb := GaussianRationalDistanceOrder.distance_congr (.eqRefl _) raw (.eqRefl _) (.eqRefl _) err
+  have perturb := sample_error f t z p reg
   exact upper_triangle_same hp (upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ hp perturb))
     (upper_congr (.eqRefl _) (congrFst read) (.eqRefl _) (.eqRefl _) scaled)
 

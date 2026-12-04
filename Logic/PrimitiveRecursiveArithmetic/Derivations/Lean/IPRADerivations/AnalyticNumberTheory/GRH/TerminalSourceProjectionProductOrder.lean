@@ -26,15 +26,15 @@ open TerminalSourceProjectedCoordinates (projectedCoordinates projectionFactor s
   projectionInputs source_projected_norm_bound)
 open TerminalSourceShortNorm (sourceShortNorm)
 open GaussianRadiusExponentialName (nameF data input name_regular)
-open GaussianNaturalScaleProductName (productF productData subst_productData)
+open GaussianNaturalScaleProductName (productF productData subst_productData sampleCost subst_sampleCost sample_error)
 open GaussianNamedRealOrderEnvelope (envelope order_from_envelope)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNamedPositiveExponentialOrder (realOrder scalar_coordinate_distance)
 open GaussianSignedNameExponentialOrder (realSamples real_sample_at)
 open GaussianEuclideanDistanceName (pointCN fraction fraction_represents)
 open GaussianRationalNaturalScale (natScale naturalPoint natScale_as_product)
-open GaussianNameArithmetic (multiplyModulus multiply_fast)
-open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)
+open GaussianNameArithmetic (multiply_fast)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianRationalHorner (canonical)
 open RationalGaussianEmbedding (embed axis canonical_axis_roundtrip)
 open RationalConvexSecants (scale)
@@ -47,19 +47,6 @@ open PolynomialBisection (zle_scale_cancel)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
-
-private def productCost (f : PR 2) (t x : PTm n) : PTm n :=
-  multiplyModulus constantF f (naturalPoint t) x+one
-
-ipra_subst productCost
-
-private theorem sample_error (f : PR 2) (t x p : PTm n) (h : Γ ⊢[PRAAx] pointCN f x) :
-    Γ ⊢[PRAAx] GaussianRationalMetric.distanceBounded (ap2 (productF f) p (productData f t x))
-      (natScale t (ap2 f p x)) (productCost f t x) (unit p) :=
-  GaussianRationalDistanceOrder.distance_congr (.eqRefl _)
-    ((GaussianRationalSyntheticDivision.qmul_congr (constant_at p (naturalPoint t))
-      (.eqRefl (ap2 f p x))).eqTrans (natScale_as_product _ _).eqSymm) (.eqRefl _) (.eqRefl _)
-    (GaussianNameRingLaws.multiply_sample_error constantF f (naturalPoint t) x p (constant_regular _) h)
 
 private theorem upper_of_add_order (a b A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (h : Γ ⊢[PRAAx] rationalLE a (add b (fraction A B))) : Γ ⊢[PRAAx] upper a b A B := by
@@ -98,7 +85,7 @@ private theorem scaled_upper_at (g : PR 2) (p W x y E : PTm n) (hf : Γ ⊢[PRAA
     (hr : Γ ⊢[PRAAx] realSamples g y)
     (h : Γ ⊢[PRAAx] rationalLE x (scale W (add (fstT (ap2 g p y)) (fraction E (unit p))))) :
     Γ ⊢[PRAAx] upper x (fstT (ap2 (productF g) p (productData g W y)))
-      (W*E+productCost g W y) (unit p) := by
+      (W*E+sampleCost g W y) (unit p) := by
   let q := ap2 g p y
   have hp := unit_positive (Γ := Γ) p
   have source : Γ ⊢[PRAAx] scale W (add (fstT q) (fraction E (unit p))) ≐
@@ -126,7 +113,7 @@ theorem source_projection_product_order (norm g : PR 2) (F c b N k q j radius x 
     Γ ⊢[PRAAx] realOrder norm (productF (nameF g)) x (productData (nameF g) (projectionFactor c q) (data radius z)) := by
   let W := projectionFactor c q
   let v := data radius z
-  let K := W*E+productCost (nameF g) W v
+  let K := W*E+sampleCost (nameF g) W v
   have reg := name_regular g radius z hg
   have scaled := multiply_fast constantF (nameF g) (naturalPoint W) v (constant_regular _) reg
   apply order_from_envelope norm (productF (nameF g)) x (productData (nameF g) W v) K hn scaled
@@ -142,6 +129,6 @@ theorem source_projection_product_order (norm g : PR 2) (F c b N k q j radius x 
     (name_regular g (sh radius) (sh z) hg') (GaussianEulerVerticalRealSamples.original_exponential_real_samples _ _ _ hr')
     (rationalLE_congr read.eqSymm (.eqRefl _) bound)
   simpa only [envelope, Δ, sh, p, W, K, v, U, Syn.shift, subst_productData, subst_projectionFactor,
-    GaussianRadiusExponentialName.subst_data, subst_productCost, PTm.subst_add, PTm.subst_mul] using upper
+    GaussianRadiusExponentialName.subst_data, subst_sampleCost, PTm.subst_add, PTm.subst_mul] using upper
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceProjectionProductOrder
