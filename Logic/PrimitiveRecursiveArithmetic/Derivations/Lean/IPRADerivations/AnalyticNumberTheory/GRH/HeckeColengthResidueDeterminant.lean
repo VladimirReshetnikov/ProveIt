@@ -20,7 +20,7 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords
   (count subst_count digit subst_digit parity subst_parity parity_cases)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open RuntimeDeterminantPermutationReading (eval_entry retainedEquiv retainedPermutation_digit)
 open RuntimeDeterminantSignReading (sign_eq_parity_power)
 open StandardArithmetic (eval_eq_single eval_zero eval_monus)
@@ -28,10 +28,11 @@ open StandardGaussianFiniteFolds (eval_numeral)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry)
 open HeckeColengthResidueAlgebra
   (productFold subst_productFold product_fold_reads_prod readResidueVector read_residue_vector_of_value_eq)
-open TerminalJetResidueProducts (zeroCoordinates zero_coordinates_congr)
+open TerminalJetResidueProducts (zeroCoordinates zero_coordinates_congr zero_coordinates_at)
 open HeckeColengthResidueZeroFold (product_fold_zero_at)
 open HeckeColengthResidueSums
-  (weightedVector subst_weightedVector weighted_vector_at weighted_vector_reads_sum weightedCoordinate)
+  (weightedVector subst_weightedVector weighted_vector_at weighted_vector_reads_sum weightedCoordinate
+    weighted_coordinate_single)
 
 open scoped BigOperators
 
@@ -151,6 +152,34 @@ theorem residue_determinant_at (q T D U A m l : PTm k) (hl : Γ ⊢[PRAAx] lt l 
     Γ ⊢[PRAAx] entry (residueDeterminant q T D U A m) l ≐
       weightedCoordinate signBody productBody q (count m) (termsData q T D U A m) l :=
   weighted_vector_at _ _ _ _ _ _ _ hl
+
+/-- When the other retained words vanish and the remaining word is
+even, the actual determinant coordinate is its folded product residue. -/
+theorem residue_determinant_single_at (q T D U A m r l : PTm k)
+    (hr : Γ ⊢[PRAAx] lt r (count m)) (hl : Γ ⊢[PRAAx] lt l D)
+    (heven : Γ ⊢[PRAAx] parity m (wordCode m r) ≐ zero)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (count m)) ⟶ neg (var 0 ≐ Syn.shift r) ⟶
+      zeroCoordinates (productTerm (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U)
+        (Syn.shift A) (Syn.shift m) (var 0)) (Syn.shift D))) :
+    Γ ⊢[PRAAx] entry (residueDeterminant q T D U A m) l ≐
+      rem (entry (productTerm q T D U A m r) l) q := by
+  let X := termsData q T D U A m
+  have hZero : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (count m)) ⟶ neg (var 0 ≐ Syn.shift r) ⟶
+      entry (inst2 productBody (var 0) (Syn.shift X)) (Syn.shift l) ≐ zero) := by
+    refine .allI (.impI (.impI ?_))
+    let Δ := neg (var 0 ≐ Syn.shift r) :: lt (var 0) (Syn.shift (count m)) :: Γ.map Fm.shift
+    have hz := ((h.allOpen.wk.wk).impE (Prf.hyp0.wk : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (count m)))).impE Prf.hyp0
+    have hl' : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift l) (Syn.shift D) := by
+      simpa only [Fm.shift, subst_lt, Syn.shift] using hl.shift
+    have eq := (entry_congr (product_body_at (Γ := Δ) (Syn.shift q) (Syn.shift T) (Syn.shift D)
+      (Syn.shift U) (Syn.shift A) (Syn.shift m) (var 0)) (.eqRefl (Syn.shift l))).eqTrans
+        (zero_coordinates_at _ _ _ hz hl'.wk.wk)
+    simpa only [Δ, X, Syn.shift, subst_termsData] using eq
+  have hTerm := congrMul ((sign_body_at q T D U A m r).eqTrans (sel_zero heven))
+    (entry_congr (product_body_at q T D U A m r) (.eqRefl l))
+  exact (residue_determinant_at q T D U A m l hl).eqTrans
+    ((weighted_coordinate_single signBody productBody q (count m) X l r hr hZero).eqTrans
+      (congrAp2 remF (hTerm.eqTrans (one_mul _)) (.eqRefl q)))
 
 /-- Read the matrix using the same residue scalar map and basis. -/
 noncomputable def residueMatrix {K : Type*} [CommRing K] {q : PTm k} {e : Fin k → ℕ}

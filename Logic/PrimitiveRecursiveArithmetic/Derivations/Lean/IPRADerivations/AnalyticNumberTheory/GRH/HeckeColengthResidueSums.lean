@@ -69,6 +69,41 @@ private theorem coordinate_body_at (w t : PTm 2) (x j l : PTm k) :
   ipra_congr (weightedTerm w t (var 0) (var 1) (var 2) : PTm 3)
     with [fst_pair x l, .eqRefl j, snd_pair x l]
 
+/-- A weighted coordinate sum with one possibly nonzero term reduces
+to that term at the original residue precision. -/
+theorem weighted_coordinate_single (w t : PTm 2) (q N x l i : PTm k)
+    (hi : Γ ⊢[PRAAx] lt i N)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ neg (var 0 ≐ Syn.shift i) ⟶
+      entry (inst2 t (var 0) (Syn.shift x)) (Syn.shift l) ≐ zero)) :
+    Γ ⊢[PRAAx] weightedCoordinate w t q N x l ≐
+      rem (inst2 w i x * entry (inst2 t i x) l) q := by
+  let G := coordinateBody w t
+  have hSum : Γ ⊢[PRAAx] ap2 (sumF G) N (pairT x l) ≐ inst2 G i (pairT x l) := by
+    refine (sum_congr_bounded G (dB G) (pairT x l) (pairT i (pairT x l)) N
+      (.allI (.impI ?_))).eqTrans (sum_delta G hi)
+    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+    let i' := Syn.shift i
+    let x' := Syn.shift x
+    let l' := Syn.shift l
+    let p := pairT x' l'
+    let a := weightedTerm w t x' (var 0) l'
+    have plain : Δ ⊢[PRAAx] inst2 G (var 0) p ≐ a := coordinate_body_at w t x' (var 0) l'
+    have masked : Δ ⊢[PRAAx] inst2 (dB G) (var 0) (pairT i' p) ≐ eqb i' (var 0) * a := by
+      rw [inst2_dB]
+      exact congrMul (Common.congrEqb (fst_pair i' p) (.eqRefl _))
+        ((congrInst2 G (.eqRefl _) (snd_pair i' p)).eqTrans plain)
+    have hTerms : Δ ⊢[PRAAx] inst2 G (var 0) p ≐ inst2 (dB G) (var 0) (pairT i' p) := by
+      refine .orE (eq_or_ne i' (var 0)) ?_ ?_
+      · exact plain.wk.eqTrans (((congrMul (eqb_of_eq Prf.hyp0) (.eqRefl a)).eqTrans
+          (one_mul a)).eqSymm.eqTrans masked.wk.eqSymm)
+      · have ne : (neg (i' ≐ var 0) :: Δ) ⊢[PRAAx] neg (var 0 ≐ i') :=
+          .impI (.impE Prf.hyp0.wk Prf.hyp0.eqSymm)
+        have z := ((h.allOpen.wk.wk).impE Prf.hyp0.wk).impE ne
+        exact (plain.wk.eqTrans (mul_eq_zero_of_right z)).eqTrans
+          ((masked.wk.eqTrans (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0))).eqSymm)
+    simpa only [Δ, i', p, x', l', Syn.shift, subst_pairT] using hTerms
+  exact congrAp2 remF (hSum.eqTrans (coordinate_body_at w t x i l)) (.eqRefl q)
+
 private theorem read_weighted_coordinate (w t : PTm 2) (q N x l : PTm k)
     (e : Fin k → ℕ) (hq : 0 < termValue q e) :
     (termValue (weightedCoordinate w t q N x l) e : ZMod (termValue q e)) =
