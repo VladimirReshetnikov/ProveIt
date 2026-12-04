@@ -50,6 +50,10 @@ def scaleFactor (C p B H J y h V R : PTm n) : PTm n := meshFactor C p B H J y h 
 def sampleClock (C p B H J y h V R S : PTm n) : PTm n :=
   requiredClock p B (H+two) (scaleFactor C p B H J y h V R*S)+reserve p B H C C J y h V R
 
+theorem scale_factor_positive (C p B H J y h V R : PTm n) :
+    Γ ⊢[PRAAx] le one (scaleFactor C p B H J y h V R) :=
+  positive_product _ _ (refinement_positive _ _ _ _ _ _) (common_denominator_positive R)
+
 /-- The actual weighted column and the actual masked Machin contribution
 agree at the joint primitive-recursive schedule, with error 2/V per
 occurrence. The selected clearances remain object hypotheses. -/
@@ -78,7 +82,7 @@ theorem scheduled_column (y h B E H J S L U R i z V : PTm n)
   let target := qmul (residueRow K y h J S L U r) phase
   have hP := entry_paid p B H C C J y h V R i live
   have hF : Γ ⊢[PRAAx] le one F := refinement_positive _ _ _ _ _ _
-  have hA : Γ ⊢[PRAAx] le one A := positive_product _ _ hF (common_denominator_positive R)
+  have hA : Γ ⊢[PRAAx] le one A := scale_factor_positive C p B H J y h V R
   have hAS := positive_product _ _ hA hS
   have hAL : Γ ⊢[PRAAx] le (A*L) (two*(A*S)) :=
     le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left A hL)

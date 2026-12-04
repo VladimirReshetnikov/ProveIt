@@ -20,15 +20,16 @@ open GaussianRationalSyntheticDivision (canonicalCoefficients canonical_coeffici
 open GaussianCoefficientNameBounds (unit)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open RetainedUniformRootPhaseCaps (capOfRoots)
-open RetainedScheduledOccurrenceContour (kernelPrecision meshFactor scaleFactor sampleClock scheduled_column)
+open RetainedScheduledOccurrenceContour (kernelPrecision meshFactor scaleFactor sampleClock scale_factor_positive
+  scheduled_column)
 open RetainedContourOccurrenceReserve (reserve)
 open RetainedContourGuardScaling (refined_guards)
 open RetainedContourStrictCrossing (strict_crossing_of_guards)
 open RetainedHorizontalContourClearance (heightGuard)
 open RetainedVerticalContourClearance (realGuard)
-open RetainedInteriorCommonMesh (commonDenominator common_denominator_positive)
+open RetainedInteriorCommonMesh (commonDenominator)
 open RetainedRootSignedResidual (occurrenceTolerance original_residual_of_occurrences)
-open RetainedRootPhaseSchedule (phaseBudget degree refinement_positive refinement clock)
+open RetainedRootPhaseSchedule (phaseBudget degree refinement clock)
 open RetainedInteriorRegularTolerance (regularPrecision)
 open RetainedWeightedColumnTolerance (precision)
 open RetainedExteriorPoleTolerance (perimeterBound)
@@ -59,10 +60,6 @@ ipra_subst scaleFactor
 ipra_subst sampleClock [two]
 
 def precisionDenominator (R D : PTm n) : PTm n := succ (length R*two*D)
-
-private theorem schedule_positive (p B H C J y h V R : PTm n) :
-    Γ ⊢[PRAAx] le one (scaleFactor C p B H J y h V R) :=
-  positive_product _ _ (refinement_positive _ _ _ _ _ _) (common_denominator_positive R)
 
 /-- All live indices satisfy the same contour estimate. The coarse
 certified edge gaps give both the strict inclusion and the refined gaps. -/
@@ -107,39 +104,14 @@ theorem scheduled_occurrences (y h B E H J S L U R z V : PTm n)
     (Order.shift_one_le hy).wk (Order.shift_one_le hh).wk hBs hSs hLs hlos hUs (Order.shift_one_le hE).wk
     (Order.shift_one_le hV).wk live (canonical_coefficient_at _ _ cans live) sr gs.andE₁ gs.andE₂.andE₁
     gs.andE₂.andE₂.andE₁ gs.andE₂.andE₂.andE₂
-  let K' := sampleClock C' p' (s B) (s H) (s J) (s y) (s h) (s V) (s R) (s S)
-  have eC : s C = C' := RetainedUniformRootPhaseCaps.subst_capOfRoots _ _ _ _ _ _ _
-  have ep : s p = p' := by
-    change Syn.subst _ (kernelPrecision C y h E H V) = p'
-    rw [subst_kernelPrecision]
-    change kernelPrecision (s C) (s y) (s h) (s E) (s H) (s V) = p'
-    rw [eC]
-  have eA : s A = A' := by
-    change Syn.subst _ (scaleFactor C p B H J y h V R) = A'
-    rw [subst_scaleFactor]
-    change scaleFactor (s C) (s p) (s B) (s H) (s J) (s y) (s h) (s V) (s R) = A'
-    rw [eC,ep]
-  have eK : s K = K' := by
-    change Syn.subst _ (sampleClock C p B H J y h V R S) = K'
-    rw [subst_sampleClock]
-    change sampleClock (s C) (s p) (s B) (s H) (s J) (s y) (s h) (s V) (s R) (s S) = K'
-    rw [eC,ep]
-  have ef : s (ap2 fullTurnName (clock C V) z) = ap2 fullTurnName (clock C' (s V)) (s z) := by
-    change Syn.subst _ (ap2 fullTurnName (clock C V) z) = _
-    rw [subst_ap2,subst_clock]
-    exact congrArg (fun c => ap2 fullTurnName (clock c (s V)) (s z)) eC
-  have eMul (x : PTm n) : s (A*x) = A'*s x := by
-    change Syn.subst _ (A*x) = A'*s x
-    rw [PTm.subst_mul]
-    exact congrArg (fun a => a*s x) eA
-  have eLen : s (length R) = length (s R) := LeanProofs.IPRA.Foundations.SequenceComposition.subst_length _ _
-  have eTwo : s (two : PTm n) = two := by simp [s,Syn.shift,two]
   change (lt i (s (length R)) :: Γ.map Fm.shift) ⊢[PRAAx] distanceBounded
     (RetainedRegularContourColumns.weightedColumn (s K) (s y) (s h) (s J) (s (A*S)) (s (A*L)) (s (A*U)) (s H) (s R) i)
     (GaussianRationalHorner.qmul (RetainedRectangleResidueSampling.residueRow (s K) (s y) (s h) (s J)
       (s S) (s L) (s U) (entry (s R) i)) (s (ap2 fullTurnName (clock C V) z))) (s two) (s V)
-  rw [eLen,eK,eMul,eMul,eMul,ef,eTwo]
-  exact out
+  simpa only [s, Syn.shift, C, p, A, K, C', p', A', RetainedUniformRootPhaseCaps.subst_capOfRoots,
+    subst_kernelPrecision, subst_scaleFactor, subst_sampleClock, subst_ap2, subst_clock, PTm.subst_mul,
+    LeanProofs.IPRA.Foundations.SequenceComposition.subst_length, two, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero] using out
 
 /-- For a successful retained split and the four coarse rational gap
 certificates, the original sampled residual is within 1/D of zero
@@ -174,7 +146,7 @@ theorem scheduled_residual (y h q ordinal J k H S L U E D z : PTm n)
   have can : Γ ⊢[PRAAx] canonicalCoefficients R := GaussianTaylorSplitCore.returned_roots_canonical S₁ B₁ τ htag
   have hB : Γ ⊢[PRAAx] le (y+h) (unit B) := (binary_length_correct _).andE₁
   have hV : Γ ⊢[PRAAx] le one V := Common.one_le_succ _
-  have hA : Γ ⊢[PRAAx] le one A := schedule_positive p B H C J y h V R
+  have hA : Γ ⊢[PRAAx] le one A := scale_factor_positive C p B H J y h V R
   have hs' := positive_product _ _ hA hS
   have hu' : Γ ⊢[PRAAx] le (A*U) ((A*S)*H) :=
     le_congr (.eqRefl _) (mul_assoc A S H).eqSymm (mul_le_mul_left A hU)
