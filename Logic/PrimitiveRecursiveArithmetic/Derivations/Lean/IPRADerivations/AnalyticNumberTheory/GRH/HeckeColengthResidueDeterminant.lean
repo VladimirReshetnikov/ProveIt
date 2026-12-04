@@ -25,7 +25,7 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords
 open LeanProofs.IPRA.Foundations.RuntimePermutationInverse (preimage subst_preimage preimage_spec digit_injective)
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (digit_congr)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open RuntimeDeterminantPermutationReading (eval_entry retainedEquiv retainedPermutation_digit)
 open RuntimeDeterminantSignReading (sign_eq_parity_power)
@@ -39,6 +39,7 @@ open HeckeColengthResidueZeroFold (product_fold_zero_at)
 open HeckeColengthResidueUnitFold (product_fold_single_factor)
 open HeckeColengthResidueAdd (sumVector subst_sumVector)
 open HeckeColengthResidueFoldLinearity (product_fold_one_factor_add)
+open HeckeColengthResidueAlgebra (product_fold_congr_bounded)
 open HeckeColengthResidueSums
   (weightedVector subst_weightedVector weighted_vector_at weighted_vector_reads_sum weightedCoordinate
     weighted_coordinate_single weighted_coordinate_add)
@@ -80,6 +81,25 @@ def productTerm (q T D U A m s : PTm k) : PTm k :=
   productFold factorBody q T D U m (factorData A m (wordCode m s))
 
 ipra_subst productTerm [subst_productFold, subst_wordCode, subst_factorData]
+
+/-- The exact retained terms agree when their selected cells agree at
+every live factor position. The retained ranks may be different. -/
+theorem product_term_congr_cells (q T D U A B m s t : PTm k)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
+      cell (Syn.shift A) (digit (Syn.shift m) (wordCode (Syn.shift m) (Syn.shift s)) (var 0)) (var 0) ≐
+        cell (Syn.shift B) (digit (Syn.shift m) (wordCode (Syn.shift m) (Syn.shift t)) (var 0)) (var 0))) :
+    Γ ⊢[PRAAx] productTerm q T D U A m s ≐ productTerm q T D U B m t := by
+  let x := factorData A m (wordCode m s)
+  let y := factorData B m (wordCode m t)
+  refine product_fold_congr_bounded factorBody factorBody q T D U m x y (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
+  have live : Δ ⊢[PRAAx] lt (var 0) (Syn.shift m) := Prf.hyp0
+  have left := factor_body_at (Γ := Δ) (Syn.shift A) (Syn.shift m)
+    (wordCode (Syn.shift m) (Syn.shift s)) (var 0)
+  have right := factor_body_at (Γ := Δ) (Syn.shift B) (Syn.shift m)
+    (wordCode (Syn.shift m) (Syn.shift t)) (var 0)
+  have eq := left.eqTrans ((h.allOpen.wk.impE live).eqTrans right.eqSymm)
+  simpa only [Δ, x, y, Syn.shift, subst_factorData, subst_wordCode] using eq
 
 /-- A zero entry selected by the determinant word kills the product
 term at every residue coordinate. -/
@@ -187,6 +207,41 @@ private theorem sign_body_at (q T D U A m s : PTm k) :
   have am := (congrSnd tail).eqTrans (snd_pair (pairT D U) (pairT A m))
   ipra_congr (signTerm (var 0) (var 1) (var 2) : PTm 3)
     with [(congrFst qt).eqTrans (fst_pair q T), (congrSnd am).eqTrans (snd_pair A m), .eqRefl s]
+
+/-- One literal signed contribution before the final residue
+reduction of the determinant coordinate. -/
+def signedResidueTerm (q T D U A m s l : PTm k) : PTm k :=
+  signTerm q m s * entry (productTerm q T D U A m s) l
+
+ipra_subst signedResidueTerm [subst_signTerm, subst_productTerm, subst_entry]
+
+private theorem complementary_sign_sum (q m s t : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] parity m (wordCode m t) ≐ monus one (parity m (wordCode m s))) :
+    Γ ⊢[PRAAx] signTerm q m t + signTerm q m s ≐ q := by
+  have sum : Γ ⊢[PRAAx] one + monus q one ≐ q := (eq_add_of_le hq).eqSymm
+  refine .orE (parity_cases m (wordCode m s)) ?_ ?_
+  · have ht := h.wk.eqTrans ((congrMonus (.eqRefl one) Prf.hyp0).eqTrans (monus_zero one))
+    exact (congrAdd (sel_one ht) (sel_zero Prf.hyp0)).eqTrans
+      ((add_comm (monus q one) one).eqTrans sum.wk)
+  · have ht := h.wk.eqTrans ((congrMonus (.eqRefl one) Prf.hyp0).eqTrans (monus_self one))
+    exact (congrAdd (sel_zero ht) (sel_one Prf.hyp0)).eqTrans sum.wk
+
+/-- Equal folded products of opposite retained parity cancel modulo
+the actual residue precision. -/
+theorem signed_residue_pair_zero (q T D U A m s t l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q)
+    (hParity : Γ ⊢[PRAAx] parity m (wordCode m t) ≐ monus one (parity m (wordCode m s)))
+    (hProduct : Γ ⊢[PRAAx] productTerm q T D U A m t ≐ productTerm q T D U A m s) :
+    Γ ⊢[PRAAx] rem (signedResidueTerm q T D U A m t l + signedResidueTerm q T D U A m s l) q ≐ zero := by
+  let e := entry (productTerm q T D U A m s) l
+  have div := (Division.div_mod_add_mul (x := zero) (k := e) (Common.pos_of_one_le hq)).andE₂
+  have terms : Γ ⊢[PRAAx] signedResidueTerm q T D U A m t l + signedResidueTerm q T D U A m s l ≐
+      zero + q*e :=
+    (congrAdd (congrMul (.eqRefl _) (entry_congr hProduct (.eqRefl l))) (.eqRefl _)).eqTrans
+      ((add_mul _ _ _).eqSymm.eqTrans
+        ((congrMul (complementary_sign_sum q m s t hq hParity) (.eqRefl e)).eqTrans (zero_add _).eqSymm))
+  exact (congrAp2 remF terms (.eqRefl q)).eqTrans (div.eqTrans (rem_zero q))
 
 private theorem read_sign_residue (q m w : PTm k) (e : Fin k → ℕ) (hq : 0 < termValue q e)
     (σ : Equiv.Perm (Fin (termValue m e)))

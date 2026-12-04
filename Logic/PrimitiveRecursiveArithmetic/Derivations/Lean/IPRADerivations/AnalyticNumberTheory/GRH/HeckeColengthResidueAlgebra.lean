@@ -212,6 +212,39 @@ theorem product_fold_succ (body : PTm 2) (q T D U N x : PTm k) :
       (congrFst d_ux).eqTrans (fst_pair D (pairT U x)), .eqRefl _, .eqRefl N,
       (congrSnd ux).eqTrans (snd_pair U x)]
 
+/-- Two literal product folds agree when their selected factors
+agree at every live index. -/
+theorem product_fold_congr_bounded (f g : PTm 2) (q T D U N x y : PTm k)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      inst2 f (var 0) (Syn.shift x) ≐ inst2 g (var 0) (Syn.shift y))) :
+    Γ ⊢[PRAAx] productFold f q T D U N x ≐ productFold g q T D U N y := by
+  let q' := Syn.shift q
+  let T' := Syn.shift T
+  let D' := Syn.shift D
+  let U' := Syn.shift U
+  let x' := Syn.shift x
+  let y' := Syn.shift y
+  let i : PTm (k+1) := var 0
+  let I : Fm PTm (k+1) := productFold f q' T' D' U' i x' ≐ productFold g q' T' D' U' i y'
+  have atN : Γ ⊢[PRAAx] I.subst (Syn.inst N) := by
+    refine qfIndUpTo N trivial ?_ ?_
+    · simpa only [I, i, q', T', D', U', x', y', Fm.subst_eq, subst_productFold,
+        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
+        (product_fold_zero (Γ := Γ) f q T D U x).eqTrans (product_fold_zero g q T D U y).eqSymm
+    · refine .impI ?_
+      let Δ := lt i (Syn.shift N) :: I :: Γ.map Fm.shift
+      have factorEq := h.allOpen.wk.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift N))
+      have productEq : Δ ⊢[PRAAx] productVector q' T' D' (productFold f q' T' D' U' i x') (inst2 f i x') ≐
+          productVector q' T' D' (productFold g q' T' D' U' i y') (inst2 g i y') := by
+        ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+          with [.eqRefl q', .eqRefl T', .eqRefl D', (Prf.hyp0.wk : Δ ⊢[PRAAx] I), factorEq]
+      have step := (product_fold_succ f q' T' D' U' i x').eqTrans
+        (productEq.eqTrans (product_fold_succ g q' T' D' U' i y').eqSymm)
+      simpa only [Δ, I, i, q', T', D', U', x', y', Fm.subst_eq, subst_productFold,
+        subst_repl_shift, Syn.subst_var, Syn.repl_zero] using step
+  simpa only [I, i, q', T', D', U', x', y', Fm.subst_eq, subst_productFold,
+    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using atN
+
 /-- The same finite modular fold reads as the product of the
 specified factors, with the specified unit. -/
 theorem product_fold_reads_prod {K : Type*} [CommRing K] {q : PTm k} {e : Fin k → ℕ}
