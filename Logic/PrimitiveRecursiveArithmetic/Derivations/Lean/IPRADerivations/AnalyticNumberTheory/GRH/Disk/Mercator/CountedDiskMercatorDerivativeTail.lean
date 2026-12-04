@@ -2,6 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercato
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorRadialStep
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonSeries
 import IPRADerivations.Analysis.Beta.EulerProducts.GaussianEulerBetaProductPascal
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorDeficit
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianRationalGeometricPowerTail
 
 /-! # Tail of the derivative of the finite Mercator sum -/
 
@@ -145,5 +147,67 @@ theorem polynomial_tail (S N d ξ L M : PTm n) (hL : Γ ⊢[PRAAx] le one L)
   have powerDen := BlockChain.one_le_pw' (le_trans (Common.one_le_succ _) hM) d
   exact distance_congr (derivative_polynomial (Γ := Γ) S N d ξ).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (sum_distance factorBody exactBody N _ _ _ _ powerDen rows)
+
+private theorem degree_covers_count (N D B : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
+    Γ ⊢[PRAAx] le (num 380*N) (CountedDiskMercatorDeficit.degree N D B) := by
+  let C := CountedDiskAffineNormMargin.observationClock B
+  let R := GaussianRootSchedule.binaryLength N
+  let T := GaussianRootSchedule.binaryLength (num 25+num 10*N)
+  let E := D+((C+num 4+R)+T)
+  change Γ ⊢[PRAAx] le _ (D*pw two E)
+  have clock : Γ ⊢[PRAAx] le (num 512) C :=
+    le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num 512) (Common.one_le_succ B))
+  have enough : Γ ⊢[PRAAx] le (num 9+R) E := by
+    have pad : Γ ⊢[PRAAx] le (num 9) (C+num 4) :=
+      le_trans (le_trans (by ipra_le 503) clock) (le_add_right _ _)
+    exact le_trans (add_le_add₂ pad (le_refl R))
+      (le_trans (le_add_right (C+num 4+R) T) (le_add_left ((C+num 4+R)+T) D))
+  have start : Γ ⊢[PRAAx] le (num 380*N) (N*pw two (num 9)) :=
+    le_congr (.eqRefl _) ((mul_comm _ _).eqTrans (congrMul (.eqRefl N) (pw_numeral 2 9).eqSymm))
+      (mul_le_mul_right N (by ipra_le 132))
+  have cover := GaussianRootAdequacySchedule.binary_power_budget (Γ := Γ) N (num 9)
+  have full : Γ ⊢[PRAAx] le (pw two E) (D*pw two E) :=
+    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (pw two E) hD)
+  exact le_trans start (le_trans cover (le_trans (pw_le_pw_exp (Common.one_le_succ _) enough) full))
+
+private theorem paid_radius_twenty (N d : PTm n) (hd : Γ ⊢[PRAAx] le (num 380*N) d) :
+    Γ ⊢[PRAAx] le (N*(num 20*pw (pred (num 20)) d)) (pw (num 20) d) := by
+  let A : PTm n := num 19
+  let K := A+d
+  let T := pw (num 20) d
+  let U := pw A d
+  have tail : Γ ⊢[PRAAx] le (U*K) (A*T) := by
+    have geo := GaussianRationalGeometricPowerTail.finite (Γ := Γ) A one d
+    change Γ ⊢[PRAAx] le (U*(A+d*one)) (A*pw (A+one) d) at geo
+    exact le_congr (congrMul (.eqRefl _) (congrAdd (.eqRefl _) (Common.mul_one_right _)))
+      (congrMul (.eqRefl _) (congrAp2 powF (.eqRefl d) (by unfold A; ipra_ring))) geo
+  have cap : Γ ⊢[PRAAx] le ((N*num 20)*A) K :=
+    le_congr (by unfold A; ipra_ring) (.eqRefl _) (le_trans hd (le_add_left d A))
+  have paid : Γ ⊢[PRAAx] le (K*(N*(num 20*U))) (K*T) :=
+    le_congr (by ipra_ring) (.eqRefl _)
+      (le_trans (mul_le_mul_left (N*num 20) tail)
+        (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right T cap)))
+  have pos : Γ ⊢[PRAAx] le one K :=
+    le_trans (Common.one_le_succ _) (le_add_right A d)
+  have result := Common.mul_cancel_le pos paid
+  exact le_congr (congrMul (.eqRefl _) (congrMul (.eqRefl _)
+    (congrAp2 powF (.eqRefl d) (pred_succ (num 19)).eqSymm))) (.eqRefl _) result
+
+/-- The existing deficit cutoff pays one unit for the full geometric
+derivative tail throughout either contour's 19/20 query disk. -/
+theorem paid_deficit_degree_tail (S N D B ξ : PTm n) (hD : Γ ⊢[PRAAx] le one D)
+    (hS : Γ ⊢[PRAAx] slopesBounded S N D) (hξ : Γ ⊢[PRAAx] bounded ξ (num 19) (num 20)) :
+    Γ ⊢[PRAAx] distanceBounded (derivative (CountedDiskMercatorDeficit.logBuffer S N D B)
+      (CountedDiskMercatorDeficit.degree N D B) ξ) (exactSum S N ξ) one one := by
+  let d := CountedDiskMercatorDeficit.degree N D B
+  have h20 : Γ ⊢[PRAAx] le two (num 20) := by ipra_le 18
+  have pos := le_trans (Common.one_le_succ _) h20
+  have hq : Γ ⊢[PRAAx] bounded ξ (pred (num 20)) (num 20) :=
+    bound_congr (.eqRefl _) (pred_succ (num 19)).eqSymm (.eqRefl _) hξ
+  exact GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _
+    (BlockChain.one_le_pw' pos d) (le_refl one)
+    (le_congr (Common.mul_one_right _).eqSymm (one_mul _).eqSymm
+      (paid_radius_twenty N d (degree_covers_count N D B hD)))
+    (polynomial_tail S N d ξ D (num 20) hD h20 hS hq)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorDerivativeTail
