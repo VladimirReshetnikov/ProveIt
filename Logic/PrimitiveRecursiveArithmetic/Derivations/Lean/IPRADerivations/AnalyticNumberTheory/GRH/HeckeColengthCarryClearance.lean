@@ -94,18 +94,20 @@ private theorem add_negative_remainder (q x : PTm k) (hq : Γ ⊢[PRAAx] le one 
     ((congrAp2 remF ((add_comm _ _).eqTrans (neg_scale_add q x hq)) (.eqRefl q)).eqTrans
       (remainder_multiple q x hq))
 
-/-- In the completed unscaled shear, every live nonpivot row has a
-zero in the chosen source column, at each live residue coordinate. -/
-theorem monic_carry_shear_source_column_zero (q D F S A a m c i l : PTm k)
+/-- The chosen quotient clears the original coordinate by addition
+of the exact negative coefficient times the pivot coordinate. -/
+theorem monic_carry_clearing_sum_at (q D F S A a m c i l : PTm k)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D)
-    (hi : Γ ⊢[PRAAx] lt i m) (hc : Γ ⊢[PRAAx] lt c m) :
+    (hi : Γ ⊢[PRAAx] lt i m) :
     let C := monicProductWord q D F
     let P := rawPacketFromTensor q D C S
     let p := choosePivot P C (sourceColumn A m c) m
     (Γ ⊢[PRAAx] lt p m) →
     (Γ ⊢[PRAAx] neg (i ≐ p)) →
     (Γ ⊢[PRAAx] lt l (width P)) →
-    (Γ ⊢[PRAAx] entry (cell (carryShearPrefix P C A a m c m) i c) l ≐ zero) := by
+    (Γ ⊢[PRAAx] rem (entry (cell A i c) l + entry
+      (productVector (modulus P) (productTable P C) (width P)
+        (cell (carryColumn P C A a m c) i p) (cell A p c)) l) (modulus P) ≐ zero) := by
   intro C P p hp hne hl
   let Z := sourceColumn A m c
   let X := entry Z p
@@ -128,16 +130,36 @@ theorem monic_carry_shear_source_column_zero (q D F S A a m c i l : PTm k)
     refine (product_vector_at q₀ T D₀ N X l hl).eqTrans
       ((product_coordinate_scale_left q₀ T D₀ R N X (monus q₀ one) l positive neg).eqTrans ?_)
     exact congrAp2 remF (congrMul (.eqRefl _) ((product_vector_at q₀ T D₀ R X l hl).eqSymm.eqTrans mag)) (.eqRefl q₀)
-  have shear := carry_shear_nonpivot_cell_at P C A a m c i c hp hi hc hne
   have coeff := chosen_carry_shear_coefficient P C A a m c i hi hp hne
-  have sum : Γ ⊢[PRAAx] cell (carryShearPrefix P C A a m c m) i c ≐ sumVector q₀ D₀ Y V := by
-    refine shear.eqTrans ?_
+  have product : Γ ⊢[PRAAx] productVector q₀ T D₀
+      (cell (carryColumn P C A a m c) i p) (cell A p c) ≐ V := by
     unfold V
-    ipra_congr (sumVector (var 0) (var 1) (var 2) (productVector (var 0) (var 3) (var 1) (var 4) (var 5)) : PTm 6)
-      with [.eqRefl q₀, .eqRefl D₀, (source_column_at A m c i hi).eqSymm, .eqRefl T,
-        coeff, (source_column_at A m c p hp).eqSymm]
-  exact (entry_congr sum (.eqRefl l)).eqTrans ((sum_vector_at q₀ D₀ Y V l hl).eqTrans
-    ((congrAp2 remF (congrAdd (.eqRefl (entry Y l)) cancel) (.eqRefl q₀)).eqTrans
-      (add_negative_remainder q₀ (entry Y l) positive)))
+    ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+      with [.eqRefl q₀, .eqRefl T, .eqRefl D₀, coeff, (source_column_at A m c p hp).eqSymm]
+  have row := entry_congr (source_column_at A m c i hi).eqSymm (.eqRefl l)
+  exact (congrAp2 remF (congrAdd row ((entry_congr product (.eqRefl l)).eqTrans cancel)) (.eqRefl q₀)).eqTrans
+    (add_negative_remainder q₀ (entry Y l) positive)
+
+/-- In the completed unscaled shear, every live nonpivot row has a
+zero in the chosen source column, at each live residue coordinate. -/
+theorem monic_carry_shear_source_column_zero (q D F S A a m c i l : PTm k)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D)
+    (hi : Γ ⊢[PRAAx] lt i m) (hc : Γ ⊢[PRAAx] lt c m) :
+    let C := monicProductWord q D F
+    let P := rawPacketFromTensor q D C S
+    let p := choosePivot P C (sourceColumn A m c) m
+    (Γ ⊢[PRAAx] lt p m) →
+    (Γ ⊢[PRAAx] neg (i ≐ p)) →
+    (Γ ⊢[PRAAx] lt l (width P)) →
+    (Γ ⊢[PRAAx] entry (cell (carryShearPrefix P C A a m c m) i c) l ≐ zero) := by
+  intro C P p hp hne hl
+  let Q := modulus P
+  let d := width P
+  let T := productTable P C
+  let X := cell A i c
+  let V := productVector Q T d (cell (carryColumn P C A a m c) i p) (cell A p c)
+  have read := carry_shear_nonpivot_cell_at P C A a m c i c hp hi hc hne
+  exact (entry_congr read (.eqRefl l)).eqTrans ((sum_vector_at Q d X V l hl).eqTrans
+    (monic_carry_clearing_sum_at q D F S A a m c i l hq hD hi hp hne hl))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthCarryClearance
