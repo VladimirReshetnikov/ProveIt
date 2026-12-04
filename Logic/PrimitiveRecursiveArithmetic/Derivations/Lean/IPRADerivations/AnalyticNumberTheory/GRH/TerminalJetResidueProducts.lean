@@ -570,6 +570,83 @@ theorem product_coordinate_add_right (q T D C A B S l : PTm k)
       (column_body_at T' D' C' B' j l').eqSymm) (.eqRefl q')))
   simpa only [Δ, x, y, z, q', T', D', A', B', S', C', j, l', Syn.shift, subst_pairT, subst_data] using result
 
+private def symmetricSliceAt (T D i l : PTm k) : Fm PTm k :=
+  .all (lt (var 0) (Syn.shift D) ⟶
+    basisProductEntry (Syn.shift T) (Syn.shift i) (var 0) (Syn.shift l) ≐
+    basisProductEntry (Syn.shift T) (var 0) (Syn.shift i) (Syn.shift l))
+
+ipra_subst symmetricSliceAt [subst_basisProductEntry, Syn.subst_shift, Syn.shift_subst]
+
+/-- The multiplication tensor is symmetric in the two input indices
+at this single output coordinate. -/
+def symmetricSlice (T D l : PTm k) : Fm PTm k :=
+  .all (lt (var 0) (Syn.shift D) ⟶
+    symmetricSliceAt (Syn.shift T) (Syn.shift D) (var 0) (Syn.shift l))
+
+ipra_subst symmetricSlice [subst_symmetricSliceAt, Syn.subst_shift, Syn.shift_subst]
+
+theorem symmetric_slice_at (T D l i j : PTm k)
+    (h : Γ ⊢[PRAAx] symmetricSlice T D l) (hi : Γ ⊢[PRAAx] lt i D) (hj : Γ ⊢[PRAAx] lt j D) :
+    Γ ⊢[PRAAx] basisProductEntry T i j l ≐ basisProductEntry T j i l := by
+  have row : Γ ⊢[PRAAx] lt i D ⟶ symmetricSliceAt T D i l := by
+    ipra_simpa_inst [symmetricSlice, Fm.subst_imp, subst_lt, subst_symmetricSliceAt] using Prf.allE i h
+  have column : Γ ⊢[PRAAx] lt j D ⟶ basisProductEntry T i j l ≐ basisProductEntry T j i l := by
+    ipra_simpa_inst [symmetricSliceAt, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_basisProductEntry] using
+      Prf.allE j (row.impE hi)
+  exact column.impE hj
+
+private theorem row_body_at (T A B i j l : PTm k) :
+    Γ ⊢[PRAAx] inst2 (rowB body) j (pairT i (data T A B l)) ≐ summand T A B i j l := by
+  rw [inst2_rowB]
+  exact (congrInst3 body (fst_pair i _) (.eqRefl j) (snd_pair i _)).eqTrans (body_at T A B i j l)
+
+private theorem exchange_row_column (T D A B i l : PTm k)
+    (h : Γ ⊢[PRAAx] symmetricSlice T D l) (hi : Γ ⊢[PRAAx] lt i D) :
+    Γ ⊢[PRAAx] ap2 (sumF (rowB body)) D (pairT i (data T A B l)) ≐
+      ap2 (sumF (colB body)) D (pairT i (data T B A l)) := by
+  refine sum_congr_bounded (rowB body) (colB body) _ _ D (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  let T' := Syn.shift T
+  let D' := Syn.shift D
+  let A' := Syn.shift A
+  let B' := Syn.shift B
+  let i' := Syn.shift i
+  let l' := Syn.shift l
+  let j : PTm (k+1) := var 0
+  have h' : Δ ⊢[PRAAx] symmetricSlice T' D' l' := by
+    simpa only [Δ, T', D', l', Fm.shift, Syn.shift, subst_symmetricSlice] using h.shift.wk
+  have hi' : Δ ⊢[PRAAx] lt i' D' := by
+    simpa only [Δ, i', D', Fm.shift, Syn.shift, subst_lt] using hi.shift.wk
+  have hj' : Δ ⊢[PRAAx] lt j D' := Prf.hyp0
+  have exchange : Δ ⊢[PRAAx] summand T' A' B' i' j l' ≐ summand T' B' A' j i' l' :=
+    congrMul (mul_comm (entry A' i') (entry B' j)) (symmetric_slice_at T' D' l' i' j h' hi' hj')
+  have result := (row_body_at (Γ := Δ) T' A' B' i' j l').eqTrans
+    (exchange.eqTrans (col_body_at T' B' A' j i' l').eqSymm)
+  simpa only [Δ, T', A', B', i', j, l', Syn.shift, subst_pairT, subst_data] using result
+
+/-- For a symmetric tensor slice, the two input vectors to the
+literal contraction may be exchanged at its output coordinate. -/
+theorem product_coordinate_comm (q T D A B l : PTm k)
+    (h : Γ ⊢[PRAAx] symmetricSlice T D l) :
+    Γ ⊢[PRAAx] productCoordinate q T D A B l ≐ productCoordinate q T D B A l := by
+  apply congrAp2 remF _ (.eqRefl q)
+  refine (sum_congr_bounded (oB body) (pB body) _ _ D ?_).eqTrans
+    (fubini body D D (data T B A l)).eqSymm
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  let T' := Syn.shift T
+  let D' := Syn.shift D
+  let A' := Syn.shift A
+  let B' := Syn.shift B
+  let l' := Syn.shift l
+  let i : PTm (k+1) := var 0
+  have h' : Δ ⊢[PRAAx] symmetricSlice T' D' l' := by
+    simpa only [Δ, T', D', l', Fm.shift, Syn.shift, subst_symmetricSlice] using h.shift.wk
+  have hi : Δ ⊢[PRAAx] lt i D' := Prf.hyp0
+  have result := (oB_at (Γ := Δ) body i D' (data T' A' B' l')).eqTrans
+    ((exchange_row_column T' D' A' B' i l' h' hi).eqTrans (pB_at body i D' (data T' B' A' l')).eqSymm)
+  simpa only [Δ, T', D', A', B', l', i, Syn.shift, subst_pairT, subst_data] using result
+
 /-- The literal output lies in the canonical residue interval in iPRA. -/
 theorem product_coordinate_lt (q T D A B l : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] lt (productCoordinate q T D A B l) q :=

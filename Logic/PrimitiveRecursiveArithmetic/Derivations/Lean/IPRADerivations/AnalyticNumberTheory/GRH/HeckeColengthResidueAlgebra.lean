@@ -14,13 +14,13 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry sequence sequence_decode subst_sequence sequence_length)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length sequence_congr_bounded)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open StandardArithmetic (eval_eq eval_eq_single eval_ap2 holds_lt)
 open StandardGaussianFiniteFolds (eval_numeral)
 open RuntimeDeterminantPermutationReading (eval_entry)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry)
-open TerminalJetResidueProducts (productCoordinate read_product_coordinate)
+open TerminalJetResidueProducts (productCoordinate read_product_coordinate symmetricSlice product_coordinate_comm)
 
 open scoped BigOperators
 
@@ -57,9 +57,8 @@ theorem product_vector_length (q T D A B : PTm k) :
     Γ ⊢[PRAAx] length (productVector q T D A B) ≐ D :=
   sequence_length _ _ _
 
-theorem product_vector_at (q T D A B l : PTm k) (hl : Γ ⊢[PRAAx] lt l D) :
-    Γ ⊢[PRAAx] entry (productVector q T D A B) l ≐ productCoordinate q T D A B l := by
-  refine (sequence_decode vectorBody hl).eqTrans ?_
+private theorem vector_body_at (q T D A B l : PTm k) :
+    Γ ⊢[PRAAx] inst2 vectorBody l (vectorData q T D A B) ≐ productCoordinate q T D A B l := by
   simp only [vectorBody, vectorData, inst2, subst_productCoordinate, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   have qt := fst_pair (Γ := Γ) (pairT q T) (pairT D (pairT A B))
@@ -69,6 +68,30 @@ theorem product_vector_at (q T D A B l : PTm k) (hl : Γ ⊢[PRAAx] lt l D) :
     with [(congrFst qt).eqTrans (fst_pair q T), (congrSnd qt).eqTrans (snd_pair q T),
       (congrFst rest).eqTrans (fst_pair D (pairT A B)), (congrFst ab).eqTrans (fst_pair A B),
       (congrSnd ab).eqTrans (snd_pair A B), .eqRefl l] using [subst_productCoordinate]
+
+theorem product_vector_at (q T D A B l : PTm k) (hl : Γ ⊢[PRAAx] lt l D) :
+    Γ ⊢[PRAAx] entry (productVector q T D A B) l ≐ productCoordinate q T D A B l :=
+  (sequence_decode vectorBody hl).eqTrans (vector_body_at q T D A B l)
+
+/-- Symmetry of every live slice of the tensor gives commutativity
+of the complete residue product codes. -/
+theorem product_vector_comm (q T D A B : PTm k)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
+      symmetricSlice (Syn.shift T) (Syn.shift D) (var 0))) :
+    Γ ⊢[PRAAx] productVector q T D A B ≐ productVector q T D B A := by
+  refine sequence_congr_bounded vectorBody vectorBody D (vectorData q T D A B)
+    (vectorData q T D B A) (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let T' := Syn.shift T
+  let D' := Syn.shift D
+  let A' := Syn.shift A
+  let B' := Syn.shift B
+  let l : PTm (k+1) := var 0
+  have h' : Δ ⊢[PRAAx] symmetricSlice T' D' l := h.allOpen.wk.impE Prf.hyp0
+  have result := (vector_body_at (Γ := Δ) q' T' D' A' B' l).eqTrans
+    ((product_coordinate_comm q' T' D' A' B' l h').eqTrans (vector_body_at q' T' D' B' A' l).eqSymm)
+  simpa only [Δ, q', T', D', A', B', l, Syn.shift, subst_vectorData] using result
 
 /-- Read the literal natural residues in the specified basis of a
 residue algebra. The scalar map has the given finite modulus. -/
