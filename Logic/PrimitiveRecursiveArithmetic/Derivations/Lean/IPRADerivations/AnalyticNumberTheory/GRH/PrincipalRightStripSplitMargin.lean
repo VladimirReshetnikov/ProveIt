@@ -15,10 +15,10 @@ open CountedDiskPrincipalSplitCenter (report_split_success)
 open CountedGridResolutionTerm (resolutionT)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
 open GaussianDominantPairAlgebra (radiusPoint)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_same distance_triangle_same)
 open GaussianRationalHorner (evaluate positive_product qadd qmul)
 open GaussianRationalLowerBounds (lower lower_congr)
-open GaussianRationalMetric (distanceBounded)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalTranslation (evaluate_congr)
@@ -38,14 +38,25 @@ open RetainedWideVertexAgreement (query_eq_vertex)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- The one-eighth lower bound on the actual returned principal buffer
-uses the same full report precision at every allowed rational vertex. -/
-theorem split_lower (q J L S H i j : PTm n)
+/-- The original active raw sample at an arbitrary rational right-strip vertex. -/
+def activeRightSample (q J L S H i j : PTm n) : PTm n :=
+  sample q J L i S j (S*H) S (centeredQuery J i S j (S*H) S)
+
+/-- The raw sample controls the actual scheduled source at the prescribed
+clock, and both polynomial quotients have the same positive margin. -/
+theorem strip_evaluator_data (q J L S H i j : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
     (hS : Γ ⊢[PRAAx] le one S) (hleft : Γ ⊢[PRAAx] le (two*S) i)
     (hright : Γ ⊢[PRAAx] le i (num 4*S)) (hj : Γ ⊢[PRAAx] le j (two*(S*H)))
     (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
-    Γ ⊢[PRAAx] lower (evaluate (splitBuffer q J (reportSplitStage q J L)) (centeredVertex J S H i j)) one (num 8) := by
+    let D := resolutionT q L (J+num 8)
+    let t := reportSplitStage q J L
+    let z := centeredVertex J S H i j
+    let r := activeRightSample q J L S H i j
+    let a := evaluate (source q J (succ t)) z
+    let b := evaluate (splitBuffer q J t) z
+    Γ ⊢[PRAAx] distanceBounded r a (num 7) (num 16*D) ⋏ bounded z (anchor J) one ⋏
+      lower a one (num 8) ⋏ lower b one (num 8) := by
   let D := resolutionT q L (J+num 8)
   let t := reportSplitStage q J L
   let z := centeredQuery J i S j (S*H) S
@@ -62,7 +73,8 @@ theorem split_lower (q J L S H i j : PTm n)
     (pole_multiplier_lower J S H i j hS hleft)
   have raw := active_sample_lower q J L i S j (S*H) S z hq hS hleft hS hshift
   have sourceClose := PrincipalTaylorActiveAgreement.against_prescribed q J L i S j (S*H) S hq hL hS hS hz
-  have room := bounded_radius_mono_one (le_succ_self (anchor J)) (report_integral_radius_at 3 J z hz)
+  have disk := report_integral_radius_at 3 J z hz
+  have room := bounded_radius_mono_one (le_succ_self (anchor J)) disk
   have native := PrincipalTaylorSplitValueError.scheduled_error q J t z (report_split_success q J L hq hL) room
   have native' := distance_congr (source_value q J L z) (.eqRefl _) (.eqRefl _) (.eqRefl _) native
   have prec := original_precision q J L hq
@@ -77,8 +89,26 @@ theorem split_lower (q J L S H i j : PTm n)
     distance_radius_mono _ _ _ _ _ _ (unit_positive _) hT
       (le_congr (by ipra_ring) (congrMul (.eqRefl two) unitEq.eqSymm) (le_refl (two*(num 8*D)))) native'
   have combined := distance_triangle_same _ _ _ (num 7) two (num 16*D) hT sourceClose split
-  exact lower_congr (evaluate_congr (.eqRefl _) zw) (.eqRefl _) (.eqRefl _)
-    (transfer_margin _ _ D prec.andE₂ raw combined)
+  have close := distance_congr (.eqRefl _) (source_value q J L z).eqSymm (.eqRefl _) (.eqRefl _) sourceClose
+  have sourceLow := transfer_margin _ _ D prec.andE₂ raw
+    (distance_radius_mono_same hT (le_add_right (num 7) two) close)
+  have splitLow := transfer_margin _ _ D prec.andE₂ raw combined
+  have sourceAt := evaluate_congr (.eqRefl (source q J (succ t))) zw
+  have splitAt := evaluate_congr (.eqRefl (splitBuffer q J t)) zw
+  exact .andI (distance_congr (.eqRefl _) sourceAt (.eqRefl _) (.eqRefl _) close)
+    (.andI (bound_congr zw (.eqRefl _) (.eqRefl _) disk)
+      (.andI (lower_congr sourceAt (.eqRefl _) (.eqRefl _) sourceLow)
+        (lower_congr splitAt (.eqRefl _) (.eqRefl _) splitLow)))
+
+/-- The one-eighth lower bound on the actual returned principal buffer
+uses the same full report precision at every allowed rational vertex. -/
+theorem split_lower (q J L S H i j : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hS : Γ ⊢[PRAAx] le one S) (hleft : Γ ⊢[PRAAx] le (two*S) i)
+    (hright : Γ ⊢[PRAAx] le i (num 4*S)) (hj : Γ ⊢[PRAAx] le j (two*(S*H)))
+    (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
+    Γ ⊢[PRAAx] lower (evaluate (splitBuffer q J (reportSplitStage q J L)) (centeredVertex J S H i j)) one (num 8) :=
+  (strip_evaluator_data q J L S H i j hq hL hS hleft hright hj hH).andE₂.andE₂.andE₂
 
 /-- The bound reads as the original leading coefficient times the full
 ordered root product of the same returned split. -/
