@@ -235,7 +235,7 @@ theorem weight_lookup (p y h S H j : PTm n) (hj : Γ ⊢[PRAAx] lt j (rowCount S
 /-- Packed coefficient or root table together with its query and weight tables. -/
 def foldData (P V W : PTm n) := pairT P (pairT V W)
 
-private def quotientBody : PTm 2 :=
+def quotientBody : PTm 2 :=
   let VW := sndT (var 1)
   qmul (entry (sndT VW) (var 0))
     (logDerivative (fstT (var 1)) (entry (fstT VW) (var 0)))
@@ -255,7 +255,7 @@ def perRootFold (R V W M : PTm n) : PTm n :=
 
 def rootContribution (R V W M i : PTm n) : PTm n := column rootCell i M (foldData R V W)
 
-private theorem quotient_at (P V W j : PTm n) :
+theorem quotient_at (P V W j : PTm n) :
     Γ ⊢[PRAAx] inst2 quotientBody j (foldData P V W) ≐
       qmul (entry W j) (logDerivative P (entry V j)) := by
   simp only [quotientBody,inst2,GaussianTaylorSplitLogDerivative.logDerivative,GaussianRationalHorner.subst_qmul,
@@ -402,7 +402,7 @@ theorem retained_right_contour (p y h q ordinal J k S H : PTm n)
       perRootFold (roots (sndT T) q (fstT T) J k) V W (rowCount S H) :=
   fold_eq_per_root _ _ _ _ _ (retained_rows q ordinal J k S H hq ho hS hJ hk hs)
 
-private theorem fold_eq_per_root_window (P R V W B a M : PTm n)
+theorem fold_eq_per_root_window (P R V W B a M : PTm n)
     (hbox : Γ ⊢[PRAAx] le (a+M) B)
     (h : Γ ⊢[PRAAx] rowsAgree P R V B) :
     Γ ⊢[PRAAx] quotientFold P (segment V a M) (segment W a M) M ≐
