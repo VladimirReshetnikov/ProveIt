@@ -1,4 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAssignmentHistogram
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthSelectedDeterminant
+import IPRADerivations.Core.Fubini
+import IPRADerivations.Foundations.RuntimeWordAppend
 
 /-! A finite incidence entry for the large-weight source tensor orbit.
 The paired histogram uses the original `(column,row)` order. -/
@@ -8,6 +11,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageOrbitInci
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound term_subst)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.RuntimeWordAppend (divide_unique divide_spec)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
+open HeckeColengthAssignmentHistogram (assignmentCount assignmentHistogramData assignmentHistogramBody
+  assignment_histogram_body_at subst_assignmentHistogramData)
+open HeckeColengthSelectedDeterminant (residueWordVector residue_word_vector_at)
+open TerminalRowMultiplicity (subst_digitRows)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula formula_subst bit bit_subst bounded_reflection)
 open StandardArithmetic (eval_sumF eval_inst2 eval_add eval_mul eval_var eval_shift holds_lt)
 open RuntimeDeterminantPermutationReading (eval_entry)
@@ -16,7 +25,7 @@ open StandardEuclideanReading (eval_eqb)
 open scoped BigOperators
 
 set_option autoImplicit false
-set_option maxHeartbeats 370000
+set_option maxHeartbeats 500000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
@@ -192,5 +201,196 @@ theorem orbit_incidence_matches_source (K d I J A B : PTm k) (e : Fin k → ℕ)
     obtain ⟨z, rfl⟩ := E.surjective r
     rw [hμ z, hA z]
     exact congrArg (fun (f : Fin (termValue K e) × Fin (termValue K e) →₀ ℕ) => f z) hist
+
+/-- Equality of two original flattened tensor-pair addresses is the
+product of the two letter equality bits. -/
+theorem orbit_pair_address_bit (K a b r s : PTm k)
+    (hK : Γ ⊢[PRAAx] le one K) (hb : Γ ⊢[PRAAx] lt b K) (hs : Γ ⊢[PRAAx] lt s K) :
+    Γ ⊢[PRAAx] eqb (a*K+b) (r*K+s) ≐ eqb a r * eqb b s := by
+  let A := a*K+b
+  let R := r*K+s
+  have qa := divide_unique K A a b hK (congrAdd (mul_comm a K) (.eqRefl b)) hb
+  have qr := divide_unique K R r s hK (congrAdd (mul_comm r K) (.eqRefl s)) hs
+  refine .orE (Common.eqb_zero_or_one a r) ?_ ?_
+  · have left : (eqb a r ≐ zero) :: Γ ⊢[PRAAx] eqb A R ≐ zero := by
+      apply eqb_of_ne
+      refine .impI ?_
+      have letter : (A ≐ R) :: (eqb a r ≐ zero) :: Γ ⊢[PRAAx] a ≐ r :=
+        qa.andE₁.wk.wk.eqSymm.eqTrans ((congrAp2 quoF Prf.hyp0 (.eqRefl K)).eqTrans qr.andE₁.wk.wk)
+      exact succ_ne_zero' _ ((eqb_of_eq letter).eqSymm.eqTrans Prf.hyp1)
+    exact left.eqTrans (mul_eq_zero_of_left (Prf.hyp0 : _ ⊢[PRAAx] eqb a r ≐ zero)).eqSymm
+  · refine .orE (Common.eqb_zero_or_one b s) ?_ ?_
+    · have left : (eqb b s ≐ zero) :: (eqb a r ≐ one) :: Γ ⊢[PRAAx] eqb A R ≐ zero := by
+        apply eqb_of_ne
+        refine .impI ?_
+        have letter : (A ≐ R) :: (eqb b s ≐ zero) :: (eqb a r ≐ one) :: Γ ⊢[PRAAx] b ≐ s :=
+          qa.andE₂.wk.wk.wk.eqSymm.eqTrans ((congrAp2 remF Prf.hyp0 (.eqRefl K)).eqTrans qr.andE₂.wk.wk.wk)
+        exact succ_ne_zero' _ ((eqb_of_eq letter).eqSymm.eqTrans Prf.hyp1)
+      exact left.eqTrans (mul_eq_zero_of_right (Prf.hyp0 : _ ⊢[PRAAx] eqb b s ≐ zero)).eqSymm
+    · let Δ := (eqb b s ≐ one) :: (eqb a r ≐ one) :: Γ
+      have ah : Δ ⊢[PRAAx] a ≐ r := eq_of_eqb Prf.hyp1
+      have bs : Δ ⊢[PRAAx] b ≐ s := eq_of_eqb Prf.hyp0
+      exact (eqb_of_eq (congrAdd (congrMul ah (.eqRefl K)) bs)).eqTrans
+        (((congrMul Prf.hyp1 Prf.hyp0).eqTrans (one_mul one)).eqSymm)
+
+private def marginalData (K I J r : PTm k) : PTm k := pairVector 3 ![K,I,J,r]
+ipra_subst marginalData [pairVector, subst_pairT]
+
+private def marginalBody : PTm 3 :=
+  let x := var 2
+  let K := pairVectorField 3 x 0
+  let I := pairVectorField 3 x 1
+  let J := pairVectorField 3 x 2
+  let r := pairVectorField 3 x 3
+  eqb (slot K I J (var 1)) (r*K+var 0)
+
+private theorem marginal_body_at (K I J r s l : PTm k) :
+    Γ ⊢[PRAAx] inst3 marginalBody s l (marginalData K I J r) ≐ eqb (slot K I J l) (r*K+s) := by
+  simp only [marginalBody, inst3, subst_eqb, subst_slot, subst_pairVectorField, PTm.subst_add, PTm.subst_mul,
+    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
+  have read (a : Fin 4) : Γ ⊢[PRAAx] pairVectorField 3 (marginalData K I J r) a ≐ ![K,I,J,r] a :=
+    pairVectorField_eq 3 ![K,I,J,r] (.eqRefl _) a
+  have L : Γ ⊢[PRAAx] slot (pairVectorField 3 (marginalData K I J r) 0)
+      (pairVectorField 3 (marginalData K I J r) 1) (pairVectorField 3 (marginalData K I J r) 2) l ≐ slot K I J l := by
+    ipra_congr (slot (var 0) (var 1) (var 2) (var 3) : PTm 4)
+      with [read 0, read 1, read 2, .eqRefl l]
+  exact Common.congrEqb L (congrAdd (congrMul (read 3) (read 0)) (.eqRefl s))
+
+private def exponentMarginalBody : PTm 2 :=
+  let x := var 1
+  entry (fstT (sndT x)) (sndT (sndT x) * fstT x + var 0)
+
+/-- The source row multiplicity of a monomial word, in the exact column-first
+flattening used by the original tensor coefficients. -/
+def orbitRowMultiplicity (K A r : PTm k) : PTm k :=
+  ap2 (sumF exponentMarginalBody) K (pairT K (pairT A r))
+ipra_subst orbitRowMultiplicity [subst_ap2, subst_pairT]
+
+private theorem exponent_marginal_body_at (K A r s : PTm k) :
+    Γ ⊢[PRAAx] inst2 exponentMarginalBody s (pairT K (pairT A r)) ≐ entry A (r*K+s) := by
+  simp only [exponentMarginalBody, inst2, subst_entry, PTm.subst_add, PTm.subst_mul,
+    subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  have second := snd_pair (Γ := Γ) K (pairT A r)
+  ipra_congr (entry (var 0) ((var 1)*(var 2)+(var 3)) : PTm 4)
+    with [(congrFst second).eqTrans (fst_pair A r), (congrSnd second).eqTrans (snd_pair A r),
+      fst_pair K (pairT A r), .eqRefl s]
+
+private theorem orbit_marginal_row_at (K d I J r s : PTm k) :
+    Γ ⊢[PRAAx] inst2 (oB marginalBody) s (pairT d (marginalData K I J r)) ≐
+      orbitPairCount K d I J (r*K+s) := by
+  refine (oB_at marginalBody s d (marginalData K I J r)).eqTrans ?_
+  refine sum_congr_bounded (rowB marginalBody) countBody _ _ d (.allI (.impI ?_))
+  simp only [Syn.shift, subst_pairT, subst_marginalData, subst_incidenceData, PTm.subst_add, PTm.subst_mul]
+  rw [inst2_rowB]
+  let K' := Syn.shift K
+  let I' := Syn.shift I
+  let J' := Syn.shift J
+  let r' := Syn.shift r
+  let s' := Syn.shift s
+  let l : PTm (k+1) := var 0
+  let x := marginalData K' I' J' r'
+  let Δ := lt l (Syn.shift d) :: Γ.map Fm.shift
+  have vals : Δ ⊢[PRAAx] inst3 marginalBody (fstT (pairT s' x)) l (sndT (pairT s' x)) ≐
+      eqb (slot K' I' J' l) (r'*K'+s') := (congrInst3 marginalBody (fst_pair s' x) (.eqRefl l) (snd_pair s' x)).eqTrans
+    (marginal_body_at K' I' J' r' s' l)
+  exact vals.eqTrans (count_body_at K' I' J' (r'*K'+s') l).eqSymm
+
+/-- Under the actual orbit incidence guard the row multiplicity can be
+read as the sum of tensor-pair occurrences over the opposite letter. -/
+private theorem orbit_incidence_marginal_sum (K d I J A B r : PTm k)
+    (hr : Γ ⊢[PRAAx] lt r K) (h : Γ ⊢[PRAAx] orbitIncidenceBit K d I J A B ≐ one) :
+    Γ ⊢[PRAAx] orbitRowMultiplicity K A r ≐
+      ap2 (sumF (oB marginalBody)) K (pairT d (marginalData K I J r)) := by
+  unfold orbitRowMultiplicity
+  refine sum_congr_bounded exponentMarginalBody (oB marginalBody) _ _ K (.allI (.impI ?_))
+  let s : PTm (k+1) := var 0
+  let Δ := lt s (Syn.shift K) :: Γ.map Fm.shift
+  have hr' : Δ ⊢[PRAAx] lt (Syn.shift r) (Syn.shift K) := by
+    simpa only [Δ, Fm.shift, subst_lt, Syn.shift] using hr.shift.wk
+  have hit : Δ ⊢[PRAAx] orbitIncidenceBit (Syn.shift K) (Syn.shift d) (Syn.shift I) (Syn.shift J)
+      (Syn.shift A) (Syn.shift B) ≐ one := by
+    simpa only [Δ, Fm.shift, Fm.subst_eq, Syn.shift, subst_orbitIncidenceBit,
+      one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using h.shift.wk
+  have address := Order.mul_add_lt_mul hr' (Prf.hyp0 : Δ ⊢[PRAAx] lt s (Syn.shift K))
+  have part := orbit_incidence_count_at (Syn.shift K) (Syn.shift d) (Syn.shift I) (Syn.shift J)
+    (Syn.shift A) (Syn.shift B) (Syn.shift r * Syn.shift K +s) address hit
+  have read := (exponent_marginal_body_at (Syn.shift K) (Syn.shift A) (Syn.shift r) s).eqTrans
+    (part.eqSymm.eqTrans (orbit_marginal_row_at (Syn.shift K) (Syn.shift d) (Syn.shift I)
+      (Syn.shift J) (Syn.shift r) s).eqSymm)
+  simpa only [Δ, s, Syn.shift, subst_pairT, subst_marginalData] using read
+
+private theorem orbit_marginal_column_at (K I J r l : PTm k)
+    (hK : Γ ⊢[PRAAx] le one K) (hi : Γ ⊢[PRAAx] lt (entry I l) K) :
+    Γ ⊢[PRAAx] inst2 (pB marginalBody) l (pairT K (marginalData K I J r)) ≐
+      eqb (entry J l) r := by
+  let c := entry I l
+  let w := eqb (entry J l) r
+  let C : PTm 2 := var 1
+  refine (pB_at marginalBody l K (marginalData K I J r)).eqTrans ?_
+  have bridge : Γ ⊢[PRAAx] ap2 (sumF (colB marginalBody)) K (pairT l (marginalData K I J r)) ≐
+      ap2 (sumF (dB C)) K (pairT c w) := by
+    refine sum_congr_bounded (colB marginalBody) (dB C) _ _ K (.allI (.impI ?_))
+    let s : PTm (k+1) := var 0
+    let Δ := lt s (Syn.shift K) :: Γ.map Fm.shift
+    let K' := Syn.shift K
+    let l' := Syn.shift l
+    let I' := Syn.shift I
+    let J' := Syn.shift J
+    let r' := Syn.shift r
+    let x := marginalData K' I' J' r'
+    have hK' : Δ ⊢[PRAAx] le one K' := by
+      simpa only [Δ, K', Fm.shift, subst_le, Syn.shift, one, ConciseIPRA.PTm.subst_zero,
+        ConciseIPRA.PTm.subst_succ] using hK.shift.wk
+    have hi' : Δ ⊢[PRAAx] lt (entry I' l') K' := by
+      simpa only [Δ, K', I', l', Fm.shift, subst_lt, subst_entry, Syn.shift] using hi.shift.wk
+    have left : Δ ⊢[PRAAx] inst2 (colB marginalBody) s (pairT l' x) ≐
+        eqb (entry J' l') r' * eqb (entry I' l') s := by
+      rw [inst2_colB]
+      exact (congrInst3 marginalBody (.eqRefl s) (fst_pair l' x) (snd_pair l' x)).eqTrans
+        ((marginal_body_at K' I' J' r' s l').eqTrans
+          (orbit_pair_address_bit K' (entry J' l') (entry I' l') r' s hK' hi' Prf.hyp0))
+    have right : Δ ⊢[PRAAx] inst2 (dB C) s (pairT (entry I' l') (eqb (entry J' l') r')) ≐
+        eqb (entry J' l') r' * eqb (entry I' l') s := by
+      rw [inst2_dB]
+      have w' : Δ ⊢[PRAAx] inst2 C s (sndT (pairT (entry I' l') (eqb (entry J' l') r'))) ≐ eqb (entry J' l') r' := by
+        change Δ ⊢[PRAAx] sndT (pairT (entry I' l') (eqb (entry J' l') r')) ≐ _
+        exact snd_pair _ _
+      exact (congrMul (Common.congrEqb (fst_pair _ _) (.eqRefl s)) w').eqTrans (mul_comm _ _)
+    simpa only [Δ, s, c, w, K', l', I', J', r', x, Syn.shift, subst_pairT, subst_marginalData, subst_entry,
+      subst_eqb] using left.eqTrans right.eqSymm
+  exact bridge.eqTrans (sum_delta C (x := w) hi)
+
+/-- The actual retained incidence identifies a monomial's row count
+with the literal occurrences of that letter in the source input tensor. -/
+theorem orbit_incidence_row_multiplicity (K d i j A B r : PTm k)
+    (hK : Γ ⊢[PRAAx] le one K) (hr : Γ ⊢[PRAAx] lt r K)
+    (h : Γ ⊢[PRAAx] orbitIncidenceBit K d (residueWordVector K d i) (residueWordVector K d j) A B ≐ one) :
+    Γ ⊢[PRAAx] orbitRowMultiplicity K A r ≐ assignmentCount K d j r := by
+  let I := residueWordVector K d i
+  let J := residueWordVector K d j
+  let x := marginalData K I J r
+  have start := orbit_incidence_marginal_sum K d I J A B r hr h
+  refine start.eqTrans ((fubini marginalBody K d x).eqTrans ?_)
+  unfold assignmentCount
+  refine sum_congr_bounded (pB marginalBody) assignmentHistogramBody _ _ d (.allI (.impI ?_))
+  let l : PTm (k+1) := var 0
+  let Δ := lt l (Syn.shift d) :: Γ.map Fm.shift
+  let K' := Syn.shift K
+  let d' := Syn.shift d
+  let i' := Syn.shift i
+  let j' := Syn.shift j
+  let r' := Syn.shift r
+  have kpos : Δ ⊢[PRAAx] le one K' := by
+    simpa only [Δ, K', Fm.shift, subst_le, Syn.shift, one, ConciseIPRA.PTm.subst_zero,
+      ConciseIPRA.PTm.subst_succ] using hK.shift.wk
+  have atI := residue_word_vector_at K' d' i' l (Prf.hyp0 : Δ ⊢[PRAAx] lt l d')
+  have atJ := residue_word_vector_at K' d' j' l (Prf.hyp0 : Δ ⊢[PRAAx] lt l d')
+  have liveDigit : Δ ⊢[PRAAx] lt (digit K' i' l) K' :=
+    (divide_spec K' (quo i' (pw K' l)) kpos).andE₂
+  have hi := lt_congr atI.eqSymm (.eqRefl K') liveDigit
+  have read := (orbit_marginal_column_at K' (residueWordVector K' d' i') (residueWordVector K' d' j') r' l kpos hi).eqTrans
+    ((Common.congrEqb atJ (.eqRefl r')).eqTrans (assignment_histogram_body_at K' j' r' l).eqSymm)
+  simpa only [Δ, x, I, J, K', d', i', j', r', l, Syn.shift, subst_pairT, subst_marginalData, subst_assignmentHistogramData,
+    residueWordVector, subst_digitRows] using read
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageOrbitIncidence

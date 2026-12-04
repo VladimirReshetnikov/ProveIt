@@ -16,7 +16,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open CharacterMachinFullTurnName (fullTurnName)
 open CharacterMachinPhaseAlgebra (twiceImaginary full_turn_phase_literal)
-open CharacterMachinSampleReal (piNumerator piDenominator pi_sample_positive_readback)
+open CharacterMachinSampleReal (piNumerator piDenominator pi_sample_positive_readback_three)
 open CharacterPiObservation (piSample)
 open ComplexLogarithmRemainder (code normSq normSq_code)
 open GaussianInverseBinomialRows (negative_congr negative_product)
@@ -29,23 +29,24 @@ open GaussianRationalLowerBounds (lower lower_congr lower_from_representation pr
   reciprocal_identity_of_lower inverse_bound)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalLinearProduct (qadd_commutative)
-open GaussianRationalMetric (qnegative qsub distanceBounded)
+open GaussianRationalMetric (qnegative qsub distanceBounded bounded)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (reciprocal bound_congr)
+open GaussianRationalReciprocal (reciprocal bound_congr bounded_negative bounded_product)
 open GaussianRationalReconstruction (qsub_zero_right)
 open GaussianRationalRoundedPower (multiply_distance_bound)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr qmul_zero_right qzero_canonical)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem pi_sample_lower (p : PTm n) : Γ ⊢[PRAAx] lower (piSample p) one one := by
+private theorem pi_sample_lower (p a : PTm n) (ha : Γ ⊢[PRAAx] le a (num 3)) :
+    Γ ⊢[PRAAx] lower (piSample p) a one := by
   let A := piNumerator p
   let D := piDenominator p
   let C := code (ZT.ofNat A) (ZT.ofNat zero)
-  have read := pi_sample_positive_readback (Γ := Γ) p
-  have hA : Γ ⊢[PRAAx] le D A :=
-    le_trans (le_congr (one_mul D) (.eqRefl _) (mul_le_mul_right D Common.one_le_two)) read.andE₂.andE₂
+  have read := pi_sample_positive_readback_three (Γ := Γ) p
+  have hA : Γ ⊢[PRAAx] le (a*D) A :=
+    le_trans (mul_le_mul_right D ha) read.andE₂.andE₂
   have norm : Γ ⊢[PRAAx] normSq C ≐ A*A := by
     apply deriveNat
     simp only [C,normSq_code,ZT.toZ_ofNat]
@@ -54,28 +55,49 @@ private theorem pi_sample_lower (p : PTm n) : Γ ⊢[PRAAx] lower (piSample p) o
   exact lower_from_representation _ _ _ _ _ read.andE₂.andE₁ (le_refl one) read.andE₁
     (le_congr (by ipra_ring) (norm.eqSymm.eqTrans (by ipra_ring)) (Common.mul_le_mul hA hA))
 
-private theorem twice_imaginary_lower : Γ ⊢[PRAAx] lower (twiceImaginary : PTm n) one one := by
+private theorem twice_imaginary_lower (a : PTm n) (ha : Γ ⊢[PRAAx] le a two) :
+    Γ ⊢[PRAAx] lower (twiceImaginary : PTm n) a one := by
   let C := code (ZT.ofNat zero) (ZT.ofNat (two : PTm n))
-  have norm : Γ ⊢[PRAAx] normSq C ≐ num 4 := by
+  have norm : Γ ⊢[PRAAx] normSq C ≐ two*two := by
     apply deriveNat
     simp only [C,normSq_code,ZT.toZ_ofNat]
     ipra_simps
     ring
-  exact lower_from_representation _ C one one one (le_refl one) (le_refl one)
+  exact lower_from_representation _ C one a one (le_refl one) (le_refl one)
     (ofGaussian_represents C one (le_refl one))
-    (le_congr (by ipra_ring) (norm.eqSymm.eqTrans (by ipra_ring))
-      (le_of_eq_add (d := num 3) (by ipra_ring) : Γ ⊢[PRAAx] le one (num 4)))
+    (le_congr (by ipra_ring) (norm.eqSymm.eqTrans (by ipra_ring)) (Common.mul_le_mul ha ha))
+
+private theorem full_turn_lower_product (p z a b : PTm n)
+    (ha : Γ ⊢[PRAAx] le a two) (hb : Γ ⊢[PRAAx] le b (num 3)) :
+    Γ ⊢[PRAAx] lower (ap2 fullTurnName p z) (a*b) one := by
+  have read := (CharacterMachinFullTurnName.name_at (Γ := Γ) p one z (le_refl one)).eqTrans (full_turn_phase_literal p)
+  exact lower_congr read.eqSymm (.eqRefl _) (one_mul one)
+    (product_lower twiceImaginary (piSample (p+num 3)) a one b one (le_refl one) (le_refl one)
+      (twice_imaginary_lower a ha) (pi_sample_lower (p+num 3) b hb))
 
 /-- The actual Machin turn is uniformly away from zero at every clock. -/
-theorem full_turn_lower (p z : PTm n) : Γ ⊢[PRAAx] lower (ap2 fullTurnName p z) one one := by
-  have read := (CharacterMachinFullTurnName.name_at (Γ := Γ) p one z (le_refl one)).eqTrans (full_turn_phase_literal p)
-  exact lower_congr read.eqSymm (one_mul one) (one_mul one)
-    (product_lower twiceImaginary (piSample (p+num 3)) one one one one (le_refl one) (le_refl one)
-      twice_imaginary_lower (pi_sample_lower (p+num 3)))
+theorem full_turn_lower (p z : PTm n) : Γ ⊢[PRAAx] lower (ap2 fullTurnName p z) one one :=
+  lower_congr (.eqRefl _) (one_mul one) (.eqRefl _)
+    (full_turn_lower_product p z one one Common.one_le_two (Common.one_le_succ (num 2)))
+
+/-- The exact finite full turn has norm at least six at every precision. -/
+theorem full_turn_lower_six (p z : PTm n) : Γ ⊢[PRAAx] lower (ap2 fullTurnName p z) (num 6) one :=
+  lower_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (full_turn_lower_product p z two (num 3) (le_refl _) (le_refl _))
 
 /-- Orient and divide a contour value by its literal full-turn sample. -/
 def normalizeContour (p z C : PTm n) : PTm n :=
   qmul (reciprocal (ap2 fullTurnName p z)) (qnegative C)
+
+/-- Normalization pays the exact factor six in a finite contour bound. -/
+theorem normalized_size (p z C A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (h : Γ ⊢[PRAAx] bounded C A B) :
+    Γ ⊢[PRAAx] bounded (normalizeContour p z C) A (num 6*B) := by
+  have reciprocalBound := inverse_bound _ (num 6) one (Common.one_le_succ (num 5)) (le_refl one)
+    (full_turn_lower_six (Γ := Γ) p z)
+  exact bound_congr (.eqRefl _) (one_mul A) (.eqRefl _)
+    (bounded_product _ _ _ _ _ _ (Common.one_le_succ (num 5)) hB reciprocalBound
+      (bounded_negative C A B hB h))
 
 /-- Cancelling the signed full turn preserves the error budget. -/
 theorem normalize_contour_distance (p z C A E D : PTm n)

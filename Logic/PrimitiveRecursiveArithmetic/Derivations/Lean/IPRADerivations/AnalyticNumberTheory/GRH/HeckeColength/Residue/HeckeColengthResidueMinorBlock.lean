@@ -12,15 +12,16 @@ rank order as the column-deleted smaller determinant.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueMinorBlock
 
 open_ipra exports
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantLastRowGrouping (reorderedBody reordered_body_at)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationPacking
   (grid subst_grid column minorRank unpackRank subst_unpackRank column_bound minor_rank_bound)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count subst_count words_nonempty)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count subst_count words_nonempty digit digit_bound)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (divide_spec)
 open HeckeColengthResidueDeterminant
-  (productTerm residueDeterminant signedResidueTerm subst_signedResidueTerm residue_determinant_as_signed_sum_at)
+  (productTerm product_term_zero_at residueDeterminant signedResidueTerm subst_signedResidueTerm residue_determinant_as_signed_sum_at)
 open HeckeColengthResidueMinorProducts (residue_other_minor_block_zero)
 open HeckeColengthResidueMinorGrouping (outsideMinorBlock natural_sum_grouped natural_sum_only_minor_block)
 open TerminalJetResidueProducts (zeroCoordinates subst_zeroCoordinates zero_coordinates_at rem_sum_factor)
@@ -35,6 +36,41 @@ def clearedBeforeLastRow (A m c D : PTm k) : Fm PTm k :=
   .all (lt (var 0) (Syn.shift m) ⟶ zeroCoordinates (cell (Syn.shift A) (var 0) (Syn.shift c)) (Syn.shift D))
 
 ipra_subst clearedBeforeLastRow [subst_zeroCoordinates, subst_cell, Syn.subst_shift, Syn.shift_subst]
+
+/-- A column zero in every live row annihilates the actual residue
+determinant, without any multiplicative tensor hypotheses. -/
+theorem residue_determinant_zero_of_zero_column (q T D U A m c l : PTm k)
+    (hc : Γ ⊢[PRAAx] lt c m) (hl : Γ ⊢[PRAAx] lt l D)
+    (cleared : Γ ⊢[PRAAx] clearedBeforeLastRow A m c D) :
+    Γ ⊢[PRAAx] entry (residueDeterminant q T D U A m) l ≐ zero := by
+  let f : PTm 2 := zero
+  have read : Γ ⊢[PRAAx] entry (residueDeterminant q T D U A m) l ≐ rem (ap2 (sumF f) (count m) zero) q := by
+    refine residue_determinant_as_signed_sum_at f q T D U A m l zero hl (.allI (.impI ?_))
+    let s : PTm (k+1) := var 0
+    let Δ := lt s (Syn.shift (count m)) :: Γ.map Fm.shift
+    let q' := Syn.shift q
+    let T' := Syn.shift T
+    let D' := Syn.shift D
+    let U' := Syn.shift U
+    let A' := Syn.shift A
+    let m' := Syn.shift m
+    let c' := Syn.shift c
+    let l' := Syn.shift l
+    let r := digit m' (wordCode m' s) c'
+    have hc' : Δ ⊢[PRAAx] lt c' m' := by
+      simpa only [Δ, c', m', Fm.shift, subst_lt, Syn.shift] using hc.shift.wk
+    have hl' : Δ ⊢[PRAAx] lt l' D' := by
+      simpa only [Δ, l', D', Fm.shift, subst_lt, Syn.shift] using hl.shift.wk
+    have all : Δ ⊢[PRAAx] clearedBeforeLastRow A' m' c' D' := by
+      simpa only [Δ, A', m', c', D', Fm.shift, subst_clearedBeforeLastRow, Syn.shift] using cleared.shift.wk
+    have atR : Δ ⊢[PRAAx] lt r m' ⟶ zeroCoordinates (cell A' r c') D' := by
+      ipra_simpa_inst [clearedBeforeLastRow, Fm.subst_imp, subst_lt, subst_zeroCoordinates, subst_cell] using all.allE r
+    have product := product_term_zero_at q' T' D' U' A' m' s c' hc' (atR.impE (digit_bound m' _ c' hc'))
+    have ze := zero_coordinates_at _ D' l' product hl'
+    have term : Δ ⊢[PRAAx] signedResidueTerm q' T' D' U' A' m' s l' ≐ zero :=
+      (congrMul (.eqRefl _) ze).eqTrans (mul_zero _)
+    simpa only [Δ, f, inst2, ConciseIPRA.PTm.subst_zero] using term.eqSymm
+  exact read.eqTrans ((congrAp2 remF (sum_zeroB (count m) zero) (.eqRefl q)).eqTrans (rem_zero q))
 
 private def termData (q T D U A n l : PTm k) : PTm k := pairVector 6 ![q,T,D,U,A,n,l]
 

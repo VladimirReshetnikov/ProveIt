@@ -94,6 +94,22 @@ theorem orbit_rank_of_nonzero_candidate (R T K d a r t B n w : PTm k)
   have bestBound := Order.monus_le_of_le_add pay
   exact .andI best.andE₁ (le_congr hN (.eqRefl _) bestBound)
 
+/-- Every live minor strictly above the actual computed rank vanishes at
+its working modulus. This follows from the search itself. -/
+theorem orbit_minor_zero_above_computed_rank (R T K d a r t B m w : PTm k)
+    (above : Γ ⊢[PRAAx] lt (orbitRank R T K d a r t B) m)
+    (within : Γ ⊢[PRAAx] le m B)
+    (live : Γ ⊢[PRAAx] lt w (orbitMinorSearchBound K d m)) :
+    Γ ⊢[PRAAx] orbitMinorCandidateDet R T K d a r t m w ≐ zero := by
+  let D := orbitMinorCandidateDet R T K d a r t m w
+  let n := orbitRank R T K d a r t B
+  refine .orE (zero_or_succ D) Prf.hyp0 ?_
+  let Δ := (D ≐ succ (pred D)) :: Γ
+  have nonzero : Δ ⊢[PRAAx] neg (D ≐ zero) :=
+    .impI (succ_ne_zero' _ (Prf.hyp1.eqSymm.eqTrans Prf.hyp0))
+  have lower := (orbit_rank_of_nonzero_candidate R T K d a r t B m w within.wk live.wk nonzero).andE₂
+  exact .botE _ (not_succ_le_self n _ (le_trans above.wk lower))
+
 private def allMinorsZeroAt (R T K d a r t n : PTm k) : Fm PTm k :=
   .all (lt (var 0) (Syn.shift (orbitMinorSearchBound K d n)) ⟶
     orbitMinorCandidateDet (Syn.shift R) (Syn.shift T) (Syn.shift K) (Syn.shift d) (Syn.shift a)
@@ -108,6 +124,43 @@ def orbitMinorSizeCeiling (R T K d a r t B n : PTm k) : Fm PTm k :=
   .all (lt (Syn.shift n) (var 0) ⟶ le (var 0) (Syn.shift B) ⟶
     allMinorsZeroAt (Syn.shift R) (Syn.shift T) (Syn.shift K) (Syn.shift d) (Syn.shift a)
       (Syn.shift r) (Syn.shift t) (var 0))
+
+/-- The computed rank supplies the whole uniform larger-size ceiling
+used by the bordered determinant identity. -/
+theorem orbit_rank_computed_size_ceiling (R T K d a r t B : PTm k) :
+    Γ ⊢[PRAAx] orbitMinorSizeCeiling R T K d a r t B (orbitRank R T K d a r t B) := by
+  unfold orbitMinorSizeCeiling
+  refine .allI (.impI (.impI ?_))
+  unfold allMinorsZeroAt
+  refine .allI (.impI ?_)
+  let m : PTm (k+2) := Syn.shift (var 0 : PTm (k+1))
+  let w : PTm (k+2) := var 0
+  let R' := Syn.shift (Syn.shift R)
+  let T' := Syn.shift (Syn.shift T)
+  let K' := Syn.shift (Syn.shift K)
+  let d' := Syn.shift (Syn.shift d)
+  let a' := Syn.shift (Syn.shift a)
+  let r' := Syn.shift (Syn.shift r)
+  let t' := Syn.shift (Syn.shift t)
+  let B' := Syn.shift (Syn.shift B)
+  let n := orbitRank R T K d a r t B
+  have ht : Syn.shift (Syn.shift n) = orbitRank R' T' K' d' a' r' t' B' := by
+    simp only [n, Syn.shift, subst_orbitRank, R', T', K', d', a', r', t', B']
+  have hs : Syn.shift (orbitMinorSearchBound (Syn.shift K) (Syn.shift d) (var 0)) =
+      orbitMinorSearchBound K' d' m := by
+    simp only [Syn.shift, subst_orbitMinorSearchBound, Syn.subst_var, K', d', m]
+  let Δ := lt w (Syn.shift (orbitMinorSearchBound (Syn.shift K) (Syn.shift d) (var 0))) ::
+    (le (var 0) (Syn.shift B) :: lt (Syn.shift n) (var 0) :: Γ.map Fm.shift).map Fm.shift
+  have atM : Δ ⊢[PRAAx] lt (orbitRank R' T' K' d' a' r' t' B') m := by
+    have h : Δ ⊢[PRAAx] Fm.shift (lt (Syn.shift n) (var 0)) := Prf.hyp1.wk
+    have h' : Δ ⊢[PRAAx] lt (Syn.shift (Syn.shift n)) m := by
+      simpa only [Fm.shift, subst_lt, m, Syn.shift] using h
+    rwa [ht] at h'
+  have within : Δ ⊢[PRAAx] le m B' := by
+    have h : Δ ⊢[PRAAx] Fm.shift (le (var 0) (Syn.shift B)) := Prf.hyp1
+    simpa only [Fm.shift, subst_le, m, B', Syn.shift] using h
+  have live : Δ ⊢[PRAAx] lt w (orbitMinorSearchBound K' d' m) := by rw [← hs]; exact Prf.hyp0
+  exact orbit_minor_zero_above_computed_rank R' T' K' d' a' r' t' B' m w atM within live
 
 private theorem minor_zero_above_size_ceiling (R T K d a r t B n m w : PTm k)
     (limit : Γ ⊢[PRAAx] orbitMinorSizeCeiling R T K d a r t B n)

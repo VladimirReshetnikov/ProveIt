@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueDeterminant
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueMinorBlock
 
 /-! The Cramer numerator for the original restricted averaging trace,
 using the same literal residue determinant on every column replacement. -/
@@ -9,8 +10,10 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_lookup subst_table)
-open LeanProofs.IPRA.Foundations.GuardedTotalization (sel)
+open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open HeckeColengthResidueMinorBlock (clearedBeforeLastRow subst_clearedBeforeLastRow residue_determinant_zero_of_zero_column)
+open TerminalJetResidueProducts (zeroCoordinates zero_coordinates_congr subst_zeroCoordinates)
 open HeckeColengthResidueDeterminant (residueDeterminant subst_residueDeterminant)
 open StandardArithmetic (eval_sumF eval_inst2 eval_rem)
 open StandardGaussianFiniteFolds (eval_numeral)
@@ -71,6 +74,57 @@ column replaced, reduced at the common working precision. -/
 def orbitTraceNumerator (q T D U A C n l : PTm k) : PTm k :=
   rem (ap2 (sumF numeratorBody) n (numeratorData q T D U A C n l)) q
 ipra_subst orbitTraceNumerator [subst_ap2, subst_numeratorData]
+
+/-- All active columns of the selected action have zero coordinates. -/
+def zeroTraceAction (C n D : PTm k) : Fm PTm k :=
+  .all (lt (var 0) (Syn.shift n) ⟶ clearedBeforeLastRow (Syn.shift C) (Syn.shift n) (var 0) (Syn.shift D))
+ipra_subst zeroTraceAction [subst_clearedBeforeLastRow, Syn.subst_shift, Syn.shift_subst]
+
+private theorem replace_action_cleared (A C n D j : PTm k) (hj : Γ ⊢[PRAAx] lt j n)
+    (hz : Γ ⊢[PRAAx] clearedBeforeLastRow C n j D) :
+    Γ ⊢[PRAAx] clearedBeforeLastRow (replaceActionColumn A C n j) n j D := by
+  unfold clearedBeforeLastRow
+  refine .allI (.impI ?_)
+  let i : PTm (k+1) := var 0
+  let A' := Syn.shift A
+  let C' := Syn.shift C
+  let j' := Syn.shift j
+  let D' := Syn.shift D
+  let n' := Syn.shift n
+  let Δ := lt i n' :: Γ.map Fm.shift
+  have clear : Δ ⊢[PRAAx] zeroCoordinates (cell C' i j') D' := (hz.allOpen.wk.impE Prf.hyp0)
+  have hJ : Δ ⊢[PRAAx] lt j' n' := (Order.shift_lt hj).wk
+  have atCell := (replace_action_column_at A' C' n' j' i j' (Prf.hyp0 : Δ ⊢[PRAAx] lt i n') hJ).eqTrans
+    (sel_one (a := cell C' i j') (d := cell A' i j') (eqb_of_eq (.eqRefl j')))
+  simpa only [i, A', C', j', D', n', Syn.shift, subst_replaceActionColumn] using zero_coordinates_congr D' atCell.eqSymm clear
+
+/-- The same selected Cramer fold is exactly zero when its action
+columns vanish in the working residue packet. -/
+theorem orbit_trace_numerator_zero_of_action (q T D U A C n l : PTm k)
+    (hl : Γ ⊢[PRAAx] lt l D) (hz : Γ ⊢[PRAAx] zeroTraceAction C n D) :
+    Γ ⊢[PRAAx] orbitTraceNumerator q T D U A C n l ≐ zero := by
+  let x := numeratorData q T D U A C n l
+  have fold : Γ ⊢[PRAAx] ap2 (sumF numeratorBody) n x ≐ zero := by
+    refine sum_zero_of_bounded numeratorBody x n (.allI (.impI ?_))
+    let j : PTm (k+1) := var 0
+    let n' := Syn.shift n
+    let q' := Syn.shift q
+    let T' := Syn.shift T
+    let D' := Syn.shift D
+    let U' := Syn.shift U
+    let A' := Syn.shift A
+    let C' := Syn.shift C
+    let l' := Syn.shift l
+    let Δ := lt j n' :: Γ.map Fm.shift
+    have jlive : Δ ⊢[PRAAx] lt j n' := Prf.hyp0
+    have zCol : Δ ⊢[PRAAx] clearedBeforeLastRow C' n' j D' := hz.allOpen.wk.impE jlive
+    have clear := replace_action_cleared A' C' n' D' j jlive zCol
+    have lLive : Δ ⊢[PRAAx] lt l' D' := (Order.shift_lt hl).wk
+    have zDet := residue_determinant_zero_of_zero_column q' T' D' U' (replaceActionColumn A' C' n' j) n' j l'
+      jlive lLive clear
+    simpa only [x, Δ, j, n', q', T', D', U', A', C', l', numeratorTerm, Syn.shift, subst_numeratorData] using
+      (numerator_body_at q' T' D' U' A' C' n' j l').eqTrans zDet
+  exact (congrAp2 remF fold (.eqRefl q)).eqTrans (rem_zero q)
 
 /-- The literal compiled fold reads the same Cramer determinant sum in
 standard arithmetic. Every summand retains the common residue basis. -/

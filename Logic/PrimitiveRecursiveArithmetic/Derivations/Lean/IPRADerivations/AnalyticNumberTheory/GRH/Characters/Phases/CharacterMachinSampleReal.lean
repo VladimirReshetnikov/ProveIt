@@ -9,7 +9,7 @@ import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianNam
 
 The literal arctangent rows and both Machin coefficients lie on the
 real axis. The first base-five term contributes 16/5, and the two
-finite remainders together are bounded by one half.
+finite remainders have uniform rational bounds.
 -/
 
 set_option autoImplicit false
@@ -21,7 +21,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterMachinSampleReal
 open_ipra
 open LeanProofs.IPRA.Analysis
 open CharacterArctangentCoherence (arctan_tail_bounded)
-open CharacterPiObservation (piSample piSample_canonical arctanBody arctanTerm arctanSample arctan_body_at)
+open CharacterPiObservation (piSample piSample_canonical arctanBody arctanTerm arctanSample arctan_body_at arctan_term_exact_bound)
 open CharacterPiObservationTail (arctanTail prefix_split)
 open CharacterPiRadius (machin piSample_eq_machin arctan_sample_bounded)
 open ComplexLogarithmRemainder (code re normSq normSq_eval eval_re_code eval_im_code)
@@ -225,30 +225,98 @@ theorem pi_sample_near_center (p : PTm n) :
   exact ((qsub_congr (split_at_first p) (.eqRefl _)).eqTrans
     (qadd_sub_cancel _ _ (qadd_canonical _ _))).eqSymm
 
+/-- Keeping the second base-five term separate gives a uniform radius
+of one eighth for the actual finite Machin sample around (16/5). -/
+theorem pi_sample_near_center_eighth (p : PTm n) :
+    Γ ⊢[PRAAx] distanceBounded (piSample p) center one (num 8) := by
+  let b : PTm n := num 5
+  let A := naturalPoint (num 16 : PTm n)
+  let B := arctanTerm b one
+  let W := arctanTail b two (p+num 3)
+  let V := arctanSample (num 239) (p+num 5)
+  let D : PTm n := num 400
+  let Q₁ : PTm n := num 3*pw b (num 3)
+  let Q₂ : PTm n := num 7*(b*pw (num 8) two)
+  let Q₃ : PTm n := num 7*num 239
+  have hD : Γ ⊢[PRAAx] le one D := Common.one_le_succ (num 399)
+  have h₁ : Γ ⊢[PRAAx] le one Q₁ := positive_product _ _ (Common.one_le_succ (num 2))
+    (power_positive _ _ one_le_five)
+  have h₂ : Γ ⊢[PRAAx] le one Q₂ := positive_product _ _ one_le_seven
+    (positive_product _ _ one_le_five (power_positive _ _ one_le_eight))
+  have h₃ : Γ ⊢[PRAAx] le one Q₃ := positive_product _ _ one_le_seven one_le_239
+  have e : Γ ⊢[PRAAx] succ (two*(one : PTm n)) ≐ num 3 := by ipra_ring
+  have term₁ : Γ ⊢[PRAAx] bounded B one Q₁ :=
+    bound_congr (.eqRefl _) (.eqRefl _) (congrMul e (congrAp2 powF e (.eqRefl _)))
+      (arctan_term_exact_bound b one one_le_five)
+  have term₂ := arctan_tail_bounded (Γ := Γ) b two (p+num 3) (le_refl b)
+  have term₃ := arctan_sample_bounded (Γ := Γ) (num 239) (p+num 5) five_le_239
+  have at₁ : Γ ⊢[PRAAx] bounded (qmul A B) (num 18) D := by
+    have pay : Γ ⊢[PRAAx] le ((num 16*one)*D) (num 18*Q₁) :=
+      le_of_eq_add (d := num 350) (by
+        dsimp only [D,Q₁,b]
+        have read := natEq (pw_numeral (Γ := Γ) 5 3)
+        apply deriveNat
+        ipra_simps
+        rw [read]
+        ring)
+    exact bounded_radius_mono _ _ _ _ _ h₁ hD pay (bounded_product_one_left h₁ sixteen_bounded term₁)
+  have at₂ : Γ ⊢[PRAAx] bounded (qmul A W) (num 23) D := by
+    have pay : Γ ⊢[PRAAx] le ((num 16*num 8)*D) (num 23*Q₂) :=
+      le_of_eq_add (d := num 320) (by
+        dsimp only [D,Q₂,b]
+        have square : Γ ⊢[PRAAx] pw (num 8) two ≐ num 64 := pw_numeral 8 2
+        exact (congrMul (.eqRefl _) (congrMul (.eqRefl _) (congrMul (.eqRefl _) square))).eqTrans
+          (by ipra_ring))
+    exact bounded_radius_mono _ _ _ _ _ h₂ hD pay (bounded_product_one_left h₂ sixteen_bounded term₂)
+  have at₃ : Γ ⊢[PRAAx] bounded (qmul negativeFour V) (num 8) D :=
+    bounded_radius_mono _ _ _ _ _ h₃ hD
+      (le_of_eq_add (d := num 584) (by dsimp only [D,Q₃]; ipra_ring))
+      (bounded_product_one_left h₃ negative_four_bounded term₃)
+  let R := qadd (qadd (qmul A B) (qmul A W)) (qmul negativeFour V)
+  have radius : Γ ⊢[PRAAx] bounded R one (num 8) :=
+    bounded_radius_mono _ _ _ _ _ hD one_le_eight
+      (le_of_eq_add (d := num 8) (by dsimp only [D]; ipra_ring))
+      (bounded_sum_same _ _ _ _ _ hD (bounded_sum_same _ _ _ _ _ hD at₁ at₂) at₃)
+  have small : Γ ⊢[PRAAx] arctanSample b two ≐ qadd (arctanSample b one) B :=
+    (GaussianRationalFiniteSum.sum_succ arctanBody one b).eqTrans
+      (qadd_congr (.eqRefl _) (arctan_body_at one b))
+  have large : Γ ⊢[PRAAx] arctanSample b (p+num 5) ≐ qadd (qadd (arctanSample b one) B) W :=
+    (sum_index_congr arctanBody (by ipra_ring) (.eqRefl b)).eqTrans
+      ((prefix_split b two (p+num 3)).eqTrans (qadd_congr small (.eqRefl _)))
+  have first := (qmul_congr (.eqRefl A) large).eqTrans
+    ((qmul_add A (qadd (arctanSample b one) B) W).eqTrans
+      (qadd_congr ((qmul_add A (arctanSample b one) B).eqTrans
+        (qadd_congr weighted_first_sample (.eqRefl _))) (.eqRefl _)))
+  have read : Γ ⊢[PRAAx] piSample p ≐ qadd center R :=
+    (piSample_eq_machin p).eqTrans ((qadd_congr first (.eqRefl _)).eqTrans
+      ((qadd_congr (qadd_associative _ _ _) (.eqRefl _)).eqTrans (qadd_associative _ _ _)))
+  exact bound_congr ((qsub_congr read (.eqRefl _)).eqTrans (qadd_sub_cancel _ _ (qadd_canonical _ _))).eqSymm
+    (.eqRefl _) (.eqRefl _) radius
+
 def piNumerator (p : PTm n) : PTm n :=
   monus (numeratorOf (fstT (piSample p))).pos (numeratorOf (fstT (piSample p))).neg
 
 def piDenominator (p : PTm n) : PTm n := denominatorOf (fstT (piSample p))
 
 private theorem scalar_cleared_from_center (p a d : PTm n)
-    (hb : Γ ⊢[PRAAx] le (num 10*a) (num 27*d)) : Γ ⊢[PRAAx]
+    (hb : Γ ⊢[PRAAx] le (num 40*a) (num 123*d)) : Γ ⊢[PRAAx]
     zle (ZT.ofNat a*ZT.ofNat (piDenominator p)) (numeratorOf (fstT (piSample p))*ZT.ofNat d) := by
   let c := fstT (center : PTm n)
   let y := fstT (piSample p)
   let E := denominatorOf y
-  let U := ZT.ofNat (two*E)*ZT.ofNat (num 16)
-  let V := ZT.ofNat (two*num 5)*numeratorOf y+ZT.ofNat (one*num 5*E)
+  let U := ZT.ofNat (num 8*E)*ZT.ofNat (num 16)
+  let V := ZT.ofNat (num 8*num 5)*numeratorOf y+ZT.ofNat (one*num 5*E)
   let gap := monus (V.pos+U.neg) (U.pos+V.neg)
-  have hnear := distance_symmetric (Γ := Γ) _ _ _ _ (le_succ_self one) (pi_sample_near_center p)
-  have upper := upper_of_radius c y one two
-    (GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance _ _ _ _ (le_succ_self one) hnear)
+  have hnear := distance_symmetric (Γ := Γ) _ _ _ _ one_le_eight (pi_sample_near_center_eighth p)
+  have upper := upper_of_radius c y one (num 8)
+    (GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance _ _ _ _ one_le_eight hnear)
   have h : Γ ⊢[PRAAx] zle U V :=
-    upper_from_representations c y (num 5) E one two (ZT.ofNat (num 16)) (numeratorOf y)
+    upper_from_representations c y (num 5) E one (num 8) (ZT.ofNat (num 16)) (numeratorOf y)
       (real_point_represents (ZT.ofNat (num 16)) (num 5) one_le_five) (represents_self y) upper
   change Γ ⊢[PRAAx] zle (ZT.ofNat a*ZT.ofNat E) (numeratorOf y*ZT.ofNat d)
-  have h10 : Γ ⊢[PRAAx] le one (num 10) := by ipra_le 9
-  apply PolynomialBisection.zle_scale_cancel (c := num 10) h10
-  apply zle_of_toZ (d*gap+E*monus (num 27*d) (num 10*a))
+  have h40 : Γ ⊢[PRAAx] le one (num 40) := Common.one_le_succ (num 39)
+  apply PolynomialBisection.zle_scale_cancel (c := num 40) h40
+  apply zle_of_toZ (d*gap+E*monus (num 123*d) (num 40*a))
   have he := zle_toZ h
   have hb' := natEq (eq_add_of_le hb)
   simp only [U,V,ZT.toZ_mul,ZT.toZ_add,ZT.toZ_ofNat] at he ⊢
@@ -256,7 +324,7 @@ private theorem scalar_cleared_from_center (p a d : PTm n)
   linear_combination 𝔞(d)*he-𝔞(E)*hb'
 
 private theorem scalar_order_from_center (p a d : PTm n) (hd : Γ ⊢[PRAAx] le one d)
-    (hb : Γ ⊢[PRAAx] le (num 10*a) (num 27*d)) : Γ ⊢[PRAAx]
+    (hb : Γ ⊢[PRAAx] le (num 40*a) (num 123*d)) : Γ ⊢[PRAAx]
     rationalLE (normalize (ZT.ofNat a) d) (fstT (piSample p)) :=
   RationalArithmetic.order_of_representations _ _ _ _ d (piDenominator p)
     (normalize_preserves_value _ _ hd) (represents_self _) hd (denominator_positive _)
@@ -265,38 +333,38 @@ private theorem scalar_order_from_center (p a d : PTm n) (hd : Γ ⊢[PRAAx] le 
 theorem pi_sample_real_lower (p : PTm n) : Γ ⊢[PRAAx]
     rationalLE (normalize (ZT.ofNat (num 27)) (num 10)) (fstT (piSample p)) :=
   scalar_order_from_center p (num 27) (num 10) (by ipra_le 9)
-    (le_congr (mul_comm _ _) (.eqRefl _) (le_refl _))
+    (le_of_eq_add (d := num 150) (by ipra_ring))
 
 theorem pi_sample_real_lower_two (p : PTm n) : Γ ⊢[PRAAx]
     rationalLE (normalize (ZT.ofNat two) one) (fstT (piSample p)) :=
-  scalar_order_from_center p two one (le_refl _) (by ipra_le 7)
+  scalar_order_from_center p two one (le_refl _)
+    (le_of_eq_add (d := num 43) (by ipra_ring))
 
-/-- The actual positive real numerator and denominator decoded from the
-literal Machin sample, with a cleared lower bound of two. -/
-theorem pi_sample_positive_readback (p : PTm n) : Γ ⊢[PRAAx]
+private theorem pi_sample_positive_readback_of_floor (p floor : PTm n)
+    (hfloor : Γ ⊢[PRAAx] le (num 40*floor) (num 123*one)) : Γ ⊢[PRAAx]
     GaussianRationalHorner.represents (piSample p)
       (code (ZT.ofNat (piNumerator p)) (ZT.ofNat zero)) (piDenominator p) ⋏
-    (le one (piDenominator p) ⋏ le (two*piDenominator p) (piNumerator p)) := by
+    (le one (piDenominator p) ⋏ le (floor*piDenominator p) (piNumerator p)) := by
   let y := fstT (piSample p)
   let a := numeratorOf y
   let b := piDenominator p
-  let U := ZT.ofNat two*ZT.ofNat b
+  let U := ZT.ofNat floor*ZT.ofNat b
   let V := a*ZT.ofNat one
   let gap := monus (V.pos+U.neg) (U.pos+V.neg)
-  have h : Γ ⊢[PRAAx] zle U V := scalar_cleared_from_center p two one (by ipra_le 7)
+  have h : Γ ⊢[PRAAx] zle U V := scalar_cleared_from_center p floor one hfloor
   have he := zle_toZ h
   simp only [U,V,ZT.toZ_mul,ZT.toZ_ofNat] at he
   have hpos : Γ ⊢[PRAAx] le a.neg a.pos := by
-    refine le_of_eq_add (d := two*b+gap) ?_
+    refine le_of_eq_add (d := floor*b+gap) ?_
     apply deriveNat
     simp only [ZT.toZ] at he
     ipra_simps
     linear_combination -he
   have hsplit := natEq (eq_add_of_le hpos)
-  have hbound : Γ ⊢[PRAAx] le (two*b) (piNumerator p) := by
+  have hbound : Γ ⊢[PRAAx] le (floor*b) (piNumerator p) := by
     refine le_of_eq_add (d := gap) ?_
     apply deriveNat
-    change 𝔞(monus a.pos a.neg) = 𝔞(two*b+gap)
+    change 𝔞(monus a.pos a.neg) = 𝔞(floor*b+gap)
     simp only [ZT.toZ] at he
     ipra_simps
     linear_combination -he-hsplit
@@ -308,5 +376,19 @@ theorem pi_sample_positive_readback (p : PTm n) : Γ ⊢[PRAAx]
     ipra_simps
     linear_combination hsplit
   · simp only [native,eval_im_code]
+
+/-- Read the literal positive real numerator at the original lower bound. -/
+theorem pi_sample_positive_readback (p : PTm n) : Γ ⊢[PRAAx]
+    GaussianRationalHorner.represents (piSample p)
+      (code (ZT.ofNat (piNumerator p)) (ZT.ofNat zero)) (piDenominator p) ⋏
+    (le one (piDenominator p) ⋏ le (two*piDenominator p) (piNumerator p)) :=
+  pi_sample_positive_readback_of_floor p two (le_of_eq_add (d := num 43) (by ipra_ring))
+
+/-- The same actual Machin sample has cleared real lower bound three. -/
+theorem pi_sample_positive_readback_three (p : PTm n) : Γ ⊢[PRAAx]
+    GaussianRationalHorner.represents (piSample p)
+      (code (ZT.ofNat (piNumerator p)) (ZT.ofNat zero)) (piDenominator p) ⋏
+    (le one (piDenominator p) ⋏ le (num 3*piDenominator p) (piNumerator p)) :=
+  pi_sample_positive_readback_of_floor p (num 3) (le_of_eq_add (d := num 3) (by ipra_ring))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterMachinSampleReal

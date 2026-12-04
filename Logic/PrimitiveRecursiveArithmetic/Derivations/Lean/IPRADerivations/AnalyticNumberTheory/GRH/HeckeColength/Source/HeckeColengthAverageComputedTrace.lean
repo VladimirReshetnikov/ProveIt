@@ -13,7 +13,17 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound (factorial)
 open HeckeColengthAverageOrbitMinorSearch (orbitMinorSearch orbitMinorRows orbitMinorColumns
   orbitMinorSearchBound orbitMinorCandidateDet)
 open HeckeColengthAverageOrbitRankSearch (orbitRank orbit_rank_of_nonzero_candidate orbit_rank_selected_nonzero)
-open HeckeColengthAverageSelectedTrace (selectedAverageTraceDenominator selectedAverageTraceNumerator
+open HeckeColengthAverageTraceNumerator (zeroTraceAction orbit_trace_numerator_zero_of_action)
+open HeckeColengthAverageDualMatrix (monomialDualMatrix)
+open HeckeColengthAverageMomentWeight (momentProfile)
+open HeckeColengthAverageOrbitGenerators (orbitGeneratorMatrix)
+open HeckeColengthExponentWords (exponentCount)
+open HeckeColengthResidueMatrixProduct (residueMatrixProductDims)
+open HeckeColengthDiagonalWeights (inverseResidue)
+open HeckeColengthPaidScalarQuotient (paidScalarQuotient)
+open HeckeColengthPackedProducts (productTable)
+open HeckeColengthPivotMatrix (unitVector)
+open HeckeColengthAverageSelectedTrace (packOrbitGenerators selectOrbitMinor selectedAverageTraceDenominator selectedAverageTraceNumerator
   selectedAverageTraceQuotient selected_average_trace_quotient_reads)
 open HeckeColengthPackedMinor (residuePacket modulus width unitWord)
 
@@ -86,5 +96,37 @@ theorem computed_average_trace_reads (p K d a r t f m c X : PTm k)
     refine .orE (zero_or_succ D) ?_ Prf.hyp0
     exact .botE _ (hd.wk.impE Prf.hyp0)
   exact selected_average_trace_quotient_reads R one K d a r t p h f m rows cols n zero c X hp positive pay
+
+/-- If the actual restricted action vanishes at the working precision,
+the actual computed trace vanishes at the destination precision. This
+uses the same selected orbit columns and scalar quotient throughout. -/
+theorem computed_average_trace_zero_of_selected_action (p K d a r t f m c : PTm k) :
+    let h := orbitTraceWorkingPrecision K d c
+    let R := orbitTraceScalarPacket p K d c
+    let s := pw K d
+    let u := s*exponentCount (momentProfile K d)
+    let n := orbitRank R one K d a r t s
+    let w := orbitMinorSearch R one K d a r t n
+    let rows := orbitMinorRows K d n w
+    let cols := orbitMinorColumns K d n w
+    let G := packOrbitGenerators R (orbitGeneratorMatrix K d a r t) s u
+    let E := monomialDualMatrix R K d r p h f m
+    let C := selectOrbitMinor (residueMatrixProductDims R one E G s s u) rows cols n
+    (Γ ⊢[PRAAx] zeroTraceAction C n (width R)) →
+    (Γ ⊢[PRAAx] computedAverageMonomialTrace p K d a r t f m c ≐ zero) := by
+  intro h R s u n w rows cols G E C vanish
+  let A := selectOrbitMinor G rows cols n
+  let Y := selectedAverageTraceNumerator R one K d a r t p h f m rows cols n zero
+  let D := selectedAverageTraceDenominator R one K d a r t rows cols n
+  let v := pw p (val p D)
+  let q := pw p c
+  let inv := inverseResidue (quo D v) q
+  have dim : Γ ⊢[PRAAx] width R ≐ one := (orbit_trace_scalar_packet_fields p K d c).andE₂.andE₁
+  have live : Γ ⊢[PRAAx] lt zero (width R) := lt_congr (.eqRefl _) dim.eqSymm (Order.lt_succ_of_le (le_refl zero))
+  have zeroNumerator : Γ ⊢[PRAAx] Y ≐ zero := orbit_trace_numerator_zero_of_action (modulus R) (productTable R one)
+    (width R) (unitVector R) A C n zero live vanish
+  have divide := (congrAp2 quoF zeroNumerator (.eqRefl v)).eqTrans (quo_zero v)
+  change Γ ⊢[PRAAx] rem (quo Y v * inv) q ≐ zero
+  exact (congrAp2 remF ((congrMul divide (.eqRefl inv)).eqTrans (zero_mul inv)) (.eqRefl q)).eqTrans (rem_zero q)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageComputedTrace

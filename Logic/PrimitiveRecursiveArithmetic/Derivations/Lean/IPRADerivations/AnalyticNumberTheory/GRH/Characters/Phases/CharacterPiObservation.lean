@@ -96,6 +96,18 @@ private theorem sign_normSq (i : PTm k) :
     ipra_simps
     ring
 
+/-- Keep the exact positive denominator of a finite arctangent summand. -/
+theorem arctan_term_exact_bound (b i : PTm k) (hb : Γ ⊢[PRAAx] le one b) :
+    let e := succ (two*i)
+    Γ ⊢[PRAAx] GaussianRationalMetric.bounded (arctanTerm b i) one (e*pw b e) := by
+  intro e
+  have hd : Γ ⊢[PRAAx] le one (e*pw b e) :=
+    GaussianRationalHorner.positive_product _ _ (Common.one_le_succ _)
+      (GaussianFactorBudget.power_positive _ _ hb)
+  exact GaussianRationalMetric.bounded_of_same_denominator hd
+    (GaussianRationalHorner.ofGaussian_represents _ _ hd)
+    (le_congr (sign_normSq i).eqSymm (one_mul one).eqSymm (le_refl one))
+
 /-- The literal arctangent summand has magnitude at most `1/(b*8^i)`
 for a base of at least five. -/
 theorem arctanTerm_bound (b i : PTm k) (hb : Γ ⊢[PRAAx] le (num 5) b) :
@@ -118,11 +130,8 @@ theorem arctanTerm_bound (b i : PTm k) (hb : Γ ⊢[PRAAx] le (num 5) b) :
       le_of_eq_add (d := two*i) (by unfold exponent; ipra_ring)
     exact le_trans (le_congr (.eqRefl _) hpower (mul_le_mul_left b (pw_le_pw i h8)))
       (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (pw b (exponent i)) he))
-  have hd := le_trans hgeo hden
-  apply GaussianCoefficientNameBounds.bounded_radius_mono_den hgeo hden
-  exact GaussianRationalMetric.bounded_of_same_denominator hd
-    (GaussianRationalHorner.ofGaussian_represents _ _ hd)
-    (le_congr (sign_normSq i).eqSymm (one_mul one).eqSymm (le_refl one))
+  exact GaussianCoefficientNameBounds.bounded_radius_mono_den hgeo hden
+    (arctan_term_exact_bound b i hb₁)
 
 /-- The generated finite-sum body satisfies the same uniform summand bound. -/
 theorem arctan_body_bound (i b : PTm k) (hb : Γ ⊢[PRAAx] le (num 5) b) :

@@ -30,28 +30,29 @@ set_option maxHeartbeats 280000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-private def histogramData (d W r : PTm k) : PTm k := pairT d (pairT W r)
+def assignmentHistogramData (d W r : PTm k) : PTm k := pairT d (pairT W r)
 
-ipra_subst histogramData [subst_pairT]
+ipra_subst assignmentHistogramData [subst_pairT]
 
 private def rowBit (d W r i : PTm k) : PTm k := eqb (digit d W i) r
 
 ipra_subst rowBit [subst_digit]
 
-private def histogramBody : PTm 2 :=
+def assignmentHistogramBody : PTm 2 :=
   rowBit (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0)
 
 /-- Count the factors whose assigned output row is `r`. -/
 def assignmentCount (d N W r : PTm k) : PTm k :=
-  ap2 (sumF histogramBody) N (histogramData d W r)
+  ap2 (sumF assignmentHistogramBody) N (assignmentHistogramData d W r)
 
-ipra_subst assignmentCount [subst_ap2, subst_histogramData]
+ipra_subst assignmentCount [subst_ap2, subst_assignmentHistogramData]
 
-private theorem histogram_body_at (d W r i : PTm k) :
-    Γ ⊢[PRAAx] inst2 histogramBody i (histogramData d W r) ≐ rowBit d W r i := by
-  simp only [histogramBody, histogramData, inst2, subst_rowBit, subst_fstT, subst_sndT,
+theorem assignment_histogram_body_at (d W r i : PTm k) :
+    Γ ⊢[PRAAx] inst2 assignmentHistogramBody i (assignmentHistogramData d W r) ≐ eqb (digit d W i) r := by
+  simp only [assignmentHistogramBody, assignmentHistogramData, inst2, subst_rowBit, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   have wr := snd_pair (Γ := Γ) d (pairT W r)
+  change Γ ⊢[PRAAx] _ ≐ rowBit d W r i
   ipra_congr (rowBit (var 0) (var 1) (var 2) (var 3) : PTm 4)
     with [fst_pair d (pairT W r), (congrFst wr).eqTrans (fst_pair W r),
       (congrSnd wr).eqTrans (snd_pair W r), .eqRefl i]
@@ -65,8 +66,8 @@ theorem eval_assignment_count (d N W r : PTm k) (e : Fin k → ℕ) (hd : 0 < te
   rw [eval_sumF, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun i _ => ?_
   conv_lhs => rw [← eval_numeral i.val e, ← eval_inst2,
-    StandardArithmetic.eval_eq e (histogram_body_at d W r (num i.val))]
-  rw [rowBit, eval_eqb, read_digit _ _ _ e hd, eval_numeral]
+    StandardArithmetic.eval_eq e (assignment_histogram_body_at d W r (num i.val))]
+  rw [eval_eqb, read_digit _ _ _ e hd, eval_numeral]
 
 private def assignmentSyntax (d N W A : PTm k) : BFm k :=
   .all d (.eq (assignmentCount (Syn.shift d) (Syn.shift N) (Syn.shift W) (var 0))
