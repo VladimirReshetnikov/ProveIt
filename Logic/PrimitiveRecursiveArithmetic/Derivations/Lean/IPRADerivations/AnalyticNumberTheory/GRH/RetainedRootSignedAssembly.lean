@@ -30,7 +30,7 @@ open RetainedHorizontalContourClearance (heightGuard horizontal_fold_of_clearanc
 open RetainedLeftContourClearance (left_denominator_guard)
 open RetainedVerticalContourClearance (realGuard)
 open RetainedRectangleAntiderivative (signed)
-open RetainedRightContourRootSum (foldData rootCell retained_right_height)
+open RetainedRightContourRootSum (foldData rootCell perRootFold retained_right_height)
 open RetainedRegularContourColumns (weightedColumn windowWeights)
 open RetainedRightContourPrecision (windowQueries)
 open RetainedSignedGaussianResidual (edgeSum)
@@ -82,6 +82,35 @@ theorem signed_body_at (K y h J S L U Hg R i : PTm n) :
   exact ((difference_body_at pairedColumns pairedColumns i (pairT (pairT W BV) (pairT W TV))
     (pairT (pairT T LV) (pairT T RV))).eqTrans (qsub_congr p q)).eqTrans (signed_ratio _ _ _ _)
 
+/-- Summing the signed columns gives the four literal edge folds, for
+any stored root table and with the original edge orientations. -/
+theorem signed_table_edges (K y h J S L U H R : PTm n) :
+    let b := perRootFold R (RetainedHorizontalContourFold.queryRows J S L zero U)
+      (RetainedHorizontalContourFold.weightRows K y h S L zero U) (rowCount S L)
+    let t := perRootFold R (RetainedHorizontalContourFold.queryRows J S L U zero)
+      (RetainedHorizontalContourFold.weightRows K y h S L U zero) (rowCount S L)
+    let r := perRootFold R (windowQueries J S H U) (windowWeights K y h S H U) (two*U)
+    let l := perRootFold R (RetainedLeftContourFold.queryRows J S L U)
+      (RetainedLeftContourFold.weightRows K y h S L U) (two*U)
+    Γ ⊢[PRAAx] sum signedBody (length R) (signedData K y h J S L U H R) ≐ signed b t r l := by
+  intro b t r l
+  let W := rowCount S L
+  let T := two*U
+  let BV := pairT W (foldData R (RetainedHorizontalContourFold.queryRows J S L zero U)
+    (RetainedHorizontalContourFold.weightRows K y h S L zero U))
+  let TV := pairT W (foldData R (RetainedHorizontalContourFold.queryRows J S L U zero)
+    (RetainedHorizontalContourFold.weightRows K y h S L U zero))
+  let RV := pairT T (foldData R (windowQueries J S H U) (windowWeights K y h S H U))
+  let LV := pairT T (foldData R (RetainedLeftContourFold.queryRows J S L U)
+    (RetainedLeftContourFold.weightRows K y h S L U))
+  let N := length R
+  have bt : Γ ⊢[PRAAx] sum pairedColumns N (pairT BV TV) ≐ qsub b t :=
+    finite_sum_difference column column N BV TV
+  have lr : Γ ⊢[PRAAx] sum pairedColumns N (pairT LV RV) ≐ qsub l r :=
+    finite_sum_difference column column N LV RV
+  exact (finite_sum_difference pairedColumns pairedColumns N (pairT BV TV) (pairT LV RV)).eqTrans
+    ((qsub_congr bt lr).eqTrans (signed_ratio b t r l))
+
 /-- At a successful split and cleared original contour, the four
 original quotient folds sum exactly by distinct returned occurrence
 indices, including repeated roots. -/
@@ -99,29 +128,13 @@ theorem original_edge_sum (K y h q ordinal J k Hg S L U G E : PTm n)
     (Γ ⊢[PRAAx] realGuard R J L S G E) →
     (Γ ⊢[PRAAx] edgeSum K y h q ordinal J k Hg S L U ≐ sum signedBody (length R) (signedData K y h J S L U Hg R)) := by
   intro A R hb ht hl
-  let W := rowCount S L
-  let T := two*U
-  let BV := foldData R (RetainedHorizontalContourFold.queryRows J S L zero U)
-    (RetainedHorizontalContourFold.weightRows K y h S L zero U)
-  let TV := foldData R (RetainedHorizontalContourFold.queryRows J S L U zero)
-    (RetainedHorizontalContourFold.weightRows K y h S L U zero)
-  let RV := foldData R (windowQueries J S Hg U) (windowWeights K y h S Hg U)
-  let LV := foldData R (RetainedLeftContourFold.queryRows J S L U) (RetainedLeftContourFold.weightRows K y h S L U)
-  let N := length R
   have b := horizontal_fold_of_clearance K y h q ordinal J k S L zero U G E hS hG hE hs hb
   have t := horizontal_fold_of_clearance K y h q ordinal J k S L U zero G E hS hG hE hs ht
   have r := retained_right_height K y h q ordinal J k S Hg U hq ho hS hJ hk hU hs
   have l := retained_fold_eq_of_guard q ordinal J k (RetainedLeftContourFold.queryRows J S L U)
     (RetainedLeftContourFold.weightRows K y h S L U) (two*U) hs
     (left_denominator_guard q ordinal J k S L U G E hS hG hE hs hl)
-  have a : Γ ⊢[PRAAx] edgeSum K y h q ordinal J k Hg S L U ≐
-      signed (sum column N (pairT W BV)) (sum column N (pairT W TV))
-        (sum column N (pairT T RV)) (sum column N (pairT T LV)) :=
-    qsub_congr (qadd_congr (qsub_congr b t) r) l
-  have p := finite_sum_difference (Γ := Γ) column column N (pairT W BV) (pairT W TV)
-  have q' := finite_sum_difference (Γ := Γ) column column N (pairT T LV) (pairT T RV)
-  have e := (finite_sum_difference (Γ := Γ) pairedColumns pairedColumns N (pairT (pairT W BV) (pairT W TV))
-    (pairT (pairT T LV) (pairT T RV))).eqTrans ((qsub_congr p q').eqTrans (signed_ratio _ _ _ _))
-  exact a.eqTrans e.eqSymm
+  exact (qsub_congr (qadd_congr (qsub_congr b t) r) l).eqTrans
+    (signed_table_edges K y h J S L U Hg R).eqSymm
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRootSignedAssembly
