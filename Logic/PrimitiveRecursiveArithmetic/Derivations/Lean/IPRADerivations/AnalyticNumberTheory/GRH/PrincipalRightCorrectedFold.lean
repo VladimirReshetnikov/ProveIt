@@ -27,6 +27,7 @@ open GaussianRationalMetric (qsub)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
+open GaussianTaylorSplitLogDerivative (logDerivative)
 open PrincipalPoleContourGuards (pole)
 open PrincipalRightContourRootSum (principal_right_rows principalRow)
 open PrincipalTaylorSplit (roots)
@@ -55,11 +56,14 @@ theorem principal_right_quotient_fold (K y h q J L S H U : PTm n)
 fixed pole are evaluated at the identical query before subtraction. -/
 def principalFoldBody : PTm 2 := differenceBody quotientBody (columnBody rootCell)
 
+def foldWithPoleData (P R a V W : PTm n) : PTm n :=
+  pairT (foldData P V W) (pairT (length R) (foldData (appendPoint R a) V W))
+
+ipra_subst foldWithPoleData [subst_foldData,subst_length,subst_appendPoint]
+
 def principalFoldData (q J L V W : PTm n) : PTm n :=
   let t := reportSplitStage q J L
-  let R := roots q J t
-  pairT (foldData (splitBuffer q J t) V W)
-    (pairT (length R) (foldData (appendPoint R (pole J)) V W))
+  foldWithPoleData (splitBuffer q J t) (roots q J t) (pole J) V W
 
 def principalRightFold (K y h q J L S H U : PTm n) : PTm n :=
   sum principalFoldBody (two*U) (principalFoldData q J L (windowQueries J S H U) (windowWeights K y h S H U))
@@ -69,20 +73,24 @@ private theorem pole_cell_congr (w z : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] a
   ipra_congr (qmul (var 0) (reciprocal (qsub (var 1) (var 2))) : PTm 3)
     with [.eqRefl w,.eqRefl z,h]
 
-theorem principal_fold_body_at (q J L V W j : PTm n) :
-    Γ ⊢[PRAAx] inst2 principalFoldBody j (principalFoldData q J L V W) ≐
-      qmul (entry W j) (principalRow q J L (entry V j)) := by
-  let t := reportSplitStage q J L
-  let P := splitBuffer q J t
-  let R := roots q J t
-  let Q := appendPoint R (pole J)
+theorem fold_with_pole_body_at (P R a V W j : PTm n) :
+    Γ ⊢[PRAAx] inst2 principalFoldBody j (foldWithPoleData P R a V W) ≐
+      qmul (entry W j) (qsub (logDerivative P (entry V j))
+        (reciprocal (qsub (entry V j) a))) := by
+  let Q := appendPoint R a
   let z := entry V j
   let w := entry W j
-  have column := (column_entry (Γ := Γ) rootCell j (length R) (foldData Q V W)).eqTrans (cell_at Q V W j (length R))
-  have poleTerm := column.eqTrans (pole_cell_congr w z (append_point_last R (pole J)))
+  have column := (column_entry (Γ := Γ) rootCell j (length R) (foldData Q V W)).eqTrans
+    (cell_at Q V W j (length R))
+  have poleTerm := column.eqTrans (pole_cell_congr w z (append_point_last R a))
   exact (difference_body_at quotientBody (columnBody rootCell) j (foldData P V W)
     (pairT (length R) (foldData Q V W))).eqTrans
       ((qsub_congr (quotient_at P V W j) poleTerm).eqTrans (scalar_scaled_difference w _ _))
+
+theorem principal_fold_body_at (q J L V W j : PTm n) :
+    Γ ⊢[PRAAx] inst2 principalFoldBody j (principalFoldData q J L V W) ≐
+      qmul (entry W j) (principalRow q J L (entry V j)) :=
+  fold_with_pole_body_at _ _ _ V W j
 
 theorem principal_right_fold_split (K y h q J L S H U : PTm n) :
     let t := reportSplitStage q J L
