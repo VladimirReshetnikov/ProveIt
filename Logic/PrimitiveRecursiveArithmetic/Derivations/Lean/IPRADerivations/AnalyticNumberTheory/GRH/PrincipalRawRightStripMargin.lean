@@ -156,25 +156,34 @@ theorem head_near_one (N q K p a b tpos tneg den : PTm n)
   distance_radius_mono _ _ _ _ _ _ (Common.one_le_succ (num 63)) (Common.one_le_succ (num 15))
     (le_of_eq_add (d := num 48) (by ipra_ring)) (head_near_one_sharp N q K p a b tpos tneg den hq hN hp hb ha hd)
 
-/-- The actual pole boundary is small when the real part is at least
-two. Its factor of N loses one power of the reciprocal-square bound. -/
+/-- The literal pole correction decays with the original prefix cutoff. -/
+theorem boundary_decay (N q K p a b tpos tneg den : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le one N) (hp : Γ ⊢[PRAAx] le (num 7) p)
+    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le (two*b) a) (hd : Γ ⊢[PRAAx] le one den) :
+    Γ ⊢[PRAAx] bounded (boundaryValue q N (weightedPhase K p a b tpos tneg den N)) (num 65) (num 64*N) := by
+  let D := num 64*(N*N)
+  have hD : Γ ⊢[PRAAx] le one D :=
+    positive_product _ _ (Common.one_le_succ (num 63)) (positive_product _ _ hN hN)
+  have scaled := bounded_product _ _ _ _ _ _ (le_refl one) hD (radius_bounded N one (le_refl one))
+    (weighted_bound K p a b tpos tneg den N hN hp hb ha hd)
+  have main := bounded_product_one_left (positive_product _ _ (le_refl one) hD) (mean_bounded q hq) scaled
+  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl one) hD)
+    (positive_product _ _ (Common.one_le_succ (num 63)) hN)
+    (le_of_eq_add (d := zero) (by unfold D; ipra_ring)) main
+
+/-- At the minimum report cutoff, the literal pole correction is at most one sixteenth. -/
 theorem boundary_bound (N q K p a b tpos tneg den : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 17) N) (hp : Γ ⊢[PRAAx] le (num 7) p)
     (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le (two*b) a) (hd : Γ ⊢[PRAAx] le one den) :
     Γ ⊢[PRAAx] bounded (boundaryValue q N (weightedPhase K p a b tpos tneg den N)) one (num 16) := by
-  let D := num 64*(N*N)
   have h₁ := le_trans (Common.one_le_succ (num 16)) hN
-  have hD : Γ ⊢[PRAAx] le one D :=
-    positive_product _ _ (Common.one_le_succ (num 63)) (positive_product _ _ h₁ h₁)
-  have scaled := bounded_product _ _ _ _ _ _ (le_refl one) hD (radius_bounded N one (le_refl one))
-    (weighted_bound K p a b tpos tneg den N h₁ hp hb ha hd)
-  have main := bounded_product_one_left (positive_product _ _ (le_refl one) hD) (mean_bounded q hq) scaled
-  have budget : Γ ⊢[PRAAx] le ((one*(N*num 65))*num 16) (one*(one*D)) := by
-    have first : Γ ⊢[PRAAx] le (num 1040) (num 64*N) :=
-      le_trans (le_of_eq_add (d := num 48) (by ipra_ring)) (mul_le_mul_left (num 64) hN)
-    exact le_congr (by ipra_ring) (by unfold D; ipra_ring) (mul_le_mul_left N first)
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl one) hD)
-    (Common.one_le_succ (num 15)) budget main
+  have enough : Γ ⊢[PRAAx] le (num 1040) (num 64*N) :=
+    le_trans (le_of_eq_add (d := num 48) (by ipra_ring)) (mul_le_mul_left (num 64) hN)
+  have budget : Γ ⊢[PRAAx] le (num 65*num 16) (one*(num 64*N)) :=
+    le_congr (by ipra_ring) (one_mul _).eqSymm enough
+  exact bounded_radius_mono _ _ _ _ _
+    (positive_product _ _ (Common.one_le_succ (num 63)) h₁) (Common.one_le_succ (num 15)) budget
+    (boundary_decay N q K p a b tpos tneg den hq h₁ hp hb ha hd)
 
 /-- A unit lower bound for the physical pole multiplier gives a
 uniform eleven-sixty-fourths margin on the literal corrected prefix. -/
