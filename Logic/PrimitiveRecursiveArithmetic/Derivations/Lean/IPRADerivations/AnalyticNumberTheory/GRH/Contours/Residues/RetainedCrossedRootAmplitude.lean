@@ -29,35 +29,82 @@ private theorem root_test_above (p a d N : PTm n) (hN : Γ ⊢[PRAAx] le one N) 
     exact le_trans w (le_congr (Common.mul_one_right _) (.eqRefl _)
       (mul_le_mul_left _ (pw_one_le hN.wk a)))
 
+private theorem amplitude_power_encloses (p a d N : PTm n) (hd : Γ ⊢[PRAAx] le one d)
+    (hN : Γ ⊢[PRAAx] le one N) (ha : Γ ⊢[PRAAx] le a (num 3*d)) :
+    let c := monus (num 3*d) a
+    let A := amplitude p a d N
+    Γ ⊢[PRAAx] le (pw A d) (pw (unit p) d*pw N c) ⋏
+      le (pw (unit p) d*pw N c) (pw (A+pw N (num 3)) d) := by
+  intro c A
+  let U := unit p
+  let w := rootWeight p a d N
+  have gap : Γ ⊢[PRAAx] a+c ≐ num 3*d := (eq_add_of_le ha).eqSymm
+  have cube : Γ ⊢[PRAAx] pw (pw N (num 3)) d ≐ pw N a*pw N c :=
+    (pw_pow N (num 3) d).eqTrans ((power_eq (.eqRefl _) gap.eqSymm).eqTrans (pw_add N a c))
+  have clear (v : PTm n) : Γ ⊢[PRAAx] pw (pw N (num 3)*v) d ≐ pw N c*(pw v d*pw N a) :=
+    (pw_mul_bases (pw N (num 3)) v d).eqTrans ((congrMul cube (.eqRefl _)).eqTrans (by ipra_ring))
+  refine .andI ?_ ?_
+  · exact le_congr (clear w).eqSymm (mul_comm _ _) (mul_le_mul_left (pw N c)
+      (le_congr (.eqRefl _) (pw_pow two p d).eqSymm (rw_spec_le p a d N hd)))
+  · have right := (clear (succ w)).eqSymm.eqTrans (power_eq (mul_succ (pw N (num 3)) w) (.eqRefl _))
+    exact le_congr (mul_comm _ _) right (mul_le_mul_left (pw N c) (root_test_above p a d N hN))
+
+private theorem power_le_cancel {A B d : PTm n} (hd : Γ ⊢[PRAAx] le one d)
+    (h : Γ ⊢[PRAAx] le (pw A d) (pw B d)) : Γ ⊢[PRAAx] le A B :=
+  let ds := Common.pos_of_one_le hd
+  AnalyticNumberTheory.PowerCleared.pw_le_cancel
+    (le_congr (power_eq (.eqRefl _) ds) (power_eq (.eqRefl _) ds) h)
+
 /-- Multiplying by the cubic scale makes the radial power nondecreasing,
 up to one rounding unit of the later cubic sample. -/
 theorem amplitude_le_later_add_rounding (p a d N M : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hN : Γ ⊢[PRAAx] le one N) (hNM : Γ ⊢[PRAAx] le N M) (ha : Γ ⊢[PRAAx] le a (num 3*d)) :
-    Γ ⊢[PRAAx] le (amplitude p a d N) (amplitude p a d M+pw M (num 3)) := by
-  let U := unit p
-  let u := rootWeight p a d N
-  let v := rootWeight p a d M
+    Γ ⊢[PRAAx] le (amplitude p a d N) (amplitude p a d M+pw M (num 3)) :=
+  power_le_cancel hd (le_trans (amplitude_power_encloses p a d N hd hN ha).andE₁
+    (le_trans (mul_le_mul_left (pw (unit p) d) (pw_le_pw (monus (num 3*d) a) hNM))
+      (amplitude_power_encloses p a d M hd (le_trans hN hNM) ha).andE₂))
+
+/-- A rational upper power comparison at any integral exponent ratio
+bounds the change of the actual cubic-scaled radical, with one rounding unit. -/
+theorem amplitude_le_of_scaled_power (p a d N M W Z m k : PTm n)
+    (hd : Γ ⊢[PRAAx] le one d) (hm : Γ ⊢[PRAAx] le one m)
+    (hN : Γ ⊢[PRAAx] le one N) (hNM : Γ ⊢[PRAAx] le N M) (ha : Γ ⊢[PRAAx] le a (num 3*d))
+    (exponent : Γ ⊢[PRAAx] le (m*monus (num 3*d) a) (k*d))
+    (slope : Γ ⊢[PRAAx] le (pw W m*pw M k) (pw Z m*pw N k)) :
+    Γ ⊢[PRAAx] le (W*amplitude p a d M) (Z*(amplitude p a d N+pw N (num 3))) := by
   let c := monus (num 3*d) a
-  let A := amplitude p a d N
-  let B := pw M (num 3)*succ v
-  have hM := le_trans hN hNM
-  have gap : Γ ⊢[PRAAx] a+c ≐ num 3*d := (eq_add_of_le ha).eqSymm
-  have cube (K : PTm n) : Γ ⊢[PRAAx] pw (pw K (num 3)) d ≐ pw K a*pw K c :=
-    (pw_pow K (num 3) d).eqTrans ((power_eq (.eqRefl _) gap.eqSymm).eqTrans (pw_add K a c))
-  have atN : Γ ⊢[PRAAx] le (pw A d) (pw U d*pw N c) := by
-    have left : Γ ⊢[PRAAx] pw A d ≐ pw N c*(pw u d*pw N a) :=
-      (pw_mul_bases (pw N (num 3)) u d).eqTrans ((congrMul (cube N) (.eqRefl _)).eqTrans (by ipra_ring))
-    exact le_congr left.eqSymm (mul_comm _ _) (mul_le_mul_left (pw N c)
-      (le_congr (.eqRefl _) (pw_pow two p d).eqSymm (rw_spec_le p a d N hd)))
-  have atM : Γ ⊢[PRAAx] le (pw U d*pw M c) (pw B d) := by
-    have right : Γ ⊢[PRAAx] pw B d ≐ pw M c*(pw (succ v) d*pw M a) :=
-      (pw_mul_bases (pw M (num 3)) (succ v) d).eqTrans ((congrMul (cube M) (.eqRefl _)).eqTrans (by ipra_ring))
-    exact le_congr (mul_comm _ _) right.eqSymm (mul_le_mul_left (pw M c) (root_test_above p a d M hM))
-  have order := le_trans atN (le_trans (mul_le_mul_left (pw U d) (pw_le_pw c hNM)) atM)
-  have ds := Common.pos_of_one_le hd
-  have final := AnalyticNumberTheory.PowerCleared.pw_le_cancel
-    (le_congr (power_eq (.eqRefl _) ds) (power_eq (.eqRefl _) ds) order)
-  exact le_congr (.eqRefl _) (mul_succ (pw M (num 3)) v) final
+  let e := monus (k*d) (m*c)
+  let A := amplitude p a d M
+  let B := amplitude p a d N+pw N (num 3)
+  let U := pw (unit p) d
+  let P := pw W d
+  let Q := pw Z d
+  let Y := pw N c
+  have gap : Γ ⊢[PRAAx] m*c+e ≐ k*d := (eq_add_of_le exponent).eqSymm
+  have raised (D K : PTm n) : Γ ⊢[PRAAx] pw (pw D m*pw K k) d ≐ pw (pw D d*pw K c) m*pw K e := by
+    have re : Γ ⊢[PRAAx] pw (pw D m) d ≐ pw (pw D d) m :=
+      (pw_pow D m d).eqTrans ((power_eq (.eqRefl _) (mul_comm m d)).eqTrans (pw_pow D d m).eqSymm)
+    have rk : Γ ⊢[PRAAx] pw (pw K k) d ≐ pw (pw K c) m*pw K e :=
+      (pw_pow K k d).eqTrans ((power_eq (.eqRefl _) gap.eqSymm).eqTrans
+        ((pw_add K (m*c) e).eqTrans (congrMul
+          ((power_eq (.eqRefl _) (mul_comm m c)).eqTrans (pw_pow K c m).eqSymm) (.eqRefl _))))
+    exact (pw_mul_bases (pw D m) (pw K k) d).eqTrans ((congrMul re rk).eqTrans
+      ((mul_assoc _ _ _).eqSymm.eqTrans (congrMul (pw_mul_bases (pw D d) (pw K c) m).eqSymm (.eqRefl _))))
+  have pCompare : Γ ⊢[PRAAx] le (P*pw M c) (Q*Y) := by
+    have order := le_congr (raised W M) (raised Z N) (pw_le_pw d slope)
+    have share : Γ ⊢[PRAAx] le (pw (P*pw M c) m*pw N e) (pw (Q*Y) m*pw N e) :=
+      le_trans (mul_le_mul_left (pw (P*pw M c) m) (pw_le_pw e hNM)) order
+    exact power_le_cancel hm (Common.mul_cancel_le (pw_one_le hN e) (le_congr (mul_comm _ _) (mul_comm _ _) share))
+  have before := (amplitude_power_encloses p a d M hd (le_trans hN hNM) ha).andE₁
+  have after := (amplitude_power_encloses p a d N hd hN ha).andE₂
+  have left : Γ ⊢[PRAAx] le (Y*(P*pw A d)) ((U*Y)*(P*pw M c)) :=
+    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left Y (mul_le_mul_left P before))
+  have middle : Γ ⊢[PRAAx] le ((U*Y)*(P*pw M c)) (Y*(Q*(U*Y))) :=
+    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (U*Y) pCompare)
+  have right : Γ ⊢[PRAAx] le (Y*(Q*(U*Y))) (Y*(Q*pw B d)) :=
+    mul_le_mul_left Y (mul_le_mul_left Q after)
+  exact power_le_cancel hd (le_congr (pw_mul_bases W A d).eqSymm (pw_mul_bases Z B d).eqSymm
+    (Common.mul_cancel_le (pw_one_le hN c) (le_trans left (le_trans middle right))))
 
 /-- The rounded radial amplitude rises by at most the increment of the
 cubic scale times the earlier reciprocal-power numerator. -/
