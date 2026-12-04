@@ -25,7 +25,6 @@ open CountedDiskMercatorSchedule (slopes denominator outsideRoots)
 open CountedDiskMercatorNormalization (affineProduct)
 open CountedDiskMercatorSum (seriesSum)
 open CountedDiskMercatorLogCell (realTwice)
-open CountedDiskMercatorLogFold (paid_original_log_series)
 open CountedDiskMercatorRadialTelescope (logSample)
 open CountedDiskDyadicLog (logTwo scaled same_fraction_add)
 open CountedDiskDyadicLogMargin (upper_log)
@@ -89,38 +88,39 @@ private theorem observation_error (N D B : PTm n) :
       (le_congr (one_mul _ ) (.eqRefl _) (mul_le_mul_right V (Common.one_le_succ one)))))
   exact transitive total (fraction_order _ _ _ _ hV (Common.one_le_succ _) budget)
 
-/-- An upper dyadic norm bound on an actual affine product pays the
-circular Mercator cap at the same point and the same common clock. -/
-theorem pointwise_cap (R U B z : PTm n)
-    (hR : Γ ⊢[PRAAx] CountedDiskBlaschkeCount.rootRadii R (length R))
-    (hU : Γ ⊢[PRAAx] outsideRoots U) (hz : Γ ⊢[PRAAx] bounded z one one)
-    (hb : Γ ⊢[PRAAx] bounded (affineProduct R U z) (pw two B) one) :
-    let N := length R+length U
-    let D := denominator U
+/-- A dyadic norm bound on an affine product pays the circular logarithm
+cap at the same point and the same common clock. -/
+theorem pointwise_series_cap (S N D B z : PTm n)
+    (hD2 : Γ ⊢[PRAAx] le two D)
+    (hS : Γ ⊢[PRAAx] CountedDiskMercatorSum.slopesBounded S N D)
+    (hz : Γ ⊢[PRAAx] bounded z one one)
+    (hb : Γ ⊢[PRAAx] bounded (CountedDiskAffineLogFold.product S N z) (pw two B) one) :
     let k := observationClock B
     let p := logStage N D k
-    Γ ⊢[PRAAx] rationalLE
-      (fstT (seriesSum (slopes R U) N (logDegree N D k) z)) (circularCap p B) := by
-  let N := length R+length U
-  let D := denominator U
+    Γ ⊢[PRAAx] rationalLE (fstT (seriesSum S N (logDegree N D k) z)) (circularCap p B) := by
   let k := observationClock B
   let J := logPrecision N k
   let p := logStage N D k
-  let q := affineProduct R U z
+  let q := CountedDiskAffineLogFold.product S N z
   let y := logSample p q
-  let t := seriesSum (slopes R U) N (logDegree N D k) z
+  let t := seriesSum S N (logDegree N D k) z
   let C := circularCap p B
   let L := scaled (B+B) (logTwo p)
   let e := fraction (num 4+two*(B+B)) (unit p)
   let e' := fraction one (unit J)
-  have hD : Γ ⊢[PRAAx] le one D :=
-    le_trans (Common.one_le_succ (num 224)) (le_add_right _ _)
-  have low := (CountedDiskAffineLogFold.original_affine_product R U p z hR hU hz).andE₁
+  have hD : Γ ⊢[PRAAx] le one D := le_trans Common.one_le_two hD2
+  have low := (CountedDiskAffineLogFold.fold_log S N D p z hD2 hz hS).andE₁
   have hn : Γ ⊢[PRAAx] le one (normNum q) := norm_positive q one (pw D N) (le_refl _) (pw_one_le hD N) low
   have log_upper : Γ ⊢[PRAAx] rationalLE (fstT y) (add L e) := upper_log q p B hn hb
+  let K := CountedDiskMercatorLogFold.factorPrecision N J
+  have paid : Γ ⊢[PRAAx] GaussianRationalMetric.distanceBounded y (realTwice t) one (unit J) :=
+    GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _ (unit_positive K) (unit_positive J)
+      (le_congr (.eqRefl _) (one_mul _).eqSymm
+        (GaussianRootAdequacySchedule.binary_power_budget (num 25+num 10*N) J))
+      (CountedDiskMercatorLogFold.product_log_series S N D K z hD2 hz hS)
   have r := GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance (realTwice t) y one (unit J)
     (unit_positive J) (GaussianRationalDistanceOrder.distance_symmetric y (realTwice t) one (unit J)
-      (unit_positive J) (paid_original_log_series R U J z hR hU hz))
+      (unit_positive J) paid)
   have rad := radius_congr (real_twice_at t) (.eqRefl _) (.eqRefl _) (.eqRefl _) r
   have log_link : Γ ⊢[PRAAx] rationalLE (twice (fstT t)) (add (fstT y) e') :=
     order_of_upper _ _ _ _ (unit_positive J) (upper_of_radius _ _ _ _ rad)
@@ -137,9 +137,42 @@ theorem pointwise_cap (R U B z : PTm n)
         (add_monotone _ _ _ _ (reflexive _) (observation_error N D B))))
   have hcanon : Γ ⊢[PRAAx] RationalNormalForm.wellFormed (fstT t) :=
     (GaussianRationalFiniteSum.sum_canonical (Γ := Γ) CountedDiskMercatorSum.seriesBody N
-      (CountedDiskMercatorSum.seriesData (slopes R U) (logDegree N D k) z)).andE₂.andE₁
+      (CountedDiskMercatorSum.seriesData S (logDegree N D k) z)).andE₂.andE₁
   exact rationalLE_congr (half_twice _ hcanon) (half_twice C (RationalArithmetic.add_guard _ _))
     (RationalArithmetic.multiply_monotone (fraction one two) _ _ (fraction_sign _ _ (Common.one_le_succ _)) rescale)
+
+/-- The cap also holds for the actual finite Horner coefficient buffer. -/
+theorem pointwise_polynomial_cap (S N D B z : PTm n)
+    (hD2 : Γ ⊢[PRAAx] le two D)
+    (hS : Γ ⊢[PRAAx] CountedDiskMercatorSum.slopesBounded S N D)
+    (hz : Γ ⊢[PRAAx] bounded z one one)
+    (hb : Γ ⊢[PRAAx] bounded (CountedDiskAffineLogFold.product S N z) (pw two B) one) :
+    let k := observationClock B
+    let p := logStage N D k
+    let P := CountedDiskMercatorSum.polynomial S N (logDegree N D k)
+    Γ ⊢[PRAAx] rationalLE (fstT (GaussianRationalHorner.evaluate P z)) (circularCap p B) :=
+  rationalLE_congr
+    (congrFst (CountedDiskMercatorSum.polynomial_evaluation S N (logDegree N D (observationClock B)) z).andE₂).eqSymm
+    (.eqRefl _) (pointwise_series_cap S N D B z hD2 hS hz hb)
+
+/-- An upper dyadic norm bound on an actual affine product pays the
+circular Mercator cap at the same point and the same common clock. -/
+theorem pointwise_cap (R U B z : PTm n)
+    (hR : Γ ⊢[PRAAx] CountedDiskBlaschkeCount.rootRadii R (length R))
+    (hU : Γ ⊢[PRAAx] outsideRoots U) (hz : Γ ⊢[PRAAx] bounded z one one)
+    (hb : Γ ⊢[PRAAx] bounded (affineProduct R U z) (pw two B) one) :
+    let N := length R+length U
+    let D := denominator U
+    let k := observationClock B
+    let p := logStage N D k
+    Γ ⊢[PRAAx] rationalLE
+      (fstT (seriesSum (slopes R U) N (logDegree N D k) z)) (circularCap p B) := by
+  let N := length R+length U
+  let D := denominator U
+  let S := slopes R U
+  have hD : Γ ⊢[PRAAx] le two D :=
+    le_trans (show Γ ⊢[PRAAx] le two (num 225) by ipra_le 223) (le_add_right _ _)
+  exact pointwise_series_cap S N D B z hD (CountedDiskMercatorSchedule.slopes_bounded R U hR hU) hz hb
 
 def boundedRows (R U Z m B : PTm n) : Fm PTm n := .all
   (lt (var 0) (Syn.shift m) ⟶ bounded
