@@ -34,7 +34,7 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 
 private def transposeBody : PTm 3 := cell (var 2) (var 1) (var 0)
 
-private def transpose (A rows cols : PTm k) : PTm k := table transposeBody cols rows A
+def transpose (A rows cols : PTm k) : PTm k := table transposeBody cols rows A
 ipra_subst transpose [subst_table]
 
 /-- The left and right incidence terms use the original row and

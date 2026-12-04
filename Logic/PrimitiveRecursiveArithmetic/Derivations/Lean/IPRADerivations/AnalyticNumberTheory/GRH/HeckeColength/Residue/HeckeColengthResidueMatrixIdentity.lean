@@ -21,7 +21,7 @@ open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (unitVector zeroVector)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_certified)
 open HeckeColengthResidueAlgebra (productVector subst_productVector)
-open HeckeColengthResidueMatrixProduct (residueMatrixProduct residue_matrix_product_at)
+open HeckeColengthResidueMatrixProduct (residueMatrixProductDims residue_matrix_product_dims_at residueMatrixProduct)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthResidueUnitLaws (certified_left_unit_at)
 open HeckeColengthResidueUnitSearch (unitBit)
@@ -94,16 +94,16 @@ private theorem delta_at (i s y : PTm k) :
 
 /-- The literal identity acts on every matrix over the certified packet,
 with each surviving entry reduced in the same basis. -/
-theorem residue_identity_left_at (P C A n i j l : PTm k)
+theorem residue_identity_left_dims_at (P C A n cols i j l : PTm k)
     (hq : Γ ⊢[PRAAx] le one (modulus P)) (unit : Γ ⊢[PRAAx] unitBit P C (unitWord P) ≐ one)
-    (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j n) (hl : Γ ⊢[PRAAx] lt l (width P)) :
-    Γ ⊢[PRAAx] entry (cell (residueMatrixProduct P C (residueIdentity P n) A n) i j) l ≐
+    (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j cols) (hl : Γ ⊢[PRAAx] lt l (width P)) :
+    Γ ⊢[PRAAx] entry (cell (residueMatrixProductDims P C (residueIdentity P n) A n n cols) i j) l ≐
       rem (entry (cell A i j) l) (modulus P) := by
   let I := residueIdentity P n
   let y := rem (entry (cell A i j) l) (modulus P)
   let g := dB (var 1 : PTm 2)
   have diagonal : Γ ⊢[PRAAx] ap2 (sumF g) n (pairT i y) ≐ y := sum_delta (var 1 : PTm 2) (x := y) hi
-  refine (residue_matrix_product_at P C I A n i j l hi hj hl).eqTrans
+  refine (residue_matrix_product_dims_at P C I A n n cols i j l hi hj hl).eqTrans
     (Prf.eqTrans ?_ ((congrAp2 remF diagonal (.eqRefl _)).eqTrans (rem_rem' _ (Common.pos_of_one_le hq))))
   refine congrAp2 remF (sum_congr_bounded dotBody g (dotData P C I A i j l) (pairT i y) n (.allI (.impI ?_))) (.eqRefl _)
   let s : PTm (k+1) := var 0
@@ -128,8 +128,30 @@ theorem residue_identity_left_at (P C A n i j l : PTm k)
     subst_dotData, subst_pairT, rem, subst_ap2, subst_entry, subst_cell, modulus, subst_fstT, subst_sndT] using
       left.eqTrans (delta_at i' s y').eqSymm
 
+/-- Square specialization of the literal identity product. -/
+theorem residue_identity_left_at (P C A n i j l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one (modulus P)) (unit : Γ ⊢[PRAAx] unitBit P C (unitWord P) ≐ one)
+    (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j n) (hl : Γ ⊢[PRAAx] lt l (width P)) :
+    Γ ⊢[PRAAx] entry (cell (residueMatrixProduct P C (residueIdentity P n) A n) i j) l ≐
+      rem (entry (cell A i j) l) (modulus P) :=
+  residue_identity_left_dims_at P C A n n i j l hq unit hi hj hl
+
 /-- The actual monic packet supplies the identity certificate without an
 extra unit premise. -/
+theorem monic_residue_identity_left_dims_at (q D F S A n cols i j l : PTm k)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D))
+    (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j cols) :
+    let C := monicProductWord q D F
+    let P := rawPacketFromTensor q D C S
+    (Γ ⊢[PRAAx] lt l (width P)) →
+    (Γ ⊢[PRAAx] entry (cell (residueMatrixProductDims P C (residueIdentity P n) A n n cols) i j) l ≐
+      rem (entry (cell A i j) l) (modulus P)) := by
+  intro C P hl
+  have pos := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
+  have unit := raw_packet_tensor_unit_certified q D C S (monic_tensor_unit_search_succeeds q D F hq hD hF)
+  exact residue_identity_left_dims_at P C A n cols i j l pos unit hi hj hl
+
+/-- The actual monic packet supplies the square identity product. -/
 theorem monic_residue_identity_left_at (q D F S A n i j l : PTm k)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D))
     (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j n) :
@@ -137,10 +159,7 @@ theorem monic_residue_identity_left_at (q D F S A n i j l : PTm k)
     let P := rawPacketFromTensor q D C S
     (Γ ⊢[PRAAx] lt l (width P)) →
     (Γ ⊢[PRAAx] entry (cell (residueMatrixProduct P C (residueIdentity P n) A n) i j) l ≐
-      rem (entry (cell A i j) l) (modulus P)) := by
-  intro C P hl
-  have pos := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
-  have unit := raw_packet_tensor_unit_certified q D C S (monic_tensor_unit_search_succeeds q D F hq hD hF)
-  exact residue_identity_left_at P C A n i j l pos unit hi hj hl
+      rem (entry (cell A i j) l) (modulus P)) :=
+  monic_residue_identity_left_dims_at q D F S A n n i j l hq hD hF hi hj
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueMatrixIdentity
