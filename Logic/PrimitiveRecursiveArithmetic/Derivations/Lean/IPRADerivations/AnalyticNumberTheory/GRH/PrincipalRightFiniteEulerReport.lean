@@ -28,6 +28,11 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 the cutoff and source observation denominators. -/
 def paidReport (M : PTm n) : PTm n := reportLength (binaryLength M)
 
+theorem later_report_pays_split (q J M L : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hL : Γ ⊢[PRAAx] le (paidReport M) L) :
+    Γ ⊢[PRAAx] le M (unit (succ (reportSplitStage q J L))) :=
+  le_trans (binary_length_correct M).andE₁ (unit_monotone (stage_paid q J (binaryLength M) L hq hL).andE₂)
+
 theorem later_report_pays (q J M L : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hL : Γ ⊢[PRAAx] le (paidReport M) L) :
     let D := num 16*resolutionT q L (J+num 8)

@@ -95,7 +95,7 @@ def cancellationNumerator (q J L S X : PTm n) : PTm n :=
 ipra_subst cancellationDenominator [subst_resolutionT,subst_unit,subst_sourcePhaseClock]
 ipra_subst cancellationNumerator [subst_resolutionT,subst_unit,subst_sourcePhaseClock,subst_binaryLength,subst_anchor]
 
-private theorem cancellation_denominator_positive (q J L S X : PTm n)
+theorem cancellation_denominator_positive (q J L S X : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le one X) :
     Γ ⊢[PRAAx] le one (cancellationDenominator q J L S X) := by
   have h16 := Common.one_le_succ (Γ := Γ) (num 15)
