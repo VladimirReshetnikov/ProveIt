@@ -39,9 +39,9 @@ theorem split_left_row_sum (body : PTm 2) (U p : PTm n) (hU : Γ ⊢[PRAAx] le o
     ((sum_split body (succ U) (pred U) p).eqTrans
       (congrAdd ((sum_succ' body U p).eqTrans (congrAdd (sum_reflect body U p) (.eqRefl _))) (.eqRefl _)))
 
-private def rowData (R p z : PTm n) : PTm n := pairT (pairT R p) z
+def rowData (R p z : PTm n) : PTm n := pairT (pairT R p) z
 
-private def rowBody (mask : PTm 2) : PTm 2 :=
+def rowBody (mask : PTm 2) : PTm 2 :=
   let R := fstT (fstT (var 1))
   let p := sndT (fstT (var 1))
   inst2 mask (var 0) p * roundedNumerator (valueRounding R) (safetyDenominator R)
@@ -60,7 +60,8 @@ def maskedRowCost (mask : PTm 2) (R p z : PTm n) : PTm n :=
 
 ipra_subst maskedRowCost [subst_length, subst_rowData]
 
-private theorem row_at (mask : PTm 2) (R p z k : PTm n) :
+/-- Read one masked rounded pole from the exact row-cost program. -/
+theorem row_at (mask : PTm 2) (R p z k : PTm n) :
     Γ ⊢[PRAAx] inst2 (rowBody mask) k (rowData R p z) ≐
       inst2 mask k p*roundedNumerator (valueRounding R) (safetyDenominator R) (qsub z (entry R k)) := by
   change Γ ⊢[PRAAx] Syn.subst ![k, rowData R p z] (rowBody mask) ≐ _

@@ -144,6 +144,44 @@ theorem nonnegative_node_cost (mask : PTm 2) (J H R F U V lowerBins upperBins j 
     exact .botE _ (le_lt_absurd _ hj.wk ((lt_bit_one_iff _ _).wk.iffMp Prf.hyp0))
   exact sel_zero zeroBit
 
+/-- The literal bin mask parameter used on the signed contour row. -/
+def assignedBinData (R F U lowerBins upperBins j : PTm n) : PTm n :=
+  let Q := reportHeightDivisions R
+  sel (ltBit j U) (entry lowerBins (quo (reportIndex F j U false) Q))
+    (entry upperBins (quo (reportIndex F j U true) Q))
+
+ipra_subst assignedBinData [sel,subst_ltBit,subst_entry,subst_reportIndex,subst_reportHeightDivisions]
+
+/-- The original report weight numerator at the same assigned bin. -/
+def assignedBinWeight (J H R F U j : PTm n) : PTm n :=
+  let Q := reportHeightDivisions R
+  sel (ltBit j U) (weightNumerator J H (quo (reportIndex F j U false) Q))
+    (weightNumerator J H (quo (reportIndex F j U true) Q))
+
+ipra_subst assignedBinWeight [sel,subst_ltBit,subst_weightNumerator,subst_reportIndex,subst_reportHeightDivisions]
+
+/-- The actual row cost uses the same signed mask parameter as the
+Gaussian root sum and the same weight as the stored kernel bound. -/
+theorem signed_node_factors (mask : PTm 2) (J H R F U V lowerBins upperBins j : PTm n) :
+    Γ ⊢[PRAAx] signedNodeCost mask J H R F U V lowerBins upperBins j ≐
+      assignedBinWeight J H R F U j*maskedRowCost mask R (assignedBinData R F U lowerBins upperBins j) (entry V j) := by
+  let T := assignedBinData R F U lowerBins upperBins j
+  let W := assignedBinWeight J H R F U j
+  let Z := entry V j
+  have factor {Δ : List (Fm PTm n)} {t data : PTm n}
+      (w : Δ ⊢[PRAAx] W ≐ weightNumerator J H t) (p : Δ ⊢[PRAAx] T ≐ data) :
+      Δ ⊢[PRAAx] W*maskedRowCost mask R T Z ≐ weightNumerator J H t*maskedRowCost mask R data Z := by
+    apply congrMul w
+    ipra_congr (maskedRowCost mask (var 0) (var 1) (var 2) : PTm 3)
+      with [.eqRefl R,p,.eqRefl Z] using [subst_maskedRowCost]
+  refine .orE (lt_bit_cases j U) ?_ ?_
+  · let Δ := (ltBit j U ≐ zero) :: Γ
+    have bit : Δ ⊢[PRAAx] ltBit j U ≐ zero := .hyp0
+    exact (sel_zero bit).eqTrans (factor (sel_zero bit) (sel_zero bit)).eqSymm
+  · let Δ := (ltBit j U ≐ one) :: Γ
+    have bit : Δ ⊢[PRAAx] ltBit j U ≐ one := .hyp0
+    exact (sel_one bit).eqTrans (factor (sel_one bit) (sel_one bit)).eqSymm
+
 /-- All literal refined rows use the same signed report masks and bin weights.
 Each report node pays for a block of refined rows, with a separate center
 charge and exactly one rounding unit per selected occurrence and row. -/

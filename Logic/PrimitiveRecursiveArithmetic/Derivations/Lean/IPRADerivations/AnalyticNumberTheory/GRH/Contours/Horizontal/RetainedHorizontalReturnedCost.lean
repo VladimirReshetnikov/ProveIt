@@ -98,11 +98,13 @@ theorem horizontal_cell_cost_bound (p y h R J S L tpos tneg W G K D j i : PTm n)
   exact bound_congr (cell_at R V B j i).eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_product _ _ _ _ _ _ hD hW weight (rounded_reciprocal_bound W G q hW hG gap))
 
-private def termBounds (f c : PTm 2) (M x z K D : PTm n) : Fm PTm n := .all
+def termBounds (f c : PTm 2) (M x z K D : PTm n) : Fm PTm n := .all
   (lt (var 0) (Syn.shift M) ⟶ bounded (inst2 f (var 0) (Syn.shift x))
     (Syn.shift K*inst2 c (var 0) (Syn.shift z)) (Syn.shift D))
 
-private theorem sum_cost_bound (f c : PTm 2) (M x z K D : PTm n)
+/-- A sum of paid Gaussian terms has radius given by the corresponding
+sum of natural costs. -/
+theorem sum_cost_bound (f c : PTm 2) (M x z K D : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (terms : Γ ⊢[PRAAx] termBounds f c M x z K D) :
     Γ ⊢[PRAAx] bounded (sum f M x) (K*ap2 (sumF c) M z) D := by
   let sh (u : PTm n) := Syn.shift u
