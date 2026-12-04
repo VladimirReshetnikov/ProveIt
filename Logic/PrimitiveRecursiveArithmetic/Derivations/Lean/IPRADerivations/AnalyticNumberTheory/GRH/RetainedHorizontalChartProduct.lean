@@ -52,10 +52,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 ipra_subst atPoint [RetainedHorizontalCostDiskMask.subst_center, subst_radius]
 
 /-- Each original factor is the chart radius times the normalized factor. -/
-theorem affine_factor (J r z : PTm n) (top : Bool)
+theorem affine_factor_at_center (c r z : PTm n)
     (hr : Γ ⊢[PRAAx] canonical r) :
-    Γ ⊢[PRAAx] qsub (atPoint J z top) r ≐ qmul diskRadius (qsub z (normalizedRoot J r top)) := by
-  let c := center J top
+    Γ ⊢[PRAAx] qsub (qadd c (qmul diskRadius z)) r ≐
+      qmul diskRadius (qsub z (qmul (inverse (num 63) (num 32)) (qsub r c))) := by
   let u : PTm n := inverse (num 63) (num 32)
   have inv : Γ ⊢[PRAAx] qmul diskRadius u ≐ qone :=
     (qmul_commutative _ _).eqTrans
@@ -66,6 +66,12 @@ theorem affine_factor (J r z : PTm n) (top : Bool)
     ((sum_difference_cancel_left c (qmul diskRadius z) (qsub r c)).eqTrans
       ((qsub_congr (.eqRefl _) scale.eqSymm).eqTrans
         (GaussianRationalRoundedPower.multiplication_difference _ _ _)))
+
+/-- Each original factor is the chart radius times the normalized factor. -/
+theorem affine_factor (J r z : PTm n) (top : Bool)
+    (hr : Γ ⊢[PRAAx] canonical r) :
+    Γ ⊢[PRAAx] qsub (atPoint J z top) r ≐ qmul diskRadius (qsub z (normalizedRoot J r top)) :=
+  affine_factor_at_center (center J top) r z hr
 
 private theorem factor_step (J R N z i : PTm n) (top : Bool)
     (hR : Γ ⊢[PRAAx] canonicalCoefficients R) (hN : Γ ⊢[PRAAx] length R ≐ N)
@@ -126,6 +132,9 @@ theorem normalized_product (J R N z : PTm n) (top : Bool)
 /-- The literal leading coefficient on the normalized horizontal chart. -/
 def chartLeading (S B T : PTm n) : PTm n :=
   qmul (returnedLead S B T) (power diskRadius (degree S B))
+
+ipra_subst chartLeading [subst_radius, GaussianRationalReciprocal.subst_power,
+  GaussianTaylorSplitCore.subst_returnedLead, GaussianTaylorSplitCore.subst_degree]
 
 def splitChart (S B T J : PTm n) (top : Bool) : PTm n :=
   chart (returnedPolynomial S B T) (degree S B) J top
