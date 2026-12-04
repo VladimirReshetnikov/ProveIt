@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalExteriorFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalDiskRadius
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalWideChart
 
 /-! The original signed horizontal strip stays inside each marked disk. -/
 
@@ -17,6 +18,7 @@ open GaussianRationalMetric (bounded qsub qsub_represents bounded_of_cleared)
 open GaussianRationalReciprocal (bound_congr)
 open RetainedHorizontalContourGeometry (centered)
 open RetainedHorizontalCostDiskMask (center)
+open RetainedHorizontalWideChart (binCenter)
 open QuarticTaylorCoefficientProgram (anchor)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.Probability.MedianWeighted (ad_le_of ad_le_of₁)
@@ -30,15 +32,15 @@ private def displacementNumerator (x S U J : PTm n) (top : Bool) : PTm n :=
   let y := (num 4*J+two)*S
   code ⟨num 4*x,num 8*S⟩ (if top then ⟨num 4*U,y⟩ else ⟨y,num 4*U⟩)
 
-private theorem horizontal_displacement (J x S U : PTm n) (top : Bool)
+private theorem bin_displacement (J j x S U : PTm n) (top : Bool)
     (hS : Γ ⊢[PRAAx] le one S) :
     let D := num 4*S
     let p := centered J x S (if top then U else zero) (if top then zero else U)
-    Γ ⊢[PRAAx] GaussianRationalHorner.represents (qsub p (center J top))
-      (displacementNumerator x S U J top) D := by
+    Γ ⊢[PRAAx] GaussianRationalHorner.represents (qsub p (binCenter J j top))
+      (displacementNumerator x S U j top) D := by
   let D := num 4*S
   let p := centered J x S (if top then U else zero) (if top then zero else U)
-  let C := two*J+one
+  let C := two*j+one
   let a := code ⟨x,S*anchor J⟩ (verticalNumerator U top)
   let b := code ⟨num 4,two*anchor J⟩ (verticalNumerator C top)
   let u := scale (num 4) a
@@ -46,13 +48,13 @@ private theorem horizontal_displacement (J x S U : PTm n) (top : Bool)
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (Common.one_le_succ (num 3)) hS
   have htwo : Γ ⊢[PRAAx] le one (two : PTm n) := Common.one_le_two
   have point := represents_rescale p a S (num 4) (ofGaussian_represents a S hS)
-  have middle := represents_rescale (center J top) b two (two*S) (ofGaussian_represents b two htwo)
+  have middle := represents_rescale (binCenter J j top) b two (two*S) (ofGaussian_represents b two htwo)
   have point' := represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _) (mul_comm S (num 4)) point
   have middle' := represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _)
     (by dsimp only [D]; ipra_ring : Γ ⊢[PRAAx] two*(two*S) ≐ D) middle
-  have raw := qsub_represents p (center J top) u v D hD point' middle'
+  have raw := qsub_represents p (binCenter J j top) u v D hD point' middle'
   have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (GaussianRootAlgebra.sub u v)
-      (displacementNumerator x S U J top) := by
+      (displacementNumerator x S U j top) := by
     apply equal_of_values
     · dsimp only [u,v,a,b,displacementNumerator]
       rw [re_sub,re_scale,re_scale,eval_re_code,eval_re_code,eval_re_code]
@@ -94,18 +96,18 @@ private theorem displacement_norm (x S U J : PTm n) (top : Bool) :
       𝔞(ad (num 4*U) ((num 4*J+two)*S)*ad (num 4*U) ((num 4*J+two)*S)) = _
     rw [Q.mk_add,map_add]
 
-/-- Every point of the original horizontal segment lies in the explicit
-233/128 disk about its signed report center. -/
-theorem horizontal_center_distance (J x S U : PTm n) (top : Bool)
+/-- A point in any signed unit bin lies in the radius-233/128 disk about
+its report center, with the Taylor anchor fixed by the full report. -/
+theorem bin_center_distance (J j x S U : PTm n) (top : Bool)
     (hS : Γ ⊢[PRAAx] le one S)
     (hx₀ : Γ ⊢[PRAAx] le S (num 4*x)) (hx₁ : Γ ⊢[PRAAx] le x (two*S))
-    (hy₀ : Γ ⊢[PRAAx] le (S*J) U) (hy₁ : Γ ⊢[PRAAx] le U (S*succ J)) :
+    (hy₀ : Γ ⊢[PRAAx] le (S*j) U) (hy₁ : Γ ⊢[PRAAx] le U (S*succ j)) :
     Γ ⊢[PRAAx] bounded
-      (qsub (centered J x S (if top then U else zero) (if top then zero else U)) (center J top))
+      (qsub (centered J x S (if top then U else zero) (if top then zero else U)) (binCenter J j top))
       (num 233) (num 128) := by
   let D := num 4*S
-  let g := displacementNumerator x S U J top
-  let y := (num 4*J+two)*S
+  let g := displacementNumerator x S U j top
+  let y := (num 4*j+two)*S
   let R := num 7*S
   let I := two*S
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (Common.one_le_succ (num 3)) hS
@@ -118,13 +120,24 @@ theorem horizontal_center_distance (J x S U : PTm n) (top : Bool)
       (le_congr (by dsimp only [y,I]; ipra_ring) (.eqRefl _)
         (add_le_add_right I (mul_le_mul_left (num 4) hy₀)))
   have hnorm : Γ ⊢[PRAAx] le (normSq g) (num 53*(S*S)) :=
-    le_congr (displacement_norm x S U J top).eqSymm (by dsimp only [R,I]; ipra_ring)
+    le_congr (displacement_norm x S U j top).eqSymm (by dsimp only [R,I]; ipra_ring)
       (Common.add_le_add (Common.mul_le_mul hx hx) (Common.mul_le_mul hy hy))
   have outer : Γ ⊢[PRAAx] le ((num 128*num 128)*(num 53*(S*S))) ((num 233*num 233)*(D*D)) :=
     le_of_eq_add (d := num 272*(S*S)) (by unfold D; ipra_ring)
-  exact bounded_of_cleared _ _ _ _ _ hD h128 (horizontal_displacement J x S U top hS)
+  exact bounded_of_cleared _ _ _ _ _ hD h128 (bin_displacement J j x S U top hS)
     (le_trans (mul_le_mul_left (num 128*num 128) hnorm) outer)
 
+
+/-- Every point of the original horizontal segment lies in the explicit
+233/128 disk about its signed report center. -/
+theorem horizontal_center_distance (J x S U : PTm n) (top : Bool)
+    (hS : Γ ⊢[PRAAx] le one S)
+    (hx₀ : Γ ⊢[PRAAx] le S (num 4*x)) (hx₁ : Γ ⊢[PRAAx] le x (two*S))
+    (hy₀ : Γ ⊢[PRAAx] le (S*J) U) (hy₁ : Γ ⊢[PRAAx] le U (S*succ J)) :
+    Γ ⊢[PRAAx] bounded
+      (qsub (centered J x S (if top then U else zero) (if top then zero else U)) (center J top))
+      (num 233) (num 128) :=
+  bin_center_distance J J x S U top hS hx₀ hx₁ hy₀ hy₁
 
 open RetainedHorizontalCostDiskMask (diskBit disk_bit_cases disk_bit_lt_iff clearedDistanceSquare clearedRadiusSquare
   radiusNumerator radiusDenominator)
@@ -135,12 +148,16 @@ open GaussianRationalLowerBounds (lower lower_from_representation lower_to_clear
 open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianRationalReciprocal (bounded_sum)
 
-/-- A rejected occurrence is at least 123/64 from the original disk center.
-The conclusion holds at the boundary as well. -/
-theorem omitted_root_center_lower (J R a r : PTm n) (top : Bool)
-    (h : Γ ⊢[PRAAx] diskBit J R a r top ≐ zero) :
-    Γ ⊢[PRAAx] lower (qsub (center J top) r) (num 123) (num 64) := by
-  let z := qsub (center J top) r
+/-- Read the common lower radius from a cleared exterior distance. -/
+theorem outside_center_lower (c R a r : PTm n)
+    (outer : let z := qsub c r
+      let D := rawDen z
+      let N := normSq (rawGaussian z)
+      let A := radiusNumerator R a
+      let B := radiusDenominator R
+      Γ ⊢[PRAAx] le (A*A*(D*D)) (B*B*N)) :
+    Γ ⊢[PRAAx] lower (qsub c r) (num 123) (num 64) := by
+  let z := qsub c r
   let D := rawDen z
   let N := normSq (rawGaussian z)
   let C := num 5*(length R+two)
@@ -150,10 +167,6 @@ theorem omitted_root_center_lower (J R a r : PTm n) (top : Bool)
   have h64 : Γ ⊢[PRAAx] le one (num 64 : PTm n) := Common.one_le_succ (num 63)
   have hC : Γ ⊢[PRAAx] le one C := positive_product _ _ (Common.one_le_succ (num 4))
     (le_trans Common.one_le_two (le_add_left two (length R)))
-  have outer : Γ ⊢[PRAAx] le (A*A*(D*D)) (B*B*N) := by
-    refine .orE (lt_or_le (B*B*N) (A*A*(D*D))) ?_ Prf.hyp0
-    have s := (disk_bit_lt_iff (Γ := lt (B*B*N) (A*A*(D*D)) :: Γ) J R a r top).iffMpr Prf.hyp0
-    exact succ_ne_zero' _ (s.eqSymm.eqTrans h.wk)
   have eu : Γ ⊢[PRAAx] B ≐ num 64*C := by unfold B C radiusDenominator; ipra_ring
   have scale : Γ ⊢[PRAAx] num 615*(length R+two) ≐ num 123*C := by unfold C; ipra_ring
   have ea : Γ ⊢[PRAAx] le (num 123*C) A :=
@@ -165,13 +178,27 @@ theorem omitted_root_center_lower (J R a r : PTm n) (top : Bool)
   exact lower_from_representation _ _ _ _ _ hD h64 (raw_represents z)
     (Common.mul_cancel_le (positive_product _ _ hC hC) scaled)
 
-/-- The signed horizontal segment has at least 1/10 clearance from every
-omitted occurrence, uniformly over the original mesh. -/
-theorem omitted_pole_lower (J R a p r : PTm n) (top : Bool)
-    (hd : Γ ⊢[PRAAx] bounded (qsub p (center J top)) (num 233) (num 128))
-    (hm : Γ ⊢[PRAAx] diskBit J R a r top ≐ zero) :
+/-- A rejected occurrence is at least 123/64 from the original disk center.
+The conclusion holds at the boundary as well. -/
+theorem omitted_root_center_lower (J R a r : PTm n) (top : Bool)
+    (h : Γ ⊢[PRAAx] diskBit J R a r top ≐ zero) :
+    Γ ⊢[PRAAx] lower (qsub (center J top) r) (num 123) (num 64) := by
+  let z := qsub (center J top) r
+  let D := rawDen z
+  let N := normSq (rawGaussian z)
+  let A := radiusNumerator R a
+  let B := radiusDenominator R
+  apply outside_center_lower (center J top) R a r
+  refine .orE (lt_or_le (B*B*N) (A*A*(D*D))) ?_ Prf.hyp0
+  have s := (disk_bit_lt_iff (Γ := lt (B*B*N) (A*A*(D*D)) :: Γ) J R a r top).iffMpr Prf.hyp0
+  exact succ_ne_zero' _ (s.eqSymm.eqTrans h.wk)
+
+/-- A query in a report unit-bin disk has reciprocal clearance from every
+root outside the disk of radius 123/64 about the same center. -/
+theorem pole_lower_of_center (c p r : PTm n)
+    (hd : Γ ⊢[PRAAx] bounded (qsub p c) (num 233) (num 128))
+    (hm : Γ ⊢[PRAAx] lower (qsub c r) (num 123) (num 64)) :
     Γ ⊢[PRAAx] lower (qsub p r) one (num 10) := by
-  let c := center J top
   let x := qsub p r
   let z := qsub c r
   let D := rawDen x
@@ -187,7 +214,7 @@ theorem omitted_pole_lower (J R a p r : PTm n) (top : Bool)
   have hE : Γ ⊢[PRAAx] le one E := raw_den_positive z
   have hD : Γ ⊢[PRAAx] le one D := raw_den_positive x
   have out := lower_to_cleared z (rawGaussian z) E (num 123) (num 64)
-    hE h64 (raw_represents z) (omitted_root_center_lower J R a r top hm)
+    hE h64 (raw_represents z) hm
   have safe : Γ ⊢[PRAAx] le L B := by
     refine .orE (lt_or_le B L) ?_ Prf.hyp0
     let Δ := lt B L :: Γ
@@ -212,6 +239,13 @@ theorem omitted_pole_lower (J R a p r : PTm n) (top : Bool)
       (Order.mul_lt_mul_right (positive_product _ _ hE.wk hE.wk) hsep)
   exact lower_from_representation _ _ _ _ _ hD h10 (raw_represents x) safe
 
+
+/-- The original horizontal rows use this same center clearance. -/
+theorem omitted_pole_lower (J R a p r : PTm n) (top : Bool)
+    (hd : Γ ⊢[PRAAx] bounded (qsub p (center J top)) (num 233) (num 128))
+    (hm : Γ ⊢[PRAAx] diskBit J R a r top ≐ zero) :
+    Γ ⊢[PRAAx] lower (qsub p r) one (num 10) :=
+  pole_lower_of_center (center J top) p r hd (omitted_root_center_lower J R a r top hm)
 
 open RetainedRectangleRootSelection (meshDenominator leftNumerator heightNumerator)
 open RetainedSelectedMeshSchedule (reportHeightDivisions)
