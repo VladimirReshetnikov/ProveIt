@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingGramTransport
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalIntegralCertificateSearch
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalWeightedGramNamedCovolume
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalBlockSums
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSumConstants
 import IPRADerivations.Core.CommonLemmas
 
 /-!
@@ -41,7 +42,11 @@ open GaussianRationalConjugation (point point_congr)
 open GaussianRationalHorner (qmul)
 open GaussianRationalNaturalScale (naturalPoint)
 open RationalGaussianEmbedding (embed subst_embed)
-open RationalGaussianRealPart (embed_congr)
+open RationalGaussianRealPart (embed_congr realBody real_sum)
+open RationalSumConstants (constantBody term_constant sum_constant)
+open RationalConvexSecants (scale)
+open RationalAlgebra (multiply_associative multiply_commutative multiply_congr)
+open GaussianRationalSyntheticBounds (natCode natCode_multiply)
 open GaussianGammaCanonicalExponent (constantF)
 open GaussianBoundedIntegerExponentialStages (expF)
 open GaussianNamedPositiveExponentialOrder (realOrder subst_realOrder)
@@ -231,6 +236,11 @@ private theorem stacked_gram_at (F X c b N k j : PTm n) (hb : Γ ⊢[PRAAx] le o
   simpa only [Y, D, p, Δ, F', X', c', b', N', k', j', Y', D', Syn.shift, subst_pairT, PTm.subst_mul,
     PTm.subst_zero, subst_scalarData, subst_weightedAdjoint, subst_stackedRows, subst_classMetricData] using result
 
+private theorem canonical_embed_real (d : PTm n) (h : Γ ⊢[PRAAx] RationalNormalForm.wellFormed d) :
+    Γ ⊢[PRAAx] fstT (embed d) ≐ d :=
+  (fst_pair _ _).eqTrans (RationalNormalForm.well_formed_unique _ _ (RationalArithmetic.recode_guard d) h
+    (RationalGaussianEmbedding.rational_cross _ _ (RationalArithmetic.recode_equal d)))
+
 /-- The unscaled source norm is exactly the computed weighted Gram column norm. -/
 theorem source_short_norm_at (F X c b N k j : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (hj : Γ ⊢[PRAAx] lt j k) :
@@ -239,11 +249,59 @@ theorem source_short_norm_at (F X c b N k j : PTm n)
   let d := diagonalValue unitWeight Y (b*c) zero j
   have scalar := (stacked_gram_at F X c b N k j hb hj).eqSymm.eqTrans
     (weighted_gram_diagonal_value unitWeight Y (b*c) k zero j hj)
-  have recode : Γ ⊢[PRAAx] RationalArithmetic.recode d ≐ d :=
-    RationalNormalForm.well_formed_unique _ _ (RationalArithmetic.recode_guard d)
-      (RationalFiniteSum.sum_well_formed _ _ _)
-      (RationalGaussianEmbedding.rational_cross _ _ (RationalArithmetic.recode_equal d))
-  exact (congrFst scalar).eqTrans ((fst_pair _ _).eqTrans recode)
+  exact (congrFst scalar).eqTrans (canonical_embed_real d (RationalFiniteSum.sum_well_formed _ _ _))
+
+/-- A common squared-norm bound for one column on every original class. -/
+def sourceClassNormCaps (F X c b N k j L : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (Syn.shift c) ⟶ rationalLE
+    (diagonalValue unitWeight (classRows (Syn.shift F) (Syn.shift X) (Syn.shift b) (Syn.shift N)
+      (Syn.shift k) (var 0)) (Syn.shift b) zero (Syn.shift j)) (Syn.shift L))
+
+ipra_subst sourceClassNormCaps [subst_lt, subst_rationalLE, subst_classRows, subst_diagonalValue,
+  PTm.subst_zero, Syn.subst_shift, Syn.shift_subst]
+
+private theorem class_real_norm_at (F X b N k j p : PTm n) (hj : Γ ⊢[PRAAx] lt j k) :
+    Γ ⊢[PRAAx] fstT (inst2 classMetricBody p (classMetricData F X b N k j)) ≐
+      diagonalValue unitWeight (classRows F X b N k p) b zero j := by
+  let A := classRows F X b N k p
+  let d := diagonalValue unitWeight A b zero j
+  have metric := value_gram_at unitWeight F (entry X p) b N k zero j j hj hj
+  have row := weighted_gram_diagonal_value unitWeight A b k zero j hj
+  have result := (class_metric_body_at F X b N k j p).eqTrans (metric.eqSymm.eqTrans row)
+  exact (congrFst result).eqTrans (canonical_embed_real d (RationalFiniteSum.sum_well_formed _ _ _))
+
+/-- The literal class sum increases the common per-class bound by exactly
+the original class count. -/
+theorem source_short_norm_le_class_count (F X c b N k j L : PTm n)
+    (hj : Γ ⊢[PRAAx] lt j k) (hL : Γ ⊢[PRAAx] RationalNormalForm.wellFormed L)
+    (cap : Γ ⊢[PRAAx] sourceClassNormCaps F X c b N k j L) :
+    Γ ⊢[PRAAx] rationalLE (sourceShortNorm F X c b N k j) (scale c L) := by
+  let z := classMetricData F X b N k j
+  let t := realBody classMetricBody
+  have read := real_sum (Γ := Γ) classMetricBody c z
+  have total := (sum_constant (Γ := Γ) c L hL).eqTrans (multiply_commutative L (natCode c))
+  refine rationalLE_congr read.eqSymm total ?_
+  refine RationalFiniteSum.sum_monotone t constantBody c z L (.allI (.impI ?_))
+  let p : PTm (n+1) := var 0
+  let Δ := lt p (Syn.shift c) :: Γ.map Fm.shift
+  let F' := Syn.shift F
+  let X' := Syn.shift X
+  let b' := Syn.shift b
+  let N' := Syn.shift N
+  let k' := Syn.shift k
+  let j' := Syn.shift j
+  have h : Δ ⊢[PRAAx] rationalLE (diagonalValue unitWeight (classRows F' X' b' N' k' p) b' zero j') (Syn.shift L) :=
+    .impE cap.allOpen.wk Prf.hyp0
+  have entry := class_real_norm_at (Γ := Δ) F' X' b' N' k' j' p (Order.shift_lt hj).wk
+  have constant := term_constant p (Syn.shift L)
+  rw [← constant] at h
+  simpa only [Δ, p, t, z, F', X', b', N', k', j', Syn.shift, subst_classMetricData, realBody,
+    RationalFiniteSum.term, inst2, subst_fstT] using rationalLE_congr entry.eqSymm (.eqRefl _) h
+
+/-- Combine the class-count factor with the chain norm factor exactly. -/
+theorem class_count_scale (c m L : PTm n) : Γ ⊢[PRAAx] scale c (scale m L) ≐ scale (c*m) L :=
+  (multiply_associative (natCode c) (natCode m) L).eqSymm.eqTrans
+    (multiply_congr (natCode_multiply c m) (.eqRefl _))
 
 /-- A cap on each computed original source norm, with the common original upper bound. -/
 def sourceNormCaps (F X c b N k L : PTm n) : Fm PTm n :=
