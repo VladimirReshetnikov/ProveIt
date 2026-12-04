@@ -138,7 +138,7 @@ def rampBody (f : PTm 2) : PTm 2 :=
   let x := sndT (sndT (var 1))
   qmul (radiusPoint (rampNumerator y h (var 0)) h) (inst2 f (var 0) x)
 
-private theorem ramp_body_at (f : PTm 2) (y h x j : PTm n) :
+theorem ramp_body_at (f : PTm 2) (y h x j : PTm n) :
     Γ ⊢[PRAAx] inst2 (rampBody f) j (windowData y h x) ≐
       qmul (radiusPoint (rampNumerator y h j) h) (inst2 f j x) := by
   let actual := windowData y h x
