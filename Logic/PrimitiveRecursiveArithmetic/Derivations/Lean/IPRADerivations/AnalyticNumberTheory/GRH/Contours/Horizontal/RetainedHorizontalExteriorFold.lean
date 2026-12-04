@@ -235,6 +235,45 @@ private theorem bounded_inverse_radius : Γ ⊢[PRAAx] bounded (inverse (num 63)
   exact bounded_radius_mono _ _ _ _ _ h63 (le_refl one)
     (le_congr (Common.mul_one_right _).eqSymm (one_mul _).eqSymm grow) (radius_bounded _ _ h63)
 
+/-- A common real-norm cap for all literal unweighted exterior rows. -/
+def physicalRowCaps (J R a V M A E : PTm n) (top : Bool) : Fm PTm n :=
+  .all (lt (var 0) (Syn.shift M) ⟶ bounded
+    (omittedPhysicalPoleSum (Syn.shift J) (Syn.shift R) (Syn.shift a) (entry (Syn.shift V) (var 0)) top)
+    (Syn.shift A) (Syn.shift E))
+
+ipra_subst physicalRowCaps [subst_omittedPhysicalPoleSum,Syn.subst_shift,Syn.shift_subst]
+
+/-- A physical exterior row bound pays the actual weighted exterior fold
+with the same original queries and weights. -/
+theorem exterior_fold_of_row_caps (J R a V B M K D A E : PTm n) (top : Bool)
+    (hD : Γ ⊢[PRAAx] le one D) (hE : Γ ⊢[PRAAx] le one E)
+    (weights : Γ ⊢[PRAAx] weightBounds B M K D)
+    (caps : Γ ⊢[PRAAx] physicalRowCaps J R a V M A E top) :
+    Γ ⊢[PRAAx] bounded (exteriorFold J R a V B M top) (M*(K*A)) (D*E) := by
+  refine bound_congr (exterior_fold_as_rows J R a V B M top).eqSymm (.eqRefl _) (.eqRefl _)
+    (uniform_sum_bound _ _ _ _ _ (positive_product _ _ hD hE) (.allI (.impI ?_)))
+  let sh (t : PTm n) := Syn.shift t
+  let j : PTm (n+1) := var 0
+  let Δ := lt j (sh M) :: Γ.map Fm.shift
+  have jM : Δ ⊢[PRAAx] lt j (sh M) := Prf.hyp0
+  have wb : Δ ⊢[PRAAx] weightBounds (sh B) (sh M) (sh K) (sh D) := by
+    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_weightBounds] using weights.shift.wk
+  have wm : Δ ⊢[PRAAx] bounded (entry (sh B) j) (sh K) (sh D) := by
+    have wb' := wb.allE j
+    simp only [Fm.subst_imp,subst_lt,subst_bounded,subst_entry,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at wb'
+    exact wb'.impE jM
+  have cb : Δ ⊢[PRAAx] physicalRowCaps (sh J) (sh R) (sh a) (sh V) (sh M) (sh A) (sh E) top := by
+    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_physicalRowCaps] using caps.shift.wk
+  have row : Δ ⊢[PRAAx] bounded (omittedPhysicalPoleSum (sh J) (sh R) (sh a) (entry (sh V) j) top) (sh A) (sh E) := by
+    have c := cb.allE j
+    simp only [Fm.subst_imp,subst_lt,subst_bounded,subst_omittedPhysicalPoleSum,subst_entry,Syn.subst_var,
+      Syn.inst_zero,Syn.subst_inst_shift] at c
+    exact c.impE jM
+  have total := bounded_product _ _ _ _ _ _ (Order.shift_one_le hD).wk (Order.shift_one_le hE).wk wm row
+  have read := exterior_row_at (Γ := Δ) (sh J) (sh R) (sh a) (sh V) (sh B) j top
+  simpa only [Δ,sh,Syn.shift,subst_exteriorRowData,PTm.subst_mul] using
+    bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) total
+
 /-- Pay the signed exterior horizontal fold from a chart logarithmic
 derivative bound. The original horizontal clearance pays the denominator
 of every actual row, including after changing to chart coordinates. -/
@@ -254,8 +293,7 @@ theorem horizontal_exterior_fold_of_chart_caps
   let V := queryRows J S L tpos tneg
   let B := RetainedHorizontalContourFold.weightRows p y h S L tpos tneg
   let M := rowCount S L
-  refine bound_congr (exterior_fold_as_rows J R a V B M top).eqSymm (.eqRefl _) (.eqRefl _)
-    (uniform_sum_bound _ _ _ _ _ (positive_product _ _ hD hE) (.allI (.impI ?_)))
+  refine exterior_fold_of_row_caps J R a V B M K D A E top hD hE weights (.allI (.impI ?_))
   let sh (t : PTm n) := Syn.shift t
   let j : PTm (n+1) := var 0
   let Δ := lt j (sh M) :: Γ.map Fm.shift
@@ -280,18 +318,7 @@ theorem horizontal_exterior_fold_of_chart_caps
   have jM : Δ ⊢[PRAAx] lt j (sh M) := Prf.hyp0
   have b := chart_log_cap_at _ _ _ _ _ _ _ _ j top ca jM
   have hE' : Δ ⊢[PRAAx] le one (sh E) := (Order.shift_one_le hE).wk
-  have row : Δ ⊢[PRAAx] bounded (omittedPhysicalPoleSum (sh J) (sh R) (sh a) z top) (sh A) (sh E) :=
-    bound_congr eq.eqSymm (one_mul _) (.eqRefl _)
-      (bounded_product_one_left hE' bounded_inverse_radius b)
-  have wb : Δ ⊢[PRAAx] weightBounds (sh B) (sh M) (sh K) (sh D) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_weightBounds] using weights.shift.wk
-  have wm : Δ ⊢[PRAAx] bounded (entry (sh B) j) (sh K) (sh D) := by
-    have wb' := wb.allE j
-    simp only [Fm.subst_imp,subst_lt,subst_bounded,subst_entry,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at wb'
-    exact wb'.impE jM
-  have total := bounded_product _ _ _ _ _ _ (Order.shift_one_le hD).wk hE' wm row
-  have read := exterior_row_at (Γ := Δ) (sh J) (sh R) (sh a) (sh V) (sh B) j top
-  simpa only [z,Δ,sh,Syn.shift,subst_exteriorRowData,PTm.subst_mul] using
-    bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) total
+  exact bound_congr eq.eqSymm (one_mul _) (.eqRefl _)
+    (bounded_product_one_left hE' bounded_inverse_radius b)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalExteriorFold
