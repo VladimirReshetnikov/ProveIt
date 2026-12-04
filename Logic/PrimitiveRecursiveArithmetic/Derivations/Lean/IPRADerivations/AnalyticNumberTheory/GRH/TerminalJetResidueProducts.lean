@@ -265,6 +265,47 @@ theorem product_coordinate_elementary_right (q T D A B j l : PTm k)
     ((congrMul hCoeff (.eqRefl _)).eqTrans target.eqSymm)
   simpa only [Δ, x, x', T', D', A', B', j', l', Syn.shift, subst_pairT, subst_data] using eq
 
+private def basisColumnBody : PTm 2 :=
+  basisProductEntry (fstT (var 1)) (var 0) (fstT (sndT (var 1))) (sndT (sndT (var 1)))
+
+private theorem basis_column_body_at (T i j l : PTm k) :
+    Γ ⊢[PRAAx] inst2 basisColumnBody i (pairT T (pairT j l)) ≐ basisProductEntry T i j l := by
+  simp only [basisColumnBody, inst2, subst_basisProductEntry, subst_fstT, subst_sndT,
+    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  have jl := snd_pair (Γ := Γ) T (pairT j l)
+  ipra_congr (basisProductEntry (var 0) (var 1) (var 2) (var 3) : PTm 4)
+    with [fst_pair T _, .eqRefl i, jl.fstE, jl.sndE]
+
+/-- A left elementary vector contracts to the stated literal
+structure constant in the coefficient of each right coordinate. -/
+theorem column_sum_elementary_left (T D A i j l : PTm k)
+    (hi : Γ ⊢[PRAAx] lt i D)
+    (hA : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
+      entry (Syn.shift A) (var 0) ≐ eqb (Syn.shift i) (var 0))) :
+    Γ ⊢[PRAAx] columnSum T D A j l ≐ basisProductEntry T i j l := by
+  let x := pairT T (pairT j l)
+  refine (sum_congr_bounded coefficientBody (dB basisColumnBody) (data T A j l) (pairT i x) D ?_).eqTrans
+    ((sum_delta basisColumnBody hi).eqTrans (basis_column_body_at T i j l))
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  let T' := Syn.shift T
+  let A' := Syn.shift A
+  let i' := Syn.shift i
+  let j' := Syn.shift j
+  let l' := Syn.shift l
+  let t : PTm (k+1) := var 0
+  let x' := pairT T' (pairT j' l')
+  have hA' : Δ ⊢[PRAAx] entry A' t ≐ eqb i' t := hA.allOpen.wk.impE Prf.hyp0
+  have source := (coefficient_body_at (Γ := Δ) T' A' t j' l').eqTrans (congrMul hA' (.eqRefl _))
+  have target : Δ ⊢[PRAAx] inst2 (dB basisColumnBody) t (pairT i' x') ≐
+      eqb i' t * basisProductEntry T' t j' l' := by
+    rw [inst2_dB]
+    exact congrMul (Common.congrEqb (fst_pair i' x') (.eqRefl t))
+      ((congrInst2 basisColumnBody (.eqRefl t) (snd_pair i' x')).eqTrans
+        (basis_column_body_at T' t j' l'))
+  simpa only [Δ, x, x', T', A', i', j', l', t, Syn.shift, subst_pairT, subst_data] using
+    source.eqTrans target.eqSymm
+
 private def entryBody : PTm 2 := entry (var 1) (var 0)
 
 private theorem entry_body_at (j B : PTm k) : inst2 entryBody j B = entry B j := by
