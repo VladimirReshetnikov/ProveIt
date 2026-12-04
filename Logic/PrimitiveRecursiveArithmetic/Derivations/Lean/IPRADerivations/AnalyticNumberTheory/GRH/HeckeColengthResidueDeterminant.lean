@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthResidueSums
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthResidueZeroFold
 import IPRADerivations.AnalyticNumberTheory.GRH.RuntimeDeterminantSignReading
 
 /-!
@@ -27,6 +28,8 @@ open StandardGaussianFiniteFolds (eval_numeral)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry)
 open HeckeColengthResidueAlgebra
   (productFold subst_productFold product_fold_reads_prod readResidueVector read_residue_vector_of_value_eq)
+open TerminalJetResidueProducts (zeroCoordinates zero_coordinates_congr)
+open HeckeColengthResidueZeroFold (product_fold_zero_at)
 open HeckeColengthResidueSums
   (weightedVector subst_weightedVector weighted_vector_at weighted_vector_reads_sum weightedCoordinate)
 
@@ -62,10 +65,19 @@ private def termsData (q T D U A m : PTm k) : PTm k :=
 
 ipra_subst termsData [subst_pairT]
 
-private def productTerm (q T D U A m s : PTm k) : PTm k :=
+/-- The actual product of the matrix entries selected by a retained permutation. -/
+def productTerm (q T D U A m s : PTm k) : PTm k :=
   productFold factorBody q T D U m (factorData A m (wordCode m s))
 
 ipra_subst productTerm [subst_productFold, subst_wordCode, subst_factorData]
+
+/-- A zero entry selected by the determinant word kills the product
+term at every residue coordinate. -/
+theorem product_term_zero_at (q T D U A m s i : PTm k) (hi : Γ ⊢[PRAAx] lt i m)
+    (h : Γ ⊢[PRAAx] zeroCoordinates (cell A (digit m (wordCode m s) i) i) D) :
+    Γ ⊢[PRAAx] zeroCoordinates (productTerm q T D U A m s) D :=
+  product_fold_zero_at factorBody q T D U m i (factorData A m (wordCode m s)) hi
+    (zero_coordinates_congr D (factor_body_at A m (wordCode m s) i).eqSymm h)
 
 private def productBody : PTm 2 :=
   productTerm (fstT (fstT (var 1))) (sndT (fstT (var 1)))
