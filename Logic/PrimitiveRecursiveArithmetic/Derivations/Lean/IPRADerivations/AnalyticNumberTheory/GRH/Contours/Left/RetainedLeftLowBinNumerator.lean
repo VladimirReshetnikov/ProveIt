@@ -174,4 +174,18 @@ theorem numerator_linear_bound (p y h L S a b C D : PTm n)
   exact bound_congr read.eqSymm (by dsimp only [v]; ipra_ring) (.eqRefl _)
     (bounded_sum_same _ _ _ _ E hE left right)
 
+/-- A dyadic enclosure of the later endpoint gives a finite cofinal
+precision for the rounded low-bin estimate. -/
+theorem clock_of_dyadic_endpoint (p Y T : PTm n)
+    (endpoint : Γ ⊢[PRAAx] le Y (unit (two*T)))
+    (clock : Γ ⊢[PRAAx] le (num 6+num 6*T) p) :
+    Γ ⊢[PRAAx] le (num 64*pw Y (num 3)) (unit p) := by
+  have exponents : Γ ⊢[PRAAx] (two*T)*num 3 ≐ num 6*T := by ipra_ring
+  have cube : Γ ⊢[PRAAx] pw (unit (two*T)) (num 3) ≐ unit (num 6*T) :=
+    (pw_pow two (two*T) (num 3)).eqTrans (congrAp2 powF exponents (.eqRefl _))
+  have paid : Γ ⊢[PRAAx] num 64*pw (unit (two*T)) (num 3) ≐ unit (num 6+num 6*T) :=
+    (congrMul (pw_numeral 2 6).eqSymm cube).eqTrans (pw_add _ _ _).eqSymm
+  exact le_trans (le_congr (.eqRefl _) paid (mul_le_mul_left (num 64) (pw_le_pw (num 3) endpoint)))
+    (pw_le_pw_exp (Common.one_le_succ one) clock)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftLowBinNumerator
