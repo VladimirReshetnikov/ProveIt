@@ -16,9 +16,9 @@ open LeanProofs.IPRA.Foundations.MasterCertificate
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open StandardArithmetic (eval_eq_single eval_sumF eval_inst2 eval_mul eval_rem holds_lt)
 open StandardGaussianFiniteFolds (eval_numeral)
-open HeckeColengthResidueAlgebra (readResidueVector)
-open HeckeColengthResidueAdd (sumVector sum_vector_at)
-open TerminalJetResidueProducts (rem_sum_factor)
+open HeckeColengthResidueAlgebra (readResidueVector packed_vectors_eq_of_entries)
+open HeckeColengthResidueAdd (sumVector subst_sumVector sum_vector_at)
+open TerminalJetResidueProducts (rem_sum_factor scaledCoordinates zeroCoordinates)
 
 open scoped BigOperators
 
@@ -70,6 +70,76 @@ private theorem coordinate_body_at (w t : PTm 2) (x j l : PTm k) :
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   ipra_congr (weightedTerm w t (var 0) (var 1) (var 2) : PTm 3)
     with [fst_pair x l, .eqRefl j, snd_pair x l]
+
+private def scalarVectorBody : PTm 2 :=
+  rem (fstT (sndT (var 1)) * entry (sndT (sndT (var 1))) (var 0)) (fstT (var 1))
+
+/-- Reduce a scalar multiple of every coordinate in the same basis. -/
+def scalarVector (q D a B : PTm k) : PTm k := sequence scalarVectorBody D (pairT q (pairT a B))
+
+ipra_subst scalarVector [subst_sequence, subst_pairT]
+
+theorem scalar_vector_at (q D a B l : PTm k) (hl : Γ ⊢[PRAAx] lt l D) :
+    Γ ⊢[PRAAx] entry (scalarVector q D a B) l ≐ rem (a * entry B l) q := by
+  refine (sequence_decode scalarVectorBody hl).eqTrans ?_
+  simp only [scalarVectorBody, inst2, rem, subst_ap2, PTm.subst_mul, subst_entry, subst_fstT, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  have ab := snd_pair (Γ := Γ) q (pairT a B)
+  exact congrAp2 remF (congrMul ab.fstE (entry_congr ab.sndE (.eqRefl l))) (fst_pair q (pairT a B))
+
+theorem scalar_vector_coordinates (q D a B : PTm k) :
+    Γ ⊢[PRAAx] scaledCoordinates q D a B (scalarVector q D a B) := by
+  refine .allI (.impI ?_)
+  simpa only [Syn.shift, subst_scalarVector] using
+    scalar_vector_at (Syn.shift q) (Syn.shift D) (Syn.shift a) (Syn.shift B) (var 0) (Prf.hyp0 :
+      (lt (var 0) (Syn.shift D) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift D))
+
+theorem weighted_vector_zero_coordinates (w t : PTm 2) (q D x : PTm k) :
+    Γ ⊢[PRAAx] zeroCoordinates (weightedVector w t q D zero x) D := by
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let D' := Syn.shift D
+  let x' := Syn.shift x
+  let l : PTm (k+1) := var 0
+  have read := weighted_vector_at w t q' D' zero x' l (Prf.hyp0 : Δ ⊢[PRAAx] lt l D')
+  have calcZero : Δ ⊢[PRAAx] weightedCoordinate w t q' zero x' l ≐ zero :=
+    (congrAp2 remF (sum_zero _ _) (.eqRefl q')).eqTrans (rem_zero q')
+  simpa only [Δ, l, q', D', x', Syn.shift, subst_weightedVector, ConciseIPRA.PTm.subst_zero] using
+    read.eqTrans calcZero
+
+/-- One additional live row of the literal weighted sum adds its
+scalar multiple at the same residue modulus. -/
+theorem weighted_vector_succ (w t : PTm 2) (q D N x : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) :
+    Γ ⊢[PRAAx] weightedVector w t q D (succ N) x ≐
+      sumVector q D (weightedVector w t q D N x) (scalarVector q D (inst2 w N x) (inst2 t N x)) := by
+  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let D' := Syn.shift D
+  let x' := Syn.shift x
+  let N' := Syn.shift N
+  let l : PTm (k+1) := var 0
+  let A := weightedVector w t q' D' N' x'
+  let B := scalarVector q' D' (inst2 w N' x') (inst2 t N' x')
+  let G := coordinateBody w t
+  let y := pairT x' l
+  have hs := Common.pos_of_one_le ((Order.shift_one_le hq).wk : Δ ⊢[PRAAx] le one q')
+  have hl : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
+  have tip := coordinate_body_at (Γ := Δ) w t x' N' l
+  have pref : Δ ⊢[PRAAx] rem (ap2 (sumF G) N' y) q' ≐ entry A l :=
+    (weighted_vector_at w t q' D' N' x' l hl).eqSymm
+  have term : Δ ⊢[PRAAx] rem (inst2 G N' y) q' ≐ entry B l :=
+    (congrAp2 remF tip (.eqRefl q')).eqTrans (scalar_vector_at q' D' _ _ l hl).eqSymm
+  have extension : Δ ⊢[PRAAx] weightedCoordinate w t q' (succ N') x' l ≐ entry (sumVector q' D' A B) l := by
+    unfold weightedCoordinate
+    exact (congrAp2 remF (sum_succ' G N' y) (.eqRefl q')).eqTrans
+      ((rem_add_rems _ _ hs).eqTrans ((congrAp2 remF (congrAdd pref term) (.eqRefl q')).eqTrans
+        (sum_vector_at q' D' A B l hl).eqSymm))
+  simpa only [Δ, l, q', D', x', N', A, B, Syn.shift, subst_weightedVector, subst_sumVector, subst_scalarVector,
+    subst_entry, subst_inst2, ConciseIPRA.PTm.subst_succ] using
+    (weighted_vector_at w t q' D' (succ N') x' l hl).eqTrans extension
 
 /-- The actual weighted coordinate sum can be read using any body
 proved to equal its literal weighted terms on the live interval. -/
