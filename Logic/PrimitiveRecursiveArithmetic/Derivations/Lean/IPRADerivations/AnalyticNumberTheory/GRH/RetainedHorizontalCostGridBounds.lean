@@ -40,14 +40,14 @@ theorem quadrature_count_eq_height_divisions (R : PTm n) :
     ipra_ring
   exact e.eqTrans (height_divisions_factor R).eqSymm
 
-private theorem mesh_positive (R : PTm n) : Γ ⊢[PRAAx] le one (reportHeightDivisions R) := by
+theorem mesh_positive (R : PTm n) : Γ ⊢[PRAAx] le one (reportHeightDivisions R) := by
   have c : Γ ⊢[PRAAx] le one (num 1024 : PTm n) := Common.one_le_succ (num 1023)
   have w := Common.one_le_succ (Γ := Γ) (length R)
   have g : Γ ⊢[PRAAx] le one (safetyDenominator R) := positive_product _ _ c w
   have k : Γ ⊢[PRAAx] le one (radiusSteps R) := positive_product _ _ g w
   exact le_congr (.eqRefl _) (height_divisions_factor R).eqSymm (positive_product _ _ g k)
 
-private theorem scale_signed_gap (F J R b r : PTm n) (top : Bool) :
+theorem scale_signed_gap (F J R b r : PTm n) (top : Bool) :
     let M := reportHeightDivisions R
     let U := J*M+b
     Γ ⊢[PRAAx] rootGapNumerator (F*M) (if top then F*U else zero) (if top then zero else F*U) r ≐
