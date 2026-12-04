@@ -45,7 +45,20 @@ private theorem scorer_cap_large (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   exact le_trans (le_of_eq_add (d := num 197) (by ipra_ring))
     (le_congr (Common.mul_one_right _) (by unfold scorerCap; ipra_ring) (mul_le_mul_left (num 200) h))
 
-private theorem wide_query_unit (J R ξ : PTm n) (top : Bool)
+theorem principal_budget_exact (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+    Γ ⊢[PRAAx] one+(two+monus (RetainedPrincipalCircleBudget.circleCap q J) (num 3)) ≐ scorerCap q J := by
+  let F := RetainedPrincipalCircleBudget.circleCap q J
+  let M := scorerCap q J
+  have e : Γ ⊢[PRAAx] F ≐ M := by unfold F M scorerCap RetainedPrincipalCircleBudget.circleCap; ipra_ring
+  have large : Γ ⊢[PRAAx] le (num 3) F := le_congr (.eqRefl _) e.eqSymm (scorer_cap_large q J hq)
+  exact (by ipra_ring : Γ ⊢[PRAAx] one+(two+monus F (num 3)) ≐ num 3+monus F (num 3)).eqTrans
+    ((eq_add_of_le large).eqSymm.eqTrans e)
+
+theorem nonprincipal_budget_exact (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+    Γ ⊢[PRAAx] one+monus (scorerCap q J) one ≐ scorerCap q J :=
+  (eq_add_of_le (le_trans (Common.one_le_succ two) (scorer_cap_large q J hq))).eqSymm
+
+theorem wide_query_unit (J R ξ : PTm n) (top : Bool)
     (h : Γ ⊢[PRAAx] qnormSq ξ ≐ fraction one one) :
     Γ ⊢[PRAAx] bounded (wideQuery R (radiusMark J R top) ξ) one one :=
   bounded_radius_mono _ _ _ _ _ (Common.one_le_succ (num 44)) (le_refl one)
@@ -76,19 +89,13 @@ private theorem principal_bound_at (q J L ξ : PTm n) (top : Bool)
   let R := principalRoots q J L
   let w := wideQuery R (radiusMark J R top) ξ
   let M := scorerCap q J
-  let F := RetainedPrincipalCircleBudget.circleCap q J
   have hs : Γ ⊢[PRAAx] status S B ≐ one :=
     (returned_status S B T).eqSymm.eqTrans (report_split_success q J L hq hL)
   have hw : Γ ⊢[PRAAx] bounded w one one := wide_query_unit J R ξ top hξ.andE₂
   have proof := RetainedHorizontalPrincipalChart.split_cap_at q J L _ w top hq hL hw
     (RetainedPrincipalCircleCap.scorer_cap_at q J L w top hq hL hw)
-  have e : Γ ⊢[PRAAx] F ≐ M := by unfold F M scorerCap RetainedPrincipalCircleBudget.circleCap; ipra_ring
-  have large : Γ ⊢[PRAAx] le (num 3) F := le_congr (.eqRefl _) e.eqSymm (scorer_cap_large q J hq)
-  have budget : Γ ⊢[PRAAx] one+(two+monus F (num 3)) ≐ M :=
-    (by ipra_ring : Γ ⊢[PRAAx] one+(two+monus F (num 3)) ≐ num 3+monus F (num 3)).eqTrans
-      ((eq_add_of_le large).eqSymm.eqTrans e)
   exact affine_bound_at S B T J M ξ top hs (RetainedHorizontalPrincipalChart.center_lower q J L top hq hL)
-    hξ (bound_congr (.eqRefl _) budget (.eqRefl _) proof)
+    hξ (bound_congr (.eqRefl _) (principal_budget_exact q J hq) (.eqRefl _) proof)
 
 private theorem nonprincipal_bound_at (q ordinal J k ξ : PTm n) (top : Bool)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q)) (hk : Γ ⊢[PRAAx] le (num 550) k)
@@ -107,10 +114,8 @@ private theorem nonprincipal_bound_at (q ordinal J k ξ : PTm n) (top : Bool)
   have hw : Γ ⊢[PRAAx] bounded w one one := wide_query_unit J R ξ top hξ.andE₂
   have proof := RetainedHorizontalNonprincipalChart.split_cap_at q ordinal J k _ w top hq ho hk hw
     (RetainedNonprincipalCircleCap.scorer_cap_at q ordinal J k w top hq ho hk hw)
-  have large : Γ ⊢[PRAAx] le one M := le_trans (Common.one_le_succ two) (scorer_cap_large q J hq)
-  have budget : Γ ⊢[PRAAx] one+monus M one ≐ M := (eq_add_of_le large).eqSymm
   exact affine_bound_at S B T J M ξ top hs (RetainedHorizontalNonprincipalCenter.center_lower q ordinal J k top hq ho hk)
-    hξ (bound_congr (.eqRefl _) budget (.eqRefl _) proof)
+    hξ (bound_congr (.eqRefl _) (nonprincipal_budget_exact q J hq) (.eqRefl _) proof)
 
 theorem principal_affine_cap (q J L : PTm n) (top : Bool)
     (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L) :

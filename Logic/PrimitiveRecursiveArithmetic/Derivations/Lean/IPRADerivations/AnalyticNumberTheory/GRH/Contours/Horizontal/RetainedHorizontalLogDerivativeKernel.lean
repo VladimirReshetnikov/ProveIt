@@ -37,9 +37,12 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def normalizedQuery (J R a p : PTm n) (top : Bool) : PTm n :=
   qmul (radiusPoint (radiusDenominator R) (radiusNumerator R a)) (qsub p (center J top))
 
-theorem normalized_query_bound (J R a p : PTm n) (top : Bool)
-    (hp : Γ ⊢[PRAAx] bounded (qsub p (center J top)) (num 233) (num 128)) :
-    Γ ⊢[PRAAx] bounded (normalizedQuery J R a p top) (num 19) (num 20) := by
+/-- The inverse selected radius maps the physical bin displacement into
+the fixed inner disk of the normalized circle. -/
+theorem scale_query_bound (R a v : PTm n)
+    (hv : Γ ⊢[PRAAx] bounded v (num 233) (num 128)) :
+    Γ ⊢[PRAAx] bounded (qmul (radiusPoint (radiusDenominator R) (radiusNumerator R a)) v)
+      (num 19) (num 20) := by
   let L := length R+two
   let A := radiusNumerator R a
   let B := radiusDenominator R
@@ -54,7 +57,12 @@ theorem normalized_query_bound (J R a p : PTm n) (top : Bool)
     ipra_ring
   exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _
     (positive_product _ _ hA h128) h20 order
-    (bounded_product _ _ _ _ _ _ hA h128 (radius_bounded B A hA) hp)
+    (bounded_product _ _ _ _ _ _ hA h128 (radius_bounded B A hA) hv)
+
+theorem normalized_query_bound (J R a p : PTm n) (top : Bool)
+    (hp : Γ ⊢[PRAAx] bounded (qsub p (center J top)) (num 233) (num 128)) :
+    Γ ⊢[PRAAx] bounded (normalizedQuery J R a p top) (num 19) (num 20) :=
+  scale_query_bound R a (qsub p (center J top)) hp
 
 private theorem squared_gap (U V : PTm n) : Γ ⊢[PRAAx]
     num 380*normSq (sub U V)+num 20*normSq V ≐
