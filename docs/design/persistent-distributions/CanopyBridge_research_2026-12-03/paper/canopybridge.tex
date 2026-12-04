@@ -1,0 +1,419 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage{graphicx,booktabs,tabularx,array,xcolor,enumitem,listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{hyperref,fancyhdr}
+\definecolor{ink}{HTML}{17384D}
+\definecolor{teal}{HTML}{087F8C}
+\definecolor{copper}{HTML}{AE542B}
+\definecolor{pale}{HTML}{EFF6F8}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=teal,
+ pdftitle={CanopyBridge: Exact Transport Between Persistent Tree Distributions},
+ pdfauthor={Research draft prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily CanopyBridge}
+\fancyhead[R]{\small Exact transport between historical versions}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=3pt,topsep=5pt}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+ breaklines=true,showstringspaces=false,frame=single,
+ backgroundcolor=\color{pale},rulecolor=\color{ink!20}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\W}{\mathsf W_1}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Sub}{\operatorname{sub}}
+\newcommand{\parn}{\operatorname{par}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\gfun}{G}
+\title{\vspace{-1.4em}{\sffamily\bfseries\color{ink}CanopyBridge}\\[0.35em]
+ \Large Exact Transport Between Persistent Tree Distributions}
+\author{Research draft prepared for Vladimir Reshetnikov}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We propose a fully persistent index for nonnegative distributions on a fixed
+weighted tree. Any historical version supports assignment of one vertex
+weight and multiplication of every weight in a rooted subtree, including
+multiplication by zero. Updates take $\OO(\log^2(n+1))$ worst-case time and
+new records; forks and whole-version scalings take $\OO(1)$. The
+distinguishing operation is an exact Wasserstein-1 comparison between
+\emph{any two versions selected at query time}, with their masses
+normalized independently.
+
+If the versions are separated from a common ancestor by $k$ local edits,
+comparison takes $\OO(\min\{n,1+k\log^2(n+1)\})$ worst-case arithmetic
+operations, with an $\OO(1)$ zero-edit case. More precisely, if their
+updates use $r$ primitive interval actions, the bound is
+$\OO(1+r\log(1+n/r))$ for $r>0$. Neither an ancestor nor an edit log is
+an input to the query. Thus a single edit can change every normalized
+probability while an exact comparison remains polylogarithmic.
+
+The construction maintains subtree masses in heavy-first preorder.
+Subtree scaling becomes one multiplicative interval action plus
+additions on a few ancestor-chain intervals. Immutable cores are
+separated from affine handles. A shared block spanning several chains
+can have only a multiplicative residual; on one chain, the residual is
+monotone and has at most one sign crossing. A boundary-cell argument
+charges all such crossings without an extra logarithmic factor.
+The paper supplies proofs, an exact rational Python implementation,
+independent transport checks, and reproducible structural-operation
+experiments. The improvement is over full exact evaluation and specified
+repository baselines; universal optimality and worldwide priority are
+not asserted.
+\end{abstract}
+
+\section{Problem, interface, and main result}
+
+Large hierarchies often carry many related distributions. A product
+taxonomy carries sales weights, a reference phylogeny carries sample
+abundances, and a classification tree carries a model's probability mass.
+An analyst may reweight one category, edit one observation, retain the
+old state, and branch several alternative scenarios. Persistence makes
+the versions inexpensive to retain. It does not by itself make their
+geometric comparison inexpensive.
+
+We seek the exact work required to move one normalized distribution into
+another, when movement follows the fixed tree and costs mass times path
+length. Tree transport has a classical linear-time formula
+\cite{evans,le}. Our contribution is a representation that evaluates
+this formula by following shared structure between versions.
+
+\subsection{Model and operations}
+
+Fix a rooted tree $T$ with $n\geq1$ vertices and root $\rho$.
+The incoming edge of $v\ne\rho$ has rational length $\ell_v\geq0$;
+put $\ell_\rho=0$. Strictly positive edge lengths give a metric.
+Zero lengths are also supported and give a pseudometric. A version
+stores local vertex weights $w_v\in\QQ_{\geq0}$, including possible
+weight at internal vertices and at the root. Define
+\[
+ A_w=\sum_v w_v,\qquad M_w(v)=\sum_{u\in\Sub(v)}w_u.
+\]
+When $A_w>0$, its normalized law is $P_w(v)=w_v/A_w$.
+Zero-total measures are valid stored objects, but cannot be normalized.
+
+The public updates are:
+\begin{itemize}
+\item \code{set\_weight(v,x)}: assign the local weight $w_v=x\geq0$;
+\item \code{scale\_subtree(v,c)}: replace $w_u$ by $cw_u$ for every
+ $u\in\Sub(v)$, where $c\geq0$;
+\item \code{scale\_all(c)}: apply this scaling to the entire version;
+\item \emph{fork}: retain a version handle for a later independent edit.
+\end{itemize}
+An update can start from any retained version. It creates an immutable
+new version and preserves the old one. This is ordinary full persistence;
+we do not introduce an update that grafts together two unrelated versions.
+
+The primary query is $\W(P_x,P_y)$ for any two positive-total versions.
+The pair need not have been registered or maintained in advance.
+An unnormalized query is also supported when the two total masses agree.
+The answer is a scalar, so returning an explicit dense coupling is not
+part of this query's output contract.
+
+\subsection{Complexity statement}
+
+Use the heavy-child decomposition by subtree size, and let $h(T)$ be the
+largest number of heavy chains met by a root-to-vertex path.
+Then $1\leq h(T)\leq1+\lfloor\log_2 n\rfloor$.
+Write $h=h(T)$ and $L=\log_2(n+1)$. Define
+\[
+ \gfun(n,0)=1,\qquad
+ \gfun(n,r)=1+r\log_2(1+n/r)\quad(r>0).
+\]
+This function is increasing in $r$ and bounded by $\OO(n)$.
+
+\begin{theorem}[CanopyBridge]\label{thm:main}
+After $\OO(n)$ preprocessing and construction, the bounds in
+Table~\ref{tab:bounds} hold deterministically in the worst case.
+For two versions descended from any common ancestor, let $r$ be the
+total number of nontrivial interval additions and multiplications
+performed on their primary subtree-mass trees after that ancestor.
+Whole-version scalar actions can be omitted from $r$.
+Their exact normalized transport distance can be computed in
+$\OO(\gfun(n,r))$ time.
+
+If $k$ is the total number of point assignments and proper-subtree
+scalings on those two history paths, then $r\leq(h+1)k$.
+Consequently the comparison bound is
+\begin{equation}\label{eq:publicbound}
+ \OO\bigl(\gfun(n,(h+1)k)\bigr)
+ \subseteq\OO\bigl(\min\{n,1+kL^2\}\bigr)\quad(k>0).
+\end{equation}
+When $k=0$, comparison is $\OO(1)$. Without a useful shared-history
+bound, comparison is always $\OO(n)$. Queries create no persistent
+cores and require $\OO(L)$ temporary stack space.
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\caption{Worst-case arithmetic and pointer costs. A record contains a
+constant number of pointers or exact scalars.}\label{tab:bounds}
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Operation & Time & New retained records\\
+\midrule
+Preprocess tree and build one distribution & $\OO(n)$ & $\OO(n)$\\
+Fork; whole-version scaling & $\OO(1)$ & $\OO(1)$\\
+Point weight assignment & $\OO(hL)$ & $\OO(hL)$\\
+Proper-subtree scaling & $\OO((h+1)L)$ & $\OO((h+1)L)$\\
+Read local or subtree mass; one edge flow & $\OO(L)$ & $0$\\
+Read total mass or root-distance moment & $\OO(1)$ & $0$\\
+Compare two versions, $r$ interval actions apart & $\OO(\gfun(n,r))$ & $0$\\
+Compare arbitrary compatible versions & $\OO(n)$ & $0$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+On a path, $h=1$; on a star, $h\leq2$. Thus these shapes have logarithmic
+updates and $\OO(\gfun(n,k))$ comparisons. The tree can have arbitrarily
+large depth: the guarantee concerns heavy-chain count, not tree depth.
+Keeping $U$ arbitrary local updates costs $\OO(n+U(h+1)L)$ records,
+plus version handles. Repeated updates to old snapshots need no
+amortization argument.
+
+The complexity model charges exact rational arithmetic and comparisons
+as scalar operations. Rational numerator and denominator bit lengths
+can grow with the workload. The theorem is not a constant-word RAM or
+bit-complexity claim. Section~\ref{sec:limits} explains this distinction.
+
+\section{Prior work and scope of the proposal}\label{sec:prior}
+
+Persistent linked structures and path copying are classical
+\cite{driscoll}; heavy-path decomposition is classical \cite{sleator}.
+The tree-transport identity is also classical, with statistical and
+phylogenetic applications developed by Evans and Matsen \cite{evans}
+and tree-sliced variants studied by Le et al.\ \cite{le}. We use these
+results as building blocks.
+
+McGregor and Stubbs \cite{mcgregor} give approximate linear sketches for
+earth-mover distance on tree and graph metrics. Their tree result
+already uses a path decomposition to obtain polylogarithmic streaming
+updates. Thus path decomposition for transport updates is not new here.
+More recent dynamic tree-embedding work gives approximate Euclidean
+earth-mover algorithms \cite{goranci}. These address different input
+and approximation contracts.
+
+DartUniFrac \cite{dart} is a particularly relevant practical comparator:
+it uses weighted-MinHash sketches for approximate pairwise microbiome
+comparisons. Its inexpensive sketch comparisons do not need the two
+samples to share a recent edit history. CanopyBridge instead offers
+exact rational answers and takes advantage of branching structural
+sharing. Neither method universally dominates the other.
+
+\subsection{Repository review}
+
+We reviewed Durable7 at commit
+\code{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}
+and the ProveIt design catalog at
+\code{d5d8a0675624dd9426743641defe338727180e8e}
+\cite{durable,design}. The artifact's source audit records exact files.
+Durable7 supplies the motivating persistent-collection setting, including
+lazy range actions, contextual sequences, and exact delta-oriented
+structures. It also makes a useful engineering distinction between a
+proved persistent bound and an amortized argument that only works on one
+linear history.
+
+The closest ProveIt proposals are RatioBridge, CDFBridge,
+PrefixTransport, and the cactus transport index
+\cite{ratiobridge,cdfbridge,cactus}.
+RatioBridge compares coordinatewise distributions through proportional
+sharing. CDFBridge and PrefixTransport extend this mechanism to
+cumulative quantities on a line. The cactus index prices sparse supply
+perturbations relative to a preprocessed baseline. The present design
+maintains arbitrary historical nonnegative measures on a fixed tree and
+permits whole-subtree scaling. Normalization and subtree scaling may
+produce dense differences, even after one edit.
+
+\begin{table}[ht]
+\centering\small
+\caption{Relevant interfaces. This compares contracts, not lower
+bounds.}\label{tab:prior}
+\begin{tabularx}{\linewidth}{@{}p{0.24\linewidth}XX@{}}
+\toprule
+Baseline or proposal & What it provides & Distinction here\\
+\midrule
+Classical exact tree formula \cite{evans,le}
+ & $\Theta(n)$ full evaluation
+ & Exact historical comparison in $\OO(\gfun(n,r))$\\
+Persistent range-action trees \cite{durable}
+ & Shared versions and inexpensive range actions
+ & Annotations and invariants for transport comparison\\
+CDFBridge \cite{cdfbridge}
+ & Exact edit-sensitive comparisons on a line
+ & Branching tree geometry and ancestor corrections\\
+Cactus transport \cite{cactus}
+ & Sparse supply sensitivity around a fixed baseline
+ & Two chosen persistent versions and dense subtree reweighting\\
+Tree EMD sketches \cite{mcgregor}; DartUniFrac \cite{dart}
+ & Fast approximate comparisons
+ & Exact answers with a history-sensitive cost\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The proposed contribution is the compatibility of subtree scaling,
+ancestor additions, affine structural sharing, and exact transport
+comparison on a branching tree, together with the bound for all
+sign-crossing searches. The transport formula, lazy actions,
+monotonicity search, and entropy-shaped frontier counts are not new
+individually. Our targeted search and repository review did not locate
+this complete interface and guarantee. That supports a scoped design
+proposal, not a certification of worldwide priority or an optimality
+claim for every transport problem.
+
+\section{Transport is a sum over subtree cuts}\label{sec:formula}
+
+For two probability laws $P,Q$ on the vertices, put
+\[
+ D(v)=P(\Sub(v))-Q(\Sub(v)).
+\]
+Orient each edge from child to parent.
+
+\begin{lemma}[Classical tree transport identity]\label{lem:transport}
+The signed optimal net flow on the incoming edge of $v\ne\rho$ is
+$D(v)$, and
+\begin{equation}\label{eq:treew1}
+ \W(P,Q)=\sum_{v\ne\rho}\ell_v|D(v)|.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The cut separating $\Sub(v)$ from its complement must carry net mass
+$D(v)$ under every feasible transport. Its total crossing mass is
+at least $|D(v)|$. Every tree-path transport cost is the sum of its
+edge costs, giving the right-hand side as a lower bound.
+
+Conversely, assign net edge flow $D(v)$ in the child-to-parent
+orientation, reversing the actual direction when it is negative.
+At each vertex,
+\[
+ D(v)-\sum_{u:\parn(u)=v}D(u)=P(v)-Q(v).
+\]
+At the root the same identity holds with $D(\rho)=0$.
+Hence this is a feasible supply-to-demand flow. The underlying tree
+has no cycles, so the flow can be decomposed into shipments without
+opposing traffic on an edge. Its cost equals the lower bound.
+This proves the finite rational case directly; see \cite{evans,le}
+for the established general formulation.
+\end{proof}
+
+There is an explicit dual certificate. Set $\phi(\rho)=0$ and
+\begin{equation}\label{eq:potential}
+ \phi(v)-\phi(\parn(v))=\ell_v\sgn(D(v)).
+\end{equation}
+Then $\phi$ is 1-Lipschitz for tree distance, and summation by parts gives
+\[
+ \sum_v\phi(v)(P(v)-Q(v))
+ =\sum_{v\ne\rho}\ell_v|D(v)|.
+\]
+The implementation returns any selected edge flow with two subtree-mass
+queries in $\OO(L)$ time. The tests independently construct this
+potential and verify exact primal--dual equality. Materializing all
+edge flows or potential values costs $\Omega(n)$ when that much output
+is requested.
+
+For raw versions $x,y$ with totals $A,B>0$,
+\begin{equation}\label{eq:normalized}
+ D(v)=\frac{M_x(v)}A-\frac{M_y(v)}B.
+\end{equation}
+Normalization is therefore a scalar action on the two subtree-mass
+arrays; it creates no range boundaries. A single local edit can change
+$D(v)$ for almost every $v$ through the normalizing factors.
+
+\section{Turning tree edits into interval actions}\label{sec:updates}
+
+\subsection{Heavy-first layout}
+
+Choose as each internal vertex's heavy child a child of maximum subtree
+size. All other child edges are light. If $u$ is a light child of $v$,
+then $|\Sub(u)|\leq|\Sub(v)|/2$: otherwise that child would be larger
+than the chosen heavy child. Thus any root path crosses at most
+$\lfloor\log_2 n\rfloor$ light edges.
+
+Perform a preorder traversal that visits the heavy child first.
+Let $\pi(v)$ be the position of $v$. Two properties hold:
+\begin{enumerate}
+\item Every rooted subtree is the interval
+ $[\pi(v),\pi(v)+|\Sub(v)|)$.
+\item Every heavy chain is one consecutive interval, ordered from its
+ head toward its descendants.
+\end{enumerate}
+The second property follows because traversal continues along heavy
+edges before visiting any pending light subtree. A root-to-vertex
+path is a disjoint union of at most $h$ intervals, each lying entirely
+inside one heavy chain. All metadata is constructed in $\OO(n)$ time.
+
+We store the primary array
+\[
+ s_{\pi(v)}=M_w(v),\qquad e_{\pi(v)}=\ell_v.
+\]
+Values on each heavy chain are nonincreasing:
+$M_w(v)\geq M_w(u)$ when $u$ is a descendant of $v$.
+They need not be monotone across different chains.
+
+\subsection{The update identities}
+
+\begin{lemma}[Subtree-mass updates]\label{lem:updates}
+Changing the local weight of $v$ by $\delta$ adds $\delta$ to $M_w(u)$
+exactly when $u$ lies on the root-to-$v$ path.
+Scaling $\Sub(v)$ by $c\geq0$, with old subtree total $m=M_w(v)$,
+changes the primary values as follows:
+\begin{equation}\label{eq:scaleidentity}
+ M_{\mathrm{new}}(u)=
+ \begin{cases}
+ cM_w(u),&u\in\Sub(v),\\
+ M_w(u)+(c-1)m,&u\text{ is a proper ancestor of }v,\\
+ M_w(u),&\text{otherwise}.
+ \end{cases}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The subtree of $u$ contains the changed vertex precisely for ancestors
+of that vertex. For scaling, the subtrees of two rooted-tree vertices
+are disjoint or nested. A descendant subtree is scaled entirely; an
+ancestor subtree contains exactly the changed mass $m$; and a disjoint
+subtree is unchanged.
+\end{proof}
+
+A point assignment therefore needs at most $h$ interval additions.
+A proper-subtree scaling needs one interval multiplication and at most
+$h$ interval additions. Crucially,
+\begin{equation}\label{eq:localbias}
+ \boxed{\text{Every additive interval lies inside one heavy chain.}}
+\end{equation}
+A multiplicative interval may contain arbitrarily many chains.
+
+A second ordinary persistent lazy segment tree stores the local
+weights in the same order. It supports point reads, point assignments,
+subtree interval scaling, and a constant-time total. This auxiliary
+index is necessary for the promised point-assignment bound: computing
+a local weight by subtracting every child's subtree mass would take
+linear time at a high-degree vertex. Both roots are held in the version
+handle.
+
+Each interval action takes $\OO(L)$ time and new records. The auxiliary
+tree adds only $\OO(L)$ work to a public local update, proving the
+update bounds in Table~\ref{tab:bounds}.
+
+\input{representation.tex}
+\input{evaluation.tex}
+\input{references.tex}
+\end{document}

@@ -1,0 +1,1075 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,graphicx,xcolor,listings,enumitem}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\definecolor{inkblue}{HTML}{145C89}
+\definecolor{accent}{HTML}{BA4D29}
+\hypersetup{pdftitle={PrefixFold: Fully Persistent Bitvector Sets with Exact Bulk Coarsening},
+ pdfauthor={OpenAI ChatGPT, research design prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small PrefixFold}
+\fancyhead[R]{\small Persistent bitvector sets}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=3pt,topsep=5pt}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+ breaklines=true,frame=single,rulecolor=\color{black!18},xleftmargin=3pt,
+ xrightmargin=3pt,aboveskip=10pt,belowskip=10pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\bits}{\{0,1\}^{b}}
+\newcommand{\PF}{\textnormal{\textsc{PrefixFold}}}
+\newcommand{\Round}{\operatorname{round}}
+\newcommand{\lcp}{\operatorname{lcp}}
+\newcommand{\height}{\operatorname{height}}
+\newcommand{\band}{\mathbin{\&}}
+\newcommand{\lxor}{\mathbin{\oplus}}
+\newcommand{\LD}{\log_2(D+2)}
+\graphicspath{{results/}{paper/}}
+\input{results/validation_numbers.tex}
+\title{\textbf{PrefixFold}\\[4pt]
+Fully Persistent Bitvector Sets\\with Exact Bulk Coarsening}
+\author{Research design and reference implementation\\
+prepared for Vladimir Reshetnikov by OpenAI ChatGPT}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We propose \PF, a fully persistent set whose elements are fixed-length
+bitvectors. Its distinguishing operation retains the first \(d\) bits of every
+element, zeros the remaining bits, and removes duplicates. A counted
+coarsening takes \(O(\log(D+2))\) worst-case time and new metadata nodes,
+where \(D\leq\min\{b,\max(n-1,0)\}\) counts distinct critical bit positions
+in the current compressed radix tree. It performs no traversal of the
+stored keys. The result supports arbitrary further insertion and deletion;
+coarsening does not leave an unbounded sequence of deferred operations.
+
+The representation combines capped references to immutable Patricia nodes
+with one persistent AVL histogram of branch positions. A successful
+insertion adds exactly one histogram occurrence, and a successful deletion
+removes exactly one. For \(q=\lceil b/w\rceil\) packed words per key and
+semantic trie height \(h\), membership costs \(O(q+h+1)\) and point updates
+cost \(O(q+h+\log(D+2))\). A count-deferred view takes \(\Theta(1)\) time,
+with logarithmic counting. The histogram also selects the finest resolution
+whose output fits a prescribed cardinality budget. When \(b\leq w\), a
+prefix-mask/XOR monoid additionally permits constant-time whole-set XOR
+and logarithmic common-suffix assignment.
+
+We give proofs, a packed arbitrary-width C++20 implementation, a Python
+specification of the monoid variant, exhaustive small-instance checks,
+branching-history tests, sanitizer results, and reproducible operation
+counts. Optimality is stated only for fresh-key input reading and
+comparison-based depth-metadata search. The proposed contribution is this
+integrated persistent operation suite; Patricia trees, lazy actions, and the
+adjacent-LCP identity are established ingredients.
+\end{abstract}
+
+\section{Problem, outcome, and contribution}
+
+A set of bitvectors is a collection such as
+\[
+ S=\{00010001,\ 00010011,\ 00101100,\ 10100000,\ 10100001,\ 11110000\}.
+\]
+Its elements are complete eight-bit vectors. It is different from a single
+bitmap in which each set bit denotes one integer.
+
+Let \(P_d\) be the \(b\)-bit mask whose first \(d\) bits are one, with bit
+positions numbered \(0,\ldots,b-1\) from most to least significant. Define
+\[
+ \Round_d(S)=\{x\band P_d:x\in S\},\qquad 0\leq d\leq b.
+ \tag{1}\label{eq:round}
+\]
+This is a set image: equal transformed elements occur once. In the example,
+\[
+ \Round_4(S)=\{00010000,\ 00100000,\ 10100000,\ 11110000\}.
+\]
+All earlier versions remain usable. A subsequent insertion of \(00010101\)
+must retain that complete new vector, even though the existing members came
+from a four-bit coarsening.
+
+The usual explicit implementation maps every element and constructs a new
+deduplicated set. Even before dictionary construction, that implementation
+visits \(n=|S|\) elements; materializing all packed output keys costs
+\(\Theta(nq)\) word writes. \PF\ changes a constant-size trie reference and
+cuts a small metadata tree. Its result is an ordinary editable persistent
+set, not a deferred list of \(n\) transformations.
+
+\paragraph{Main contribution.}
+The design maintains a global \emph{split spectrum}: a histogram of the
+absolute bit positions at which the compressed radix representation
+branches. One spectrum suffices for exact global cardinality after a
+noninjective prefix transformation. A point edit changes only one occurrence
+in that spectrum, regardless of the number of persistent ancestors copied.
+This yields additive, rather than multiplicative, trie-path and metadata
+costs.
+
+The main bound and its implementation are unconditional. No unproved
+matrix-multiplication exponent or other result from the broader ProveIt
+theorem collection is imported. The novelty claim is a proposed
+combination of operations and invariants, subject to further literature
+review. We do not claim the first persistent trie, a universally optimal
+dictionary, or priority for the elementary prefix-counting formula.
+
+\subsection{Motivating uses}
+
+The operations directly describe several common tasks:
+\begin{itemize}
+ \item \textbf{Address and hierarchical identifier sets.} Retain a chosen
+ number of prefix bits and count distinct occupied buckets, while preserving
+ the original snapshot for a later finer-resolution branch.
+ \item \textbf{Morton-code occupancy.} For interleaved binary coordinates,
+ retain a whole number of coordinate rounds to obtain occupied cells at a
+ coarser dyadic resolution.
+ \item \textbf{Fixed-point quantization.} Drop low-order precision from a
+ collection of unsigned encodings, collapse duplicates, and continue editing
+ the quantized result.
+ \item \textbf{Resolution under a storage budget.} Choose the finest prefix
+ length that leaves at most \(K\) distinct keys, without trying every
+ resolution or enumerating the members.
+\end{itemize}
+These are set-of-occupied-values applications. Multiplicities, per-key
+payload aggregation, and arbitrary coordinate projections require additional
+invariants.
+
+\subsection{Relationship to the supplied repositories}
+
+We examined Durable7's catalog and the Python Patricia implementation at
+commit \texttt{6ca5902dba08}; full revisions are recorded in the references
+and source manifest.
+Durable7 already supplies persistent integer Patricia sets, hash sets, and
+a chunked sparse bit set~\cite{durable,chunked}. Its chunked structure stores
+positions of set bits; \PF\ instead stores bitvectors as keys. The existing
+Patricia core is the closest representation to extend.
+
+We also reviewed the ProveIt design index at commit
+\texttt{975f56909839}, including its
+persistent-collections and string-index families~\cite{designs}.
+The reviewed index does not list this prefix-coarsening operation suite.
+This artifact is standalone; it does not modify either repository or claim
+a nine-language integration.
+
+\section{Model and exact guarantees}\label{sec:model}
+
+Fix \(b\geq1\). The word RAM has word size \(w\), sufficient to store a node
+reference, a bit position, and a set cardinality. Set
+\[
+ q=\left\lceil\frac bw\right\rceil,\qquad
+ n=|S|,\qquad
+ D=|\{j:H_S[j]>0\}|.
+\]
+The C++ artifact uses \(w=64\) for packed key words and checks its integer
+interfaces. The abstract model assumes constant-cost word operations,
+including finding the first set bit of a nonzero word, and node allocation;
+it is not a real-time memory-allocation
+guarantee.
+
+The \emph{semantic trie} is the ordinary compressed binary trie of the
+current set, after applying all lazy tags. Its height \(h\) counts branch
+nodes on the longest root-to-leaf path. For a nonempty set,
+\[
+ h\leq \min\{b,n-1\}.
+ \tag{2}
+\]
+A Patricia tree can be a comb. There is no general \(O(\log n)\) height
+claim.
+
+All operation bounds refer to any retained version, including a version
+created by bulk coarsening. They are not amortized over one privileged
+update chain. Metadata size means the reachable AVL spectrum of a counted
+version; the arena's total retained physical storage is addressed separately
+in Section~\ref{sec:space}.
+
+\begin{theorem}[Packed-key operation suite]\label{thm:main}
+There is a fully persistent representation of finite subsets of \(\bits\)
+with the bounds in Table~\ref{tab:bounds}. Prefix coarsening is exact,
+including deduplication and an immediately available cardinality.
+Membership uses at most one packed equality/first-difference scan, and a
+point update uses at most one such scan plus \(O(h+1)\) trie work.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Operation & Worst-case time & New persistent nodes\\
+\midrule
+Snapshot / retain version & \(O(1)\) & \(O(1)\) handle\\
+Read counted cardinality & \(O(1)\) & \(0\)\\
+Membership & \(O(q+h+1)\) & \(0\)\\
+Insert / delete one key & \(O(q+h+\LD)\) & \(O(h+\LD)\)\\
+Counted \(\Round_d\) & \(O(\LD)\) & \(O(\LD)\) metadata\\
+Count distinct \(d\)-prefixes & \(O(\LD)\) & \(0\)\\
+Choose a resolution / coarsen to budget & \(O(\LD)\) & \(O(\LD)\) or \(0\)\\
+Enumerate key views & \(O(n+1)\) & \(0\) trie nodes\\
+Materialize all packed key words & \(O(nq+1)\) & Output-dependent\\
+\bottomrule
+\end{tabularx}
+\caption{Bounds for the arbitrary-width zero-suffix variant.
+A newly supplied key additionally owns \(q\) packed words, unless immutable
+backing storage is adopted or shared. Temporary traversal/output storage
+is separate from permanent trie nodes.}\label{tab:bounds}
+\end{table}
+
+A raw key's construction or copying must be charged. In C++, a key can
+adopt an already allocated vector by move, or an lvalue copy costs \(O(q)\).
+That ownership transfer is not a promise to verify or acquire \(b\) fresh
+bits in constant time.
+
+\paragraph{Count-deferred view.}
+A separate view API creates a coarsened handle in \(\Theta(1)\) time and
+space. If its retained base spectrum has \(D_0\) populated depths, its count
+and conversion to a counted version cost \(O(\log(D_0+2))\). This is the
+size of the \emph{backing} spectrum, which can exceed the number of
+surviving depths. Subsequent point updates first perform that logarithmic
+metadata conversion. No later operation scans the hidden original keys.
+
+\section{The split spectrum}
+
+\begin{definition}
+For the canonical compressed binary trie \(T(S)\), let
+\[
+ H_S[j]=|\{v:v\text{ is an internal node of }T(S)
+                  \text{ with first branching bit }j\}|.
+\]
+We call \(H_S\) the split spectrum. Its argument is an absolute bit
+coordinate, not the compressed node's level.
+\end{definition}
+
+For nonempty \(S\), the trie is a full binary tree, so
+\[
+ \sum_{j=0}^{b-1}H_S[j]=n-1.
+ \tag{3}
+\]
+Only populated coordinates are stored, giving \(D\leq\min\{b,n-1\}\).
+
+\begin{lemma}[Cut-count identity]\label{lem:cut}
+For a nonempty set and any \(d\),
+\[
+ C_S(d):=|\Round_d(S)|=1+\sum_{j<d}H_S[j].
+ \tag{4}\label{eq:count}
+\]
+Moreover,
+\[
+ H_{\Round_d(S)}[j]=
+ \begin{cases}H_S[j],&j<d,\\0,&j\geq d.\end{cases}
+ \tag{5}\label{eq:spectrumcut}
+\]
+For the empty set, \(C_S(d)=0\).
+\end{lemma}
+
+\begin{proof}
+At an internal node with split \(j<d\), the two children differ at a retained
+bit. They remain nonempty and disjoint after transformation, so that branch
+survives. At a node with split \(j\geq d\), every member already agrees in the
+first \(d\) positions. The entire subtree becomes one key. Split coordinates
+strictly increase down a path, so its descendants cannot contribute another
+surviving branch.
+
+Thus the transformed semantic trie consists precisely of the internal nodes
+at coordinates below \(d\), with every cut frontier replaced by a leaf.
+It is still a full binary tree. Its number of leaves is one more than its
+number of internal nodes, establishing both formulas.
+\end{proof}
+
+\paragraph{Independent adjacent-LCP proof.}
+For lexicographically sorted distinct keys \(x_1,\ldots,x_n\), the number of
+distinct \(d\)-prefix classes is
+\[
+ 1+|\{i:\lcp(x_i,x_{i+1})<d\}|.
+ \tag{6}
+\]
+Each internal binary branch contributes exactly one adjacent-key boundary:
+the largest member of its left child and the smallest member of its right
+child. This is a bijection between internal branches and adjacent
+boundaries, preserving their critical bit positions. Hence their multisets
+coincide. This proof also supplies an independent test oracle. The general
+relationship between LCP data and compacted-trie shape is classical;
+see, for example,~\cite{lcp}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{prefix_spectrum.pdf}
+\caption{The six-key example has spectrum at positions
+\(0,1,2,6,7\). Keeping four prefix bits retains three branches and
+therefore four keys. The complete precision/count curve is encoded by five
+weighted positions.}\label{fig:spectrum}
+\end{figure}
+
+\begin{lemma}[One-occurrence update]\label{lem:one}
+Inserting a missing key into a nonempty Patricia set adds exactly one
+internal branch, at its newly introduced first-difference coordinate.
+Deleting a present key from a set of at least two elements removes exactly
+its parent branch. All other branch positions and multiplicities are
+unchanged. Inserting into an empty set and deleting a singleton change no
+spectrum occurrence.
+\end{lemma}
+
+\begin{proof}
+An insertion splits one compressed edge, or places a new branch above the
+root, and attaches the new leaf as one child. The previous subtree is the
+other child; no existing branching coordinate changes. Deletion removes a
+leaf and contracts its now-unary parent to the sibling. This deletes exactly
+one branch and leaves the rest of the compressed trie intact.
+\end{proof}
+
+Path copying creates physical replacement ancestors, but each replacement
+represents the same split as its predecessor. Counting those physical
+allocations as new spectrum occurrences would be incorrect. The spectrum
+belongs to the current \emph{semantic tree}, not the storage arena.
+
+\section{Lazy capped references}
+
+\subsection{Nodes, keys, and views}
+
+An immutable key backing stores \(q\) packed words. A key view is a pair
+\((a,d)\), where \(a\) references that backing and the represented value is
+\(a\band P_d\). Bit testing a view is constant-time: positions at or after
+\(d\) are zero; earlier positions address one packed word. Two key views
+can be compared in one forward word scan.
+
+Each immutable trie node is either a literal leaf or a branch with fields
+\[
+ (\text{split }j,\ \text{left reference},\ \text{right reference},
+   \ \text{representative key view}).
+\]
+The representative is a constant-size reference, never a copied array of
+\(q\) words. It denotes one member of the node's untagged semantic subtree.
+
+A trie reference is \((v,d)\), denoting \(\Round_d(S_v)\). A literal identity
+reference has \(d=b\). A counted version stores a root reference, a spectrum
+root, and a cached cardinality.
+
+\subsection{Exposing a reference}
+
+To expose \((v,d)\), inspect only \(v\):
+\begin{enumerate}
+ \item If \(v\) is a leaf, return its representative with cap intersected
+ with \(d\).
+ \item If \(v\) splits at \(j\geq d\), return a \emph{virtual leaf}, using
+ the same representative view with the smaller cap.
+ \item If \(j<d\), return the branch at \(j\), and replace each child
+ reference cap \(e\) by \(\min\{e,d\}\).
+\end{enumerate}
+This operation costs \(O(1)\), allocates no persistent trie node, and never
+visits a hidden descendant. Repeated zero-suffix transformations normalize
+by taking the minimum of their caps.
+
+\begin{lemma}[Reference invariant]\label{lem:expose}
+Exposing a capped reference produces the root of its semantic Patricia
+trie, with exact child semantics. If it produces a branch, both children
+are nonempty and have different bits at its split coordinate.
+\end{lemma}
+
+\begin{proof}
+The collapse case follows because all keys in a node with first split
+\(j\) agree in positions below \(j\). In the surviving case \(j<d\), the
+split bit is retained, so the two children stay disjoint. Capping either
+child twice is equivalent to capping it at the minimum coordinate. This
+also proves the representative remains a member of the exposed subtree.
+\end{proof}
+
+\subsection{Bulk coarsening}
+
+A counted call changes the root cap to its minimum with \(d\), replaces the
+spectrum by its restriction to keys below \(d\), and caches one plus its
+weight sum if the root is nonempty.
+
+\begin{lstlisting}
+round(version, d):
+    if version is empty: return version
+    new_root = (version.root.node, min(version.root.cap, d))
+    new_profile = take_less(version.profile, d)
+    return Version(new_root, new_profile, 1 + total(new_profile))
+\end{lstlisting}
+
+The trie part has constant cost. Its exact deduplication semantics follows
+from Lemma~\ref{lem:expose}; its cached size follows from
+Lemma~\ref{lem:cut}. Counting does not force an enumeration.
+
+For a count-deferred view, retain the original spectrum plus a cutoff.
+Composition takes another minimum. A size query performs a weighted prefix
+sum in the original spectrum, and conversion to a counted version performs
+one spectrum restriction. This conversion only materializes metadata; it
+does not expand the trie.
+
+\section{Arbitrary point edits after coarsening}
+
+\subsection{Membership and insertion}
+
+A \emph{blind search} follows the query's bit at each exposed branch,
+without checking its full common prefix at every node. It terminates at
+one logical leaf with representative \(y\). Membership is true exactly
+when the query equals \(y\), which is checked once.
+
+If the query \(x\) is missing, compute
+\[
+ j=\lcp(x,y)
+\]
+during the same packed scan. Descend again, or reuse a saved path, until
+the first exposed split exceeds \(j\), or a logical leaf is reached. Splice
+in a new branch at \(j\), with the old reference and a new literal \(x\)
+leaf as children. Copy the preceding ancestors and increment \(H[j]\).
+
+\begin{lemma}[Blind-search splice]\label{lem:splice}
+The above insertion algorithm constructs the Patricia trie of
+\(S\cup\{x\}\) with \(O(h+1)\) exposed/copied nodes and one \(O(q)\)
+packed comparison.
+\end{lemma}
+
+\begin{proof}
+Every branch on the candidate path chose the query's split bit. Therefore
+an encountered split cannot equal the first difference \(j\) between \(x\)
+and the candidate \(y\). Branches preceding the splice have smaller
+coordinates and are shared by the two keys. At the first larger split,
+or at a leaf, the entire old subtree agrees with \(y\) at coordinate \(j\).
+Its keys belong on one side of the new branch and \(x\) on the other.
+The remaining ancestors retain their old split positions, with only one
+child reference changed. At most two paths are traversed, and the full
+key is compared only at the candidate.
+\end{proof}
+
+\paragraph{The cap must stay with old content.}
+When rebuilding an ancestor, the new node has an identity root tag.
+The old sibling retains its inherited cap. A newly inserted literal has
+no inherited coarsening. This distinction is essential: leaving the old
+cap globally above the newly edited root would incorrectly erase the
+new key's suffix.
+
+\subsection{Deletion}
+
+Blind-search to a logical leaf, compare once, and return the same version
+on an unsuccessful match. On success, remove that logical leaf and its
+parent, replace the parent by its sibling, and copy the earlier ancestors.
+Decrement the parent's split occurrence in \(H\). A collapsed reference
+may stand for thousands of old physical leaves, but it denotes exactly
+one current key, so a successful deletion removes one current element.
+
+\subsection{No amortization trap}
+
+Both operations use immutable nodes and retain only references to unchanged
+siblings. Each invocation pays for its own two walks, one packed scan,
+and one AVL modification. Branching repeatedly from the same old version
+therefore preserves the bound. There is no deferred linear rebuild whose
+cost is paid by a single future path.
+
+\section{The persistent histogram and resolution queries}\label{sec:hist}
+
+The spectrum is an AVL search tree on its \(D\) populated bit positions.
+A node stores the position, positive multiplicity, subtree total weight,
+subtree number of populated positions, height, and minimum/maximum
+position. All metadata is constant-size.
+
+An increment/decrement changes one search path. Removing a final
+occurrence removes that position from the AVL tree. Rotations copy a
+constant number of nodes. Weighted prefix sum and weighted selection
+each follow one logarithmic path.
+
+\subsection{Cutoff without a squared logarithm}
+
+The operation \(\operatorname{take\_less}(H,d)\) descends one AVL search
+path. It discards a whole subtree when its minimum is at least \(d\), and
+shares it when its maximum is below \(d\). At a retained root it reconstructs
+with an AVL join:
+\[
+ \operatorname{join}\bigl(L,j,H[j],
+                   \operatorname{take\_less}(R,d)\bigr).
+\]
+Join descends along the taller tree until the two heights differ by at
+most one, then reconstructs and balances the visited spine.
+
+\begin{lemma}[Persistent spectrum cutoff]\label{lem:avl}
+A spectrum cutoff uses \(O(\log(D+2))\) time and new AVL nodes.
+\end{lemma}
+
+\begin{proof}
+The outer search path has length \(O(\log(D+2))\). Let a retained join
+combine original left subtree \(L\) with a restricted right subtree \(R'\).
+Because restriction cannot increase height, the original AVL invariant
+implies
+\(\height(R')\leq \height(L)+1\).
+Thus nonconstant join work is bounded by a constant times
+\[
+ 1+\max\{0,\height(L)-\height(R')\},
+\]
+which is in turn bounded by a constant plus the increase from
+\(\height(R')\) to the joined result's height. Across the bottom-up retained
+joins these height increases telescope. Their sum is at most the original
+AVL height; discarded path nodes contribute only the search-path cost.
+Every visited join/rotation creates a constant number of new nodes.
+\end{proof}
+
+This proof matters: independently charging a logarithmic join at each
+logarithmic search level would give an unnecessary \(O(\log^2D)\) bound.
+
+\subsection{Exact adaptive precision}
+
+The complete precision curve \(C_S(d)\) is a monotone staircase.
+Two inverse queries are useful:
+\begin{description}
+ \item[At least \(K\) keys.] For \(1<K\leq n\), weighted-select the
+ \((K-1)\)-st branch occurrence in increasing position order, obtaining
+ \(j\). The smallest prefix length giving at least \(K\) classes is \(j+1\).
+ For \(K=1\), it is zero.
+ \item[At most \(K\) keys.] For \(1\leq K<n\), weighted-select the
+ \(K\)-th occurrence, obtaining \(j\). The largest prefix length with at
+ most \(K\) classes is \(j\). If \(K\geq n\), use \(b\).
+\end{description}
+Selection is one-based in this mathematical description. The code's
+internal conventions are documented separately.
+
+For the budget query, the cumulative multiplicity strictly before \(j\)
+is less than \(K\), so \(C_S(j)\leq K\). Including the branch multiplicity
+at \(j\) makes \(C_S(j+1)>K\). This proves maximality. Several branches can
+have the same critical position, so exact output cardinalities can be
+skipped. A budget is an upper bound, not a promise to realize exactly \(K\)
+members. A nonempty image cannot have budget zero.
+
+Combining the selected cutoff with \(\Round\) costs \(O(\log(D+2))\).
+
+\section{Word-sized prefix-mask/XOR extension}\label{sec:monoid}
+
+When \(b\leq w\), define the transformation
+\[
+ T_{d,c}(x)=(x\band P_d)\lxor c,\qquad c\in\bits.
+ \tag{7}
+\]
+It includes whole-set XOR (\(d=b\)), zero-suffix coarsening (\(c=0\)),
+and arbitrary common-suffix assignment when \(c\band P_d=0\).
+The result is again a deduplicated set image.
+
+\begin{lemma}[Closed transformation monoid]\label{lem:monoid}
+For two tags,
+\[
+ T_{d_2,c_2}\circ T_{d_1,c_1}
+ =
+ T_{\min(d_1,d_2),\, (c_1\band P_{d_2})\lxor c_2}.
+ \tag{8}
+\]
+A tag therefore occupies two words and composes in \(O(1)\) time.
+\end{lemma}
+
+\begin{proof}
+Distribute the outer bitwise AND over XOR and use
+\(P_{d_1}\band P_{d_2}=P_{\min(d_1,d_2)}\).
+\end{proof}
+
+A reference now stores a node plus \((d,c)\). Exposing a branch at
+\(j\geq d\) still collapses it to one transformed representative. At
+\(j<d\), compose the tag into both children and swap their positions when
+bit \(j\) of \(c\) is one. Uniform XOR preserves the first-difference
+position of every pair of surviving keys. Consequently,
+\[
+ H_{T_{d,c}(S)}[j]=H_S[j]\mathbf{1}_{j<d}.
+ \tag{9}
+\]
+The same histogram and proofs apply.
+
+\begin{corollary}
+In the word-sized model, whole-set XOR takes \(O(1)\) time and space.
+General \(T_{d,c}\) with cached cardinality takes \(O(\log(D+2))\);
+membership costs \(O(h+1)\), and a point edit costs
+\(O(h+\log(D+2))\). An arbitrary transformation history never increases
+the number of tag fields.
+\end{corollary}
+
+The Python implementation realizes this full algebra and is tested at
+arbitrary positive widths for semantics. Its big-integer operations are
+not unit cost: for long integers, exposing each node may process
+\(O(q)\) machine words, giving \(O((h+1)q+\log(D+2))\) as a safe point-edit
+bound. The C++ implementation deliberately specializes to zero-suffix
+coarsening, whose caps compose in constant space even for long vectors.
+It realizes the stronger \emph{additive} \(O(q+h+\log(D+2))\) bound.
+
+\paragraph{Why arbitrary masks are different.}
+Prefix closure is essential. With \(S=\{00,11\}\), retaining only the last
+bit gives \(\{00,01\}\). Erasing the root's first split does not collapse
+the subtree, because a later bit remains significant. Our collapse rule
+and spectrum cutoff therefore do not extend to arbitrary coordinate
+masks. Those require a merge or a more general symbolic representation.
+
+Bitwise XOR by all ones maps every stored vector to its bitwise
+complement. It does \emph{not} compute the set-theoretic complement
+\(\bits\setminus S\).
+
+\section{Optimality, improvements, and their boundaries}\label{sec:optimal}
+
+\subsection{Comparison optimality of immediate cutoff counts}
+
+\begin{theorem}[Depth-search lower bound]\label{thm:lower}
+In a comparison-only search model for the depth metadata, exact
+cardinality after a prescribed coarsening requires
+\(\Omega(\log(D+1))\) comparisons in the worst case. \PF's AVL bound
+matches this, with constant work when \(D=0\).
+\end{theorem}
+
+\begin{proof}
+Choose arbitrary distinct positions
+\(j_1<\cdots<j_D\) in \(0,\ldots,b-1\), and form
+\[
+ S=\{0\}\cup\{2^{b-1-j_i}:1\leq i\leq D\}.
+ \tag{10}
+\]
+The split spectrum has one occurrence at each \(j_i\). Hence
+\[
+ |\Round_d(S)|=1+|\{i:j_i<d\}|.
+\]
+An exact count answers rank among the \(D\) ordered depth values.
+A comparison decision tree whose leaves supply those ranks must
+distinguish \(D+1\) answers, requiring logarithmic height.
+\end{proof}
+
+Here the query uses its threshold through comparisons with stored depths;
+this is the usual comparison-search qualification. Integer predecessor
+techniques, arithmetic on the threshold, larger tables, or different
+update/space tradeoffs can escape that model. We do not claim this lower
+bound in the unrestricted word RAM.
+
+\subsection{Fresh-key input optimality}
+
+A fresh raw \(b\)-bit query takes \(q\) words. Even membership in a
+singleton has a worst-case \(\Omega(q)\) input-probe lower bound for an
+exact deterministic algorithm: on the accepting input, any unexamined
+word could be changed to obtain a distinct key with the same observations.
+The C++ implementation pays this input term once per search/update,
+rather than once per trie branch.
+
+This lower bound does not apply to a trusted preexisting key handle with
+additional equality information. In particular, identical immutable
+backing and caps permit the implementation's constant-time identity
+shortcut.
+
+\subsection{View creation and structural persistence}
+
+A new view handle has constant size, so its \(\Theta(1)\) creation cost
+is optimal as a handle-producing operation. It is not a claim that a
+large result was explicitly written in constant time.
+
+For the chosen immutable path-copying representation, an adversarial
+deep update changes all ancestors of a leaf, giving \(\Omega(h)\)
+new node records on suitable instances. Other persistent representations
+and dictionary models can improve update costs. Demaine, Langerman,
+and Price develop stronger persistence mechanisms~\cite{demaine};
+our height dependence is a deliberate implementation choice.
+
+\subsection{What is asymptotically improved}
+
+The strict improvement is against explicit per-element transformation:
+\[
+ \text{counted global coarsening:}\qquad
+ \Omega(n)\ \text{element visits}
+ \quad\longrightarrow\quad O(\log(D+2)).
+ \tag{11}
+\]
+If every output bitvector is materialized, the baseline spends
+\(\Theta(nq)\) word writes before deduplication. \PF\ writes a shared
+representation; enumeration is a separately charged operation.
+
+For \(n=2^r\) keys and \(b=\Theta(r)\), \(D\leq b\) gives
+\(O(\log\log n)\) metadata work instead of \(n\) explicit key visits.
+This is a separation from the stated eager operation, not a lower bound
+against every symbolic set representation or an empirical wall-time
+speedup claim.
+
+\section{Space, equality, algebra, and implementation limits}\label{sec:space}
+
+\paragraph{Logical and physical sizes differ.}
+A counted version's visible trie has \(2n-1\) nodes when nonempty, and its
+reachable spectrum has \(D\) nodes. A capped reference may nevertheless
+retain large hidden physical descendants. Therefore physical storage is
+not bounded by the current logical cardinality alone.
+
+Both shipped implementations use append-only trie storage for a manager's
+lifetime; C++ also retains its spectrum arena. For the packed C++ variant,
+total allocation over the operation history is bounded by:
+\[
+ O\!\left(
+  1+\sum_{\text{new key backing}}q+
+  \sum_{\text{point edits}}(h+1+\log(D+2))+
+  \sum_{\text{profile cutoffs}}\log(D_{\rm in}+2)
+ \right),
+ \tag{12}
+\]
+plus handles and temporary working storage. Profile cutoffs include
+counted folds and conversions from lazy views; \(D_{\rm in}\) is the size
+of the input profile, so a lazy conversion uses its backing \(D_0\).
+A no-op may allocate less.
+The formula starts from an empty manager; an imported representation can
+be charged separately. Building by repeated insertion incurs the
+corresponding sum; no linear-time bulk-build claim is made.
+
+The same abstract word bound applies to the word-sized Python variant.
+For arbitrary-width Python integers, stored tags and transformed
+representatives can require \(O(q)\) words each. A safe bound is
+\(O(q(h+1)+\log(D+2))\) new words per point edit, plus \(O(q)\) tag words
+for a bulk transformation. Python reference reclamation, like destruction
+of a C++ arena, is a separately charged lifetime operation.
+
+A future compacting export can traverse only visible nodes, allocate a
+fresh explicit trie in a new storage owner, and sever hidden references.
+Its trie cost is \(O(n+1)\), with \(O(nq)\) if keys are materialized.
+Actual reclamation costs and rebuilding a desired spectrum must be
+accounted for. No compacting garbage collector is implemented here.
+
+\paragraph{No constant-time semantic equality claim.}
+Different histories can yield equal sets with different tagged roots.
+Same-handle equality is sufficient but not complete. Exact semantic
+equality can use enumeration or a separately developed comparison
+algorithm. This artifact does not confuse structural identity with a
+canonical set identifier.
+
+\paragraph{No logarithmic rank/select claim.}
+The one global spectrum cannot answer every visible subtree's cardinality
+after a cutoff. Ordinary stored subtree sizes would become stale.
+Supporting order-statistic selection among keys at the same fast bound
+requires additional per-subtree information or another index. The
+implemented weighted selection is selection in the \emph{depth histogram},
+used to choose a resolution.
+
+\paragraph{Set algebra is a correctness fallback.}
+The implementations provide union, intersection, difference, and symmetric
+difference by enumeration plus the point API. They are useful complete
+set operations but do not match the best merge-sensitive algorithms.
+For example, with \(m\leq n\), union is bounded by
+\(O(m(q+b+\log(b+2))+1)\) using \(h\leq b\); finer bounds sum the actual
+visited heights. Difference and symmetric difference iterate the second
+operand, and intersection iterates the smaller operand and constructs a
+new set. These operations also retain their intermediate arena allocations.
+A stronger merged-spectrum algorithm is future work.
+
+\paragraph{Memory and concurrency.}
+A manager must outlive its versions. The C++ manager is noncopyable and
+nonmovable. Old nodes are immutable, but arena allocation and diagnostic
+counters are mutable; the prototype does not claim concurrent writer or
+thread-safe reader instrumentation. Native-stack recursion is used only
+for the logarithmic-height AVL routines. Trie insertion, deletion, and
+enumeration use iterative paths/stacks.
+
+\section{Prior art and differentiation}\label{sec:prior}
+
+Morrison introduced PATRICIA~\cite{morrison}. Okasaki and Gill explain its
+use for functional integer maps and efficient structural merging~\cite{okasaki}.
+Compressed radix traversal and persistence are background components of
+this work.
+
+The classical correspondence between adjacent common-prefix lengths and
+branches of a compacted trie explains the spectrum identity; LCP research
+uses this relationship extensively~\cite{lcp}. Our direct proofs concern
+arbitrary fixed-length key sets, not only suffixes of one source string.
+
+Packed compact tries already exploit word-level input processing and
+dynamic predecessor search~\cite{packed}. We make no claim that bit packing
+or additive input scanning is newly discovered. The useful new operation
+target is maintaining an editable set after a global, deduplicating
+precision reduction.
+
+Liljenzin's confluently persistent sets and maps provide canonical
+hash-consed treaps, constant-time exact equality, and highly
+difference-sensitive set algebra~\cite{liljenzin}. These are stronger than
+our fallback merges and equality interface. We do not rebrand those
+existing features as a contribution.
+
+Sequence BDDs are canonical shared representations of string sets, with
+persistence and Boolean set operations already established~\cite{seqbdd}.
+A symbolic representation can have advantages on highly regular families.
+\PF\ does not claim to dominate their representation sizes or every
+projection algorithm. Its guarantee depends on the Patricia height and
+the number of critical coordinates; it targets ordinary mutable-by-version
+set usage with exact counted coarsening.
+
+Fully persistent hashing and more sophisticated confluent trie techniques
+also exist~\cite{demaine}. Consequently, a generic \(O(\log n)\) or
+\(O(h)\) point-update bound would not support a universal optimality claim.
+
+The targeted search did not locate a prior source giving this complete
+combination of lazy coarsening, a split spectrum, and editable persistence.
+Absence from that search is not proof of worldwide novelty. The paper's
+testable claim is the specified design and the bounds proved here.
+
+\section{Implementation and reproducible validation}\label{sec:validation}
+
+\subsection{Artifacts and independent models}
+
+The C++20 header supports arbitrary positive bit widths, MSB-first packed
+word storage, persistent point edits, counted coarsening, constant-size
+lazy views, prefix counts, inverse resolution selection, budget
+coarsening, and reference set algebra. It uses a persistent AVL spectrum
+and constant-size key views. Widths crossing machine-word boundaries
+are tested explicitly.
+
+The Python module is an independently coded executable specification of
+the prefix-mask/XOR monoid. It also supplies lazy views, resolution queries,
+and all four fallback Boolean set operations.
+
+The C++ tests compare against an explicit set model and recompute the
+visible spectrum. The Python tests additionally recompute it from adjacent
+LCP values. Tests retain old versions and branch from randomly selected
+historical versions. They exercise fold--insert--fold sequences, removal
+of a collapsed class, no-op identity, malformed inputs, budget thresholds,
+and AVL balance/metadata invariants.
+
+The recorded optimized C++ run passed \CppChecks\ model/invariant checks.
+Its tests include all 256 subsets of the three-bit universe, every cutoff
+and future point edit, all four set operations on all pairs of two-bit
+sets, 16,500 random branching operations across eleven widths up to 1,025
+bits, and every cutoff of a 257-depth Patricia comb.
+
+The Python run passed eight test groups, including \PyChecks\ complete
+version-oracle checks, \PyHistoryOps\ random history operations, all 8,192
+set/transform cases on three-bit keys, and 111,200 scalar composition
+checks. Counts overlap by purpose and should not be added as independent
+statistical samples. An independent implementation audit additionally
+passed 127,064 semantic and structural checks, including 12,000 operations
+in deeper histories and all small nonzero-XOR transformations followed by
+every point edit. This is executable validation, not a Lean or Rocq
+formalization.
+
+The C++ suite also passed AddressSanitizer and UndefinedBehaviorSanitizer
+with leak detection disabled. LeakSanitizer cannot run under this
+environment's \texttt{ptrace} configuration; no successful leak-check claim
+is made. The ordinary ownership model releases the arena at manager
+destruction, but this does not replace a separate leak audit.
+
+\subsection{Operation counts}
+
+We report deterministic work counters rather than a wall-clock ranking.
+The explicit eager baseline actually maps and deduplicates its packed
+keys, and its output cardinality is checked against \PF. The main test
+suites separately compare exact member sets. Key visits, word processing,
+profile visits, and node allocations are distinct measurements; a ratio
+between unlike counters is not an instruction-level speedup factor.
+
+\begin{table}[ht]
+\centering
+\small
+\input{results/experiment_table.tex}
+\caption{C++ counted coarsening from \(n\) keys to \(n/2\), with 64-bit
+keys and cutoff 63. Every row also has zero key-word comparisons,
+zero bit tests, and zero new trie nodes. The eager baseline visits
+exactly \(n\) keys.}\label{tab:experiment}
+\end{table}
+
+At \(n=65{,}536\), the counted operation produces \(32{,}768\) keys with
+seven profile visits and three new profile nodes. Its trie visits and
+key-word comparisons are zero. In the width experiment, 1,024 keys of
+65,536 bits each coarsen to 512 keys with five profile visits and two
+new profile nodes, again without reading the key words. A subsequent
+insertion performs 1,024 word comparisons, exposing the separately
+charged \(q\) term instead of hiding it in the coarsening operation.
+
+The constant-size lazy factory records no trie/profile traversal or
+persistent-node allocation. It still creates a result handle and defers a
+logarithmic spectrum query for the count.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{operation_counts.pdf}
+\caption{Recorded work on two input families. Left: counted coarsening
+compared with explicit per-key mapping. Right: cutoffs on combs with many
+populated spectrum positions. The plots illustrate the mechanisms and
+agree with the proofs; finite measurements do not prove asymptotic
+bounds.}\label{fig:counts}
+\end{figure}
+
+\subsection{Reproduction}
+
+From the artifact root:
+\begin{lstlisting}
+make test       # C++ oracle tests and Python tests
+make benchmark  # regenerate CSV and figures
+make paper      # compile the LaTeX paper
+make sanitize   # ASan + UBSan; see environment note
+\end{lstlisting}
+C++ requires a C++20 compiler and no external library. Python tests use
+the standard library. Figure generation additionally uses Matplotlib.
+The paper uses ordinary LaTeX packages. The build script supports
+\texttt{latexmk} and a cached Tectonic engine.
+The archive includes the generated PDF, plots, CSV, logs, source manifest,
+implementation notes, and all sources required to reproduce them.
+
+\section{Durable7 integration proposal and further work}
+
+A natural experimental entry point is a persistent bitvector-set type
+with fixed-width manager ownership. Its minimal contract should include
+membership, insertion, deletion, prefix coarsening, distinct-prefix counts,
+budget coarsening, snapshot retention, and enumeration.
+The long-key C++ profile is the safest baseline for cross-language parity.
+
+A production integration should preserve the distinction between counted
+versions and count-deferred views, specify key-word ordering and padding,
+and expose physical storage ownership separately from logical count.
+The important complexity probes are zero trie work for a global fold,
+one packed comparison per point operation, updates after repeated folds,
+and explicit deep-comb behavior.
+
+The strongest next extensions are structural set algebra with efficient
+spectrum combination, reclaiming storage or compacting export, and fast
+subtree cardinality queries for rank/select. General arbitrary-coordinate
+projection is a separate problem: the prefix-collapse proof does not solve
+its cross-branch collisions. None of these extensions is needed for the
+proved coarsening API.
+
+\section{Conclusion}
+
+A persistent bitvector set can support exact global precision reduction
+without visiting its members. The needed additional information is one
+histogram of critical bit positions. Lazy caps determine the new semantic
+trie; the histogram determines its exact size; and one-occurrence spectrum
+updates keep future point edits inexpensive. This yields a concrete,
+implemented improvement for coarsening-heavy persistent workloads, with
+model-specific optimality statements and explicit limits on memory,
+equality, and general set algebra.
+
+\clearpage
+\appendix
+\section{A short usable example}
+
+The Python interface demonstrates persistence, coarsening, subsequent edits,
+and the word-sized extension:
+\begin{lstlisting}[language=Python]
+from prefixfold import PrefixFold
+
+arena = PrefixFold(8)
+original = arena.empty
+for key in (17, 19, 44, 160, 161, 240):
+    original = original.add(key)
+
+coarse = original.round(4)
+assert list(coarse.values()) == [16, 32, 160, 240]
+assert original.size == 6 and coarse.size == 4
+
+edited = coarse.add(21)  # retains the new, nonzero suffix
+assert list(edited.values()) == [16, 21, 32, 160, 240]
+assert list(coarse.values()) == [16, 32, 160, 240]
+
+budgeted = original.coarsen_to_budget(3)
+assert budgeted.size <= 3
+flipped = coarse.xor(0b10100000)
+assert set(flipped.values()) == {x ^ 0b10100000
+                                for x in coarse.values()}
+\end{lstlisting}
+
+The C++ header supplies the arbitrary-width packed core:
+\begin{lstlisting}[language=C++]
+#include "cpp/prefixfold.hpp"
+#include <cassert>
+
+int main() {
+    prefixfold::Manager arena(8);
+    auto original = arena.empty();
+    for (unsigned x : {17, 19, 44, 160, 161, 240})
+        original = arena.add(original, arena.from_uint64(x));
+    auto coarse = arena.round(original, 4);
+    auto edited = arena.add(coarse, arena.from_uint64(21));
+    assert(original.size() == 6);
+    assert(coarse.size() == 4);
+    assert(edited.size() == 5);
+    auto view = arena.lazy_round(original, 4);
+    assert(view.size() == 4); // logarithmic metadata query
+}
+\end{lstlisting}
+
+\section{Source and claim ledger}
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Claim or mechanism & Status in this artifact\\
+\midrule
+Patricia compression and blind search & Established background\\
+Persistent path copying and lazy actions & Established background\\
+Adjacent LCP / split spectrum identity & Elementary/classical structural relation; proved here\\
+One global spectrum with editable capped references & Proposed integrated design; proved and implemented\\
+\(O(\log(D+2))\) counted coarsening & Deterministic algorithmic theorem; C++ and Python implementation\\
+\(\Theta(1)\) count-deferred view & Implemented; count charged against backing spectrum\\
+Additive \(q+h\) key/trie cost & Implemented by C++ packed views and one terminal comparison\\
+Prefix-mask/XOR monoid & Proved; implemented by Python specification\\
+Depth-metadata comparison optimality & Restricted-model theorem, not a word-RAM lower bound\\
+Worldwide priority / universal dictionary optimality & Not established or claimed\\
+Fast canonical equality / merge-optimal algebra & Not provided\\
+Production reclamation / nine-language integration & Not provided\\
+Machine-checked proof & Not provided; executable checks and human-readable proofs supplied\\
+\bottomrule
+\end{tabularx}
+
+\begin{thebibliography}{99}\small\raggedright
+
+\bibitem{morrison}
+D. R. Morrison.
+PATRICIA---Practical Algorithm To Retrieve Information Coded in Alphanumeric.
+\emph{Journal of the ACM} 15(4), 514--534, 1968.
+\href{https://doi.org/10.1145/321479.321481}{doi:10.1145/321479.321481}.
+
+\bibitem{okasaki}
+C. Okasaki and A. Gill.
+Fast Mergeable Integer Maps.
+\emph{ACM SIGPLAN Workshop on ML}, 77--86, 1998.
+\url{https://ku-fpg.github.io/papers/Okasaki-98-IntMap/}.
+
+\bibitem{lcp}
+J. K\"arkk\"ainen, M. Piatkowski, and S. J. Puglisi.
+String Inference from Longest-Common-Prefix Array.
+\emph{ICALP 2017}, LIPIcs 80, 62:1--62:14.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2017.62}{doi:10.4230/LIPIcs.ICALP.2017.62}.
+
+\bibitem{packed}
+T. Takagi, S. Inenaga, K. Sadakane, and H. Arimura.
+Packed Compact Tries: A Fast and Efficient Data Structure for Online String Processing.
+\emph{IEICE Transactions on Fundamentals} E100.A(9), 1785--1793, 2017.
+\href{https://doi.org/10.1587/transfun.E100.A.1785}{doi:10.1587/transfun.E100.A.1785}.
+
+\bibitem{liljenzin}
+O. Liljenzin.
+Confluently Persistent Sets and Maps.
+2013. \url{https://arxiv.org/abs/1301.3388}.
+Author implementation and operation bounds:
+\url{https://www.liljenzin.se/confluent/}.
+
+\bibitem{seqbdd}
+S. Denzumi, R. Yoshinaka, H. Arimura, and S.-i. Minato.
+Sequence Binary Decision Diagram: Minimization, Relationship to Acyclic
+Automata, and Complexities of Boolean Set Operations.
+\emph{Discrete Applied Mathematics} 212, 61--80, 2016.
+\href{https://doi.org/10.1016/j.dam.2014.11.022}{doi:10.1016/j.dam.2014.11.022}.
+Author manuscript:
+\url{https://eprints.lib.hokudai.ac.jp/repo/huscap/all/71749/}.
+
+\bibitem{demaine}
+E. D. Demaine, S. Langerman, and E. Price.
+Confluently Persistent Tries for Efficient Version Control.
+\emph{Algorithmica} 57(3), 462--483, 2010.
+\url{https://erikdemaine.org/papers/ConfluentTries_Algorithmica/}.
+
+\bibitem{durable}
+V. Reshetnikov.
+Durable7: persistent collections.
+Repository revision \texttt{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}.
+\url{https://github.com/VladimirReshetnikov/Durable7}.
+Reviewed: \texttt{README.md}, the data-structure catalog, and
+\path{src/Python/src/durable7/hamt/persistent_patricia.py}.
+
+\bibitem{chunked}
+V. Reshetnikov.
+Persistent Chunked Bit Set Contract, Durable7.
+\url{https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/src/CSharp/docs/FingerTree/persistent-chunked-bit-set.md}.
+
+\bibitem{designs}
+V. Reshetnikov.
+ProveIt, Data Structure Designs.
+Reviewed index revision
+\texttt{975f5690983959cd4fe4e7ef65af3e22dde027da};
+index blob \texttt{184b2122d1429522cf1a598d6f776be763b2c2aa}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/975f5690983959cd4fe4e7ef65af3e22dde027da/docs/design}.
+
+\end{thebibliography}
+\end{document}
+

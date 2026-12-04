@@ -1,0 +1,1142 @@
+{
+  "schema_version": 1,
+  "baseline": {
+    "local_vertex_weight": 1,
+    "nonroot_edge_length": 1,
+    "root_edge_length": 0,
+    "all_vertex_masses_present": true,
+    "construction_cost_excluded_from_update_counts": true,
+    "queries": "independently normalized exact tree 1-Wasserstein distance"
+  },
+  "tree_shapes": {
+    "balanced": "root 0; parent[v]=(v-1)//2; n=2^h-1",
+    "path": "root 0; parent[v]=v-1",
+    "star": "root 0; parent[v]=0 for every v>0",
+    "comb": "n=2s+1; spine 0..s; tooth s+1+j is attached to spine vertex j, 0<=j<s"
+  },
+  "sizes": {
+    "balanced": [
+      255,
+      1023,
+      4095,
+      16383,
+      65535
+    ],
+    "shape_comparison": [
+      1023,
+      4095,
+      16383
+    ],
+    "sibling_n": 16383
+  },
+  "families": {
+    "subtree_scale": "one update scales the complete root-child-1 subtree by 2",
+    "deep_light_edit": "one assignment changes the rightmost balanced-tree leaf from 1 to 2",
+    "global_scale": "one global factor 7; normalized laws and exact distance are unchanged",
+    "sibling_branches": "k total point assignments split alternately between two descendants of one base; disjoint deterministically shuffled leaves; left assignments 2, right assignments 3; the two total masses differ and all normalized local probabilities change",
+    "shape_point_edit": "one assignment changes vertex n-1 from 1 to 2 on each named tree shape"
+  },
+  "counter_semantics": {
+    "primary_core_allocations": "fresh subtree-mass core nodes across all reported updates",
+    "raw_core_allocations": "fresh local-weight core nodes across all reported updates",
+    "query_pair_visits": "calls in paired-tree structural comparison",
+    "query_crossing_visits": "calls in same-core one-chain affine absolute-value integration",
+    "query_total_visits": "query_pair_visits + query_crossing_visits",
+    "dense_scan_edges": "n-1 edge terms in the independent standard linear tree-cut oracle",
+    "primitive_intervals": "primary heavy-chain additions plus primary subtree range scalings",
+    "global_scales": "whole-root scalings, which do not allocate core nodes or add boundary intervals"
+  },
+  "limitations": [
+    "Counters do not establish wall-clock speedups or CPU instruction ratios.",
+    "Exact-rational bit complexity and garbage-collection costs are not included in arithmetic-operation bounds.",
+    "The linear oracle is an unindexed comparison baseline, not a lower bound on every other possible index.",
+    "These are constructed workloads demonstrating structural behavior, not a representative application trace."
+  ],
+  "cases": {
+    "balanced_subtree_scale_n255": {
+      "parameters": {
+        "scaled_vertex": 1,
+        "factor": 2,
+        "scaled_vertex_count": 127
+      },
+      "update_stats": {
+        "core_allocations": 21,
+        "raw_allocations": 14,
+        "range_add_calls": 1,
+        "range_scale_calls": 1,
+        "global_scales": 0,
+        "primary_update_visits": 44,
+        "raw_update_visits": 29
+      },
+      "query_stats": {
+        "visits": 29,
+        "shared_core_calls": 15,
+        "crossing_visits": 7,
+        "sign_prunes": 15,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "balanced_deep_light_edit_n255": {
+      "parameters": {
+        "vertex": 254,
+        "old_weight": 1,
+        "new_weight": 2
+      },
+      "update_stats": {
+        "core_allocations": 63,
+        "raw_allocations": 9,
+        "range_add_calls": 8,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 134,
+        "raw_update_visits": 9
+      },
+      "query_stats": {
+        "visits": 71,
+        "shared_core_calls": 36,
+        "crossing_visits": 23,
+        "sign_prunes": 36,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "balanced_global_scale_n255": {
+      "parameters": {
+        "factor": 7,
+        "normalized_probability_law_unchanged": true
+      },
+      "update_stats": {
+        "core_allocations": 0,
+        "raw_allocations": 0,
+        "range_add_calls": 0,
+        "range_scale_calls": 0,
+        "global_scales": 1,
+        "primary_update_visits": 0,
+        "raw_update_visits": 0
+      },
+      "query_stats": {
+        "visits": 1,
+        "shared_core_calls": 1,
+        "crossing_visits": 0,
+        "sign_prunes": 1,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "balanced_subtree_scale_n1023": {
+      "parameters": {
+        "scaled_vertex": 1,
+        "factor": 2,
+        "scaled_vertex_count": 511
+      },
+      "update_stats": {
+        "core_allocations": 27,
+        "raw_allocations": 18,
+        "range_add_calls": 1,
+        "range_scale_calls": 1,
+        "global_scales": 0,
+        "primary_update_visits": 56,
+        "raw_update_visits": 37
+      },
+      "query_stats": {
+        "visits": 37,
+        "shared_core_calls": 19,
+        "crossing_visits": 7,
+        "sign_prunes": 19,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "balanced_deep_light_edit_n1023": {
+      "parameters": {
+        "vertex": 1022,
+        "old_weight": 1,
+        "new_weight": 2
+      },
+      "update_stats": {
+        "core_allocations": 99,
+        "raw_allocations": 11,
+        "range_add_calls": 10,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 208,
+        "raw_update_visits": 11
+      },
+      "query_stats": {
+        "visits": 109,
+        "shared_core_calls": 55,
+        "crossing_visits": 31,
+        "sign_prunes": 55,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "balanced_global_scale_n1023": {
+      "parameters": {
+        "factor": 7,
+        "normalized_probability_law_unchanged": true
+      },
+      "update_stats": {
+        "core_allocations": 0,
+        "raw_allocations": 0,
+        "range_add_calls": 0,
+        "range_scale_calls": 0,
+        "global_scales": 1,
+        "primary_update_visits": 0,
+        "raw_update_visits": 0
+      },
+      "query_stats": {
+        "visits": 1,
+        "shared_core_calls": 1,
+        "crossing_visits": 0,
+        "sign_prunes": 1,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "balanced_subtree_scale_n4095": {
+      "parameters": {
+        "scaled_vertex": 1,
+        "factor": 2,
+        "scaled_vertex_count": 2047
+      },
+      "update_stats": {
+        "core_allocations": 33,
+        "raw_allocations": 22,
+        "range_add_calls": 1,
+        "range_scale_calls": 1,
+        "global_scales": 0,
+        "primary_update_visits": 68,
+        "raw_update_visits": 45
+      },
+      "query_stats": {
+        "visits": 45,
+        "shared_core_calls": 23,
+        "crossing_visits": 7,
+        "sign_prunes": 23,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "balanced_deep_light_edit_n4095": {
+      "parameters": {
+        "vertex": 4094,
+        "old_weight": 1,
+        "new_weight": 2
+      },
+      "update_stats": {
+        "core_allocations": 143,
+        "raw_allocations": 13,
+        "range_add_calls": 12,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 298,
+        "raw_update_visits": 13
+      },
+      "query_stats": {
+        "visits": 155,
+        "shared_core_calls": 78,
+        "crossing_visits": 39,
+        "sign_prunes": 78,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "balanced_global_scale_n4095": {
+      "parameters": {
+        "factor": 7,
+        "normalized_probability_law_unchanged": true
+      },
+      "update_stats": {
+        "core_allocations": 0,
+        "raw_allocations": 0,
+        "range_add_calls": 0,
+        "range_scale_calls": 0,
+        "global_scales": 1,
+        "primary_update_visits": 0,
+        "raw_update_visits": 0
+      },
+      "query_stats": {
+        "visits": 1,
+        "shared_core_calls": 1,
+        "crossing_visits": 0,
+        "sign_prunes": 1,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "balanced_subtree_scale_n16383": {
+      "parameters": {
+        "scaled_vertex": 1,
+        "factor": 2,
+        "scaled_vertex_count": 8191
+      },
+      "update_stats": {
+        "core_allocations": 39,
+        "raw_allocations": 26,
+        "range_add_calls": 1,
+        "range_scale_calls": 1,
+        "global_scales": 0,
+        "primary_update_visits": 80,
+        "raw_update_visits": 53
+      },
+      "query_stats": {
+        "visits": 53,
+        "shared_core_calls": 27,
+        "crossing_visits": 7,
+        "sign_prunes": 27,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "balanced_deep_light_edit_n16383": {
+      "parameters": {
+        "vertex": 16382,
+        "old_weight": 1,
+        "new_weight": 2
+      },
+      "update_stats": {
+        "core_allocations": 195,
+        "raw_allocations": 15,
+        "range_add_calls": 14,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 404,
+        "raw_update_visits": 15
+      },
+      "query_stats": {
+        "visits": 209,
+        "shared_core_calls": 105,
+        "crossing_visits": 47,
+        "sign_prunes": 105,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "balanced_global_scale_n16383": {
+      "parameters": {
+        "factor": 7,
+        "normalized_probability_law_unchanged": true
+      },
+      "update_stats": {
+        "core_allocations": 0,
+        "raw_allocations": 0,
+        "range_add_calls": 0,
+        "range_scale_calls": 0,
+        "global_scales": 1,
+        "primary_update_visits": 0,
+        "raw_update_visits": 0
+      },
+      "query_stats": {
+        "visits": 1,
+        "shared_core_calls": 1,
+        "crossing_visits": 0,
+        "sign_prunes": 1,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "balanced_subtree_scale_n65535": {
+      "parameters": {
+        "scaled_vertex": 1,
+        "factor": 2,
+        "scaled_vertex_count": 32767
+      },
+      "update_stats": {
+        "core_allocations": 45,
+        "raw_allocations": 30,
+        "range_add_calls": 1,
+        "range_scale_calls": 1,
+        "global_scales": 0,
+        "primary_update_visits": 92,
+        "raw_update_visits": 61
+      },
+      "query_stats": {
+        "visits": 61,
+        "shared_core_calls": 31,
+        "crossing_visits": 9,
+        "sign_prunes": 31,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "balanced_deep_light_edit_n65535": {
+      "parameters": {
+        "vertex": 65534,
+        "old_weight": 1,
+        "new_weight": 2
+      },
+      "update_stats": {
+        "core_allocations": 255,
+        "raw_allocations": 17,
+        "range_add_calls": 16,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 526,
+        "raw_update_visits": 17
+      },
+      "query_stats": {
+        "visits": 271,
+        "shared_core_calls": 136,
+        "crossing_visits": 57,
+        "sign_prunes": 136,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "balanced_global_scale_n65535": {
+      "parameters": {
+        "factor": 7,
+        "normalized_probability_law_unchanged": true
+      },
+      "update_stats": {
+        "core_allocations": 0,
+        "raw_allocations": 0,
+        "range_add_calls": 0,
+        "range_scale_calls": 0,
+        "global_scales": 1,
+        "primary_update_visits": 0,
+        "raw_update_visits": 0
+      },
+      "query_stats": {
+        "visits": 1,
+        "shared_core_calls": 1,
+        "crossing_visits": 0,
+        "sign_prunes": 1,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "sibling_branches_n16383_k1": {
+      "parameters": {
+        "seed": 20261203,
+        "left_vertices": [
+          14412
+        ],
+        "right_vertices": [],
+        "left_new_weight": 2,
+        "right_new_weight": 3,
+        "combined_history_length": 1
+      },
+      "update_stats": {
+        "core_allocations": 103,
+        "raw_allocations": 15,
+        "range_add_calls": 7,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 213,
+        "raw_update_visits": 15
+      },
+      "query_stats": {
+        "visits": 119,
+        "shared_core_calls": 60,
+        "crossing_visits": 25,
+        "sign_prunes": 60,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "sibling_branches_n16383_k4": {
+      "parameters": {
+        "seed": 20261203,
+        "left_vertices": [
+          14412,
+          10066
+        ],
+        "right_vertices": [
+          10958,
+          15452
+        ],
+        "left_new_weight": 2,
+        "right_new_weight": 3,
+        "combined_history_length": 4
+      },
+      "update_stats": {
+        "core_allocations": 468,
+        "raw_allocations": 60,
+        "range_add_calls": 33,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 969,
+        "raw_update_visits": 60
+      },
+      "query_stats": {
+        "visits": 397,
+        "shared_core_calls": 199,
+        "crossing_visits": 95,
+        "sign_prunes": 199,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "sibling_branches_n16383_k16": {
+      "parameters": {
+        "seed": 20261203,
+        "left_vertices": [
+          14412,
+          10066,
+          8371,
+          12282,
+          16207,
+          14453,
+          11494,
+          15092
+        ],
+        "right_vertices": [
+          10958,
+          15452,
+          11249,
+          8819,
+          10800,
+          12077,
+          15699,
+          8643
+        ],
+        "left_new_weight": 2,
+        "right_new_weight": 3,
+        "combined_history_length": 16
+      },
+      "update_stats": {
+        "core_allocations": 1807,
+        "raw_allocations": 240,
+        "range_add_calls": 128,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 3742,
+        "raw_update_visits": 240
+      },
+      "query_stats": {
+        "visits": 1153,
+        "shared_core_calls": 577,
+        "crossing_visits": 294,
+        "sign_prunes": 577,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "sibling_branches_n16383_k64": {
+      "parameters": {
+        "seed": 20261203,
+        "left_vertices": [
+          14412,
+          10066,
+          8371,
+          12282,
+          16207,
+          14453,
+          11494,
+          15092,
+          11198,
+          15484,
+          11936,
+          11402,
+          10175,
+          10136,
+          15347,
+          9990,
+          8896,
+          9845,
+          10915,
+          12355,
+          8300,
+          13973,
+          15180,
+          12333,
+          14985,
+          16282,
+          15132,
+          14157,
+          11291,
+          12754,
+          9127,
+          11899
+        ],
+        "right_vertices": [
+          10958,
+          15452,
+          11249,
+          8819,
+          10800,
+          12077,
+          15699,
+          8643,
+          13158,
+          9053,
+          15569,
+          15428,
+          12893,
+          12627,
+          9954,
+          12870,
+          11693,
+          15658,
+          8630,
+          8474,
+          12521,
+          12741,
+          9016,
+          15248,
+          12997,
+          11571,
+          12844,
+          9308,
+          9717,
+          8289,
+          12812,
+          9782
+        ],
+        "left_new_weight": 2,
+        "right_new_weight": 3,
+        "combined_history_length": 64
+      },
+      "update_stats": {
+        "core_allocations": 6897,
+        "raw_allocations": 960,
+        "range_add_calls": 488,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 14282,
+        "raw_update_visits": 960
+      },
+      "query_stats": {
+        "visits": 3173,
+        "shared_core_calls": 1587,
+        "crossing_visits": 905,
+        "sign_prunes": 1587,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "sibling_branches_n16383_k256": {
+      "parameters": {
+        "seed": 20261203,
+        "left_vertices": [
+          14412,
+          10066,
+          8371,
+          12282,
+          16207,
+          14453,
+          11494,
+          15092,
+          11198,
+          15484,
+          11936,
+          11402,
+          10175,
+          10136,
+          15347,
+          9990,
+          8896,
+          9845,
+          10915,
+          12355,
+          8300,
+          13973,
+          15180,
+          12333,
+          14985,
+          16282,
+          15132,
+          14157,
+          11291,
+          12754,
+          9127,
+          11899,
+          12952,
+          11916,
+          15073,
+          12368,
+          16382,
+          12237,
+          15112,
+          13993,
+          9159,
+          9332,
+          12543,
+          10694,
+          11891,
+          11336,
+          11177,
+          13164,
+          9661,
+          11531,
+          14539,
+          9748,
+          13113,
+          16370,
+          16114,
+          10329,
+          16126,
+          10570,
+          9684,
+          9454,
+          8717,
+          13895,
+          13455,
+          12980,
+          9852,
+          11263,
+          13372,
+          11546,
+          16357,
+          8702,
+          15540,
+          14267,
+          12270,
+          9476,
+          8522,
+          15541,
+          12051,
+          16228,
+          13666,
+          13794,
+          10452,
+          10904,
+          12088,
+          11269,
+          8682,
+          13906,
+          13292,
+          10199,
+          14993,
+          11268,
+          14387,
+          14553,
+          9640,
+          10688,
+          9553,
+          14941,
+          9060,
+          13045,
+          16048,
+          14804,
+          14691,
+          9979,
+          13409,
+          16302,
+          11257,
+          10109,
+          8674,
+          13221,
+          16093,
+          15627,
+          13960,
+          10780,
+          15445,
+          14237,
+          11063,
+          12599,
+          12438,
+          8598,
+          14636,
+          16017,
+          15934,
+          13675,
+          13318,
+          10967,
+          13828,
+          8445,
+          14951,
+          8809
+        ],
+        "right_vertices": [
+          10958,
+          15452,
+          11249,
+          8819,
+          10800,
+          12077,
+          15699,
+          8643,
+          13158,
+          9053,
+          15569,
+          15428,
+          12893,
+          12627,
+          9954,
+          12870,
+          11693,
+          15658,
+          8630,
+          8474,
+          12521,
+          12741,
+          9016,
+          15248,
+          12997,
+          11571,
+          12844,
+          9308,
+          9717,
+          8289,
+          12812,
+          9782,
+          14280,
+          11292,
+          9546,
+          8692,
+          11044,
+          8263,
+          9876,
+          15591,
+          9010,
+          11907,
+          8610,
+          9991,
+          9068,
+          8398,
+          13153,
+          8752,
+          13795,
+          12148,
+          15245,
+          13961,
+          16230,
+          13265,
+          14850,
+          10491,
+          10876,
+          12027,
+          12896,
+          8624,
+          8198,
+          14187,
+          12749,
+          10671,
+          10796,
+          15210,
+          9167,
+          9072,
+          8224,
+          10607,
+          10723,
+          14858,
+          9526,
+          12391,
+          13687,
+          9456,
+          10474,
+          15911,
+          13975,
+          15861,
+          13181,
+          15470,
+          15684,
+          11620,
+          11427,
+          12794,
+          8891,
+          8401,
+          13628,
+          8625,
+          16137,
+          11364,
+          14874,
+          8600,
+          10743,
+          10092,
+          12646,
+          11127,
+          12606,
+          10115,
+          14719,
+          16160,
+          16181,
+          12600,
+          15902,
+          9429,
+          8323,
+          11576,
+          11119,
+          15023,
+          15653,
+          10052,
+          14233,
+          10352,
+          13550,
+          15624,
+          13680,
+          16237,
+          15130,
+          15940,
+          16113,
+          10205,
+          14139,
+          9652,
+          15308,
+          9377,
+          15922,
+          11686
+        ],
+        "left_new_weight": 2,
+        "right_new_weight": 3,
+        "combined_history_length": 256
+      },
+      "update_stats": {
+        "core_allocations": 27836,
+        "raw_allocations": 3840,
+        "range_add_calls": 1968,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 57640,
+        "raw_update_visits": 3840
+      },
+      "query_stats": {
+        "visits": 7875,
+        "shared_core_calls": 3938,
+        "crossing_visits": 2589,
+        "sign_prunes": 3938,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "path_point_edit_n1023": {
+      "parameters": {
+        "vertex": 1022,
+        "old_weight": 1,
+        "new_weight": 2
+      },
+      "update_stats": {
+        "core_allocations": 0,
+        "raw_allocations": 11,
+        "range_add_calls": 1,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 1,
+        "raw_update_visits": 11
+      },
+      "query_stats": {
+        "visits": 1,
+        "shared_core_calls": 1,
+        "crossing_visits": 1,
+        "sign_prunes": 1,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "path_point_edit_n4095": {
+      "parameters": {
+        "vertex": 4094,
+        "old_weight": 1,
+        "new_weight": 2
+      },
+      "update_stats": {
+        "core_allocations": 0,
+        "raw_allocations": 13,
+        "range_add_calls": 1,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 1,
+        "raw_update_visits": 13
+      },
+      "query_stats": {
+        "visits": 1,
+        "shared_core_calls": 1,
+        "crossing_visits": 1,
+        "sign_prunes": 1,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "path_point_edit_n16383": {
+      "parameters": {
+        "vertex": 16382,
+        "old_weight": 1,
+        "new_weight": 2
+      },
+      "update_stats": {
+        "core_allocations": 0,
+        "raw_allocations": 15,
+        "range_add_calls": 1,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 1,
+        "raw_update_visits": 15
+      },
+      "query_stats": {
+        "visits": 1,
+        "shared_core_calls": 1,
+        "crossing_visits": 1,
+        "sign_prunes": 1,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "star_point_edit_n1023": {
+      "parameters": {
+        "vertex": 1022,
+        "old_weight": 1,
+        "new_weight": 2
+      },
+      "update_stats": {
+        "core_allocations": 19,
+        "raw_allocations": 11,
+        "range_add_calls": 2,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 40,
+        "raw_update_visits": 11
+      },
+      "query_stats": {
+        "visits": 37,
+        "shared_core_calls": 19,
+        "crossing_visits": 3,
+        "sign_prunes": 19,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "star_point_edit_n4095": {
+      "parameters": {
+        "vertex": 4094,
+        "old_weight": 1,
+        "new_weight": 2
+      },
+      "update_stats": {
+        "core_allocations": 23,
+        "raw_allocations": 13,
+        "range_add_calls": 2,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 48,
+        "raw_update_visits": 13
+      },
+      "query_stats": {
+        "visits": 45,
+        "shared_core_calls": 23,
+        "crossing_visits": 3,
+        "sign_prunes": 23,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "star_point_edit_n16383": {
+      "parameters": {
+        "vertex": 16382,
+        "old_weight": 1,
+        "new_weight": 2
+      },
+      "update_stats": {
+        "core_allocations": 27,
+        "raw_allocations": 15,
+        "range_add_calls": 2,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 56,
+        "raw_update_visits": 15
+      },
+      "query_stats": {
+        "visits": 53,
+        "shared_core_calls": 27,
+        "crossing_visits": 3,
+        "sign_prunes": 27,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "comb_point_edit_n1023": {
+      "parameters": {
+        "vertex": 1022,
+        "old_weight": 1,
+        "new_weight": 2
+      },
+      "update_stats": {
+        "core_allocations": 11,
+        "raw_allocations": 11,
+        "range_add_calls": 2,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 24,
+        "raw_update_visits": 11
+      },
+      "query_stats": {
+        "visits": 21,
+        "shared_core_calls": 11,
+        "crossing_visits": 3,
+        "sign_prunes": 11,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "comb_point_edit_n4095": {
+      "parameters": {
+        "vertex": 4094,
+        "old_weight": 1,
+        "new_weight": 2
+      },
+      "update_stats": {
+        "core_allocations": 13,
+        "raw_allocations": 13,
+        "range_add_calls": 2,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 28,
+        "raw_update_visits": 13
+      },
+      "query_stats": {
+        "visits": 25,
+        "shared_core_calls": 13,
+        "crossing_visits": 3,
+        "sign_prunes": 13,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    },
+    "comb_point_edit_n16383": {
+      "parameters": {
+        "vertex": 16382,
+        "old_weight": 1,
+        "new_weight": 2
+      },
+      "update_stats": {
+        "core_allocations": 15,
+        "raw_allocations": 15,
+        "range_add_calls": 2,
+        "range_scale_calls": 0,
+        "global_scales": 0,
+        "primary_update_visits": 32,
+        "raw_update_visits": 15
+      },
+      "query_stats": {
+        "visits": 29,
+        "shared_core_calls": 15,
+        "crossing_visits": 3,
+        "sign_prunes": 15,
+        "zero_shortcuts": 0,
+        "leaf_comparisons": 0
+      },
+      "oracle": "independent adjacency/postorder integer common-denominator scan"
+    }
+  }
+}

@@ -1,0 +1,222 @@
+\section{Implementation and reproducible validation}\label{sec:validation}
+The main integer-valued, unweighted interface is completely implemented.
+The code uses deterministic immutable AVL trees and a payload tree over the
+fixed midpoint decomposition;
+it uses no randomized priorities, probabilistic equality, content hashes,
+or deferred edit logs.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Artifact & Role\\
+\midrule
+\texttt{src/boundary\_avl.py} & Split/join, mask splice, rank/select,
+run reporting, and invariant validators.\\
+\texttt{src/value\_tree.py} & Aligned payload replacement and point access.\\
+\texttt{src/boundarypatch.py} & Reference compilation, prepared literals,
+version API, explicit reference rebuild.\\
+\texttt{tests/} & Exhaustive and randomized comparison with plain arrays
+and explicit boundary sets.\\
+\texttt{experiments/} & Counted edit workloads and plot regeneration.\\
+\texttt{results/} & Exact-check log, operation-count CSV, JSON summaries.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Exact semantic checks.}
+Core tests enumerate all 511 bit vectors of lengths zero through eight, with
+prefix/range counts, selection and run queries. They exhaust all 21,504
+ordered length-five source/target/range splices, and exercise 2,500 branching
+mask copies and 2,200 persistent ordered-set edits.
+
+Full-array tests enumerate all binary references of lengths zero through
+four, every ternary current state, every interval, and paints in $\{0,1,2\}$,
+as well as every interval restoration. A separate 6,000-edit randomized
+test chooses arbitrary retained parents and copy donors, then rechecks every
+retained result. Cases include absent literals with equal masks but different
+payloads, empty/full intervals, rejected cross-reference copies, and explicit
+reference rebuilds. The oracles use plain arrays and explicit sets rather
+than reproducing the proposed augmentation formulas.
+
+\paragraph{Measured structural work.}
+Alternating references of lengths $2^8,2^9,\ldots,2^{18}$ are tested on five
+workloads per size. The counters record AVL-node visits/allocations and
+payload mixed-node visits/allocations. They are frozen immediately after the
+edit, before an independent dense-array correctness check.
+
+Compilation, literal preparation, output enumeration, and reclamation are
+excluded from edit counts. Constant-size version/token/mask handles and all
+Python interpreter operations are not counted as tree nodes. The experiment
+provides structural evidence for the proved bounds; it is neither an
+elapsed-time speedup measurement nor a benchmark of Durable7.
+
+At $n=262{,}144$, the reference pool contains $524{,}286$ boundaries in total.
+A prepared whole paint with zero shares a $262{,}143$-boundary mask with
+$131{,}072$ dirty runs, creating no AVL or mixed payload nodes.
+Table~\ref{tab:experiment} gives the largest cases. All 55 measured edit
+results agree with explicit-array oracles.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Workload at $n=262{,}144$ & Dirty runs & New AVL & New Mixed\\
+\midrule
+Whole paint zero & 131,072 & 0 & 0\\
+Paint $[52{,}429,209{,}712)$ zero & 78,642 & 72 & 31\\
+Copy zero source into one target on that interval & 131,071 & 117 & 31\\
+Restore that interval after whole paint zero & 52,430 & 57 & 31\\
+Whole paint absent value two & 1 & 0 & 0\\
+\bottomrule
+\end{tabularx}
+\caption{Actual tree allocations, excluding constant-size handles. The proper
+interval has length $157{,}283$. Static templates and reusable literals are
+prepared before measurement. No outside implementation was measured.}
+\label{tab:experiment}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../figures/scaling.pdf}
+\caption{Recorded structural counts. Compilation and output scans are outside
+edit counts. Dense templates are prepared before whole paints. The plots show
+work and sharing, not elapsed-time performance ratios.}
+\end{figure}
+
+\paragraph{Evidence and scope.}
+Proofs establish the asymptotic claims; finite tests check the delivered code
+and edge cases. The artifact is not a Lean/Rocq formalization, a production
+memory study, or a nine-language Durable7 port. Weighted queries and general
+predicate families are mathematical extensions with explicitly separate
+implementation status.
+
+\section{Applications, integration, and limits}
+The intended client has fixed coordinate correspondence and a meaningful
+reference epoch. A review interface can retain an approved configuration
+while users exchange candidate regions; a simulation can retain a calibrated
+state while generating alternative categorical fields. A raster editor can
+use one instance per row or flatten positions when its edits are contiguous.
+A two-dimensional rectangle usually requires multiple intervals; no
+constant-cost arbitrary rectangle claim follows.
+
+A plausible Durable7 integration is a separate fixed-reference bulk-delta
+collection with an opaque prepared-paint handle. It can reuse persistent
+join infrastructure while keeping the payload and mismatch roots inseparable.
+The public copy method should check baseline identity. This package is a
+standalone prototype, not a completed repository integration or port audit.
+
+The following restrictions are part of the result:
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item \textbf{Immutable reference.}
+Adopting the current values as a new reference invalidates the template pool.
+The prototype materializes and recompiles. Accepting an arbitrary hunk into
+the reference is not as cheap as reverting a hunk to it.
+\item \textbf{Aligned copying.}
+For $B=(a,b)$, a clean source value $a$ at coordinate zero becomes dirty at
+coordinate one. Translating its dirty bit would give an incorrect answer.
+\item \textbf{Limited update algebra.}
+General affine actions, coordinate insertion/deletion, reversal, arbitrary
+relabeling of current values, and general three-way merge are not supplied.
+\item \textbf{Reference-relative queries.}
+The two individual dirty masks do not give a sublinear exact comparison of
+arbitrary current versions. Equal masks are not payload-equality certificates.
+\item \textbf{Word space.}
+Pointer-rich AVL nodes have substantial constants. More compact run-compressed
+bitvectors can use less space for one version.
+\item \textbf{Explicit output.}
+Large run output costs large time, and returning $k$ changed values still
+requires $\Omega(k)$ work. Cheap edits return shared representations and
+cached summaries.
+\end{enumerate}
+
+\section{Further research questions}
+\begin{enumerate}[leftmargin=*,itemsep=4pt]
+\item \textbf{Reference changes.}
+Can nearby reference epochs share their template pools while preserving cheap
+edits and output-optimal reporting? Updating the relational templates is the
+essential difficulty.
+\item \textbf{Richer action families.}
+Which useful predicate families have
+$\sum_c|F(p^c)|$ near-linear in the reference size? Equality's two-per-edge
+accounting suggests looking for sparse signatures of adjacent value pairs.
+\item \textbf{Compressed references.}
+The pool contains exactly $2(q-1)$ boundaries for a nonempty reference with $q$ value
+runs. An RLE reference and interval payload tree could avoid the explicit
+$n$-position reference used here.
+\item \textbf{Packed implementations.}
+Can a B-tree or succinct boundary encoding retain persistent subtree
+transplantation and one-descent selection with better memory locality?
+History sharing must be included in the accounting.
+\item \textbf{Unaligned copies.}
+What baseline-pair index lets translated ranges acquire their new exact
+dirty masks efficiently? Endpoint repair alone cannot handle changed
+correspondence.
+\item \textbf{Verification and ports.}
+The small mask algebra is a reasonable Lean/Rocq target. A verified splice
+lemma, verified join backend, and joint payload/mask invariant would
+separate logical correctness from runtime memory management.
+\end{enumerate}
+
+\appendix
+\section{Executable example and reproduction}
+Python 3.10 or newer and its standard library suffice for the structure,
+tests, and count experiment. Plot regeneration additionally uses Matplotlib.
+TeX Live builds the paper; the PDF and plots are already included.
+The example is shipped as \texttt{example.py}, which sets the source path.
+
+\begin{lstlisting}[language=Python]
+from boundarypatch import Baseline
+
+base = Baseline.build([0, 1, 0, 1, 0, 1], alphabet_size=2)
+v0 = base.initial()
+zero = base.paint_token(0)
+v1 = v0.paint_with(0, 6, zero)
+assert list(v1.dirty_runs()) == [(1, 2), (3, 4), (5, 6)]
+assert v1.dirty_count == 3
+
+v2 = v1.restore(2, 5)
+assert list(v2.dirty_runs()) == [(1, 2), (5, 6)]
+v3 = v2.copy_from(v0, 0, 3)
+assert list(v3.dirty_runs()) == [(5, 6)]
+assert v0.materialize() == [0, 1, 0, 1, 0, 1]
+\end{lstlisting}
+
+Run from the archive root:
+\begin{lstlisting}
+python3 reproduce.py
+python3 experiments/plot_scaling.py
+cd paper
+pdflatex -interaction=nonstopmode -halt-on-error -jobname=BoundaryPatch paper.tex
+pdflatex -interaction=nonstopmode -halt-on-error -jobname=BoundaryPatch paper.tex
+\end{lstlisting}
+Alternatively, run \texttt{tectonic paper.tex} from the paper directory.
+The delivered PDF was compiled with Tectonic using cached TeX resources.
+
+\clearpage
+\section{Mask replacement pseudocode}
+Here \texttt{split(T,x)} returns keys below $x$, whether $x$ is present,
+and keys above $x$. \texttt{concat} requires separated ordered ranges.
+\begin{lstlisting}
+splice(target, source, l, u):
+    require equal lengths and 0 <= l <= u <= n
+    if l == u: return target
+    if l == 0 and u == n: return source
+
+    left_flip  = l > 0 and bit(target,l-1) != bit(source,l)
+    right_flip = u < n and bit(source,u-1) != bit(target,u)
+    first = source.first if l == 0 else target.first
+
+    L, _, tail = split(target.tree, l)
+    _, _, R    = split(tail, u)
+    _, _, tail = split(source.tree, l)
+    M, _, _    = split(tail, u)
+
+    X = join(L,l,M) if left_flip else concat(L,M)
+    X = join(X,u,R) if right_flip else concat(X,R)
+    return Mask(n, first, X)
+\end{lstlisting}
+The source slice excludes both seams. Their new membership is computed from
+the two bits actually adjacent after replacement; old seam boundaries are
+not retained blindly.
+

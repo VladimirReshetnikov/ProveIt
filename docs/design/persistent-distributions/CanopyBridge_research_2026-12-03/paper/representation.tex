@@ -1,0 +1,307 @@
+\section{Immutable cores and affine handles}\label{sec:representation}
+
+The primary array is represented by a fixed balanced binary segment
+tree. A \emph{core} $C$ has a fixed interval $I$ and stores:
+\begin{itemize}
+\item pointers to its two child handles, or its singleton value;
+\item its edge-length sum $E_C=\sum_{i\in I}e_i$ and intrinsic
+ weighted sum $S_C=\sum_{i\in I}e_i s_i^C$;
+\item the first and last intrinsic values $s_{\min I}^C,s_{\max I}^C$;
+\item whether $I$ is contained in a single heavy chain.
+\end{itemize}
+Chain purity is determined from the two endpoint chain identifiers,
+because each chain occupies a consecutive interval.
+
+A handle is a triple
+\[
+ H=(C,a,b),\qquad a\geq0,
+\]
+representing the coordinate vector $as^C+b\mathbf1$.
+A full-cover action $z\mapsto uz+t$ changes only the handle:
+\begin{equation}\label{eq:compose}
+ (C,a,b)\longmapsto(C,ua,ub+t).
+\end{equation}
+It retains the exact core identity, even when $u=0$.
+No division by a tag is ever needed.
+
+To expose children, compose the parent affine action with each stored
+child handle. A partial update recursively changes the appropriate
+children and makes a fresh parent core with identity handle.
+Its weighted sum and endpoint fields are computed in constant time.
+For a handle $H=(C,a,b)$,
+\begin{align}
+ S(H)&=aS_C+bE_C,\label{eq:handlefields}\\
+ \operatorname{first}(H)&=a s_{\min I}^C+b,\qquad
+ \operatorname{last}(H)=a s_{\max I}^C+b.\notag
+\end{align}
+The constructor never rewrites an existing core. Pointer identity
+therefore supplies an exact sharing certificate; no hash collision or
+probabilistic equality issue arises.
+
+\subsection{The two crucial invariants}
+
+\begin{lemma}[No offset across chains]\label{lem:nobias}
+Every effective handle on an interval spanning more than one heavy
+chain has affine offset zero. This remains true after composing all
+ancestor tags.
+\end{lemma}
+\begin{proof}
+Initially every offset is zero. A nonzero offset is introduced only
+by an interval addition. Such an interval lies inside one chain by
+\eqref{eq:localbias}, so it cannot fully cover a mixed-chain segment.
+A new parent core has the identity handle and offset zero. Finally,
+an ancestor interval of a mixed-chain interval is also mixed, so
+no nonzero offset can arrive through an ancestor tag. Multiplication
+and composition preserve the claim.
+\end{proof}
+
+\begin{lemma}[Nonnegativity and conditional monotonicity]\label{lem:monotone}
+Every intrinsic core vector is nonnegative. A chain-pure core exposed
+in a finished valid version with a positive effective multiplier has
+a nonincreasing intrinsic vector. A core with multiplier zero need
+not have a monotone intrinsic vector.
+\end{lemma}
+\begin{proof}
+All initial coordinates are nonnegative. In a point assignment, each
+affected primary coordinate moves once from its old nonnegative mass
+to its new nonnegative mass. In a subtree scaling, the descendant
+interval and proper-ancestor intervals are disjoint. Each coordinate
+is either unchanged or has already taken its final nonnegative value.
+Thus intermediate arrays, and the intrinsic vectors in newly assembled
+cores, remain nonnegative.
+
+For monotonicity, consider an effective handle $(C,a,b)$ in a finished
+version with $a>0$. Its logical values are subtree masses on one
+ancestor chain, hence nonincreasing. A positive affine map reflects
+order, so the intrinsic values of $C$ are nonincreasing as well.
+If $a=0$, the logical vector is constant and says nothing about the
+intrinsic order.
+\end{proof}
+
+The last qualification is essential. During a compound subtree update,
+descendants may be scaled before their ancestors receive their
+corrections. A temporary core can violate the chain order even though
+every coordinate is nonnegative. We do not assume monotonicity of
+every stored core. Zero scaling can hide such a core; later affine
+actions cannot restore a dependence already multiplied by zero.
+A partial edit instead builds new cores.
+
+\section{Exact comparison}\label{sec:query}
+
+For normalized inputs, apply the factors $1/A$ and $1/B$ to their
+primary root handles as temporary query views. The comparison
+recursively visits aligned intervals.
+
+If the two cores differ, descend to both pairs of children; at a leaf,
+return the edge length times the absolute difference. If the cores
+agree, write the two effective handles as $(C,a,b)$ and $(C,a',b')$.
+Their difference is
+\begin{equation}\label{eq:residual}
+ d_i=\alpha s_i^C+\beta,\qquad
+ \alpha=a-a',\quad\beta=b-b'.
+\end{equation}
+There are three cases.
+
+\paragraph{Constant residual.}
+If $\alpha=0$, return $|\beta|E_C$ in constant time.
+In particular, two zero multipliers require no monotonicity assumption.
+
+\paragraph{Several heavy chains.}
+If $C$ is mixed-chain, Lemma~\ref{lem:nobias} gives $\beta=0$.
+By nonnegativity, return $|\alpha|S_C$ in constant time.
+There is no need to split the interval at all heavy-chain boundaries.
+
+\paragraph{One heavy chain.}
+If $C$ is chain-pure and $\alpha\ne0$, at least one of $a,a'$ is
+positive. Lemma~\ref{lem:monotone} certifies that the intrinsic vector
+is monotone. The residual is monotone too, possibly in the reverse
+direction. Its endpoint signs determine whether the whole interval
+has one weak sign. If so, return
+\begin{equation}\label{eq:onesign}
+ \left|\alpha S_C+\beta E_C\right|.
+\end{equation}
+If the endpoint signs are strictly opposite, recursively expose the
+children and use the same rule. There can be only one strict
+sign-transition location. At each level, at most one child continues
+to cross zero; the other is integrated immediately.
+Zero plateaus do not cause two crossing descendants.
+
+\begin{lemma}[Integration of one shared block]\label{lem:integrate}
+A shared chain-pure interval containing $m$ positions is evaluated in
+$\OO(1)$ time if its residual has one weak sign, and in
+$\OO(1+\log m)$ time otherwise. The result is its exact contribution
+to \eqref{eq:treew1}.
+\end{lemma}
+\begin{proof}
+The one-sign formula follows by linearity of the weighted sum.
+For a crossing interval, monotonicity permits only one continuing
+crossing child at each of $\OO(\log m)$ levels. Each other child
+contributes one cached sum. The disjoint children partition the
+original weighted sum, establishing correctness.
+
+If a child handle stored in $C$ is $(C',u,t)$, the residual passed to
+that child is $(\alpha u)s^{C'}+(\alpha t+\beta)\mathbf1$.
+If its new slope is nonzero, then $u>0$ and the corresponding input
+version still gives a positive effective multiplier; the same
+monotonicity justification applies recursively. If its slope is zero,
+it is handled as a constant.
+\end{proof}
+
+\begin{lstlisting}
+compare(H, K):                         # same fixed interval
+    if H.core is K.core:
+        alpha = H.a - K.a
+        beta  = H.b - K.b
+        if alpha == 0:
+            return abs(beta) * H.core.edge_sum
+        if not H.core.chain_pure:
+            assert beta == 0
+            return abs(alpha) * H.core.weighted_sum
+        return integrate_one_crossing(H.core, alpha, beta)
+    if singleton(H):
+        return edge_length(H) * abs(value(H) - value(K))
+    H0,H1 = expose_children(H)
+    K0,K1 = expose_children(K)
+    return compare(H0,K0) + compare(H1,K1)
+\end{lstlisting}
+
+The implementation adds two safe shortcuts: a zero logical block is
+compared using the other block's weighted sum; and two distinct
+chain-pure cores with separated logical value ranges have a known
+difference sign. These can only reduce the work. The implementation
+does \emph{not} infer a uniform sign merely from the two endpoint
+differences of unrelated monotone sequences: their difference need
+not be monotone.
+
+\begin{theorem}[Query correctness]\label{thm:correct}
+The comparison algorithm returns the exact normalized Wasserstein-1
+distance. For equal-total raw measures, omitting the normalizing
+scalars returns their exact unnormalized transport cost.
+\end{theorem}
+\begin{proof}
+Induct over the segment tree. Different-core recursion partitions the
+desired sum into its two disjoint child contributions. The three
+shared-core cases evaluate precisely the absolute weighted residual
+by Lemmas~\ref{lem:nobias}--\ref{lem:integrate}. Singleton evaluation
+is direct. The root result is \eqref{eq:treew1}, which equals transport
+by Lemma~\ref{lem:transport}. Normalization is
+\eqref{eq:normalized}.
+\end{proof}
+
+\section{Why the comparison is sensitive to edits}\label{sec:complexity}
+
+A naive estimate charges a logarithmic crossing search to every shared
+frontier block. That loses an unnecessary logarithm. We prove instead
+that only $\OO(r)$ disjoint terminal blocks can actually cross zero.
+The common ancestor below is an analysis witness; the algorithm never
+searches for it or reads a version-history graph.
+
+\subsection{The shared-core frontier}
+
+\begin{lemma}[Interval-boundary frontier]\label{lem:frontier}
+Let two versions arise from the same primary tree by a total of $r>0$
+affine interval actions, with any number of whole-tree scalar actions.
+Their synchronized comparison has $\OO(\gfun(n,r))$ different-core
+visits and terminal shared blocks, before expanding a shared block
+for a sign crossing.
+\end{lemma}
+\begin{proof}
+A fixed segment interval gets a fresh core only when an update is
+partial on that interval. Such an interval contains a strict internal
+endpoint of the update range. When an action covers it completely,
+only its handle changes; when it misses, nothing changes.
+Exposing an ancestor tag also preserves its core.
+
+There are at most $2r$ distinct update endpoints. If a segment interval
+contains none, both branches retain the core of the chosen common
+ancestor at that interval. Different cores occur only in the union
+of the root-to-endpoint search paths. At depth $j$, the number of
+relevant intervals is $\OO(\min\{2^j,r\})$. Summing until depth
+$\OO(\log(n+1))$ yields $\OO(1+r\log(1+n/r))$ when $r<n$,
+and $\OO(n)$ otherwise. The number of terminal children is at most
+a constant times the number of visited internal nodes, plus one.
+\end{proof}
+
+\subsection{Only a few terminal blocks cross zero}
+
+Fix a common ancestor $Z$. Partition the preorder coordinate line at
+every endpoint of the $r$ primitive actions on the two branches.
+These are at most $2r+1$ \emph{analysis cells}; no such partition is
+constructed by the implementation.
+
+\begin{lemma}[Affine residual on an analysis cell]\label{lem:cells}
+On a cell $J$, the two final normalized primary arrays have a
+difference of the form
+\begin{equation}\label{eq:cellresidual}
+ D_i=\gamma_J s_i^Z+\delta_J.
+\end{equation}
+If $\delta_J\ne0$, then $J$ is contained in one heavy chain.
+Within any one cell the residual has at most one strict sign transition,
+where zero coordinates are ignored.
+\end{lemma}
+\begin{proof}
+Every primitive interval covers the entire cell or misses it.
+Composition of its affine actions yields \eqref{eq:cellresidual}.
+Whole-tree scaling and final normalization merely rescale these
+coefficients. If no additive primitive covers $J$, both branches act
+there by multiplication only, so $\delta_J=0$ and the residual has
+uniform weak sign, since $s^Z\geq0$.
+
+If $\delta_J\ne0$, at least one nonzero addition covers the cell.
+That additive interval is chain-pure, and the cell lies entirely
+inside it. The ancestor's subtree masses are monotone there, so
+\eqref{eq:cellresidual} is monotone and changes strict sign at most
+once. The same monotone conclusion applies when an addition covers
+the cell but its final offsets cancel.
+\end{proof}
+
+\begin{lemma}[Crossing-block count]\label{lem:crosscount}
+Among the disjoint shared terminal blocks of
+Lemma~\ref{lem:frontier}, at most $\OO(r)$ contain both a strictly
+positive and a strictly negative residual coordinate.
+\end{lemma}
+\begin{proof}
+There are only $\OO(r)$ analysis-cell boundaries. Disjoint terminal
+blocks that straddle a boundary can be charged to distinct boundaries
+in their interiors, so there are $\OO(r)$ of them.
+Every other terminal block lies inside one analysis cell.
+Lemma~\ref{lem:cells} implies that at most one disjoint block in any
+such cell can contain both signs. There are $\OO(r)$ cells.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, comparison bounds]
+Suppose $0<r<n$. Let the crossing terminal blocks have lengths
+$m_1,\ldots,m_t$, where $t=\OO(r)$. They are disjoint, so
+$\sum_jm_j\leq n$. For $t>0$, concavity gives
+\begin{equation}\label{eq:jensen}
+ \sum_{j=1}^{t}\log(1+m_j)
+ \leq t\log(1+n/t)
+ =\OO\bigl(1+r\log(1+n/r)\bigr).
+\end{equation}
+If $t=0$ there is no extra crossing work. Together with
+Lemmas~\ref{lem:frontier} and \ref{lem:integrate}, this proves the bound.
+For $r\geq n$, all comparison and integration subtrees are disjoint
+parts of one segment tree, up to constant overlap at terminal roots,
+so the total work is $\OO(n)=\OO(\gfun(n,r))$.
+
+If $r=0$, both inputs differ from the same version only by whole-tree
+scalings. Their normalized root handles agree algebraically, and the
+constant-residual case returns zero in constant time. With no scaling
+at all this includes comparison of a version with itself.
+For equal-total raw inputs the same conclusion holds, including
+zero measures.
+
+The public-edit bound follows from Lemma~\ref{lem:updates} and the
+monotonicity of $\gfun$ in its second argument. A recursive query
+stack follows a segment-tree path of length $\OO(L)$; when a terminal
+block is integrated, the total of outer and inner depths is still
+$\OO(L)$. Every constructed query handle is temporary, and no
+persistent core is allocated.
+\end{proof}
+
+The bound uses a historical edit witness, not a lower bound on
+semantic differences. Restoring a value does not force independently
+rebuilt cores to become identical. Conversely, repeated edits at
+the same boundaries may be much cheaper than their edit count
+suggests. Exact raw identity is sufficient; canonicalization is
+unnecessary.

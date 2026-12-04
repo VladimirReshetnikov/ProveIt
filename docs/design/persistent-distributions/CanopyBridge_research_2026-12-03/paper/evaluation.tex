@@ -1,0 +1,264 @@
+\section{A dense change with a small comparison}\label{sec:example}
+
+Consider the weighted tree in Figure~\ref{fig:example}.
+Initially the four leaves each have raw weight 1 and all other vertices
+have weight zero. Scale the left category's entire subtree by 2.
+The old leaf probabilities are all $1/4$; the new ones are
+$1/3,1/3,1/6,1/6$. Thus every supported probability changes.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+ every node/.style={font=\small},
+ vertex/.style={circle,draw=ink,fill=white,minimum size=7mm,inner sep=1pt},
+ leaf/.style={circle,draw=teal,fill=pale,minimum size=7mm,inner sep=1pt}]
+ \node[vertex] (r) at (0,2.7) {$\rho$};
+ \node[vertex] (a) at (-2,1.3) {$a$};
+ \node[vertex] (b) at (2,1.3) {$b$};
+ \node[leaf] (a1) at (-3,0) {$a_1$};
+ \node[leaf] (a2) at (-1,0) {$a_2$};
+ \node[leaf] (b1) at (1,0) {$b_1$};
+ \node[leaf] (b2) at (3,0) {$b_2$};
+ \draw[thick,ink] (r)--node[above left] {$2$} (a);
+ \draw[thick,ink] (r)--node[above right] {$3$} (b);
+ \draw[thick,ink] (a)--node[left] {$1$} (a1);
+ \draw[thick,ink] (a)--node[right] {$1$} (a2);
+ \draw[thick,ink] (b)--node[left] {$1$} (b1);
+ \draw[thick,ink] (b)--node[right] {$1$} (b2);
+ \node[teal,below=3mm of a1] {$1/4\to1/3$};
+ \node[teal,below=3mm of a2] {$1/4\to1/3$};
+ \node[copper,below=3mm of b1] {$1/4\to1/6$};
+ \node[copper,below=3mm of b2] {$1/4\to1/6$};
+\end{tikzpicture}
+\caption{One subtree scaling changes all four leaf probabilities.
+Edge labels are lengths. Shared affine blocks summarize the exact
+transport.}\label{fig:example}
+\end{figure}
+
+Each category cut has absolute imbalance $1/6$, and each leaf cut has
+absolute imbalance $1/12$. Therefore
+\[
+ \W(P,Q)=2\cdot\frac16+3\cdot\frac16+4\cdot\frac1{12}
+ =\frac76.
+\]
+The implementation reproduces this fraction exactly.
+
+The same phenomenon persists for arbitrarily large trees.
+Start with positive masses and multiply one proper subtree by a
+factor other than 1. Normalization changes every local probability
+inside and outside that subtree. On a balanced tree, an edit in one
+top-level subtree nevertheless uses only a constant number of primary
+interval actions. Its comparison costs $\OO(\log n)$.
+A worst-position point edit may use $\Theta(\log n)$ heavy-chain
+intervals, giving the general $\OO(\log^2 n)$ guarantee.
+
+The standard full formula evaluates $n-1$ edge contributions, which is
+$\Theta(n)$ work. CanopyBridge gives a strict asymptotic improvement
+over that evaluation method for these workloads while supporting
+persistent updates. This is not a universal $\Omega(n)$ lower bound:
+approximate sketches, precomputed pair tables, maintained-pair
+methods, and specialized inputs may have other tradeoffs.
+
+\section{Additional operations and applications}\label{sec:apps}
+
+\subsection{Exact normalized weighted UniFrac}
+
+The primary root already stores
+\begin{equation}\label{eq:rootmoment}
+ R_w=\sum_{v\ne\rho}\ell_vM_w(v)
+ =\sum_u w_u\,d_T(\rho,u).
+\end{equation}
+The branch-sum normalization of weighted UniFrac used, for example,
+in \cite{dart}, is available with the same query bound:
+\begin{equation}\label{eq:unifrac}
+ U(P,Q)=
+ \frac{\W(P,Q)}
+ {\sum_{v\ne\rho}\ell_v(P(\Sub(v))+Q(\Sub(v)))}
+ =\frac{\W(P,Q)}{R_x/A+R_y/B}.
+\end{equation}
+The denominator takes constant time. The implementation returns zero
+when it vanishes, since both laws then have zero transport cost on
+the positive-length part of the tree. This explicitly specifies the
+normalization: different conventions for weighted UniFrac should
+not be silently identified. Allowing internal-vertex mass gives the
+corresponding generalized tree-measure formula.
+
+\subsection{Hierarchical scenario analysis}
+
+For a taxonomy or category tree, subtree multiplication models changing
+the relative importance of one category while preserving its internal
+proportions. A point assignment models a new count or correction.
+Forking permits alternate assumptions to be compared afterward.
+The history-sensitive query is useful when many scenarios remain close
+in their construction history.
+
+For a reference phylogeny, the same operations express changes to
+abundance weights or category-wide reweighting. The computed quantity
+is an exact distance between the supplied measures; sampling
+uncertainty and biological significance require separate analyses.
+
+For resource or traffic distributions on a fixed tree network,
+unnormalized equal-total queries give exact transport work, while
+edge-flow queries identify movement through a chosen link.
+Normalizing unequal totals compares relative composition; it does
+not solve an unbalanced physical transport problem.
+
+\subsection{A fixed family of trees}
+
+If a tree-sliced application uses $s$ fixed weighted trees on the same
+support \cite{le}, maintain one CanopyBridge index for each tree.
+Point updates cost the sum of the $s$ update costs, and the exact
+average of the $s$ tree distances costs the sum of their comparison
+costs. A subtree action is efficient when the changed set is a small
+union of subtrees in each tree; a subtree in one tree need not have
+that property in another. Any approximation of a non-tree ground
+metric comes from the chosen tree family, not from CanopyBridge's
+evaluation of each fixed-tree distance.
+
+\section{Implementation and reproducible validation}\label{sec:validation}
+
+The reference implementation uses Python's standard library and
+\code{fractions.Fraction}. It accepts integers and fractions, rejects
+floating-point input, and uses frozen records for both primary and
+auxiliary trees. Heavy-light preprocessing is iterative, so a deep
+path does not consume a Python recursion frame per original vertex.
+Segment-tree recursion has logarithmic depth.
+
+Its main use is:
+\begin{lstlisting}[language=Python]
+from fractions import Fraction
+from canopybridge import CanopyBridge, TreeGeometry
+
+g = TreeGeometry([-1, 0, 0, 1, 1, 2, 2],
+                 [0, 2, 3, 1, 1, 1, 1])
+index = CanopyBridge(g)
+base = index.build([0, 0, 0, 1, 1, 1, 1])
+scenario = base.scale_subtree(1, 2)
+assert index.distance(base, scenario) == Fraction(7, 6)
+alternative = base.set_weight(6, 4)  # branch from old base
+answer = index.distance(scenario, alternative)
+\end{lstlisting}
+
+\subsection{Checks with independent oracles}
+
+Dense local-weight arrays are updated independently, and subtree
+totals are recomputed directly. Random histories branch from arbitrary
+old versions, rather than only from the latest snapshot.
+Small integer-mass examples are checked against a subset dynamic
+program that finds the minimum assignment of individual mass units.
+This optimizer computes pairwise tree path distances and does not
+use the subtree-flow formula. A third check constructs the explicit
+Lipschitz potential \eqref{eq:potential} and verifies exact primal--dual
+equality.
+
+Adversarial cases include zeroing and repopulating subtrees,
+repeated branches from an old root, deep chains, stars, mixed-chain
+blocks, non-root vertex numbering, independently rebuilt equal
+distributions, zero edge lengths, and invalid mass semantics.
+The delivered validation runner records the test result and source
+hashes. The main test groups are summarized below.
+
+\input{validation_table.tex}
+
+These executable checks support the implementation; they are not a
+formal verification of the proofs. The correctness audit documents
+the conditional-monotonicity issue and the need to compose effective
+ancestor tags before comparing handles.
+
+\subsection{Structural scaling experiment}
+
+Wall-clock measurements of an exact-rational Python prototype would
+mix arithmetic bit lengths, allocation overhead, and interpreter
+constants. We report reproducible structural counts: paired comparison
+visits plus visits inside a shared-core integral. These are not CPU
+speedup measurements. Every experiment also checks the exact answer
+against an independently computed dense postorder oracle.
+
+Table~\ref{tab:experiment} gives two one-edit workloads on complete
+binary trees. All local vertex weights and all non-root edge lengths
+are 1. A category edit scales the subtree rooted at vertex 1 by 2.
+A leaf edit changes the rightmost leaf's local weight from 1 to 2.
+Every normalized local probability changes in both workloads.
+
+\input{experiment_table.tex}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../figures/structural_scaling.pdf}
+\caption{Reproducible structural visits compared with the edge terms
+in a dense exact scan. These are implementation operation counts,
+not timing measurements or a fitted proof of asymptotic bounds.}
+\label{fig:scaling}
+\end{figure}
+
+At $n=65{,}535$, the subtree-scale query makes 70 counted visits and
+the deep-leaf query makes 328. A full exact scan has 65,534 edge terms.
+The corresponding updates allocate 75 and 272 cores across the two
+indexes. Whole-version scaling allocates no cores and its normalized
+comparison uses one visit. These counts show why dense probability
+changes do not force a dense comparison in this representation.
+
+Additional records in \code{results/scaling.csv} vary the total number
+of edits on two sibling branches, compare path/star/comb geometries,
+and verify constant-work equality after whole-version scaling.
+The script records seeds, update definitions, exact answers, source
+hashes, and environment. The theorem establishes the asymptotics;
+the experiments check that the implementation uses the intended
+shared structure.
+
+\section{Limits and further questions}\label{sec:limits}
+
+\paragraph{Fixed geometry.}
+Vertex set, topology, root, and edge lengths are fixed after
+preprocessing. Inserting or cutting edges, changing the taxonomy,
+or transporting between different trees is outside the theorem.
+Zero-weight vertices can be activated, so fixed support does not
+require every category to be initially populated.
+
+\paragraph{Full persistence without a general confluent update.}
+Any old version may be edited and any two versions may be queried.
+Grafting primary subtrees from unrelated versions need not preserve
+the relation between local weights and ancestor masses, nor the
+shared-ancestor proof. No constant-time merge is supplied.
+
+\paragraph{History and representation matter.}
+The parameter counts edits from a common ancestor, not Hamming
+distance between normalized probability arrays. Two equal arrays
+rebuilt independently can require linear comparison. There is no
+content canonicalization or table of all previously seen arrays.
+Wholesale positive scaling of the same version, however, is
+certified equal after normalization in constant time.
+
+\paragraph{Exact arithmetic has a cost.}
+If all intermediates have at most $B$ bits, multiply the scalar
+operation count by appropriate $B$-bit arithmetic costs; fraction
+reduction and division must also be charged. Exact fractions make
+equality and sign decisions trustworthy. A floating-point production
+port needs an explicit rounding policy near zero and cannot inherit
+exactness merely by changing the numeric type.
+
+\paragraph{Approximation and dense independent workloads.}
+When distributions are independently constructed or changes are
+widespread, this representation may fall back to linear work.
+Approximate sketches remain attractive when controlled error is
+acceptable. Storing all pairwise answers is a different
+space--update tradeoff.
+
+\paragraph{Novelty and implementation maturity.}
+The artifact is a research proposal with self-contained proofs and a
+tested reference, not a production implementation in Durable7's nine
+language ports. Priority is subject to a broader literature review.
+Further questions include tighter update bounds, batch updates to
+many related versions, and maintaining comparable guarantees when
+geometry changes. These are not claimed as solved here.
+
+\section{Conclusion}
+
+CanopyBridge adds an exact geometric comparison operation to persistent
+hierarchical distributions. Its main mechanism constrains where affine
+offsets occur: additions remain inside monotone heavy chains, while
+blocks spanning chains retain pure scaling. This lets structural
+sharing survive normalization and bulk subtree reweighting.
+Counting the few genuine sign-crossing blocks gives
+$\OO(1+r\log(1+n/r))$ exact comparisons without replaying a history
+or reading every category.

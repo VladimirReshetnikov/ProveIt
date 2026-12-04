@@ -1,0 +1,357 @@
+\section{A Boolean mask represented by its boundaries}
+For $n>0$, a mask $d$ is determined by its initial bit $b=d_0$ and flip set
+\[
+ F(d)=\{i:1\le i<n,\ d_{i-1}\xor d_i=1\}.
+\]
+Its reconstruction rule is
+\begin{equation}\label{eq:reconstruct}
+ d_i=b\xor\bigl(|F(d)\cap[1,i]|\bmod2\bigr).
+\end{equation}
+The empty array has initial bit zero and no boundaries. A mask is represented
+by $(n,b,T)$, where $T$ is an immutable AVL search tree of flip coordinates.
+Each node stores height, size, minimum, maximum, and the alternating sum
+introduced below. Minimum and maximum permit constant-time range guards;
+they are not essential to the theorem.
+
+This is an endpoint form of run encoding. Uniform masks require no tree nodes.
+A mask with many boundaries can nevertheless be cheap to acquire when its
+tree already exists in a template or another version. Compression within
+one mask and sharing across masks provide separate savings.
+
+\begin{lemma}[Boundary count versus dirty runs]\label{lem:runs}
+For $n>0$, let $k=|F(d)|$, and let $e=b\xor(k\bmod2)$ be the last bit.
+If $r$ is the number of maximal nonempty one-runs, then
+\[
+ 2r=k+b+e.
+\]
+Consequently $2r-2\le k\le2r$.
+\end{lemma}
+\begin{proof}
+Every one-run has two ends. Each interior end is a flip. A run touching
+the left boundary contributes $b$ instead of an interior flip, and a run
+touching the right boundary contributes $e$. These account for every end.
+\end{proof}
+Thus a mask search costs $\OO(\log(r+2))$, including uniform masks. The
+separate payload tree retains its own $\OO(\LL)$ bound.
+
+\section{All literal templates have linear aggregate size}
+For a literal $c$, write
+\[
+ p^c_i=\ind{B_i\ne c},\qquad
+ T_c=F(p^c)=\{i:\ind{B_{i-1}=c}\xor\ind{B_i=c}=1\}.
+\]
+An equality indicator and its complement have the same flips.
+\begin{lemma}[Two contributions per reference transition]\label{lem:pool}
+If a nonempty reference has $q$ maximal constant runs, then
+\[
+ \sum_{c\in\operatorname{alphabet}(B)}|T_c|=2(q-1)\le2(n-1).
+\]
+\end{lemma}
+\begin{proof}
+Fix adjacent values $B_{i-1},B_i$. If they are equal, every literal has the
+same equality status on both sides, and no template receives a flip.
+If they differ, precisely the templates for those two values receive a
+flip; every other literal mismatches both positions. There are $q-1$
+unequal adjacent pairs.
+\end{proof}
+
+\paragraph{Compilation.}
+Scan left to right. Whenever neighboring color IDs differ, append the position
+to both color lists. Every list is already sorted. Build each AVL tree directly
+from its list by recursive median selection. Total list length and node count
+are $2(q-1)$, and each color has one constant-size template handle.
+
+With dense IDs, scanning and construction take $\OO(n+\sigma)$ time.
+A balanced dictionary can resolve general ordered symbols during the scan
+in $\OO(n\log(\sigma+2))$ time. The executable uses a simpler deterministic
+sort and binary-search palette, with the preprocessing bound in
+Theorem~\ref{thm:main}. An equality oracle alone does not justify efficient
+deterministic interning.
+
+\paragraph{Example.}
+For $B=(a,b,a,a,c,b)$, the flip lists are
+\[
+ T_a=(1,2,4),\qquad T_b=(1,2,5),\qquad T_c=(4,5).
+\]
+Their combined size is eight, twice the four reference transitions.
+Painting $a$ has initial dirty bit zero and runs $[1,2)$ and $[4,6)$.
+A value absent from $B$ has no flips and one dirty run $[0,6)$.
+Equality-relative cancellation is automatic: writing the reference value
+removes the mismatch at that position.
+
+\section{The splice operation}\label{sec:splice}
+All mask edits reduce to replacing an interval of one mask by the aligned
+interval of another. Given target $d$, source $s$, and $0\le l<u\le n$, define
+\[
+ z_i=\begin{cases}s_i,&l\le i<u,\\d_i,&\text{otherwise}.\end{cases}
+\]
+Only two adjacencies cross between the replaced and retained regions.
+
+\begin{lemma}[Exact splice formula]\label{lem:splice}
+The new initial bit is $s_0$ if $l=0$, and $d_0$ otherwise.
+The new flip set is the disjoint ordered union
+\begin{align*}
+ F(z)={}&(F(d)\cap(0,l))\\
+ &{}\cup(\{l\}\text{ if }l>0\text{ and }d_{l-1}\ne s_l)\\
+ &{}\cup(F(s)\cap(l,u))\\
+ &{}\cup(\{u\}\text{ if }u<n\text{ and }s_{u-1}\ne d_u)\\
+ &{}\cup(F(d)\cap(u,n)).
+\end{align*}
+\end{lemma}
+\begin{proof}
+An adjacency entirely outside the edit retains both old bits. An adjacency
+strictly inside uses both source bits. At an interior seam $l$ or $u$, one
+side comes from each mask, giving the displayed inequality. These cases
+partition all adjacencies; the initial-bit rule handles the remaining
+degree of freedom in~\eqref{eq:reconstruct}.
+\end{proof}
+
+The algorithm obtains these parts with four persistent splits and joins them
+in coordinate order. It inserts a seam precisely when the corresponding
+inequality holds. The imported subtree is never flattened. A constant number
+of searches supplies endpoint bits. An empty edit returns the target, and
+whole-array replacement returns the source mask.
+
+\begin{proposition}[Persistent splice cost]\label{prop:splice}
+For input boundary counts $k_d,k_s$, a proper splice takes
+\[
+ \OO\bigl(\log(k_d+2)+\log(k_s+2)\bigr)
+\]
+time and fresh nodes. Whole-array replacement takes $\OO(1)$.
+\end{proposition}
+\begin{proof}
+There are constantly many splits, ordered concatenations, and endpoint
+searches. Standard join-based AVL split has logarithmic total work: its
+nested join costs telescope in height rather than contributing a full
+logarithm at every ancestor~\cite{join,join2022}. Ordered concatenation
+also has logarithmic cost. The output has at most $k_d+k_s+2$ boundaries,
+whose logarithm is bounded by a constant plus the two input logarithms.
+Path copying creates constantly many nodes per unit of work and shares
+all unvisited subtrees.
+\end{proof}
+
+Paint chooses source $p^c$; restore chooses the all-zero mask; aligned copy
+chooses the source version's mask. The last operation is valid because
+\[
+ \ind{X^W_i\ne B_i}=d^W_i
+\]
+uses the same index and reference value in the destination. It requires
+neither common ancestry nor a small edit distance.
+
+\section{Exact mass, rank, and selection}\label{sec:rank}
+For sorted flip positions $f_1<\cdots<f_k$, define
+\[
+ A=f_1-f_2+f_3-\cdots+(-1)^{k-1}f_k.
+\]
+A subtree stores $(k,A)$; the empty summary is $(0,0)$.
+
+\begin{lemma}[Associative augmentation]
+The summary of concatenated ordered lists is
+\[
+ (k,A)\star(j,C)=(k+j,\ A+(-1)^k C).
+\]
+This product is associative.
+\end{lemma}
+\begin{proof}
+The second list starts with positive sign exactly when the first list's
+length is even. In a three-list concatenation the third contribution has
+sign $(-1)^{k+j}$ under both parenthesizations; the other contributions
+also agree.
+\end{proof}
+Node reconstruction and rotations update summaries in constant time.
+Sorted alternating coordinate gaps are disjoint, so $|A|\le n$, not $n^2$.
+
+\begin{lemma}[Prefix mass]\label{lem:mass}
+If $(k_x,A_x)$ summarizes the boundaries strictly below $x$, then
+\begin{equation}\label{eq:rank}
+ \rank_d(x)=b x+(1-2b)\bigl((k_x\bmod2)x-A_x\bigr)
+\end{equation}
+is the number of dirty positions in $[0,x)$.
+\end{lemma}
+\begin{proof}
+Flip $f_j<x$ changes the bit on $[f_j,x)$ by
+$(1-2b)(-1)^{j-1}$. Starting from constant bit $b$ gives
+\[
+ b x+(1-2b)\sum_{j=1}^{k_x}(-1)^{j-1}(x-f_j).
+\]
+The alternating sum of $k_x$ copies of one is $k_x\bmod2$.
+\end{proof}
+A single search aggregates complete left subtrees and visited keys in order,
+giving logarithmic rank. For $x=n$ the root already holds the full summary,
+so total mismatch count is constant-time. Range mass is a difference of
+prefix masses.
+
+\subsection{One-descent selection}
+Binary searching positions with repeated rank queries would introduce an
+extra logarithm. Instead descend the boundary tree once. For an inherited
+interval $[a,z)$, entering bit $b$, and interior summary $(k,A)$, define
+\begin{equation}\label{eq:localmass}
+ M(a,z,b;k,A)=b(z-a)+(1-2b)\bigl((k\bmod2)z-A\bigr).
+\end{equation}
+The signed-suffix proof shows that this is the interval's dirty mass.
+
+At a node with boundary $t$, let $(k_L,A_L)$ summarize its left child.
+Compute $m_L=M(a,t,b;k_L,A_L)$. For desired zero-based dirty rank $h$,
+descend left if $h<m_L$, with interval $[a,t)$ and the same entering bit.
+Otherwise descend right with interval $[t,z)$, rank $h-m_L$, and entering
+bit $b\xor((k_L+1)\bmod2)$. At an empty subtree the inherited interval is
+uniform. A valid dirty rank reaches this case only with bit one, and the
+answer is $a+h$.
+
+\begin{proposition}
+Mismatch selection takes $\OO(\log(r+2))$ time and allocates no tree nodes.
+\end{proposition}
+\begin{proof}
+Left mass partitions the order statistic into disjoint coordinate intervals.
+The right entering bit accounts for every left boundary and the current
+one, preserving~\eqref{eq:localmass}. Each step descends one AVL level.
+Lemma~\ref{lem:runs} relates its height to $r$.
+\end{proof}
+
+\subsection{Run queries}
+Lemma~\ref{lem:runs} gives constant-time run count. Selecting a run requires
+at most two boundary order-statistic searches. If $b=0$, run $j$ begins at
+the zero-based boundary $2j$ and ends at boundary $2j+1$, or $n$ if that
+second boundary does not exist. If $b=1$, run zero begins at zero, and the
+remaining boundary ranks shift accordingly.
+
+In-order traversal opens and closes intervals at flips. With at most $2r$
+flips, complete reporting costs $\Theta(r+1)$, optimal for explicitly returning
+$r$ endpoint pairs. Reporting $k$ changed \emph{payload values} still costs
+$\Omega(k)$. A clipped-range query first locates its relevant boundary and
+then scans only its interior, costing $\OO(\log(r+2)+r_I)$.
+
+\section{The payload tree and persistence}\label{sec:values}
+A mismatch mask is not the array: $(7)$ and $(8)$ have the same mask relative
+to $(0)$. Every version stores both payload and mask roots.
+
+The payload is an immutable tree over the canonical midpoint decomposition
+of $[0,n)$. A descriptor is:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \texttt{BASE}: read the immutable reference at the current coordinates;
+\item \texttt{Constant(c)}: all coordinates in the interval have value $c$;
+\item \texttt{Mixed(left,right)}: use the two midpoint children.
+\end{enumerate}
+The first two descriptions can be shared at any canonical interval. A mixed
+descriptor is shared only at the same interval.
+
+Source and destination descend in lockstep during replacement. A fully covered
+interval returns its source descriptor. At a partial interval, a base or
+constant descriptor broadcasts itself to both children; a mixed descriptor
+supplies its actual children. At most two intervals are partial at each depth.
+Reconstruction therefore costs $\OO(\LL)$ time and fresh nodes. Whole
+replacement returns the source root. Paint uses a constant source; restore
+uses \texttt{BASE}.
+
+\begin{proposition}[Joint correctness and persistence]
+Every returned version represents its specified array and its exact
+equality-relative dirty mask. Every previous version remains unchanged,
+including after arbitrary aligned two-input copies.
+\end{proposition}
+\begin{proof}
+The initial payload is \texttt{BASE} and its mask is zero. Payload replacement
+gives precisely the requested values inside the edit and preserves values
+outside. Lemma~\ref{lem:splice} gives the matching relation on the same
+partition. All nodes are immutable; unmodified children are shared. Induction
+over actual successful edits proves the claim without a linear-history
+amortization argument.
+\end{proof}
+
+\paragraph{Space.}
+The explicit reference and all template trees together use $\OO(n)$ words.
+Each edit adds $\OO(\LL)$ payload/mask nodes and a constant-size version
+handle. This proves Theorem~\ref{thm:main}. A template's interior is not
+allocated again when another branch points to it. Prepared literals each
+cost constant space and must be charged when retained separately.
+
+\paragraph{Reclamation and concurrency.}
+The bounds exclude destroying a large unreachable history. Reference-counting
+implementations can defer this work or charge it to reclamation; measured
+tests retain their input versions. Immutable objects support independent
+readers, but the artifact is not a separately verified concurrent publication
+protocol or allocator. Payload counters are diagnostic global state, not a
+concurrent performance API.
+
+\section{Explicit asymptotic separations}\label{sec:separations}
+\subsection{Dense new runs from one command}
+For even $n$ and alternating $B_i=i\bmod2$, a prepared whole paint with zero has $n/2$
+dirty runs and $n-1$ boundaries, yet creates $\OO(1)$ fresh structure by
+sharing a compiled root.
+
+An eager run index which starts empty and creates a fresh interval record for
+each new run, without precompiled or otherwise shared records, requires
+$\Omega(n)$ new records on this family. A proper paint of length $\Theta(n)$
+similarly separates linear record creation from logarithmic fresh structure.
+This is a representation separation, not a universal lower bound.
+
+A paint implemented through the public point-edit RunDeltaVector API performs
+one edit per affected coordinate. Its usual worst-case upper bound is
+$\OO(L\log(n+2))$ for interval length $L$, and the adapter executes at least
+$L$ iterations. BoundaryPatch implements the same fixed-reference effect
+in $\OO(\LL)$. Another bulk augmentation of that library could alter this
+comparison.
+
+\subsection{Dense changes with one output run}
+Painting an absent value produces $n$ mismatches but one dirty run.
+BoundaryPatch returns its descriptor in constant time. A state-only black-box
+array comparison without relational certificates can require $n$ inspections
+to rule out an unseen clean coordinate. This restricted interface argument
+does not apply to every literal-tag-aware tree.
+
+Likewise, the conventional dirty-count segment-tree traversal takes
+$\Theta(\log n)$ to find one isolated interior mismatch from the root.
+Separated singleton runs can cause
+$\Theta(r\log(1+n/r))$ visited nodes. To see this, take powers of two
+$n,r$ with $1\le r\le n/2$, divide the leaves into $r$ dyadic blocks of
+size $n/r$, and put one dirty leaf in each block. A traversal which prunes
+all-clean and all-dirty nodes visits $\Theta(r)$ nodes above the block roots,
+then a path and its pruned siblings of length $\Theta(\log(n/r))$ inside
+each block. Our maintained boundary index reports in $\OO(r+1)$.
+This compares specified traversals, not all possible enriched representations.
+
+\subsection{No history-depth replay}
+A deferred range-copy command chain can make a read depend on copy-history
+depth. BoundaryPatch immediately transplants balanced subtrees. Payload
+height stays $\OO(\LL)$ and mask height stays $\OO(\log(r+2))$ after arbitrary
+branching and repeated copies. This is a representation invariant, not a
+timing assumption about favorable histories.
+
+\section{Two useful extensions}
+The executable implements unweighted equality. The following extensions are
+proved consequences, not additional shipped backends.
+
+\subsection{General precompiled predicates}
+Suppose update descriptor $c$ induces a known Boolean reference-relative
+pattern $p^c$, and the compiled family has total boundary count
+$K=\sum_c|F(p^c)|$. The same splice theorem gives logarithmic mask replacement,
+rank/select, and output-optimal runs in
+$\OO(K+\text{number of descriptors})$ static mask words.
+Literal equality has $K\le2(n-1)$ for $n>0$, and $K=0$ for $n=0$.
+
+Predeclared validation policies or categorical eligibility patterns can use
+this interface if their new payload descriptor really induces the registered
+predicate. Arbitrary predicate families do not automatically have linear
+$K$. The compiler must account for the actual family size and transitions.
+
+\subsection{Fixed weighted mismatch mass}
+Let $w_i\ge0$ be immutable weights and $W(x)=\sum_{i<x}w_i$.
+Store alternating sums of $W(f_j)$ alongside coordinate summaries. Then
+\[
+ \mass_w([0,x))=
+ bW(x)+(1-2b)\left((k_x\bmod2)W(x)
+ -\sum_{j=1}^{k_x}(-1)^{j-1}W(f_j)\right).
+\]
+This follows by summing signed weighted suffixes. Whole weighted mass is
+constant-time and range mass logarithmic; splice costs are unchanged.
+Weighted selection makes the same single-descent decisions, then binary
+searches the static prefix-weight array within its final uniform dirty
+interval $[a,z)$. If $h$ is its residual mass rank, it finds the coordinate
+whose next prefix is the first strictly above $W(a)+h$.
+The initial rank must be nonnegative and below total dirty weight.
+Total time is $\OO(\LL)$; strict comparison handles zero weights.
+
+This can express fixed byte extents or per-coordinate impact weights.
+The word-cost bound requires total weights and arithmetic to fit the chosen
+model. Mutable weights require additional maintenance and are outside this
+extension.
+

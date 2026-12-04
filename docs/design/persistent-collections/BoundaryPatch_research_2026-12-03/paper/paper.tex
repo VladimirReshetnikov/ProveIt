@@ -1,0 +1,226 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,graphicx,xcolor,enumitem,listings}
+\usepackage{hyperref,fancyhdr}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,
+pdftitle={BoundaryPatch: Bulk Editing with Exact Reference-Relative Dirty Runs},
+pdfauthor={Research report prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small BoundaryPatch}
+\fancyhead[R]{\small Persistent bulk edits and exact dirty runs}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\LL}{\log(n+2)}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\mass}{\operatorname{mass}}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,breaklines=true,
+frame=single,rulecolor=\color{black!18},showstringspaces=false}
+\title{\textbf{BoundaryPatch}\\[4pt]Bulk Editing with Exact Reference-Relative Dirty Runs}
+\author{Research report prepared for Vladimir Reshetnikov}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We propose BoundaryPatch, a persistent fixed-length array supporting literal
+range assignment, restoration to a fixed reference, and aligned copying between
+arbitrary retained versions, while continuously maintaining exact mismatch
+counts, mismatch rank/select, and maximal dirty runs. A proper interval edit
+takes deterministic worst-case $\OO(\log(n+2))$ time and fresh structure,
+independently of its length and the number of dirty runs it creates.
+All dirty runs are reported in $\Theta(r+1)$ time for $r$ output runs. A
+whole-array paint using a prepared literal, whole restoration, or whole aligned
+copy costs $\OO(1)$.
+
+The construction compiles the mismatch pattern of every reference symbol into
+an immutable boundary tree. If a nonempty reference has $q$ constant runs, the sum
+of the boundary counts across all templates is exactly $2(q-1)$, hence at most
+$2(n-1)$. An edit imports a shared interior subtree and repairs at most two
+exterior adjacencies. An alternating-sum augmentation gives constant-time total
+mass and single-descent selection. The construction uses established balanced-tree
+primitives and no unverified recent mathematical premise.
+
+The improvement concerns the combined bulk-edit and exact-run interface.
+Ordinary lazy arrays already support fast paints, and Durable7's run-delta
+vector already reports dirty runs optimally; the latter does not expose range
+assignment. BoundaryPatch connects these capabilities for one immutable
+reference, trading away constant-time adoption of a new checkpoint. We supply
+proofs, a complete deterministic Python prototype, exact differential tests,
+reproducible operation counts, and an explicit prior-art boundary.
+\end{abstract}
+
+\section{The problem and the useful improvement}
+A bulk edit and its resulting difference need not have comparable sizes.
+For an even-length reference
+\[
+ B=(0,1,0,1,\ldots,0,1),
+\]
+painting the whole array with zero is one command, yet creates $n/2$ maximal
+dirty runs. An index that creates one fresh record per new run spends linear
+work. Conversely, painting with a value absent from $B$ changes all $n$
+positions but produces just one dirty run. Enumerating changed coordinates
+loses this second kind of compression.
+
+BoundaryPatch handles both situations by precompiling the patterns induced by
+literal paints, with linear \emph{aggregate} size. Future edits share those
+patterns' subtrees. Every immutable version keeps its current array and exact
+reference-relative mismatch index together.
+
+\paragraph{Target workload.}
+A client retains a stable reference over a fixed coordinate space, paints
+intervals, restores rejected regions, imports selected regions from other
+scenarios, and asks which exact regions still differ. Proposed applications
+include configuration slabs, categorical simulation parameters, raster rows,
+fixed-length buffers, and review interfaces for bulk changes. These are uses
+of the interface, not measured production deployments.
+
+\paragraph{Contribution.}
+The proposed contribution is the combined representation and contract:
+shared reference-conditioned literal templates, persistent replacement of
+boundary slices, and a permanently maintained exact dirty-run index.
+Persistence, interval encodings, balanced-tree joins, and rank/select are
+established techniques. The inspected sources did not reveal this exact
+complete interface. A targeted search does not establish historical priority
+or superiority over every possible augmentation of existing trees.
+
+\section{Model, interface, and main theorem}\label{sec:model}
+Positions are $0,\ldots,n-1$ and intervals are half-open. The reference $B$
+never changes within a family of versions. Version $V$ represents $X^V$ and
+\[
+ d^V_i=\ind{X^V_i\ne B_i}.
+\]
+Values are immutable atoms with stable equality; the prototype uses integers.
+General payloads require stable interned equality-class IDs and separate
+payload retention. Mutable or expensive equality is not unit-cost here.
+
+We use a word-RAM model in which coordinates, counts, summaries, pointers,
+and atomic symbol operations have constant cost. A word must address the
+retained history and hold integers of magnitude $\OO(n)$. Arbitrary-precision
+symbol arithmetic, expensive comparison, allocator latency, and eager
+reclamation of discarded histories are additional costs.
+
+The operations are literal painting of $X^V[l:u]$, restoration of that interval
+to $B[l:u]$, and aligned copying of $X^W[l:u]$ into $X^V[l:u]$. A copy requires
+the \emph{same reference object and coordinates}. Queries include point access,
+mismatch membership, prefix/range mismatch counts, selecting a mismatch or a
+dirty run by zero-based rank, and enumerating maximal dirty runs.
+
+All edits return immutable versions and preserve every input. Copying may use
+any retained source and destination, so histories can be directed acyclic
+graphs rather than a single lineage.
+
+\begin{theorem}[BoundaryPatch]\label{thm:main}
+For an immutable length-$n$ reference with $\sigma\le n$ distinct values,
+BoundaryPatch uses $\OO(n)$ shared static words. Given dense color IDs, it is
+built in $\OO(n+\sigma)$ time; a deterministic sorted-palette implementation
+for general ordered atoms takes $\OO(n\log(n+2))$ time. It supports
+Table~\ref{tab:main}. After $U$ retained paint, restore, or aligned-copy edits
+within this one reference family, total retained structure is
+\[
+ \OO\bigl(n+U\log(n+2)\bigr),
+\]
+plus separately retained prepared-literal handles. The bounds hold for
+arbitrary branching and aligned cross-version copying. Rebuilding a new
+reference creates a separate family whose static storage is charged again.
+\end{theorem}
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule
+Operation & Deterministic worst-case time\\
+\midrule
+Retain/fork a version & $\OO(1)$\\
+Paint a proper interval with a raw ordered literal & $\OO(\LL)$\\
+Restore / aligned-copy a proper interval & $\OO(\LL)$\\
+Whole paint with a prepared literal & $\OO(1)$\\
+Whole restore / whole aligned copy & $\OO(1)$\\
+Resolve a raw literal to a reusable handle & $\OO(\log(\sigma+2))$\\
+Read current value & $\OO(\LL)$\\
+Read explicit-array reference value & $\OO(1)$\\
+Mismatch count / dirty-run count & $\OO(1)$\\
+Mismatch membership, rank, select; select a dirty run & $\OO(\log(r+2))$\\
+Report all $r$ maximal dirty runs & $\Theta(r+1)$\\
+Report runs clipped to an interval, $r_I$ outputs & $\OO(\log(r+2)+r_I)$\\
+Materialize current array & $\Theta(n+1)$\\
+Adopt current array as new reference, prototype & $\OO(n\log(n+2))$\\
+\bottomrule
+\end{tabularx}
+\caption{Here $r$ is the queried version's number of dirty runs.
+Proper edits allocate $\OO(\LL)$ new nodes; whole operations allocate
+constant-size handles. If the declared dense palette has size $S$ including
+unused colors, its compilation time and space are $\OO(n+S)$;
+linear static space requires $S=\OO(n+1)$.}
+\label{tab:main}
+\end{table}
+
+The whole-paint distinction matters: locating a raw symbol in a sorted palette
+is not constant-time. A prepared literal stores its reference identity, value
+descriptor, and mismatch template. Preparation is reusable on every version
+of that reference. Absent colors have an empty boundary tree and all-dirty
+initial bit, but their payload descriptors remain distinct.
+
+\section{Position relative to the supplied repositories}\label{sec:prior}
+The review used Durable7 revision
+\texttt{6ca5902dba08d1b8eab5892274f8fcdf875ca73c} and ProveIt revision
+\texttt{8bcb96da30e362e9fcdd67b23fad630a8f12b380}. The ProveIt catalog
+contained 69 entries; recent archives were also checked for the closest
+overlap. The retrieval scope is recorded in \texttt{SOURCES.json}.
+
+\paragraph{Durable7.}
+Its \texttt{PersistentRunDeltaVector} maintains exact checkpoint-relative
+dirty runs, supports logarithmic point edits, constant-time checkpoint and
+rollback, and length-independent acceptance/reversion of a known hunk.
+Its proposal explicitly excludes range assignment~\cite{rundelta}.
+BoundaryPatch retains optimal run reporting while adding literal paints and
+aligned imports. Its fixed reference does not inherit constant-time
+checkpoint replacement.
+
+\paragraph{ProveIt.}
+AffineMerge already supplies literal assignment, aligned copying, affine
+actions, and three-way conflict construction. Its paper reports conflict
+coordinates through successive select calls and explicitly does not claim
+output-optimal reporting~\cite{affinemerge}. BoundaryPatch chooses a narrower
+algebra and maintains a reference-relative run index after every edit.
+PatchFold supplies sparse monoid overlays, restoration, and aligned copying;
+its sparse parameter counts current deviations, rather than a shared library
+of dense paint patterns~\cite{patchfold}. These solve adjacent problems.
+
+\paragraph{Published ingredients.}
+Discrete Interval Encoding Trees encode adjacent integer subsets by
+intervals~\cite{erwig}. Persistence is established~\cite{persistence}.
+Join-based trees supply the split and ordered-concatenation primitives
+used here~\cite{join,join2022}. Dynamic run-compressed bitvectors and
+persistent rank/select indexes also predate this report~\cite{prezza,hon}.
+We claim neither new generic bitvector machinery nor succinctness.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{0.22\linewidth}XX@{}}
+\toprule
+Comparator & Existing strength & Scoped difference\\
+\midrule
+Lazy assignment tree & Logarithmic paints and copies &
+Its state-only interface lacks exact dirty runs.\\
+RunDeltaVector & Optimal dirty runs and cheap checkpoint changes &
+Range assignment is absent; a point-loop adapter performs length-many edits.\\
+Persistent run index & Compact exact interval output &
+New dense patterns require records unless precompiled or represented lazily.\\
+AffineMerge & Affine actions and general three-way merging &
+Different algebra and conflict interface.\\
+PatchFold & Sparse deviations and monoid folds &
+Dense paints can have many deviations but one reusable template here.\\
+\bottomrule
+\end{tabularx}
+\caption{Comparisons concern stated interfaces and representations, not every
+possible augmentation of a data-structure paradigm.}
+\end{table}
+\input{construction.tex}
+\input{evaluation.tex}
+\input{references.tex}
+\end{document}
+

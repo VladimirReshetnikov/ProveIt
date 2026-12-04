@@ -1,0 +1,1264 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,graphicx,xcolor,enumitem}
+\usepackage{hyperref,fancyhdr,listings}
+\definecolor{ink}{HTML}{233746}
+\definecolor{teal}{HTML}{087E8B}
+\definecolor{rust}{HTML}{BF563A}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=teal,
+ pdftitle={CohortCut: Persistent Top-k Maintenance after Bulk Reweighting},
+ pdfauthor={Research report prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small CohortCut: persistent selection after bulk edits}
+\fancyhead[R]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+ breaklines=true,showstringspaces=false,frame=single,
+ rulecolor=\color{black!15},xleftmargin=3pt,xrightmargin=3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Top}{\operatorname{Top}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Hn}{H_n}
+\newcommand{\Ln}{\log_2(n+1)}
+\input{../results/summary.tex}
+\title{\vspace{-1em}\textbf{\color{ink}CohortCut}\\[0.3em]
+ \Large Persistent Top-\(k\) Maintenance after Bulk Reweighting\\[0.35em]
+ \normalsize Work proportional to membership changes, with an optimal sampling coupling}
+\author{Research report prepared for Vladimir Reshetnikov}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We propose a persistent index for the selected \(k\) records of an ordered
+universe after bulk changes to their scores. A key interval accepts a
+strictly increasing affine score action; an atomic batch returns the new
+version and exactly the entering and leaving IDs. If a batch contains
+\(q\) actions and replaces \(K\) members of the selected set, a short
+implementation takes \(O(1+(q+K)\log(n+1))\) worst-case structural work and
+new nodes. A second, fully specified algorithm uses classical linear-time
+heap selection to obtain
+\(O(1+q\log(n+1)+K\log(1+n/K))\), with the recourse term zero at \(K=0\).
+The parameter counts final membership changes, even if intermediate
+actions would cause extensive churn. No amortization over a version lineage
+is used.
+
+Setting each score to \(E_i/w_i\), where independent
+\(E_i\sim\Exp(1)\) are retained across versions, gives coordinated
+successive weighted samples without replacement. For one common-factor
+cohort reweight, this coupling minimizes the expected number of replaced
+members among all couplings of the prescribed sample laws. It attains every
+coordinate's disagreement lower bound simultaneously, and therefore does
+so on every edge of any fixed branching scenario history whose edges each
+apply one common-factor cohort reweight. We also prove
+the conservative drift bound
+\(\E K\le k|c-1|/(c+1)\) for a cohort multiplier \(c>0\).
+The contribution is the maintained selection interface and its analysis;
+exponential sampling, coordination, lazy tags, persistence, and heap
+selection are established ingredients. The supplied exact-rational
+implementation implements the simpler exchange algorithm. Independent
+tests, exhaustive checks of the optimized cutoff logic, and reproducible
+node-count experiments accompany the paper.
+\end{abstract}
+
+\section{The operation that should be cheap}
+
+Consider a system retaining the best \(k\) of \(n\) records. Its scores may
+represent scheduling costs, cache admission priorities, or fixed random
+priorities for a weighted sample. An update changes a whole cohort: all
+records in a tenant, a time interval, a geographic block, or a subtree of a
+fixed hierarchy. Thousands of scores can change while the retained set
+barely changes. A useful index should preserve the selected records and
+return only the IDs whose membership changes.
+
+There are two independent orders. The \emph{key order} determines the
+cohorts that can be edited cheaply. The \emph{score order} determines which
+records are selected. Keeping only a score-ordered heap makes a large
+key-range update expensive. Keeping only a key-ordered tree with lazy
+scores makes range updates cheap, but does not by itself maintain the
+selected set and its exact change stream.
+
+CohortCut adds a selected/unselected bit to each record and remembers two
+extrema at every key-tree node: the worst selected record and the best
+unselected record. A range action updates these summaries without scanning
+the cohort. The selected partition is repaired only where the new order
+actually crosses its boundary.
+
+The improvement concerns \emph{maintenance of an existing selection}.
+It does not charge less than the output size for enumerating all \(k\)
+selected records, and it does not produce independent new samples on
+successive calls.
+
+\subsection{Model and notation}
+
+The universe has stable IDs \(0,\ldots,n-1\), ordered independently of
+scores. Unless stated otherwise \(n\ge1\) and \(0\le k\le n\).
+Each record has a score \(s_i\in\R\). The comparison key is
+\[
+ p_i=(s_i,i)
+\]
+in lexicographic order, so all comparison keys are distinct even when
+scores tie. We call the \(k\) smallest keys the \emph{top-\(k\)} set.
+Changing signs gives the largest-score convention.
+
+An action \((\ell,r,a,b)\) means
+\[
+ s_i\leftarrow a s_i+b\quad(\ell\le i<r),\qquad a>0.
+\]
+Intervals are half-open. A batch applies its actions in the supplied order
+and repairs selection once, after all actions have been applied. Actions
+may overlap and need not commute.
+
+Let \(S\) be the selected set on entry, and \(T\) the top-\(k\) set under the
+batch's final scores. Define
+\[
+ K=|S\setminus T|=|T\setminus S|,
+ \qquad
+ \Hn(x)=
+ \begin{cases}
+  x\log_2(1+n/x),&x>0,\\
+  0,&x=0.
+ \end{cases}
+ \label{eq:H}\tag{1}
+\]
+Thus \(2K\) IDs change membership. The result is a new immutable version,
+the list \(T\setminus S\), and the list \(S\setminus T\).
+
+The bounds count comparisons, arithmetic operations, pointer accesses,
+and allocated constant-size nodes. Arithmetic and tag composition have
+unit cost. With arbitrary-precision rational arithmetic, this is an
+arithmetic-operation bound, not a bound on total bit operations. The
+reference code uses exact rationals and exposes structural counters
+separately from arithmetic cost.
+
+\subsection{Main deterministic result}
+
+\begin{theorem}[CohortCut]\label{thm:main}
+There is a fully persistent index with \(O(n)\) construction time and
+initial words, supporting an atomic batch of \(q\) key-interval positive
+affine actions and its exact membership delta in
+\[
+ O\bigl(1+q\Ln+\Hn(K)\bigr)
+ \tag{2}\label{eq:sharp}
+\]
+worst-case time and new persistent words. The temporary workspace has the
+same upper bound. A simpler implementation takes
+\[
+ O\bigl(1+(q+K)\Ln\bigr).
+ \tag{3}\label{eq:simple}
+\]
+Forking, reading the cutoff, reading the best excluded key, and applying
+one whole-universe affine action take \(O(1)\). Score lookup, membership,
+selected count in a key interval, and selection by rank in the selected
+\emph{key order} take \(O(\Ln)\). A point score assignment takes
+\(O(\Ln)\), because it causes at most one replacement.
+\end{theorem}
+
+The prototype implements~\eqref{eq:simple}. Section~\ref{sec:sharp} gives
+the algorithm and proof of~\eqref{eq:sharp}, explicitly using an established
+heap-selection primitive. No fast matrix multiplication or conjectural
+result from the theorem catalog is assumed.
+
+\section{Relation to existing structures}\label{sec:prior}
+
+The starting repositories are unusually extensive. Durable7 already
+contains persistent priority search queues, monotone-action heaps,
+range-updating sequences, and other collections~\cite{durable}.
+The inspected ProveIt catalog contains 78 design entries, including
+MonotonePSQ and RefreshTree~\cite{catalog,mpsq,refresh}.
+Consequently, a new lazy priority queue alone would not fill a meaningful
+gap.
+
+\paragraph{What is inherited.}
+Path copying and full persistence are classical~\cite{persistent}.
+The simple repair is the familiar idea of maintaining the lower and upper
+parts of a selection. Strictly increasing tags preserve extrema.
+MonotonePSQ already combines key-range actions with cached priority winners
+and threshold extraction~\cite{mpsq}.
+Dynamic partial sorting studies maintained tournament structures and
+queries for sorted smallest elements~\cite{partial}.
+The more advanced repair uses the heap-selection results of
+Frederickson and Kaplan et al.~\cite{frederickson,softselect}.
+Linear array selection is also classical~\cite{bfprt}.
+
+\paragraph{What the proposed index adds.}
+The retained partition, its two color-specific extrema, and final-cutoff
+repair give a single persistent interface whose bulk maintenance cost
+depends on the \emph{final membership delta}. The sharper algorithm locates
+the cutoff using only \(O(K)\) extreme \emph{leaf} candidates and copies
+their key-tree frontier. It does not need a full score ordering, does not
+visit every edited key, and does not re-emit the entire selected set.
+
+\begin{table}[ht]
+\centering\small
+\caption{Costs of explicit comparison strategies for one interval
+containing \(L\) records. These are algorithm costs, not lower bounds for
+every implementation in a broad family. \(K\) counts final replacements.}
+\label{tab:comparison}
+\begin{tabularx}{\linewidth}{@{}X l@{}}
+\toprule
+Strategy for updating the maintained selection & Worst-case work\\
+\midrule
+Edit explicit scores, then select from all \(n\) scores & \(O(n)\)\\
+Use \(L\) separate keyed priority changes & \(O(L\log(n+1))\)\\
+Lazy interval update, then \(k\) repeated minima & \(O((k+1)\log(n+1))\)\\
+Lazy interval update, then fresh tournament leaf selection &
+\(O(\Ln+\Hn(k))\)\\
+CohortCut, exchange implementation & \(O((K+1)\Ln)\)\\
+CohortCut, heap-selection repair & \(O(\Ln+\Hn(K))\)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For example, take \(k=\Theta(n)\), an interval of length \(\Theta(n)\),
+and a reweighting with \(K=0\). CohortCut takes \(O(\log n)\), while
+explicit rewriting or reconstructing all selected records takes
+\(\Theta(n)\). There is no output paradox: the maintained version already
+contains the surviving membership information, and its change list is
+empty. When \(K=\Theta(n)\), the sharper algorithm takes \(O(n)\), consistent
+with the explicit change-output requirement. The simpler implementation
+may take \(O(n\log n)\) in this regime.
+
+\paragraph{Sampling is an application, not a new sampling law.}
+Exponential priorities and weighted reservoir sampling are
+established~\cite{efraimidis}. Shared random seeds across weight assignments
+are central to coordinated weighted sampling~\cite{cohen}.
+RefreshTree maintains a labelled pool of independent draws with
+replacement and a different coupling guarantee~\cite{refresh}.
+CohortCut maintains a fixed-size \emph{set} sampled without replacement.
+Within a version those memberships are dependent. Neither interface is a
+replacement for the other.
+
+The bounded prior-art search found no identical combination of this bulk
+update contract, branching persistence, and the bound~\eqref{eq:sharp}.
+That supports presenting CohortCut as a proposed new synthesis, not as a
+certification of historical priority or a claim to beat every known
+top-\(k\) structure. Repository snapshots and the searches are recorded in
+\code{sources.md}.
+
+\section{Representation and invariants}\label{sec:rep}
+
+Use a fixed binary tree obtained by repeatedly halving the ID interval.
+Its height is \(\lceil\log_2 n\rceil\). Each leaf has one score and one
+membership bit. A node \(v\) stores its interval, its two children, and:
+\[
+ \begin{split}
+ c(v)&=\text{number of selected leaves},\\
+ M(v)&=\max\{p_i:i\text{ is selected below }v\},\\
+ m(v)&=\min\{p_i:i\text{ is unselected below }v\},\\
+ \tau_v&=(a_v,b_v),\quad a_v>0.
+ \end{split}
+ \tag{4}
+\]
+Missing selected maxima are \(-\infty\); missing unselected minima are
+\(+\infty\). In the implementation these sentinels are represented by
+\code{None}. The node's extrema include its own lazy tag; its children do
+not yet include that tag.
+
+\begin{lemma}[Action compatibility]\label{lem:action}
+For \(a>0\), the map \((s,i)\mapsto(as+b,i)\) preserves the strict total
+order on comparison keys. Consequently an action on a whole subtree
+updates both color extrema and its tag in constant time.
+\end{lemma}
+\begin{proof}
+If two scores differ, multiplication by a positive number preserves their
+order. If their scores agree, they remain equal and the immutable IDs
+continue to break the tie. Thus the minimizing and maximizing item of
+each color is unchanged. The composition law is
+\[
+ (a,b)\circ(\alpha,\beta)=(a\alpha,a\beta+b).
+ \tag{5}
+\]
+It uses a constant number of arithmetic operations.
+\end{proof}
+
+The condition \(a>0\) is deliberate. An arbitrary nondecreasing map can
+collapse distinct scores into a tie whose preferred ID is not the previous
+winner. Supporting clamping with a fixed ID tie rule would require
+additional information; it is outside this paper's action contract.
+
+To apply a tag, allocate a node with updated extrema and composed tag,
+retaining the same children. To descend through a tagged node, create
+tagged child views and recompute a parent whose tag is the identity.
+Only newly created nodes are written. A key-interval action follows the
+two boundary paths and attaches tags to their fully covered sibling
+subtrees, using \(O(\Ln)\) work and nodes. Read-only queries may instead
+carry an accumulated ancestor tag; they allocate no tree nodes.
+
+An externally visible version satisfies
+\[
+ c(\mathrm{root})=k,\qquad M(\mathrm{root})<m(\mathrm{root})
+ \tag{6}\label{eq:invariant}
+\]
+whenever both colors are nonempty. A batch temporarily invalidates the
+second condition while keeping the first and all subtree summaries
+correct. These temporary roots are not exposed as valid selection
+versions.
+
+\paragraph{Construction.}
+Find the \(k\)-th comparison key with deterministic linear-time
+selection~\cite{bfprt}, mark precisely the keys no larger than it, and
+build the balanced tree bottom up. The cases \(k=0,n\) require no
+selection. The supplied code implements median-of-medians; it sorts only
+groups of at most five elements.
+
+\paragraph{Other queries.}
+Selected counts ignore lazy scores. A count over an ID interval visits
+the usual boundary paths. To find the \(j\)-th selected ID in increasing
+ID order, compare \(j\) with the left child's selected count and descend.
+This is not selection by score rank. Enumerating all selected IDs directly
+from the colored tree costs \(O(1+\Hn(k))\), including output. A separate
+selected-only index could improve full enumeration, but is not required
+or silently charged as free.
+
+\section{Exchange repair and exact membership recourse}\label{sec:simple}
+
+After applying all actions, repeat:
+\begin{lstlisting}
+while best_unselected < worst_selected:
+    u = ID(best_unselected)
+    s = ID(worst_selected)
+    change s to unselected
+    change u to selected
+    append s to leaving; append u to entering
+\end{lstlisting}
+Each membership change copies a root-to-leaf path. It changes no score.
+
+\begin{lemma}[No wasted exchanges]\label{lem:exchange}
+Let \(T\) be the final top-\(k\) set for the fixed post-batch scores.
+Whenever repair exchanges \(s\) and \(u\), it has \(s\notin T\) and
+\(u\in T\). The algorithm makes exactly \(K\) exchanges.
+\end{lemma}
+\begin{proof}
+Let \(S'\) be the current selected set, of size \(k\).
+The key \(u\) is the smallest outside \(S'\), and \(s\) the largest inside.
+If \(p_u<p_s\), every item smaller than \(u\) lies in \(S'\), and \(s\) is
+not among those items. There are at most \(k-1\) such items, so \(u\in T\).
+There are at least \(k\) items smaller than \(s\): the other \(k-1\)
+selected items and \(u\). Hence \(s\notin T\).
+
+Every exchange fixes exactly one missing member of \(T\) and one surplus
+member. A correct member cannot be removed in a later exchange. When the
+loop stops, all selected keys precede all unselected keys, so \(S'=T\).
+The number of exchanges is therefore exactly the initial deficit \(K\).
+\end{proof}
+
+\begin{proposition}[Implemented bound]\label{prop:implemented}
+The exchange implementation has the time and allocation
+bound~\eqref{eq:simple} on every individual operation, including one
+applied repeatedly to the same old version.
+\end{proposition}
+\begin{proof}
+The \(q\) raw actions cost \(O(q\Ln)\). By
+Lemma~\ref{lem:exchange}, exactly \(2K\) membership paths are copied.
+Each has \(O(\Ln)\) nodes. The stopping test reads two root summaries.
+All work is charged within the current call.
+\end{proof}
+
+The argument also explains why atomic batches matter. Scaling a cohort
+by a large factor and then by its inverse can produce many changes if
+repaired after each action. Repaired once, this batch has \(K=0\) and
+costs \(O(\Ln)\). The implementation preserves the order of all score
+actions, but does not compute intermediate selections.
+
+\paragraph{Whole-universe actions and resizing.}
+A strictly increasing action on every score preserves all ranks, so it
+requires only one new root and no repair. Changing the target size from
+\(k\) to \(k'\) without score edits adds the \(|k'-k|\) best excluded items
+or removes the corresponding worst selected items. The reference
+implementation costs \(O(1+|k'-k|\Ln)\) and reports exactly those changes.
+This operation is separate from the fixed-\(k\) batched theorem.
+
+\section{Repair by selecting a small candidate frontier}\label{sec:sharp}
+
+The exchange method can revisit the same long paths. We now prove
+the sharper bound by finding the final cutoff first and copying all
+changed paths together. This section specifies a second implementation,
+not an undocumented property of the Python exchange loop.
+
+\subsection{A known selection primitive}
+
+We use the following established theorem.
+
+\begin{theorem}[Binary heap selection, classical]\label{thm:heap}
+Given an implicitly represented binary heap-ordered tree with distinct
+comparison keys, constant-time root and child access, and
+\(1\le u\) no larger than its node count, the set of its \(u\) smallest
+nodes can be returned in \(O(u)\) time and workspace, without modifying
+the input tree.
+\end{theorem}
+
+Frederickson established linear-time heap selection~\cite{frederickson};
+Kaplan et al.\ give a simpler construction explicitly returning the set
+of smallest items~\cite[Section 3.1, Theorem 3]{softselect}.
+Their auxiliary soft heap may use amortized operations, but each
+selection call starts with an empty private auxiliary structure and has
+a linear total bound. This produces a worst-case bound for the complete
+CohortCut operation; it spends no potential belonging to an older
+persistent version. The final selected items are exact, despite the
+auxiliary soft heap's internal key corruptions.
+
+\subsection{From extreme heap nodes to extreme leaves}
+
+\begin{lemma}[Path union]\label{lem:paths}
+The union of root paths to any \(u\ge1\) leaves of the fixed balanced tree
+has \(O(\Hn(u))\) nodes.
+\end{lemma}
+\begin{proof}
+At depth \(d\), at most \(\min(2^d,u)\) nodes lie on these paths.
+Summing through height \(h=\lceil\log_2 n\rceil\), the levels up to
+\(\log_2 u\) contribute \(O(u)\), and the remaining levels contribute
+\(O(u(1+\log_2(n/u)))=O(\Hn(u))\).
+\end{proof}
+
+\begin{lemma}[Extreme leaves]\label{lem:leaves}
+Using the stored extrema, the \(t\) smallest unselected leaves, or the
+\(t\) largest selected leaves, can be obtained as an unordered set in
+\(O(\Hn(t))\) time and temporary words.
+\end{lemma}
+\begin{proof}
+Keep only nodes containing an unselected descendant. They form an
+ancestor-closed binary tree. Associate a node \(v\) with the heap key
+\[
+ \bigl(m(v),\operatorname{depth}(v)\bigr),
+ \tag{7}\label{eq:heapkey}
+\]
+where \(m(v)\) already includes the leaf's score and unique ID.
+This is a strict heap order: either a child's winning key is larger, or
+the same winning leaf persists and the child's depth is larger.
+Two nodes with the same winner lie on one ancestor chain, so all
+composite heap keys are distinct. For selected maxima, reverse the
+comparison of the priority component and keep increasing depth.
+
+For convenience, cache the number \(F\) of nonempty-color nodes. It is
+zero for a subtree with no leaf of that color, and otherwise one plus
+the two child counts. There are two such optional scalar fields;
+score actions do not change them.
+
+Invoke Theorem~\ref{thm:heap} for
+\(u=1,2,4,\ldots\), capped at \(F\), scanning each returned set for
+leaves. Stop when at least \(t\) leaves occur. Let \(x_t\) be the
+\(t\)-th extreme leaf. The composite heap nodes no larger than the
+composite heap key of \(x_t\)
+are exactly the union of root paths to the first \(t\) leaves. Their
+number \(V_t\) is \(O(\Hn(t))\) by Lemma~\ref{lem:paths}.
+Thus the last requested \(u\) is at most \(2V_t\), and all earlier
+requests sum to \(O(V_t)\).
+
+The returned leaf candidates may be more numerous than \(t\), but
+there are only \(O(V_t)\) of them. Linear selection and filtering recover
+the exact \(t\) requested leaves within the same bound.
+The algorithm returns a \emph{set} of heap nodes at each attempt; it does
+not repeatedly expand all ties of a raw priority threshold.
+
+A virtual heap handle contains a physical node and its accumulated
+ancestor tag. Reading the effective winner and producing a child handle
+take constant time. Therefore lazy tags and shared old versions do not
+change the heap-selection access costs.
+\end{proof}
+
+Ordinary heap selection returns extreme \emph{nodes}; it does not
+automatically return \(t\) extreme leaves in \(O(t)\). The path-union
+argument supplies precisely the factor that must be paid here.
+
+\subsection{Locating the crossing rank}
+
+After all raw score actions, conceptually order the old colors as
+\[
+ a_1>a_2>\cdots>a_k
+ \quad\text{(old selected)},\qquad
+ b_1<b_2<\cdots<b_{n-k}
+ \quad\text{(old unselected)}.
+ \tag{8}
+\]
+These are comparison keys, not bare scores. The algorithm does not
+construct these full sorted arrays.
+
+\begin{lemma}[Crossing rank]\label{lem:cross}
+For \(m=\min(k,n-k)\),
+\[
+ K=\max\bigl(\{0\}\cup\{j\le m:b_j<a_j\}\bigr).
+ \tag{9}
+\]
+\end{lemma}
+\begin{proof}
+The final selection removes the \(K\) largest old selected keys and
+inserts the \(K\) smallest old unselected keys. Every inserted key
+precedes every removed key, so \(b_K<a_K\) if \(K>0\).
+If \(K<m\), \(a_{K+1}\) remains selected and \(b_{K+1}\) remains
+unselected, giving \(a_{K+1}<b_{K+1}\).
+The comparison is monotone in \(j\) because the \(a_j\)'s decrease
+and the \(b_j\)'s increase.
+\end{proof}
+
+First check the root extrema; if they are ordered, \(K=0\) and repair
+returns immediately. The cases \(k=0,n\) are also immediate. Otherwise
+try \(t=1,2,4,\ldots\), capped at \(m\). At each trial obtain
+\[
+ A=\text{the }\alpha=\min(k,t+1)\text{ largest old selected leaves},
+ \qquad
+ B=\text{the }t\text{ smallest old unselected leaves}.
+ \tag{10}
+\]
+Find \(a_t\) and \(b_t\) within those candidates in linear time.
+Stop when \(b_t>a_t\), or when \(t=m\). The final \(t\le2K\), so
+the final candidate sets contain \(O(K)\) leaves.
+
+\begin{lemma}[The extra selected candidate]\label{lem:cutoff}
+The \(\alpha\)-th smallest key in \(A\cup B\) is the true final
+global cutoff \(\theta\), the \(k\)-th smallest key in the universe.
+\end{lemma}
+\begin{proof}
+Since \(K\le t\), all removed selected items lie in \(A\), and all
+entering unselected items lie in \(B\).
+The final selection consists of the \(k-\alpha\) selected items
+outside \(A\), together with the \(\alpha\) smallest members of
+\(A\cup B\).
+If \(\alpha=k\), all selected output items are in this union.
+Otherwise \(\alpha=t+1>|B|\), so at least one old selected item
+from \(A\) is retained. Its key exceeds all old selected items
+outside \(A\). Hence the largest retained candidate is also the
+largest final selected key.
+\end{proof}
+
+The extra candidate matters when the smaller color is exhausted.
+For old selected scores \(\{1,2,3\}\) and old unselected score
+\(\{0\}\), \(k=3\) and \(t=1\). Keeping only candidates \(\{3,0\}\)
+would suggest cutoff \(0\), although the true cutoff is \(2\).
+Including the next selected candidate repairs this error.
+
+The total work over the trials is \(O(\Hn(K))\), not
+\(O(\Hn(K)\log K)\). To see this, for a final power-of-two
+target \(T\) bound earlier terms by
+\[
+ \Hn(T/2^j)
+ \le \frac{T}{2^j}
+       \left(\log_2(1+n/T)+j\right).
+ \tag{11}
+\]
+Both geometric sums converge. A capped final trial changes only the
+constant factor.
+
+\subsection{Copy the changed frontier once}
+
+With the true cutoff \(\theta\), recurse on the raw-action tree.
+Reuse a node whenever
+\[
+ M(v)\le\theta<m(v).
+ \tag{12}\label{eq:prune}
+\]
+Otherwise descend; at a leaf set its selected bit to
+\(p_i\le\theta\). Append its ID to the appropriate change list and
+recompute summaries on the way back.
+
+Condition~\eqref{eq:prune} holds exactly when every membership bit
+below the node is already correct. Thus visited nodes lie on the
+paths to the \(2K\) wrong leaves, together with their rejected
+siblings. Lemma~\ref{lem:paths} gives \(O(1+\Hn(K))\) visits and
+copies. Pushing a lazy tag creates at most two child views per
+visited node, preserving the bound. The traversal emits IDs in
+key order without sorting them.
+
+Adding the raw actions proves~\eqref{eq:sharp} and
+Theorem~\ref{thm:main}. This construction is implementable using the
+explicit heap-selection theorem, but the supplied executable core uses
+the shorter exchange repair. The optimized candidate logic is checked
+separately against exhaustive dense specifications.
+
+\section{Weighted sampling without replacement}\label{sec:sampling}
+
+Give each item an independent clock \(E_i\sim\Exp(1)\), sampled once,
+and let
+\[
+ p_i=(E_i/w_i,i),\qquad w_i>0.
+ \tag{13}
+\]
+The selected set is the \(k\) earliest clocks after scaling by the
+weights. This is the established exponential-race representation of
+successive probability-proportional-to-weight sampling without
+replacement~\cite{efraimidis,cohen}.
+
+\begin{lemma}[Sampling law]\label{lem:race}
+For fixed positive weights, the first \(k\) distinct race arrivals have
+ordered probability
+\[
+ \Prob(i_1,\ldots,i_k)
+  =\prod_{j=1}^k
+       \frac{w_{i_j}}{\sum_{i\notin\{i_1,\ldots,i_{j-1}\}}w_i}.
+ \tag{14}\label{eq:raceproduct}
+\]
+\end{lemma}
+\begin{proof}
+The variables \(E_i/w_i\) are independent exponentials with rates \(w_i\).
+The probability that item \(i\) is first is
+\[
+ \int_0^\infty
+       w_i e^{-w_i t}\prod_{j\ne i}e^{-w_jt}\,dt
+       =\frac{w_i}{\sum_jw_j}.
+\]
+Conditional on a first arrival and its time, the residual waiting times
+of the other clocks remain independent exponentials with their original
+rates. Iterating gives~\eqref{eq:raceproduct}.
+\end{proof}
+
+The paper concerns the unordered set produced by this ordering.
+Its first-order inclusion probability \(\pi_i=\Prob(i\in S)\) is
+generally \emph{not} \(k w_i/\sum_jw_j\). For example, a large
+weight can make that expression exceed one. The ordered formula
+defines the sampling design unambiguously.
+
+Multiplying the weights of an ID interval by \(c>0\) divides its
+priorities by \(c\). Thus a range weight update becomes the action
+\((a,b)=(1/c,0)\). A point weight assignment computes \(E_i/w_i'\)
+and makes one point score assignment. Normalizing all weights to
+sum to one is unnecessary.
+
+If a cohort is a union of \(q\) disjoint ID intervals, perform
+those \(q\) priority actions atomically. A subtree of a fixed rooted
+hierarchy is one interval under a fixed depth-first ordering.
+An arbitrary explicitly listed cohort may require many intervals;
+its description cost cannot be ignored.
+
+\section{Optimal expected retention for one cohort}\label{sec:coupling}
+
+The same clocks coordinate the old and new samples. Coordination itself
+is established~\cite{cohen}; the following proof gives the exact
+retention property used by this index.
+
+\begin{theorem}[One-cohort minimum expected recourse]\label{thm:coupling}
+Fix positive weights \(w\), a subset \(C\), and \(c>0\), independently
+of the clocks. Let
+\[
+ w_i'=
+ \begin{cases}
+  c w_i,&i\in C,\\
+  w_i,&i\notin C.
+ \end{cases}
+ \tag{15}
+\]
+Let \(S,T\) be the two size-\(k\) exponential samples using the same
+clocks, and let \(\pi_i,\pi_i'\) be their inclusion probabilities.
+Then
+\[
+ \E|S\triangle T|=\sum_i|\pi_i'-\pi_i|,
+ \qquad
+ \E K=\frac12\sum_i|\pi_i'-\pi_i|.
+ \tag{16}\label{eq:optimal}
+\]
+These values are minimum among all couplings of the two prescribed
+sample laws. More generally, for every fixed collection \(d_i\ge0\),
+the same coupling minimizes
+\(\E\sum_i d_i|\mathbf1_{i\in S}-\mathbf1_{i\in T}|\).
+\end{theorem}
+\begin{proof}
+Assume \(c\ge1\). Within \(C\), all priorities are divided by the
+same number; their internal order is unchanged. The outside
+priorities and their internal order are unchanged.
+For an item in \(C\), the number of competitors preceding it
+inside \(C\) stays fixed, and the number outside can only decrease.
+Its membership indicator can therefore only increase.
+For an outside item, the number of preceding cohort items can
+only increase, so its membership indicator can only decrease.
+This statement holds for every clock realization, with the ID
+tie convention.
+
+For any two Bernoulli indicators \(X,Y\) with means \(\pi,\pi'\),
+\[
+ \E|X-Y|\ge|\E X-\E Y|=|\pi-\pi'|.
+ \tag{17}
+\]
+Any coupling of the complete sample laws must satisfy this
+inequality for every ID. In the shared-clock construction the
+difference of each pair of indicators has a fixed sign, so
+equality holds for each ID. Sum the identities, optionally with
+nonnegative weights \(d_i\), and use \(|S\triangle T|=2K\).
+For \(c<1\), reverse the two scenarios.
+\end{proof}
+
+This is a minimum expected \emph{number of changes}. It is not a
+claim about maximizing the probability that the entire set stays
+identical, a different coupling objective.
+It also does not require computing the inclusion probabilities:
+they appear only in the optimality certificate.
+
+\begin{corollary}[Simultaneous optimality on branching histories]
+\label{cor:tree}
+Fix a finite scenario tree independently of the clocks. Each vertex has
+a positive weight vector, and each edge applies one common-factor
+cohort reweight. Using one shared clock vector at all vertices
+minimizes the total expected number of membership changes on all edges
+among all joint couplings with the prescribed vertex sample laws.
+The same holds with arbitrary nonnegative edge and item change costs.
+\end{corollary}
+\begin{proof}
+Apply the coordinate lower bound~\eqref{eq:optimal} to every edge
+of any competing joint coupling, then sum. The shared-clock
+construction is a single joint coupling attaining every summand
+simultaneously. Correlations among branches do not change their
+fixed prescribed marginals.
+\end{proof}
+
+The corollary is particularly suited to persistent scenario analysis.
+A fork needs no new random vector, and neither the expected retention
+property nor the operation bound consumes a resource stored in its
+parent. The same argument works for any fixed comparison graph whose
+edges have this cohort relation. Multiplying all weights in a scenario
+by a common constant changes no sample, so the result also covers
+pairs of weight vectors whose coordinatewise ratios take two
+positive values.
+
+\section{A quantitative bound for small reweightings}\label{sec:drift}
+
+The optimal expectation in~\eqref{eq:optimal} involves inclusion
+probabilities that can be expensive to calculate. A useful upper bound
+depends only on \(k\) and the scale factor.
+
+\begin{lemma}[Single-weight inflation]\label{lem:inflation}
+Increasing only an item's weight by a factor \(c\ge1\) increases
+its size-\(k\) successive-sampling inclusion probability by at
+most a factor \(c\).
+\end{lemma}
+\begin{proof}
+For \(1\le k<n\), condition on all other clocks and let \(Z\) be
+their \(k\)-th arrival time. With old weight \(w\), the conditional
+inclusion probability is \(1-e^{-wZ}\); after the increase it is
+\(1-e^{-cwZ}\). For \(x\ge0\) and \(c\ge1\),
+\[
+ 1-e^{-cx}
+   =c\int_0^x e^{-cu}\,du
+   \le c\int_0^x e^{-u}\,du
+   =c(1-e^{-x}).
+ \tag{18}
+\]
+Take expectations. The cases \(k=0,n\) are immediate.
+\end{proof}
+
+\begin{theorem}[Cohort drift bound]\label{thm:drift}
+Under Theorem~\ref{thm:coupling},
+\[
+ \E K\le
+ \min\left\{
+    k,\ n-k,\ |C|,\ n-|C|,\
+    k\,\frac{|c-1|}{c+1}
+ \right\}.
+ \tag{19}\label{eq:drift}
+\]
+The last term equals \(k\tanh(|\ln c|/2)\).
+\end{theorem}
+\begin{proof}
+Assume \(c\ge1\), and put
+\[
+ x=\sum_{i\in C}\pi_i,\qquad
+ y=\sum_{i\in C}\pi_i',\qquad D=y-x=\E K.
+\]
+For \(i\in C\), boosting only \(i\)'s weight gives at least as
+large an inclusion probability as boosting it along with its
+cohort competitors. Lemma~\ref{lem:inflation} therefore gives
+\(\pi_i'\le c\pi_i\), so \(y\le cx\).
+
+For \(i\notin C\), compare \(w'\) with \(cw\). The latter has
+the same sample law as \(w\) and is obtained from \(w'\) by
+boosting the complementary cohort by \(c\). The same reasoning
+gives \(\pi_i\le c\pi_i'\), hence \(k-x\le c(k-y)\).
+Consequently
+\[
+ D\le(c-1)x,\qquad
+ D\le\frac{c-1}{c}(k-x).
+ \tag{20}
+\]
+The largest possible minimum of these two affine bounds occurs
+at \(x=k/(c+1)\), giving \(D\le k(c-1)/(c+1)\).
+Reverse the scenarios for \(c<1\); the expression becomes
+\(k(1-c)/(1+c)\).
+Finally, each replacement exchanges one item in \(C\) and one
+outside it, and \(K\le\min(k,n-k)\) deterministically. These
+give the other four bounds.
+\end{proof}
+
+This is a conservative general bound, not a sharp extremal claim.
+For \(k=1\), maximizing over the original cohort probability
+gives the smaller exact upper bound
+\((\sqrt c-1)/(\sqrt c+1)\) for \(c\ge1\).
+
+For a sample of \(k=10{,}000\), a one-percent cohort increase
+\(c=1.01\) gives
+\[
+ \E K\le\frac{10{,}000}{201}<49.752.
+ \tag{21}
+\]
+The cohort can contain most of a very large universe. This
+bound concerns a fixed or exogenous reweighting and the ideal
+sampling model; it is not a runtime measurement.
+
+\begin{corollary}[Expected structural work]\label{cor:expectation}
+For one interval cohort reweight, let \(D=\E K\).
+The exchange implementation has expected work
+\(O((1+D)\Ln)\). The optimized implementation has expected work
+\[
+ O\bigl(1+\Ln+\Hn(D)\bigr).
+ \tag{22}
+\]
+The same bounds hold for expected new persistent nodes.
+\end{corollary}
+\begin{proof}
+Take expectations of the deterministic bounds. For the sharper
+one, \(\Hn\) is increasing and concave on \(x>0\), since
+\[
+ \Hn''(x)=-\frac{n^2}{(\ln2)\,x(x+n)^2}<0.
+ \tag{23}
+\]
+Its continuous extension at zero is also concave. Jensen's
+inequality gives \(\E\Hn(K)\le\Hn(D)\).
+\end{proof}
+
+\section{Scope of the guarantees}\label{sec:scope}
+
+\subsection{General score edits and general sampling edits}
+
+The deterministic index and both complexity proofs allow arbitrary
+adaptive choices of positive affine interval actions, point
+assignments, and parent versions. They remain correct when a client
+looks at previous selections before choosing its next edit.
+
+The probability statements have a stricter condition. The weight
+vectors and the vertex whose sample law is asserted must be fixed
+independently of the retained random clocks. Exogenous randomness
+is allowed by conditioning on the chosen scenarios. Individual
+predeclared versions have correct marginals even if they are mutually
+correlated. Adaptively choosing which version to report can introduce
+selection bias.
+
+\begin{proposition}[Adaptive weights can change the conditional law]
+Start with two equal weights and \(k=1\). Observe the winner, then
+double its weight. Conditional on the final weights being \((2,1)\),
+the retained-clock winner is the first item (ID \(0\)) with probability one.
+A fresh successive weighted draw at those weights chooses that item
+with probability \(2/3\).
+\end{proposition}
+\begin{proof}
+Those final weights reveal that the first item won originally.
+Decreasing its already smaller priority preserves the winner.
+\end{proof}
+
+Thus CohortCut is suitable for coordinated samples across specified
+configuration changes. It must not be advertised as an independent
+fresh sampler for arbitrary feedback-driven learning or bandit weights.
+For deterministic leaderboard or cache priorities no sampling
+qualification is needed.
+
+\subsection{Arbitrary weight batches need not have optimal coupling}
+
+Any fixed weight batch still gives the correct marginal sample
+and exact \(K\)-sensitive maintenance. The minimum expected
+recourse theorem is restricted to a common cohort factor,
+or two ratio classes up to global scaling.
+
+For a concrete counterexample, let \(k=1\), \(w=(3,2,1)\) and
+\(w'=(1,2,3)\). With shared exponential clocks, an item wins both
+races with probability
+\[
+ \Prob(i\text{ wins both})
+  =\left(\sum_j\max\{w_j/w_i,w_j'/w_i'\}\right)^{-1}.
+ \tag{24}
+\]
+This follows by conditioning on \(E_i=t\) and integrating the
+independent exponential tails of all other clocks. The three
+probabilities are \(1/6,1/4,1/6\), so agreement has probability
+\(7/12\) and \(\E K=5/12\).
+The best coupling of the two categorical marginals agrees with
+probability \(2/3\), giving \(\E K=1/3\). Thus sharing clocks
+does not solve unrestricted optimal sample transport.
+
+\subsection{Numerics, space, and unsupported operations}
+
+The exact sampling theorem uses ideal independent exponential
+reals and exact comparisons. The executable sampling facade generates
+ordinary pseudorandom floating-point exponentials, then converts
+those finite values to exact binary rationals. Subsequent priority
+updates and comparisons are exact for that realized finite clock
+vector. The clock law is still an approximation to the ideal
+continuous law.
+
+All finite float inputs to the deterministic core are likewise
+converted to exact binary rationals before arithmetic. This avoids
+a subtler problem: floating-point rounding of a positive affine
+map could collapse different scores into ties and invalidate a
+cached winning ID. Large rational numerators and denominators can
+increase bit costs. No claim is made that they fit one machine word
+through arbitrarily long histories.
+
+CohortCut retains information about all \(n\) records and starts
+with \(O(n)\) space. It is not an \(O(k)\)-space streaming sketch.
+An arbitrary formerly excluded record can become selected after
+a later reweight, so keeping its clock and score is intentional.
+The ID universe is fixed in this paper and prototype. Online
+insertion/deletion, confluently merging independent versions,
+arbitrary predicate cohorts, and noninjective clamps are not
+included in the claimed API.
+
+For all performed fixed-\(k\) update batches \(e\), a safe cumulative
+allocation bound is
+\[
+ O\left(n+\sum_e\bigl(1+q_e\Ln+\Hn(K_e)\bigr)\right)
+ \tag{25}
+\]
+for the optimized construction, with
+\((q_e+K_e)\Ln\) for the prototype. Add
+\(O(1+|k'-k|\Ln)\) for each separate resize operation in the
+reference implementation. Live retained memory is no greater than
+cumulative allocation. Calls whose output roots are later discarded
+must still be counted: their nodes can survive in subsequent versions.
+Garbage collection can reclaim unreferenced nodes. No bound assumes that two
+separately replayed edits magically share their newly allocated
+paths.
+
+\section{Worked example and intended uses}
+
+Take the eight scores
+\[
+ (1,9,2,10,3,11,4,12),\qquad k=4.
+ \tag{26}
+\]
+The selected IDs are \(\{0,2,4,6\}\). Divide scores at IDs
+\(1,\ldots,5\) by four, obtaining
+\[
+ (1,9/4,1/2,5/2,3/4,11/4,4,12).
+ \tag{27}
+\]
+The new selected IDs are \(\{0,1,2,4\}\).
+Five scores changed, while only ID \(1\) enters and ID \(6\)
+leaves. After the lazy interval action the root identifies
+the best excluded key as \((9/4,1)\) and the worst selected
+key as \((4,6)\). One exchange completes the update.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/worked_example.pdf}
+\caption{A key-interval action changes five scores but only one selected
+membership in each direction. Filled teal circles are selected. The
+dashed line marks the cutoff score. Ties, when present, use stable IDs.}
+\end{figure}
+
+The most direct deterministic use is a materialized admission set:
+keep the \(k\) smallest costs while tenant or regional score
+calibrations affect large groups. A change list tells downstream
+systems which cached computations or assignments to replace.
+Historical versions make reproducible what-if analysis cheap.
+
+The sampling version is useful for audit panels, test-case
+collections, and query samples whose weighting scenarios are
+specified independently of the retained sample. Surviving IDs
+retain cached work and annotations. It is especially attractive
+when groups are already contiguous in a useful ID layout.
+For hierarchical resources, a fixed Euler ordering makes an
+entire subtree one cohort interval.
+
+The memory price is deliberate: retaining all record priorities
+allows a formerly excluded record to enter after a weight change
+without resampling or reading an external data source.
+When the actual change list is large, the optimized repair is
+preferable; when changes are sparse and implementation simplicity
+matters, the exchange implementation has a short invariant and
+transparent cost.
+
+\section{Implementation and independent verification}\label{sec:artifact}
+
+The archive contains a zero-dependency Python core,
+\code{code/cohortcut.py}, and an independent checker,
+\code{code/verify.py}. The core uses immutable dataclasses and
+fixed binary interval trees. Its optional \code{Stats} object
+counts node visits, allocations, and exchanges; it is an observer,
+not mutable version state.
+
+\paragraph{Implemented contract.}
+\code{CohortCut.from\_scores} builds the index.
+\code{affine} and \code{batch\_affine} return a version plus
+entering/leaving IDs. The batch applies all score actions before
+repair. \code{set\_score}, \code{resize}, \code{score},
+\code{is\_selected}, \code{count\_selected},
+\code{select\_selected}, and selected-ID iteration complete the
+basic interface. \code{CohortReservoir} stores immutable clocks
+and provides weight multiplication and assignment.
+
+\paragraph{Independent specifications.}
+Structural correctness is checked against plain lists and a
+fresh sort of \((\text{score},\text{ID})\) pairs. The oracle has
+no tree, lazy tags, or exchange loop. Sampling marginal
+probabilities for small instances are computed by enumerating
+the ordered successive draws in~(14), independently of the
+exponential construction.
+
+The final verification run passed \TestCount{} tests. It included
+\VersionChecks{} exact version checks,
+\DeltaChecks{} exact delta checks,
+\MonotoneChecks{} exhaustive finite-clock monotonicity cases,
+and \DriftChecks{} exact drift-bound cases.
+The test suite also exercises ties, empty and full selections,
+non-power-of-two sizes, noncommuting affine actions, batch
+cancellation, resizing, frozen old versions, and repeated
+expensive replays from one retained parent.
+Finite float inputs have a separate regression test for
+rounding-induced winner changes, using the exact-rational
+interpretation implemented by the core.
+
+Two independent dense executable specifications check the optimized
+cutoff argument, including the extra selected candidate.
+One covers all score permutations and color masks for
+\(1\le n\le6\), a total of 50,362 configurations.
+The other includes tied scores and randomized rational cases.
+These checks validate the candidate and threshold logic.
+They substitute sorting for the classical heap oracle, so they
+do not empirically validate its asymptotic implementation.
+
+The sampling experiment uses \MonteCarloDraws{} draws as a
+statistical sanity check of small specified laws. It is not a
+proof of either the continuous sampling law or the running time.
+The exact rational tests and proofs carry those separate claims.
+
+\subsection{Structural experiments}
+
+\code{code/probes.py} records deterministic operation counts;
+\code{code/make\_figures.py} renders the resulting CSV and JSON
+data. No wall-clock speedup is asserted.
+
+In the zero-change experiment, selected and unselected records
+alternate in ID order, with a large separation between their
+scores. A positive affine action touches an interval of roughly
+half the IDs but preserves all memberships. At
+\(n=\StableN\), its \StableWidth{} affected records require
+\StableVisits{} node visits, \StableAllocations{} new nodes,
+and zero exchanges. An explicit cohort rewrite would touch all
+\StableWidth{} score entries. These are distinct operation units,
+so their ratio is not a measured elapsed-time speedup.
+
+The second experiment holds \(n=16{,}384\) and the
+8,192-record cohort fixed while arranging exactly
+\(K=0,1,2,\ldots,8{,}192\) replacements on a geometric grid.
+The measured exchange count equals \(K\) in every case.
+At \(K=8{,}192\), the simple implementation makes
+\DenseVisits{} node visits, illustrating the cost that the
+unimplemented sharper repair would remove.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/structural_work.pdf}
+\caption{Reproducible structural counts for the exchange implementation.
+Left: a large cohort update with no membership changes.
+Right: a fixed cohort size with varying actual replacements.
+The sharper heap-selection implementation is not plotted.}
+\end{figure}
+
+A third experiment repeats the same expensive edit from one
+unchanged parent on 16 separate branches. Every branch makes
+\ReplayExchanges{} exchanges and exactly \ReplayVisits{}
+node visits; the parent remains unchanged. This explicitly
+tests the replay pattern that can invalidate a linear-history
+amortized argument.
+
+\section{Further research questions}\label{sec:future}
+
+\begin{enumerate}
+ \item \textbf{A practical implementation of the sharper repair.}
+ Implement and audit the exact-set heap-selection primitive, then
+ measure where it overtakes the short exchange loop. Theoretical
+ linear selection can have substantial constants.
+ \item \textbf{A tighter scale-only drift bound.}
+ Determine the best universal bound on \(\E K\) as a function of
+ \(k,n,c\), and cohort size. The bound in
+ Theorem~\ref{thm:drift} is deliberately conservative; \(k=1\)
+ already has a smaller extremal formula.
+ \item \textbf{More general optimal sample transitions.}
+ Characterize weight-vector pairs for which shared clocks attain
+ every coordinate's disagreement bound. Then seek a persistent
+ transition mechanism for cases outside those pairs, without
+ scanning all records.
+ \item \textbf{Certified continuous priorities.}
+ Replace approximate exponential generation by lazy exact random
+ reals or certified comparison intervals. The cost must include
+ precision refinement and must distinguish expected bit cost
+ from structural work.
+ \item \textbf{Changing universes and richer cohorts.}
+ Extend the fixed ID tree to insertions, deletions, and multiple
+ cohort axes. Prove the relevant path-union bound after rebalancing
+ rather than importing it from a fixed dyadic layout.
+ \item \textbf{Lower bounds for this maintenance interface.}
+ Reporting changes costs \(\Omega(K)\). It remains to identify
+ when the logarithmic path term is unavoidable under stated
+ space and update models. The paper makes no global optimality
+ claim for~\eqref{eq:sharp}.
+\end{enumerate}
+
+\appendix
+\section{Complete optimized repair specification}
+
+The following pseudocode uses the exact-set primitive of
+Theorem~\ref{thm:heap}. \code{linear\_select} uses one-based
+rank and compares complete score/ID keys.
+
+\begin{lstlisting}
+EXTREME_LEAVES(root, color, t):
+    F = root.number_of_nonempty_nodes[color]
+    u = 1
+    repeat:
+        Q = HEAP_SMALLEST_SET(root, color, u)
+        L = [v for v in Q if v is a leaf]
+        if len(L) >= t:
+            theta = linear_select(L, t, extreme_order(color))
+            return extreme_prefix(L, theta, color)
+        u = min(2*u, F)
+
+REPAIR_BATCHED(root, k, n):
+    if k == 0 or k == n or root.max_selected < root.min_unselected:
+        return root, empty_delta
+    m = min(k, n-k)
+    t = 1
+    repeat:
+        A = EXTREME_LEAVES(root, SELECTED, min(k,t+1))
+        B = EXTREME_LEAVES(root, UNSELECTED, t)
+        a_t = linear_select(A, t, descending_priority)
+        b_t = maximum_priority(B)
+        if b_t > a_t or t == m:
+            break
+        t = min(2*t,m)
+    theta = linear_select(A union B, len(A), ascending_priority)
+    return RECOLOR(root, theta)
+
+RECOLOR(v, theta):
+    if v.max_selected <= theta < v.min_unselected:
+        return v, empty_delta
+    if v is a leaf:
+        return copied_leaf(v, selected=(v.priority <= theta)), its_delta
+    push v.tag into new child views
+    left, dl = RECOLOR(v.left, theta)
+    right, dr = RECOLOR(v.right, theta)
+    return new_parent(left,right), concatenate(dl,dr)
+\end{lstlisting}
+
+The \code{concatenate} operations in this specification use
+append-only output buffers or difference lists; they do not
+repeatedly copy an accumulated output array.
+The implicit heap order reverses only the priority component for
+selected maxima and uses increasing node depth in both colors.
+An extreme prefix contains exactly \(t\) leaves because all
+score/ID keys are distinct.
+
+\section{Reproducing the artifact}
+
+From the archive root:
+\begin{lstlisting}
+python3 code/verify.py
+python3 code/verify_optimized_cutoff.py
+python3 code/probes.py
+python3 code/make_figures.py
+python3 code/write_summary.py
+make paper
+\end{lstlisting}
+
+The core and verification programs require Python 3.10 or later
+and the standard library. Figure regeneration additionally
+requires Matplotlib; rebuilding the paper requires Tectonic or
+\code{pdflatex} with standard LaTeX packages.
+The supplied results and figures allow the paper to be compiled
+without regenerating experiments.
+\code{README.md} documents the API, numeric model, and the
+difference between implemented and theoretical bounds.
+
+\begin{thebibliography}{99}\small\raggedright
+
+\bibitem{durable}
+Vladimir Reshetnikov.
+\emph{Durable7: persistent data structures and authenticated collections}.
+Repository snapshot
+\texttt{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}.
+\url{https://github.com/VladimirReshetnikov/Durable7}.
+README and priority-structure/proposal documentation inspected
+December 3, 2026.
+
+\bibitem{catalog}
+Vladimir Reshetnikov.
+\emph{ProveIt data structure designs}.
+Repository snapshot
+\texttt{90e8198f511d06df13e8215d95d75074c280bbe0},
+\code{docs/design/README.md}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}.
+Inspected December 3, 2026.
+
+\bibitem{mpsq}
+\emph{Persistent Monotone-Action Priority Search Queues:
+Logarithmic Key-Range Priority Transforms and Optimal Batch Threshold Eviction}.
+Research design in ProveIt,
+\code{docs/design/persistent-collections/monotone\_psq/},
+snapshot in~\cite{catalog}, December 2026.
+
+\bibitem{refresh}
+\emph{RefreshTree: Drift-Sensitive Maintenance of Independent Sample Pools}.
+Research design in ProveIt,
+\code{docs/design/persistent-distributions/RefreshTree\_research\_2026-12-03/},
+snapshot in~\cite{catalog}, December 3, 2026.
+
+\bibitem{persistent}
+James R. Driscoll, Neil Sarnak, Daniel D. Sleator, and Robert E. Tarjan.
+Making data structures persistent.
+\emph{Journal of Computer and System Sciences} 38(1):86--124, 1989.
+\url{https://www.cs.cmu.edu/~sleator/papers/making-data-structures-persistent.pdf}.
+
+\bibitem{bfprt}
+Manuel Blum, Robert W. Floyd, Vaughan Pratt, Ronald L. Rivest,
+and Robert E. Tarjan.
+Time bounds for selection.
+\emph{Journal of Computer and System Sciences} 7(4):448--461, 1973.
+\url{https://doi.org/10.1016/S0022-0000(73)80033-9}.
+
+\bibitem{frederickson}
+Greg N. Frederickson.
+An optimal algorithm for selection in a min-heap.
+\emph{Information and Computation} 104(2):197--214, 1993.
+\url{https://doi.org/10.1006/inco.1993.1030}.
+
+\bibitem{softselect}
+Haim Kaplan, L\'aszl\'o Kozma, Or Zamir, and Uri Zwick.
+Selection from heaps, row-sorted matrices, and \(X+Y\) using soft heaps.
+In \emph{SOSA 2019}, OASIcs 69, 5:1--5:21, 2019.
+\url{https://doi.org/10.4230/OASIcs.SOSA.2019.5}.
+
+\bibitem{partial}
+Jiamou Liu and Kostya Ross.
+Dynamic partial sorting.
+arXiv:1402.2712v3, 2014.
+\url{https://arxiv.org/abs/1402.2712}.
+
+\bibitem{efraimidis}
+Pavlos S. Efraimidis and Paul G. Spirakis.
+Weighted random sampling with a reservoir.
+\emph{Information Processing Letters} 97(5):181--185, 2006.
+\url{https://www.sciencedirect.com/science/article/pii/S002001900500298X}.
+
+\bibitem{cohen}
+Edith Cohen, Haim Kaplan, and Subhabrata Sen.
+Coordinated weighted sampling for estimating aggregates over multiple
+weight assignments.
+\emph{Proceedings of the VLDB Endowment} 2(1):646--657, 2009.
+\url{https://www.vldb.org/pvldb/vol2/vldb09-93.pdf}.
+
+\end{thebibliography}
+\end{document}

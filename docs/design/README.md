@@ -54,9 +54,9 @@ these designs.
 | [`polynomial-products/`](polynomial-products/) | coefficients of products of persistent polynomials, group-algebra elements and linear factors | 3 |
 | [`quantile-indexes/`](quantile-indexes/) | quantiles and range queries over all pairwise sums or two-edge paths | 2 |
 | [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions, modes and set intersections over ranges of persistent arrays | 8 |
-| [`catenable-sequences/`](catenable-sequences/) | finger trees, catenable deques and ropes: persistent sequences with fast concatenation and splitting, and the summaries they maintain | 11 |
-| [`persistent-collections/`](persistent-collections/) | interval sets, interval maps over an edited line, priority search queues and mergeable affine arrays, with richer operations than the classical structures they extend | 4 |
-| [`persistent-distributions/`](persistent-distributions/) | weighted distributions on a fixed ordered support: sampling, scaling, comparison, transport, coupling and consensus between versions | 8 |
+| [`catenable-sequences/`](catenable-sequences/) | finger trees, catenable deques and ropes: persistent sequences with fast concatenation and splitting, and the summaries they maintain | 12 |
+| [`persistent-collections/`](persistent-collections/) | interval sets, interval maps over an edited line, priority search queues, mergeable affine arrays, reference-diffed arrays and coarsenable bitvector sets, with richer operations than the classical structures they extend | 6 |
+| [`persistent-distributions/`](persistent-distributions/) | weighted distributions on a fixed ordered support: sampling, scaling, top-k selection, comparison, transport, coupling and consensus between versions, on ordered or tree supports | 10 |
 | [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability, partition counts and marginals over a tree under factor or clause edits | 4 |
 | [`subgraph-counting/`](subgraph-counting/) | four-clique and four-cycle counts of a graph under persistent edge edits | 2 |
 | [`string-indexes/`](string-indexes/) | comparisons between substrings, windows or point sequences, exactly or up to an affine map, a projective map or a renaming of symbols, and changes in their stateful annotations | 6 |
@@ -391,7 +391,7 @@ exponent, by different rebuilding identities.
 Persistent sequences whose distinguishing operations are concatenation
 and splitting: finger trees, catenable deques and ropes. ActedFusionSpineDeque
 is a synthesis of the first five, and LogLogFusionDeque parameterizes it. All
-eleven are unconditional, build on
+twelve are unconditional, build on
 structures of the Durable7 suite, and include tested reference
 implementations.
 
@@ -476,6 +476,16 @@ implementations.
   - Catenation costs O(log min(b_A, b_B)) amortized for b pieces, so
     long deque-built versions catenate in O(1). Indexing and splitting
     cost O(log b + Q(M)) for ancestry-query cost Q(M).
+- [`direct_sparse_deque/`](catenable-sequences/direct_sparse_deque/direct_sparse_deque.tex):
+  **DirectSparseDeque**, the opposite trade-off to FusionSpineDeque: it
+  accepts sub-linear updates to step around the Ω(log n/log log n)
+  cell-probe bound on queries.
+  - Updates take O(n^(1/d)·log n) for any constant d ≥ 2.
+  - O(1) worst-case indexing, noncommutative range products, palindrome
+    and substring-equality tests, measure, reverse and whole-sequence
+    actions.
+  - Uses persistent acted leaf chunks, a direct-address block directory,
+    and two-level disjoint sparse tables.
 - [`FrameDeque_research/`](catenable-sequences/FrameDeque_research/paper/pcd_paper.tex):
   **FrameDeque**, a confluently persistent catenable deque for numerical
   sequences.
@@ -498,7 +508,7 @@ implementations.
 ## Persistent collections
 
 These extend classical persistent structures from the Durable7 suite with
-operations those structures lack. All four are unconditional (they import
+operations those structures lack. All six are unconditional (they import
 no theorem) and include tested reference implementations.
 
 - [`persistent_klee_gap_interval_tree/`](persistent-collections/persistent_klee_gap_interval_tree/paper/pkgit_paper.tex):
@@ -539,6 +549,26 @@ no theorem) and include tested reference implementations.
   - O(log(r+1)) worst-case updates and O(1) whole-array affine actions.
     Some arrays need n/2 regions with ordinary interval-affine maps but
     one region here.
+- [`BoundaryPatch_research_2026-12-03/`](persistent-collections/BoundaryPatch_research_2026-12-03/paper/paper.tex):
+  **BoundaryPatch**, a persistent fixed-length array with range
+  assignment, restoration to a fixed reference and aligned copying, which
+  maintains exact mismatches against the reference.
+  - O(log(n+2)) worst-case interval edits, independent of length and of
+    the number of dirty runs created. Whole-array paint, restore or copy
+    take O(1).
+  - Exact mismatch count, mismatch rank and select, and all r dirty runs
+    in Θ(r+1). Boundary trees of the reference's q runs total exactly
+    2(q−1) boundaries.
+- [`prefixfold_research/`](persistent-collections/prefixfold_research/paper/prefixfold.tex):
+  **PrefixFold**, fully persistent bitvector sets with exact bulk
+  coarsening: keep the first d bits of every element, zero the rest, and
+  deduplicate.
+  - A counted coarsening costs O(log(D+2)), where D counts distinct
+    critical bit positions, with no traversal of the keys. Insertions and
+    deletions continue normally afterwards.
+  - Uses capped references to immutable Patricia nodes plus one
+    persistent histogram of branch positions. The histogram also picks the
+    finest resolution fitting a cardinality budget.
 
 ## Persistent distributions
 
@@ -613,6 +643,23 @@ independent write-ups of one design, which overlaps PrefixTransport.
     median, and its minimum W1 objective comes at the same cost.
   - The output is an ordinary scalar-tagged weight tree, so later edits
     and queries stay logarithmic regardless of merge depth.
+- [`CanopyBridge_research_2026-12-03/`](persistent-distributions/CanopyBridge_research_2026-12-03/paper/canopybridge.tex):
+  **CanopyBridge**, exact transport between persistent distributions on a
+  fixed weighted tree, the tree analogue of CDFBridge.
+  - Vertex assignments and subtree multiplications (including by zero)
+    take O(log²(n+1)) worst case. Forks and scalings take O(1).
+  - Exact Wasserstein-1 between any two versions, independently
+    normalized, costs O(min{n, 1 + k·log²(n+1)}) for k edits from a
+    common ancestor, with no ancestor or edit log needed.
+- [`cohortcut_research_2026-12-03/`](persistent-distributions/cohortcut_research_2026-12-03/paper/cohortcut.tex):
+  **CohortCut**, persistent top-k maintenance after bulk reweighting.
+  - A batch of q increasing affine score actions on key intervals returns
+    the new version and exactly the entering and leaving IDs, in
+    O(1 + q·log(n+1) + K·log(1+n/K)) for K membership changes.
+  - With scores E_i/w_i and retained exponential E_i, this gives
+    coordinated weighted samples without replacement. For common-factor
+    cohort reweights, the coupling minimizes the expected number of
+    replacements.
 
 ## Tree-structured counting
 
