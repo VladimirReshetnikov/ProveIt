@@ -13,8 +13,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueUnitLaws
 open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPackedProducts (productTable subst_productTable)
-open HeckeColengthResidueAlgebra (productVector product_vector_at)
+open HeckeColengthPackedProducts (productTable subst_productTable product_table_dimensions)
+open HeckeColengthQuotientWitness (vectorAgreementBit subst_vectorAgreementBit)
+open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_at)
 open HeckeColengthSelectedDeterminant (residueWordVector)
 open HeckeColengthResidueUnitSearch
 open TerminalJetResidueProducts
@@ -64,5 +65,49 @@ theorem certified_left_unit_at (P C W B l : PTm k)
   have eq := read.eqSymm.eqTrans (unit_bit_coordinate_at P' C' W' i l' hU' hi hl')
   simpa only [Δ, P', C', W', l', i, q, D, T, U, Syn.shift, subst_productTable,
     residueWordVector, TerminalRowMultiplicity.subst_digitRows, subst_fstT, subst_sndT] using eq
+
+private theorem unit_check_dimensions (P Q C W i : PTm k)
+    (hq : Γ ⊢[PRAAx] modulus P ≐ modulus Q) (hd : Γ ⊢[PRAAx] width P ≐ width Q) :
+    Γ ⊢[PRAAx] unitCheck P C W i ≐ unitCheck Q C W i := by
+  have wordEq : Γ ⊢[PRAAx] residueWordVector (modulus P) (width P) W ≐
+      residueWordVector (modulus Q) (width Q) W := by
+    ipra_congr (residueWordVector (var 0) (var 1) (var 2) : PTm 3) with [hq, hd, .eqRefl W]
+  have elemEq : Γ ⊢[PRAAx] coordinateVector (width P) i ≐ coordinateVector (width Q) i := by
+    ipra_congr (coordinateVector (var 0) (var 1) : PTm 2) with [hd, .eqRefl i]
+  have productEq : Γ ⊢[PRAAx] unitProduct P C W i ≐ unitProduct Q C W i := by
+    unfold unitProduct
+    ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+      with [hq, product_table_dimensions P Q C hq hd, hd, wordEq, elemEq]
+  unfold unitCheck
+  ipra_congr (vectorAgreementBit (var 0) (var 1) (var 2) : PTm 3) with [productEq, elemEq, hd]
+
+/-- The same successful unit-word check transfers between packets
+with the same residue modulus and basis width. -/
+theorem unit_certificate_dimensions (P Q C W : PTm k)
+    (hq : Γ ⊢[PRAAx] modulus P ≐ modulus Q) (hd : Γ ⊢[PRAAx] width P ≐ width Q)
+    (h : Γ ⊢[PRAAx] unitBit P C W ≐ one) :
+    Γ ⊢[PRAAx] unitBit Q C W ≐ one := by
+  refine (unit_bit_reflect Q C W).iffMpr ?_
+  change Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (width Q)) ⟶
+    unitCheck (Syn.shift Q) (Syn.shift C) (Syn.shift W) (var 0) ≐ one)
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift (width Q)) :: Γ.map Fm.shift
+  let P' := Syn.shift P
+  let Q' := Syn.shift Q
+  let C' := Syn.shift C
+  let W' := Syn.shift W
+  let i : PTm (k+1) := var 0
+  have hq' : Δ ⊢[PRAAx] modulus P' ≐ modulus Q' := by
+    simpa only [Δ, P', Q', Fm.shift, Fm.subst_eq, Syn.shift, subst_fstT] using hq.shift.wk
+  have hd' : Δ ⊢[PRAAx] width P' ≐ width Q' := by
+    simpa only [Δ, P', Q', Fm.shift, Fm.subst_eq, Syn.shift, subst_fstT, subst_sndT] using hd.shift.wk
+  have h' : Δ ⊢[PRAAx] unitBit P' C' W' ≐ one := by
+    simpa only [Δ, P', C', W', Fm.shift, Fm.subst_eq, Syn.shift, subst_unitBit,
+      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using h.shift.wk
+  have live : Δ ⊢[PRAAx] lt i (width Q') := by
+    simpa only [Δ, i, Q', Syn.shift, subst_fstT, subst_sndT] using
+      (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (width Q)))
+  exact (unit_check_dimensions P' Q' C' W' i hq' hd').eqSymm.eqTrans
+    (unit_bit_check_at P' C' W' i h' (lt_congr (.eqRefl i) hd'.eqSymm live))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueUnitLaws
