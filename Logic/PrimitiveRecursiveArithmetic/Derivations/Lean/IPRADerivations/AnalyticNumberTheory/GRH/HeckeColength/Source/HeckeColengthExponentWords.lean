@@ -55,11 +55,17 @@ ipra_subst degreeData [subst_pairT]
 private def degreeBody : PTm 2 :=
   exponentDigit (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0)
 
+/-- Sum a prefix of the actual exponent digits of one letter. -/
+def blockPrefixDegree (P W s b : PTm k) : PTm k :=
+  ap2 (sumF degreeBody) b (degreeData P W s)
+
+ipra_subst blockPrefixDegree [subst_ap2, subst_degreeData]
+
 /-- The total degree of the actual exponent digits at a letter. -/
 def blockDegree (P W s : PTm k) : PTm k :=
-  ap2 (sumF degreeBody) (variableCount P) (degreeData P W s)
+  blockPrefixDegree P W s (variableCount P)
 
-ipra_subst blockDegree [subst_ap2, subst_degreeData, subst_fstT, subst_sndT]
+ipra_subst blockDegree [subst_blockPrefixDegree, subst_fstT, subst_sndT]
 
 private theorem degree_body_at (P W s b : PTm k) :
     Γ ⊢[PRAAx] inst2 degreeBody b (degreeData P W s) ≐ exponentDigit P W s b := by
@@ -70,19 +76,39 @@ private theorem degree_body_at (P W s b : PTm k) :
     with [fst_pair P (pairT W s), (congrFst ws).eqTrans (fst_pair W s),
       (congrSnd ws).eqTrans (snd_pair W s), .eqRefl b]
 
-/-- The degree test sums the original native digits in the same block. -/
-theorem eval_block_degree (P W s : PTm k) (e : Fin k → ℕ) :
-    termValue (blockDegree P W s) e =
-      ∑ b : Fin (termValue (variableCount P) e),
+/-- Splitting off the next original digit gives the exact prefix sum. -/
+theorem block_prefix_degree_succ (P W s b : PTm k) :
+    Γ ⊢[PRAAx] blockPrefixDegree P W s (succ b) ≐ blockPrefixDegree P W s b + exponentDigit P W s b :=
+  (sum_succ' degreeBody b (degreeData P W s)).eqTrans (congrAdd (.eqRefl _) (degree_body_at P W s b))
+
+/-- Every live prefix is bounded by the total degree of the same letter. -/
+theorem block_prefix_degree_le (P W s b : PTm k) (hb : Γ ⊢[PRAAx] le b (variableCount P)) :
+    Γ ⊢[PRAAx] le (blockPrefixDegree P W s b) (blockDegree P W s) := by
+  have eq := (congrAp2 (sumF degreeBody) (eq_add_of_le hb) (.eqRefl (degreeData P W s))).eqTrans
+    (sum_split degreeBody b (monus (variableCount P) b) (degreeData P W s))
+  exact le_of_eq_add eq
+
+/-- The evaluated prefix sums exactly the original digits below its width. -/
+theorem eval_block_prefix_degree (P W s j : PTm k) (e : Fin k → ℕ) :
+    termValue (blockPrefixDegree P W s j) e =
+      ∑ b : Fin (termValue j e),
         (termValue W e / (termValue (degree P) e+2)^(b.val+
           termValue (variableCount P) e*termValue s e)) % (termValue (degree P) e+2) := by
-  unfold blockDegree
+  unfold blockPrefixDegree
   rw [eval_sumF, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun b _ => ?_
   conv_lhs => rw [← eval_numeral b.val e, ← eval_inst2,
     StandardArithmetic.eval_eq e (degree_body_at P W s (num b.val))]
   have pos : 0 < termValue (succ (succ (degree P))) e := by simp only [eval_succ]; omega
   rw [exponentDigit, read_digit _ _ _ e pos, eval_add, eval_mul, eval_numeral, eval_succ, eval_succ]
+
+/-- The degree test sums the original native digits in the same block. -/
+theorem eval_block_degree (P W s : PTm k) (e : Fin k → ℕ) :
+    termValue (blockDegree P W s) e =
+      ∑ b : Fin (termValue (variableCount P) e),
+        (termValue W e / (termValue (degree P) e+2)^(b.val+
+          termValue (variableCount P) e*termValue s e)) % (termValue (degree P) e+2) :=
+  eval_block_prefix_degree P W s (variableCount P) e
 
 private def wordSyntax (P W : PTm k) : BFm k :=
   .all (letterCount P) (.eq (blockDegree (Syn.shift P) (Syn.shift W) (var 0)) (Syn.shift (degree P)))
