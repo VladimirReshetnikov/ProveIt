@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.ComplexPhaseMagnitude
 import IPRADerivations.Analysis.Exponential.Names.Evaluators.GaussianExactDiskExponential
 import IPRADerivations.Analysis.Gamma.EulerProducts.Exponents.Folded.GaussianGammaFoldedApproximantBalance
 import IPRADerivations.Analysis.Names.Differences.GaussianNamedDifference
-import IPRADerivations.Analysis.Names.Rates.Perturbations.GaussianNamedSmallPerturbationTransport
+import IPRADerivations.Analysis.Names.Rates.Perturbations.GaussianNamedUnitPrefactorTransport
 import IPRADerivations.Analysis.Gamma.FunctionalEquations.Multiplication.PowerEstimates.GaussianGaussMultiplicationLogarithm
 
 /-!
@@ -129,23 +129,23 @@ private theorem difference_envelope (N tpos tneg den R : PTm n) (hN : Γ ⊢[PRA
       (Order.shift_one_le hN) hs
 
 private theorem prefactor_samples (N tpos tneg den : PTm n) (h : Γ ⊢[PRAAx] source N den) : Γ ⊢[PRAAx]
-    GaussianNamedSmallPerturbationTransport.prefactorSamples ComplexPhase.nameF (data N tpos tneg den) (num 3) := by
+    GaussianNamedUnitPrefactorTransport.unitPrefactorSamples ComplexPhase.nameF (data N tpos tneg den) := by
   refine .allI ?_
   have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift N) (Syn.shift den) := by
     simpa [Fm.shift, Syn.shift] using h.shift
-  simpa only [GaussianNamedSmallPerturbationTransport.prefactorSamples, ComplexPhase.sample, Syn.shift, ComplexPhase.subst_data,
+  simpa only [GaussianNamedUnitPrefactorTransport.unitPrefactorSamples, ComplexPhase.sample, Syn.shift, ComplexPhase.subst_data,
     PTm.subst_num, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
     Prf.andI (ComplexPhase.sample_canonical (var 0) (Syn.shift N) (Syn.shift tpos) (Syn.shift tneg) (Syn.shift den))
-      (ComplexPhaseMagnitude.sample_bound_three (var 0) (Syn.shift N) (Syn.shift tpos) (Syn.shift tneg) (Syn.shift den) hs)
+      (ComplexPhaseMagnitude.sample_bound (var 0) (Syn.shift N) (Syn.shift tpos) (Syn.shift tneg) (Syn.shift den) hs)
 
 /-- Transfer an envelope on the difference of two compiled exponents to their literal phases. -/
-theorem sample_of_difference_envelope (p q N tpos tneg den M spos sneg sden A B C : PTm n)
+theorem sample_of_difference_envelope_unit (p q N tpos tneg den M spos sneg sden A B C : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hM : Γ ⊢[PRAAx] source M sden) (hB : Γ ⊢[PRAAx] le one B)
     (hAB : Γ ⊢[PRAAx] le A B)
     (he : Γ ⊢[PRAAx] GaussianFastValueCut.rawEnvelope exponentDifferenceF
       (exponentDifferenceData N tpos tneg den M spos sneg sden) A B C) : Γ ⊢[PRAAx]
     distanceBounded (sample p N tpos tneg den) (sample q M spos sneg sden)
-      (num 9*A*unit p*unit q+B*(unit p+unit q)) (B*unit p*unit q) := by
+      (num 3*A*unit p*unit q+B*(unit p+unit q)) (B*unit p*unit q) := by
   let f := exponentF
   let H := ComplexPhase.nameF
   let x := exponentData N tpos tneg den
@@ -174,10 +174,32 @@ theorem sample_of_difference_envelope (p q N tpos tneg den M spos sneg sden A B 
     cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ exp_product)
       (GaussianGammaAdjacentCutoff.multiply_cross H H G E y' y' v u hH hH
         (GaussianRadiusExponentialName.name_regular _ _ _ hin) small.andE₁ (cross_refl _ _ hH) shrink)
-  have bound := GaussianNamedSmallPerturbationTransport.independent_error H E H y' u x' (num 3) A B p q hB hH
+  have bound := GaussianNamedUnitPrefactorTransport.independent_error H E H y' u x' A B p q hB hH
     (prefactor_samples M spos sneg sden hM) small.andE₂ product
   exact distance_congr (.eqRefl _) (.eqRefl _)
     (by unfold GaussianNamedSmallPerturbationTransport.budgetNumerator; ipra_ring) (.eqRefl _) bound
+
+/-- The original coarser transport bound remains available for callers. -/
+theorem sample_of_difference_envelope (p q N tpos tneg den M spos sneg sden A B C : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hM : Γ ⊢[PRAAx] source M sden) (hB : Γ ⊢[PRAAx] le one B)
+    (hAB : Γ ⊢[PRAAx] le A B)
+    (he : Γ ⊢[PRAAx] GaussianFastValueCut.rawEnvelope exponentDifferenceF
+      (exponentDifferenceData N tpos tneg den M spos sneg sden) A B C) : Γ ⊢[PRAAx]
+    distanceBounded (sample p N tpos tneg den) (sample q M spos sneg sden)
+      (num 9*A*unit p*unit q+B*(unit p+unit q)) (B*unit p*unit q) :=
+  GaussianRationalDistanceOrder.distance_radius_mono_same
+    (positive_product _ _ (positive_product _ _ hB (unit_positive p)) (unit_positive q))
+    (le_of_eq_add (d := num 6*A*unit p*unit q) (by ipra_ring))
+    (sample_of_difference_envelope_unit p q N tpos tneg den M spos sneg sden A B C hN hM hB hAB he)
+
+/-- The adjacent literal phase samples use the unit magnitude of the
+named prefactor, with coefficient three in the leading variation. -/
+theorem sample_adjacent_unit (p q N tpos tneg den R : PTm n) (h : Γ ⊢[PRAAx] source N den)
+    (hR : Γ ⊢[PRAAx] bounded (coefficient tpos tneg den) R one) (hRN : Γ ⊢[PRAAx] le R N) :
+    Γ ⊢[PRAAx] distanceBounded (sample p (succ N) tpos tneg den) (sample q N tpos tneg den)
+      (num 3*R*unit p*unit q+N*(unit p+unit q)) (N*unit p*unit q) :=
+  sample_of_difference_envelope_unit p q (succ N) tpos tneg den N tpos tneg den R N (two*R+num 6)
+    (le_trans h.andE₁ (le_succ_self N)) h h.andE₁ hRN (difference_envelope N tpos tneg den R h.andE₁ hR)
 
 /-- Literal phase samples at neighboring positive integers differ by at most
 `9R/N + 2^-p + 2^-q`, for an imaginary coefficient of magnitude at most `R ≤ N`. -/
