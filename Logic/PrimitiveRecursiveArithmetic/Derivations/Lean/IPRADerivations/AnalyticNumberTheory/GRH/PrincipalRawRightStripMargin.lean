@@ -27,7 +27,8 @@ open GaussianRationalHorner (qadd qmul qmul_canonical positive_product)
 open GaussianRationalLowerBounds (lower lower_congr product_lower)
 open GaussianRationalLowerPerturbation (lower_near_unit)
 open GaussianRationalLowerWithError (lower_after_error)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalMetric
+  (bounded distanceBounded qsub squaredTolerance comparison_of_cleared squared_tolerance_represents)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one_left qone)
 open GaussianRationalSyntheticDivision (qadd_sub_cancel qmul_congr qsub_congr qone_canonical)
@@ -107,10 +108,10 @@ private theorem suffix_bound (q K p a b tpos tneg den L : PTm n)
 
 /-- The literal coprime-bit prefix remains close to the exact first
 term at all positive moduli and all cutoffs containing two terms. -/
-theorem head_near_one (N q K p a b tpos tneg den : PTm n)
+theorem head_near_one_sharp (N q K p a b tpos tneg den : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le two N) (hp : Γ ⊢[PRAAx] le (num 7) p)
     (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le (two*b) a) (hd : Γ ⊢[PRAAx] le one den) :
-    Γ ⊢[PRAAx] distanceBounded (rawHead N q K p a b tpos tneg den) qone (num 13) (num 16) := by
+    Γ ⊢[PRAAx] distanceBounded (rawHead N q K p a b tpos tneg den) qone (num 49) (num 64) := by
   let x := tableData (unitTable q) q K p a b tpos tneg den
   let L := monus N two
   let U := sum body one x
@@ -136,17 +137,24 @@ theorem head_near_one (N q K p a b tpos tneg den : PTm n)
   have second : Γ ⊢[PRAAx] distanceBounded V U (num 65) (num 256) :=
     bound_congr read₂.eqSymm (.eqRefl _) normDen (row_bound q K p a b tpos tneg den one qpos hp hb ha hd)
   have h256 : Γ ⊢[PRAAx] le one (num 256) := Common.one_le_succ (num 255)
-  have h16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
+  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
   have tail' := distance_radius_mono W V _ _ (num 130) (num 256)
     (positive_product _ _ (Common.one_le_succ (num 63)) Common.one_le_two) h256
     (le_congr (by ipra_ring) (by ipra_ring) (le_refl (num 16640))) tail
   have near := distance_triangle_same W V U _ _ _ h256 tail' second
-  have budget : Γ ⊢[PRAAx] le ((num 130+num 65)*num 16) (num 13*num 256) :=
-    le_of_eq_add (d := num 208) (by ipra_ring)
+  have budget : Γ ⊢[PRAAx] le ((num 130+num 65)*num 64) (num 49*num 256) :=
+    le_of_eq_add (d := num 64) (by ipra_ring)
   have index : Γ ⊢[PRAAx] sum body N x ≐ W :=
     GaussianRationalFiniteSum.sum_index_congr body (eq_add_of_le hN) (.eqRefl _)
   exact distance_congr index.eqSymm first (.eqRefl _) (.eqRefl _)
-    (distance_radius_mono W U _ _ _ _ h256 h16 budget near)
+    (distance_radius_mono W U _ _ _ _ h256 h64 budget near)
+
+theorem head_near_one (N q K p a b tpos tneg den : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le two N) (hp : Γ ⊢[PRAAx] le (num 7) p)
+    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le (two*b) a) (hd : Γ ⊢[PRAAx] le one den) :
+    Γ ⊢[PRAAx] distanceBounded (rawHead N q K p a b tpos tneg den) qone (num 13) (num 16) :=
+  distance_radius_mono _ _ _ _ _ _ (Common.one_le_succ (num 63)) (Common.one_le_succ (num 15))
+    (le_of_eq_add (d := num 48) (by ipra_ring)) (head_near_one_sharp N q K p a b tpos tneg den hq hN hp hb ha hd)
 
 /-- The actual pole boundary is small when the real part is at least
 two. Its factor of N loses one power of the reciprocal-square bound. -/
@@ -169,12 +177,12 @@ theorem boundary_bound (N q K p a b tpos tneg den : PTm n)
     (Common.one_le_succ (num 15)) budget main
 
 /-- A unit lower bound for the physical pole multiplier gives a
-uniform one-eighth margin on the literal corrected prefix. -/
-theorem corrected_lower (N q K p a b tpos tneg den A z : PTm n)
+uniform eleven-sixty-fourths margin on the literal corrected prefix. -/
+theorem corrected_lower_sharp (N q K p a b tpos tneg den A z : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 17) N) (hp : Γ ⊢[PRAAx] le (num 7) p)
     (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le (two*b) a) (hd : Γ ⊢[PRAAx] le one den)
     (hshift : Γ ⊢[PRAAx] lower (qadd (radiusPoint (monus A one) one) z) one one) :
-    Γ ⊢[PRAAx] lower (rawCorrected N q K p a b tpos tneg den A z) two (num 16) := by
+    Γ ⊢[PRAAx] lower (rawCorrected N q K p a b tpos tneg den A z) (num 11) (num 64) := by
   let W := rawHead N q K p a b tpos tneg den
   let u := radiusPoint (monus A one) one
   let M := qadd u z
@@ -182,14 +190,16 @@ theorem corrected_lower (N q K p a b tpos tneg den A z : PTm n)
   let B := boundaryValue q N (weightedPhase K p a b tpos tneg den N)
   let T := rawCorrected N q K p a b tpos tneg den A z
   have h16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
-  have h13 : Γ ⊢[PRAAx] le (num 13) (num 16) := le_of_eq_add (d := num 3) (by ipra_ring)
+  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
+  have h49 : Γ ⊢[PRAAx] le (num 49) (num 64) := le_of_eq_add (d := num 15) (by ipra_ring)
   have hTwo17 : Γ ⊢[PRAAx] le two (num 17 : PTm n) := le_of_eq_add (d := num 15) (by ipra_ring)
   have htwo := le_trans hTwo17 hN
-  have head := lower_near_unit W (num 13) (num 16) h16 h13 (head_near_one N q K p a b tpos tneg den hq htwo hp hb ha hd)
-  have hW : Γ ⊢[PRAAx] lower W (two+one) (num 16) :=
+  have head := lower_near_unit W (num 49) (num 64) h64 h49
+    (head_near_one_sharp N q K p a b tpos tneg den hq htwo hp hb ha hd)
+  have hW : Γ ⊢[PRAAx] lower W (num 11+num 4) (num 64) :=
     lower_congr (.eqRefl _) (Common.monus_of_eq (by ipra_ring)) (.eqRefl _) head
-  have hpole : Γ ⊢[PRAAx] lower P (two+one) (num 16) :=
-    lower_congr (.eqRefl _) (one_mul _) (one_mul _) (product_lower M W _ _ _ _ (le_refl one) h16 hshift hW)
+  have hpole : Γ ⊢[PRAAx] lower P (num 11+num 4) (num 64) :=
+    lower_congr (.eqRefl _) (one_mul _) (one_mul _) (product_lower M W _ _ _ _ (le_refl one) h64 hshift hW)
   have distrib : Γ ⊢[PRAAx] P ≐ qadd (qmul u W) (qmul z W) :=
     (qmul_commutative _ _).eqTrans ((qmul_add _ _ _).eqTrans
       (GaussianRationalSyntheticDivision.qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
@@ -198,7 +208,28 @@ theorem corrected_lower (N q K p a b tpos tneg den A z : PTm n)
     exact (qsub_congr (.eqRefl _) distrib).eqTrans (qadd_sub_cancel _ _ (qmul_canonical _ _))
   have close : Γ ⊢[PRAAx] distanceBounded T P one (num 16) :=
     bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) (boundary_bound N q K p a b tpos tneg den hq hN hp hb ha hd)
-  exact lower_after_error P T two one (num 16) (le_refl one) h16 hpole
-    (distance_symmetric T P one (num 16) h16 close)
+  have paid := distance_radius_mono T P one (num 16) (num 4) (num 64) h16 h64
+    (le_of_eq_add (d := zero) (by ipra_ring)) close
+  exact lower_after_error P T (num 11) (num 4) (num 64) (Common.one_le_succ (num 3)) h64 hpole
+    (distance_symmetric T P (num 4) (num 64) h64 paid)
+
+theorem lower_of_sharp_right_margin (r : PTm n) (h : Γ ⊢[PRAAx] lower r (num 11) (num 64)) :
+    Γ ⊢[PRAAx] lower r two (num 16) := by
+  have h16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
+  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
+  have compare : Γ ⊢[PRAAx] RationalArgmin.rationalLE
+      (squaredTolerance two (num 16)) (squaredTolerance (num 11) (num 64)) :=
+    comparison_of_cleared _ _ _ _ _ _ (positive_product _ _ h16 h16) (positive_product _ _ h64 h64)
+      (squared_tolerance_represents two (num 16) h16)
+      (squared_tolerance_represents (num 11) (num 64) h64)
+      (le_of_eq_add (d := num 14592) (by ipra_ring))
+  exact RationalArgmin.transitive compare h
+
+theorem corrected_lower (N q K p a b tpos tneg den A z : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 17) N) (hp : Γ ⊢[PRAAx] le (num 7) p)
+    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le (two*b) a) (hd : Γ ⊢[PRAAx] le one den)
+    (hshift : Γ ⊢[PRAAx] lower (qadd (radiusPoint (monus A one) one) z) one one) :
+    Γ ⊢[PRAAx] lower (rawCorrected N q K p a b tpos tneg den A z) two (num 16) :=
+  lower_of_sharp_right_margin _ (corrected_lower_sharp N q K p a b tpos tneg den A z hq hN hp hb ha hd hshift)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRawRightStripMargin
