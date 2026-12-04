@@ -35,7 +35,7 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 private theorem anchor_lower (J : PTm n) : Γ ⊢[PRAAx] le two (anchor J) :=
   le_trans (le_of_eq_add (d := num 1022) (by ipra_ring)) (anchor_at_least_1024 J)
 
-private theorem center_radius (J S H j : PTm n)
+theorem center_radius (J S H j : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le H (J+num 8))
     (hj : Γ ⊢[PRAAx] le j (two*(H*S))) :
     Γ ⊢[PRAAx] bounded (vertexCenter J S H j) (num 16*monus (anchor J) two+one) (num 16) := by
