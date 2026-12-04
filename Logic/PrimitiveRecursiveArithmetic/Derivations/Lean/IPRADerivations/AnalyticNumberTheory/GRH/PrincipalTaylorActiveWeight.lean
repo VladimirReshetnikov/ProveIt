@@ -52,7 +52,7 @@ theorem quarter_weight (p J j N s : PTm n) (hN : Γ ⊢[PRAAx] le (unit (num 9*s
   exact bounded_radius_mono _ _ _ _ _ (denominator_positive_at 3 Q N) (unit_positive s)
     (le_congr (mul_comm _ _) (one_mul _).eqSymm pay) (report_scaled_weight_bound_at 3 p J j N hN₁)
 
-private theorem radius_read (J : PTm n) :
+theorem radius_read (J : PTm n) :
     Γ ⊢[PRAAx] radiusPoint (monus (num 4*anchor J) one) (num 4) ≐ quarterScale J := by
   let A := anchor J
   let a := pred A

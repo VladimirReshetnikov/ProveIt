@@ -28,9 +28,9 @@ open PrincipalTaylorCoefficientProgram (body data body_at coefficient summand su
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def unitSample (q m : PTm n) : PTm n := radiusPoint (eqb (gcd m q) one) one
+def unitSample (q m : PTm n) : PTm n := radiusPoint (eqb (gcd m q) one) one
 
-private theorem term_factor (p q a j m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
+theorem term_factor (p q a j m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] summand p q a j m ≐ qmul (unitSample q m) (weight p a j m) := by
   let b := eqb (gcd m q) one
   let D := pw m a*Products.fact j
