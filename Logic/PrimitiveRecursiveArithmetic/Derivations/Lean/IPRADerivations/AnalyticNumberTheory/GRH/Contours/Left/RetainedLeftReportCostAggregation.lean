@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftReportCellTransport
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftMaskedBinArea
 import IPRADerivations.Core.SumReflect
 
 /-! Sum the rounded left-row transfer over the literal bin membership mask. -/
@@ -16,6 +17,7 @@ open GaussianRationalMetric (qsub subst_qsub)
 open RetainedHorizontalCostSample (roundedNumerator subst_roundedNumerator subst_reportHeightDivisions subst_safetyDenominator)
 open RetainedHorizontalPassingMark (valueRounding)
 open RetainedLeftContourFold (queryRows subst_queryRows)
+open RetainedLeftMaskedBinArea (gridData subst_gridData sampleMatrix marked_cell_at)
 open RetainedLeftPoleGrid (gridPoint poleAt subst_gridPoint subst_poleAt)
 open RetainedLeftReportCellTransport (reportIndex subst_reportIndex actual_left_pole_cost_le_report)
 open RetainedRectangleRootSelection (meshDenominator leftNumerator heightNumerator)
@@ -70,6 +72,37 @@ private theorem row_at (mask : PTm 2) (R p z k : PTm n) :
     (qsub (var 1) (entry (var 0) (var 2))) : PTm 3)
     with [data.fstE,snd_pair (pairT R p) z,.eqRefl k]
     using [rowData,subst_valueRounding,subst_safetyDenominator,subst_roundedNumerator,subst_qsub,subst_entry]
+
+/-- The row total in the original marked pole matrix is the same masked
+reciprocal sum used to pay the refined contour rows. -/
+theorem marked_masked_row (mask : PTm 2) (J j R N a i p : PTm n) (top : Bool)
+    (hi : Γ ⊢[PRAAx] lt i (reportHeightDivisions R)) :
+    let Q := reportHeightDivisions R
+    let H := pairT (length R) (gridData J j R N p)
+    Γ ⊢[PRAAx] inst2 (oB (sampleMatrix mask top)) (a*Q+i) H ≐
+      maskedRowCost mask R p (gridPoint J j R N a i top) := by
+  intro Q H
+  unfold maskedRowCost
+  refine (oB_at (sampleMatrix mask top) (a*Q+i) (length R) (gridData J j R N p)).eqTrans
+    (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
+  let sh (z : PTm n) := Syn.shift z
+  let k : PTm (n+1) := var 0
+  let Δ := lt k (sh (length R)) :: Γ.map Fm.shift
+  let Q' := reportHeightDivisions (sh R)
+  let x := sh a*Q'+sh i
+  let p' := gridData (sh J) (sh j) (sh R) (sh N) (sh p)
+  have valid : Δ ⊢[PRAAx] lt (sh i) Q' := by
+    simpa only [Δ,Q,Q',sh,Fm.shift,Syn.shift,subst_lt,subst_reportHeightDivisions] using
+      hi.shift.wk (ψ := lt k (sh (length R)))
+  have orig : Δ ⊢[PRAAx] inst2 (rowB (sampleMatrix mask top)) k (pairT x p') ≐
+      inst2 mask k (sh p)*poleAt (sh J) (sh j) (sh R) (sh N) (sh a) (sh i) (entry (sh R) k) top := by
+    rw [inst2_rowB]
+    exact (congrInst3 (sampleMatrix mask top) (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans
+      (marked_cell_at mask (sh J) (sh j) (sh R) (sh N) (sh p) (sh a) (sh i) k top valid)
+  have actual := row_at (Γ := Δ) mask (sh R) (sh p) (gridPoint (sh J) (sh j) (sh R) (sh N) (sh a) (sh i) top) k
+  have same := orig.eqTrans actual.eqSymm
+  simpa only [Δ,k,sh,Syn.shift,x,p',Q,Q',subst_pairT,subst_rowData,subst_gridData,subst_gridPoint,
+    PTm.subst_mul,PTm.subst_add,subst_reportHeightDivisions] using same
 
 /-- At an actual left contour row, summing over the original mask pays
 the rounded report row plus one unit for each selected occurrence. -/
