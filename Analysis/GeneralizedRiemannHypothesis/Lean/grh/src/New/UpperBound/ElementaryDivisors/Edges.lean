@@ -318,19 +318,23 @@ lemma IsEdgePairing.pairing_mul_eq_pow_mul_dotProduct {T : FrobeniusCycle N W O}
     funext fun β ↦ by simp [← mul_assoc, hb.mul_eq_pow]
   simp [h_mul]
 
+/-- The original inverse pairing denominator is the product of the
+multinomial coefficients, in the original letter order. -/
+def edgePairingDenominator (β : Exponents N k n) : ℕ := ∏ s : ZMod N, (β s).val.multinomial
+
 /-- For a Frobenius cycle `T` over a valuation domain `O` of characteristic zero, a pairing of an
 edge with the edge of dual lattices exists if `p = T.p` is not a unit in `O` and the degree `n` in
 each letter is less than `q = T.q`, the number of elements of the residue field of `W`. -/
-lemma exists_isEdgePairing [IsDomain O] [ValuationRing O] [CharZero O] (hp : ¬IsUnit (T.p : O))
-    (hn : n < T.q) : ∃ b b' : Exponents N k n → O, T.IsEdgePairing b b' := by
+lemma exists_isEdgePairing_multinomial [IsDomain O] [ValuationRing O] [CharZero O] (hp : ¬IsUnit (T.p : O))
+    (hn : n < T.q) : ∃ b : Exponents N k n → O, T.IsEdgePairing b
+      (fun β => (edgePairingDenominator β : O)) := by
   -- In one letter, `b₀ γ` is `p ^ (k log_p q)` divided by a multinomial coefficient, and with these
   -- weights the substitutions by a matrix and by its transpose are adjoint.
   obtain ⟨b₀, hb₀_mul, hb₀_adj⟩ :=
     Average.exists_isAdjointWeight (Fin k) T.prime hp (T.frobExp * N)
   -- The factor `u` raises the exponent `k log_p q` to `c₀ = k² log_p q`.
   let u : O := (T.p : O) ^ ((k - 1) * k * (T.frobExp * N))
-  refine ⟨fun β ↦ ∏ s, u * b₀ (β s).val, fun β ↦ ∏ s, ((β s).val.multinomial : O),
-    fun g α β ↦ ?_, fun β ↦ ?_⟩
+  refine ⟨fun β ↦ ∏ s, u * b₀ (β s).val, fun g α β ↦ ?_, fun β ↦ ?_⟩
   · have h_transpose (s : ZMod N) : T.letterMatrix s (transposeGL g) = (T.letterMatrix s g)ᵀ := by
       -- The simp lemma `coe_units_inv` would hide that the inverse is one in `GL`.
       by_cases h_even : T.isEven s <;>
@@ -349,8 +353,14 @@ lemma exists_isEdgePairing [IsDomain O] [ValuationRing O] [CharZero O] (hp : ¬I
         u * b₀ (β s).val * (β s).val.multinomial = (T.p : O) ^ T.multinomialExponent k := by
       rw [mul_assoc, mul_comm (b₀ _), ← hb₀_mul _ (by rwa [Monomials.degree_eq, pow_mul]),
         Fintype.card_fin, ← pow_add, h_exponent]
-    simp only [← prod_mul_distrib, h_letter, prod_const, card_univ, ZMod.card, ← pow_mul,
-      mul_comm N]
+    simp only [edgePairingDenominator, Nat.cast_prod, ← prod_mul_distrib, h_letter, prod_const, card_univ,
+      ZMod.card, ← pow_mul, mul_comm N]
+
+/-- The original edge pairing exists with the prescribed multinomial denominator. -/
+lemma exists_isEdgePairing [IsDomain O] [ValuationRing O] [CharZero O] (hp : ¬IsUnit (T.p : O))
+    (hn : n < T.q) : ∃ b b' : Exponents N k n → O, T.IsEdgePairing b b' := by
+  obtain ⟨b, h⟩ := T.exists_isEdgePairing_multinomial hp hn
+  exact ⟨b, _, h⟩
 
 /-! ### Functions on edges -/
 
