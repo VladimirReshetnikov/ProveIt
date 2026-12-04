@@ -107,6 +107,19 @@ theorem cutoff_indices_increasing (y i j : PTm n)
 /-- The rank of the candidate in the original bounded enumeration. -/
 def retainedPosition (y i : PTm n) : PTm n := FilteredEnumeration.rank keepBody i y
 
+ipra_subst retainedPosition [FilteredEnumeration.rank,subst_ap2]
+
+/-- Every live original cutoff ordinal is the rank of its own candidate code. -/
+theorem cutoff_position_of_entry (y j : PTm n) (hj : Γ ⊢[PRAAx] lt j (retainedCount y)) :
+    Γ ⊢[PRAAx] retainedPosition y (entry (retainedIndices y) j) ≐ j := by
+  have read : Γ ⊢[PRAAx] entry (retainedIndices y) j ≐ FilteredEnumeration.sel keepBody j (scanBound y) y :=
+    FilteredEnumerationCode.list_lookup keepBody (scanBound y) y j hj
+  have r := (FilteredEnumeration.sel_spec keepBody hj).andE₂.andE₂
+  have e : Γ ⊢[PRAAx] retainedPosition y (entry (retainedIndices y) j) ≐
+      retainedPosition y (FilteredEnumeration.sel keepBody j (scanBound y) y) := by
+    ipra_congr (retainedPosition (var 0) (var 1) : PTm 2) with [.eqRefl y,read] using [subst_retainedPosition]
+  exact e.eqTrans r
+
 theorem cutoff_index_listed (y i : PTm n) (hi : Γ ⊢[PRAAx] lt i (scanBound y))
     (hp : Γ ⊢[PRAAx] Primes.prime (baseAt y i)) (hk : Γ ⊢[PRAAx] le one (exponentAt y i))
     (hh : Γ ⊢[PRAAx] le (powerAt y i) y) :
