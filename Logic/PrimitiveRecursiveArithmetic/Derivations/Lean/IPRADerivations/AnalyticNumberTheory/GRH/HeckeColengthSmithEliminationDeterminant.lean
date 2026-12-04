@@ -26,8 +26,8 @@ open HeckeColengthResidueAlgebra (productVector subst_productVector)
 open HeckeColengthResidueDeterminant (residueDeterminant subst_residueDeterminant)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
 open HeckeColengthSmithCanonicalBit (smithCanonicalBit subst_smithCanonicalBit smith_canonical_bit_reflect)
-open HeckeColengthSmithEliminationCanonical (stateCanonicalBit smith_elimination_canonical)
-open HeckeColengthSmithEliminationWidth (smith_elimination_width)
+open HeckeColengthSmithEliminationCanonical (state_canonical_at_width smith_elimination_canonical)
+open HeckeColengthSmithEliminationWidth (smith_elimination_width_succ)
 open HeckeColengthSmithElimination (smithAdvance smithElimination subst_smithElimination smithState
   smithStateField subst_smithStateField smith_state_field_at smith_elimination_zero smith_elimination_succ)
 open HeckeColengthSmithMatrixMinimum (smithMatrixMinimum subst_smithMatrixMinimum)
@@ -145,11 +145,7 @@ private theorem monic_smith_elimination_determinant_core (p D S A n U H W N : PT
       have bound : Δ ⊢[PRAAx] le (Syn.shift N) n' := (Order.shift_le hN).wk.wk
       have ltT : Δ ⊢[PRAAx] lt t (Syn.shift N) := Prf.hyp0
       have ltN := lt_of_lt_of_le ltT bound
-      have widthEq := smith_elimination_width (Γ := Δ) P' C' p' cap A' n' U' t
-      have positive : Δ ⊢[PRAAx] le one w :=
-        le_congr (.eqRefl one) (widthEq.eqTrans (Common.monus_succ_of_lt ltN)).eqSymm
-          (Order.succ_le_succ (zero_le (monus n' (succ t))))
-      have expand := Common.pos_of_one_le positive
+      have expand := smith_elimination_width_succ P' C' p' cap A' n' U' t ltN
       have prime' : Δ ⊢[PRAAx] le one (ap1 primeCode p') := by
         simpa only [p', Syn.shift, subst_ap1] using (Order.shift_one_le hpc).wk.wk
       have found' : Δ ⊢[PRAAx] lt (firstMonicIrreducibleWord p' D') (pw p' D') := by
@@ -168,11 +164,8 @@ private theorem monic_smith_elimination_determinant_core (p D S A n U H W N : PT
         unfold stateMinimum
         ipra_congr (smithMatrixMinimum (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
           with [.eqRefl p', .eqRefl cap, .eqRefl d, .eqRefl Aq, expand]
-      have exCanon : Δ ⊢[PRAAx] stateCanonicalBit P' state ≐ smithCanonicalBit Q d Aq (succ m) := by
-        unfold stateCanonicalBit
-        ipra_congr (smithCanonicalBit (var 0) (var 1) (var 2) (var 3) : PTm 4)
-          with [.eqRefl Q, .eqRefl d, .eqRefl Aq, expand]
-      have reduced := (smith_canonical_bit_reflect Q d Aq (succ m)).iffMp (exCanon.eqSymm.eqTrans canon)
+      have reduced := (smith_canonical_bit_reflect Q d Aq (succ m)).iffMp
+        (state_canonical_at_width P' state (succ m) expand canon)
       have oldWidth : Δ ⊢[PRAAx] smithStateDeterminant P' C' U' state ≐
           productVector Q T d V (residueDeterminant Q T d U' Aq (succ m)) := by
         unfold smithStateDeterminant

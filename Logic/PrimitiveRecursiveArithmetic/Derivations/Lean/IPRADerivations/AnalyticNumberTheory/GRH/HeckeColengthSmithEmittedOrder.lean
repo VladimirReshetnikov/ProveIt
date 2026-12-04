@@ -14,8 +14,8 @@ open HeckeColengthSmithCanonicalBit (smithCanonicalBit smith_canonical_bit_refle
 open HeckeColengthSmithClearing (smithCrossClear)
 open HeckeColengthSmithElimination (smithAdvance smithElimination smithStateField subst_smithStateField
   smith_state_field_at smith_elimination_succ)
-open HeckeColengthSmithEliminationCanonical (stateCanonicalBit smith_elimination_canonical)
-open HeckeColengthSmithEliminationWidth (smith_elimination_width)
+open HeckeColengthSmithEliminationCanonical (state_canonical_at_width smith_elimination_canonical)
+open HeckeColengthSmithEliminationWidth (smith_elimination_width_positive smith_elimination_width_succ)
 open HeckeColengthSmithExponentWord (smithEmittedExponent smithExponentWord smith_exponent_word_at)
 open HeckeColengthSmithMatrixMinimum (smithMatrixCells smithMatrixMinimum)
 open HeckeColengthSmithNextMinimum (smith_next_matrix_minimum_ge)
@@ -56,27 +56,16 @@ theorem smith_emitted_exponent_le_next (P C p H A n U i : PTm k)
   let next := smithAdvance P C p H M m e V
   let actual := smithElimination P C p H A n U (succ i)
   have currentLive : Γ ⊢[PRAAx] lt i n := lt_of_lt_of_le (Order.lt_succ_of_le (le_refl i)) (le_of_lt nextLive)
-  have size := smith_elimination_width (Γ := Γ) P C p H A n U i
-  have sizeM := (congrPred size).eqTrans (monus_succ n i).eqSymm
-  have positive : Γ ⊢[PRAAx] le one w :=
-    le_congr (.eqRefl one) (size.eqTrans (Common.monus_succ_of_lt currentLive)).eqSymm
-      (Order.succ_le_succ (zero_le (monus n (succ i))))
-  have mh : Γ ⊢[PRAAx] le one m :=
-    le_congr (.eqRefl one) (sizeM.eqTrans (Common.monus_succ_of_lt nextLive)).eqSymm
-      (Order.succ_le_succ (zero_le (monus n (succ (succ i)))))
-  have expand := Common.pos_of_one_le positive
+  have expand := smith_elimination_width_succ P C p H A n U i currentLive
   have canon := smith_elimination_canonical P C p H A n U i hp hD precision (le_of_lt currentLive) reduced
-  have larger : Γ ⊢[PRAAx] stateCanonicalBit P state ≐ smithCanonicalBit Q d M w' := by
-    unfold stateCanonicalBit
-    ipra_congr (smithCanonicalBit (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [.eqRefl Q, .eqRefl d, .eqRefl M, expand]
-  have report := (smith_canonical_bit_reflect Q d M w').iffMp (larger.eqSymm.eqTrans canon)
-  have ordered := smith_next_matrix_minimum_ge P C p H M m hp hD precision mh report
+  have report := (smith_canonical_bit_reflect Q d M w').iffMp (state_canonical_at_width P state w' expand canon)
   have advance := smith_elimination_succ (Γ := Γ) P C p H A n U i
   have mat : Γ ⊢[PRAAx] smithStateField actual 0 ≐ R :=
     (state_field_congr 0 advance).eqTrans (smith_state_field_at R m _ _ 0)
   have len : Γ ⊢[PRAAx] smithStateField actual 1 ≐ m :=
     (state_field_congr 1 advance).eqTrans (smith_state_field_at R m _ _ 1)
+  have mh := le_congr (.eqRefl one) len (smith_elimination_width_positive P C p H A n U (succ i) nextLive)
+  have ordered := smith_next_matrix_minimum_ge P C p H M m hp hD precision mh report
   have first : Γ ⊢[PRAAx] smithEmittedExponent P C p H A n U i ≐ smithMatrixMinimum p H d M w' := by
     change Γ ⊢[PRAAx] smithMatrixMinimum p H d M w ≐ smithMatrixMinimum p H d M w'
     ipra_congr (smithMatrixMinimum (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)

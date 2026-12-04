@@ -12,7 +12,7 @@ open HeckeColengthSmithClearing (smithCrossClear)
 open HeckeColengthResidueOrderedMinor (orderedResidueMinor)
 open HeckeColengthSmithElimination (smithAdvance smithElimination subst_smithElimination
   smithStateField subst_smithStateField smith_state_field_at smith_elimination_zero smith_elimination_succ)
-open HeckeColengthSmithEliminationWidth (smith_advance_width smith_elimination_width)
+open HeckeColengthSmithEliminationWidth (smith_advance_width smith_elimination_width_succ)
 open HeckeColengthSmithGuards (smith_next_matrix_reduced)
 open HeckeColengthSmithMatrixMinimum (smithMatrixCells smithMatrixMinimum)
 open HeckeColengthSourceMinimum (minimumValuationPosition)
@@ -30,6 +30,18 @@ ipra_subst stateCanonicalBit [subst_smithCanonicalBit, modulus, width, subst_fst
 private theorem state_canonical_congr (P : PTm k) {X Y : PTm k} (eq : Γ ⊢[PRAAx] X ≐ Y) :
     Γ ⊢[PRAAx] stateCanonicalBit P X ≐ stateCanonicalBit P Y := by
   ipra_congr (stateCanonicalBit (var 0) (var 1) : PTm 2) with [.eqRefl P, eq]
+
+/-- Read a canonical state at an equal active width. -/
+theorem state_canonical_at_width (P state w : PTm k)
+    (hw : Γ ⊢[PRAAx] smithStateField state 1 ≐ w)
+    (h : Γ ⊢[PRAAx] stateCanonicalBit P state ≐ one) :
+    Γ ⊢[PRAAx] smithCanonicalBit (modulus P) (width P) (smithStateField state 0) w ≐ one := by
+  have eq : Γ ⊢[PRAAx] smithCanonicalBit (modulus P) (width P) (smithStateField state 0) w ≐
+      stateCanonicalBit P state := by
+    unfold stateCanonicalBit
+    ipra_congr (smithCanonicalBit (var 0) (var 1) (var 2) (var 3) : PTm 4)
+      with [.eqRefl _, .eqRefl _, .eqRefl _, hw.eqSymm]
+  exact eq.eqTrans h
 
 /-- A program step transfers the canonical matrix bit from its exact
 initial matrix to the returned state. -/
@@ -95,21 +107,12 @@ theorem smith_elimination_canonical (P C p H A n U N : PTm k)
       let V := smithStateField state 3
       have bound : Δ ⊢[PRAAx] le (Syn.shift N) n' := (Order.shift_le hN).wk.wk
       have ltN := lt_of_lt_of_le (Prf.hyp0 : Δ ⊢[PRAAx] lt t (Syn.shift N)) bound
-      have widthEq := smith_elimination_width (Γ := Δ) P' C' p' H' A' n' U' t
-      have positive : Δ ⊢[PRAAx] le one w :=
-        le_congr (.eqRefl one) (widthEq.eqTrans (Common.monus_succ_of_lt ltN)).eqSymm
-          (Order.succ_le_succ (zero_le (monus n' (succ t))))
-      have expand := Common.pos_of_one_le positive
+      have expand := smith_elimination_width_succ P' C' p' H' A' n' U' t ltN
       have hd' : Δ ⊢[PRAAx] le one (width P') := by
         simpa only [P', width, Syn.shift, subst_fstT, subst_sndT] using (Order.shift_one_le hd).wk.wk
       have prec' : Δ ⊢[PRAAx] modulus P' ≐ pw p' H' := by
         simpa only [P', p', H', modulus, pw, Fm.shift, Fm.subst_eq, Syn.shift, subst_fstT, subst_ap2] using prec.shift.wk.wk
-      have old : Δ ⊢[PRAAx] smithCanonicalBit (modulus P') (width P') Aq (succ m) ≐ one := by
-        have eq : Δ ⊢[PRAAx] smithCanonicalBit (modulus P') (width P') Aq w ≐
-            smithCanonicalBit (modulus P') (width P') Aq (succ m) := by
-          ipra_congr (smithCanonicalBit (var 0) (var 1) (var 2) (var 3) : PTm 4)
-            with [.eqRefl (modulus P'), .eqRefl (width P'), .eqRefl Aq, expand]
-        exact eq.eqSymm.eqTrans (Prf.hyp0.wk : Δ ⊢[PRAAx] I)
+      have old := state_canonical_at_width P' state (succ m) expand (Prf.hyp0.wk : Δ ⊢[PRAAx] I)
       have canon := smith_advance_canonical P' C' p' H' Aq m e V (Order.shift_one_le hp).wk.wk hd' prec' old
       have step := state_canonical_congr P' (smith_elimination_succ (Γ := Δ) P' C' p' H' A' n' U' t)
       simpa only [Δ, I, state, P', C', p', H', A', n', U', t, Fm.subst_eq, subst_stateCanonicalBit,

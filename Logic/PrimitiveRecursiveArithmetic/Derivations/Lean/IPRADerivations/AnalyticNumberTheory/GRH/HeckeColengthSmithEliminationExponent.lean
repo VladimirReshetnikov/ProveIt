@@ -26,10 +26,10 @@ open HeckeColengthSelectedDeterminant (residueWordVector residue_word_vector_at)
 open HeckeColengthSmithCanonicalBit (smithCanonicalBit subst_smithCanonicalBit smith_canonical_bit_reflect)
 open HeckeColengthSmithElimination (smithElimination subst_smithElimination smithState subst_smithState
   smithStateField subst_smithStateField smith_state_field_at smith_elimination_zero smith_elimination_succ)
-open HeckeColengthSmithEliminationCanonical (stateCanonicalBit smith_elimination_canonical)
+open HeckeColengthSmithEliminationCanonical (state_canonical_at_width smith_elimination_canonical)
 open HeckeColengthSmithEliminationDeterminant (smithStateDeterminant subst_smithStateDeterminant
   smithDeterminantPaid subst_smithDeterminantPaid monic_smith_paid_elimination_determinant)
-open HeckeColengthSmithEliminationWidth (smith_elimination_width)
+open HeckeColengthSmithEliminationWidth (smith_elimination_width_succ)
 open HeckeColengthSmithExponentStep (monic_smith_paid_advance_exponent)
 open HeckeColengthSmithExponentWord (smithExponentPrefixSum smith_emitted_sum_eq_register)
 open HeckeColengthSmithResidueFactorBit (residueFactorBit subst_residueFactorBit residue_factor_bit_reflect)
@@ -158,11 +158,7 @@ theorem monic_smith_paid_elimination_exponent (p D S A n H W N : PTm k)
       let T' := productTable P' C'
       have bound : Δ ⊢[PRAAx] le (Syn.shift N) n' := (Order.shift_le hN).wk.wk
       have ltN := lt_of_lt_of_le (Prf.hyp0 : Δ ⊢[PRAAx] lt t (Syn.shift N)) bound
-      have widthEq := smith_elimination_width (Γ := Δ) P' C' p' cap A' n' U' t
-      have positive : Δ ⊢[PRAAx] le one w :=
-        le_congr (.eqRefl one) (widthEq.eqTrans (Common.monus_succ_of_lt ltN)).eqSymm
-          (Order.succ_le_succ (zero_le (monus n' (succ t))))
-      have expand := Common.pos_of_one_le positive
+      have expand := smith_elimination_width_succ P' C' p' cap A' n' U' t ltN
       have prime' : Δ ⊢[PRAAx] le one (ap1 primeCode p') := by
         simpa only [p', Syn.shift, subst_ap1] using (Order.shift_one_le hpc).wk.wk
       have found' : Δ ⊢[PRAAx] lt (firstMonicIrreducibleWord p' D') (pw p' D') := by
@@ -177,11 +173,8 @@ theorem monic_smith_paid_elimination_exponent (p D S A n H W N : PTm k)
           subst_monicProductWord, subst_prescribedMonicWord, pw, subst_ap2, ConciseIPRA.PTm.subst_succ,
           ConciseIPRA.PTm.subst_zero] using input.shift.wk.wk
       have canonical := smith_elimination_canonical P' C' p' cap A' n' U' t primePos dPos fields.andE₁ (le_of_lt ltN) input'
-      have exCanon : Δ ⊢[PRAAx] stateCanonicalBit P' run ≐ smithCanonicalBit Q' d' Aq (succ m) := by
-        unfold stateCanonicalBit
-        ipra_congr (smithCanonicalBit (var 0) (var 1) (var 2) (var 3) : PTm 4)
-          with [.eqRefl Q', .eqRefl d', .eqRefl Aq, expand]
-      have reduced := (smith_canonical_bit_reflect Q' d' Aq (succ m)).iffMp (exCanon.eqSymm.eqTrans canonical)
+      have reduced := (smith_canonical_bit_reflect Q' d' Aq (succ m)).iffMp
+        (state_canonical_at_width P' run (succ m) expand canonical)
       have earlier := (residue_factor_bit_reflect Q' d' (pw p' c) V).iffMp (Prf.hyp0.wk : Δ ⊢[PRAAx] I).andE₂
       have originalPaid : Δ ⊢[PRAAx] (smithDeterminantPaid P C p H initial W).shift := paid.shift.wk.wk
       have paid' : Δ ⊢[PRAAx] smithDeterminantPaid P' C' p' H'

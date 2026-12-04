@@ -57,4 +57,19 @@ theorem smith_elimination_width (P C p H A n U N : PTm k) :
   simpa only [I, state, P', C', p', H', A', n', U', t, Fm.subst_eq, subst_smithStateField,
     subst_smithElimination, PTm.subst_monus, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using bound
 
+/-- Before the original width is exhausted, the actual active width is positive. -/
+theorem smith_elimination_width_positive (P C p H A n U i : PTm k)
+    (live : Γ ⊢[PRAAx] lt i n) :
+    Γ ⊢[PRAAx] le one (smithStateField (smithElimination P C p H A n U i) 1) :=
+  le_congr (.eqRefl one)
+    ((smith_elimination_width P C p H A n U i).eqTrans (Common.monus_succ_of_lt live)).eqSymm
+    (Order.succ_le_succ (zero_le (monus n (succ i))))
+
+/-- A live active width is the successor of the ordered deletion's width. -/
+theorem smith_elimination_width_succ (P C p H A n U i : PTm k)
+    (live : Γ ⊢[PRAAx] lt i n) :
+    let w := smithStateField (smithElimination P C p H A n U i) 1
+    Γ ⊢[PRAAx] w ≐ succ (pred w) :=
+  Common.pos_of_one_le (smith_elimination_width_positive P C p H A n U i live)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithEliminationWidth
