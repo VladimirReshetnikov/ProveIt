@@ -32,7 +32,7 @@ private def weightedTerm (w t : PTm 2) (x j l : PTm k) : PTm k :=
 
 ipra_subst weightedTerm [subst_inst2, subst_entry]
 
-private def coordinateBody (w t : PTm 2) : PTm 2 :=
+def coordinateBody (w t : PTm 2) : PTm 2 :=
   weightedTerm w t (fstT (var 1)) (var 0) (sndT (var 1))
 
 /-- One coordinate of the weighted sum, reduced at the same modulus. -/
@@ -64,7 +64,7 @@ theorem weighted_vector_at (w t : PTm 2) (q D N x l : PTm k) (hl : Γ ⊢[PRAAx]
     with [fst_pair q (pairT N x), (congrFst h).eqTrans (fst_pair N x),
       (congrSnd h).eqTrans (snd_pair N x), .eqRefl l]
 
-private theorem coordinate_body_at (w t : PTm 2) (x j l : PTm k) :
+theorem coordinate_body_at (w t : PTm 2) (x j l : PTm k) :
     Γ ⊢[PRAAx] inst2 (coordinateBody w t) j (pairT x l) ≐ weightedTerm w t x j l := by
   simp only [coordinateBody, inst2, subst_weightedTerm, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]

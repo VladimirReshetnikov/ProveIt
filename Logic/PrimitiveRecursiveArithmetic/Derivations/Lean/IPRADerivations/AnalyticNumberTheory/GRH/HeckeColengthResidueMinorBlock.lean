@@ -23,7 +23,7 @@ open HeckeColengthResidueDeterminant
   (productTerm residueDeterminant signedResidueTerm subst_signedResidueTerm residue_determinant_as_signed_sum_at)
 open HeckeColengthResidueMinorProducts (residue_other_minor_block_zero)
 open HeckeColengthResidueMinorGrouping (outsideMinorBlock natural_sum_grouped natural_sum_only_minor_block)
-open TerminalJetResidueProducts (zeroCoordinates subst_zeroCoordinates zero_coordinates_at)
+open TerminalJetResidueProducts (zeroCoordinates subst_zeroCoordinates zero_coordinates_at rem_sum_factor)
 
 set_option autoImplicit false
 set_option maxHeartbeats 500000
@@ -83,6 +83,35 @@ theorem residue_last_row_block_term_at (q T D U A m c l r : PTm k) :
       signedResidueTerm q T D U A (succ m) (unpackRank m (count m*c+r)) l :=
   (inst2_offB_pair (reorderedBody determinantBody) r (count m*c)
     (pairT m (termData q T D U A (succ m) l))).eqTrans (terms_reordered_at q T D U A m l (count m*c+r))
+
+/-- Read the surviving block through a body with an explicit common
+residue scalar, using the actual retained terms in the premise. -/
+theorem residue_last_row_block_scale_sum_at (f : PTm 2) (q T D U A m c l a x : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (count m)) ⟶
+      rem (signedResidueTerm (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U) (Syn.shift A)
+        (succ (Syn.shift m)) (unpackRank (Syn.shift m) (Syn.shift (count m*c) + var 0)) (Syn.shift l)) (Syn.shift q) ≐
+      rem (Syn.shift a * inst2 f (var 0) (Syn.shift x)) (Syn.shift q))) :
+    Γ ⊢[PRAAx] residueLastRowBlock q T D U A m c l ≐ rem (a * rem (ap2 (sumF f) (count m) x) q) q := by
+  let b := offB (reorderedBody determinantBody)
+  let y := pairT (count m*c) (pairT m (termData q T D U A (succ m) l))
+  have pos := Common.pos_of_one_le hq
+  refine (rem_sum_factor b f (count m) q a y x hq ?_).eqTrans
+    (rem_mul_congr pos (.eqRefl (rem a q)) (rem_rem' _ pos).eqSymm)
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift (count m)) :: Γ.map Fm.shift
+  let m' := Syn.shift m
+  let c' := Syn.shift c
+  let q' := Syn.shift q
+  have value := residue_last_row_block_term_at (Γ := Δ) q' (Syn.shift T) (Syn.shift D) (Syn.shift U)
+    (Syn.shift A) m' c' (Syn.shift l) (var 0)
+  have target : Δ ⊢[PRAAx] rem (signedResidueTerm q' (Syn.shift T) (Syn.shift D) (Syn.shift U)
+      (Syn.shift A) (succ m') (unpackRank m' (count m'*c' + var 0)) (Syn.shift l)) q' ≐
+        rem (Syn.shift a * inst2 f (var 0) (Syn.shift x)) q' := by
+    simpa only [Δ, m', c', q', Syn.shift, subst_count, PTm.subst_mul] using
+      h.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (count m)))
+  simpa only [Δ, b, y, q', m', c', Syn.shift, subst_count, PTm.subst_mul, subst_pairT, subst_termData,
+    ConciseIPRA.PTm.subst_succ] using (congrAp2 remF value (.eqRefl q')).eqTrans target
 
 private theorem other_blocks_zero (q T D U A m c l : PTm k)
     (hc : Γ ⊢[PRAAx] lt c (succ m)) (hl : Γ ⊢[PRAAx] lt l D)

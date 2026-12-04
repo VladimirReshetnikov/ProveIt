@@ -71,7 +71,7 @@ theorem factor_body_at (A m w i : PTm k) :
     with [fst_pair A (pairT m w), (congrFst tail).eqTrans (fst_pair m w),
       (congrSnd tail).eqTrans (snd_pair m w), .eqRefl i]
 
-private def termsData (q T D U A m : PTm k) : PTm k :=
+def termsData (q T D U A m : PTm k) : PTm k :=
   pairT (pairT q T) (pairT (pairT D U) (pairT A m))
 
 ipra_subst termsData [subst_pairT]
@@ -168,7 +168,7 @@ theorem product_term_one_factor_add (q T D U S A B m s p : PTm k)
     (factor_body_at (Syn.shift B) (Syn.shift m) w' (var 0)) (h.allOpen.wk.impE Prf.hyp0)
   simpa only [Δ, w, w', factorAddition, Syn.shift, subst_factorData, subst_wordCode] using atWord
 
-private def productBody : PTm 2 :=
+def productBody : PTm 2 :=
   productTerm (fstT (fstT (var 1))) (sndT (fstT (var 1)))
     (fstT (fstT (sndT (var 1)))) (sndT (fstT (sndT (var 1))))
     (fstT (sndT (sndT (var 1)))) (sndT (sndT (sndT (var 1)))) (var 0)
@@ -178,14 +178,14 @@ private def signResidue (q m w : PTm k) : PTm k :=
 
 ipra_subst signResidue [sel, subst_parity]
 
-private def signTerm (q m s : PTm k) : PTm k := signResidue q m (wordCode m s)
+def signTerm (q m s : PTm k) : PTm k := signResidue q m (wordCode m s)
 
 ipra_subst signTerm [subst_signResidue, subst_wordCode]
 
-private def signBody : PTm 2 :=
+def signBody : PTm 2 :=
   signTerm (fstT (fstT (var 1))) (sndT (sndT (sndT (var 1)))) (var 0)
 
-private theorem product_body_at (q T D U A m s : PTm k) :
+theorem product_body_at (q T D U A m s : PTm k) :
     Γ ⊢[PRAAx] inst2 productBody s (termsData q T D U A m) ≐ productTerm q T D U A m s := by
   simp only [productBody, termsData, inst2, subst_productTerm, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -198,7 +198,7 @@ private theorem product_body_at (q T D U A m s : PTm k) :
       (congrFst du).eqTrans (fst_pair D U), (congrSnd du).eqTrans (snd_pair D U),
       (congrFst am).eqTrans (fst_pair A m), (congrSnd am).eqTrans (snd_pair A m), .eqRefl s]
 
-private theorem sign_body_at (q T D U A m s : PTm k) :
+theorem sign_body_at (q T D U A m s : PTm k) :
     Γ ⊢[PRAAx] inst2 signBody s (termsData q T D U A m) ≐ signTerm q m s := by
   simp only [signBody, termsData, inst2, subst_signTerm, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
