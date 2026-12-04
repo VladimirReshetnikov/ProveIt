@@ -23,6 +23,7 @@ open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation)
 open GaussianRationalTranslation (translated translated_length translation_evaluation)
 open RetainedHorizontalCostDiskMask (center)
+open RetainedHorizontalContourGeometry (centered)
 open RetainedTaylorDegreeBudget (innerNumerator blockSize radius_numerators)
 open QuarticTaylorBudgets (anchor_eq_square anchor_at_least_1024)
 open QuarticTaylorCoefficientProgram (anchor)
@@ -36,6 +37,23 @@ def atPoint (J w : PTm n) (top : Bool) : PTm n :=
 
 def chart (C N J : PTm n) (top : Bool) : PTm n :=
   dilated (translated C N (center J top)) N diskRadius
+
+/-- The absolute bin index determines height, while the original Taylor
+anchor is fixed by the full report. -/
+def binCenter (J j : PTm n) (top : Bool) : PTm n :=
+  let Y := two*j+one
+  centered J (num 4) two (if top then Y else zero) (if top then zero else Y)
+
+def binAtPoint (J j w : PTm n) (top : Bool) : PTm n :=
+  qadd (binCenter J j top) (qmul diskRadius w)
+
+def binChart (C N J j : PTm n) (top : Bool) : PTm n :=
+  dilated (translated C N (binCenter J j top)) N diskRadius
+
+theorem bin_chart_value (C N J j w : PTm n) (top : Bool) (hC : Γ ⊢[PRAAx] length C ≐ succ N) :
+    Γ ⊢[PRAAx] evaluate (binChart C N J j top) w ≐ evaluate C (binAtPoint J j w top) :=
+  (dilation_evaluation _ N diskRadius w (translated_length C N (binCenter J j top))).eqTrans
+    (translation_evaluation C N (binCenter J j top) (qmul diskRadius w) hC)
 
 theorem chart_length (C N J : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] length (chart C N J top) ≐ succ N := dilated_length _ _ _
@@ -52,11 +70,11 @@ private theorem anchor_at_least_two (J : PTm n) : Γ ⊢[PRAAx] le two (anchor J
 
 /-- The original disk center has at least the extra 1/64 of room
 needed beyond the radius 63/32. -/
-theorem center_radius (J : PTm n) (top : Bool) :
-    Γ ⊢[PRAAx] bounded (center J top) (num 128*monus (anchor J) two+num 2) (num 128) := by
+theorem bin_center_radius (J j : PTm n) (top : Bool) (hj : Γ ⊢[PRAAx] le j J) :
+    Γ ⊢[PRAAx] bounded (binCenter J j top) (num 128*monus (anchor J) two+num 2) (num 128) := by
   let A := anchor J
   let X := monus A two
-  let Y := two*J+one
+  let Y := two*j+one
   let K := J+num 12
   let Z := code (⟨num 4,two*A⟩ : ZT n)
     (⟨if top then Y else zero,if top then zero else Y⟩ : ZT n)
@@ -64,7 +82,8 @@ theorem center_radius (J : PTm n) (top : Bool) :
   have k : Γ ⊢[PRAAx] le one K := le_trans (Common.one_le_succ (num 11)) (le_add_left (num 12) J)
   have kk := Common.one_le_mul (Γ := Γ) K K k k
   have y : Γ ⊢[PRAAx] le Y (two*K) :=
-    le_congr (.eqRefl _) (by unfold Y K; ipra_ring) (le_add_right Y (num 23))
+    le_trans (add_le_add_right one (mul_le_mul_left two hj))
+      (le_of_eq_add (d := num 23) (by unfold K; ipra_ring))
   have yy := Common.mul_le_mul y y
   have small : Γ ⊢[PRAAx] le (num 8*(Y*Y)) X := by
     have eA := natEq (anchor_eq_square (Γ := Γ) J)
@@ -92,10 +111,15 @@ theorem center_radius (J : PTm n) (top : Bool) :
     try ipra_simps
     ring
 
-/-- Every original unit chart query lies inside the prescribed inner
-Taylor disk at the actual horizontal center. -/
-theorem query_inside (J w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w one one) :
-    Γ ⊢[PRAAx] bounded (atPoint J w top) (innerNumerator J) (num 128) := by
+theorem center_radius (J : PTm n) (top : Bool) :
+    Γ ⊢[PRAAx] bounded (center J top) (num 128*monus (anchor J) two+num 2) (num 128) :=
+  bin_center_radius J J top (le_refl J)
+
+/-- Every live signed bin disk stays within the original inner Taylor
+radius of the full report. -/
+theorem bin_query_inside (J j w : PTm n) (top : Bool) (hj : Γ ⊢[PRAAx] le j J)
+    (hw : Γ ⊢[PRAAx] bounded w one one) :
+    Γ ⊢[PRAAx] bounded (binAtPoint J j w top) (innerNumerator J) (num 128) := by
   let A := anchor J
   let X := monus A two
   let V := qmul diskRadius w
@@ -119,6 +143,10 @@ theorem query_inside (J w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w on
     try ipra_simps
     linear_combination paid-eB-128*eX
   exact bound_congr (.eqRefl _) scale (.eqRefl _)
-    (bounded_sum_same _ _ _ _ _ h128 (center_radius J top) r')
+    (bounded_sum_same _ _ _ _ _ h128 (bin_center_radius J j top hj) r')
+
+theorem query_inside (J w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w one one) :
+    Γ ⊢[PRAAx] bounded (atPoint J w top) (innerNumerator J) (num 128) :=
+  bin_query_inside J J w top (le_refl J) hw
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalWideChart
