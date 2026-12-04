@@ -34,6 +34,8 @@ theorem unit_sample_multiplicative (q a b : PTm n) (hq : Γ ⊢[PRAAx] le one q)
 def unitDirichletRow (q K p d a b tpos tneg den : PTm n) : PTm n :=
   qmul (unitSample q d) (weightedPhase K p a b tpos tneg den d)
 
+ipra_subst unitDirichletRow [PrincipalTaylorCommonHead.subst_unitSample,ComplexQuarticVariation.subst_weightedPhase]
+
 /-- Multiplying the two literal principal rows costs only the common weighted phase error. -/
 theorem unit_dirichlet_row_product (q K p d M a b tpos tneg den : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx] le one d) (hM : Γ ⊢[PRAAx] le one M)

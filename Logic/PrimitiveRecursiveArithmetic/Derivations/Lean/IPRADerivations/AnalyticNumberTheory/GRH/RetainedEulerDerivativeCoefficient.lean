@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedEulerDerivativeCoeffi
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qmul positive_product)
-open GaussianRationalMetric (distanceBounded)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_symmetric distance_radius_mono distance_radius_mono_same)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianCoefficientNameBounds (unit unit_positive)
@@ -38,23 +38,15 @@ private theorem valuation_error_square (m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
       (congrMul (.eqRefl _) (Common.pw_two m).eqSymm)
   exact le_congr (by unfold valuationError; ipra_ring) pow (mul_le_mul_left two square)
 
-/-- The reciprocal-square norm cancels the quadratic error budget of
-the finite reconstructed divisor logarithm. -/
-theorem weighted_logarithm_error (q ordinal c l K p tpos tneg den m : PTm n)
-    (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt ordinal (count q))
-    (hm : Γ ⊢[PRAAx] le one m) (hD : Γ ⊢[PRAAx] le one den)
-    (hc : Γ ⊢[PRAAx] le (num 552) c) (hp : Γ ⊢[PRAAx] le (num 7) p) :
-    let A := primeSample q ordinal c K p m two one tpos tneg den
+/-- A reciprocal-square bound cancels the quadratic error budget of the reconstructed divisor logarithm. -/
+theorem weighted_logarithm_error_of_bound (A l m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
+    (cap : Γ ⊢[PRAAx] bounded A (num 17) (num 16*pw m two)) :
     Γ ⊢[PRAAx] distanceBounded (qmul A (divisorLogSum l m)) (qmul A (logSample l m))
       (num 9) (unit l) := by
   let P := pw m two
-  let A := primeSample q ordinal c K p m two one tpos tneg den
   have hU := unit_positive (Γ := Γ) l
   have hP := pw_one_le hm two
   have h16 := positive_product (Γ := Γ) (num 16) P (Common.one_le_succ (num 15)) hP
-  have cap := strip_factor_bound q ordinal c K p m two one tpos tneg den
-    (Common.pos_of_one_le hq) hi hc hp hm (le_refl one)
-    (le_congr (Common.mul_one_right two).eqSymm (.eqRefl _) (le_refl two)) hD
   have near := distance_radius_mono_same hU (valuation_error_square m hm)
     (distance_symmetric _ _ _ _ hU (divisor_log_at_dividend l m hm))
   have cross : Γ ⊢[PRAAx] le ((num 17*(num 8*P))*unit l) (num 9*((num 16*P)*unit l)) :=
@@ -62,6 +54,18 @@ theorem weighted_logarithm_error (q ordinal c l K p tpos tneg den m : PTm n)
   exact distance_radius_mono (qmul A (divisorLogSum l m)) (qmul A (logSample l m))
     (num 17*(num 8*P)) ((num 16*P)*unit l) (num 9) (unit l)
     (positive_product _ _ h16 hU) hU cross (distance_mul_left h16 hU cap near)
+
+theorem weighted_logarithm_error (q ordinal c l K p tpos tneg den m : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hm : Γ ⊢[PRAAx] le one m) (hD : Γ ⊢[PRAAx] le one den)
+    (hc : Γ ⊢[PRAAx] le (num 552) c) (hp : Γ ⊢[PRAAx] le (num 7) p) :
+    let A := primeSample q ordinal c K p m two one tpos tneg den
+    Γ ⊢[PRAAx] distanceBounded (qmul A (divisorLogSum l m)) (qmul A (logSample l m))
+      (num 9) (unit l) :=
+  weighted_logarithm_error_of_bound _ l m hm
+    (strip_factor_bound q ordinal c K p m two one tpos tneg den
+      (Common.pos_of_one_le hq) hi hc hp hm (le_refl one)
+      (le_congr (Common.mul_one_right two).eqSymm (.eqRefl _) (le_refl two)) hD)
 
 /-- The actual convolution of the sampled Euler and Dirichlet rows
 agrees with the positive logarithm-weighted derivative coefficient,

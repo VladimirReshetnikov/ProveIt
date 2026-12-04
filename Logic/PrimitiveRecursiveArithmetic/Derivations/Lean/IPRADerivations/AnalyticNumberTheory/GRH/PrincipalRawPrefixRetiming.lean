@@ -41,7 +41,7 @@ private theorem sample_later (N K K' p p' a b tpos tneg den : PTm n)
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
     (distance_triangle_same _ _ _ _ _ _ hD a₁ a₂)
 
-private theorem prefix_later (H q K K' p p' a b tpos tneg den : PTm n)
+theorem prefix_later (H q K K' p p' a b tpos tneg den : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one den)
     (hpK : Γ ⊢[PRAAx] le p K) (hK : Γ ⊢[PRAAx] le K K') (hp : Γ ⊢[PRAAx] le p p') :
     Γ ⊢[PRAAx] distanceBounded (rawHead H q K' p' a b tpos tneg den)

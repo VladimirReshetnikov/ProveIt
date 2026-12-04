@@ -43,6 +43,20 @@ theorem phase_bound (p N tpos tneg den : PTm n)
     (le_congr (by ipra_ring) (by ipra_ring) (Common.add_le_add (le_refl (num 64*unit p)) hu))
     (ComplexPhaseMagnitude.sample_bound p N tpos tneg den (.andI hN hd))
 
+/-- The raw weighted phase at real part at least two has a reciprocal-square bound. -/
+theorem weighted_phase_square_bound (K p N a b tpos tneg den : PTm n)
+    (hp : Γ ⊢[PRAAx] le (num 7) p) (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b)
+    (ha : Γ ⊢[PRAAx] le (two*b) a) (hd : Γ ⊢[PRAAx] le one den) :
+    Γ ⊢[PRAAx] bounded (weightedPhase K p a b tpos tneg den N) (num 65) (pw N two*num 64) := by
+  let P := pw N two
+  have hP : Γ ⊢[PRAAx] le one P := pw_one_le hN _
+  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
+  have hReal : Γ ⊢[PRAAx] bounded (weight K a b N) one P :=
+    bounded_radius_mono _ _ _ _ _ (unit_positive K) hP
+      (le_congr (mul_comm _ _) (one_mul _).eqSymm (square_weight K a b N hb ha hN)) (weight_bound K a b N)
+  exact bound_congr (.eqRefl _) (one_mul _) (.eqRefl _)
+    (bounded_product _ _ _ _ _ _ hP h64 hReal (phase_bound p N tpos tneg den hN hd hp))
+
 theorem strip_factor_bound (q ordinal c K p N a b tpos tneg den : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
     (hc : Γ ⊢[PRAAx] le (num 552) c) (hp : Γ ⊢[PRAAx] le (num 7) p)
@@ -52,13 +66,10 @@ theorem strip_factor_bound (q ordinal c K p N a b tpos tneg den : PTm n)
   let P := pw N two
   have hP : Γ ⊢[PRAAx] le one P := pw_one_le hN _
   have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
-  have hReal : Γ ⊢[PRAAx] bounded (weight K a b N) one P :=
-    bounded_radius_mono _ _ _ _ _ (unit_positive K) hP
-      (le_congr (mul_comm _ _) (one_mul _).eqSymm (square_weight K a b N hb ha hN)) (weight_bound K a b N)
-  have hPhase := bounded_product _ _ _ _ _ _ hP h64 hReal (phase_bound p N tpos tneg den hN hd hp)
+  have hPhase := weighted_phase_square_bound K p N a b tpos tneg den hp hN hb ha hd
   have hChar := LocalEulerScheduledUnit.sample_unit_reserve q ordinal c N hq ho hc
   have all := bounded_product _ _ _ _ _ _ h64 (positive_product _ _ hP h64) hChar hPhase
-  have su : Γ ⊢[PRAAx] le (num 65*(one*num 65)*(num 16*P)) (num 17*(num 64*(P*num 64))) := by
+  have su : Γ ⊢[PRAAx] le (num 65*num 65*(num 16*P)) (num 17*(num 64*(P*num 64))) := by
     have e : Γ ⊢[PRAAx] le (num 65*num 65*num 16) (num 17*num 64*num 64) :=
       le_of_eq_add (d := num 2032) (by ipra_ring)
     exact le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left P e)

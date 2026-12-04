@@ -82,11 +82,11 @@ private theorem natural_point_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
   ipra_congr (naturalPoint (var 0) : PTm 1) with [h]
     using [NonprincipalExponentCoefficient.subst_naturalPoint]
 
-private theorem divisor_log_zero (l m d : PTm n) (h : Γ ⊢[PRAAx] divisorBit m d ≐ zero) :
+theorem divisor_log_zero (l m d : PTm n) (h : Γ ⊢[PRAAx] divisorBit m d ≐ zero) :
     Γ ⊢[PRAAx] divisorLog l m d ≐ qzero :=
   (qmul_congr (natural_point_congr h) (.eqRefl _)).eqTrans (qmul_zero_left _)
 
-private theorem log_weight_bound (l d B : PTm n) (hd : Γ ⊢[PRAAx] le d (unit B)) :
+theorem log_weight_bound (l d B : PTm n) (hd : Γ ⊢[PRAAx] le d (unit B)) :
     Γ ⊢[PRAAx] bounded (logWeight l d) B one := by
   have supportCases : Γ ⊢[PRAAx] (indicator d ≐ zero) ⋎ (indicator d ≐ one) := by
     unfold indicator
@@ -113,7 +113,7 @@ private theorem log_weight_bound (l d B : PTm n) (hd : Γ ⊢[PRAAx] le d (unit 
     exact bound_congr (.eqRefl _) (one_mul B) (.eqRefl _)
       (bounded_product_one_left (le_refl one) mask log)
 
-private theorem divisor_log_bound (l m d B : PTm n) (hd : Γ ⊢[PRAAx] le d (unit B)) :
+theorem divisor_log_bound (l m d B : PTm n) (hd : Γ ⊢[PRAAx] le d (unit B)) :
     Γ ⊢[PRAAx] bounded (divisorLog l m d) B one := by
   have bit : Γ ⊢[PRAAx] le (divisorBit m d) one :=
     le_congr (.eqRefl _) (one_mul one)
@@ -131,7 +131,7 @@ def clocks (m K p tpos tneg den : PTm n) : Fm PTm n :=
 ipra_subst clocks [Syn.subst_shift,Syn.shift_subst,subst_rowClock,subst_ap2,two,one,
   ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]
 
-private theorem clock_at (m K p tpos tneg den d : PTm n)
+theorem clock_at (m K p tpos tneg den d : PTm n)
     (hs : Γ ⊢[PRAAx] clocks m K p tpos tneg den) (hd : Γ ⊢[PRAAx] lt d (succ m)) :
     Γ ⊢[PRAAx] le (rowClock p d (quo m d) two one tpos tneg den) K := by
   have atD : Γ ⊢[PRAAx] lt d (succ m) ⟶ le (rowClock p d (quo m d) two one tpos tneg den) K := by
