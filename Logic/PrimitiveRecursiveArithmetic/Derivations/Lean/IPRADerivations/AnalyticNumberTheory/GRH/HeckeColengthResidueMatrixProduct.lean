@@ -65,24 +65,39 @@ private theorem dot_vector_at (P C M A n i j l : PTm k) (hl : Γ ⊢[PRAAx] lt l
 
 private def prodCellBody : PTm 3 := dotVector (width (field (var 2) 0)) (var 2) (var 0) (var 1)
 
-/-- Ordinary matrix multiplication over the packet's finite residue
-algebra, with no change of basis or permutation of coordinates. -/
-def residueMatrixProduct (P C M A n : PTm k) : PTm k := table prodCellBody n n (matrixData P C M A n)
-ipra_subst residueMatrixProduct [subst_table, subst_matrixData]
+/-- Apply a square coefficient matrix on the left of a family
+whose number of projected coordinates can differ from its size. -/
+def residueMatrixProductRect (P C M A n r : PTm k) : PTm k :=
+  table prodCellBody n r (matrixData P C M A n)
 
-/-- Read any live coordinate of the exact packed matrix product. -/
-theorem residue_matrix_product_at (P C M A n i j l : PTm k)
-    (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j n) (hl : Γ ⊢[PRAAx] lt l (width P)) :
-    Γ ⊢[PRAAx] entry (cell (residueMatrixProduct P C M A n) i j) l ≐
+ipra_subst residueMatrixProductRect [subst_table, subst_matrixData]
+
+/-- Read any live coordinate of the exact rectangular product. -/
+theorem residue_matrix_product_rect_at (P C M A n r i j l : PTm k)
+    (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j r) (hl : Γ ⊢[PRAAx] lt l (width P)) :
+    Γ ⊢[PRAAx] entry (cell (residueMatrixProductRect P C M A n r) i j) l ≐
       rem (carryDotSum P C M A n i j l) (modulus P) := by
   let x := matrixData P C M A n
-  have atCell : Γ ⊢[PRAAx] cell (residueMatrixProduct P C M A n) i j ≐ dotVector (width P) x i j := by
-    refine (table_lookup prodCellBody n n x i j hi hj).eqTrans ?_
+  have atCell : Γ ⊢[PRAAx] cell (residueMatrixProductRect P C M A n r) i j ≐ dotVector (width P) x i j := by
+    refine (table_lookup prodCellBody n r x i j hi hj).eqTrans ?_
     simp only [prodCellBody, subst_dotVector, width, subst_fstT, subst_sndT, subst_field, Syn.subst_var,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
     ipra_congr (dotVector (width (var 0)) (var 1) (var 2) (var 3) : PTm 4)
       with [field_at P C M A n 0, .eqRefl x, .eqRefl i, .eqRefl j]
   exact (entry_congr atCell (.eqRefl l)).eqTrans (dot_vector_at P C M A n i j l hl)
+
+/-- Ordinary square matrix multiplication over the packet's finite
+residue algebra, preserving the original row and column orders. -/
+def residueMatrixProduct (P C M A n : PTm k) : PTm k := residueMatrixProductRect P C M A n n
+
+ipra_subst residueMatrixProduct [subst_residueMatrixProductRect]
+
+/-- Read any live coordinate of the exact packed matrix product. -/
+theorem residue_matrix_product_at (P C M A n i j l : PTm k)
+    (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j n) (hl : Γ ⊢[PRAAx] lt l (width P)) :
+    Γ ⊢[PRAAx] entry (cell (residueMatrixProduct P C M A n) i j) l ≐
+      rem (carryDotSum P C M A n i j l) (modulus P) :=
+  residue_matrix_product_rect_at P C M A n n i j l hi hj hl
 
 /-- Applying the literal carrying coefficients by ordinary matrix
 multiplication gives the original scaled carry at every live coordinate. -/
