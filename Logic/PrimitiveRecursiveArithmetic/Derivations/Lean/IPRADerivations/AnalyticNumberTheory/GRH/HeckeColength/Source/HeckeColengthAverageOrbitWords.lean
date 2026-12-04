@@ -9,11 +9,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageOrbitWord
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_sequence)
-open HeckeColengthAverageOrbitIncidence (orbitIncidenceBit orbit_incidence_matches_source)
+open HeckeColengthAverageOrbitIncidence (orbitIncidenceBit subst_orbitIncidenceBit orbit_incidence_matches_source)
 open HeckeColengthSelectedDeterminant (residueWordVector read_residue_word_vector_at)
 open StandardArithmetic (eval_eq_single holds_lt eval_monus eval_mul eval_succ)
 open StandardEuclideanReading (eval_eqb)
 open StandardGaussianFiniteFolds (eval_numeral)
+open TerminalRowMultiplicity (subst_digitRows)
 open scoped BigOperators
 
 set_option autoImplicit false
@@ -48,6 +49,8 @@ one original orbit-generator entry. -/
 def orbitWordIncidence (K d r I J M : PTm k) : PTm k :=
   orbitIncidenceBit K d (residueWordVector K d I) (residueWordVector K d J)
     (residueWordVector (succ (succ d)) (K*K) M) (twoBlockWord K r)
+ipra_subst orbitWordIncidence [subst_orbitIncidenceBit, residueWordVector, subst_digitRows, subst_twoBlockWord,
+  ConciseIPRA.PTm.subst_succ, PTm.subst_mul]
 
 /-- The generated coefficient is exactly the source incidence predicate,
 with all tensor letters, block labels and exponent coordinates computed. -/

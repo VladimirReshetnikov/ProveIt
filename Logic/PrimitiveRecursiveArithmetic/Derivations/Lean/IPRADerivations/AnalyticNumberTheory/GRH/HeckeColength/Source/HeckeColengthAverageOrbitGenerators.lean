@@ -12,15 +12,12 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open HeckeColengthAssignmentHistogram (assignmentCount subst_assignmentCount eval_assignment_count)
-open HeckeColengthAverageOrbitIncidence (subst_orbitIncidenceBit)
-open HeckeColengthAverageOrbitWords (orbitWordIncidence subst_twoBlockWord)
+open HeckeColengthAverageOrbitWords (orbitWordIncidence subst_orbitWordIncidence)
 open HeckeColengthAverageMomentWeight (momentProfile)
 open HeckeColengthExponentWords (exponentProfile subst_exponentProfile exponentWords subst_exponentWords exponentCount subst_exponentCount)
-open HeckeColengthSelectedDeterminant (residueWordVector)
 open StandardArithmetic (eval_monus eval_add eval_succ)
 open StandardEuclideanReading (eval_eqb)
 open StandardGaussianFiniteFolds (eval_numeral)
-open TerminalRowMultiplicity (subst_digitRows)
 open scoped BigOperators
 
 set_option autoImplicit false
@@ -62,12 +59,6 @@ theorem large_tensor_weight_reads (K d a r t J : PTm k) (e : Fin k → ℕ) (hK 
   · have h' : termValue t e + M + 1 - P ≠ 0 := fun he => h (Nat.sub_eq_zero_iff_le.mp he)
     simp [h, h']
 
-private theorem subst_orbit_word_incidence {m : ℕ} (σ : Fin k → PTm m) (K d r I J M : PTm k) :
-    Syn.subst σ (orbitWordIncidence K d r I J M) =
-      orbitWordIncidence (Syn.subst σ K) (Syn.subst σ d) (Syn.subst σ r) (Syn.subst σ I) (Syn.subst σ J) (Syn.subst σ M) := by
-  simp only [orbitWordIncidence, subst_orbitIncidenceBit, residueWordVector, subst_digitRows, subst_twoBlockWord,
-    ConciseIPRA.PTm.subst_succ, PTm.subst_mul]
-
 private def orbitGeneratorEntry (K d a r t I column : PTm k) : PTm k :=
   let P := momentProfile K d
   let m := exponentCount P
@@ -75,7 +66,7 @@ private def orbitGeneratorEntry (K d a r t I column : PTm k) : PTm k :=
   let M := entry (exponentWords P) (rem column m)
   largeTensorWeightBit K d a r t J * orbitWordIncidence K d r I J M
 ipra_subst orbitGeneratorEntry [momentProfile, subst_exponentProfile, subst_exponentCount, subst_exponentWords,
-  subst_largeTensorWeightBit, subst_orbit_word_incidence, subst_entry, quo, rem, subst_ap2, PTm.subst_mul,
+  subst_largeTensorWeightBit, subst_orbitWordIncidence, subst_entry, quo, rem, subst_ap2, PTm.subst_mul,
   one, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
 
 private def generatorData (K d a r t : PTm k) : PTm k := pairVector 4 ![K,d,a,r,t]

@@ -11,7 +11,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthDiagonalWeights (pairingWeight pairing_weight_mul_denominator)
 open HeckeColengthExponentReading (exponentEquiv)
-open HeckeColengthExponentWords (exponentProfile degree letterCount variableCount exponentCount exponentWords)
+open HeckeColengthExponentWords (exponentProfile subst_exponentProfile degree letterCount variableCount exponentCount exponentWords)
 open HeckeColengthPairingDiagonalProvider (pairing_weight_mul_cofactor)
 open HeckeColengthPairingMultinomial (pairingDenominator retained_pairing_denominator_budget retained_pairing_denominator_reads)
 open StandardGaussianFiniteFolds (eval_numeral)
@@ -24,6 +24,7 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 
 /-- One generic matrix has exactly `K*K` variables and degree `d`. -/
 def momentProfile (K d : PTm k) : PTm k := exponentProfile one (K*K) d
+ipra_subst momentProfile [subst_exponentProfile, PTm.subst_mul, one, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
 
 /-- The original multinomial at one retained generic-matrix monomial. -/
 def momentDenominator (K d i : PTm k) : PTm k :=
