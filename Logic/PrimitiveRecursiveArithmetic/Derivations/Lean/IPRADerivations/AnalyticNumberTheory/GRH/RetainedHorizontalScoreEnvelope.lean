@@ -100,4 +100,16 @@ theorem find_mark_of_pole_mass (q J R a c : PTm n)
   have strict := Order.mul_lt_mul_left pos (le_refl (succ (reportLimit q J R)))
   exact find_mark_of_scaled_score_mass q J R a c (lt_of_le_of_lt cap strict)
 
+theorem find_mark_of_pole_mass_at_positive_modulus (q J R a c : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q)
+    (picked : Γ ⊢[PRAAx] le
+      (denominator q J (num 16)*(diskCount J R a true+diskCount J R c false))
+      (num 96*lowerNumerator q J (num 16)))
+    (area : Γ ⊢[PRAAx] le (poleMass J R a c)
+      (num 20*(diskCount J R a true+diskCount J R c false)*
+        (succ (reportHeightDivisions R)*quadratureCount R*valueRounding R))) :
+    let b := findMark q J R a c
+    Γ ⊢[PRAAx] le b (reportHeightDivisions R) ⋏ eligible q J R a c b :=
+  find_mark_of_pole_mass q J R a c (RetainedHorizontalReportCharge.lower_charge_at_least_one q J hq) picked area
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalScoreEnvelope

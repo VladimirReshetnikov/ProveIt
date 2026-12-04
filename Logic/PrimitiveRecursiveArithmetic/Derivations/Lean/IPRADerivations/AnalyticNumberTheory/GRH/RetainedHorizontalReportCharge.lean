@@ -10,7 +10,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalReportCharg
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB tail_lower)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd')
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open HarmonicLogReading (read_scaled_harmonic harmonic_gap_log_bounds)
 open StandardArithmetic (eval_add eval_mul eval_monus eval_factF holds_le)
@@ -41,6 +42,62 @@ ipra_subst upperNumerator
 theorem denominator_positive (q J P : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
     Γ ⊢[PRAAx] le one (denominator q J P) :=
   GaussianRationalHorner.positive_product _ _ hP (GammaEulerMesh.factorial_positive _)
+
+private theorem harmonic_double_gap (F d : PTm n)
+    (h : Γ ⊢[PRAAx] dvd (d+d) F) (positive : Γ ⊢[PRAAx] le one (d+d)) :
+    Γ ⊢[PRAAx] le (two*S d F+F) (two*S (d+d) F) := by
+  have tail := mul_le_mul_left two (tail_lower (Γ := Γ) (M := d) (d := d) (B := d+d) F (le_refl _))
+  have scale : Γ ⊢[PRAAx] (d+d)*quo F (d+d) ≐ F :=
+    (eq_of_dvd' (Common.pos_of_one_le positive) h).eqSymm
+  exact le_congr (by ipra_lc natEq scale) (.eqRefl _) tail
+
+/-- At the actual precision sixteen, the lower logarithm numerator
+already pays one copy of its denominator for every positive modulus. -/
+theorem lower_charge_at_least_one (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+    Γ ⊢[PRAAx] le (denominator q J (num 16)) (lowerNumerator q J (num 16)) := by
+  let P := (num 16 : PTm n)
+  let U := P*chargeArgument q J
+  let F := factor q J P
+  have anchor : Γ ⊢[PRAAx] le one (J+num 8) :=
+    le_trans (Common.one_le_succ (num 7)) (le_add_left _ _)
+  have base : Γ ⊢[PRAAx] le (num 4) (num 1600*q) :=
+    le_trans (le_congr (.eqRefl _) (by ipra_ring) (le_add_right (num 4) (num 1596)))
+      (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num 1600) hq))
+  have once : Γ ⊢[PRAAx] le (num 4) (num 1600*q*(J+num 8)) :=
+    le_congr (Common.mul_one_right _) (.eqRefl _) (Common.mul_le_mul base anchor)
+  have N : Γ ⊢[PRAAx] le (num 4) (chargeArgument q J) :=
+    le_congr (Common.mul_one_right _) (.eqRefl _) (Common.mul_le_mul once anchor)
+  have h64 : Γ ⊢[PRAAx] le (num 64) U :=
+    le_congr (by unfold P; ipra_ring) (.eqRefl _) (mul_le_mul_left P N)
+  have d32 : Γ ⊢[PRAAx] dvd (num 32) F :=
+    AnalyticNumberTheory.Primes.dvd_fact (d' := num 31)
+      (le_trans (le_congr (.eqRefl _) (by ipra_ring) (le_add_right (num 32) (num 32))) h64)
+  have d64 : Γ ⊢[PRAAx] dvd (num 64) F :=
+    AnalyticNumberTheory.Primes.dvd_fact (d' := num 63) h64
+  have step32 := harmonic_double_gap F P
+    (dvd_congr_left (by unfold P; ipra_ring) d32)
+    (le_trans (Common.one_le_succ (num 15)) (le_add_right P P))
+  have step64 := harmonic_double_gap F (num 32)
+    (dvd_congr_left (by ipra_ring) d64)
+    (le_trans (Common.one_le_succ (num 31)) (le_add_right (num 32) (num 32)))
+  have e32 : Γ ⊢[PRAAx] S (P+P) F ≐ S (num 32) F :=
+    congrAp2 (sumF hB) (by unfold P; ipra_ring) (.eqRefl _)
+  have e64 : Γ ⊢[PRAAx] S (num 32+num 32) F ≐ S (num 64) F :=
+    congrAp2 (sumF hB) (by ipra_ring) (.eqRefl _)
+  have twoSteps : Γ ⊢[PRAAx] le (two*(S P F+F)) (two*S (num 64) F) :=
+    le_trans (le_congr (by ipra_ring) (congrAdd (congrMul (.eqRefl _) e32) (.eqRefl _))
+      (add_le_add_right F step32)) (le_congr (.eqRefl _) (congrMul (.eqRefl _) e64) step64)
+  have diff : Γ ⊢[PRAAx] le (S P F+F) (S (num 64) F) := Common.mul_cancel_le Common.one_le_two twoSteps
+  let d := monus U (num 64)
+  have whole : Γ ⊢[PRAAx] le (S (num 64) F) (S U F) := by
+    have suffix := le_trans (le_add_right (S (num 64) F) _) (tail_lower F (M := num 64) (d := d) (B := U)
+      (le_congr (eq_add_of_le h64) (.eqRefl _) (le_refl U)))
+    exact le_congr (.eqRefl _) (congrAp2 (sumF hB) (eq_add_of_le h64).eqSymm (.eqRefl _)) suffix
+  let rest := monus (S U F) (S P F+F)
+  have total : Γ ⊢[PRAAx] S U F ≐ (F+rest)+S P F :=
+    (eq_add_of_le (le_trans diff whole)).eqTrans (by ipra_ring)
+  have exactGap := (congrMonus total (.eqRefl (S P F))).eqTrans (add_monus (F+rest) (S P F))
+  exact mul_le_mul_left P (le_congr (.eqRefl _) exactGap.eqSymm (le_add_right F rest))
 
 theorem read_chargeArgument (q J : PTm n) (e : Fin n → ℕ) :
     (termValue (chargeArgument q J) e : ℝ) =
