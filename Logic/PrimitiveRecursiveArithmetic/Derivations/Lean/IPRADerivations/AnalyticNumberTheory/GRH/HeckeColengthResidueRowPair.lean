@@ -15,19 +15,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueRowPair
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode subst_wordCode)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open HeckeColengthFiniteInvolution (rem_sum_zero_of_involution_pairs)
+open HeckeColengthFiniteInvolution (rem_sum_zero_of_involution_pairs rem_sum_add_zero_of_involution)
 open HeckeColengthResidueDeterminant
   (productTerm product_term_congr_cells signedResidueTerm subst_signedResidueTerm signed_residue_pair_zero
-    residueDeterminant residue_determinant_as_signed_sum_at)
+    residueDeterminant residue_determinant_as_signed_sum_at signed_residue_cross_pair_zero
+    residue_determinant_coordinate_reduced)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords
   (count subst_count digit parity subst_parity parity_cases digit_bound permutationBit checker_reflection retained_bound retained_valid)
 open LeanProofs.IPRA.Foundations.RuntimePermutationInverse
   (inverse inverseRank subst_inverseRank digit_inverse_left)
 open LeanProofs.IPRA.Foundations.RuntimePermutationInverseParity (inverse_parity)
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap
-  (tau tau_range tau_involution tau_congr tau_left tau_right tau_other digit_congr swapped_digit
+  (tau subst_tau tau_range tau_involution tau_congr tau_left tau_right tau_other digit_congr swapped_digit
     rankSwap subst_rankSwap retained_transport retained_parity_flip)
 
 set_option autoImplicit false
@@ -289,5 +291,159 @@ theorem residue_determinant_zero_of_adjacent_equal_rows (q T D U A m j l : PTm k
     · exact .allI (.impI ((rules.allOpen.wk.impE Prf.hyp0).andE₁))
     · exact .allI (.impI ((rules.allOpen.wk.impE Prf.hyp0).andE₂.andE₁))
     · exact .allI (.impI ((rules.allOpen.wk.impE Prf.hyp0).andE₂.andE₂))
+
+private def exchangedCellBody : PTm 3 :=
+  cell (fstT (var 2)) (tau (sndT (var 2)) (var 0)) (var 1)
+
+/-- Exchange two adjacent residue rows in the original square table. -/
+def exchangeResidueRows (A m j : PTm k) : PTm k :=
+  table exchangedCellBody m m (pairT A j)
+
+ipra_subst exchangeResidueRows [subst_table, subst_pairT]
+
+theorem exchange_residue_rows_cell_at (A m j r c : PTm k)
+    (hr : Γ ⊢[PRAAx] lt r m) (hc : Γ ⊢[PRAAx] lt c m) :
+    Γ ⊢[PRAAx] cell (exchangeResidueRows A m j) r c ≐ cell A (tau j r) c := by
+  refine (table_lookup exchangedCellBody m m (pairT A j) r c hr hc).eqTrans ?_
+  simp only [exchangedCellBody, subst_cell, subst_tau, subst_fstT, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
+  exact entry_congr (entry_congr (fst_pair A j) (tau_congr (snd_pair A j) (.eqRefl r))) (.eqRefl c)
+
+/-- A row exchange in the table has the same folded factors as the
+row-label exchange of its retained rank in the original table. -/
+theorem row_exchange_product_term (q T D U A m j s : PTm k)
+    (hs : Γ ⊢[PRAAx] lt s (count m)) (hj : Γ ⊢[PRAAx] lt (succ j) m) :
+    Γ ⊢[PRAAx] productTerm q T D U (exchangeResidueRows A m j) m s ≐
+      productTerm q T D U A m (rowSwapRank m j s) := by
+  refine product_term_congr_cells q T D U _ A m s (rowSwapRank m j s) (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
+  let m' := Syn.shift m
+  let j' := Syn.shift j
+  let s' := Syn.shift s
+  let A' := Syn.shift A
+  let c : PTm (k+1) := var 0
+  let r := digit m' (wordCode m' s') c
+  have hc : Δ ⊢[PRAAx] lt c m' := Prf.hyp0
+  have hs' : Δ ⊢[PRAAx] lt s' (count m') := by
+    simpa only [Δ, m', s', Fm.shift, Syn.shift, subst_count, subst_lt] using hs.shift.wk
+  have hj' : Δ ⊢[PRAAx] lt (succ j') m' := by
+    simpa only [Δ, m', j', Fm.shift, Syn.shift, subst_lt, ConciseIPRA.PTm.subst_succ] using hj.shift.wk
+  have hr : Δ ⊢[PRAAx] lt r m' := digit_bound m' (wordCode m' s') c hc
+  have eq := (exchange_residue_rows_cell_at A' m' j' r c hr hc).eqTrans
+    (cell_row_congr A' c (row_swap_rank_digit m' j' s' c hs' hj' hc).eqSymm)
+  simpa only [Δ, c, r, m', j', s', A', Syn.shift, subst_wordCode, subst_rowSwapRank, subst_exchangeResidueRows] using eq
+
+private def exchangeData (q T D U A m j l : PTm k) : PTm k :=
+  pairT (pairingData q T D U A m j l) (pairingData q T D U (exchangeResidueRows A m j) m j l)
+
+ipra_subst exchangeData [subst_pairingData, subst_exchangeResidueRows, subst_pairT]
+
+private def originalTermBody : PTm 2 := inst2 pairedTermBody (var 0) (fstT (var 1))
+private def exchangedTermBody : PTm 2 := inst2 pairedTermBody (var 0) (sndT (var 1))
+private def exchangedRankBody : PTm 2 := inst2 pairedRankBody (var 0) (fstT (var 1))
+
+private theorem original_term_at (q T D U A m j l s : PTm k) :
+    Γ ⊢[PRAAx] inst2 originalTermBody s (exchangeData q T D U A m j l) ≐ signedResidueTerm q T D U A m s l := by
+  change Γ ⊢[PRAAx] Syn.subst ![s, exchangeData q T D U A m j l] (inst2 pairedTermBody (var 0) (fstT (var 1))) ≐ _
+  simp only [subst_inst2, subst_fstT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact (congrInst2 pairedTermBody (.eqRefl s) (fst_pair _ _)).eqTrans (paired_term_at q T D U A m j l s)
+
+private theorem exchanged_term_at (q T D U A m j l s : PTm k) :
+    Γ ⊢[PRAAx] inst2 exchangedTermBody s (exchangeData q T D U A m j l) ≐
+      signedResidueTerm q T D U (exchangeResidueRows A m j) m s l := by
+  change Γ ⊢[PRAAx] Syn.subst ![s, exchangeData q T D U A m j l] (inst2 pairedTermBody (var 0) (sndT (var 1))) ≐ _
+  simp only [subst_inst2, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact (congrInst2 pairedTermBody (.eqRefl s) (snd_pair _ _)).eqTrans
+    (paired_term_at q T D U (exchangeResidueRows A m j) m j l s)
+
+private theorem exchanged_rank_at (q T D U A m j l s : PTm k) :
+    Γ ⊢[PRAAx] inst2 exchangedRankBody s (exchangeData q T D U A m j l) ≐ rowSwapRank m j s := by
+  change Γ ⊢[PRAAx] Syn.subst ![s, exchangeData q T D U A m j l] (inst2 pairedRankBody (var 0) (fstT (var 1))) ≐ _
+  simp only [subst_inst2, subst_fstT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact (congrInst2 pairedRankBody (.eqRefl s) (fst_pair _ _)).eqTrans (paired_rank_at q T D U A m j l s)
+
+private theorem exchange_rules_at (q T D U A m j l s : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (hs : Γ ⊢[PRAAx] lt s (count m)) (hj : Γ ⊢[PRAAx] lt (succ j) m) :
+    let x := exchangeData q T D U A m j l
+    let r := inst2 exchangedRankBody s x
+    Γ ⊢[PRAAx] (lt r (count m) ⋏ (inst2 exchangedRankBody r x ≐ s)) ⋏
+      (rem (inst2 exchangedTermBody s x + inst2 originalTermBody r x) q ≐ zero) := by
+  let x := exchangeData q T D U A m j l
+  let r := inst2 exchangedRankBody s x
+  let t := rowSwapRank m j s
+  have hRank : Γ ⊢[PRAAx] r ≐ t := exchanged_rank_at q T D U A m j l s
+  have live := lt_congr hRank.eqSymm (.eqRefl _) (row_swap_rank_bound m j s hs hj)
+  have inverse := (congrInst2 exchangedRankBody hRank (.eqRefl x)).eqTrans
+    ((exchanged_rank_at q T D U A m j l t).eqTrans (row_swap_rank_involution m j s hs hj))
+  have terms := (congrAdd (exchanged_term_at q T D U A m j l s)
+    ((congrInst2 originalTermBody hRank (.eqRefl x)).eqTrans (original_term_at q T D U A m j l t))).eqTrans
+      (add_comm _ _)
+  have pair := signed_residue_cross_pair_zero q T D U A (exchangeResidueRows A m j) m s t l hq
+    (row_swap_rank_parity m j s hs hj) (row_exchange_product_term q T D U A m j s hs hj).eqSymm
+  exact .andI (.andI live inverse) ((congrAp2 remF terms (.eqRefl q)).eqTrans pair)
+
+/-- The original and exchanged determinants have opposite residues,
+at every live output coordinate. -/
+theorem residue_determinant_exchange_sum_zero (q T D U A m j l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] lt l D) (hj : Γ ⊢[PRAAx] lt (succ j) m) :
+    Γ ⊢[PRAAx] rem (entry (residueDeterminant q T D U (exchangeResidueRows A m j) m) l +
+      entry (residueDeterminant q T D U A m) l) q ≐ zero := by
+  let x := exchangeData q T D U A m j l
+  let x' := Syn.shift x
+  let q' := Syn.shift q
+  let s : PTm (k+1) := var 0
+  let r := inst2 exchangedRankBody s x'
+  have rules : Γ ⊢[PRAAx] .all (lt s (Syn.shift (count m)) ⟶
+      (lt r (Syn.shift (count m)) ⋏ (inst2 exchangedRankBody r x' ≐ s)) ⋏
+      (rem (inst2 exchangedTermBody s x' + inst2 originalTermBody r x') q' ≐ zero)) := by
+    refine .allI (.impI ?_)
+    let Δ := lt s (Syn.shift (count m)) :: Γ.map Fm.shift
+    let m' := Syn.shift m
+    let j' := Syn.shift j
+    have hs' : Δ ⊢[PRAAx] lt s (count m') := by
+      simpa only [Δ, m', Syn.shift, subst_count] using (Prf.hyp0 : Δ ⊢[PRAAx] lt s (Syn.shift (count m)))
+    have hj' : Δ ⊢[PRAAx] lt (succ j') m' := by
+      simpa only [Δ, j', m', Fm.shift, Syn.shift, subst_lt, ConciseIPRA.PTm.subst_succ] using hj.shift.wk
+    have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk
+    simpa only [Δ, s, x, x', q', m', j', r, Syn.shift, subst_count, subst_exchangeData] using
+      exchange_rules_at q' (Syn.shift T) (Syn.shift D) (Syn.shift U) (Syn.shift A) m' j' (Syn.shift l) s hq' hs' hj'
+  have original : Γ ⊢[PRAAx] entry (residueDeterminant q T D U A m) l ≐ rem (ap2 (sumF originalTermBody) (count m) x) q := by
+    refine residue_determinant_as_signed_sum_at originalTermBody q T D U A m l x hl (.allI (.impI ?_))
+    simpa only [s, x, x', q', Syn.shift, subst_exchangeData] using
+      original_term_at q' (Syn.shift T) (Syn.shift D) (Syn.shift U) (Syn.shift A) (Syn.shift m) (Syn.shift j)
+        (Syn.shift l) (var 0)
+  have exchanged : Γ ⊢[PRAAx] entry (residueDeterminant q T D U (exchangeResidueRows A m j) m) l ≐
+      rem (ap2 (sumF exchangedTermBody) (count m) x) q := by
+    refine residue_determinant_as_signed_sum_at exchangedTermBody q T D U (exchangeResidueRows A m j) m l x hl
+      (.allI (.impI ?_))
+    simpa only [s, x, x', q', Syn.shift, subst_exchangeData, subst_exchangeResidueRows] using
+      exchanged_term_at q' (Syn.shift T) (Syn.shift D) (Syn.shift U) (Syn.shift A) (Syn.shift m) (Syn.shift j)
+        (Syn.shift l) (var 0)
+  refine (congrAp2 remF (congrAdd exchanged original) (.eqRefl q)).eqTrans
+    ((rem_add_rems _ _ (Common.pos_of_one_le hq)).eqSymm.eqTrans ?_)
+  apply rem_sum_add_zero_of_involution exchangedTermBody originalTermBody exchangedRankBody q (count m) x hq
+  · exact .allI (.impI ((rules.allOpen.wk.impE Prf.hyp0).andE₁))
+  · exact .allI (.impI ((rules.allOpen.wk.impE Prf.hyp0).andE₂))
+
+/-- Detecting zero in a live determinant coordinate is invariant under
+an adjacent row exchange of the actual residue table. -/
+theorem residue_determinant_exchange_zero_iff (q T D U A m j l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] lt l D) (hj : Γ ⊢[PRAAx] lt (succ j) m) :
+    let a := entry (residueDeterminant q T D U A m) l
+    let b := entry (residueDeterminant q T D U (exchangeResidueRows A m j) m) l
+    Γ ⊢[PRAAx] Fm.iff (a ≐ zero) (b ≐ zero) := by
+  let E := exchangeResidueRows A m j
+  let a := entry (residueDeterminant q T D U A m) l
+  let b := entry (residueDeterminant q T D U E m) l
+  have original := residue_determinant_coordinate_reduced q T D U A m l hq hl
+  have changed := residue_determinant_coordinate_reduced q T D U E m l hq hl
+  have pair := residue_determinant_exchange_sum_zero q T D U A m j l hq hl hj
+  refine .iffI (.impI ?_) (.impI ?_)
+  · have eq : (a ≐ zero) :: Γ ⊢[PRAAx] b+a ≐ b :=
+      (congrAdd (.eqRefl b) Prf.hyp0).eqTrans (add_zero b)
+    exact changed.wk.eqSymm.eqTrans ((congrAp2 remF eq.eqSymm (.eqRefl q)).eqTrans pair.wk)
+  · have eq : (b ≐ zero) :: Γ ⊢[PRAAx] b+a ≐ a :=
+      (congrAdd Prf.hyp0 (.eqRefl a)).eqTrans (zero_add a)
+    exact original.wk.eqSymm.eqTrans ((congrAp2 remF eq.eqSymm (.eqRefl q)).eqTrans pair.wk)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueRowPair

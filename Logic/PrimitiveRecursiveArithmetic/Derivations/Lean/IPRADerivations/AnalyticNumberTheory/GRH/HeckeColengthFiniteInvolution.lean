@@ -198,4 +198,33 @@ theorem rem_sum_zero_of_involution_pairs (f p b : PTm 2) (q N x : PTm k)
   exact split.eqTrans (reindexed.eqTrans (endSum.eqSymm.eqTrans
     ((congrAp2 remF hZero (.eqRefl q)).eqTrans (rem_zero q))))
 
+/-- If two streams cancel after pairing their live indices by the
+involution, the residues of the two original sums add to zero. -/
+theorem rem_sum_add_zero_of_involution (f g p : PTm 2) (q N x : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (inv : Γ ⊢[PRAAx] boundedInvolution p N x)
+    (pairZero : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      rem (inst2 f (var 0) (Syn.shift x) + inst2 g (inst2 p (var 0) (Syn.shift x)) (Syn.shift x))
+        (Syn.shift q) ≐ zero)) :
+    Γ ⊢[PRAAx] rem (ap2 (sumF f) N x + ap2 (sumF g) N x) q ≐ zero := by
+  let Z : PTm 2 := zero
+  let J := involutionMappedBody g p
+  have reindexed := congrAp2 remF (congrAdd (.eqRefl (ap2 (sumF f) N x))
+    (sum_reindex_involution g p N x inv).eqSymm) (.eqRefl q)
+  have cancels : Γ ⊢[PRAAx] rem (ap2 (sumF Z) N x) q ≐
+      rem (ap2 (sumF f) N x + ap2 (sumF J) N x) q := by
+    refine rem_sum_add Z f J q N x x x hq (.allI (.impI ?_))
+    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+    have live : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
+    change Δ ⊢[PRAAx] rem (inst2 Z (var 0) (Syn.shift x)) (Syn.shift q) ≐
+      rem (inst2 f (var 0) (Syn.shift x) + inst2 (involutionMappedBody g p) (var 0) (Syn.shift x)) (Syn.shift q)
+    have hZero : inst2 Z (var 0) (Syn.shift x) = zero := by
+      simp only [Z, inst2, ConciseIPRA.PTm.subst_zero]
+    rw [hZero, involution_mapped_at]
+    exact (rem_zero (Syn.shift q)).eqTrans (pairZero.allOpen.wk.impE live).eqSymm
+  have hZero : Γ ⊢[PRAAx] ap2 (sumF Z) N x ≐ zero := by
+    refine sum_zero_of_bounded Z x N (.allI (.impI ?_))
+    simpa only [Z, inst2, ConciseIPRA.PTm.subst_zero] using
+      (Prf.eqRefl (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) zero)
+  exact reindexed.eqTrans (cancels.eqSymm.eqTrans ((congrAp2 remF hZero (.eqRefl q)).eqTrans (rem_zero q)))
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthFiniteInvolution

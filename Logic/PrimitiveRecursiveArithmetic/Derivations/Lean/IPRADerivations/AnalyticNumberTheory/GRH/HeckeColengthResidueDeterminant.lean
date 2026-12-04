@@ -229,19 +229,28 @@ private theorem complementary_sign_sum (q m s t : PTm k)
 
 /-- Equal folded products of opposite retained parity cancel modulo
 the actual residue precision. -/
-theorem signed_residue_pair_zero (q T D U A m s t l : PTm k)
+theorem signed_residue_cross_pair_zero (q T D U A B m s t l : PTm k)
     (hq : Γ ⊢[PRAAx] le one q)
     (hParity : Γ ⊢[PRAAx] parity m (wordCode m t) ≐ monus one (parity m (wordCode m s)))
-    (hProduct : Γ ⊢[PRAAx] productTerm q T D U A m t ≐ productTerm q T D U A m s) :
-    Γ ⊢[PRAAx] rem (signedResidueTerm q T D U A m t l + signedResidueTerm q T D U A m s l) q ≐ zero := by
-  let e := entry (productTerm q T D U A m s) l
+    (hProduct : Γ ⊢[PRAAx] productTerm q T D U A m t ≐ productTerm q T D U B m s) :
+    Γ ⊢[PRAAx] rem (signedResidueTerm q T D U A m t l + signedResidueTerm q T D U B m s l) q ≐ zero := by
+  let e := entry (productTerm q T D U B m s) l
   have div := (Division.div_mod_add_mul (x := zero) (k := e) (Common.pos_of_one_le hq)).andE₂
-  have terms : Γ ⊢[PRAAx] signedResidueTerm q T D U A m t l + signedResidueTerm q T D U A m s l ≐
+  have terms : Γ ⊢[PRAAx] signedResidueTerm q T D U A m t l + signedResidueTerm q T D U B m s l ≐
       zero + q*e :=
     (congrAdd (congrMul (.eqRefl _) (entry_congr hProduct (.eqRefl l))) (.eqRefl _)).eqTrans
       ((add_mul _ _ _).eqSymm.eqTrans
         ((congrMul (complementary_sign_sum q m s t hq hParity) (.eqRefl e)).eqTrans (zero_add _).eqSymm))
   exact (congrAp2 remF terms (.eqRefl q)).eqTrans (div.eqTrans (rem_zero q))
+
+/-- Equal folded products of opposite retained parity cancel modulo
+the actual residue precision. -/
+theorem signed_residue_pair_zero (q T D U A m s t l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q)
+    (hParity : Γ ⊢[PRAAx] parity m (wordCode m t) ≐ monus one (parity m (wordCode m s)))
+    (hProduct : Γ ⊢[PRAAx] productTerm q T D U A m t ≐ productTerm q T D U A m s) :
+    Γ ⊢[PRAAx] rem (signedResidueTerm q T D U A m t l + signedResidueTerm q T D U A m s l) q ≐ zero :=
+  signed_residue_cross_pair_zero q T D U A A m s t l hq hParity hProduct
 
 private theorem read_sign_residue (q m w : PTm k) (e : Fin k → ℕ) (hq : 0 < termValue q e)
     (σ : Equiv.Perm (Fin (termValue m e)))
@@ -275,6 +284,16 @@ theorem residue_determinant_at (q T D U A m l : PTm k) (hl : Γ ⊢[PRAAx] lt l 
     Γ ⊢[PRAAx] entry (residueDeterminant q T D U A m) l ≐
       weightedCoordinate signBody productBody q (count m) (termsData q T D U A m) l :=
   weighted_vector_at _ _ _ _ _ _ _ hl
+
+/-- Every literal determinant coordinate is already a reduced
+residue at the same modulus. -/
+theorem residue_determinant_coordinate_reduced (q T D U A m l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] lt l D) :
+    Γ ⊢[PRAAx] rem (entry (residueDeterminant q T D U A m) l) q ≐
+      entry (residueDeterminant q T D U A m) l := by
+  have eq := residue_determinant_at q T D U A m l hl
+  unfold weightedCoordinate at eq
+  exact (rem_eq_of_eq_rem (Common.pos_of_one_le hq) eq).eqTrans eq.eqSymm
 
 /-- Read the actual signed determinant sum through a compiled body
 whose live values are these original signed residue terms. -/
