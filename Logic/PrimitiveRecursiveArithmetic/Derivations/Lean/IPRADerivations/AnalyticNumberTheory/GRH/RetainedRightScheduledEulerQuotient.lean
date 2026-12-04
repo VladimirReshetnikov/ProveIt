@@ -26,6 +26,7 @@ open GaussianRationalReciprocal (bound_congr reciprocal reciprocal_canonical)
 open GaussianRationalSyntheticDivision (qmul_congr qzero_add)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open QuadraticRightBoxGrid (centeredVertex)
+open RetainedRightDerivativeUniformStage (uniformStage)
 open RetainedRightNamedEulerDerivative (dirichletVertex eulerVertex)
 open RetainedRightNamedLogDerivative (logarithmicDerivativeData logarithmicDerivativeF)
 open RetainedRightOrdinateDifference (right_vertex_admitted)
@@ -103,7 +104,7 @@ Euler name sample, with a numerator uniform over the original right edge. -/
 theorem scheduled_quotient_against_euler_sample (s q o J k S H j : PTm n)
     (h : Γ ⊢[PRAAx] source q o J S H j)
     (hs : Γ ⊢[PRAAx] le (num 6) s)
-    (hk : Γ ⊢[PRAAx] le (derivativeClock s q J S H) k) :
+    (hk : Γ ⊢[PRAAx] le (uniformStage s q J) k) :
     let z := centeredVertex J S H (two*S) j
     let value := scheduled q o J k z
     Γ ⊢[PRAAx] lower value one (num 16) ⋏
@@ -140,7 +141,7 @@ ipra_subst observationPrecision [GaussianRootSchedule.subst_binaryLength,PTm.sub
 
 theorem scheduled_quotient_euler_dyadic (r q o J k S H j : PTm n)
     (h : Γ ⊢[PRAAx] source q o J S H j)
-    (hk : Γ ⊢[PRAAx] le (derivativeClock (observationPrecision r q J) q J S H) k) :
+    (hk : Γ ⊢[PRAAx] le (uniformStage (observationPrecision r q J) q J) k) :
     let s := observationPrecision r q J
     let z := centeredVertex J S H (two*S) j
     let value := scheduled q o J k z

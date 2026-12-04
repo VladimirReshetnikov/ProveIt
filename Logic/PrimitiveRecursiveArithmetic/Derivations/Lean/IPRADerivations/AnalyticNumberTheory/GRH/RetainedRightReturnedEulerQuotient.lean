@@ -24,7 +24,8 @@ open QuarticTaylorCoefficientProgram (anchor)
 open RetainedRightNamedEulerDerivative (eulerVertex)
 open RetainedRightOrdinateDifference (right_vertex_admitted)
 open RetainedRightScheduledEulerQuotient (observationPrecision scheduled_quotient_euler_dyadic)
-open RetainedRightTaylorDerivativeCofinality (derivativeClock)
+open RetainedRightDerivativeUniformStage (uniformStage subst_uniformStage value_clock_le_uniform_stage)
+open RetainedTaylorEvaluationName (clock)
 open RetainedRightTaylorDerivativeName (source)
 open RetainedTaylorSplitQuotientError (logarithmicDerivative report_anchor_disk returnedBuffer sourceBuffer)
 open RetainedTaylorUniformDerivativeBound (derivativeCap scheduled_quotient_error_uniform)
@@ -39,13 +40,29 @@ ipra_subst splitCost [RetainedTaylorSplitQuotientError.subst_comparisonCost,
 
 /-- Both the source-to-Euler and returned-to-source errors use an
 explicit common stage floor independent of the right-edge vertex. -/
-def comparisonStage (r q J S H : PTm n) : PTm n :=
-  derivativeClock (observationPrecision (succ r) q J) q J S H+
+def comparisonStage (r q J : PTm n) : PTm n :=
+  uniformStage (observationPrecision (succ r) q J) q J+
     (succ r+binaryLength (splitCost q J)+num 5)
 
-ipra_subst comparisonStage [RetainedRightTaylorDerivativeName.subst_derivativeClock,
+ipra_subst comparisonStage [subst_uniformStage,
   RetainedRightScheduledEulerQuotient.subst_observationPrecision,GaussianRootSchedule.subst_binaryLength,
   PTm.subst_num]
+
+/-- The comparison stage also meets the original root-fold readiness threshold. -/
+theorem original_split_floor (r q J k : PTm n)
+    (hk : Γ ⊢[PRAAx] le (comparisonStage r q J) (succ k)) :
+    Γ ⊢[PRAAx] le (num 550) k := by
+  let s := observationPrecision (succ r) q J
+  let b := binaryLength (splitCost q J)
+  have h6 : Γ ⊢[PRAAx] le (num 6) s :=
+    le_trans (le_add_left _ (succ r)) (le_add_right _ _)
+  have h3 : Γ ⊢[PRAAx] le (num 3) s :=
+    le_trans (le_of_eq_add (d := num 3) (by ipra_ring)) h6
+  have c3 : Γ ⊢[PRAAx] le (clock (num 3)) (uniformStage s q J) :=
+    le_trans (add_le_add_right (num 543) h3) (value_clock_le_uniform_stage s q J)
+  have h5 : Γ ⊢[PRAAx] le (num 5) (succ r+b+num 5) := le_add_left _ _
+  exact Order.le_of_lt_succ (le_trans
+    (le_congr (by unfold clock; ipra_ring) (.eqRefl _) (Common.add_le_add c3 h5)) hk)
 
 /-- At every active original right vertex and a sufficiently late
 successful split, the literal returned quotient agrees with the negative
@@ -54,7 +71,7 @@ theorem returned_quotient_euler_dyadic (r q o J k S H j : PTm n)
     (h : Γ ⊢[PRAAx] source q o J S H j)
     (hs : let T := entry (block q) o
       Γ ⊢[PRAAx] NonprincipalExponentTaylorSplit.status (sndT T) q (fstT T) J k ≐ one)
-    (hk : Γ ⊢[PRAAx] le (comparisonStage r q J S H) (succ k)) :
+    (hk : Γ ⊢[PRAAx] le (comparisonStage r q J) (succ k)) :
     let s := observationPrecision (succ r) q J
     let z := centeredVertex J S H (two*S) j
     let C := returnedBuffer q o J k
@@ -63,7 +80,7 @@ theorem returned_quotient_euler_dyadic (r q o J k S H j : PTm n)
         (qnegative (ap2 RetainedPrimePowerEulerName.nameF s (eulerVertex q o S H j))) one (unit r) := by
   intro s z C
   let b := binaryLength (splitCost q J)
-  let c := derivativeClock s q J S H
+  let c := uniformStage s q J
   let p := succ k
   have hq := Common.pos_of_one_le h.andE₁.andE₁
   have ho := h.andE₁.andE₂

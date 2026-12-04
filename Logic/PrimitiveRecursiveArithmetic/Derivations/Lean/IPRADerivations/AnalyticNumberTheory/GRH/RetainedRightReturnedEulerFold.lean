@@ -22,7 +22,7 @@ open RetainedRightContourIntegration (quotientSample)
 open RetainedRightContourRootSum (perRootFold queryRows retained_right_height rowCount weightRows)
 open RetainedRightContourValueTransfer (valueClock)
 open RetainedRightPerronSeparation (euler_window_prime_power_fold primePowerPerronFold)
-open RetainedRightReturnedEulerQuotient (comparisonStage subst_comparisonStage returned_quotient_euler_dyadic)
+open RetainedRightReturnedEulerQuotient (comparisonStage subst_comparisonStage original_split_floor returned_quotient_euler_dyadic)
 open RetainedRightScheduledEulerQuotient (observationPrecision subst_observationPrecision)
 open RetainedRightTaylorDerivativeName (source)
 
@@ -33,7 +33,7 @@ theorem split_euler_distance_of_returned (r q o J k S H : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le H (J+num 8))
     (hs : let T := entry (block q) o
       Γ ⊢[PRAAx] status (sndT T) q (fstT T) J k ≐ one)
-    (hk : Γ ⊢[PRAAx] le (comparisonStage r q J S H) (succ k)) :
+    (hk : Γ ⊢[PRAAx] le (comparisonStage r q J) (succ k)) :
     Γ ⊢[PRAAx] splitEulerDistance (observationPrecision (succ r) q J) q o J k S H r := by
   refine .allI (.impI ?_)
   let sh (x : PTm n) := Syn.shift x
@@ -50,7 +50,7 @@ theorem split_euler_distance_of_returned (r q o J k S H : PTm n)
   have hss : Δ ⊢[PRAAx] status (sndT T) (sh q) (fstT T) (sh J) (sh k) ≐ one := by
     simpa only [Δ,T,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_status,subst_block,subst_entry,
       subst_fstT,subst_sndT,one,PTm.subst_succ,PTm.subst_zero] using hs.shift.wk
-  have hks : Δ ⊢[PRAAx] le (comparisonStage (sh r) (sh q) (sh J) (sh S) (sh H)) (succ (sh k)) := by
+  have hks : Δ ⊢[PRAAx] le (comparisonStage (sh r) (sh q) (sh J)) (succ (sh k)) := by
     simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,subst_comparisonStage,PTm.subst_succ] using hk.shift.wk
   have compare := returned_quotient_euler_dyadic
     (sh r) (sh q) (sh o) (sh J) (sh k) (sh S) (sh H) j hsrc hss hks
@@ -66,7 +66,7 @@ theorem returned_euler_window_error (v p y h q o J k S H U : PTm n)
     (hU : Γ ⊢[PRAAx] le U (S*H))
     (hs : let T := entry (block q) o
       Γ ⊢[PRAAx] status (sndT T) q (fstT T) J k ≐ one)
-    (hk : Γ ⊢[PRAAx] le (comparisonStage (valueClock v y h H) q J S H) (succ k)) :
+    (hk : Γ ⊢[PRAAx] le (comparisonStage (valueClock v y h H) q J) (succ k)) :
     let s := observationPrecision (succ (valueClock v y h H)) q J
     Γ ⊢[PRAAx] distanceBounded (quotientSample p y h q o J k S H U)
       (signedEulerWindow p s y h q o S H U) one (unit v) := by
@@ -74,22 +74,6 @@ theorem returned_euler_window_error (v p y h q o J k S H U : PTm n)
   let r := valueClock v y h H
   exact signed_euler_window_error v r p s y h q o J k S H U hy hh hS hU (le_refl r)
     (split_euler_distance_of_returned r q o J k S H hq ho hS hH hs hk)
-
-private theorem original_split_floor (r q J k S H : PTm n)
-    (hk : Γ ⊢[PRAAx] le (comparisonStage r q J S H) (succ k)) :
-    Γ ⊢[PRAAx] le (num 550) k := by
-  let s := observationPrecision (succ r) q J
-  let R := RetainedRightScheduledEulerCofinality.reserve s q J S H
-  let c := RetainedRightTaylorDerivativeCofinality.derivativeClock s q J S H
-  have hR : Γ ⊢[PRAAx] le one R := by
-    unfold R RetainedRightScheduledEulerCofinality.reserve
-    exact le_trans (le_trans (Common.one_le_succ (num 31)) (le_add_left _ _)) (le_add_right _ _)
-  have h8 : Γ ⊢[PRAAx] le (num 8) (RetainedRightStridedSchedule.stage R) :=
-    le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num 8) hR)
-  have h551 : Γ ⊢[PRAAx] le (num 551) c :=
-    le_congr (by ipra_ring) (.eqRefl _) (add_le_add_right (num 543) h8)
-  have hc : Γ ⊢[PRAAx] le c (comparisonStage r q J S H) := le_add_right _ _
-  exact Order.le_of_lt_succ (le_trans h551 (le_trans hc hk))
 
 /-- Each actual returned root occurrence contributes to the same weighted
 right fold, with the same signed Euler error bound. -/
@@ -100,7 +84,7 @@ theorem returned_root_window_euler_error (v p y h q o J k S H U : PTm n)
     (hU : Γ ⊢[PRAAx] le U (S*H))
     (hs : let T := entry (block q) o
       Γ ⊢[PRAAx] status (sndT T) q (fstT T) J k ≐ one)
-    (hk : Γ ⊢[PRAAx] le (comparisonStage (valueClock v y h H) q J S H) (succ k)) :
+    (hk : Γ ⊢[PRAAx] le (comparisonStage (valueClock v y h H) q J) (succ k)) :
     let s := observationPrecision (succ (valueClock v y h H)) q J
     let T := entry (block q) o
     let a := monus (S*H) U
@@ -110,7 +94,7 @@ theorem returned_root_window_euler_error (v p y h q o J k S H U : PTm n)
     Γ ⊢[PRAAx] distanceBounded (perRootFold (roots (sndT T) q (fstT T) J k) V W M)
       (signedEulerWindow p s y h q o S H U) one (unit v) := by
   intro s T a M V W
-  have hready := original_split_floor (valueClock v y h H) q J k S H hk
+  have hready := original_split_floor (valueClock v y h H) q J k hk
   have root := retained_right_height p y h q o J k S H U hq ho hS hH hready hU hs
   exact distance_congr root (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (returned_euler_window_error v p y h q o J k S H U hy hh hq ho hS hH hU hs hk)
@@ -124,7 +108,7 @@ theorem returned_root_window_perron_error (v p y h q o J k S H U : PTm n)
     (hU : Γ ⊢[PRAAx] le U (S*H))
     (hs : let T := entry (block q) o
       Γ ⊢[PRAAx] status (sndT T) q (fstT T) J k ≐ one)
-    (hk : Γ ⊢[PRAAx] le (comparisonStage (valueClock v y h H) q J S H) (succ k)) :
+    (hk : Γ ⊢[PRAAx] le (comparisonStage (valueClock v y h H) q J) (succ k)) :
     let s := observationPrecision (succ (valueClock v y h H)) q J
     let T := entry (block q) o
     let a := monus (S*H) U

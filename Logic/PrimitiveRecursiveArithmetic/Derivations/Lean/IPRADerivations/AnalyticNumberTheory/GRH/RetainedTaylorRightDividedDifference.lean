@@ -60,6 +60,63 @@ private theorem quotient_unscale (u h ir d : PTm n) (unitRule : Γ ⊢[PRAAx] qm
   exact (qmul_congr (.eqRefl _) reorder).eqTrans
     (qmul_roundtrip u h (qmul ir d) unitRule (GaussianRationalHorner.qmul_canonical _ _))
 
+/-- A divided difference in any admitted direction approximates the
+scheduled derivative at the starting point. The step denominator can
+be chosen independently of the query representation. -/
+theorem scheduled_derivative_error_at_step (q o J k z w t u D : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hD : Γ ⊢[PRAAx] le one D)
+    (hz : Γ ⊢[PRAAx] canonical z ⋏ bounded z (innerNumerator J) (num 128))
+    (hw : Γ ⊢[PRAAx] canonical w ⋏ bounded w (innerNumerator J) (num 128))
+    (hstep : Γ ⊢[PRAAx] qsub w z ≐ t) (ht : Γ ⊢[PRAAx] bounded t one D)
+    (hinv : Γ ⊢[PRAAx] qmul u t ≐ qone) :
+    let C := tableAt q o J k (coefficientPrecisionFor q J k)
+    let R := outerNumerator J
+    Γ ⊢[PRAAx] distanceBounded (qmul u (qsub (evaluate C w) (evaluate C z)))
+      (GaussianRationalHornerDerivative.evaluate C z) (magnitude q J*R*R*R) D := by
+  intro C R
+  let B : PTm n := num 128
+  let N := horizon q J k
+  let ir := inverse R B
+  let E := dilated C N (radius R B)
+  let a := ratio R B z
+  let b := ratio R B w
+  have hR := (radius_numerators (Γ := Γ) J).andE₁
+  have hB : Γ ⊢[PRAAx] le one B := Common.one_le_succ (num 127)
+  have invCap := inverse_unit R B hB (base_le_outer J)
+  have orig : Γ ⊢[PRAAx] length C ≐ succ N := by
+    let row := LeanProofs.IPRA.Foundations.MasterCertificate.entry (GeneratedExponentTables.block q) o
+    exact source_length (sndT row) q (fstT row) J k
+  have hC : Γ ⊢[PRAAx] coefficientBounds E (magnitude q J) :=
+    RetainedTaylorOuterBound.bounded_table q o J k (coefficientPrecisionFor q J k) hq ho
+      (cycle_floor_le_coefficient_precision q J k) (corrected_outer_cap_le_magnitude q J)
+  have eqNorm : Γ ⊢[PRAAx] qsub b a ≐ qmul ir t :=
+    (multiplication_difference ir w z).eqTrans (qmul_congr (.eqRefl _) hstep)
+  have dNorm : Γ ⊢[PRAAx] distanceBounded b a one D :=
+    bound_congr eqNorm.eqSymm (by ipra_ring) (by ipra_ring)
+      (bounded_product ir t one one one D (le_refl one) hD invCap ht)
+  have slope := divided_derivative_bound E a b (innerNumerator J) (magnitude q J) one D hC
+    (normalized_query J z hz.andE₂) (normalized_query J w hw.andE₂) hD dNorm
+  have invPair := (qmul_commutative (radius R B) ir).eqTrans (inverse_radius R B hR hB)
+  have evaluate_at_vertex (v : PTm n) (can : Γ ⊢[PRAAx] canonical v) :
+      Γ ⊢[PRAAx] evaluate E (ratio R B v) ≐ evaluate C v :=
+    (dilation_evaluation C N (radius R B) (ratio R B v) orig).eqTrans
+      (evaluate_congr (.eqRefl _) (qmul_roundtrip (radius R B) ir v invPair can))
+  let divided := dividedValue E a b
+  let P := GaussianRationalHornerDerivative.evaluate E a
+  have diff : Γ ⊢[PRAAx] qsub (evaluate C w) (evaluate C z) ≐ qmul (qmul ir t) divided :=
+    (qsub_congr (evaluate_at_vertex w hw.andE₁).eqSymm
+      (evaluate_at_vertex z hz.andE₁).eqSymm).eqTrans
+      ((value_increment E a b).eqTrans (qmul_congr eqNorm (.eqRefl _)))
+  have quotient : Γ ⊢[PRAAx] qmul u (qsub (evaluate C w) (evaluate C z)) ≐ qmul ir divided :=
+    (qmul_congr (.eqRefl _) diff).eqTrans (quotient_unscale u t ir divided hinv)
+  have derivative : Γ ⊢[PRAAx] qmul ir P ≐ GaussianRationalHornerDerivative.evaluate C z :=
+    derivative_unscaled C N R B z orig hR hB
+  have error := bounded_product ir (qsub divided P) one one
+    (magnitude q J*R*R*one*R) D (le_refl one) hD invCap slope
+  exact bound_congr ((qsub_congr quotient derivative.eqSymm).eqTrans (multiplication_difference ir divided P)).eqSymm
+    (by ipra_ring) (by ipra_ring) error
+
 /-- On every pair of adjacent original right-edge vertices, the actual
 scheduled Horner quotient differs from its derivative by at most the
 fixed outer-coefficient and disk-gap allowance divided by the mesh. -/
@@ -74,56 +131,15 @@ theorem scheduled_right_derivative_error (q o J k S H j : PTm n)
     Γ ⊢[PRAAx] distanceBounded (qmul (inverseOrdinateStep S) (qsub (evaluate C w) (evaluate C z)))
       (GaussianRationalHornerDerivative.evaluate C z) (magnitude q J*R*R*R) S := by
   intro C z w R
-  let B : PTm n := num 128
-  let N := horizon q J k
-  let ir := inverse R B
-  let E := dilated C N (radius R B)
-  let a := ratio R B z
-  let b := ratio R B w
   let t := ordinateStep S
-  let u := inverseOrdinateStep S
-  have hR := (radius_numerators (Γ := Γ) J).andE₁
-  have hB : Γ ⊢[PRAAx] le one B := Common.one_le_succ (num 127)
-  have invCap := inverse_unit R B hB (base_le_outer J)
-  have orig : Γ ⊢[PRAAx] length C ≐ succ N := by
-    let row := LeanProofs.IPRA.Foundations.MasterCertificate.entry (GeneratedExponentTables.block q) o
-    exact source_length (sndT row) q (fstT row) J k
-  have hC : Γ ⊢[PRAAx] coefficientBounds E (magnitude q J) :=
-    RetainedTaylorOuterBound.bounded_table q o J k (coefficientPrecisionFor q J k) hq ho
-      (cycle_floor_le_coefficient_precision q J k) (corrected_outer_cap_le_magnitude q J)
-  have zOK := right_vertex_admitted J S H j hS (le_trans (le_succ_self j) hj) hH
-  have wOK := right_vertex_admitted J S H (succ j) hS hj hH
-  have hz := normalized_query J z zOK.andE₂
-  have hw := normalized_query J w wOK.andE₂
-  have stepCan := GaussianRationalHorner.ofGaussian_canonical (ComplexPhase.numerator one zero) S hS
+  have can := GaussianRationalHorner.ofGaussian_canonical (ComplexPhase.numerator one zero) S hS
   have eqStep : Γ ⊢[PRAAx] qsub w z ≐ t :=
     (qsub_congr (centered_vertex_succ J S H (two*S) j hS).eqSymm (.eqRefl _)).eqTrans
-      (qadd_sub_cancel z t stepCan)
-  have eqNorm : Γ ⊢[PRAAx] qsub b a ≐ qmul ir t :=
-    (multiplication_difference ir w z).eqTrans (qmul_congr (.eqRefl _) eqStep)
-  have dNorm : Γ ⊢[PRAAx] distanceBounded b a one S :=
-    bound_congr eqNorm.eqSymm (by ipra_ring) (by ipra_ring)
-      (bounded_product ir t one one one S (le_refl one) hS invCap (step_bound S hS))
-  have slope := divided_derivative_bound E a b (innerNumerator J) (magnitude q J) one S hC hz hw hS dNorm
-  have invPair := (qmul_commutative (radius R B) ir).eqTrans (inverse_radius R B hR hB)
-  have evaluate_at_vertex (v : PTm n) (can : Γ ⊢[PRAAx] canonical v) :
-      Γ ⊢[PRAAx] evaluate E (ratio R B v) ≐ evaluate C v :=
-    (dilation_evaluation C N (radius R B) (ratio R B v) orig).eqTrans
-      (evaluate_congr (.eqRefl _) (qmul_roundtrip (radius R B) ir v invPair can))
-  let D := dividedValue E a b
-  let P := GaussianRationalHornerDerivative.evaluate E a
-  have diff : Γ ⊢[PRAAx] qsub (evaluate C w) (evaluate C z) ≐ qmul (qmul ir t) D :=
-    (qsub_congr (evaluate_at_vertex w wOK.andE₁).eqSymm
-      (evaluate_at_vertex z zOK.andE₁).eqSymm).eqTrans
-      ((value_increment E a b).eqTrans (qmul_congr eqNorm (.eqRefl _)))
-  have quotient : Γ ⊢[PRAAx] qmul u (qsub (evaluate C w) (evaluate C z)) ≐ qmul ir D :=
-    (qmul_congr (.eqRefl _) diff).eqTrans (quotient_unscale u t ir D (ordinate_step_inverse S hS))
-  have derivative : Γ ⊢[PRAAx] qmul ir P ≐ GaussianRationalHornerDerivative.evaluate C z :=
-    derivative_unscaled C N R B z orig hR hB
-  have error := bounded_product ir (qsub D P) one one
-    (magnitude q J*R*R*one*R) S (le_refl one) hS invCap slope
-  exact bound_congr ((qsub_congr quotient derivative.eqSymm).eqTrans (multiplication_difference ir D P)).eqSymm
-    (by ipra_ring) (by ipra_ring) error
+      (qadd_sub_cancel z t can)
+  exact scheduled_derivative_error_at_step q o J k z w t (inverseOrdinateStep S) S hq ho hS
+    (right_vertex_admitted J S H j hS (le_of_lt hj) hH)
+    (right_vertex_admitted J S H (succ j) hS hj hH)
+    eqStep (step_bound S hS) (ordinate_step_inverse S hS)
 
 /-- Refining the original mesh decreases the actual forward quotient
 error at the identical original derivative query. -/
