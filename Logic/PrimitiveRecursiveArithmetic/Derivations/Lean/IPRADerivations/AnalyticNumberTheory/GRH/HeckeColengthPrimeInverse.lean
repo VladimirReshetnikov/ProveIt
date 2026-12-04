@@ -151,6 +151,38 @@ words of the residue prime. -/
 def primeActionInjective (P C p A : PTm k) : Fm PTm k :=
   boundedInjective primeActionBody (pw p (width P)) (primeActionData P C p A)
 
+/-- Supply the bounded injectivity guard by a cancellation law
+stated directly for the actual prime action. -/
+theorem prime_action_injective_intro (P C p A : PTm k)
+    (law : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (pw p (width P))) ⟶
+      .all (lt (var 0) (Syn.shift (Syn.shift (pw p (width P)))) ⟶
+        (primeWordAction (Syn.shift (Syn.shift P)) (Syn.shift (Syn.shift C))
+          (Syn.shift (Syn.shift p)) (Syn.shift (Syn.shift A)) (var 1) ≐
+         primeWordAction (Syn.shift (Syn.shift P)) (Syn.shift (Syn.shift C))
+          (Syn.shift (Syn.shift p)) (Syn.shift (Syn.shift A)) (var 0)) ⟶ (var 1 ≐ var 0)))) :
+    Γ ⊢[PRAAx] primeActionInjective P C p A := by
+  refine .allI (.impI (.allI (.impI (.impI ?_))))
+  let K := pw p (width P)
+  let x := primeActionData P C p A
+  let P'' := Syn.shift (Syn.shift P)
+  let C'' := Syn.shift (Syn.shift C)
+  let p'' := Syn.shift (Syn.shift p)
+  let A'' := Syn.shift (Syn.shift A)
+  let i : PTm (k+2) := var 1
+  let j : PTm (k+2) := var 0
+  let Δ₁ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
+  let Δ₂ := lt j (Syn.shift (Syn.shift K)) :: Δ₁.map Fm.shift
+  let hit := inst2 primeActionBody i (Syn.shift (Syn.shift x)) ≐ inst2 primeActionBody j (Syn.shift (Syn.shift x))
+  let Δ := hit :: Δ₂
+  have rule := (law.allOpen.wk.impE (Prf.hyp0 : Δ₁ ⊢[PRAAx] lt (var 0) (Syn.shift K))).allOpen.wk.impE
+    (Prf.hyp0 : Δ₂ ⊢[PRAAx] lt j (Syn.shift (Syn.shift K)))
+  have left : Δ ⊢[PRAAx] inst2 primeActionBody i (Syn.shift (Syn.shift x)) ≐ primeWordAction P'' C'' p'' A'' i := by
+    simpa only [x, P'', C'', p'', A'', Syn.shift, subst_primeActionData] using prime_action_at (Γ := Δ) P'' C'' p'' A'' i
+  have right : Δ ⊢[PRAAx] inst2 primeActionBody j (Syn.shift (Syn.shift x)) ≐ primeWordAction P'' C'' p'' A'' j := by
+    simpa only [x, P'', C'', p'', A'', Syn.shift, subst_primeActionData] using prime_action_at (Γ := Δ) P'' C'' p'' A'' j
+  have same : Δ ⊢[PRAAx] hit := Prf.hyp0
+  exact rule.wk.impE (left.eqSymm.eqTrans (same.eqTrans right))
+
 /-- The preimage of the actual packet unit under the prime word action. -/
 def primeInverseWord (P C p A : PTm k) : PTm k :=
   preimageWord primeActionBody (pw p (width P)) (primeActionData P C p A)

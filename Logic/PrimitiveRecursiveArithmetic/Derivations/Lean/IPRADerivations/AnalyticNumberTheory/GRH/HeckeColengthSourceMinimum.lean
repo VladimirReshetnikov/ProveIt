@@ -139,6 +139,26 @@ theorem minimum_valuation_divides_source (p H q D Z n : PTm k)
   simpa only [Δ, p'', H'', q'', D'', Z'', n'', i, l, x, Syn.shift, subst_minimumValuation, pw, subst_ap2,
     subst_entry, Syn.subst_var, Fin.succ_zero_eq_one] using Prf.andI (atEntry.impE live).andE₁ divides
 
+/-- Below the precision cap, the selected normalized row has a
+live coordinate nonzero modulo the prime. -/
+theorem minimum_normalized_coordinate_nonzero_below_cap (p H D Z n : PTm k)
+    (hp : Γ ⊢[PRAAx] le one p) (hD : Γ ⊢[PRAAx] le one D) (hn : Γ ⊢[PRAAx] le one n)
+    (below : Γ ⊢[PRAAx] lt (minimumValuation p H D Z n) H) :
+    let r := minimumValuationPosition p H D Z n
+    let e := minimumValuation p H D Z n
+    let V := normalizedSourceColumn (pw p e) D Z n
+    Γ ⊢[PRAAx] neg (rem (entry (entry V (quo r D)) (rem r D)) p ≐ zero) := by
+  intro r e V
+  let x := coeff D Z r
+  have live := minimum_valuation_position_live p H D Z n hD hn
+  have factor : Γ ⊢[PRAAx] rem x (pw p e) ≐ zero := capped_valuation_divisible p H x e (le_refl e)
+  have next := capped_valuation_next_fails p H x below
+  have next' : Γ ⊢[PRAAx] neg (rem x (p*pw p e) ≐ zero) := by
+    refine .impI (next.wk.impE ?_)
+    exact (congrAp2 remF (.eqRefl x) ((pw_succ p e).eqTrans (mul_comm _ _))).eqTrans Prf.hyp0
+  exact normalized_source_coordinate_nonzero p (pw p e) D Z n (quo r D) (rem r D) hp
+    (pw_one_le hp e) live.andE₁ live.andE₂ factor next'
+
 /-- As soon as some source entry is nonzero, the selected
 normalized row has a live coordinate nonzero modulo the prime. -/
 theorem minimum_normalized_coordinate_nonzero (p H D Z n i l : PTm k)
@@ -149,18 +169,9 @@ theorem minimum_normalized_coordinate_nonzero (p H D Z n i l : PTm k)
     let r := minimumValuationPosition p H D Z n
     let e := minimumValuation p H D Z n
     let V := normalizedSourceColumn (pw p e) D Z n
-    Γ ⊢[PRAAx] neg (rem (entry (entry V (quo r D)) (rem r D)) p ≐ zero) := by
-  intro r e V
-  let x := coeff D Z r
-  have live := minimum_valuation_position_live p H D Z n hD hn
-  have eLt : Γ ⊢[PRAAx] lt e H := lt_of_le_of_lt (minimum_valuation_le_at p H D Z n i l hD hn hi hl)
-    (capped_valuation_lt_of_nonzero p H (entry (entry Z i) l) hp red nonzero)
-  have factor : Γ ⊢[PRAAx] rem x (pw p e) ≐ zero := capped_valuation_divisible p H x e (le_refl e)
-  have next := capped_valuation_next_fails p H x eLt
-  have next' : Γ ⊢[PRAAx] neg (rem x (p*pw p e) ≐ zero) := by
-    refine .impI (next.wk.impE ?_)
-    exact (congrAp2 remF (.eqRefl x) ((pw_succ p e).eqTrans (mul_comm _ _))).eqTrans Prf.hyp0
-  exact normalized_source_coordinate_nonzero p (pw p e) D Z n (quo r D) (rem r D) hp
-    (pw_one_le hp e) live.andE₁ live.andE₂ factor next'
+    Γ ⊢[PRAAx] neg (rem (entry (entry V (quo r D)) (rem r D)) p ≐ zero) :=
+  minimum_normalized_coordinate_nonzero_below_cap p H D Z n hp hD hn
+    (lt_of_le_of_lt (minimum_valuation_le_at p H D Z n i l hD hn hi hl)
+      (capped_valuation_lt_of_nonzero p H (entry (entry Z i) l) hp red nonzero))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSourceMinimum
