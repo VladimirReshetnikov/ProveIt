@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.RetainedHorizontalPassingMark
+import IPRADerivations.AnalyticNumberTheory.GRH.RetainedHorizontalMarkSearch
 import IPRADerivations.AnalyticNumberTheory.GRH.PrincipalTaylorDiskError
 
 /-! # Passing horizontal marks for the actual principal report split -/
@@ -20,6 +20,7 @@ open QuarticTaylorReturnedFactors (read_translated_entry)
 open RetainedRectangleRootSelection (physicalRoot)
 open RetainedHorizontalCostDiskMask (physicalCenter)
 open RetainedHorizontalPassingMark (accepts exists_passing_mark_of_disks)
+open RetainedHorizontalMarkSearch (findMark eligible read_find_mark_of_witness)
 open RetainedSelectedMeshSchedule (reportHeightDivisions safetyDenominator)
 open RetainedHorizontalContourClearance (heightGuard)
 open OneSidedRadiusChoice (radiusChoice)
@@ -92,5 +93,23 @@ theorem exists_principal_passing_mark (q J k : PTm n) (e : Fin n → ℕ)
   exact exists_passing_mark_of_disks q J R (leading q J k) e hq
     (by intro top z hz; rw [align]; exact (disk top).1 z hz)
     (by intro top; rw [align]; exact (disk top).2)
+
+/-- At the original radius choices the computed horizontal mark for the
+actual principal report is in range and passes the exact checker. -/
+theorem read_principal_computed_mark (q J k : PTm n) (e : Fin n → ℕ)
+    (hq : 0 < termValue q e) (hk : 3 ≤ termValue k e) :
+    let R := roots q J k
+    let n := termValue (length R) e
+    let α := fun j => physicalRoot (entry R (num j)) J e
+    let center := fun top => physicalCenter (termValue J e) top
+    ∃ a ≤ n, ∃ c ≤ n,
+      (∀ j < n, ‖center true-α j‖ ≠ radiusChoice n a ∧ ‖center false-α j‖ ≠ radiusChoice n c) ∧
+      let b := findMark q J R (num a) (num c)
+      termValue b e ≤ termValue (reportHeightDivisions R) e ∧
+        naturalTerms.Holds (eligible q J R (num a) (num c) b) e := by
+  intro R n α center
+  obtain ⟨a, ha, c, hc, apart, b, hb, budget, top, bottom⟩ := exists_principal_passing_mark q J k e hq hk
+  exact ⟨a, ha, c, hc, apart,
+    (read_find_mark_of_witness q J R (num a) (num c) e b hb ⟨top, bottom, budget⟩).2⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalHorizontalPassingMark
