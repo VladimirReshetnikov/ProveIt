@@ -17,7 +17,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
-open HeckeColengthPivotMatrix (sourceColumn pivot_other_column_at zeroVector)
+open HeckeColengthPivotMatrix (sourceColumn pivotMatrix pivot_other_column_at zeroVector)
 open HeckeColengthPivotSelection (choosePivot carryColumn)
 open HeckeColengthResidueAlgebra (productVector subst_productVector)
 open HeckeColengthResidueZeroFold (packed_zero_coordinates product_vector_zero)
@@ -40,17 +40,15 @@ private theorem dot_term_congr (P C M A i j l : PTm k) {s t : PTm k} (h : Γ ⊢
   ipra_congr (carryDotTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
     with [.eqRefl P, .eqRefl C, .eqRefl M, .eqRefl A, .eqRefl i, .eqRefl j, h, .eqRefl l]
 
-private theorem dot_term_zero (P C A X a n c i j s l : PTm k)
+private theorem dot_term_zero (P C F X a n p i j s l : PTm k)
     (hi : Γ ⊢[PRAAx] lt i n) (hs : Γ ⊢[PRAAx] lt s n) (hl : Γ ⊢[PRAAx] lt l (width P))
     (offDiag : Γ ⊢[PRAAx] neg (i ≐ s))
-    (offPivot : Γ ⊢[PRAAx] neg (s ≐ choosePivot P C (sourceColumn A n c) n)) :
-    Γ ⊢[PRAAx] carryDotTerm P C (carryColumn P C A a n c) X i j s l ≐ zero := by
-  let p := choosePivot P C (sourceColumn A n c) n
-  let Z := sourceColumn A n c
-  let M := carryColumn P C A a n c
+    (offPivot : Γ ⊢[PRAAx] neg (s ≐ p)) :
+    Γ ⊢[PRAAx] carryDotTerm P C (pivotMatrix P C F a p n) X i j s l ≐ zero := by
+  let M := pivotMatrix P C F a p n
   let d := width P
   have cellZero : Γ ⊢[PRAAx] cell M i s ≐ zeroVector P :=
-    (pivot_other_column_at P C Z a p n i s hi hs offPivot).eqTrans (sel_zero (eqb_of_ne offDiag))
+    (pivot_other_column_at P C F a p n i s hi hs offPivot).eqTrans (sel_zero (eqb_of_ne offDiag))
   have zeroCoord := zero_coordinates_congr d cellZero.eqSymm (packed_zero_coordinates (modulus P) d)
   have productZero := product_vector_zero (modulus P) (productTable P C) d (cell M i s) (cell X s j) (.orI₁ zeroCoord)
   exact zero_coordinates_at _ d l productZero hl
@@ -60,13 +58,12 @@ private theorem ne_flip {s t : PTm k} (h : Γ ⊢[PRAAx] neg (s ≐ t)) :
 
 /-- The exact carrying-product summand is supported on the row index
 and the returned pivot. The diagonal term is counted once when they agree. -/
-theorem carry_coefficient_dot_support_on (P C A X a n c i j s l : PTm k)
+theorem fixed_pivot_coefficient_dot_support_on (P C F X a n p i j s l : PTm k)
     (hi : Γ ⊢[PRAAx] lt i n) (hs : Γ ⊢[PRAAx] lt s n) (hl : Γ ⊢[PRAAx] lt l (width P)) :
-    let p := choosePivot P C (sourceColumn A n c) n
-    let M := carryColumn P C A a n c
+    let M := pivotMatrix P C F a p n
     let atIndex t := carryDotTerm P C M X i j t l
     (Γ ⊢[PRAAx] atIndex s ≐ eqb s i * sel (eqb i p) zero (atIndex i) + eqb s p * atIndex p) := by
-  intro p M atIndex
+  intro M atIndex
   let diag := sel (eqb i p) zero (atIndex i)
   refine .orE (eq_or_ne s p) ?_ ?_
   · let Δ := (s ≐ p) :: Γ
@@ -93,10 +90,21 @@ theorem carry_coefficient_dot_support_on (P C A X a n c i j s l : PTm k)
       have right := (congrAdd rowTerm pivotZero.wk).eqTrans (add_zero _)
       exact (dot_term_congr P C M X i j l atRow).eqTrans right.eqSymm
     · have offRow : neg (s ≐ i) :: Δ ⊢[PRAAx] neg (s ≐ i) := Prf.hyp0
-      have atZero := dot_term_zero P C A X a n c i j s l hi.wk.wk hs.wk.wk hl.wk.wk (ne_flip offRow) offPivot.wk
+      have atZero := dot_term_zero P C F X a n p i j s l hi.wk.wk hs.wk.wk hl.wk.wk (ne_flip offRow) offPivot.wk
       have rowZero := (congrMul (eqb_of_ne offRow) (.eqRefl diag)).eqTrans (zero_mul _)
       have right := (congrAdd rowZero pivotZero.wk).eqTrans (zero_add zero)
       exact atZero.eqTrans right.eqSymm
+
+/-- The exact carrying-product summand is supported on the row index
+and the returned pivot. The diagonal term is counted once when they agree. -/
+theorem carry_coefficient_dot_support_on (P C A X a n c i j s l : PTm k)
+    (hi : Γ ⊢[PRAAx] lt i n) (hs : Γ ⊢[PRAAx] lt s n) (hl : Γ ⊢[PRAAx] lt l (width P)) :
+    let p := choosePivot P C (sourceColumn A n c) n
+    let M := carryColumn P C A a n c
+    let atIndex t := carryDotTerm P C M X i j t l
+    (Γ ⊢[PRAAx] atIndex s ≐ eqb s i * sel (eqb i p) zero (atIndex i) + eqb s p * atIndex p) := by
+  exact fixed_pivot_coefficient_dot_support_on P C (sourceColumn A n c) X a n
+    (choosePivot P C (sourceColumn A n c) n) i j s l hi hs hl
 
 /-- The exact carrying-product summand is supported on the row index
 and the returned pivot. The diagonal term is counted once when they agree. -/

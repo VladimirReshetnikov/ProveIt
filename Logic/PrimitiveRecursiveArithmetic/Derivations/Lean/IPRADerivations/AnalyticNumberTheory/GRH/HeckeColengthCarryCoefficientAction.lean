@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthCarryCoefficientSupport (carryDotTerm)
-open HeckeColengthCarryCoefficientSum (carryDotSum carry_coefficient_dot_sum_on)
+open HeckeColengthCarryCoefficientSum (carryDotSum fixed_pivot_coefficient_dot_sum_on)
 open HeckeColengthCarryPrefix (carryShearPrefix fixedCarryShearPrefix)
 open HeckeColengthCarryPrefixCells (fixed_carry_shear_nonpivot_cell_at fixed_carry_shear_pivot_cell_at)
 open HeckeColengthCarryScale (scaledCarryTable scaleResidueRow subst_scaleResidueRow scale_residue_row_pivot_at scale_residue_row_other_at)
@@ -24,7 +24,7 @@ open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicUnitReading (monic_tensor_unit_search_succeeds)
 open HeckeColengthPackedMinor (modulus width unitWord)
 open HeckeColengthPackedProducts (productTable)
-open HeckeColengthPivotMatrix (sourceColumn unitVector pivot_other_column_at pivot_diagonal_at)
+open HeckeColengthPivotMatrix (sourceColumn pivotMatrix unitVector pivot_other_column_at pivot_diagonal_at)
 open HeckeColengthPivotSelection (choosePivot carryColumn)
 open HeckeColengthPivotUnitReading (scaled_unit_times_vector_at)
 open HeckeColengthQuotientWitness (scaledUnit)
@@ -51,6 +51,32 @@ private theorem dot_product_coefficient_congr (P C Y l : PTm k) {A B : PTm k}
 
 /-- The pivot contribution reads a scalar multiple of the original
 column at any column index of the right operand. -/
+theorem monic_prescribed_pivot_dot_at_pivot (q D F S Z R a n p i j l : PTm k)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D))
+    (hi : Γ ⊢[PRAAx] lt i n) :
+    let C := monicProductWord q D F
+    let P := rawPacketFromTensor q D C S
+    let M := pivotMatrix P C Z a p n
+    (Γ ⊢[PRAAx] lt p n) → (Γ ⊢[PRAAx] lt l (width P)) → (Γ ⊢[PRAAx] i ≐ p) →
+    (Γ ⊢[PRAAx] rem (carryDotSum P C M R n i j l) (modulus P) ≐
+      rem (a * entry (cell R p j) l) (modulus P)) := by
+  intro C P M hp hl same
+  let Q := modulus P
+  let Y := cell R p j
+  let along t := carryDotTerm P C M R i j t l
+  have qPos := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
+  have cert := raw_packet_tensor_unit_certified q D C S (monic_tensor_unit_search_succeeds q D F hq hD hF)
+  have sum := fixed_pivot_coefficient_dot_sum_on P C Z R a n p i j l hi hl hp
+  have coeff := (entry_congr (entry_congr (.eqRefl M) same) (.eqRefl p)).eqTrans
+    (pivot_diagonal_at P C Z a p n hp)
+  have term : Γ ⊢[PRAAx] along p ≐ rem (a * entry Y l) Q :=
+    (dot_product_coefficient_congr P C Y l coeff).eqTrans (scaled_unit_times_vector_at P C a Y l qPos cert hl)
+  have masked : Γ ⊢[PRAAx] sel (eqb i p) zero (along i) ≐ zero := sel_one (eqb_of_eq same)
+  have read := sum.eqTrans ((congrAdd masked term).eqTrans (zero_add _))
+  exact (congrAp2 remF read (.eqRefl Q)).eqTrans (rem_rem' _ (Common.pos_of_one_le qPos))
+
+/-- The pivot contribution reads a scalar multiple of the original
+column at any column index of the right operand. -/
 theorem monic_carry_dot_at_pivot (q D F S A R a n c i j l : PTm k)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D))
     (hi : Γ ⊢[PRAAx] lt i n) :
@@ -61,20 +87,39 @@ theorem monic_carry_dot_at_pivot (q D F S A R a n c i j l : PTm k)
     (Γ ⊢[PRAAx] lt p n) → (Γ ⊢[PRAAx] lt l (width P)) → (Γ ⊢[PRAAx] i ≐ p) →
     (Γ ⊢[PRAAx] rem (carryDotSum P C M R n i j l) (modulus P) ≐
       rem (a * entry (cell R p j) l) (modulus P)) := by
-  intro C P p M hp hl same
+  intro C P p M hp hl chosen
+  exact monic_prescribed_pivot_dot_at_pivot q D F S (sourceColumn A n c) R a n p i j l hq hD hF hi hp hl chosen
+
+/-- A nonpivot row keeps its original coordinate plus the prescribed
+multiple of the pivot row, at any column index of the right operand. -/
+theorem monic_prescribed_pivot_dot_at_nonpivot (q D F S Z R a n p i j l : PTm k)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D))
+    (hi : Γ ⊢[PRAAx] lt i n) :
+    let C := monicProductWord q D F
+    let P := rawPacketFromTensor q D C S
+    let M := pivotMatrix P C Z a p n
+    (Γ ⊢[PRAAx] lt p n) → (Γ ⊢[PRAAx] lt l (width P)) → (Γ ⊢[PRAAx] neg (i ≐ p)) →
+    (Γ ⊢[PRAAx] rem (carryDotSum P C M R n i j l) (modulus P) ≐ rem
+      (entry (cell R i j) l + entry (productVector (modulus P) (productTable P C) (width P)
+        (cell M i p) (cell R p j)) l) (modulus P)) := by
+  intro C P M hp hl away
   let Q := modulus P
+  let X := cell R i j
   let Y := cell R p j
+  let V := productVector Q (productTable P C) (width P) (cell M i p) Y
   let along t := carryDotTerm P C M R i j t l
   have qPos := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
   have cert := raw_packet_tensor_unit_certified q D C S (monic_tensor_unit_search_succeeds q D F hq hD hF)
-  have sum := carry_coefficient_dot_sum_on P C A R a n c i j l hi hl hp
-  have coeff := (entry_congr (entry_congr (.eqRefl M) same) (.eqRefl p)).eqTrans
-    (pivot_diagonal_at P C (sourceColumn A n c) a p n hp)
-  have term : Γ ⊢[PRAAx] along p ≐ rem (a * entry Y l) Q :=
-    (dot_product_coefficient_congr P C Y l coeff).eqTrans (scaled_unit_times_vector_at P C a Y l qPos cert hl)
-  have masked : Γ ⊢[PRAAx] sel (eqb i p) zero (along i) ≐ zero := sel_one (eqb_of_eq same)
-  have read := sum.eqTrans ((congrAdd masked term).eqTrans (zero_add _))
-  exact (congrAp2 remF read (.eqRefl Q)).eqTrans (rem_rem' _ (Common.pos_of_one_le qPos))
+  have sum := fixed_pivot_coefficient_dot_sum_on P C Z R a n p i j l hi hl hp
+  have coeff : Γ ⊢[PRAAx] cell M i i ≐ unitVector P :=
+    (pivot_other_column_at P C Z a p n i i hi hi away).eqTrans (sel_one (eqb_of_eq (.eqRefl i)))
+  have term : Γ ⊢[PRAAx] along i ≐ rem (entry X l) Q :=
+    (dot_product_coefficient_congr P C X l coeff).eqTrans (certified_left_unit_at P C (unitWord P) X l qPos cert hl)
+  have masked := (sel_zero (eqb_of_ne away) : Γ ⊢[PRAAx] sel (eqb i p) zero (along i) ≐ along i).eqTrans term
+  have read := sum.eqTrans (congrAdd masked (.eqRefl (entry V l)))
+  have pos := Common.pos_of_one_le qPos
+  exact (congrAp2 remF read (.eqRefl Q)).eqTrans
+    (rem_add_congr pos (rem_rem' _ pos) (.eqRefl (rem (entry V l) Q)))
 
 /-- A nonpivot row keeps its original coordinate plus the prescribed
 multiple of the pivot row, at any column index of the right operand. -/
@@ -89,24 +134,8 @@ theorem monic_carry_dot_at_nonpivot (q D F S A R a n c i j l : PTm k)
     (Γ ⊢[PRAAx] rem (carryDotSum P C M R n i j l) (modulus P) ≐ rem
       (entry (cell R i j) l + entry (productVector (modulus P) (productTable P C) (width P)
         (cell M i p) (cell R p j)) l) (modulus P)) := by
-  intro C P p M hp hl away
-  let Q := modulus P
-  let X := cell R i j
-  let Y := cell R p j
-  let V := productVector Q (productTable P C) (width P) (cell M i p) Y
-  let along t := carryDotTerm P C M R i j t l
-  have qPos := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
-  have cert := raw_packet_tensor_unit_certified q D C S (monic_tensor_unit_search_succeeds q D F hq hD hF)
-  have sum := carry_coefficient_dot_sum_on P C A R a n c i j l hi hl hp
-  have coeff : Γ ⊢[PRAAx] cell M i i ≐ unitVector P :=
-    (pivot_other_column_at P C (sourceColumn A n c) a p n i i hi hi away).eqTrans (sel_one (eqb_of_eq (.eqRefl i)))
-  have term : Γ ⊢[PRAAx] along i ≐ rem (entry X l) Q :=
-    (dot_product_coefficient_congr P C X l coeff).eqTrans (certified_left_unit_at P C (unitWord P) X l qPos cert hl)
-  have masked := (sel_zero (eqb_of_ne away) : Γ ⊢[PRAAx] sel (eqb i p) zero (along i) ≐ along i).eqTrans term
-  have read := sum.eqTrans (congrAdd masked (.eqRefl (entry V l)))
-  have pos := Common.pos_of_one_le qPos
-  exact (congrAp2 remF read (.eqRefl Q)).eqTrans
-    (rem_add_congr pos (rem_rem' _ pos) (.eqRefl (rem (entry V l) Q)))
+  intro C P p M hp hl chosen
+  exact monic_prescribed_pivot_dot_at_nonpivot q D F S (sourceColumn A n c) R a n p i j l hq hD hF hi hp hl chosen
 
 /-- The original coefficient witness acts on any operand by its fixed
 shears and scaled pivot. -/

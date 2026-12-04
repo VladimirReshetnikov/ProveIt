@@ -88,7 +88,8 @@ theorem negative_word_is_scaled (P W : PTm k) (hq : Γ ⊢[PRAAx] le one (modulu
     HeckeColengthPivotMatrix.subst_negativeWord, residueWordVector, TerminalRowMultiplicity.subst_digitRows,
     PTm.subst_monus, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using result
 
-private theorem add_negative_remainder (q x : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
+/-- The two opposite residues sum to zero in the same packet. -/
+theorem add_negative_remainder (q x : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] rem (x + rem (monus q one*x) q) q ≐ zero := by
   have positive := Common.pos_of_one_le hq
   exact (rem_add_congr positive (.eqRefl (rem x q)) (rem_rem' _ positive)).eqTrans

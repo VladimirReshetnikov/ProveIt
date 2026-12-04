@@ -120,20 +120,21 @@ theorem matrix_triple_rect_row_sum_at (P C A B E n r i j s l : PTm k)
 
 /-- The packed right-associated matrix product reads the corresponding
 ordinary double sum modulo the same packet modulus. -/
-theorem residue_matrix_product_rect_right_nested_at (P C A B E n r i j l : PTm k)
-    (hq : Γ ⊢[PRAAx] le one (modulus P)) (hi : Γ ⊢[PRAAx] lt i n)
+theorem residue_matrix_product_two_width_right_nested_at (P C A B E n m r i j l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one (modulus P)) (hi : Γ ⊢[PRAAx] lt i n) (hm : Γ ⊢[PRAAx] le n m)
     (hj : Γ ⊢[PRAAx] lt j r) (hl : Γ ⊢[PRAAx] lt l (width P)) :
-    let X := residueMatrixProductRect P C B E n r
+    let X := residueMatrixProductRect P C B E m r
     let x := matrixTripleData P C A B E i j l
     Γ ⊢[PRAAx] entry (cell (residueMatrixProductRect P C A X n r) i j) l ≐
-      rem (ap2 (sumF (oB matrixTripleBody)) n (pairT n x)) (modulus P) := by
+      rem (ap2 (sumF (oB matrixTripleBody)) n (pairT m x)) (modulus P) := by
   intro X x
   refine (residue_matrix_product_rect_at P C A X n r i j l hi hj hl).eqTrans ?_
-  refine rem_sum_congr dotBody (oB matrixTripleBody) (dotData P C A X i j l) (pairT n x) n
+  refine rem_sum_congr dotBody (oB matrixTripleBody) (dotData P C A X i j l) (pairT m x) n
     (Common.pos_of_one_le hq) (.allI (.impI ?_))
   let s : PTm (k+1) := var 0
   let n' := Syn.shift n
   let r' := Syn.shift r
+  let m' := Syn.shift m
   let Δ := lt s n' :: Γ.map Fm.shift
   let P' := Syn.shift P
   let C' := Syn.shift C
@@ -143,18 +144,30 @@ theorem residue_matrix_product_rect_right_nested_at (P C A B E n r i j l : PTm k
   let i' := Syn.shift i
   let j' := Syn.shift j
   let l' := Syn.shift l
-  let X' := residueMatrixProductRect P' C' B' E' n' r'
+  let X' := residueMatrixProductRect P' C' B' E' m' r'
   let x' := matrixTripleData P' C' A' B' E' i' j' l'
   have pos : Δ ⊢[PRAAx] le one (modulus P') := by
     simpa only [Δ, P', Syn.shift, modulus, subst_fstT, subst_sndT] using (Order.shift_one_le hq).wk
   have live : Δ ⊢[PRAAx] lt l' (width P') := by
     simpa only [Δ, P', l', Syn.shift, width, subst_fstT, subst_sndT] using (Order.shift_lt hl).wk
-  have row := matrix_triple_rect_row_sum_at (Γ := Δ) P' C' A' B' E' n' r' i' j' s l' pos Prf.hyp0 (Order.shift_lt hj).wk live
+  have hs : Δ ⊢[PRAAx] lt s m' := lt_of_lt_of_le Prf.hyp0 (Order.shift_le hm).wk
+  have row := matrix_triple_rect_row_sum_at (Γ := Δ) P' C' A' B' E' m' r' i' j' s l' pos hs (Order.shift_lt hj).wk live
   have read := (dot_body_at (Γ := Δ) P' C' A' X' i' j' s l').eqTrans (row.eqTrans
-    (congrAp2 remF (oB_at matrixTripleBody s n' x').eqSymm (.eqRefl (modulus P'))))
-  simpa only [Δ, s, n', r', P', C', A', B', E', i', j', l', X', x', X, x, Syn.shift, subst_residueMatrixProductRect,
+    (congrAp2 remF (oB_at matrixTripleBody s m' x').eqSymm (.eqRefl (modulus P'))))
+  simpa only [Δ, s, n', r', m', P', C', A', B', E', i', j', l', X', x', X, x, Syn.shift, subst_residueMatrixProductRect,
     subst_dotData, subst_pairT, subst_matrixTripleData, modulus, subst_fstT, subst_sndT] using
       rem_eq_of_eq_rem (Common.pos_of_one_le pos) read
+
+/-- The packed right-associated matrix product reads the corresponding
+ordinary double sum modulo the same packet modulus. -/
+theorem residue_matrix_product_rect_right_nested_at (P C A B E n r i j l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one (modulus P)) (hi : Γ ⊢[PRAAx] lt i n)
+    (hj : Γ ⊢[PRAAx] lt j r) (hl : Γ ⊢[PRAAx] lt l (width P)) :
+    let X := residueMatrixProductRect P C B E n r
+    let x := matrixTripleData P C A B E i j l
+    Γ ⊢[PRAAx] entry (cell (residueMatrixProductRect P C A X n r) i j) l ≐
+      rem (ap2 (sumF (oB matrixTripleBody)) n (pairT n x)) (modulus P) := by
+  exact residue_matrix_product_two_width_right_nested_at P C A B E n n r i j l hq hi (le_refl n) hj hl
 
 theorem matrix_triple_row_sum_at (P C A B E n i j s l : PTm k)
     (hq : Γ ⊢[PRAAx] le one (modulus P)) (hs : Γ ⊢[PRAAx] lt s n)
