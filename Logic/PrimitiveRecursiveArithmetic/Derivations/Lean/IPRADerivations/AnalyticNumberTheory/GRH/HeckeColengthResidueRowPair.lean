@@ -20,7 +20,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthFiniteInvolution (rem_sum_zero_of_involution_pairs rem_sum_add_zero_of_involution)
 open HeckeColengthResidueDeterminant
-  (productTerm product_term_congr_cells signedResidueTerm subst_signedResidueTerm signed_residue_pair_zero
+  (productTerm subst_productTerm product_term_congr_cells signedResidueTerm subst_signedResidueTerm signed_residue_pair_zero
     residueDeterminant residue_determinant_as_signed_sum_at signed_residue_cross_pair_zero
     residue_determinant_coordinate_reduced)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords
@@ -230,7 +230,7 @@ private theorem paired_parity_at (q T D U A m j l s : PTm k) :
 
 private theorem row_pair_rules_at (q T D U A m j l s : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) (hs : Γ ⊢[PRAAx] lt s (count m)) (hj : Γ ⊢[PRAAx] lt (succ j) m)
-    (agree : Γ ⊢[PRAAx] equalResidueRows A m j (succ j)) :
+    (agree : Γ ⊢[PRAAx] productTerm q T D U A m (rowSwapRank m j s) ≐ productTerm q T D U A m s) :
     let x := pairingData q T D U A m j l
     let r := inst2 pairedRankBody s x
     let b := inst2 pairedParityBody s x
@@ -256,13 +256,17 @@ private theorem row_pair_rules_at (q T D U A m j l s : PTm k)
   have pair := congrAdd ((congrInst2 pairedTermBody hRank (.eqRefl x)).eqTrans (paired_term_at q T D U A m j l t))
     (paired_term_at q T D U A m j l s)
   exact .andI (.andI live inverse) (.andI (.andI bit sign)
-    ((congrAp2 remF pair (.eqRefl q)).eqTrans (adjacent_equal_row_signed_pair_zero q T D U A m j s l hq hs hj agree)))
+    ((congrAp2 remF pair (.eqRefl q)).eqTrans (signed_residue_pair_zero q T D U A m s t l hq
+      (row_swap_rank_parity m j s hs hj) agree)))
 
-/-- The original determinant coordinate vanishes when two adjacent
-live residue rows agree. Involution masks sum each canceled pair once. -/
-theorem residue_determinant_zero_of_adjacent_equal_rows (q T D U A m j l : PTm k)
+/-- If adjacent row-label exchange preserves each retained product,
+the same opposite-parity pairs cancel in the determinant coordinate. -/
+theorem residue_determinant_zero_of_adjacent_paired_products (q T D U A m j l : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] lt l D) (hj : Γ ⊢[PRAAx] lt (succ j) m)
-    (agree : Γ ⊢[PRAAx] equalResidueRows A m j (succ j)) :
+    (agree : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (count m)) ⟶
+      productTerm (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U) (Syn.shift A) (Syn.shift m)
+        (rowSwapRank (Syn.shift m) (Syn.shift j) (var 0)) ≐
+      productTerm (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U) (Syn.shift A) (Syn.shift m) (var 0))) :
     Γ ⊢[PRAAx] entry (residueDeterminant q T D U A m) l ≐ zero := by
   let x := pairingData q T D U A m j l
   let q' := Syn.shift q
@@ -281,7 +285,7 @@ theorem residue_determinant_zero_of_adjacent_equal_rows (q T D U A m j l : PTm k
     have hs' : Δ ⊢[PRAAx] lt s (count m') := retained_rank_under_shift m Prf.hyp0
     have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk
     have hj' : Δ ⊢[PRAAx] lt (succ j') m' := (shift_live_adjacent hj).wk
-    have agree' : Δ ⊢[PRAAx] equalResidueRows (Syn.shift A) m' j' (succ j') := (shift_agreement agree).wk
+    have agree' := agree.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt s (Syn.shift (count m)))
     simpa only [Δ, s, x, x', q', m', j', r, b, Syn.shift, subst_count, subst_pairingData] using
       row_pair_rules_at q' (Syn.shift T) (Syn.shift D) (Syn.shift U) (Syn.shift A) m' j' (Syn.shift l)
         s hq' hs' hj' agree'
@@ -294,6 +298,22 @@ theorem residue_determinant_zero_of_adjacent_equal_rows (q T D U A m j l : PTm k
     · exact .allI (.impI ((rules.allOpen.wk.impE Prf.hyp0).andE₁))
     · exact .allI (.impI ((rules.allOpen.wk.impE Prf.hyp0).andE₂.andE₁))
     · exact .allI (.impI ((rules.allOpen.wk.impE Prf.hyp0).andE₂.andE₂))
+
+/-- The original determinant coordinate vanishes when two adjacent
+live residue rows agree. Involution masks sum each canceled pair once. -/
+theorem residue_determinant_zero_of_adjacent_equal_rows (q T D U A m j l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] lt l D) (hj : Γ ⊢[PRAAx] lt (succ j) m)
+    (agree : Γ ⊢[PRAAx] equalResidueRows A m j (succ j)) :
+    Γ ⊢[PRAAx] entry (residueDeterminant q T D U A m) l ≐ zero := by
+  refine residue_determinant_zero_of_adjacent_paired_products q T D U A m j l hq hl hj (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift (count m)) :: Γ.map Fm.shift
+  let m' := Syn.shift m
+  let j' := Syn.shift j
+  have hs' : Δ ⊢[PRAAx] lt (var 0) (count m') := retained_rank_under_shift m Prf.hyp0
+  have hj' : Δ ⊢[PRAAx] lt (succ j') m' := (shift_live_adjacent hj).wk
+  have agree' : Δ ⊢[PRAAx] equalResidueRows (Syn.shift A) m' j' (succ j') := (shift_agreement agree).wk
+  exact adjacent_equal_row_product_pair (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U)
+    (Syn.shift A) m' j' (var 0) hs' hj' agree'
 
 private def exchangedCellBody : PTm 3 :=
   cell (fstT (var 2)) (tau (sndT (var 2)) (var 0)) (var 1)

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthPivotSelection
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthResidueDeterminant
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthProportionalRows
 
 /-!
 # The determinant of one row addition in the selected Hecke carry
@@ -25,7 +25,11 @@ open HeckeColengthPivotSelection (choosePivot carryColumn)
 open HeckeColengthResidueAdd (sumVector subst_sumVector)
 open HeckeColengthResidueAlgebra (productVector subst_productVector)
 open HeckeColengthResidueDeterminant
-  (factorAddition rowAddition residueDeterminant residue_determinant_row_add_at)
+  (factorAddition rowAddition residueDeterminant residue_determinant_row_add_at residue_determinant_coordinate_reduced)
+open HeckeColengthMonicTensor (monicProductWord)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
+open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
+open HeckeColengthProportionalRows (proportionalRows monic_determinant_zero_of_proportional_rows)
 
 set_option autoImplicit false
 set_option maxHeartbeats 650000
@@ -149,5 +153,64 @@ theorem chosen_carry_shear_determinant_at (P C A a n c r l : PTm k)
   let K := cell (carryColumn P C A a n c) r p
   exact residue_determinant_row_add_at q T D (unitVector P) _ A _ n r l hq hl hr
     (update_addition q T D A K n r p)
+
+/-- In the correction table the updated row is the stated multiple
+of the unchanged pivot row. -/
+theorem row_correction_proportional (q T D A K n r p : PTm k)
+    (hr : Γ ⊢[PRAAx] lt r n) (hp : Γ ⊢[PRAAx] lt p n) (hne : Γ ⊢[PRAAx] neg (r ≐ p)) :
+    Γ ⊢[PRAAx] proportionalRows q T D K (rowCorrection q T D A K n r p) n r p := by
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift n) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let T' := Syn.shift T
+  let D' := Syn.shift D
+  let K' := Syn.shift K
+  let A' := Syn.shift A
+  let n' := Syn.shift n
+  let r' := Syn.shift r
+  let p' := Syn.shift p
+  let B := rowCorrection q' T' D' A' K' n' r' p'
+  let c : PTm (k+1) := var 0
+  have hc : Δ ⊢[PRAAx] lt c n' := Prf.hyp0
+  have hne' : Δ ⊢[PRAAx] neg (p' ≐ r') := by
+    simpa only [Δ, p', r', Fm.shift, Syn.shift, subst_neg, Fm.subst_eq] using (Order.ne_symm hne).shift.wk
+  have target : Δ ⊢[PRAAx] cell B r' c ≐ productVector q' T' D' K' (cell A' p' c) :=
+    (update_at q' T' D' A' K' n' r' p' zero r' c (Order.shift_lt hr).wk hc).eqTrans
+      ((sel_one (eqb_of_eq (.eqRefl r'))).eqTrans (sel_zero (.eqRefl zero)))
+  have source : Δ ⊢[PRAAx] cell B p' c ≐ cell A' p' c :=
+    (update_at q' T' D' A' K' n' r' p' zero p' c (Order.shift_lt hp).wk hc).eqTrans (sel_zero (eqb_of_ne hne'))
+  have scale : Δ ⊢[PRAAx] productVector q' T' D' K' (cell A' p' c) ≐ productVector q' T' D' K' (cell B p' c) := by
+    ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+      with [.eqRefl q', .eqRefl T', .eqRefl D', .eqRefl K', source.eqSymm]
+  simpa only [Δ, B, q', T', D', K', A', n', r', p', c, rowCorrection, Syn.shift, subst_updateMatrix,
+    ConciseIPRA.PTm.subst_zero] using target.eqTrans scale
+
+/-- The original chosen nonpivot shear preserves the determinant
+coordinate for the generated monic residue tensor. -/
+theorem chosen_monic_carry_shear_preserves_determinant (q D F S A a n c r l : PTm k)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D))
+    (hr : Γ ⊢[PRAAx] lt r n) :
+    let C := monicProductWord q D F
+    let P := rawPacketFromTensor q D C S
+    let q₀ := modulus P
+    let T := productTable P C
+    let D₀ := width P
+    let p := choosePivot P C (sourceColumn A n c) n
+    let K := cell (carryColumn P C A a n c) r p
+    let det M := residueDeterminant q₀ T D₀ (unitVector P) M n
+    (Γ ⊢[PRAAx] lt l D₀) →
+    (Γ ⊢[PRAAx] lt p n) →
+    (Γ ⊢[PRAAx] neg (r ≐ p)) →
+    (Γ ⊢[PRAAx] entry (det (shearedRow q₀ T D₀ A K n r p)) l ≐ entry (det A) l) := by
+  intro C P q₀ T D₀ p K det hl hp hne
+  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q D C S
+  have hq₀ : Γ ⊢[PRAAx] le one q₀ := le_congr (.eqRefl one) fields.andE₁.eqSymm (le_trans le_one_two hq)
+  have vanishes := monic_determinant_zero_of_proportional_rows q D F S (unitVector P) K
+    (rowCorrection q₀ T D₀ A K n r p) n r p l hq hD hF hr hp hne hl
+    (row_correction_proportional q₀ T D₀ A K n r p hr hp hne)
+  have split := chosen_carry_shear_determinant_at P C A a n c r l hq₀ hl hr
+  have reduced := residue_determinant_coordinate_reduced q₀ T D₀ (unitVector P) A n l hq₀ hl
+  exact split.eqTrans ((congrAp2 remF ((congrAdd (.eqRefl (entry (det A) l)) vanishes).eqTrans (add_zero _))
+    (.eqRefl q₀)).eqTrans reduced)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthCarryShear

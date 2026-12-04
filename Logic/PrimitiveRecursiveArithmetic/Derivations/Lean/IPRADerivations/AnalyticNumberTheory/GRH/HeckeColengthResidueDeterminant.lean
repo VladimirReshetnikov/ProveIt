@@ -51,7 +51,7 @@ set_option maxHeartbeats 370000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-private def factorData (A m w : PTm k) : PTm k := pairT A (pairT m w)
+def factorData (A m w : PTm k) : PTm k := pairT A (pairT m w)
 
 ipra_subst factorData [subst_pairT]
 
@@ -59,10 +59,10 @@ private def factorTerm (A m w i : PTm k) : PTm k := cell A (digit m w i) i
 
 ipra_subst factorTerm [subst_cell, subst_digit]
 
-private def factorBody : PTm 2 :=
+def factorBody : PTm 2 :=
   factorTerm (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0)
 
-private theorem factor_body_at (A m w i : PTm k) :
+theorem factor_body_at (A m w i : PTm k) :
     Γ ⊢[PRAAx] inst2 factorBody i (factorData A m w) ≐ factorTerm A m w i := by
   simp only [factorBody, factorData, inst2, subst_factorTerm, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
