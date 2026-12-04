@@ -59,6 +59,9 @@ power before applying the two-pole division in the original coordinate. -/
 def numeratorBuffer (j M B N : PTm n) : PTm n :=
   product (powerBuffer j M B) (inverseBuffer j M N) (pred M) (pred M)
 
+ipra_subst numeratorBuffer [inverseBuffer,inverseAffine,RetainedKernelNumeratorBuffer.powerBuffer,
+  RetainedKernelNumeratorBuffer.affine,RawCharacterNamedAnchorExponential.inversePower,pw,one,two,PTm.subst_num]
+
 theorem numerator_length (j M B N : PTm n) :
     Γ ⊢[PRAAx] length (numeratorBuffer j M B N) ≐ succ (pred M+pred M) :=
   product_length _ _ _ _

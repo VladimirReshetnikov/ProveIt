@@ -55,11 +55,11 @@ private def field (k : Fin 8) (x : PTm n) : PTm n := at1 (projections 8 k) x
 private theorem subst_field {m : ℕ} (σ : Fin n → PTm m) (k : Fin 8) (x : PTm n) :
     Syn.subst σ (field k x) = field k (Syn.subst σ x) := at1_subst _ _ _
 
-private def phaseBody : PTm 2 :=
+def phaseBody : PTm 2 :=
   let x := var 1
   phaseCell (field 0 x) (field 1 x) (field 2 x) (field 3 x) (field 4 x) (field 5 x) (field 6 x+var 0) (field 7 x)
 
-private theorem phase_body_at (p t B h S H a N i : PTm n) :
+theorem phase_body_at (p t B h S H a N i : PTm n) :
     Γ ⊢[PRAAx] inst2 phaseBody i (cutoffData p t B h S H a N) ≐ phaseCell p t B h S H (a+i) N := by
   simp only [inst2,phaseBody,subst_phaseCell,subst_field,PTm.subst_add,
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]

@@ -23,7 +23,7 @@ open GaussianReciprocalHorner (qmul_associative)
 open RawCharacterIntegralAnchor (inversePower)
 open RetainedKernelNumeratorPolynomial (mesh degreeCount)
 open RetainedPerronNumeratorPolynomial (numeratorBuffer)
-open RetainedPerronNumeratorApproximation (right_numerator_approximation)
+open RetainedPerronNumeratorApproximation (right_numerator_approximation_at_radius)
 open RetainedRightContourKernelError (contour_step_bound)
 open RetainedRightContourRootSum (contourStep kernelDenominator kernel_denominator_lower rightPoint)
 open RetainedRightContourValueTransfer (weightDenominator weight_denominator_positive)
@@ -54,17 +54,17 @@ private theorem group_interaction (i d a r u : PTm n) :
 
 /-- A literal right-edge cell with the exact reciprocal-square real
 weight uses the common numerator at the cost of the two phase errors. -/
-theorem right_phase_cell_against_numerator (p kB kN B N h S H j G : PTm n)
+theorem right_phase_cell_against_numerator_at_radius (p kB kN B N h S H j G V : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hN : Γ ⊢[PRAAx] le one N)
     (hh : Γ ⊢[PRAAx] le one h) (hS : Γ ⊢[PRAAx] le one S)
     (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hBG : Γ ⊢[PRAAx] le B (unit G))
     (hNG : Γ ⊢[PRAAx] le N (unit G))
-    (hpB : Γ ⊢[PRAAx] le p kB) (hpN : Γ ⊢[PRAAx] le p kN) :
-    let V := H+two
+    (hpB : Γ ⊢[PRAAx] le p kB) (hpN : Γ ⊢[PRAAx] le p kN)
+    (hV : Γ ⊢[PRAAx] le (H+two) V) :
     let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
     Γ ⊢[PRAAx] distanceBounded (qmul (inversePower two N) (phaseCell kB kN B h S H j N))
       (rightNumeratorCell C h S H j) (num 352*pw B (num 3)) (weightDenominator h S*(pw N two*unit p)) := by
-  intro V C
+  intro C
   let d := contourStep S
   let a := natScale (pw B (num 3)) (ComplexPhase.sample kB B (S*H) j S)
   let r := reciprocal (kernelDenominator h S H j)
@@ -78,7 +78,21 @@ theorem right_phase_cell_against_numerator (p kB kN B N h S H j G : PTm n)
       (bounded_product _ _ _ _ _ _ hS h6 (contour_step_bound S hS) inverse)
   have error := distance_mul_left (weight_denominator_positive h S hh hS)
     (positive_product _ _ (power_positive N two hN) (unit_positive p)) weight
-    (right_numerator_approximation p kB kN B N S H j G hB hN hS hj hBG hNG hpB hpN)
+    (right_numerator_approximation_at_radius p kB kN B N S H j G V hB hN hS hj hBG hNG hpB hpN hV)
   exact distance_congr (group_interaction i d a r u).eqSymm (.eqRefl _) (one_mul _) (.eqRefl _) error
+
+/-- The weighted cell comparison with the original right-mesh height as the radius budget. -/
+theorem right_phase_cell_against_numerator (p kB kN B N h S H j G : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B) (hN : Γ ⊢[PRAAx] le one N)
+    (hh : Γ ⊢[PRAAx] le one h) (hS : Γ ⊢[PRAAx] le one S)
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hBG : Γ ⊢[PRAAx] le B (unit G))
+    (hNG : Γ ⊢[PRAAx] le N (unit G))
+    (hpB : Γ ⊢[PRAAx] le p kB) (hpN : Γ ⊢[PRAAx] le p kN) :
+    let V := H+two
+    let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+    Γ ⊢[PRAAx] distanceBounded (qmul (inversePower two N) (phaseCell kB kN B h S H j N))
+      (rightNumeratorCell C h S H j) (num 352*pw B (num 3)) (weightDenominator h S*(pw N two*unit p)) :=
+  right_phase_cell_against_numerator_at_radius p kB kN B N h S H j G (H+two)
+    hB hN hh hS hj hBG hNG hpB hpN (le_refl (H+two))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronRightNumeratorCells

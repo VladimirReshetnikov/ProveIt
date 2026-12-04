@@ -157,12 +157,12 @@ private theorem inverse_factor (j M N z : PTm n) :
 /-- The exactly weighted original two-phase product at a right-edge
 vertex agrees with the single physical numerator buffer at a common
 precision. The Euler-index reciprocal square remains in the error. -/
-theorem right_numerator_approximation (p kB kN B N S H j G : PTm n)
+theorem right_numerator_approximation_at_radius (p kB kN B N S H j G V : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hN : Γ ⊢[PRAAx] le one N) (hS : Γ ⊢[PRAAx] le one S)
     (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hBG : Γ ⊢[PRAAx] le B (unit G))
     (hNG : Γ ⊢[PRAAx] le N (unit G))
-    (hpB : Γ ⊢[PRAAx] le p kB) (hpN : Γ ⊢[PRAAx] le p kN) :
-    let V := H+two
+    (hpB : Γ ⊢[PRAAx] le p kB) (hpN : Γ ⊢[PRAAx] le p kN)
+    (hV : Γ ⊢[PRAAx] le (H+two) V) :
     let r := RetainedKernelNumeratorPolynomial.mesh p G V
     let M := RetainedKernelNumeratorPolynomial.degreeCount p G V
     let z := rightPoint S H j
@@ -171,7 +171,7 @@ theorem right_numerator_approximation (p kB kN B N S H j G : PTm n)
         (qmul (RawCharacterIntegralAnchor.inversePower two N) (ComplexPhase.sample kN N j (S*H) S)))
       (evaluate (RetainedPerronNumeratorPolynomial.numeratorBuffer r M B N) z)
       (num 352*pw B (num 3)) (pw N two*unit p) := by
-  intro V r M z
+  intro r M z
   let a := ComplexPhase.sample kB B (S*H) j S
   let u := ComplexPhase.sample kN N j (S*H) S
   let b := commonRow r M B two (qnegative z)
@@ -186,8 +186,12 @@ theorem right_numerator_approximation (p kB kN B N S H j G : PTm n)
     le_trans (Common.one_le_succ p) (le_add_right _ _)
   have shifts := phase_displacements S H j hS
   have disk := phase_displacement_bounds S H j hS hj
-  have clockB := phase_against_common_anchor p kB B two (S*H) j S G V hB hS hBG hpB disk.andE₁
-  have clockN := phase_against_common_anchor p kN N zero j (S*H) S G V hN hS hNG hpN disk.andE₂
+  have enlarge {x : PTm n} (h : Γ ⊢[PRAAx] bounded x (H+two) one) :
+      Γ ⊢[PRAAx] bounded x V one :=
+    bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one)
+      (le_congr (Common.mul_one_right _).eqSymm (Common.mul_one_right _).eqSymm hV) h
+  have clockB := phase_against_common_anchor p kB B two (S*H) j S G V hB hS hBG hpB (enlarge disk.andE₁)
+  have clockN := phase_against_common_anchor p kN N zero j (S*H) S G V hN hS hNG hpN (enlarge disk.andE₂)
   have reindex (N A : PTm n) {x y : PTm n} (eq : Γ ⊢[PRAAx] x ≐ y) :
       Γ ⊢[PRAAx] commonRow r M N A x ≐ commonRow r M N A y := by
     exact qmul_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_index_congr
@@ -218,5 +222,23 @@ theorem right_numerator_approximation (p kB kN B N S H j G : PTm n)
       (regroup (naturalPoint C) b I v))
   have cost : Γ ⊢[PRAAx] C*(num 16*num 3+num 19*num 16) ≐ num 352*C := by ipra_ring
   exact distance_congr fromRaw.eqSymm fromBuffer.eqSymm cost (.eqRefl _) err
+
+/-- The numerator comparison with the original right-mesh height as the radius budget. -/
+theorem right_numerator_approximation (p kB kN B N S H j G : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B) (hN : Γ ⊢[PRAAx] le one N) (hS : Γ ⊢[PRAAx] le one S)
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hBG : Γ ⊢[PRAAx] le B (unit G))
+    (hNG : Γ ⊢[PRAAx] le N (unit G))
+    (hpB : Γ ⊢[PRAAx] le p kB) (hpN : Γ ⊢[PRAAx] le p kN) :
+    let V := H+two
+    let r := RetainedKernelNumeratorPolynomial.mesh p G V
+    let M := RetainedKernelNumeratorPolynomial.degreeCount p G V
+    let z := rightPoint S H j
+    Γ ⊢[PRAAx] distanceBounded
+      (qmul (natScale (pw B (num 3)) (ComplexPhase.sample kB B (S*H) j S))
+        (qmul (RawCharacterIntegralAnchor.inversePower two N) (ComplexPhase.sample kN N j (S*H) S)))
+      (evaluate (RetainedPerronNumeratorPolynomial.numeratorBuffer r M B N) z)
+      (num 352*pw B (num 3)) (pw N two*unit p) :=
+  right_numerator_approximation_at_radius p kB kN B N S H j G (H+two)
+    hB hN hS hj hBG hNG hpB hpN (le_refl (H+two))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronNumeratorApproximation
