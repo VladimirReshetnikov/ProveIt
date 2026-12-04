@@ -24,7 +24,7 @@ open RationalValueBounds (radius radius_congr upper_of_radius upper_two_errors_s
 open RationalConvexEndpointBudget (order_of_upper)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_triangle_same distance_congr distance_radius_mono)
+open GaussianRationalDistanceOrder (distance_triangle_same distance_congr distance_radius_mono distance_symmetric)
 open GaussianRationalNaturalScale (natScale naturalPoint)
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 open Products (fact)
@@ -214,6 +214,42 @@ theorem dyadic_upper (p a b m : PTm n) (hs : Γ ⊢[PRAAx] source a b)
     (RationalAlgebra.add_congr (.eqRefl _) err)
   exact RationalArgmin.transitive first (rationalLE_congr (.eqRefl _) rhs
     (GaussianRationalSyntheticBounds.add_monotone _ _ _ _ second (RationalArgmin.reflexive _)))
+
+/-- The same-clock harmonic cost of an exact dyadic power below the
+source argument is paid by the actual logarithm sample of that argument. -/
+theorem dyadic_lower (p a b m : PTm n) (hs : Γ ⊢[PRAAx] source a b)
+    (h : Γ ⊢[PRAAx] le (b*pw two m) a) :
+    Γ ⊢[PRAAx] rationalLE (scaled m (logTwo p))
+      (add (fstT (sample p a b)) (fraction (num 4+two*m) (unit p))) := by
+  let x := sample p (pw two m) (pw one m)
+  let y := natScale m (GaussianHarmonicLogarithmName.sample p two one)
+  let U := unit p
+  let E := two+two*m
+  have hU := unit_positive (Γ := Γ) p
+  have twoOne : Γ ⊢[PRAAx] source two one := .andI (Common.one_le_succ one) (le_refl one)
+  have dist : Γ ⊢[PRAAx] distanceBounded y x E U :=
+    distance_symmetric x y E U hU (power_comparison p two one m twoOne)
+  have e : Γ ⊢[PRAAx] fstT y ≐ scaled m (logTwo p) :=
+    (real_scale (Γ := Γ) m (GaussianHarmonicLogarithmName.sample p two one)).eqTrans
+      (RationalAlgebra.multiply_congr (.eqRefl _) (harmonic_coordinate p two one))
+  have scalar := GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance y x E U hU dist
+  have cost : Γ ⊢[PRAAx] rationalLE (scaled m (logTwo p)) (add (fstT x) (fraction E U)) :=
+    order_of_upper _ _ _ _ hU
+      (upper_of_radius _ _ _ _ (radius_congr e (.eqRefl _) (.eqRefl _) (.eqRefl _) scalar))
+  have order : Γ ⊢[PRAAx] le (pw two m*b) (pw one m*a) :=
+    le_congr (mul_comm _ _).eqSymm
+      ((Common.mul_one_right a).eqSymm.eqTrans
+        ((congrMul (.eqRefl _) (pw_base_one m).eqSymm).eqTrans (mul_comm _ _))) h
+  have cmp := sample_order p (pw two m) (pw one m) a b
+    (GaussianHarmonicLogarithmPower.power_source two one m twoOne) hs order
+  have sum : Γ ⊢[PRAAx] add (add (fstT (sample p a b)) (fraction two U)) (fraction E U) ≐
+      add (fstT (sample p a b)) (fraction (num 4+two*m) U) :=
+    (RationalAlgebra.add_associative _ _ _).eqTrans
+      (RationalAlgebra.add_congr (.eqRefl _)
+        ((same_fraction_add _ _ _ hU).eqTrans
+          (RationalNonnegativePowers.fraction_congr (by dsimp only [E]; ipra_ring) (.eqRefl U))))
+  exact RationalArgmin.transitive cost (rationalLE_congr (.eqRefl _) sum
+    (GaussianRationalSyntheticBounds.add_monotone _ _ _ _ cmp (RationalArgmin.reflexive _)))
 
 theorem inverse_dyadic_upper (p a b m : PTm n) (hs : Γ ⊢[PRAAx] source a b)
     (h : Γ ⊢[PRAAx] le (a*pw two m) b) :

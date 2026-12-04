@@ -2,6 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicLogR
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianFiniteFolds
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicUpper
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootSchedule
+import IPRADerivations.Analysis.Optimization.Convexity.Moduli.RationalConvexEndpointBudget
+import IPRADerivations.Analysis.Series.Harmonic.RationalHarmonicInterval
 
 /-! # Computed rational bounds for the exact horizontal report charge -/
 
@@ -19,6 +21,8 @@ open HarmonicLogReading (read_scaled_harmonic harmonic_gap_log_bounds)
 open StandardArithmetic (eval_add eval_mul eval_monus eval_factF holds_le)
 open StandardGaussianFiniteFolds (eval_numeral)
 open Products (fact)
+open LeanProofs.IPRA.AnalyticNumberTheory.MeshChange (S_denom)
+open GaussianEuclideanDistanceName (fraction fraction_represents)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -178,6 +182,88 @@ theorem binary_length_le_rounded_charge (q J : PTm n) (hq : Γ ⊢[PRAAx] le one
     (le_congr (by change Γ ⊢[PRAAx] (P*P)*(F*L) ≐ (P*F)*(P*L); ipra_ring)
       (by change Γ ⊢[PRAAx] two*(D*V)+(num 3*D)*V ≐ D*(num 5*V); ipra_ring)
       (le_trans fit (le_trans spread paid)))
+
+theorem charge_argument_at_least (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+    Γ ⊢[PRAAx] le (num 102400) (chargeArgument q J) := by
+  have hJ : Γ ⊢[PRAAx] le (num 8) (J+num 8) := le_add_left _ _
+  exact le_congr (by ipra_ring) (.eqRefl _)
+    (Common.mul_le_mul (Common.mul_le_mul (mul_le_mul_left (num 1600) hq) hJ) hJ)
+
+private theorem precision_interval (X P : PTm n) (hX : Γ ⊢[PRAAx] le one X) :
+    let U := P*X
+    let F := fact U
+    let G := monus (S U F) (S P F)
+    Γ ⊢[PRAAx] RationalHarmonicInterval.interval X one P ≐ fraction G F := by
+  intro U F G
+  let L := RationalHarmonicInterval.horizon X one P
+  let T := fact L
+  have hP : Γ ⊢[PRAAx] le P U :=
+    le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left P hX)
+  have live : Γ ⊢[PRAAx] le U L := RationalHarmonicInterval.left_horizon X one P
+  have eqU := natEq (S_denom (le_refl U) live)
+  have eqP := natEq (S_denom hP live)
+  have fg := GammaEulerMesh.factorial_positive (Γ := Γ) U
+  have ft := GammaEulerMesh.factorial_positive (Γ := Γ) L
+  have g : Γ ⊢[PRAAx] S U F ≐ S P F+G := eq_add_of_le
+    (le_trans (le_add_left _ _) (HarmonicUpper.block_lower F hP))
+  have E : Γ ⊢[PRAAx] S (P*one) T ≐ S P T :=
+    congrAp2 (sumF hB) (Common.mul_one_right _) (.eqRefl _)
+  apply RationalFiniteSum.canonical_equal _ _ _ _ _ _
+    (RationalHarmonicInterval.common_canonical X one P L) (RationalNormalForm.normalize_well_formed _ _ fg)
+    (RationalHarmonicInterval.common_value X one P L) (fraction_represents G F fg) ft fg
+  apply ZT.derive (u := RationalHarmonicInterval.numerator X one P L*ZT.ofNat F) (v := ZT.ofNat G*ZT.ofNat T)
+  simp only [ZT.toZ_mul,ZT.toZ_ofNat]
+  simp only [RationalHarmonicInterval.numerator,ZT.toZ]
+  have eg := natEq g
+  have e := natEq E
+  dsimp only [U,F,T,G] at eqU eqP eg e ⊢
+  ipra_simps
+  linear_combination eqU-eqP+eg*(Groth.ι (IPRA.Q.mk Γ (fact L)))-e*(Groth.ι (IPRA.Q.mk Γ (fact (P*X))))
+
+/-- Every positive refinement of the original sixteen-node mesh stays
+below the exact rounded harmonic report charge. -/
+theorem refined_harmonic_le_rounded_charge (q J M : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hM : Γ ⊢[PRAAx] le one M) :
+    let P : PTm n := num 16
+    Γ ⊢[PRAAx] RationalArgmin.rationalLE (RationalHarmonicInterval.interval (chargeArgument q J) one (M*P))
+      (fraction (succ (quo (P*upperNumerator q J P) (denominator q J P))) P) := by
+  intro P
+  let X := chargeArgument q J
+  let U := P*X
+  let F := factor q J P
+  let G := monus (S U F) (S P F)
+  let D := denominator q J P
+  let A := upperNumerator q J P
+  let V := succ (quo (P*A) D)
+  let I := RationalHarmonicInterval.interval X one P
+  let K := RationalHarmonicInterval.interval X one (M*P)
+  have px : Γ ⊢[PRAAx] le one X :=
+    le_trans (Common.one_le_succ (num 102399)) (charge_argument_at_least q J hq)
+  have hp : Γ ⊢[PRAAx] le one P := Common.one_le_succ (num 15)
+  have hf := GammaEulerMesh.factorial_positive (Γ := Γ) U
+  have hd := denominator_positive (Γ := Γ) q J P hp
+  have diff : Γ ⊢[PRAAx] RationalValueBounds.radius K I one P :=
+    RationalHarmonicInterval.refinement X one P M px (le_refl one) hp hM
+  have cap := RationalConvexEndpointBudget.order_of_upper K I one P hp (RationalValueBounds.upper_of_radius _ _ _ _ diff)
+  have coarse : Γ ⊢[PRAAx] I ≐ fraction G F := precision_interval X P px
+  have a : Γ ⊢[PRAAx] RationalArithmetic.add (fraction G F) (fraction one P) ≐ fraction A D := by
+    apply RationalFiniteSum.canonical_equal _ _ _ _ _ _
+      (RationalArithmetic.add_guard _ _) (RationalNormalForm.normalize_well_formed _ _ hd)
+      (RationalRepresentations.represents_add _ _ _ _ _ _ (fraction_represents G F hf) (fraction_represents one P hp))
+      (fraction_represents A D hd) (GaussianRationalHorner.positive_product _ _ hf hp) hd
+    apply ZT.derive
+    simp only [ZT.toZ_mul,ZT.toZ_add,ZT.toZ_ofNat]
+    change (Groth.ι (IPRA.Q.mk Γ G)*Groth.ι (IPRA.Q.mk Γ P)+
+        Groth.ι (IPRA.Q.mk Γ one)*Groth.ι (IPRA.Q.mk Γ F))*Groth.ι (IPRA.Q.mk Γ (P*F)) =
+      Groth.ι (IPRA.Q.mk Γ (P*G+F))*Groth.ι (IPRA.Q.mk Γ (F*P))
+    ipra_simps
+    ring
+  have round : Γ ⊢[PRAAx] le (P*A) (D*V) := le_of_lt (Division.lt_mul_succ_quo (Common.pos_of_one_le hd))
+  have upper : Γ ⊢[PRAAx] RationalArgmin.rationalLE (fraction A D) (fraction V P) :=
+    GaussianRationalMetric.comparison_of_cleared _ _ _ _ _ _ hd hp (fraction_represents A D hd)
+      (fraction_represents V P hp) (le_congr (.eqRefl _) (mul_comm D V) round)
+  exact RationalArgmin.transitive
+    (RationalArgmin.rationalLE_congr (.eqRefl _) ((RationalAlgebra.add_congr coarse (.eqRefl _)).eqTrans a) cap) upper
 
 theorem read_chargeArgument (q J : PTm n) (e : Fin n → ℕ) :
     (termValue (chargeArgument q J) e : ℝ) =
