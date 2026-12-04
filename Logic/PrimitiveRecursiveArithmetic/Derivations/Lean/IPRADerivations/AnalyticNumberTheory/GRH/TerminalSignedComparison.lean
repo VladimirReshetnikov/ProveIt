@@ -39,21 +39,11 @@ theorem original_rank_budget (r v x₁ b : PTm n)
     (hrv : Γ ⊢[PRAAx] le r v) (hx : Γ ⊢[PRAAx] le one x₁) (hb : Γ ⊢[PRAAx] le (num 5) b)
     (h : Γ ⊢[PRAAx] le ((two*(x₁*x₁)*b)*v) ((two*(x₁*x₁)*b+one)*r)) :
     Γ ⊢[PRAAx] le (num 10*v) (num 11*r) := by
-  let D := two*(x₁*x₁)*b
-  let c := monus v r
-  have eq : Γ ⊢[PRAAx] v ≐ r+c := eq_add_of_le hrv
   have hSq : Γ ⊢[PRAAx] le one (x₁*x₁) := Common.one_le_mul _ _ hx hx
-  have wide : Γ ⊢[PRAAx] le (num 10) D :=
+  have wide : Γ ⊢[PRAAx] le (num 10) (two*(x₁*x₁)*b) :=
     le_congr (by ipra_ring) (.eqRefl _)
       (Common.mul_le_mul (mul_le_mul_left two hSq) hb)
-  have expand : Γ ⊢[PRAAx] D*v ≐ D*c+D*r :=
-    (congrMul (.eqRefl _) eq).eqTrans (by ipra_ring)
-  have oc : Γ ⊢[PRAAx] le (D*c) r :=
-    le_of_add_le_add_right (le_congr expand (by dsimp only [D]; ipra_ring) h)
-  have p : Γ ⊢[PRAAx] le (num 10*c) r := le_trans (mul_le_mul_right c wide) oc
-  have read : Γ ⊢[PRAAx] num 10*v ≐ num 10*c+num 10*r :=
-    (congrMul (.eqRefl _) eq).eqTrans (by ipra_ring)
-  exact le_congr read.eqSymm (by ipra_ring) (add_le_add_right (num 10*r) p)
+  ipra_le sl h + sl wide * sl hrv
 
 /-- The original rank and an explicit allowance for both rounded rows
 pay the arithmetic comparison at the constant eleven. -/
