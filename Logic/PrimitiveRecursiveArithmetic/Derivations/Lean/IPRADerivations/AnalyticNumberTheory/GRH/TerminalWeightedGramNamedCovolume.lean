@@ -66,7 +66,18 @@ def namedColumnCaps (f : PR 2) (w : PTm 2) (A b N x R y : PTm n) : Fm PTm n :=
 ipra_subst namedColumnCaps [subst_lt, subst_realOrder, RationalGaussianEmbedding.subst_embed,
   subst_diagonalValue, subst_singleData, Syn.subst_shift, Syn.shift_subst, Syn.subst_var]
 
-def raisedCap (f : PR 2) (t N R y : PTm n) : PTm n := add (capAt f t N R y) (fraction two (unit t))
+/-- Raise the literal exponential observation by the finite column error. -/
+def raisedCapWith (f : PR 2) (t N R y allowance : PTm n) : PTm n :=
+  add (capAt f t N R y) (fraction allowance (unit t))
+
+def raisedCap (f : PR 2) (t N R y : PTm n) : PTm n := raisedCapWith f t N R y two
+
+/-- Taylor error paid for using a cap with the indicated observation allowance. -/
+def volumeBudget (N R allowance : PTm n) : PTm n :=
+  sampleBudget (succ N) N R (majorant (succ N) R+allowance) allowance
+
+ipra_subst volumeBudget [GaussianBoundedIntegerExponentialSample.subst_sampleBudget,
+  GaussianBoundedIntegerExponentialStages.subst_majorant]
 
 private theorem add_fraction_upper (a b A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (h : Γ ⊢[PRAAx] upper a b A B) : Γ ⊢[PRAAx] rationalLE a (add b (fraction A B)) := by
@@ -111,7 +122,7 @@ private theorem raised_caps (f : PR 2) (w : PTm 2) (t A b N x R y : PTm n)
   have cmp' := upper_two_errors_same (unit_positive (sh t))
     (upper_congr first (.eqRefl _) (.eqRefl _) (.eqRefl _) cmp)
   have raised := add_fraction_upper _ _ _ _ (unit_positive (sh t)) cmp'
-  simpa only [d, Δ, sh, raisedCap, capAt, Syn.shift, RationalArithmetic.subst_add, GaussianEuclideanDistanceName.subst_fraction,
+  simpa only [d, Δ, sh, raisedCap, raisedCapWith, capAt, Syn.shift, RationalArithmetic.subst_add, GaussianEuclideanDistanceName.subst_fraction,
     GaussianCoefficientNameBounds.subst_unit, subst_fstT, subst_ap2, subst_singleData, two, one, PTm.subst_succ, PTm.subst_zero] using raised
 
 private theorem fraction_bounded (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
@@ -125,46 +136,47 @@ private theorem fraction_bounded (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     ring
   exact le_congr (congrMul (.eqRefl _) e).eqSymm (by ipra_ring) (le_refl ((B*B)*(A*A)))
 
-private theorem raised_power (f : PR 2) (t N R y : PTm n)
+private theorem raised_power (f : PR 2) (t N R y allowance : PTm n)
     (hf : Γ ⊢[PRAAx] input f R y)
     (hr : Γ ⊢[PRAAx] realSamples (expF f) (singleData N R y)) :
-    let M := majorant (succ N) R+two
-    Γ ⊢[PRAAx] distanceBounded (power (embed (raisedCap f t N R y)) N) (point f t (succ N) N R y)
-      (sampleBudget (succ N) N R M two) (unit t) := by
-  intro M
+    Γ ⊢[PRAAx] distanceBounded (power (embed (raisedCapWith f t N R y allowance)) N) (point f t (succ N) N R y)
+      (volumeBudget N R allowance) (unit t) := by
+  let M := majorant (succ N) R+allowance
   let q := point f t (succ N) one R y
-  let increment := embed (fraction two (unit t))
-  let c := embed (raisedCap f t N R y)
+  let increment := embed (fraction allowance (unit t))
+  let c := embed (raisedCapWith f t N R y allowance)
   have real := real_sample_at (expF f) (singleData N R y) t hr
   have qr : Γ ⊢[PRAAx] q ≐ embed (fstT q) :=
     (GaussianTranslatedNonconstant.recode_eq _ real.andE₁).eqSymm.eqTrans (axis_roundtrip _ real.andE₂)
   have ce : Γ ⊢[PRAAx] c ≐ qadd q increment := (embed_add _ _).eqTrans
     (GaussianRationalSyntheticDivision.qadd_congr qr.eqSymm (.eqRefl _))
-  have hd := fraction_bounded (Γ := Γ) two (unit t) (unit_positive t)
+  have hd := fraction_bounded (Γ := Γ) allowance (unit t) (unit_positive t)
   have hq := point_bound f t (succ N) one R y hf (Common.one_le_succ N)
   have hdelta := bounded_radius_mono_den (le_refl one) (unit_positive t) hd
   have hc : Γ ⊢[PRAAx] bounded c M one := bound_congr ce.eqSymm (.eqRefl _) (.eqRefl _)
     (GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ _ (le_refl one) hq hdelta)
-  have cd : Γ ⊢[PRAAx] distanceBounded c q two (unit t) :=
-    bound_congr (GaussianRationalSyntheticDivision.qadd_sub_cancel q increment (embed_canonical (fraction two (unit t)))).eqSymm
+  have cd : Γ ⊢[PRAAx] distanceBounded c q allowance (unit t) :=
+    bound_congr (GaussianRationalSyntheticDivision.qadd_sub_cancel q increment (embed_canonical (fraction allowance (unit t)))).eqSymm
       (.eqRefl _) (.eqRefl _) hd |> GaussianRationalDistanceOrder.distance_congr ce.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
   have qc := GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ (unit_positive t) cd
   exact GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ (unit_positive t)
-    (prefix_error f t (succ N) N R y c M two hf hc qc (le_succ_self N))
+    (prefix_error f t (succ N) N R y c M allowance hf hc qc (le_succ_self N))
 
-private theorem finite_covolume (f : PR 2) (w : PTm 2) (t A b N x R y : PTm n)
+/-- A single observed Gram table and its paid column caps bound the same determinant.
+The table may be generated afresh at this precision. -/
+theorem finite_covolume_of_column_caps (f : PR 2) (w : PTm 2) (t A b N x R y allowance : PTm n)
     (hf : Γ ⊢[PRAAx] input f R y) (hr : Γ ⊢[PRAAx] realSamples (expF f) (singleData N R y))
-    (hc : Γ ⊢[PRAAx] namedColumnCaps f w A b N x R y) :
-    let C := sampleBudget (succ N) N R (majorant (succ N) R+two) two
-    Γ ⊢[PRAAx] upper (fstT (scalarDet (weightedGram w A b N x) N)) (fstT (point f t (succ N) N R y)) C (unit t) := by
-  intro C
-  let r := raisedCap f t N R y
-  have bound := weighted_gram_hadamard w A b N x r (raised_caps f w t A b N x R y hc)
+    (hc : Γ ⊢[PRAAx] columnCaps w A b N x (raisedCapWith f t N R y allowance)) :
+    Γ ⊢[PRAAx] upper (fstT (scalarDet (weightedGram w A b N x) N)) (fstT (point f t (succ N) N R y))
+      (volumeBudget N R allowance) (unit t) := by
+  let r := raisedCapWith f t N R y allowance
+  have bound := weighted_gram_hadamard w A b N x r hc
   have read := (congrFst (RationalScalarPowerGaussianEmbedding.power_embedding (Γ := Γ) r N).eqSymm).eqTrans
     ((fst_pair _ _).eqTrans (RationalNormalForm.normalize_fixed_point _
       (RationalScalarPowerGaussianEmbedding.power_canonical r N)))
   have ord := RationalArgmin.rationalLE_congr (.eqRefl _) read.eqSymm bound
-  have dist := upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ (unit_positive t) (raised_power f t N R y hf hr))
+  have dist := upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ (unit_positive t)
+    (raised_power f t N R y allowance hf hr))
   exact upper_order_left _ _ _ _ _ ord dist
 
 private theorem covolume_at (f : PR 2) (w : PTm 2) (p q A b N x R y : PTm n)
@@ -175,10 +187,10 @@ private theorem covolume_at (f : PR 2) (w : PTm 2) (p q A b N x R y : PTm n)
   let a := fstT (ap2 constantF p (scalarDet (weightedGram w A b N x) N))
   let v := volumeData N R y
   let z := fstT (ap2 (expF f) q v)
-  let C := sampleBudget (succ N) N R (majorant (succ N) R+two) two
+  let C := volumeBudget N R two
   let t := precision a z (unit p*unit q) (C+one)
   have bound := upper_congr (congrFst (constant_at (Γ := Γ) p _)).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (finite_covolume f w t A b N x R y hf hr hc)
+    (finite_covolume_of_column_caps f w t A b N x R y two hf hr (raised_caps f w t A b N x R y hc))
   have reg := GaussianRadiusExponentialName.name_regular _ _ _ (stage_input f (succ N) N R y hf (le_succ_self N))
   have htq := positive_product (Γ := Γ) _ _ (unit_positive t) (unit_positive q)
   have rate := upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ htq
