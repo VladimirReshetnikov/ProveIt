@@ -15,13 +15,12 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_radius_mono distance_two_errors distance_symmetric)
-open GaussianNameEquivalence (cross_at)
+open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_radius_mono distance_symmetric)
 open GaussianRationalReciprocal (qone)
 open GeneratedExponentTables (count)
 open GeneratedVertexNormSamples (values values_succ)
 open QuadraticRightBoxGrid (centeredVertex)
-open ChangedLevelTaylorPrimeVertex (taylorF data taylor_source_at_vertex)
+open ChangedLevelTaylorPrimeVertex (taylor_source_at_vertex)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -47,24 +46,13 @@ theorem stored_against_raw (r s q ordinal J k S H i j : PTm n)
       (ap2 RawCharacterStridedName.nameF s (RawCharacterStridedName.data q ordinal i S j (S*H) S H (num 16)))
       (num 3) (unit r) := by
   let z := centeredVertex J S H i j
-  let x := data q ordinal J S H i j
-  let rawF := RawCharacterStridedName.nameF
-  let y := RawCharacterStridedName.data q ordinal i S j (S*H) S H (num 16)
-  let U := ap2 taylorF r x
-  let V := ap2 rawF s y
-  let A := entry (values q J k z) (succ ordinal)
   have hx := taylor_source_at_vertex q ordinal J S H i j hq ho hS hleft hright hj hJ
   have cross := RetainedFullReportEvaluatorAgreement.cross_agreement_at_vertex
     q ordinal J S H i j hq ho hS hleft hright hj hJ
-  have crossError : Γ ⊢[PRAAx] distanceBounded U V two (unit r) :=
-    distance_two_errors U V _ _ _ (unit_positive r) (unit_positive s) (unit_positive r)
-      (le_refl _) (GaussianExponentialReference.unit_monotone hrs) (cross_at taylorF rawF x y r s cross)
-  have storedError : Γ ⊢[PRAAx] distanceBounded A U one (unit r) :=
-    distance_congr (values_succ q J k z ordinal ho).eqSymm
-      (RetainedTaylorEvaluationName.sample_at r q ordinal J z).eqSymm (.eqRefl _) (.eqRefl _)
-      (RetainedTaylorEvaluationName.later_observation r k q ordinal J z hx hk)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same A U V _ _ _ (unit_positive r) storedError crossError)
+  have error := RetainedFullReportEvaluatorAgreement.scheduled_against_raw r s q ordinal J k z _ hx cross hrs hk
+  have reading := (RetainedTaylorEvaluationName.scheduled_at q ordinal J k z).eqTrans
+    (values_succ q J k z ordinal ho).eqSymm
+  exact distance_congr reading (.eqRefl _) (.eqRefl _) (.eqRefl _) error
 
 /-- The literal stored Taylor value is within three quarters of one
 at every sufficiently late stage of the right-edge evaluation. -/

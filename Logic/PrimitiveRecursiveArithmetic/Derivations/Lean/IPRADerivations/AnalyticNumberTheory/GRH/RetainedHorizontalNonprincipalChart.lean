@@ -18,11 +18,9 @@ open CountedDiskCauchyUnitCircle (unitCircleCap)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
 open GaussianEuclideanDistanceName (fraction)
 open GaussianRationalDistanceOrder
-  (distance_congr distance_radius_mono_den distance_symmetric norm_from_distance_same distance_two_errors
-    distance_triangle_same)
-open GaussianNameEquivalence (cross_at)
+  (distance_congr distance_radius_mono_den distance_symmetric norm_from_distance_same)
 open GaussianRationalHorner (canonical evaluate)
-open GaussianRationalMetric (bounded distanceBounded qnormSq qsub_canonical)
+open GaussianRationalMetric (bounded distanceBounded qnormSq)
 open GaussianRationalTranslation (evaluate_congr)
 open GaussianRationalPowerAlgebra (unit_bounded)
 open GeneratedExponentTables (block count subst_block subst_count)
@@ -33,7 +31,7 @@ open RetainedHorizontalMarkOfSplit (nonprincipalChart nonprincipal_computed_mark
 open RetainedHorizontalMarkSearch (eligible findMark)
 open RetainedHorizontalNonprincipalCenter (center_lower split_success)
 open RetainedHorizontalWideChart (atPoint query_inside)
-open RetainedLocalEvaluatorAgreement (centeredQuery taylorData)
+open RetainedLocalEvaluatorAgreement (centeredQuery)
 open RetainedRadiusMark (radiusMark)
 open RetainedSelectedMeshSchedule (reportHeightDivisions)
 open RetainedTaylorSplitQuotientError (report_anchor_disk)
@@ -65,26 +63,13 @@ theorem scorer_against_raw (q ordinal J k w r s a b p t d R : PTm n) (top : Bool
       (ap2 RawCharacterStridedName.nameF s (RetainedFullReportEvaluatorAgreement.rawData q ordinal a b p t d R))
       (num 3) (unit r) := by
   let z := centeredQuery J a b p t d
-  let f := RetainedTaylorEvaluationName.nameF
-  let g := RawCharacterStridedName.nameF
-  let x := taylorData q ordinal J a b p t d
-  let y := RetainedFullReportEvaluatorAgreement.rawData q ordinal a b p t d R
-  let U := ap2 f r x
-  let V := ap2 g s y
-  have sourceGuard : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q ordinal J z :=
-    .andI (Common.pos_of_one_le hraw.andE₁.andE₁)
-      (.andI hraw.andE₁.andE₂.andE₁ (.andI (qsub_canonical _ _) hraw.andE₂))
+  have sourceGuard := RetainedFullReportEvaluatorAgreement.taylor_source q ordinal J a b p t d R hraw
   have agreement := RetainedFullReportEvaluatorAgreement.cross_agreement q ordinal J a b p t d R hraw
-  have rawClose : Γ ⊢[PRAAx] distanceBounded U V two (unit r) :=
-    distance_two_errors U V _ _ _ (unit_positive r) (unit_positive s) (unit_positive r)
-      (le_refl _) (GaussianExponentialReference.unit_monotone hrs) (cross_at f g x y r s agreement)
-  have stored := RetainedTaylorEvaluationName.later_observation r (succ k) q ordinal J z sourceGuard hk
+  have error := RetainedFullReportEvaluatorAgreement.scheduled_against_raw r s q ordinal J (succ k) z _
+    sourceGuard agreement hrs hk
   have reading := (RetainedTaylorEvaluationName.scheduled_at q ordinal J (succ k) z).eqTrans
     (evaluate_congr (.eqRefl (sourceTable q ordinal J k)) hw)
-  have reTimed := distance_congr reading (RetainedTaylorEvaluationName.sample_at r q ordinal J z).eqSymm
-    (.eqRefl _) (.eqRefl _) stored
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ U V _ _ _ (unit_positive r) reTimed rawClose)
+  exact distance_congr reading (.eqRefl _) (.eqRefl _) (.eqRefl _) error
 
 /-- The unchanged split tolerance spends at most one unit of the real budget. -/
 theorem split_cap_at (q ordinal J k M w : PTm n) (top : Bool)

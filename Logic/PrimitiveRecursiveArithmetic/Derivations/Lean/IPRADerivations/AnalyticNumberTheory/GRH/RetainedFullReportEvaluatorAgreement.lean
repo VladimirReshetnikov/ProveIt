@@ -18,8 +18,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalMetric (bounded distanceBounded qsub_canonical subst_bounded)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianNameEquivalence (crossEquivalent cross_data_congr)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_two_errors distance_triangle_same)
+open GaussianNameEquivalence (crossEquivalent cross_at cross_data_congr)
 open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
 open QuarticTaylorBudgets (termCountFor)
 open RetainedTaylorDegreeBudget (innerNumerator subst_innerNumerator)
@@ -101,6 +101,13 @@ theorem same_precision (q ordinal J a b tpos tneg den R s : PTm n)
     hRaw.andE₁ hRaw.andE₂.andE₁ hRaw.andE₂.andE₂.andE₁ hRaw.andE₂.andE₂.andE₂.andE₂.andE₁
     h.andE₂ clocks (distance_congr (.eqRefl _) ePrefix (.eqRefl _) (.eqRefl _) raw)
 
+/-- The literal Taylor query is admissible under the combined report guard. -/
+theorem taylor_source (q ordinal J a b tpos tneg den R : PTm n)
+    (h : Γ ⊢[PRAAx] source q ordinal J a b tpos tneg den R) :
+    Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q ordinal J (centeredQuery J a b tpos tneg den) :=
+  .andI (Common.pos_of_one_le h.andE₁.andE₁)
+    (.andI h.andE₁.andE₂.andE₁ (.andI (qsub_canonical _ _) h.andE₂))
+
 theorem cross_agreement (q ordinal J a b tpos tneg den R : PTm n)
     (h : Γ ⊢[PRAAx] source q ordinal J a b tpos tneg den R) :
     Γ ⊢[PRAAx] crossEquivalent RetainedTaylorEvaluationName.nameF RawCharacterStridedName.nameF
@@ -110,9 +117,7 @@ theorem cross_agreement (q ordinal J a b tpos tneg den R : PTm n)
   let g := RawCharacterStridedName.nameF
   let x := taylorData q ordinal J a b tpos tneg den
   let y := rawData q ordinal a b tpos tneg den R
-  have hTaylor : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q ordinal J z :=
-    .andI (Common.pos_of_one_le h.andE₁.andE₁)
-      (.andI h.andE₁.andE₂.andE₁ (.andI (qsub_canonical _ _) h.andE₂))
+  have hTaylor := taylor_source q ordinal J a b tpos tneg den R h
   have cf := RetainedTaylorEvaluationName.name_pointCN q ordinal J z hTaylor
   have cg := RawCharacterStridedName.name_pointCN q ordinal a b tpos tneg den R (num 16) h.andE₁
   have diagonal : Γ ⊢[PRAAx] diagonalRate f g x y (comparisonCost q J R) := by
@@ -125,6 +130,30 @@ theorem cross_agreement (q ordinal J a b tpos tneg den R : PTm n)
       distance_symmetric _ _ _ _ (unit_positive (var 0))
         (same_precision (sh q) (sh ordinal) (sh J) (sh a) (sh b) (sh tpos) (sh tneg) (sh den) (sh R) (var 0) hs)
   exact cross_of_diagonal_rate f g x y (comparisonCost q J R) cf cg diagonal
+
+/-- The finite Taylor observation and a later raw observation spend one
+Taylor error and two errors from the common name comparison. -/
+theorem scheduled_against_raw (r s q ordinal J k z y : PTm n)
+    (hTaylor : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q ordinal J z)
+    (agreement : Γ ⊢[PRAAx] crossEquivalent RetainedTaylorEvaluationName.nameF RawCharacterStridedName.nameF
+      (RetainedTaylorEvaluationName.data q ordinal J z) y)
+    (hrs : Γ ⊢[PRAAx] le r s) (hk : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock r) k) :
+    Γ ⊢[PRAAx] distanceBounded (RetainedTaylorEvaluationName.scheduled q ordinal J k z)
+      (ap2 RawCharacterStridedName.nameF s y) (num 3) (unit r) := by
+  let f := RetainedTaylorEvaluationName.nameF
+  let g := RawCharacterStridedName.nameF
+  let x := RetainedTaylorEvaluationName.data q ordinal J z
+  let U := ap2 f r x
+  let V := ap2 g s y
+  have hU := unit_positive (Γ := Γ) r
+  have rawClose : Γ ⊢[PRAAx] distanceBounded U V two (unit r) :=
+    distance_two_errors U V _ _ _ hU (unit_positive s) hU
+      (le_refl _) (GaussianExponentialReference.unit_monotone hrs) (cross_at f g x y r s agreement)
+  have stored := distance_congr (.eqRefl _)
+    (RetainedTaylorEvaluationName.sample_at r q ordinal J z).eqSymm (.eqRefl _) (.eqRefl _)
+    (RetainedTaylorEvaluationName.later_observation r k q ordinal J z hTaylor hk)
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ U V _ _ _ hU stored rawClose)
 
 /-- Every original report vertex from real part 1/32 to 4 uses the same
 value in the Taylor evaluator and the retimed literal raw name. -/
