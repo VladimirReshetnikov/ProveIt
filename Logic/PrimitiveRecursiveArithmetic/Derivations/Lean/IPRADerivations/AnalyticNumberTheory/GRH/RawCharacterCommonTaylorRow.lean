@@ -103,6 +103,22 @@ theorem common_degree_distance (p j M L N A z B : PTm n) (hN : Γ ⊢[PRAAx] le 
     Γ ⊢[PRAAx] distanceBounded (commonRow j L N A z) (commonRow j M N A z) one (unit p) :=
   common_degree_distance_of_input_bound p j M L N A z B hN (row_input_bound j N z B hz hj) hML hTail hBudget
 
+private theorem finish_common_row (p v cost t j M N A z B : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hM : Γ ⊢[PRAAx] le M t)
+    (hInput : Γ ⊢[PRAAx] bounded (rowInput j N z) B one)
+    (hTail : Γ ⊢[PRAAx] le (two*B) (succ M))
+    (hBudget : Γ ⊢[PRAAx] le ((two*pw B M)*unit p) (fact M))
+    (pay : Γ ⊢[PRAAx] le (cost*unit p) (unit v))
+    (retimed : Γ ⊢[PRAAx] distanceBounded (anchorTaylorRow t N A z)
+      (commonRow j (succ (actualRowDegree t N A z)) N A z) cost (unit v)) :
+    Γ ⊢[PRAAx] distanceBounded (anchorTaylorRow t N A z) (commonRow j M N A z) two (unit p) := by
+  have mesh := distance_radius_mono _ _ _ _ one (unit p) (unit_positive v) (unit_positive p)
+    (le_congr (.eqRefl _) (one_mul _).eqSymm pay) retimed
+  have degree := common_degree_distance_of_input_bound p j M _ N A z B hN hInput
+    (le_trans hM (actual_terms_later t N A z)) hTail hBudget
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ _ _ _ (unit_positive p) mesh degree)
+
 theorem actual_row_against_common (p j M N A z B : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hz : Γ ⊢[PRAAx] bounded z one one)
     (hnew : Γ ⊢[PRAAx] le (meshPrecision p B) j)
@@ -111,17 +127,30 @@ theorem actual_row_against_common (p j M N A z B : PTm n) (hN : Γ ⊢[PRAAx] le
     (hTail : Γ ⊢[PRAAx] le (two*B) (succ M)) (hBudget : Γ ⊢[PRAAx] le ((two*pw B M)*unit p) (fact M)) :
     Γ ⊢[PRAAx] distanceBounded (anchorTaylorRow (observationClock p B M) N A z)
       (commonRow j M N A z) two (unit p) := by
+  let v := meshPrecision p B
   let t := observationClock p B M
-  let L := actualRowDegree t N A z
-  have hp : Γ ⊢[PRAAx] le (meshPrecision p B) (actualRowMesh t N A z) :=
-    le_trans (le_add_right (meshPrecision p B) M) (actual_mesh_later t N A z)
-  have native := row_mesh_distance (meshPrecision p B) (actualRowMesh t N A z) j L N A z B hN hz hp hnew hold hj
-  have mesh := distance_radius_mono _ _ _ _ one (unit p) (unit_positive _) (unit_positive p)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm (GaussianFastValueCut.query_budget (pw (num 3) B*two) p)) native
-  have degree := common_degree_distance p j M (succ L) N A z B hN hz hj
-    (le_trans (le_add_left M (meshPrecision p B)) (actual_terms_later t N A z)) hTail hBudget
+  have hp : Γ ⊢[PRAAx] le v (actualRowMesh t N A z) :=
+    le_trans (le_add_right v M) (actual_mesh_later t N A z)
+  exact finish_common_row p v _ t j M N A z B hN (le_add_left M v)
+    (row_input_bound j N z B hz hj) hTail hBudget
+    (GaussianFastValueCut.query_budget (pw (num 3) B*two) p)
+    (row_mesh_distance v (actualRowMesh t N A z) j (actualRowDegree t N A z) N A z B hN hz hp hnew hold hj)
+
+private theorem weighted_phase_via_row (p t K N A a b tpos tneg den row : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one den)
+    (later : Γ ⊢[PRAAx] le p t)
+    (hK : Γ ⊢[PRAAx] le (RawCharacterRealWeightAgreement.rawClock t b) K)
+    (tail : Γ ⊢[PRAAx] distanceBounded (anchorTaylorRow t N A (displacement A a b tpos tneg den))
+      row two (unit p)) :
+    Γ ⊢[PRAAx] distanceBounded (ComplexQuarticVariation.weightedPhase K p a b tpos tneg den N)
+      row (num 15) (unit p) := by
+  have phase := distance_symmetric _ _ _ _ (unit_positive p)
+    (RawCharacterPrecision.weighted_phase_later K p t a b tpos tneg den N hN later)
+  have raw := distance_radius_mono_den (unit_positive p) (GaussianExponentialReference.unit_monotone later)
+    (weighted_phase_against_taylor_row_uniform t K N A a b tpos tneg den hN hb hd hK)
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ (unit_positive p) mesh degree)
+    (distance_triangle_same _ _ _ _ _ _ (unit_positive p) phase
+      (distance_triangle_same _ _ _ _ _ _ (unit_positive p) raw tail))
 
 theorem weighted_phase_against_common_row (p j M K N A a b tpos tneg den B : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one den)
@@ -134,17 +163,9 @@ theorem weighted_phase_against_common_row (p j M K N A a b tpos tneg den B : PTm
     (hTail : Γ ⊢[PRAAx] le (two*B) (succ M)) (hBudget : Γ ⊢[PRAAx] le ((two*pw B M)*unit p) (fact M)) :
     Γ ⊢[PRAAx] distanceBounded (ComplexQuarticVariation.weightedPhase K p a b tpos tneg den N)
       (commonRow j M N A (displacement A a b tpos tneg den)) (num 15) (unit p) := by
-  let s := observationClock p B M
-  let z := displacement A a b tpos tneg den
-  have later := observation_clock_later (Γ := Γ) p B M
-  have phase := distance_symmetric _ _ _ _ (unit_positive p)
-    (RawCharacterPrecision.weighted_phase_later K p s a b tpos tneg den N hN later)
-  have raw := distance_radius_mono_den (unit_positive p) (GaussianExponentialReference.unit_monotone later)
-    (weighted_phase_against_taylor_row_uniform s K N A a b tpos tneg den hN hb hd hK)
-  have tail := actual_row_against_common p j M N A z B hN hz hnew hold hj hTail hBudget
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ (unit_positive p) phase
-      (distance_triangle_same _ _ _ _ _ _ (unit_positive p) raw tail))
+  exact weighted_phase_via_row p (observationClock p B M) K N A a b tpos tneg den _
+    hN hb hd (observation_clock_later p B M) hK
+    (actual_row_against_common p j M N A _ B hN hz hnew hold hj hTail hBudget)
 
 /-- The harmonic mesh pays both the larger exponential radius and the
 scale by which multiplication enlarges the input error. -/
@@ -167,18 +188,13 @@ theorem actual_row_against_common_at_radius (p j M N A z B L : PTm n)
       (commonRow j M N A z) two (unit p) := by
   let v := meshPrecisionAtRadius p B L
   let t := observationClockAtRadius p B L M
-  let W := actualRowDegree t N A z
   have hp : Γ ⊢[PRAAx] le v (actualRowMesh t N A z) :=
     le_trans (le_add_right v M) (actual_mesh_later t N A z)
-  have native := row_mesh_distance_at_radius v (actualRowMesh t N A z) j W N A z B L hN hz hp hnew hold hj
-  have price := GaussianFastValueCut.query_budget (Γ := Γ) (pw (num 3) (B*L)*(L*two)) p
-  have mesh := distance_radius_mono _ _ _ _ one (unit p) (unit_positive v) (unit_positive p)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm price) native
-  have degree := common_degree_distance_of_input_bound p j M (succ W) N A z (B*L) hN
-    (row_input_bound_at_radius j N z B L hz hj)
-    (le_trans (le_add_left M v) (actual_terms_later t N A z)) hTail hBudget
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ (unit_positive p) mesh degree)
+  exact finish_common_row p v _ t j M N A z (B*L) hN (le_add_left M v)
+    (row_input_bound_at_radius j N z B L hz hj) hTail hBudget
+    (GaussianFastValueCut.query_budget (pw (num 3) (B*L)*(L*two)) p)
+    (row_mesh_distance_at_radius v (actualRowMesh t N A z) j (actualRowDegree t N A z)
+      N A z B L hN hz hp hnew hold hj)
 
 /-- The literal raw sampling and common finite exponential row compare
 on an arbitrary bounded disk at the radius-dependent harmonic clock. -/
@@ -195,16 +211,9 @@ theorem weighted_phase_against_common_row_at_radius (p j M K N A a b tpos tneg d
     Γ ⊢[PRAAx] distanceBounded (ComplexQuarticVariation.weightedPhase K p a b tpos tneg den N)
       (commonRow j M N A (displacement A a b tpos tneg den)) (num 15) (unit p) := by
   let v := meshPrecisionAtRadius p B L
-  let s := observationClockAtRadius p B L M
-  let z := displacement A a b tpos tneg den
-  have later : Γ ⊢[PRAAx] le p s := le_trans (le_add_right p _) (le_add_right v M)
-  have phase := distance_symmetric _ _ _ _ (unit_positive p)
-    (RawCharacterPrecision.weighted_phase_later K p s a b tpos tneg den N hN later)
-  have raw := distance_radius_mono_den (unit_positive p) (GaussianExponentialReference.unit_monotone later)
-    (weighted_phase_against_taylor_row_uniform s K N A a b tpos tneg den hN hb hd hK)
-  have tail := actual_row_against_common_at_radius p j M N A z B L hN hz hnew hold hj hTail hBudget
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ (unit_positive p) phase
-      (distance_triangle_same _ _ _ _ _ _ (unit_positive p) raw tail))
+  let t := observationClockAtRadius p B L M
+  have later : Γ ⊢[PRAAx] le p t := le_trans (le_add_right p _) (le_add_right v M)
+  exact weighted_phase_via_row p t K N A a b tpos tneg den _ hN hb hd later hK
+    (actual_row_against_common_at_radius p j M N A _ B L hN hz hnew hold hj hTail hBudget)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterCommonTaylorRow
