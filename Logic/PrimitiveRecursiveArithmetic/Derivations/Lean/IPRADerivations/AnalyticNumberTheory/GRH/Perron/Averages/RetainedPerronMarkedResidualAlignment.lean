@@ -32,7 +32,7 @@ open RetainedLeftWeightedScore (reportScoreBody reportScoreData reportBudget)
 open RetainedPerronCommonClosureMesh (commonClosureRefinement common_refinement_for_root_mesh)
 open RetainedPerronCommonCutoffClocks
   (commonRefinementBudgetAtHeight commonTurnPrecision common_refinement_budget_at_height_positive)
-open RetainedPerronMarkedReturnedAverage (computed_marked_right_average_with_refinement)
+open RetainedPerronMarkedReturnedAverage (computed_marked_right_average_with_clocks)
 open RetainedPerronMixedGeometry (closingPrecisionAtHeight closing_geometry_guards)
 open RetainedPerronMixedPayments (closingHeight closingWindingIndex)
 open RetainedPerronReturnedClock (returnedMarkedObservation)
@@ -61,7 +61,7 @@ ipra_subst buffer
 ipra_subst quotientSample [two, subst_quotientFold, subst_queryRows, subst_weightRows, subst_segment, subst_buffer]
 
 /-- Compute both estimates on the same returned split, marked rectangle,
-physical mesh and row-weight clock. The right-edge term in the residual
+physical mesh, row-weight clock and Machin precision. The right-edge term in the residual
 is the one compared to the finite sampled average. -/
 theorem computed_marked_right_and_residual (v y h q o z : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
@@ -101,11 +101,12 @@ theorem computed_marked_right_and_residual (v y h q o z : PTm n)
     let P' := commonClosureRefinement J J S U (F*P)
     let A := P'*Q
     let K := pPerron+sampleClockAt C pRes B H J y h V R S P'
-    let t := commonTurnPrecision pPerron y h G J J S H T (dyadic (shell s))
-    Γ ⊢[PRAAx] distanceBounded (value (clock C V+num 3) K y h q o J k H (A*S) (A*L) (A*U)) qzero one D ⋏
+    let tPerron := commonTurnPrecision pPerron y h G J J S H T (dyadic (shell s))
+    let t := tPerron+clock C V
+    Γ ⊢[PRAAx] distanceBounded (value (t+num 3) K y h q o J k H (A*S) (A*L) (A*U)) qzero one D ⋏
       distanceBounded (normalizeContour t z (quotientSample K y h q o J k (A*S) H (A*U)))
         (sampledAverage s y h q o) one D := by
-  intro v' b s J H r k O R N M leftScore top bottom leftData leftBudget a mark S L U D V B C Q pRes pPerron G T F P P' A K t
+  intro v' b s J H r k O R N M leftScore top bottom leftData leftBudget a mark S L U D V B C Q pRes pPerron G T F P P' A K tPerron t
   have hJ : Γ ⊢[PRAAx] le one J :=
     le_trans Common.one_le_two (closing_geometry_guards (Γ := Γ) b s v').andE₁
   have hH : Γ ⊢[PRAAx] le H (J+num 8) :=
@@ -117,10 +118,10 @@ theorem computed_marked_right_and_residual (v y h q o z : PTm n)
       (unit_positive (two*shell s))
   have mesh : Γ ⊢[PRAAx] le one P := refinement_positive _ _ _ _ _ _
   have alignment := common_refinement_for_root_mesh J J S U F P Q budget mesh (common_denominator_positive R)
-  have residual := computed_report_residual_at y h q o J k H D P' K (clock C V) z hy hh hq ho
-    hJ (le_refl H) hH hk (unit_positive v) alignment.andE₂.andE₁ (le_add_left _ _) (le_refl _)
-  have right := computed_marked_right_average_with_refinement v y h q o z K ((F*P)*Q)
-    hq ho hy hh (le_add_right _ _) alignment.andE₁
+  have residual := computed_report_residual_at y h q o J k H D P' K t z hy hh hq ho
+    hJ (le_refl H) hH hk (unit_positive v) alignment.andE₂.andE₁ (le_add_left _ _) (le_add_left _ _)
+  have right := computed_marked_right_average_with_clocks v y h q o z K ((F*P)*Q) t
+    hq ho hy hh (le_add_right _ _) alignment.andE₁ (le_add_right _ _)
   let A' := commonClosureRefinement J J S U ((F*P)*Q)
   have edge : Γ ⊢[PRAAx] quotientSample K y h q o J k (A'*S) H (A'*U) ≐
       quotientSample K y h q o J k (A*S) H (A*U) := by
