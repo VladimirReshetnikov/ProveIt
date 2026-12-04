@@ -61,6 +61,10 @@ private def clockCost (A : PTm n) : PTm n := (monus A one+A+one)*num 4
 
 def cost (q R C B A : PTm n) : PTm n := tailCost q R C B+(clockCost A+comparisonCost q A)
 
+ipra_subst cost [tailCost,clockCost,PrincipalRegularizedCofinalTail.subst_cost,PrincipalRawResidualBand.cost,
+  PrincipalTaylorOuterAgreement.comparisonCost, PrincipalTaylorOuterAgreement.prefixCost,
+  PrincipalTaylorCommonCutoff.subst_cutoffCost,PrincipalTaylorCommonClock.retimingCost,two]
+
 private theorem starting_cutoff (q J s R : PTm n) :
     Γ ⊢[PRAAx] PrincipalRegularizedCofinalTail.cutoff q (num 32) (startingScale q J s R) ≐
       outerCutoff q J s R := by

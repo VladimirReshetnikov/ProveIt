@@ -45,6 +45,10 @@ private def valuePrecision (r T : PTm n) : PTm n := r+binaryLength (num 4*T)+one
 /-- The uniform derivative stage can be paid before a right mesh is chosen. -/
 def derivativeStage (q J r H : PTm n) : PTm n := valueStage q J (valuePrecision r (stepDenominator q J r)) H
 
+ipra_subst derivativeStage [valuePrecision,stepDenominator,derivativeWeight,PrincipalRightUniformReportValues.subst_valueStage,
+  derivativeCap,outerNumerator,innerNumerator,PrincipalTaylorUniformCoefficientBound.subst_sourceCoefficientCap,
+  QuarticTaylorCoefficientProgram.subst_anchor,GaussianRootSchedule.subst_binaryLength,two]
+
 private theorem reserve (A r c : PTm n) :
     Γ ⊢[PRAAx] le (A*unit r*unit c) (unit (r+binaryLength A+c)) := by
   have h := mul_le_mul_right (unit r*unit c) (binary_length_correct (Γ := Γ) A).andE₁

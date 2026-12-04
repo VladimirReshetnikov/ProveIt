@@ -37,6 +37,11 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- Both source clocks are fixed by the physical height bound alone. -/
 def valueStage (q J s H : PTm n) : PTm n := observationStage q J s (H+num 4) (H+num 4)
 
+ipra_subst valueStage [PrincipalTaylorStageAgreement.observationStage,PrincipalTaylorStageAgreement.firstStage,
+  PrincipalTaylorStageAgreement.pairCost,PrincipalTaylorRawTerminalAgreement.subst_cost,
+  RetainedLocalComparisonSchedule.degreeStage,RetainedLocalComparisonSchedule.scale,
+  QuarticTaylorCoefficientProgram.subst_anchor,GaussianRootSchedule.subst_binaryLength,two]
+
 private theorem chart_radius_payment (J : PTm n) : Γ ⊢[PRAAx]
     le (monus (num 16*anchor J) one*num 128) (innerNumerator J*num 16) := by
   let A := anchor J

@@ -40,6 +40,12 @@ def quotientStage (q J r H : PTm n) : PTm n :=
   let p := r+binaryLength (retimingCost q J)
   maximum (derivativeStage q J p H) (valueStage q J p H)
 
+ipra_subst quotientStage [retimingCost,PrincipalRightUniformDerivative.derivativeCap,
+  PrincipalRightUniformDerivative.outerNumerator,PrincipalRightUniformDerivative.innerNumerator,
+  PrincipalTaylorUniformCoefficientBound.subst_sourceCoefficientCap,QuarticTaylorCoefficientProgram.subst_anchor,
+  PrincipalRightUniformReportValues.subst_valueStage,PrincipalRightUniformReportDerivative.subst_derivativeStage,
+  GaussianRootSchedule.subst_binaryLength,LeanProofs.IPRA.Foundations.DemandClosure.subst_maximum,two]
+
 /-- Two sufficiently late prescribed reports have the same scheduled principal
 quotient on the entire original right edge up to one dyadic unit. -/
 theorem uniform_quotients_at_report (q J r S H j L L' : PTm n)
