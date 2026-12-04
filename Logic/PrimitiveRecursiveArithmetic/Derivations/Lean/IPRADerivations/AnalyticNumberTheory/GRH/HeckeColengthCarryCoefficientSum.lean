@@ -9,7 +9,7 @@ open_ipra exports
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (eqb_symmetric)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel)
-open HeckeColengthCarryCoefficientSupport (carryDotTerm subst_carryDotTerm fixed_pivot_coefficient_dot_support_on)
+open HeckeColengthCarryCoefficientSupport (carryDotTerm subst_carryDotTerm fixed_pivot_coefficient_dot_support_on carry_dot_term_two_indices)
 open HeckeColengthCarryPrefix (subst_carryColumn)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
@@ -127,6 +127,38 @@ theorem dot_vector_body_at (P C M A i j s l : PTm k) :
 /-- The unreduced integer sum of the individual residue coefficients. -/
 def carryDotSum (P C M A n i j l : PTm k) : PTm k := ap2 (sumF dotBody) n (dotData P C M A i j l)
 ipra_subst carryDotSum [subst_ap2, subst_dotData]
+
+/-- Only the diagonal and a specified pivot enter this coefficient
+sum when every other literal dot-product summand is zero. -/
+theorem carry_dot_sum_two_indices (P C M X n p i j l : PTm k)
+    (hi : Γ ⊢[PRAAx] lt i n) (hp : Γ ⊢[PRAAx] lt p n)
+    (outside : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift n) ⟶ neg ((var 0) ≐ Syn.shift i) ⟶
+      neg ((var 0) ≐ Syn.shift p) ⟶
+        carryDotTerm (Syn.shift P) (Syn.shift C) (Syn.shift M) (Syn.shift X)
+          (Syn.shift i) (Syn.shift j) (var 0) (Syn.shift l) ≐ zero)) :
+    let atIndex t := carryDotTerm P C M X i j t l
+    Γ ⊢[PRAAx] carryDotSum P C M X n i j l ≐ sel (eqb i p) zero (atIndex i) + atIndex p := by
+  intro atIndex
+  refine sum_two_delta dotBody (dotData P C M X i j l) i p (sel (eqb i p) zero (atIndex i)) (atIndex p) n
+    hi hp (.allI (.impI ?_))
+  let P' := Syn.shift P
+  let C' := Syn.shift C
+  let M' := Syn.shift M
+  let X' := Syn.shift X
+  let n' := Syn.shift n
+  let p' := Syn.shift p
+  let i' := Syn.shift i
+  let j' := Syn.shift j
+  let l' := Syn.shift l
+  let s : PTm (k+1) := var 0
+  let Δ := lt s n' :: Γ.map Fm.shift
+  have off : Δ ⊢[PRAAx] neg (s ≐ i') ⟶ neg (s ≐ p') ⟶ carryDotTerm P' C' M' X' i' j' s l' ≐ zero :=
+    outside.allOpen.wk.impE Prf.hyp0
+  have support := carry_dot_term_two_indices P' C' M' X' i' p' j' s l' off
+  simpa only [Δ, s, M', P', C', X', n', p', i', j', l', atIndex, Syn.shift, subst_dotData, subst_carryDotTerm,
+    PTm.subst_add, PTm.subst_mul, PTm.subst_monus, subst_eqb, sel, one,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
+    (dot_body_at P' C' M' X' i' j' s l').eqTrans support
 
 /-- The exact finite coefficient dot product collapses to its two selected
 entries, including the case where the pivot is the row itself. -/

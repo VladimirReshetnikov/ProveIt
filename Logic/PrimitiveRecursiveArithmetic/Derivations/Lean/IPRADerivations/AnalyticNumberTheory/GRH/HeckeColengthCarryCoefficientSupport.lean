@@ -56,14 +56,13 @@ private theorem dot_term_zero (P C F X a n p i j s l : PTm k)
 private theorem ne_flip {s t : PTm k} (h : Γ ⊢[PRAAx] neg (s ≐ t)) :
     Γ ⊢[PRAAx] neg (t ≐ s) := .impI (h.wk.impE Prf.hyp0.eqSymm)
 
-/-- The exact carrying-product summand is supported on the row index
-and the returned pivot. The diagonal term is counted once when they agree. -/
-theorem fixed_pivot_coefficient_dot_support_on (P C F X a n p i j s l : PTm k)
-    (hi : Γ ⊢[PRAAx] lt i n) (hs : Γ ⊢[PRAAx] lt s n) (hl : Γ ⊢[PRAAx] lt l (width P)) :
-    let M := pivotMatrix P C F a p n
+/-- A summand supported on at most two indices is a sum of the two
+corresponding delta terms, counting a shared index once. -/
+theorem carry_dot_term_two_indices (P C M X i p j s l : PTm k)
+    (outside : Γ ⊢[PRAAx] neg (s ≐ i) ⟶ neg (s ≐ p) ⟶ carryDotTerm P C M X i j s l ≐ zero) :
     let atIndex t := carryDotTerm P C M X i j t l
-    (Γ ⊢[PRAAx] atIndex s ≐ eqb s i * sel (eqb i p) zero (atIndex i) + eqb s p * atIndex p) := by
-  intro M atIndex
+    Γ ⊢[PRAAx] atIndex s ≐ eqb s i * sel (eqb i p) zero (atIndex i) + eqb s p * atIndex p := by
+  intro atIndex
   let diag := sel (eqb i p) zero (atIndex i)
   refine .orE (eq_or_ne s p) ?_ ?_
   · let Δ := (s ≐ p) :: Γ
@@ -90,10 +89,21 @@ theorem fixed_pivot_coefficient_dot_support_on (P C F X a n p i j s l : PTm k)
       have right := (congrAdd rowTerm pivotZero.wk).eqTrans (add_zero _)
       exact (dot_term_congr P C M X i j l atRow).eqTrans right.eqSymm
     · have offRow : neg (s ≐ i) :: Δ ⊢[PRAAx] neg (s ≐ i) := Prf.hyp0
-      have atZero := dot_term_zero P C F X a n p i j s l hi.wk.wk hs.wk.wk hl.wk.wk (ne_flip offRow) offPivot.wk
+      have atZero := (outside.wk.wk.impE offRow).impE offPivot.wk
       have rowZero := (congrMul (eqb_of_ne offRow) (.eqRefl diag)).eqTrans (zero_mul _)
       have right := (congrAdd rowZero pivotZero.wk).eqTrans (zero_add zero)
       exact atZero.eqTrans right.eqSymm
+
+/-- The exact carrying-product summand is supported on the row index
+and the returned pivot. The diagonal term is counted once when they agree. -/
+theorem fixed_pivot_coefficient_dot_support_on (P C F X a n p i j s l : PTm k)
+    (hi : Γ ⊢[PRAAx] lt i n) (hs : Γ ⊢[PRAAx] lt s n) (hl : Γ ⊢[PRAAx] lt l (width P)) :
+    let M := pivotMatrix P C F a p n
+    let atIndex t := carryDotTerm P C M X i j t l
+    (Γ ⊢[PRAAx] atIndex s ≐ eqb s i * sel (eqb i p) zero (atIndex i) + eqb s p * atIndex p) := by
+  intro M atIndex
+  refine carry_dot_term_two_indices P C M X i p j s l (.impI (.impI ?_))
+  exact dot_term_zero P C F X a n p i j s l hi.wk.wk hs.wk.wk hl.wk.wk (ne_flip Prf.hyp0.wk) Prf.hyp0
 
 /-- The exact carrying-product summand is supported on the row index
 and the returned pivot. The diagonal term is counted once when they agree. -/

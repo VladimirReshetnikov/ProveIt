@@ -79,6 +79,21 @@ private theorem inverse_cell_at (P C A r c n i j : PTm k)
   ipra_congr (inverseCell (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
     with [field_at P C Z r 0, field_at P C Z r 1, field_at P C Z r 2, field_at P C Z r 3, .eqRefl i, .eqRefl j]
 
+/-- The inverse row coefficient matrix has the unit at every diagonal entry. -/
+theorem smith_row_inverse_diagonal_at (P C A r c n i : PTm k) (hi : Γ ⊢[PRAAx] lt i n) :
+    Γ ⊢[PRAAx] cell (smithRowInverseMatrix P C A r c n) i i ≐ unitVector P := by
+  refine (inverse_cell_at P C A r c n i i hi hi).eqTrans (.orE (eq_or_ne i r) ?_ ?_)
+  · exact (sel_one (eqb_of_eq Prf.hyp0)).eqTrans (sel_one (eqb_of_eq Prf.hyp0))
+  · exact (sel_zero (eqb_of_ne Prf.hyp0)).eqTrans (sel_one (eqb_of_eq (.eqRefl i)))
+
+/-- All off-diagonal inverse coefficients outside the actual pivot column are zero. -/
+theorem smith_row_inverse_off_at (P C A r c n i j : PTm k)
+    (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j n)
+    (offDiagonal : Γ ⊢[PRAAx] neg (i ≐ j)) (offPivot : Γ ⊢[PRAAx] neg (j ≐ r)) :
+    Γ ⊢[PRAAx] cell (smithRowInverseMatrix P C A r c n) i j ≐ zeroVector P :=
+  (inverse_cell_at P C A r c n i j hi hj).eqTrans
+    ((sel_zero (eqb_of_ne offPivot)).eqTrans (sel_zero (eqb_of_ne offDiagonal)))
+
 private theorem inverse_quotient_at (P C A r c n i : PTm k)
     (hi : Γ ⊢[PRAAx] lt i n) (hr : Γ ⊢[PRAAx] lt r n) (hne : Γ ⊢[PRAAx] neg (i ≐ r)) :
     Γ ⊢[PRAAx] cell (smithRowInverseMatrix P C A r c n) i r ≐
