@@ -19,8 +19,8 @@ open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def rowNumerator (C D E F k : PTm n) : PTm n := C*F+E*(D*(k*k))
-private def rowDenominator (D F k : PTm n) : PTm n := D*(k*k)*F
+def rowNumerator (C D E F k : PTm n) : PTm n := C*F+E*(D*(k*k))
+def rowDenominator (D F k : PTm n) : PTm n := D*(k*k)*F
 private def prefixNumerator (N r C D E F : PTm n) : PTm n := C*r*F+E*r*(D*denominator N r)
 private def prefixDenominator (N r D F : PTm n) : PTm n := D*denominator N r*F
 
