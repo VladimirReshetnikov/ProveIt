@@ -33,7 +33,7 @@ open CountedDiskBlaschkeRemainderPolynomial (remainderBuffer)
 open CountedDiskCauchyUnitCircle (unitCircleCap)
 open RetainedHorizontalReflectedCenter
   (canonicalRoots sourceFactorization remainder_center_cap remainder_center_value)
-open RetainedHorizontalDiskCenterCount (center_product_bound count_power_of_center)
+open RetainedHorizontalDiskCenterCount (center_product_bound_at_radius count_power_of_center_at_radius)
 open RetainedHorizontalReportCharge (chargeArgument denominator upperNumerator)
 open scoped Fm
 
@@ -92,6 +92,15 @@ def selectedRadius (mask : PTm 2) (R p center : PTm n) : Fm PTm n :=
 
 ipra_subst selectedRadius [subst_under,subst_length,subst_inst2,subst_normalizedRoot,subst_entry,
   GaussianRationalMetric.subst_bounded,PTm.subst_num,one]
+
+/-- A rational radius bound for the occurrences selected by the literal mask. -/
+def selectedRadiusAt (mask : PTm 2) (R p center A B : PTm n) : Fm PTm n :=
+  let i : PTm (n+1) := var 0
+  .all (lt i (length (Syn.shift R)) ⟶ (inst2 mask i (Syn.shift p) ≐ one ⟶
+    bounded (normalizedRoot (Syn.shift center) (entry (Syn.shift R) i)) (Syn.shift A) (Syn.shift B)))
+
+ipra_subst selectedRadiusAt [subst_under,subst_length,subst_inst2,subst_normalizedRoot,subst_entry,
+  GaussianRationalMetric.subst_bounded,one]
 
 private theorem binary_at (mask : PTm 2) (R p i : PTm n)
     (binary : Γ ⊢[PRAAx] binaryMask mask R p) (hi : Γ ⊢[PRAAx] lt i (length R)) :
@@ -152,23 +161,23 @@ theorem selected_entry_kept (mask : PTm 2) (R p k : PTm n)
   refine .andI spec.andE₁ (.orE (binary_at mask R p i binary spec.andE₁) ?_ Prf.hyp0)
   exact .botE _ (.impE spec.andE₂.andE₁.wk Prf.hyp0)
 
-private theorem radius_at (mask : PTm 2) (R p center i : PTm n)
-    (h : Γ ⊢[PRAAx] selectedRadius mask R p center) (hi : Γ ⊢[PRAAx] lt i (length R))
+private theorem radius_at (mask : PTm 2) (R p center A B i : PTm n)
+    (h : Γ ⊢[PRAAx] selectedRadiusAt mask R p center A B) (hi : Γ ⊢[PRAAx] lt i (length R))
     (hit : Γ ⊢[PRAAx] inst2 mask i p ≐ one) :
-    Γ ⊢[PRAAx] bounded (normalizedRoot center (entry R i)) (num 44) (num 45) := by
+    Γ ⊢[PRAAx] bounded (normalizedRoot center (entry R i)) A B := by
   have bound : Γ ⊢[PRAAx] lt i (length R) ⟶ (inst2 mask i p ≐ one ⟶
-      bounded (normalizedRoot center (entry R i)) (num 44) (num 45)) := by
-    simpa only [selectedRadius,Fm.subst_imp,Fm.subst_eq,subst_lt,subst_length,subst_inst2,
+      bounded (normalizedRoot center (entry R i)) A B) := by
+    simpa only [selectedRadiusAt,Fm.subst_imp,Fm.subst_eq,subst_lt,subst_length,subst_inst2,
       GaussianRationalMetric.subst_bounded,subst_normalizedRoot,subst_entry,PTm.subst_num,one,
       PTm.subst_succ,PTm.subst_zero,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE i
   exact (bound.impE hi).impE hit
 
-private theorem selected_bounds (mask : PTm 2) (R p center : PTm n)
-    (binary : Γ ⊢[PRAAx] binaryMask mask R p) (radius : Γ ⊢[PRAAx] selectedRadius mask R p center) :
+private theorem selected_bounds (mask : PTm 2) (R p center A B : PTm n)
+    (binary : Γ ⊢[PRAAx] binaryMask mask R p) (radius : Γ ⊢[PRAAx] selectedRadiusAt mask R p center A B) :
     let N := binCount mask R p
     let U := selectedRoots mask R p center
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
-      (canonical (entry (Syn.shift U) (var 0)) ⋏ bounded (entry (Syn.shift U) (var 0)) (num 44) (num 45))) := by
+      (canonical (entry (Syn.shift U) (var 0)) ⋏ bounded (entry (Syn.shift U) (var 0)) (Syn.shift A) (Syn.shift B))) := by
   intro N U
   refine .allI (.impI ?_)
   let s (t : PTm n) := Syn.shift t
@@ -176,15 +185,39 @@ private theorem selected_bounds (mask : PTm 2) (R p center : PTm n)
   let Δ := lt i (s N) :: Γ.map Fm.shift
   have binary' : Δ ⊢[PRAAx] binaryMask mask (s R) (s p) := by
     simpa only [Δ,s,Fm.shift,Syn.shift,subst_binaryMask] using binary.shift.wk
-  have radius' : Δ ⊢[PRAAx] selectedRadius mask (s R) (s p) (s center) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_selectedRadius] using radius.shift.wk
+  have radius' : Δ ⊢[PRAAx] selectedRadiusAt mask (s R) (s p) (s center) (s A) (s B) := by
+    simpa only [Δ,s,Fm.shift,Syn.shift,subst_selectedRadiusAt] using radius.shift.wk
   have hi : Δ ⊢[PRAAx] lt i (binCount mask (s R) (s p)) := by
     simpa only [Δ,N,s,Syn.shift,subst_binCount] using (Prf.hyp0 : Δ ⊢[PRAAx] lt i (s N))
   have eq := selected_entry mask (s R) (s p) (s center) i hi
   have hit := selected_entry_kept mask (s R) (s p) i binary' hi
-  have b := radius_at mask (s R) (s p) (s center) _ radius' hit.andE₁ hit.andE₂
+  have b := radius_at mask (s R) (s p) (s center) (s A) (s B) _ radius' hit.andE₁ hit.andE₂
   have both := Prf.andI (canonical_congr eq (qmul_canonical _ _)) (bound_congr eq.eqSymm (.eqRefl _) (.eqRefl _) b)
   simpa only [Δ,U,s,Syn.shift,subst_selectedRoots] using both
+
+/-- The reflected center and the literal selected product yield the count
+comparison at the selected roots' actual rational radius. -/
+theorem selected_chart_count_power (mask : PTm 2) (q j R p center P C d A B : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B)
+    (binary : Γ ⊢[PRAAx] binaryMask mask R p) (radius : Γ ⊢[PRAAx] selectedRadiusAt mask R p center A B)
+    (hlen : Γ ⊢[PRAAx] length C ≐ succ d)
+    (hfactor : Γ ⊢[PRAAx] sourceFactorization P C (selectedRoots mask R p center) (binCount mask R p))
+    (hcenter : Γ ⊢[PRAAx] evaluate P qzero ≐ qmul (evaluate C qzero)
+      (linearProduct (selectedRoots mask R p center) (binCount mask R p) qzero))
+    (hcap : Γ ⊢[PRAAx] unitCircleCap P (num 200*q*(j+num 8)*(j+num 8)))
+    (hlower : Γ ⊢[PRAAx] lower (evaluate P qzero) one (num 8)) :
+    Γ ⊢[PRAAx] le (pw B (binCount mask R p)) (chargeArgument q j*pw A (binCount mask R p)) := by
+  let N := binCount mask R p
+  let U := selectedRoots mask R p center
+  let M := num 200*q*(j+num 8)*(j+num 8)
+  let G := evaluate (remainderBuffer C U d N) qzero
+  have b := selected_bounds mask R p center A B binary radius
+  have hroots : Γ ⊢[PRAAx] canonicalRoots U N := .allI (.impI (b.allOpen.wk.impE Prf.hyp0).andE₁)
+  have e := remainder_center_value C U d N hlen
+  have c : Γ ⊢[PRAAx] bounded G M one := remainder_center_cap P C U d N M hlen hroots hfactor hcap
+  have power := count_power_of_center_at_radius U N (evaluate P qzero) G M A B hB
+    (hcenter.eqTrans (qmul_congr e.eqSymm (.eqRefl _))) hlower c (center_product_bound_at_radius U N A B hB b)
+  exact le_congr (.eqRefl _) (by dsimp only [M,chargeArgument]; ipra_ring) power
 
 /-- The exact masked disk count of one signed bin is paid by that bin's
 original denominator and upper charge numerator. The chart factorization
@@ -199,17 +232,10 @@ theorem native_count_of_selected_chart (mask : PTm 2) (q j R p center P C d : PT
     (hcap : Γ ⊢[PRAAx] unitCircleCap P (num 200*q*(j+num 8)*(j+num 8)))
     (hlower : Γ ⊢[PRAAx] lower (evaluate P qzero) one (num 8)) :
     Γ ⊢[PRAAx] le (denominator q j (num 16)*binCount mask R p) (num 45*upperNumerator q j (num 16)) := by
-  let N := binCount mask R p
-  let U := selectedRoots mask R p center
-  let M := num 200*q*(j+num 8)*(j+num 8)
-  let G := evaluate (remainderBuffer C U d N) qzero
-  have b := selected_bounds mask R p center binary radius
-  have hroots : Γ ⊢[PRAAx] canonicalRoots U N := .allI (.impI (b.allOpen.wk.impE Prf.hyp0).andE₁)
-  have e := remainder_center_value C U d N hlen
-  have c : Γ ⊢[PRAAx] bounded G M one := remainder_center_cap P C U d N M hlen hroots hfactor hcap
-  have power := count_power_of_center U N (evaluate P qzero) G M
-    (hcenter.eqTrans (qmul_congr e.eqSymm (.eqRefl _))) hlower c (center_product_bound U N b)
-  exact RetainedDiskCountCharge.disk_count_le_upper_charge q j N hq
-    (le_congr (.eqRefl _) (by dsimp only [M,chargeArgument]; ipra_ring) power)
+  have tight : Γ ⊢[PRAAx] selectedRadiusAt mask R p center (num 44) (num 45) := by
+    simpa only [selectedRadiusAt,selectedRadius,Syn.shift,PTm.subst_num] using radius
+  exact RetainedDiskCountCharge.disk_count_le_upper_charge q j _ hq
+    (selected_chart_count_power mask q j R p center P C d (num 44) (num 45)
+      (Common.one_le_succ (num 44)) binary tight hlen hfactor hcenter hcap hlower)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftBinDiskCount

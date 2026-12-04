@@ -77,21 +77,26 @@ theorem charge_pays_one (q j : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
 
 /-- Transfer the count estimate from the exact native bin enclosure to
 the common charge denominator used by the weighted score. -/
-theorem count_le_common_charge (q j k : PTm n)
-    (h : Γ ⊢[PRAAx] le (denominator q j (num 16)*k) (num 45*upperNumerator q j (num 16))) :
-    Γ ⊢[PRAAx] le (chargeDenominator*k) (num 45*chargeNumerator q j) := by
+theorem count_le_common_charge_at (q j k C : PTm n)
+    (h : Γ ⊢[PRAAx] le (denominator q j (num 16)*k) (C*upperNumerator q j (num 16))) :
+    Γ ⊢[PRAAx] le (chargeDenominator*k) (C*chargeNumerator q j) := by
   let B := nativeDenominator q j
   let U := nativeUpper q j
   let D : PTm n := chargeDenominator
   let V := chargeNumerator q j
-  have native : Γ ⊢[PRAAx] le (B*k) (num 45*U) := h
+  have native : Γ ⊢[PRAAx] le (B*k) (C*U) := h
   have scaled := mul_le_mul_left D native
   have nativeRound : Γ ⊢[PRAAx] lt (D*U) (B*V) := round_strict q j
-  have rounded := mul_le_mul_left (num 45) (le_of_lt nativeRound)
-  have pay : Γ ⊢[PRAAx] le (B*(D*k)) (B*(num 45*V)) := by
+  have rounded := mul_le_mul_left (C) (le_of_lt nativeRound)
+  have pay : Γ ⊢[PRAAx] le (B*(D*k)) (B*(C*V)) := by
     exact le_trans (le_congr (by ipra_ring) (by ipra_ring) scaled)
       (le_congr (.eqRefl _) (by ipra_ring) rounded)
   exact Common.mul_cancel_le (native_positive q j) pay
+
+theorem count_le_common_charge (q j k : PTm n)
+    (h : Γ ⊢[PRAAx] le (denominator q j (num 16)*k) (num 45*upperNumerator q j (num 16))) :
+    Γ ⊢[PRAAx] le (chargeDenominator*k) (num 45*chargeNumerator q j) :=
+  count_le_common_charge_at q j k (num 45) h
 
 /-- The source count bound in each live bin supplies the precise
 hypothesis of the weighted same-mark receiver. -/

@@ -32,7 +32,7 @@ open RetainedHorizontalReportCharge (denominator upperNumerator)
 open RetainedLeftBinDiskCount (binCount subst_binCount binaryMask subst_binaryMask selectedRadius rank_eq_bin_count
   selectedRoots subst_selectedRoots selected_entry normalizedRoot rootBody root_body_at
   factorBody factorData subst_factorData factor_body_at fullLinearProduct subst_fullLinearProduct
-  native_count_of_selected_chart)
+  native_count_of_selected_chart selectedRadiusAt selected_chart_count_power)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -203,6 +203,22 @@ theorem native_count_of_full_chart (mask : PTm 2) (q j R p center P lead : PTm n
     Γ ⊢[PRAAx] le (denominator q j (num 16)*binCount mask R p) (num 45*upperNumerator q j (num 16)) :=
   native_count_of_selected_chart mask q j R p center P (outsidePolynomial mask R p center lead) (omittedCount mask R p)
     hq binary radius (outside_length mask R p center lead)
+    (factorization_on_circle mask P R p center lead binary h)
+    (selected_factorization_of_full_product mask R p center lead (evaluate P qzero) qzero binary
+      (full_product_at P R center lead qzero h)) hcap hlower
+
+/-- The literal returned product proves the disk power comparison at an
+arbitrary certified selected radius, keeping the same original mask and count. -/
+theorem full_chart_count_power_at_radius (mask : PTm 2) (q j R p center P lead A B : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B)
+    (binary : Γ ⊢[PRAAx] binaryMask mask R p) (radius : Γ ⊢[PRAAx] selectedRadiusAt mask R p center A B)
+    (h : Γ ⊢[PRAAx] fullProductLaw P R center lead)
+    (hcap : Γ ⊢[PRAAx] unitCircleCap P (num 200*q*(j+num 8)*(j+num 8)))
+    (hlower : Γ ⊢[PRAAx] lower (evaluate P qzero) one (num 8)) :
+    Γ ⊢[PRAAx] le (pw B (binCount mask R p))
+      (RetainedHorizontalReportCharge.chargeArgument q j*pw A (binCount mask R p)) :=
+  selected_chart_count_power mask q j R p center P (outsidePolynomial mask R p center lead) (omittedCount mask R p)
+    A B hB binary radius (outside_length mask R p center lead)
     (factorization_on_circle mask P R p center lead binary h)
     (selected_factorization_of_full_product mask R p center lead (evaluate P qzero) qzero binary
       (full_product_at P R center lead qzero h)) hcap hlower

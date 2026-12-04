@@ -97,16 +97,13 @@ private theorem real_natScale (C f : PTm n) :
   exact (congrFst expanded).eqTrans ((RationalGaussianRealPart.real_product f (fraction C one)).eqTrans
     (RationalAlgebra.multiply_commutative _ _))
 
-private theorem interval_power_lower_of_ratio (C Q U D : PTm n)
+private theorem interval_power_lower_of_ratio (a b C Q U D : PTm n)
+    (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b)
     (hQ : Γ ⊢[PRAAx] le one Q) (hD : Γ ⊢[PRAAx] le one D)
-    (hlower : Γ ⊢[PRAAx] rationalLE (fraction U D) (interval (num 45) (num 44) Q)) :
+    (hlower : Γ ⊢[PRAAx] rationalLE (fraction U D) (interval a b Q)) :
     Γ ⊢[PRAAx] rationalLE (fraction (C*U) D)
-      (add (interval (pw (num 45) C) (pw (num 44) C) Q) (fraction (two*C) Q)) := by
-  let a : PTm n := num 45
-  let b : PTm n := num 44
+      (add (interval (pw a C) (pw b C) Q) (fraction (two*C) Q)) := by
   let f := interval a b Q
-  have ha : Γ ⊢[PRAAx] le one a := Common.one_le_succ (num 44)
-  have hb : Γ ⊢[PRAAx] le one b := Common.one_le_succ (num 43)
   have hyp := GaussianHarmonicIntervalPower.finite_power a b Q C ha hb hQ
   have symm := GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ hQ hyp
   have scalar := GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance _ _ _ _ hQ symm
@@ -129,7 +126,8 @@ theorem interval_power_lower (C Q : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) :
     Γ ⊢[PRAAx] rationalLE (fraction C (num 45))
       (add (interval (pw (num 45) C) (pw (num 44) C) Q) (fraction (two*C) Q)) :=
   rationalLE_congr (RationalNonnegativePowers.fraction_congr (Common.mul_one_right C) (.eqRefl _))
-    (.eqRefl _) (interval_power_lower_of_ratio C Q one (num 45) hQ (Common.one_le_succ (num 44))
+    (.eqRefl _) (interval_power_lower_of_ratio (num 45) (num 44) C Q one (num 45)
+      (Common.one_le_succ (num 44)) (Common.one_le_succ (num 43)) hQ (Common.one_le_succ (num 44))
       (interval_fixed_ratio_lower Q hQ))
 
 private def fineScale : PTm n := num 2048
@@ -137,11 +135,11 @@ private def fineScale : PTm n := num 2048
 private theorem fineScale_positive : Γ ⊢[PRAAx] le one (fineScale : PTm n) :=
   Common.one_le_succ (num 2047)
 
-private theorem radius_power_le_harmonic_interval_of_ratio (N C F : PTm n)
-    (hN : Γ ⊢[PRAAx] le one N)
-    (h : Γ ⊢[PRAAx] le (pw (num 45) C) (N*pw (num 44) C))
+private theorem radius_power_le_harmonic_interval_of_ratio (a b N C F : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (hN : Γ ⊢[PRAAx] le one N)
+    (h : Γ ⊢[PRAAx] le (pw a C) (N*pw b C))
     (power : Γ ⊢[PRAAx] rationalLE F
-      (add (interval (pw (num 45) C) (pw (num 44) C) (fineScale*num 16))
+      (add (interval (pw a C) (pw b C) (fineScale*num 16))
         (fraction (two*C) (fineScale*num 16)))) :
     Γ ⊢[PRAAx] rationalLE F
       (add (add (interval N one (num 16)) (fraction one (num 16)))
@@ -149,14 +147,14 @@ private theorem radius_power_le_harmonic_interval_of_ratio (N C F : PTm n)
   let P : PTm n := num 16
   let E : PTm n := fineScale
   let Q := E*P
-  let u := pw (num 45) C
-  let v := pw (num 44) C
+  let u := pw a C
+  let v := pw b C
   let err := fraction (two*C) Q
   let coarse := interval N one P
   let error := fraction one P
   have hp : Γ ⊢[PRAAx] le one P := Common.one_le_succ (num 15)
   have he : Γ ⊢[PRAAx] le one E := fineScale_positive
-  have hv : Γ ⊢[PRAAx] le one v := pw_one_le (Common.one_le_succ (num 43)) C
+  have hv : Γ ⊢[PRAAx] le one v := pw_one_le hb C
   have lower := interval_numerator_order u (N*v) v Q h
   have same : Γ ⊢[PRAAx] interval (N*v) v Q ≐ interval N one ((v*E)*P) := by
     have e := RationalHarmonicInterval.equal_ratio_refined (Γ := Γ) (N*v) v N one Q (by ipra_ring)
@@ -181,7 +179,8 @@ theorem radius_power_le_harmonic_interval (N C : PTm n) (hN : Γ ⊢[PRAAx] le o
     Γ ⊢[PRAAx] rationalLE (fraction C (num 45))
       (add (add (interval N one (num 16)) (fraction one (num 16)))
         (fraction (two*C) (fineScale*num 16))) :=
-  radius_power_le_harmonic_interval_of_ratio N C (fraction C (num 45)) hN h
+  radius_power_le_harmonic_interval_of_ratio (num 45) (num 44) N C (fraction C (num 45))
+    (Common.one_le_succ (num 43)) hN h
     (interval_power_lower C (fineScale*num 16)
       (Common.one_le_mul _ _ fineScale_positive (Common.one_le_succ (num 15))))
 
@@ -358,8 +357,10 @@ theorem disk_count_le_upper_charge (q j C : PTm n) (hq : Γ ⊢[PRAAx] le one q)
       interval (num 45) (num 44) Q := by
     have meshEq : Γ ⊢[PRAAx] two*num 16384 ≐ Q := by dsimp only [Q,E,P,fineScale]; ipra_ring
     ipra_congr (interval (num 45) (num 44) (var 0) : PTm 1) with [meshEq]
-  have strong := interval_power_lower_of_ratio C Q H D hQ hD (rationalLE_congr (.eqRefl _) eq basic)
-  have cap := radius_power_le_harmonic_interval_of_ratio (chargeArgument q j) C (fraction (C*H) D) hN hc strong
+  have strong := interval_power_lower_of_ratio (num 45) (num 44) C Q H D
+    (Common.one_le_succ (num 44)) (Common.one_le_succ (num 43)) hQ hD (rationalLE_congr (.eqRefl _) eq basic)
+  have cap := radius_power_le_harmonic_interval_of_ratio (num 45) (num 44) (chargeArgument q j) C (fraction (C*H) D)
+    (Common.one_le_succ (num 43)) hN hc strong
   have sum := represented_nat_add A one B P _ _ (fraction_represents A B hB) (fraction_represents one P hp)
   have addUpper : Γ ⊢[PRAAx] add (fraction A B) (fraction one P) ≐ fraction U B := by
     apply RationalFiniteSum.canonical_equal _ _ _ _ (B*P) B
@@ -388,5 +389,107 @@ theorem disk_count_le_upper_charge (q j C : PTm n) (hq : Γ ⊢[PRAAx] le one q)
       le_congr (by ipra_ring) (by dsimp only [D]; ipra_ring) cut
     exact le_of_add_le_add_right moved
   exact Common.mul_cancel_le (Common.one_le_mul _ _ (Common.one_le_succ (num 177)) hQ) canceled
+
+private theorem interval_tight_ratio_lower (E : PTm n) (hE : Γ ⊢[PRAAx] le one E) :
+    Γ ⊢[PRAAx] rationalLE (fraction (num 55) (num 756))
+      (interval (num 14) (num 13) (two*E)) := by
+  let Q := two*E
+  let L := horizon (num 14) (num 13) Q
+  let F := fact L
+  let U := Q*num 14
+  let V := Q*num 13
+  let W := E*num 27
+  have hU : Γ ⊢[PRAAx] E*(num 27+one) ≐ U := by dsimp only [U,Q]; ipra_ring
+  have hW : Γ ⊢[PRAAx] E*(num 26+one) ≐ W := by dsimp only [W]; ipra_ring
+  have hV : Γ ⊢[PRAAx] E*num 26 ≐ V := by dsimp only [V,Q]; ipra_ring
+  have uL : Γ ⊢[PRAAx] le U L := RationalHarmonicInterval.left_horizon _ _ _
+  have wL : Γ ⊢[PRAAx] le W L :=
+    le_trans (le_of_eq_add (d := E) (by dsimp only [U,Q,W]; ipra_ring)) uL
+  have first := (GaussianHarmonicIntervalLinearRemainder.rectangles (num 26) one E L
+    (Common.one_le_succ (num 25)) hE (le_congr hW.eqSymm (.eqRefl _) wL)).andE₁
+  have second := (GaussianHarmonicIntervalLinearRemainder.rectangles (num 27) one E L
+    (Common.one_le_succ (num 26)) hE (le_congr hU.eqSymm (.eqRefl _) uL)).andE₁
+  have rectangle (c x y : PTm n) (e : Γ ⊢[PRAAx] c+one ≐ y)
+      (ex : Γ ⊢[PRAAx] E*c ≐ x) (ey : Γ ⊢[PRAAx] E*(c+one) ≐ E*y)
+      (H : Γ ⊢[PRAAx] le ((c+one)*S (E*c) F+one*F) ((c+one)*S (E*(c+one)) F)) :
+      Γ ⊢[PRAAx] le (y*S x F+F) (y*S (E*y) F) :=
+    le_congr (congrAdd (congrMul e (congrAp2 (sumF hB) ex (.eqRefl _))) (one_mul F))
+      (congrMul e (congrAp2 (sumF hB) ey (.eqRefl _))) H
+  have left := rectangle (num 26) V (num 27) (by ipra_ring) hV hW first
+  have right := rectangle (num 27) W (num 28) (by ipra_ring) (.eqRefl _) (by ipra_ring) second
+  have sum : Γ ⊢[PRAAx] le (num 756*S V F+num 55*F) (num 756*S U F) := by
+    have right' := le_congr (.eqRefl _) (congrMul (.eqRefl _) (congrAp2 (sumF hB)
+      (show Γ ⊢[PRAAx] E*num 28 ≐ U by dsimp only [U,Q]; ipra_ring) (.eqRefl _))) right
+    ipra_le 28*sl left + 27*sl right'
+  let D : PTm n := num 756
+  have hD : Γ ⊢[PRAAx] le one D := Common.one_le_succ (num 755)
+  have delta := natEq (eq_add_of_le sum)
+  apply order_of_representations _ _ _ _ D F
+    (fraction_represents (num 55) D hD) (common_value (num 14) (num 13) Q L) hD
+    (GammaEulerMesh.factorial_positive L)
+  apply zle_of_toZ (monus (num 756*S U F) (num 756*S V F+num 55*F))
+  simp only [ZT.toZ_mul, ZT.toZ_ofNat]
+  simp only [numerator, ZT.toZ]
+  dsimp only [D,U,V] at delta ⊢
+  ipra_simps
+  linear_combination -delta
+
+/-- The `(14/13)^C` disk comparison is paid at the original crossed-root constant 14
+by the upper harmonic numerator. Splitting the unit radius rectangle
+provides enough slack to absorb the finite power error at the same mesh. -/
+theorem tight_disk_count_le_upper_charge (q j C : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hc : Γ ⊢[PRAAx] le (pw (num 14) C) (chargeArgument q j*pw (num 13) C)) :
+    Γ ⊢[PRAAx] le (denominator q j (num 16)*C) (num 14*upperNumerator q j (num 16)) := by
+  let P : PTm n := num 16
+  let D : PTm n := num 756
+  let H : PTm n := num 55
+  let E : PTm n := fineScale
+  let Q := E*P
+  let A := lowerNumerator q j P
+  let B := denominator q j P
+  let U := upperNumerator q j P
+  let F := fact (P*chargeArgument q j)
+  have hp : Γ ⊢[PRAAx] le one P := Common.one_le_succ (num 15)
+  have hD : Γ ⊢[PRAAx] le one D := Common.one_le_succ (num 755)
+  have hQ : Γ ⊢[PRAAx] le one Q := Common.one_le_mul _ _ fineScale_positive hp
+  have hB := denominator_positive q j P hp
+  have hN := charge_argument_positive q j hq
+  have basic := interval_tight_ratio_lower (Γ := Γ) (num 16384) (Common.one_le_succ (num 16383))
+  have eq : Γ ⊢[PRAAx] interval (num 14) (num 13) (two*num 16384) ≐
+      interval (num 14) (num 13) Q := by
+    have meshEq : Γ ⊢[PRAAx] two*num 16384 ≐ Q := by dsimp only [Q,E,P,fineScale]; ipra_ring
+    ipra_congr (interval (num 14) (num 13) (var 0) : PTm 1) with [meshEq]
+  have strong := interval_power_lower_of_ratio (num 14) (num 13) C Q H D
+    (Common.one_le_succ (num 13)) (Common.one_le_succ (num 12)) hQ hD (rationalLE_congr (.eqRefl _) eq basic)
+  have cap := radius_power_le_harmonic_interval_of_ratio (num 14) (num 13) (chargeArgument q j) C (fraction (C*H) D)
+    (Common.one_le_succ (num 12)) hN hc strong
+  have sum := represented_nat_add A one B P _ _ (fraction_represents A B hB) (fraction_represents one P hp)
+  have addUpper : Γ ⊢[PRAAx] add (fraction A B) (fraction one P) ≐ fraction U B := by
+    apply RationalFiniteSum.canonical_equal _ _ _ _ (B*P) B
+      (RationalArithmetic.add_guard _ _) (RationalNormalForm.normalize_well_formed _ _ hB)
+      sum (fraction_represents U B hB) (Common.one_le_mul _ _ hB hp) hB
+    apply ZT.derive
+    simp only [ZT.toZ_mul, ZT.toZ_ofNat]
+    change Groth.ι (LeanProofs.IPRA.Q.mk Γ (A*P+one*(P*F)))*Groth.ι (LeanProofs.IPRA.Q.mk Γ (P*F)) =
+      Groth.ι (LeanProofs.IPRA.Q.mk Γ (A+F))*Groth.ι (LeanProofs.IPRA.Q.mk Γ ((P*F)*P))
+    ipra_simps
+    ring
+  have r := rationalLE_congr (.eqRefl _) (RationalAlgebra.add_congr
+    ((RationalAlgebra.add_congr (report_interval_fraction q j hN) (.eqRefl _)).eqTrans addUpper) (.eqRefl _)) cap
+  have rhs := represented_nat_add U (two*C) B Q _ _ (fraction_represents U B hB) (fraction_represents (two*C) Q hQ)
+  have cleared := GaussianRationalMetric.comparison_to_cleared _ _ _ _ _ _
+    (fraction_represents (C*H) D hD) rhs r
+  have absorb : Γ ⊢[PRAAx] le ((num 54*Q+two*D)*(B*C)) ((H*Q)*(B*C)) := by
+    refine mul_le_mul_right (B*C) (le_of_eq_add (d := num 31256) ?_)
+    dsimp only [H,Q,E,P,D,fineScale]
+    ipra_ring
+  have canceled : Γ ⊢[PRAAx] le ((num 54*Q)*(B*C)) ((num 54*Q)*(num 14*U)) := by
+    have cut : Γ ⊢[PRAAx] le ((num 54*Q+two*D)*(B*C)) ((D*Q)*U+(two*D)*(B*C)) :=
+      le_trans absorb (le_congr (by ipra_ring) (by ipra_ring) cleared)
+    have moved : Γ ⊢[PRAAx] le ((num 54*Q)*(B*C)+(two*D)*(B*C))
+        ((num 54*Q)*(num 14*U)+(two*D)*(B*C)) :=
+      le_congr (by ipra_ring) (by dsimp only [D]; ipra_ring) cut
+    exact le_of_add_le_add_right moved
+  exact Common.mul_cancel_le (Common.one_le_mul _ _ (Common.one_le_succ (num 53)) hQ) canceled
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedDiskCountCharge
