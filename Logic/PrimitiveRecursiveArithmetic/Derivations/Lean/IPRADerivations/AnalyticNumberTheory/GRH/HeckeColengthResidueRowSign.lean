@@ -15,7 +15,7 @@ open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_of_balanced_add)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (add_lt_left)
 open HeckeColengthResidueDeterminant (residueDeterminant subst_residueDeterminant residue_determinant_coordinate_reduced)
-open HeckeColengthResidueMinorSign (residueSignBit subst_residueSignBit residue_sign_add_bits)
+open HeckeColengthResidueMinorSign (residueSignBit subst_residueSignBit residue_sign_bit_congr residue_sign_nested)
 open HeckeColengthResidueRowPair (exchangeResidueRows residue_determinant_exchange_sum_zero)
 open HeckeColengthResidueRowMovement (moveResidueRow subst_moveResidueRow move_residue_row_zero move_residue_row_succ)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one sel_zero)
@@ -58,22 +58,15 @@ theorem residue_determinant_exchange_sign (q T D U A m j l : PTm k)
 private theorem combine_sign (q n a : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] rem (monus q one * rem (residueSignBit q (par n) * a) q) q ≐
       rem (residueSignBit q (par (succ n)) * a) q := by
-  let hp := Common.pos_of_one_le hq
-  let s := residueSignBit q (par n)
   have weight : Γ ⊢[PRAAx] residueSignBit q one ≐ monus q one := sel_one (.eqRefl one)
   have parOne : Γ ⊢[PRAAx] par (one : PTm k) ≐ one :=
     (par_succ zero).eqTrans ((congrMonus (.eqRefl one) par_zero).eqTrans (monus_zero one))
-  have parity : Γ ⊢[PRAAx] par (succ n) ≐ par (par n + one) :=
-    ((congrAp1 parF (succ_eq_add_one n)).eqTrans (par_add n one)).eqTrans
-      (congrAp1 parF (congrAdd (.eqRefl (par n)) parOne))
-  have eq : Γ ⊢[PRAAx] residueSignBit q (par (succ n)) ≐ residueSignBit q (par (par n + one)) := by
-    ipra_congr (residueSignBit (var 0) (var 1) : PTm 2) with [.eqRefl q, parity]
-  have signProduct := (congrAp2 remF eq (.eqRefl q)).eqTrans
-    ((residue_sign_add_bits q (par n) one hq (par_cases n) (.orI₂ (.eqRefl one))).eqTrans
-      (congrAp2 remF ((congrMul (.eqRefl s) weight).eqTrans (mul_comm _ _)) (.eqRefl q)))
-  exact (rem_mul_congr hp (.eqRefl (rem (monus q one) q)) (rem_rem' _ hp)).eqTrans
-    ((congrAp2 remF (mul_assoc _ _ _).eqSymm (.eqRefl q)).eqTrans
-      (rem_mul_congr hp signProduct.eqSymm (.eqRefl (rem a q))))
+  have parity : Γ ⊢[PRAAx] par (one + par n) ≐ par (succ n) :=
+    (congrAp1 parF (congrAdd parOne.eqSymm (.eqRefl (par n)))).eqTrans
+      ((par_add one n).eqSymm.eqTrans (congrAp1 parF ((add_comm one n).eqTrans (succ_eq_add_one n).eqSymm)))
+  exact (congrAp2 remF (congrMul weight.eqSymm (.eqRefl _)) (.eqRefl q)).eqTrans
+    ((residue_sign_nested q one (par n) a hq (.orI₂ (.eqRefl one)) (par_cases n)).eqTrans
+      (congrAp2 remF (congrMul (residue_sign_bit_congr q parity) (.eqRefl a)) (.eqRefl q)))
 
 /-- The actual bounded row movement multiplies the literal
 determinant coordinate by the sign of its number of exchanges. -/

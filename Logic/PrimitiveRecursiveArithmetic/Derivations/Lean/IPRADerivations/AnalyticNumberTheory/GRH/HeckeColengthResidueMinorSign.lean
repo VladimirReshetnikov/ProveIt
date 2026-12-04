@@ -43,7 +43,8 @@ def residueSignBit (q b : PTm k) : PTm k := sel b (monus q one) one
 
 ipra_subst residueSignBit [sel, PTm.subst_monus, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
 
-private theorem sign_congr (q : PTm k) {a b : PTm k} (h : Γ ⊢[PRAAx] a ≐ b) :
+/-- Equal sign bits give the same coded residue sign. -/
+theorem residue_sign_bit_congr (q : PTm k) {a b : PTm k} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] residueSignBit q a ≐ residueSignBit q b := by
   ipra_congr (residueSignBit (var 0) (var 1) : PTm 2) with [.eqRefl q, h]
 
@@ -84,7 +85,7 @@ theorem residue_sign_add_bits (q a b : PTm k)
     have product : Δ ⊢[PRAAx] residueSignBit q a * residueSignBit q b ≐ residueSignBit q a :=
       (congrMul (.eqRefl (residueSignBit q a)) (sel_zero bit)).eqTrans
       ((mul_comm _ _).eqTrans (one_mul _))
-    exact congrAp2 remF ((sign_congr q unchanged).eqTrans product.eqSymm) (.eqRefl q)
+    exact congrAp2 remF ((residue_sign_bit_congr q unchanged).eqTrans product.eqSymm) (.eqRefl q)
   · let Δ := (b ≐ one) :: Γ
     have bit : Δ ⊢[PRAAx] b ≐ one := Prf.hyp0
     have flip : Δ ⊢[PRAAx] par (a+b) ≐ monus one a :=
@@ -104,6 +105,17 @@ theorem residue_sign_add_bits (q a b : PTm k)
         congrMul (sel_one bitA) (sel_one bit.wk)
       exact (congrAp2 remF left (.eqRefl q)).eqTrans
         ((neg_sign_square q hq.wk.wk).eqTrans (congrAp2 remF right.eqSymm (.eqRefl q)))
+
+/-- Applying two residue signs in succession applies the sign of
+their combined parity, at the same modulus. -/
+theorem residue_sign_nested (q a b x : PTm k) (hq : Γ ⊢[PRAAx] le one q)
+    (ha : Γ ⊢[PRAAx] (a ≐ zero) ⋎ (a ≐ one)) (hb : Γ ⊢[PRAAx] (b ≐ zero) ⋎ (b ≐ one)) :
+    Γ ⊢[PRAAx] rem (residueSignBit q a * rem (residueSignBit q b * x) q) q ≐
+      rem (residueSignBit q (par (a+b)) * x) q := by
+  have pos := Common.pos_of_one_le hq
+  exact (rem_mul_congr pos (.eqRefl _) (rem_rem' _ pos)).eqTrans
+    ((congrAp2 remF (mul_assoc _ _ _).eqSymm (.eqRefl q)).eqTrans
+      (rem_mul_congr pos (residue_sign_add_bits q a b hq ha hb).eqSymm (.eqRefl _)))
 
 /-- The actual grouped retained word has the smaller word's parity
 plus the ordinary last-row cofactor parity. -/
@@ -141,7 +153,7 @@ theorem monic_residue_minor_signed_term (q D F S U A m p r l : PTm k)
   have positive : Γ ⊢[PRAAx] le one q₀ := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
   have parityEq := residue_grouped_word_parity m p r hp hr
   have signEq : Γ ⊢[PRAAx] rem s q₀ ≐ rem (residueSignBit q₀ b * residueSignBit q₀ h) q₀ :=
-    (congrAp2 remF (sign_congr q₀ parityEq) (.eqRefl q₀)).eqTrans
+    (congrAp2 remF (residue_sign_bit_congr q₀ parityEq) (.eqRefl q₀)).eqTrans
       (residue_sign_add_bits q₀ b h positive (parity_cases m (wordCode m r)) (par_cases (m+p)))
   have product := monic_residue_last_row_product q D F S U A m p r hq hD hF hp hr
   have value := congrAp2 remF (entry_congr product (.eqRefl l)) (.eqRefl q₀)

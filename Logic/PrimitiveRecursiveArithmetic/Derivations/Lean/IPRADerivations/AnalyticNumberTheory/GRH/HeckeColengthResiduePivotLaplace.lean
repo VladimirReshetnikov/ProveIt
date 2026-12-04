@@ -26,7 +26,7 @@ open HeckeColengthResidueAlgebra (productVector subst_productVector)
 open HeckeColengthResidueDeterminant (residueDeterminant subst_residueDeterminant residue_determinant_coordinate_reduced)
 open HeckeColengthResidueLaplace (monic_residue_one_column_laplace)
 open HeckeColengthResidueMinorBlock (clearedBeforeLastRow)
-open HeckeColengthResidueMinorSign (residueSignBit subst_residueSignBit residue_sign_add_bits)
+open HeckeColengthResidueMinorSign (residueSignBit residue_sign_bit_congr residue_sign_nested)
 open HeckeColengthResidueOrderedMinor (orderedResidueMinor moved_residue_minor_is_ordered)
 open HeckeColengthResidueRowLayout (moved_residue_last_row moved_residue_other_row)
 open HeckeColengthResidueRowMovement (moveResidueRow subst_moveResidueRow)
@@ -75,19 +75,6 @@ private theorem cleared_after_movement (A m p c D : PTm k)
   have read := moved_residue_other_row A' m' p' r c' hp' hr hc'
   simpa only [Δ, r, A', m', p', c', D', Syn.shift, subst_moveResidueRow, PTm.subst_monus,
     ConciseIPRA.PTm.subst_succ] using zero_coordinates_congr D' read.eqSymm clear
-
-private theorem sign_congr (q : PTm k) {a b : PTm k} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] residueSignBit q a ≐ residueSignBit q b := by
-  ipra_congr (residueSignBit (var 0) (var 1) : PTm 2) with [.eqRefl q, h]
-
-private theorem signed_nested (q a b x : PTm k) (hq : Γ ⊢[PRAAx] le one q)
-    (ha : Γ ⊢[PRAAx] (a ≐ zero) ⋎ (a ≐ one)) (hb : Γ ⊢[PRAAx] (b ≐ zero) ⋎ (b ≐ one)) :
-    Γ ⊢[PRAAx] rem (residueSignBit q a * rem (residueSignBit q b * x) q) q ≐
-      rem (residueSignBit q (par (a+b)) * x) q := by
-  have pos := Common.pos_of_one_le hq
-  exact (rem_mul_congr pos (.eqRefl _) (rem_rem' _ pos)).eqTrans
-    ((congrAp2 remF (mul_assoc _ _ _).eqSymm (.eqRefl q)).eqTrans
-      (rem_mul_congr pos (residue_sign_add_bits q a b hq ha hb).eqSymm (.eqRefl _)))
 
 private theorem parity_double (a : PTm k) : Γ ⊢[PRAAx] par (a+a) ≐ zero :=
   (congrAp1 parF (by ipra_ring : Γ ⊢[PRAAx] a+a ≐ zero+two*a)).eqTrans ((par_add_two zero a).eqTrans par_zero)
@@ -139,11 +126,11 @@ theorem monic_residue_pivot_laplace (q D F S U A m p c l : PTm k)
       (congrAp2 remF (congrMul (.eqRefl b) cofactor) (.eqRefl q₀))
   have undo : Γ ⊢[PRAAx] rem (s*determinant B) q₀ ≐ determinant A :=
     (congrAp2 remF (congrMul (.eqRefl s) moved) (.eqRefl q₀)).eqTrans
-      ((signed_nested q₀ (par N) (par N) (determinant A) positive (par_cases N) (par_cases N)).eqTrans
+      ((residue_sign_nested q₀ (par N) (par N) (determinant A) positive (par_cases N) (par_cases N)).eqTrans
         ((congrAp2 remF ((congrMul (sel_zero (parity_double (par N))) (.eqRefl (determinant A))).eqTrans
           (one_mul _)) (.eqRefl q₀)).eqTrans (residue_determinant_coordinate_reduced q₀ T D₀ U A (succ m) l positive hl)))
   exact undo.eqSymm.eqTrans ((congrAp2 remF (congrMul (.eqRefl s) fromLast) (.eqRefl q₀)).eqTrans
-    ((signed_nested q₀ (par N) (par (m+c)) x positive (par_cases N) (par_cases (m+c))).eqTrans
-      (congrAp2 remF (congrMul (sign_congr q₀ (pivot_sign m p c N length)) (.eqRefl x)) (.eqRefl q₀))))
+    ((residue_sign_nested q₀ (par N) (par (m+c)) x positive (par_cases N) (par_cases (m+c))).eqTrans
+      (congrAp2 remF (congrMul (residue_sign_bit_congr q₀ (pivot_sign m p c N length)) (.eqRefl x)) (.eqRefl q₀))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResiduePivotLaplace
