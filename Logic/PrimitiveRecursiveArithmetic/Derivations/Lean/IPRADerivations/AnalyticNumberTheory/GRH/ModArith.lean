@@ -68,4 +68,48 @@ theorem rem_sum_congr (f g : PTm 2) (x y N : PTm k) {M c : PTm k} (hM : Γ ⊢[P
     Γ ⊢[PRAAx] rem (ap2 (sumF f) N x) M ≐ rem (ap2 (sumF g) N y) M :=
   DiophantineNumberTheory.ModularCertificate.sum_congr_mod f g (Common.pos_of_succ hM) h
 
+/-- A finite sum of pointwise sums modulo a positive modulus is the
+sum of the two finite sums modulo that same modulus. -/
+theorem rem_sum_add (f g h : PTm 2) (q N x y z : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q)
+    (pointwise : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      rem (inst2 f (var 0) (Syn.shift x)) (Syn.shift q) ≐
+        rem (inst2 g (var 0) (Syn.shift y) + inst2 h (var 0) (Syn.shift z)) (Syn.shift q))) :
+    Γ ⊢[PRAAx] rem (ap2 (sumF f) N x) q ≐ rem (ap2 (sumF g) N y + ap2 (sumF h) N z) q := by
+  let q' := Syn.shift q
+  let x' := Syn.shift x
+  let y' := Syn.shift y
+  let z' := Syn.shift z
+  let i : PTm (k+1) := var 0
+  let R : Fm PTm (k+1) := rem (ap2 (sumF f) i x') q' ≐
+    rem (ap2 (sumF g) i y' + ap2 (sumF h) i z') q'
+  have atBound : Γ ⊢[PRAAx] R.subst (Syn.inst N) := by
+    refine qfIndUpTo N trivial ?_ ?_
+    · have base := (congrAp2 remF (sum_zero (Γ := Γ) f x) (.eqRefl q)).eqTrans
+        (congrAp2 remF ((add_zero zero).eqSymm.eqTrans
+          (congrAdd (sum_zero g y).eqSymm (sum_zero h z).eqSymm)) (.eqRefl q))
+      simpa only [R, i, q', x', y', z', Fm.subst_eq, rem, subst_ap2, PTm.subst_add,
+        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using base
+    · refine .impI ?_
+      let Δ := lt i (Syn.shift N) :: R :: Γ.map Fm.shift
+      have qpos : Δ ⊢[PRAAx] le one q' := by
+        simpa [Δ, i, q', Fm.shift, Syn.shift] using
+          (hq.shift.wk.wk : Δ ⊢[PRAAx] (le one q).shift)
+      let p := ap2 (sumF g) i y'
+      let r := ap2 (sumF h) i z'
+      let a := inst2 g i y'
+      let b := inst2 h i z'
+      have point : Δ ⊢[PRAAx] rem (inst2 f i x') q' ≐ rem (a + b) q' := by
+        simpa only [Δ, i, q', x', a, b, y', z'] using
+          pointwise.allOpen.wk.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift N))
+      have shuffle : Δ ⊢[PRAAx] p + r + (a + b) ≐ (p + a) + (r + b) := by ipra_ring
+      have regroup := shuffle.eqTrans (congrAdd (sum_succ' g i y').eqSymm (sum_succ' h i z').eqSymm)
+      have step := (congrAp2 remF (sum_succ' (Γ := Δ) f i x') (.eqRefl q')).eqTrans
+        ((rem_add_congr (Common.pos_of_one_le qpos) Prf.hyp0.wk point).eqTrans
+          (congrAp2 remF regroup (.eqRefl q')))
+      simpa only [Δ, R, i, q', x', y', z', Fm.subst_eq, rem, subst_ap2, PTm.subst_add,
+        subst_repl_shift, Syn.subst_var, Syn.repl_zero] using step
+  simpa only [R, i, q', x', y', z', Fm.subst_eq, rem, subst_ap2, PTm.subst_add,
+    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using atBound
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

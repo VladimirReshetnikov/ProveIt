@@ -452,6 +452,124 @@ theorem product_coordinate_scale_left (q T D A S B a l : PTm k)
         (congrAp2 remF (congrMul (.eqRefl a') (column_body_at T' D' A' B' j l').eqSymm) (.eqRefl q'))))
   simpa only [Δ, x, y, q', T', D', A', S', B', a', l', j, Syn.shift, subst_pairT, subst_data] using eq
 
+/-- The live entries of one vector are the reduced sums of the two
+other vectors' corresponding entries. -/
+def addedCoordinates (q D A B S : PTm k) : Fm PTm k :=
+  .all (lt (var 0) (Syn.shift D) ⟶
+    entry (Syn.shift S) (var 0) ≐
+      rem (entry (Syn.shift A) (var 0) + entry (Syn.shift B) (var 0)) (Syn.shift q))
+
+ipra_subst addedCoordinates [subst_entry, subst_ap2, PTm.subst_add, Syn.subst_shift, Syn.shift_subst]
+
+private theorem coefficient_add (q T D A B S j l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (h : Γ ⊢[PRAAx] addedCoordinates q D A B S) :
+    Γ ⊢[PRAAx] rem (columnSum T D S j l) q ≐
+      rem (columnSum T D A j l + columnSum T D B j l) q := by
+  refine rem_sum_add coefficientBody coefficientBody coefficientBody q D
+    (data T S j l) (data T A j l) (data T B j l) hq (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let T' := Syn.shift T
+  let A' := Syn.shift A
+  let B' := Syn.shift B
+  let S' := Syn.shift S
+  let j' := Syn.shift j
+  let l' := Syn.shift l
+  let i : PTm (k+1) := var 0
+  have hq' : Δ ⊢[PRAAx] le one q' := by simpa [Δ, q', Fm.shift, Syn.shift] using hq.shift.wk
+  have h' : Δ ⊢[PRAAx] entry S' i ≐ rem (entry A' i + entry B' i) q' :=
+    h.allOpen.wk.impE Prf.hyp0
+  have hM := Common.pos_of_one_le hq'
+  have expand : Δ ⊢[PRAAx] rem (columnCoefficient T' S' i j' l') q' ≐
+      rem (columnCoefficient T' A' i j' l' + columnCoefficient T' B' i j' l') q' := by
+    unfold columnCoefficient
+    exact (rem_mul_congr hM (rem_eq_of_eq_rem hM h') (.eqRefl _)).eqTrans
+      (congrAp2 remF (add_mul _ _ _) (.eqRefl q'))
+  have result := (congrAp2 remF (coefficient_body_at (Γ := Δ) T' S' i j' l') (.eqRefl q')).eqTrans
+    (expand.eqTrans (congrAp2 remF (congrAdd (coefficient_body_at T' A' i j' l').eqSymm
+      (coefficient_body_at T' B' i j' l').eqSymm) (.eqRefl q')))
+  simpa only [Δ, q', T', A', B', S', i, j', l', Syn.shift, subst_data] using result
+
+/-- The literal contraction distributes over residue addition in its
+left vector. The table entries may be arbitrary. -/
+theorem product_coordinate_add_left (q T D A B S C l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (h : Γ ⊢[PRAAx] addedCoordinates q D A B S) :
+    Γ ⊢[PRAAx] productCoordinate q T D S C l ≐
+      rem (productCoordinate q T D A C l + productCoordinate q T D B C l) q := by
+  let x := pairT D (data T S C l)
+  let y := pairT D (data T A C l)
+  let z := pairT D (data T B C l)
+  have hM := Common.pos_of_one_le hq
+  refine (product_coordinate_columns q T D S C l).eqTrans
+    ((rem_sum_add columnBody columnBody columnBody q D x y z hq ?_).eqTrans
+      (rem_add_congr hM
+        (rem_eq_of_eq_rem hM (product_coordinate_columns q T D A C l)).eqSymm
+        (rem_eq_of_eq_rem hM (product_coordinate_columns q T D B C l)).eqSymm))
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let T' := Syn.shift T
+  let D' := Syn.shift D
+  let A' := Syn.shift A
+  let B' := Syn.shift B
+  let S' := Syn.shift S
+  let C' := Syn.shift C
+  let l' := Syn.shift l
+  let j : PTm (k+1) := var 0
+  have hq' : Δ ⊢[PRAAx] le one q' := by simpa [Δ, q', Fm.shift, Syn.shift] using hq.shift.wk
+  have h' : Δ ⊢[PRAAx] addedCoordinates q' D' A' B' S' := by
+    simpa only [Δ, q', D', A', B', S', Fm.shift, Syn.shift, subst_addedCoordinates] using h.shift.wk
+  have expand : Δ ⊢[PRAAx] rem (columnTerm T' D' S' C' j l') q' ≐
+      rem (columnTerm T' D' A' C' j l' + columnTerm T' D' B' C' j l') q' := by
+    unfold columnTerm
+    exact (rem_mul_congr (Common.pos_of_one_le hq') (.eqRefl _)
+      (coefficient_add q' T' D' A' B' S' j l' hq' h')).eqTrans
+        (congrAp2 remF (mul_add _ _ _) (.eqRefl q'))
+  have result := (congrAp2 remF (column_body_at (Γ := Δ) T' D' S' C' j l') (.eqRefl q')).eqTrans
+    (expand.eqTrans (congrAp2 remF (congrAdd (column_body_at T' D' A' C' j l').eqSymm
+      (column_body_at T' D' B' C' j l').eqSymm) (.eqRefl q')))
+  simpa only [Δ, x, y, z, q', T', D', A', B', S', C', j, l', Syn.shift, subst_pairT, subst_data] using result
+
+/-- The literal contraction also distributes over residue addition
+in its right vector. -/
+theorem product_coordinate_add_right (q T D C A B S l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (h : Γ ⊢[PRAAx] addedCoordinates q D A B S) :
+    Γ ⊢[PRAAx] productCoordinate q T D C S l ≐
+      rem (productCoordinate q T D C A l + productCoordinate q T D C B l) q := by
+  let x := pairT D (data T C S l)
+  let y := pairT D (data T C A l)
+  let z := pairT D (data T C B l)
+  have hM := Common.pos_of_one_le hq
+  refine (product_coordinate_columns q T D C S l).eqTrans
+    ((rem_sum_add columnBody columnBody columnBody q D x y z hq ?_).eqTrans
+      (rem_add_congr hM
+        (rem_eq_of_eq_rem hM (product_coordinate_columns q T D C A l)).eqSymm
+        (rem_eq_of_eq_rem hM (product_coordinate_columns q T D C B l)).eqSymm))
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let T' := Syn.shift T
+  let D' := Syn.shift D
+  let A' := Syn.shift A
+  let B' := Syn.shift B
+  let S' := Syn.shift S
+  let C' := Syn.shift C
+  let l' := Syn.shift l
+  let j : PTm (k+1) := var 0
+  have hq' : Δ ⊢[PRAAx] le one q' := by simpa [Δ, q', Fm.shift, Syn.shift] using hq.shift.wk
+  have h' : Δ ⊢[PRAAx] entry S' j ≐ rem (entry A' j + entry B' j) q' :=
+    h.allOpen.wk.impE Prf.hyp0
+  have hM' := Common.pos_of_one_le hq'
+  have expand : Δ ⊢[PRAAx] rem (columnTerm T' D' C' S' j l') q' ≐
+      rem (columnTerm T' D' C' A' j l' + columnTerm T' D' C' B' j l') q' := by
+    unfold columnTerm
+    exact (rem_mul_congr hM' (rem_eq_of_eq_rem hM' h') (.eqRefl _)).eqTrans
+      (congrAp2 remF (add_mul _ _ _) (.eqRefl q'))
+  have result := (congrAp2 remF (column_body_at (Γ := Δ) T' D' C' S' j l') (.eqRefl q')).eqTrans
+    (expand.eqTrans (congrAp2 remF (congrAdd (column_body_at T' D' C' A' j l').eqSymm
+      (column_body_at T' D' C' B' j l').eqSymm) (.eqRefl q')))
+  simpa only [Δ, x, y, z, q', T', D', A', B', S', C', j, l', Syn.shift, subst_pairT, subst_data] using result
+
 /-- The literal output lies in the canonical residue interval in iPRA. -/
 theorem product_coordinate_lt (q T D A B l : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] lt (productCoordinate q T D A B l) q :=
