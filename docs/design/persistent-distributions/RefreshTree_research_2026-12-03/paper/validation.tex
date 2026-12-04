@@ -1,0 +1,109 @@
+\subsection{Verification actually executed}
+
+All 25 tests in the delivered suite passed. The checks cover different
+obligations, rather than treating statistical histograms as a proof:
+\begin{enumerate}
+\item \textbf{Exact finite transition laws.} Across three small source,
+target, and pool-size configurations, the test enumerates all 225
+positive-probability execution paths, assigning each its exact rational
+mass. Scripted rejection choices and residual outcomes drive the actual
+pool-repair implementation. Summing those masses checks the complete
+$Q^{\otimes M}$ output law, the product joint coupling law, every
+replacement-count probability, and $\E K=M\delta$. This isolates the
+indexed repair control flow from the random generator, which is checked
+separately.
+\item \textbf{Persistence and order statistics.} A branching test executes
+500 refreshes and retains 501 roots. A separate test attempts 650
+randomized persistent AVL mutations, comparing rank, select, subtree sizes,
+balance, and old versions with ordinary Python collections. Tests force
+replacement keys to cross later source-run boundaries, exercising the
+frozen-rank rule.
+\item \textbf{Boundary cases.} Tests include empty pools, invalid support,
+zero-weight revival, disjoint supports, every-slot replacement, no-hit
+refreshes, equal normalized distributions, and unchanged roots.
+\item \textbf{Random-generation correctness.} The series sampler has exact
+finite random-decision-tree checks with bounded unexplored probability
+mass, plus distribution and independent-subset histograms. Its large-cap
+test makes 1,200 draws with a bound of $10^{60}$. The independent dyadic
+sampler checks its power enclosures against exact rational powers, exact
+inverse-CDF decisions, and precision refinement, including a bound of
+$10^{18}$ and probability $2^{-10000}$. Histogram checks are implementation
+diagnostics; the exactness arguments are the proofs in
+Section~\ref{sec:random} and the accompanying review notes.
+\end{enumerate}
+
+The test transcript is in \code{artifacts/test\_results.txt}. The code is
+not a proof-assistant formalization; exhaustive finite examples cannot prove
+the asymptotic theorem. Independent manuscript and implementation reviews
+are retained with their corrections and final disposition.
+
+\subsection{Structural experiments}
+
+The main sweep uses $n=1024$ uniform source weights,
+$M=2^{10},\ldots,2^{18}$, and multiplies the first half by
+\[
+ c=\frac{M+2}{M-2}.
+\]
+Here $\delta=1/M$ exactly. Each case generates one iid source pool and
+refreshes that same immutable snapshot 64 times with fresh randomness.
+Consequently the reference expectation for an individual case is the
+\emph{conditional} value
+$\E[K\mid X]=m_-\,2/M$, where $m_-$ is the observed number of source
+samples in the deficient half. It is close to one but need not equal one.
+
+\input{benchmark_table.tex}
+
+Tree visits sum the instrumented bridge traversal, occurrence-index
+traversal, label-array traversal, and residual-selection steps. This is an
+operation count, not an instruction count or a timing-equivalence claim.
+For $M=1024$ the mean was $78.45$ visits; for $M=262144$ it was $104.84$.
+The corresponding mean observed change counts were $1.0625$ and $0.78125$.
+Random fluctuation in the number of changes explains the nonmonotone
+finite-sample counts. New pool-node allocations averaged $32.94$ and
+$42.97$, respectively; initial linear storage is excluded from these
+per-refresh figures.
+
+A second sweep fixes $M=65536$ and increases $\delta$ from zero to $1/4$.
+It uses 32 refreshes per case except the largest-drift case, which uses four.
+At zero drift there is one bridge visit and no pool allocation. At
+$\delta=1/256$, the mean change count was $252.875$ and the mean tree work
+was $19259$ visits. At $\delta=1/4$, they were $16227.25$ changes and
+$1229724$ visits. The latter deliberately shows the cost of a dense update:
+the persistent per-change logarithmic overhead is substantial, and no
+universal speed advantage is asserted.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../figures/scaling.pdf}
+\caption{Measured operation counts. Left: increasing the pool size while
+keeping expected changes near one. The dashed curve is the number of
+slot inspections required by a full scan, not a measured timing baseline.
+Right: work and allocation increase with the number of actual changes.
+Initialization is excluded, and each case reuses its source snapshot.}
+\label{fig:scaling}
+\end{figure}
+
+In total, these sweeps executed 708 refreshes and 74145 actual replacements.
+The largest observed series refinement was 15 terms in one power coin;
+the largest recorded selected series integer was 151 bits. This is an
+observed diagnostic rather than a worst-case size bound. Random-bit counters
+in these experiments cover the geometric helper only; residual-sampler bits
+are not included. The raw JSON and CSV files record every trial, seeds,
+conditional expectations, environment information, source hashes,
+preparation times, and refresh times. Timing excludes construction and
+post-result checks. These measurements validate the intended structural
+behavior, not production performance against a tuned alternative library.
+
+\subsection{Reproduction}
+
+From the archive's top-level directory, run:
+\begin{lstlisting}
+python3 -m unittest discover -s code -p 'test_*.py' -v
+python3 code/demo.py
+python3 code/benchmark.py
+cd paper
+tectonic -X compile refreshtree.tex
+\end{lstlisting}
+Core tests use Python's standard library; plot regeneration uses Matplotlib.
+A standard TeX Live installation can use \code{latexmk -pdf refreshtree.tex}.
+The archive includes every table and figure needed to rebuild the PDF.

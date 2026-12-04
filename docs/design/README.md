@@ -54,7 +54,9 @@ these designs.
 | [`polynomial-products/`](polynomial-products/) | coefficients of products of persistent polynomials, group-algebra elements and linear factors | 3 |
 | [`quantile-indexes/`](quantile-indexes/) | quantiles and range queries over all pairwise sums or two-edge paths | 2 |
 | [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions, modes and set intersections over ranges of persistent arrays | 8 |
-| [`persistent-collections/`](persistent-collections/) | persistent sequences, strings, interval sets, interval maps over an edited line, priority search queues, weighted samplers, mergeable affine arrays and comparable distributions, with richer operations than the classical structures they extend | 9 |
+| [`catenable-sequences/`](catenable-sequences/) | finger trees, catenable deques and ropes: persistent sequences with fast concatenation and splitting | 5 |
+| [`persistent-collections/`](persistent-collections/) | interval sets, interval maps over an edited line, priority search queues and mergeable affine arrays, with richer operations than the classical structures they extend | 4 |
+| [`persistent-distributions/`](persistent-distributions/) | weighted distributions on a fixed ordered support: sampling, scaling, comparison and coupling between versions | 4 |
 | [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability, partition counts and marginals over a tree under factor or clause edits | 4 |
 | [`subgraph-counting/`](subgraph-counting/) | four-clique and four-cycle counts of a graph under persistent edge edits | 2 |
 | [`string-indexes/`](string-indexes/) | comparisons between substrings, windows or point sequences, exactly or up to an affine map, a projective map or a renaming of symbols | 5 |
@@ -384,18 +386,19 @@ exponent, by different rebuilding identities.
   - Õ(√n) queries and point updates, and cross-version dominance in
     Õ(√n + min(d_I, d_J)) regardless of history depth.
 
-## Persistent collections
+## Catenable sequences
 
-These extend classical persistent structures from the Durable7 suite with
-operations those structures lack. All nine are unconditional (they import
-no theorem) and include tested reference implementations.
+Persistent sequences whose distinguishing operations are concatenation
+and splitting: finger trees, catenable deques and ropes. All five are
+unconditional, extend structures of the Durable7 suite, and include
+tested reference implementations.
 
-- [`acted_persistent_finger_tree/`](persistent-collections/acted_persistent_finger_tree/paper/apft_paper.tex):
+- [`acted_persistent_finger_tree/`](catenable-sequences/acted_persistent_finger_tree/paper/apft_paper.tex):
   the **Acted Persistent Finger Tree** (APFT), a persistent sequence.
   - It combines the O(1) amortized endpoint operations and O(log min)
     concatenation of 2–3 finger trees with lazy monoid-action range updates,
     including non-invertible ones, and range reversal.
-- [`spine_finger_tree/`](persistent-collections/spine_finger_tree/spine_finger_tree.tex):
+- [`spine_finger_tree/`](catenable-sequences/spine_finger_tree/spine_finger_tree.tex):
   **SpineFingerTree**, a persistent measured catenable deque. It stores
   the finger-tree spines inside measured finger trees.
   - Catenation drops from O(log min(n₁,n₂)) to O(log log min(n₁,n₂))
@@ -403,13 +406,39 @@ no theorem) and include tested reference implementations.
     construction k times gives O(log^(k)).
   - Keeps O(1) amortized push and pop, O(1) worst-case measure and
     reverse, and O(log min(i, n−i)) finger search.
-- [`content_defined_fingerprint_rope/`](persistent-collections/content_defined_fingerprint_rope/paper/cdfr_paper.tex):
+  - Zero-dependency Haskell and Rust implementations, delivered separately,
+    are in [`implementations/`](catenable-sequences/spine_finger_tree/implementations/README.md).
+- [`fusion_spine_deque/`](catenable-sequences/fusion_spine_deque/fusion_spine_deque.tex):
+  **FusionSpineDeque**, a persistent catenable deque whose indexed access
+  matches the cell-probe lower bound.
+  - Combines B-ary Fredman–Willard fusion nodes, B = Θ(log^(1/5) n), with
+    SpineFingerTree's compound nodes.
+  - O(log min(i, n−i)/log log n) worst-case indexing, O(1) amortized
+    deque operations, and O(log^(1/5) n) amortized concatenation, on a
+    word RAM.
+- [`content_defined_fingerprint_rope/`](catenable-sequences/content_defined_fingerprint_rope/paper/cdfr_paper.tex):
   the **Content-Defined Fingerprint Rope** (CDFR), a persistent string.
   - Keeps O(log n) edits and indexing, and adds history-independent O(1)
     equality (error probability at most n·2^−92).
   - O(log n) substring-equality and palindrome checks, O(log n) expected
     LCP and lexicographic comparison, and O(d·log n) expected
     shift-invariant diffs across d edited regions.
+- [`prism_sequences_research_artifact/`](catenable-sequences/prism_sequences_research_artifact/paper/prism_sequences.tex):
+  **Prism Sequences**: persistent catenable sequences of labelled records
+  with a bulk relabel-and-erase operation.
+  - A table f : Σ → Σ ∪ {⊥} is applied to the whole sequence: labels
+    change, records mapped to ⊥ disappear, and the surviving order is
+    kept.
+  - Stable projections are maintained for a family of r label sets
+    closed under inverse images. Bulk relabeling costs O(qr), split and
+    edits O(qr·log(n+2)), and indexing O(log(n+2)).
+
+## Persistent collections
+
+These extend classical persistent structures from the Durable7 suite with
+operations those structures lack. All four are unconditional (they import
+no theorem) and include tested reference implementations.
+
 - [`persistent_klee_gap_interval_tree/`](persistent-collections/persistent_klee_gap_interval_tree/paper/pkgit_paper.tex):
   the **Persistent Klee–Gap Interval Tree** (PKGIT), a persistent interval
   set over arbitrary online coordinates.
@@ -437,21 +466,6 @@ no theorem) and include tested reference implementations.
   - O(1) worst-case findMin and global transforms, and O(log n) keyed
     operations, range minimum and key-range transforms.
   - Batch threshold eviction of r entries costs O(r·log(n/r + 1) + 1).
-- [`scale_sample_tree/`](persistent-collections/scale_sample_tree/paper/scale_sample_tree_paper.tex):
-  **ScaleSampleTree**, persistent key-ordered weighted sampling.
-  - O(1) total weight and global scaling, and O(log n) lookup, upsert,
-    delete, range weight, single sampling and key-range scaling.
-  - Exact batch sampling of m draws with r distinct keys costs
-    O(r·log(n/r + 1) + 1) expected time, via binomial and Poisson splits.
-- [`RatioBridge_2026-12-03/`](persistent-collections/RatioBridge_2026-12-03/paper/ratio_bridge.tex):
-  **RatioBridge**, edit-sensitive comparison and maximal coupling of two
-  versions of a persistent discrete distribution.
-  - Point assignments and interval multiplications take O(log(n+1)). A
-    scalar handle certifies proportionality of rescaled subtrees.
-  - Two versions k edits apart yield a sufficient quotient of at most
-    2k+1 proportional runs in O(1 + k·log(1+n/k)).
-  - The quotient gives exact total variation, overlap and separable
-    divergences. A maximal coupled draw costs O(log(n+1)).
 - [`AffineMerge_research_2026-12-03/`](persistent-collections/AffineMerge_research_2026-12-03/paper.tex):
   **AffineMerge**, a persistent array with exact three-way merges.
   - A region stores an affine function of an immutable reference array,
@@ -463,6 +477,48 @@ no theorem) and include tested reference implementations.
   - O(log(r+1)) worst-case updates and O(1) whole-array affine actions.
     Some arrays need n/2 regions with ordinary interval-affine maps but
     one region here.
+
+## Persistent distributions
+
+All four keep persistent weights on a fixed ordered support, with
+O(log n) point assignments and interval multiplications. They compare,
+sample or couple versions in time proportional to the edits separating
+them, not to the support size. All are unconditional, and RefreshTree
+reuses RatioBridge's certificate code.
+
+- [`scale_sample_tree/`](persistent-distributions/scale_sample_tree/paper/scale_sample_tree_paper.tex):
+  **ScaleSampleTree**, persistent key-ordered weighted sampling.
+  - O(1) total weight and global scaling, and O(log n) lookup, upsert,
+    delete, range weight, single sampling and key-range scaling.
+  - Exact batch sampling of m draws with r distinct keys costs
+    O(r·log(n/r + 1) + 1) expected time, via binomial and Poisson splits.
+- [`RatioBridge_2026-12-03/`](persistent-distributions/RatioBridge_2026-12-03/paper/ratio_bridge.tex):
+  **RatioBridge**, edit-sensitive comparison and maximal coupling of two
+  versions of a persistent discrete distribution.
+  - Point assignments and interval multiplications take O(log(n+1)). A
+    scalar handle certifies proportionality of rescaled subtrees.
+  - Two versions k edits apart yield a sufficient quotient of at most
+    2k+1 proportional runs in O(1 + k·log(1+n/k)).
+  - The quotient gives exact total variation, overlap and separable
+    divergences. A maximal coupled draw costs O(log(n+1)).
+- [`prefix_transport_research_2026-12-03/`](persistent-distributions/prefix_transport_research_2026-12-03/paper.tex):
+  **PrefixTransport**, exact distribution distances between versions:
+  Wasserstein-1, Kolmogorov–Smirnov, squared CDF L², energy and
+  absolute-difference queries.
+  - O(log(n+1)) persistent point and interval edits, and O(1) forks,
+    totals and whole-vector scaling.
+  - Two versions k edits apart are compared, with an optimal transport
+    dual certificate, in O(1 + k·log(1+n/k)). No common ancestor or edit
+    log is needed.
+- [`RefreshTree_research_2026-12-03/`](persistent-distributions/RefreshTree_research_2026-12-03/paper/refreshtree.tex):
+  **RefreshTree**, drift-sensitive maintenance of a pool of M independent
+  samples from an evolving distribution.
+  - A refresh couples each old sample maximally to its replacement and
+    lists the changed IDs without testing all M. Tree work is
+    O(F + r·log(M+1) + K·(log(n+1) + log(M+1))) for r certificate runs
+    and K changed slots.
+  - The output pool has law Q^⊗M, and K ~ Binomial(M, TV(P,Q)), the
+    smallest possible expected number of changes.
 
 ## Tree-structured counting
 

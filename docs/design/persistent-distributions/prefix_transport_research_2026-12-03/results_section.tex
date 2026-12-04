@@ -1,0 +1,61 @@
+
+\subsection{Executed exact checks}
+The delivered run passed \textbf{15 tests}, including
+\textbf{1,515 exact oracle comparisons}, \textbf{1,516 dual checks},
+\textbf{2,400 edits branching from retained versions},
+\textbf{282 structural invariant checks}, and
+\textbf{4,881 prefix/range-mass checks}. There were zero failures or errors.
+The large experiments below add 19 exact scan-and-certificate comparisons.
+The small-case oracle evaluates independent absolute-distance expectations
+by a direct double sum, separate from the cached-moment formulas.
+
+\subsection{Dense range changes}
+Two branches share one nonuniform positive baseline. One doubles two broad
+outer intervals; the other multiplies a broad middle interval by $3/2$.
+The endpoints are deliberately unaligned with the tree split, and the two
+totals are normalized independently. This is a three-edit history for every
+row. The comparison obtains all reported statistics and its certificate.
+
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & Changed bins & Pair visits & Extra visits & Sum & Dual runs\\
+\midrule
+64 & 64 & 39 & 7 & 46 & 2 \\
+256 & 256 & 55 & 11 & 66 & 2 \\
+1,024 & 1,024 & 71 & 15 & 86 & 2 \\
+4,096 & 4,096 & 87 & 19 & 106 & 2 \\
+16,384 & 16,384 & 103 & 23 & 126 & 2 \\
+65,536 & 65,536 & 119 & 27 & 146 & 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+``Changed bins'' counts unequal \emph{normalized} probabilities and is
+computed outside the measured query. Pair visits count the synchronized
+traversal. Extra visits count calls in strict-crossing profile evaluations,
+including their roots and completed siblings. Their sum is an explicitly
+defined structural-work proxy, not a timing or a count of every rational
+arithmetic instruction. A direct sorted scan processes $n-1$ coordinate gaps.
+
+\subsection{History size and absence of sharing}
+The second experiment holds $n=16{,}384$ fixed and applies between 1 and 256
+seeded overlapping interval multiplications, alternating between two
+branches. The CSV records the actual frontier, crossing work, and
+$H(n,k)$ at powers of two. This experiment is evidence for the mechanism;
+the asymptotic upper bound comes from the proof.
+
+At $n=1{,}024$, comparing a version to itself or to a positive global
+rescaling uses one pair visit. Comparing separately built, numerically
+identical positive vectors uses $2n-1=2{,}047$ pair visits and returns zero
+distance. This deliberate negative control confirms that the implementation
+does not hide a content-equality oracle.
+
+\IfFileExists{figures/structural_work.pdf}{%
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{figures/structural_work.pdf}
+\caption{Executed structural counts. Left: three dense range edits while
+the support grows. Right: overlapping range edits on a fixed support.
+The $H(n,k)$ curve is a shape reference with unspecified constant, not a
+claimed numerical upper bound with constant one.}
+\end{figure}}{}

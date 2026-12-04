@@ -1,0 +1,850 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable}
+\usepackage{graphicx,xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{fancyvrb}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PT}{\textsc{PrefixTransport}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\W}{W_1}
+\newcommand{\KS}{D_{\rm KS}}
+\newcommand{\Ctwo}{C_2^2}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\one}{\mathbf 1}
+\DeclareMathOperator{\poly}{poly}
+\DeclareMathOperator{\polylog}{polylog}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\title{\textbf{PrefixTransport}\\[4pt]
+\Large Exact Distribution Geometry from Shared Persistent Prefixes}
+\author{Research paper prepared for Vladimir Reshetnikov\\
+\small OpenAI}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An interval reweighting of a distribution may alter every normalized
+probability, even when its persistent representation changes in only
+logarithmically many places. We exploit this distinction to compare historical
+distributions exactly. On a fixed ordered support of size $n$, \PT\ supports
+fully persistent point assignments and nonnegative interval multiplications
+in $O(\log(n+1))$ worst-case time and fresh space, with constant-time forks,
+totals, and whole-vector multiplications. It answers Wasserstein--1,
+Kolmogorov--Smirnov, squared CDF $L^2$, squared energy, and independent
+absolute-difference queries between arbitrary retained versions.
+
+If two versions descend from a common version through a total of $k$ point or
+interval edits, all these quantities, together with an optimal transport dual
+certificate, are obtained in
+$O(1+k\log(1+n/k))$ time; at $k=0$ the expression is defined to be $O(1)$.
+The bound saturates at $O(n)$ and counts edits, not the potentially linear
+number of changed bins. The algorithm needs neither the common ancestor nor
+the edit log. Its intrinsic bound depends on the actual shared-node
+frontier and the sizes of the shared blocks whose cumulative discrepancy
+crosses zero.
+
+The construction combines scalable prefix moments with a monotonicity
+argument: on a proportional shared block, cumulative discrepancy is an
+affine function of a nondecreasing local prefix. A crossing therefore costs
+one tree descent. A second charging argument removes the apparent extra
+logarithm. The result is unconditional. We give complete proofs, an exact
+rational Python implementation, independent verification, and structural
+measurements. The contribution is a scoped persistent comparison interface
+and its edit-sensitive bounds; no universal lower bound or established
+publication-priority claim is made.
+\end{abstract}
+
+\section{The operation we want to make cheap}
+
+Suppose a histogram has a million ordered bins. A user doubles all weights
+in a selected value interval, adjusts one exceptional bin, and retains both
+the original and edited versions. A second user starts from the original
+version and makes a different adjustment. A persistent weight tree makes
+these edits cheaply. It does not, by its ordinary sum summary alone, make
+the transport distance between the resulting normalized distributions cheap.
+The normalization itself can change the probabilities of bins outside the
+edited interval.
+
+\PT\ is a comparison index for this workload. The support is an ordered
+list of numerical positions; weights are nonnegative and may be arbitrary
+exact numbers. Updates can branch from any retained version. A query chooses
+both versions after the history has been built. It returns exact quantities
+that measure cumulative displacement and distributional discrepancy, rather
+than merely detecting different leaves.
+
+Here and throughout, a ``bin'' means an atom at a supplied coordinate. We
+do not silently interpret its weight as a uniform density over a histogram
+cell. This distinction matters for transport.
+
+\subsection{Main guarantee}
+
+Let $x_0<\cdots<x_{n-1}$ be fixed, with $n\geq1$. A version is a vector
+$a\in\R_{\geq0}^n$. For $A=\sum_i a_i>0$, write
+$P_a=\sum_i(a_i/A)\delta_{x_i}$. Define
+\[
+ H(n,k)=
+ \begin{cases}
+ 1,&k=0,\\
+ 1+k\log_2(1+n/k),&k>0.
+ \end{cases}
+\]
+Thus $H(n,1)=\Theta(\log(n+1))$, while $H(n,k)=\Theta(n+1)$ for
+$k\geq n$. All time bounds count exact arithmetic operations, comparisons,
+and pointer accesses. Bit complexity is discussed in Section~\ref{sec:model}.
+
+\begin{theorem}[Persistent distribution geometry]\label{thm:main}
+After $O(n)$ construction time and space, a deterministic fully persistent
+structure supports the operations in Table~\ref{tab:interface}. For any two
+positive-total versions $a,b$ obtained by a total of $k$ point assignments
+and interval multiplications from a common retained version, it computes
+\[
+ \W(P_a,P_b),\qquad \KS(P_a,P_b),\qquad
+ \Ctwo(P_a,P_b)=\int_\R(F_a-F_b)^2\,dx
+\]
+in $O(H(n,k))$ worst-case time. The same computation gives the squared
+energy distance, the signed CDF integral, and $\E|X-Y|$ for independent
+$X\sim P_a,Y\sim P_b$. It can also return a piecewise-linear optimal
+Kantorovich potential with $O(\min\{n,k+1\})$ slope runs in the same time.
+For arbitrary versions the query costs $O(n)$ worst case. Queries do not
+modify retained nodes or allocate new version nodes.
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{.48\linewidth}p{.23\linewidth}p{.19\linewidth}@{}}
+\toprule
+Operation & Worst-case time & Fresh version space\\
+\midrule
+Build a version from an explicit weight array & $O(n)$ & $O(n)$\\
+Fork; read total weight & $O(1)$ & $O(1)$\\
+Multiply all weights by $t\geq0$ & $O(1)$ & $O(1)$\\
+Assign one weight; multiply an index interval & $O(\log(n+1))$ & $O(\log(n+1))$\\
+Copy a same-position interval from another version & $O(\log(n+1))$ & $O(\log(n+1))$\\
+Read a weight, prefix mass, or interval mass & $O(\log(n+1))$ & $0$\\
+Compare versions after $k$ point/scale edits & $O(H(n,k))$ & $0$\\
+Compare arbitrary retained versions & $O(n)$ & $0$\\
+\bottomrule
+\end{tabular}
+\caption{Core interface. The history bound excludes arbitrary-source interval
+copy: such a copy can import a complicated, unrelated profile. The intrinsic
+frontier bound of Theorem~\ref{thm:frontier} still applies. Query recursion
+uses $O(\log(n+1))$ auxiliary stack space; certificate output is additional.}
+\label{tab:interface}
+\end{table}
+
+The claim is about an explicit, useful regime. With $k=O(1)$, a comparison
+costs $O(\log n)$ even if $\Theta(n)$ bins change. With
+$k=\polylog n$, it costs $\polylog n$. For $k=o(n)$ it is $o(n)$.
+The preprocessing is linear, rather than a table of all version pairs.
+No new matrix-multiplication exponent, randomized sketch, or approximation
+is assumed.
+
+\subsection{A small exact example}
+
+Start with eight unit weights at $0,1,\ldots,7$. In version $a$, double
+the first two and last two weights. In version $b$, double the middle four:
+\[
+ a=(2,2,1,1,1,1,2,2),\qquad
+ b=(1,1,2,2,2,2,1,1).
+\]
+Both totals are $12$. After each atom the CDF difference is
+\[
+ D=(1,2,1,0,-1,-2,-1,0)/12.
+\]
+Consequently
+\[
+ \W=\frac23,\qquad \KS=\frac16,\qquad
+ \Ctwo=\frac1{12},\qquad \mathcal E^2=\frac16.
+\]
+The means agree, so the signed CDF integral is zero. Transport still has a
+positive cost. This example uses three interval edits; its exact values are
+checked in the artifact.
+
+\IfFileExists{figures/worked_example.pdf}{%
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{figures/worked_example.pdf}
+\caption{The eight-bin example. Wasserstein--1 is the sum of the positive
+and negative shaded areas. The optimal dual potential has slope opposite
+to the CDF discrepancy, with either sign allowed on zero-discrepancy gaps.}
+\label{fig:example}
+\end{figure}}{}
+
+\section{Prior work and the precise improvement}\label{sec:prior}
+
+The identity $W_1(P,Q)=\int|F_P-F_Q|$ is classical
+\cite{vallender}. Energy statistics give the corresponding squared-CDF
+identity \cite{energy}. Persistence and path copying are established
+techniques \cite{dsst}. We use these results and also give the elementary
+finite-support arguments needed here.
+
+The motivating repositories already contain extensive persistent collection
+machinery. Durable7 includes persistent maps, sequences, exact delta
+indexes, range-action trees, and other specialized collections
+\cite{durable7}. ProveIt's design catalog includes ScaleSampleTree,
+which supports interval scaling and persistent weighted sampling; various
+cross-version product and join indexes; and exact transport under sparse
+balance changes on cactus networks \cite{proveit,scalesample,cactus}.
+The reviewed revisions are recorded in \texttt{SOURCES.md}. The new
+question is how to compare two retained distributions after a small number
+of edits that can change a dense set of weights.
+
+Structural sharing is not by itself sufficient. Suppose the same core is
+reused with two different multipliers. A pointer-equality test does not say
+that the normalized distributions agree there, nor does a raw mass
+difference determine the transport cost. The entering cumulative imbalance
+also matters. The proposed augmentation stores exactly the prefix moments
+needed to combine that offset with the shared profile.
+
+A nearby unpublished research artifact, RatioBridge, was also reviewed
+\cite{ratiobridge}. It uses proportional shared blocks for pointwise
+likelihood-ratio quantities, total variation, and maximal categorical
+coupling. It does not claim ordered CDF transport queries. That shared-block
+principle is therefore treated as prior machinery here. \PT's additional
+ingredients are the offset-sensitive prefix moments, monotone crossing
+evaluation, the global charge for all crossings, and the compact
+Kantorovich certificate. Reordering bins can preserve a pointwise
+likelihood-ratio spectrum while changing transport; the two interfaces
+answer different questions.
+
+Fast dynamic KS computation is also known. The incremental KS structure
+of dos Reis et al. maintains a designated pair of samples with logarithmic
+updates with high probability and a constant-time statistic; its stated
+constraint fixes the ratio of sample sizes across the stream
+\cite{iks}. We do not claim the first fast dynamic KS algorithm, and do not
+improve that designated-pair query time. Our contract permits arbitrary
+retained pairs, arbitrary positive normalization totals, and dense interval
+reweightings, together with exact $W_1$ and CDF $L^2$.
+
+For a fair baseline, the ordinary exact CDF scan on an already sorted common
+support is $\Theta(n)$, not $\Theta(n\log n)$. SciPy's general-purpose
+implementation exposes the classical CDF approach and accepts weighted
+discrete distributions \cite{scipy}. Sorting is unnecessary in our
+comparison model. Table~\ref{tab:comparison} separates these interfaces.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{.25\linewidth}p{.31\linewidth}p{.34\linewidth}@{}}
+\toprule
+Comparator & Relevant cost or guarantee & Scope of the comparison\\
+\midrule
+Sorted CDF scan & $\Theta(n)$ per comparison & Exact weighted $W_1$, KS,
+and CDF $L^2$ on a common support. \PT\ is asymptotically faster when
+$k=o(n)$.\\[3pt]
+Ordinary persistent sum tree & Logarithmic point/range-scale edits;
+linear scan to compare by the ordinary interface & The additional prefix
+moments and crossing analysis make the richer queries cheap.\\[3pt]
+ScaleSampleTree \cite{scalesample} & Logarithmic interval scaling and
+weighted operations & Supplies a closely related update workload;
+cross-version ordered transport is not its stated query interface.\\[3pt]
+Incremental KS \cite{iks} & Logarithmic updates with high probability;
+constant-time maintained KS & One maintained sample pair under its
+normalization contract; no claim that \PT\ dominates it.\\[3pt]
+Cactus sensitivity \cite{cactus} & A fixed baseline with a sparse list
+of changed vertex balances & A dense interval reweighting is not a sparse
+vertex list. The topology and scenario contracts differ.\\[3pt]
+RatioBridge \cite{ratiobridge} & Sharing-sensitive pointwise distribution
+quantities and coupling & The new query depends on cumulative offsets and
+the order and spacing of coordinates.\\
+\bottomrule
+\end{tabular}
+\caption{An explicit comparator improvement, not a claimed lower bound for
+all possible preprocessed or dynamic distribution structures.}
+\label{tab:comparison}
+\end{table}
+
+The literature search is documented, rather than treated as a proof of
+novelty. We found no matching exact arbitrary-version, interval-reweighting
+contract with the stated bound in the reviewed sources. Establishing
+publication priority would require a broader review. The proven part of
+this paper is the construction and its stated separation from the explicit
+linear-scan comparator.
+
+\section{Discrete transport and cumulative geometry}\label{sec:geometry}
+
+Write $p_i=a_i/A$, $q_i=b_i/B$, $\delta_i=p_i-q_i$, and
+\[
+ D_{-1}=0,\qquad D_i=\sum_{j=0}^i\delta_j,\qquad
+ g_i=\begin{cases}x_{i+1}-x_i,&i<n-1,\\0,&i=n-1.\end{cases}
+\]
+Then $D_{n-1}=0$. The CDF difference is $D_i$ on the gap
+$[x_i,x_{i+1})$. Its values outside the support are zero. Define
+\begin{align}
+ W&=\sum_i g_i|D_i|,&
+ K&=\max_{-1\leq i<n}|D_i|,\label{eq:metrics1}\\
+ L&=\sum_i g_iD_i^2,&
+ J&=\sum_i g_iD_i.\label{eq:metrics2}
+\end{align}
+Here $W=W_1(P_a,P_b)$, $K=\KS(P_a,P_b)$, and $L=\Ctwo(P_a,P_b)$.
+We deliberately return $L$ exactly; its square root need not be rational.
+It is not $W_2^2$. The standard distribution-free Cram\'er--von Mises
+statistic also uses a different integration measure.
+
+\begin{lemma}[Finite transport identity]\label{lem:transport}
+The minimum transportation cost between $p$ and $q$, with cost
+$|x_i-x_j|$ per unit mass, equals $W$ in \eqref{eq:metrics1}.
+\end{lemma}
+\begin{proof}
+Every transport plan has net left-to-right flow $D_i$ across the gap
+$(x_i,x_{i+1})$, by conservation on the prefix $\{0,\ldots,i\}$.
+The total mass crossing that gap is at least $|D_i|$. Decomposing each
+transport distance into its intervening gaps gives the lower bound $W$.
+Greedy monotone matching of the source and target cumulative mass intervals
+attains it: no gap carries positive mass in both directions. Thus its cost
+is exactly $\sum_i g_i|D_i|$.
+\end{proof}
+
+The signed value $J=\E Y-\E X$ is a useful consistency check. For
+independent copies $X'$ and $Y'$, put
+\[
+ \mathcal E^2(P_a,P_b)
+ =2\E|X-Y|-\E|X-X'|-\E|Y-Y'|=2L.
+\]
+The convention here is squared energy distance; the metric is its square
+root \cite{energy,scipyenergy}. Finally,
+\begin{equation}\label{eq:crossabs}
+ \E|X-Y|=L+\tfrac12\E|X-X'|+\tfrac12\E|Y-Y'|.
+\end{equation}
+Thus the independent absolute-difference query is obtained without
+enumerating $n^2$ pairs or introducing another pair index.
+
+\section{Scalable prefix moments}\label{sec:moments}
+
+Fix a binary tree obtained by repeatedly splitting an index interval as
+evenly as possible. Its leaves are the $n$ coordinates. Shape and gap
+lengths are shared by every version. For a node interval $I=[l,r)$ with
+local weights $w_i$, define the local inclusive prefix
+$S_i=\sum_{j=l}^i w_j$ and store
+\begin{equation}\label{eq:summary}
+ M=\sum_{i\in I}w_i,\qquad
+ G=\sum_{i\in I}g_i,\qquad
+ U=\sum_{i\in I}g_iS_i,\qquad
+ V=\sum_{i\in I}g_iS_i^2.
+\end{equation}
+The last gap of a node is its global gap, even when its next coordinate
+lies in the next node. This convention makes the intervals partition the
+integration domain without a special boundary correction. The very last
+global gap is zero.
+
+For consecutive child intervals $L,R$, the merge formulas are
+\begin{align}
+ M&=M_L+M_R,&G&=G_L+G_R,\nonumber\\
+ U&=U_L+U_R+M_LG_R,\label{eq:merge}\\
+ V&=V_L+V_R+2M_LU_R+M_L^2G_R.\nonumber
+\end{align}
+They follow by writing the parent prefix on the right child as
+$M_L+S_i^{(R)}$. At a leaf of weight $w$, the summary is
+$(w,g_i,g_iw,g_iw^2)$.
+
+\begin{lemma}[Summary action]\label{lem:action}
+Multiplying every weight in a node by $t\geq0$ sends
+\[
+ (M,G,U,V)\longmapsto(tM,G,tU,t^2V).
+\]
+The merge and action satisfy the laws of concatenation and scaling, also
+when $t=0$.
+\end{lemma}
+
+\subsection{Separate the core from its multiplier}
+
+A handle is a pair $(C,t)$, where $C$ is an immutable core and $t\geq0$
+is a multiplier. An internal core stores two child handles and the merged
+summary of those handles. A leaf core stores its unscaled weight. A handle
+summary is obtained from its core summary by Lemma~\ref{lem:action}.
+Whole-node scaling changes only $t$. It preserves the identity of $C$.
+
+This separation is essential. If scaling replaced a core with an ordinary
+new node carrying the same children, a comparison would need special
+recognition machinery to recover proportionality. Here core identity is an
+exact certificate that the two local profiles are proportional.
+
+To descend through $(C,t)$, multiply each child handle's multiplier by
+$t$. Never divide by $t$. A point assignment below a zero multiplier
+therefore works normally: expose zero-scaled children, replace the chosen
+leaf, and rebuild the path. No update invalidates an older version.
+
+Point assignment creates one path of new cores. Interval multiplication
+creates cores only at partial-overlap nodes, and creates scalar handles at
+fully covered nodes. There are $O(\log(n+1))$ such nodes. Same-position
+range copying returns the source handle on fully covered nodes and rebuilds
+only boundary paths. These are standard persistent-tree operations, with
+the summary algebra making their augmentations lawful.
+
+After one initial build and $u$ edits, retained storage is
+$O(n+u\log(n+1))$ words, counting constant-size exact values as words.
+Each additional independent build costs $O(n)$ further words. There is no
+update-time amortization and no version-tree rebuilding schedule.
+
+\section{Comparing two versions}\label{sec:comparison}
+
+The comparison traverses the two fixed-shape trees in increasing coordinate
+order. Normalize the two root multipliers by $A$ and $B$ once. The traversal
+carries an entering cumulative discrepancy $c$; initially $c=0$.
+
+At an aligned node pair, stop in any of these cases:
+\begin{enumerate}
+\item Both handles have the same core. Write their normalized effective
+multipliers as $s,t$; use that core with coefficient $\alpha=s-t$.
+\item One side has zero mass. Use the nonzero side's core with a positive
+or negative normalized multiplier. If both sides have zero mass, the
+discrepancy is constant on the interval.
+\item The interval is a leaf. Its single signed probability difference is
+known directly.
+\end{enumerate}
+Otherwise descend into the left pair and then the right pair, updating $c$
+between them. A stopped interval is a \emph{terminal block}. Its profile
+can always be written
+\begin{equation}\label{eq:affine}
+ D_i=c+\alpha S_i,
+\end{equation}
+where $S_i$ is the inclusive prefix of a nonnegative core profile.
+For a leaf whose cores differ, the implementation simply uses its exact
+single-step value; this is equivalent to choosing a one-element profile.
+
+The outgoing cumulative discrepancy is $c'=c+\alpha M$. Three contributions
+are immediate:
+\begin{align}
+ J_I&=cG+\alpha U,\label{eq:blockJ}\\
+ L_I&=c^2G+2c\alpha U+\alpha^2V,\label{eq:blockL}\\
+ K_I&\leq\max\{|c|,|c'|\}.\label{eq:blockK}
+\end{align}
+Taking the maximum of the last expression over all blocks gives exactly
+the global KS value: every extremum of a monotone block occurs at its
+endpoints, and an entering endpoint is either the preceding block's last
+CDF value or $D_{-1}=0$. It causes no spurious global maximum.
+
+\subsection{Wasserstein cost inside one block}
+
+Since $S_i$ is nondecreasing, \eqref{eq:affine} is monotone. If $c,c'$ are
+both nonnegative, $W_I=J_I$. If they are both nonpositive, $W_I=-J_I$.
+If both are zero, $D$ is identically zero on the block and $W_I=0$.
+Only strict opposite endpoint signs require a descent.
+
+In a crossing block, expose its children. Evaluate the left child with
+offset $c$, then evaluate the right child with offset $c$ plus the left
+child's signed mass. Each child has a formula of the same form. At most
+one child can still have strict opposite endpoint signs. All other children
+finish from their stored moments. At a leaf, use
+$g_i|c+\alpha M|$ exactly, including when the sign change happens in
+the jump at that atom. There is no interpolation of the CDF jump.
+
+\begin{lemma}[One-crossing evaluation]\label{lem:cross}
+A terminal block with $m$ leaves contributes $W_I$ in $O(1)$ time if its
+endpoint signs are not strictly opposite, and in $O(\log(m+1))$ time
+otherwise. It can emit an optimal potential slope on each completed
+subblock with the same work.
+\end{lemma}
+\begin{proof}
+Monotonicity gives the constant-sign formulas. At each depth of a strict
+crossing descent, only one child can contain both signs; every other child
+terminates. The fixed balanced shape has height $O(\log(m+1))$. Zero
+weights create plateaus but cannot create a second strict crossing.
+\end{proof}
+
+The following pseudocode suppresses arithmetic details of the child
+multipliers. It emphasizes that the cumulative offset is passed forward,
+not restarted at each block.
+
+\begin{Verbatim}[fontsize=\small,frame=single]
+Compare(left_version, right_version):
+    normalize the two root multipliers by their positive totals
+    accumulator := (W1=0, KS=0, CDF_L2=0, signed=0)
+    Visit(root_pair, entering=0)
+    return accumulator and, if requested, coalesced dual slopes
+
+Visit(aligned pair, entering):
+    if a proportional or one-zero terminal is certified:
+        use D = entering + alpha * local_prefix
+        add the polynomial contributions from the cached moments
+        update KS from entering and outgoing discrepancy
+        add AbsBlock(profile, alpha, entering)
+        return outgoing discrepancy
+    if leaf:
+        evaluate the single CDF step exactly
+        return its outgoing discrepancy
+    middle := Visit(left child pair, entering)
+    return Visit(right child pair, middle)
+
+AbsBlock(profile, alpha, entering):
+    outgoing := entering + alpha * profile.mass
+    if endpoints have one weak sign: use signed cached integral
+    else if leaf: use gap * abs(outgoing)
+    else: evaluate children, carrying the left signed mass rightward
+\end{Verbatim}
+
+\subsection{Intrinsic complexity before using history}
+
+Let $F$ be the number of aligned node-pair visits, including terminals,
+in \texttt{Visit}. Let $\mathcal Z$ be the proportional-profile terminal
+blocks (shared-core or zero-side cases) with strictly opposite entering and
+outgoing discrepancy signs. Directly evaluated leaves with different cores
+are already charged in $F$. Write $z=|\mathcal Z|$ and let $m_I$ be the
+number of leaves in block $I$.
+
+\begin{theorem}[Frontier bound]\label{thm:frontier}
+The comparison takes
+\begin{equation}\label{eq:frontier}
+ O\!\left(F+\sum_{I\in\mathcal Z}\log(m_I+1)\right)
+ =O\!\left(F+z\log(1+n/z)\right)
+\end{equation}
+time, interpreting the second term as zero when $z=0$. Its auxiliary
+recursion stack is $O(\log(n+1))$. It is exact for every pair of retained
+versions, including versions assembled by range copying or built
+independently.
+\end{theorem}
+\begin{proof}
+Every aligned visit costs constant work, excluding its crossing descent.
+Lemma~\ref{lem:cross} accounts for those descents. Terminal intervals are
+disjoint, so $\sum_{I\in\mathcal Z}m_I\leq n$. Concavity of
+$\log(1+t)$ gives the second bound. Depth-first traversal uses one
+root-to-leaf stack; a crossing descent nests within its terminal interval,
+so total depth remains logarithmic. The summaries and terminal formulas
+were exact at every step, proving correctness independently of sharing.
+\end{proof}
+
+Both $F$ and the total crossing work are $O(n)$. In particular,
+$\log(m+1)\leq m$ up to a fixed base-dependent constant, and the terminal
+sizes sum to $n$. This proves the arbitrary-pair bound without a hidden
+$\log n$ factor.
+
+\section{Why the edit bound has only one logarithm}\label{sec:editbound}
+
+A superficial argument charges $O(\log n)$ to each terminal and obtains
+$O(k\log^2 n)$. That loses the useful structure twice. The following two
+lemmas give the sharper bound.
+
+\begin{lemma}[Boundary-path frontier]\label{lem:frontier}
+If two versions descend from one common version through a total of $k$
+point assignments and interval multiplications, then
+$F=O(H(n,k))$.
+\end{lemma}
+\begin{proof}
+An interval multiplication changes core identity only on its two boundary
+paths; fully covered subtrees retain their cores. A point assignment
+changes one root-to-leaf path. Let $\mathcal P$ be the union of these
+$O(k)$ paths over the two histories. Outside this union, both versions
+still use the common version's core, possibly with different multipliers,
+so the comparison stops. The visited nodes lie in $\mathcal P$ and its
+immediate children.
+
+At depth $d$, the union has $O(\min\{2^d,k\})$ nodes. Summing to depth
+$O(\log n)$ gives $O(1+k\log(1+n/k))$ when $k\leq n$; the tree itself
+has $O(n)$ nodes when $k>n$. At $k=0$ the root core is shared.
+\end{proof}
+
+\begin{lemma}[Only linearly many crossing blocks]\label{lem:zcost}
+Under the same history hypothesis, $z=O(\min\{n,k+1\})$, and
+\[
+ \sum_{I\in\mathcal Z}\log(m_I+1)=O(H(n,k)).
+\]
+\end{lemma}
+\begin{proof}
+Partition the coordinate indices at every interval-update endpoint and
+on both sides of each assigned coordinate. There are at most $2k+1$
+nonempty atomic intervals. On an interval containing no assigned point,
+the two final raw profiles are constant multiples of the common ancestor's
+nonnegative profile. After normalization this is still true, with two
+possibly different constants. Therefore each successive increment of
+$D$ has one fixed weak sign there. An interval isolated by a point
+assignment is a singleton, where the same monotonicity assertion holds
+trivially.
+
+Thus the global sequence $D_{-1},D_0,\ldots,D_{n-1}$ is monotone on
+$O(k+1)$ consecutive pieces. Its nonzero signs can alternate only
+$O(k+1)$ times. Every strict-crossing terminal contains an alternation
+between negative and positive values, possibly separated by zeros.
+Disjoint terminals cannot charge the same alternation. Hence
+$z=O(k+1)$ and also $z\leq n$.
+
+For $k\geq1$, Theorem~\ref{thm:frontier} and the monotonicity of
+$t\log(1+n/t)$ give the claimed sum bound. For $k=0$ the normalized
+versions are equal and $z=0$.
+\end{proof}
+
+Combining these lemmas with Theorem~\ref{thm:frontier} proves the time
+bound in Theorem~\ref{thm:main}. The algorithm does not inspect a version
+history. A common ancestor and a short edit history are a sufficient
+certificate for the bound, not additional query inputs.
+
+\begin{remark}[What $k$ does and does not measure]\label{rem:k}
+The guarantee is not a bound in the number of numerically different
+weights. Independently allocated equal vectors need not have matching
+cores. A long sequence of point edits followed by restoration need not
+restore root identity. The intrinsic frontier $F$ is always the honest
+measure of the executed comparison. Conversely, useful sharing can survive
+long histories and make the query faster than the history upper bound.
+The proof can also use the number of distinct historical boundary paths,
+which may be much smaller than the number of updates.
+\end{remark}
+
+\section{A compact, exact optimality certificate}\label{sec:certificate}
+
+For each completed constant-sign gap block choose a slope
+$s\in\{-1,0,1\}$ such that $sD_i=-|D_i|$ on its gaps. The evaluator
+chooses $s=-1$ when both discrepancy endpoints are nonnegative, $s=1$
+when both are nonpositive, and $s=0$ when both are zero. At a crossing
+leaf it uses the outgoing discrepancy. Slopes on zero-discrepancy gaps
+are unrestricted within $[-1,1]$. Drop the final zero-length gap and
+coalesce adjacent equal slopes.
+
+Let $\phi(x_0)=0$ and make $\phi$ linear with slope $s_i$ on each gap.
+Then $\phi$ is $1$-Lipschitz, and discrete summation by parts gives
+\begin{equation}\label{eq:dual}
+ \sum_i(p_i-q_i)\phi(x_i)
+ =-\sum_{i<n-1}D_i\bigl(\phi(x_{i+1})-\phi(x_i)\bigr)
+ =\sum_i g_i|D_i|=W_1(P_a,P_b).
+\end{equation}
+The sign in the slope is negative. This explicit identity is an independent
+way to verify the reported cost. Together with Lemma~\ref{lem:transport},
+it is both a dual certificate and an exact optimum value.
+
+\begin{proposition}[Certificate size]\label{prop:cert}
+After $k$ point/scale edits from a common ancestor, the coalesced output
+has $O(\min\{n,k+1\})$ slope runs. It is produced within the query time
+of Theorem~\ref{thm:main}.
+\end{proposition}
+\begin{proof}
+The atomic monotonicity partition in Lemma~\ref{lem:zcost} gives
+$O(k+1)$ maximal nonzero sign runs and zero plateaus. On a nonzero run,
+every valid emitted interval has the same necessary slope. Inside a
+maximal zero plateau, every emitted block entirely internal to the plateau
+has both discrepancy endpoints zero and emits slope zero. At most two
+disjoint emitted blocks touch its ends and extend a neighboring nonzero
+slope. Thus only constantly many coalesced pieces are charged per plateau
+or sign run. There are at most $n-1$ nonempty coordinate gaps in any case.
+\end{proof}
+
+The certificate is not a materialized $n\times n$ coupling matrix.
+Producing an explicit monotone transport plan remains subject to its output
+size and can take $\Theta(n)$ time. The value and dual witness answer
+many verification and optimization tasks without paying that output cost.
+
+\section{Further queries from the same representation}\label{sec:extensions}
+
+\subsection{Self dispersion and independent pairs}
+
+At the root, the normalized cumulative probabilities are $S_i/M$. Hence
+\begin{equation}\label{eq:self}
+ \E|X-X'|=2\sum_i g_i\frac{S_i}{M}\left(1-\frac{S_i}{M}\right)
+ =\frac{2(MU-V)}{M^2}.
+\end{equation}
+This costs $O(1)$ for any positive-total version. Substitution into
+\eqref{eq:crossabs} gives the independent cross expectation during a
+comparison. These operations are implemented and checked against an
+independent quadratic pair sum on small cases.
+
+\subsection{A fixed degree of prefix-polynomial statistics}
+
+For fixed $d\geq2$, replace $(G,U,V)$ by
+$T_j=\sum_i g_iS_i^j$, $0\leq j\leq d$. Then
+\begin{align}
+ T_j(LR)&=T_j(L)+\sum_{h=0}^j {j\choose h}M_L^{j-h}T_h(R),
+ \label{eq:generalmerge}\\
+ T_j(t\cdot I)&=t^jT_j(I).\nonumber
+\end{align}
+Each summary has $O(d)$ values and merges in $O(d^2)$ arithmetic
+operations. For a fixed polynomial $f(z)=\sum_{j=0}^d f_jz^j$, a
+terminal contributes
+\[
+ \sum_i g_i f(c+\alpha S_i)
+ =\sum_{j=0}^d f_j\sum_{h=0}^j {j\choose h}c^{j-h}\alpha^hT_h.
+\]
+These generic losses are integrated over the bounded support window
+$[x_0,x_{n-1}]$, as the displayed gap sum specifies. An arbitrary polynomial
+with $f(0)\ne0$ would not have a finite whole-line integral. Polynomial CDF
+losses cost $O(d^2F)$ per comparison. For a fixed piecewise-polynomial loss
+with $b$ breakpoints, each monotone atomic interval crosses each breakpoint
+at most once. Give each breakpoint an explicit value convention. A block
+constant at that value is evaluated directly; at most two monotone boundary
+searches isolate an equality plateau in a nonconstant block. Thus the same
+argument yields $O(d^2(b+1)H(n,k))$ time. There is no interpolation through
+CDF jumps. This covers fixed-degree absolute powers and fixed Huber-type penalties. These
+general-degree and piecewise-polynomial extensions are proved constructions;
+the shipped implementation specializes to degrees $0,1,2$ and absolute
+value.
+
+\subsection{Changing the integration measure}
+
+Any fixed nonnegative gap weights can replace $g_i$ in the moment
+algebra, giving weighted cumulative-discrepancy losses. The transport
+interpretation requires the actual coordinate gaps. To integrate against
+the discrete mass of an input or a mixture of the inputs, store instead
+the additional moments
+$R_j=\sum_i w_iS_i^j$. They obey the same binomial merge, but scale as
+$t^{j+1}$. If the two normalized profile multipliers are $s,t$, integration
+against $\lambda P_a+(1-\lambda)P_b$ has local atom weight
+$\beta w_i$, with $\beta=\lambda s+(1-\lambda)t$. Its right-continuous
+CDF-square contribution is
+\[
+ \beta\bigl(c^2R_0+2c(s-t)R_1+(s-t)^2R_2\bigr).
+\]
+When one side is zero, use the nonzero profile and set the missing multiplier
+to zero. A both-zero block has no reference mass and contributes zero.
+At a leaf with different cores, use its actual normalized probabilities
+$p_i,q_i$ and add $(\lambda p_i+(1-\lambda)q_i)D_i^2$ directly.
+This is a separate, precisely specified route to
+Cram\'er--von Mises-type statistics; statistical test calibration and
+$p$-values are not part of the data structure.
+
+\subsection{Conditioning and copying}
+
+Conditioning a positive-mass version on an index interval can be implemented
+by two persistent zero scalings outside that interval; comparison then
+normalizes the retained mass. Conditioning both operands adds at most four
+edits, so a pair with a $k$-edit common-ancestor description has a
+$k+4$ description after conditioning. This convenience construction
+allocates $O(\log(n+1))$ nodes and needs no scan.
+
+Same-position interval copying is implemented because it is useful for
+scenario composition. However, copying one interval from an unrelated
+version can import an arbitrary profile. One must use
+Theorem~\ref{thm:frontier}, or account for the source's own history; merely
+counting the copy as one scale-like edit would be false.
+
+\section{Model, implementation, and practical limits}\label{sec:model}
+
+\paragraph{Arithmetic.}
+The theorem is an exact ordered-field arithmetic bound. The reference
+accepts Python integers and rational \texttt{Fraction} values and rejects
+floating-point inputs. Nonnegativity and coordinate order are checked.
+Numerators and denominators can grow with repeated edits. If stored
+integers require $b$ bits, arithmetic and comparison must be charged at
+their actual bit cost; the theorem does not make arbitrary-precision
+operations constant-time on a physical machine. The same structural
+counts apply to a suitable fixed-word implementation when all intermediates
+fit its stated number model.
+
+\paragraph{Support.}
+The coordinate array is fixed and strictly increasing. Zero weights are
+allowed. A zero-total version is a valid container, including as the result
+of scaling by zero, but it is not a probability distribution and cannot
+be normalized for comparison. The $n=1$ case has no positive-length gap:
+all comparisons of positive-total versions return zero.
+
+\paragraph{Persistence.}
+The reference uses immutable cores and scalar handles. It performs no
+probabilistic hashing, canonicalization, or memoized comparison cache.
+Pointer identity is only a sufficient certificate of a shared profile;
+different cores are never assumed unequal as numerical vectors. The
+algorithm falls back to the exact traversal when sharing is absent.
+It has no destructive potential function that can be replayed for free
+across branches. Ordinary garbage collection and reclamation latency are
+outside the structural operation bound.
+
+\paragraph{Output and allocation.}
+Comparisons allocate accumulators and optional slope-run records but no
+new version nodes. Exporting all weights or all potential values is a
+linear-size operation. A version reference is a constant-size snapshot;
+serializing a standalone snapshot is a different operation.
+
+\paragraph{Choosing a suitable workload.}
+The intended applications preserve a large common ordered support and make
+relatively few structured edits: calibrated score distributions, exact
+histogram scenario analysis, versioned numerical simulation outputs, and
+distribution comparisons in immutable analytics pipelines. If versions are
+usually independent dense arrays, the plain scan is simpler and has the
+same asymptotic query bound. If the task only needs one maintained KS
+statistic, a specialized dynamic KS structure can have a better query
+time. If the geometry is multidimensional, has a changing support, or
+requires $W_p$ for $p>1$, this paper's transport theorem does not apply.
+
+\paragraph{Integration with Durable7.}
+A production port can use a fixed-shape persistent range tree with a
+private prefix-moment summary and an explicit core/multiplier handle.
+It should preserve the lawful zero action, expose exact normalized totals,
+and count comparison visits as well as update allocations. The supplied
+code is an independently written reference, not a change to the nine
+Durable7 language implementations. No repository changes are included
+in this standalone delivery.
+
+\section{Verification and measurements}\label{sec:verification}
+
+The artifact contains the implementation, independently computed oracles,
+retained-branch tests, an executable example, and structural experiments.
+The exact oracles expand the two raw weight arrays, normalize with rational
+arithmetic, compute cumulative differences directly, and scan the gaps.
+On small cases a second oracle independently computes
+$\E|X-Y|$ by a double sum. A certificate check expands the potential and
+verifies both the Lipschitz inequalities and the dual equality
+\eqref{eq:dual}.
+
+The checks include zero weights, zero scaling followed by point assignment,
+unequal totals, nonuniform coordinate gaps, multiple sign changes, edits
+from old retained versions, arbitrary-source interval copying, and equal
+but independently allocated roots. This last case deliberately demonstrates
+the distinction between numerical equality and shared representation.
+Operation counts, rather than machine-dependent speedup claims, test the
+advertised mechanism. The exact executed counts and experiment tables are
+included below and in \texttt{results/}.
+
+\IfFileExists{results_section.tex}{\input{results_section.tex}}{%
+\noindent The executable results section is generated by the reproduction
+script before the final PDF is built.}
+
+\section{Research conclusion}
+
+\PT\ adds exact, order-sensitive distribution geometry to a simple
+persistent range-weight representation. The decisive observation is that
+proportionality is a useful certificate even when two normalized
+distributions are different: it makes their cumulative discrepancy
+monotone after accounting for the entering offset. Prefix moments evaluate
+its polynomial parts, one descent handles absolute value, and a global
+sign-change charge bounds all descents together.
+
+The resulting comparison cost can depend on a handful of edits while a
+linear number of probabilities change. The implementation, proof, and
+certificate use the same representation and the same exact formulas.
+Broader dynamic supports, multidimensional geometry, and stronger bounds
+without shared ancestry remain separate research problems.
+
+\appendix
+\section{Claim and artifact boundary}
+
+\begin{longtable}{@{}p{.54\linewidth}p{.37\linewidth}@{}}
+\toprule
+Claim & Evidence in this package\\
+\midrule
+\endhead
+Worst-case point assignment, interval scaling, and persistence &
+Immutable implementation; summary action proof; branch tests.\\[3pt]
+Exact $W_1$, KS, CDF $L^2$, squared energy, signed CDF integral,
+and independent absolute difference &
+Theorems~\ref{thm:main} and \ref{thm:frontier}; direct rational scan and
+small quadratic oracles.\\[3pt]
+$O(H(n,k))$ for point/scale histories &
+Lemmas~\ref{lem:frontier} and \ref{lem:zcost}; structural-count experiments.\\[3pt]
+Compact optimal dual potential &
+Equation~\eqref{eq:dual}; Proposition~\ref{prop:cert}; independently checked
+Lipschitz and dual equalities.\\[3pt]
+Same-position copy &
+Implemented and tested; intrinsic frontier guarantee only without a
+source-history hypothesis.\\[3pt]
+General fixed-degree and piecewise-polynomial prefix losses &
+Algebraic construction in Section~\ref{sec:extensions}; not a shipped
+generic-loss API.\\[3pt]
+Asymptotic advantage over sorted scanning for $k=o(n)$ &
+Theorem~\ref{thm:main} versus the explicit $\Theta(n)$ scan comparator.\\[3pt]
+Universal optimality, first publication priority, formal proof-assistant
+verification, production readiness &
+Not claimed.\\
+\bottomrule
+\end{longtable}
+
+\input{references.tex}
+\end{document}

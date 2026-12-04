@@ -1,0 +1,913 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,graphicx,xcolor,enumitem}
+\usepackage{hyperref,fancyhdr,listings}
+\definecolor{ink}{HTML}{19394A}
+\definecolor{accent}{HTML}{087D88}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=accent,urlcolor=accent,
+ pdftitle={RefreshTree: Drift-Sensitive Maintenance of Independent Sample Pools},
+ pdfauthor={Research draft prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small RefreshTree: persistent sample maintenance}
+\fancyhead[R]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\Li}{\log_2(n+1)}
+\newcommand{\Lm}{\log_2(M+1)}
+\newcommand{\code}[1]{\texttt{#1}}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+ frame=single,rulecolor=\color{black!15},breaklines=true,showstringspaces=false}
+\title{\vspace{-1.2em}\textbf{\color{ink}RefreshTree}\\[0.35em]
+ \Large Drift-Sensitive Maintenance of Independent Sample Pools}
+\author{Research draft prepared for Vladimir Reshetnikov}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We propose a fully persistent data structure for maintaining a labelled pool
+of $M$ independent samples from an evolving discrete distribution on $n$
+ordered keys. A refresh returns the new pool and the explicit list of changed
+sample IDs. It couples each old sample maximally to its replacement, but
+does not test all $M$ samples. A proportional-run certificate for the two
+distributions identifies intervals with a constant rejection probability;
+an occurrence index turns those intervals into ranges of sample ranks, and
+exact geometric skipping locates only rejected occurrences. If certificate
+construction costs $F$, it has $r$ runs, and $K$ slots actually change, tree
+work is $O(F+r\log(M+1)+K(\log(n+1)+\log(M+1)))$ and persistent pool
+allocation is $O(1+K\log(M+1))$. Random generation adds expected $O(r+\E K)$
+exact-arithmetic work. For an input pool with law $P^{\otimes M}$ and an
+exogenously chosen target $Q$, the output has law $Q^{\otimes M}$ and
+$K\sim\operatorname{Binomial}(M,\TV(P,Q))$. Thus the expected number of
+changed slots is the smallest possible. Using the existing RatioBridge
+representation, $b$ point assignments or interval scalings on the two
+branches give $F=O(1+b\log(1+n/b))$ and $r\leq 2b+1$.
+One interval reweighting can change every probability while requiring only
+logarithmic expected refresh work. We distinguish this indexed batch
+maintenance result from classical maximal coupling, reservoir maintenance,
+and output-sensitive subset sampling. The package includes complete proofs,
+an exact-rational implementation, two independent geometric samplers,
+verification programs, and reproducible structural experiments.
+\end{abstract}
+
+\section{The problem and the improvement}
+
+Many applications keep a materialized collection of random choices rather
+than drawing a new value only when asked. A simulation retains scenario
+samples. A database keeps a sample synopsis. A randomized test system caches
+generated cases and their results. A weighted task allocator retains the
+current choice associated with each task. When the underlying weights
+change, a useful interface must update the sample population, identify the
+changed labels, and preserve cached work attached to surviving choices.
+
+The key distinction is between a distribution index and an index of its
+\emph{realized samples}. A fast weighted sampler answers one new draw. A
+maximal-coupling routine refreshes one old draw with optimal retention. Neither
+interface, called once for every slot, avoids visiting all slots. RefreshTree
+adds an occurrence index, so an entire group of likely survivors can be
+skipped without reading their values individually.
+
+Let $P=(p_i)_{i=0}^{n-1}$ and $Q=(q_i)_{i=0}^{n-1}$ be distributions with
+nonnegative rational weights and positive totals. Set
+\[
+ \delta=\TV(P,Q)=\frac12\sum_i|p_i-q_i|
+       =\sum_i\pos{q_i-p_i}.
+\]
+The pool is a vector $X=(X_0,\ldots,X_{M-1})$ of key indices. Its labels
+$0,\ldots,M-1$ remain stable across versions; repeated keys are allowed.
+The operation
+\[
+ \operatorname{refresh}(\mathcal B_P,Q)=(\mathcal B_Q,\mathcal D)
+\]
+returns a new immutable pool and a list
+$\mathcal D=\{(j,X_j,Y_j):X_j\ne Y_j\}$ containing \emph{all} changes.
+Old pool versions remain readable and can be refreshed again.
+
+\subsection{Main result}
+
+A \emph{proportional run} is a key interval on which $P$ and $Q$ are
+nonnegative scalar multiples of one common measure. The common measure may
+have zeros. A run with mass only in one distribution is allowed. An ordered
+certificate consists of these runs, their masses, and an exact sampler for
+the positive residual $(Q-P)_+/\delta$ when $\delta>0$. Both-zero gaps may
+be omitted. Section~\ref{sec:certificate} gives the concrete backend.
+
+\begin{theorem}[RefreshTree]\label{thm:main}
+Suppose a pair certificate can be built in $O(F)$ time, has $r$ runs, and
+supports a residual draw in $O(\log(n+1))$ exact-arithmetic/tree work.
+There is a fully persistent labelled sample-pool representation with:
+\begin{enumerate}
+\item $O(M)$ retained nodes for one initial pool, $O(1)$ forking, and
+      $O(\log(M+1))$ access by label or occurrence rank;
+\item deterministic tree work
+\begin{equation}\label{eq:realized}
+ O\bigl(F+r\log(M+1)+K(\log(n+1)+\log(M+1))+1\bigr)
+\end{equation}
+for a refresh that changes $K$ labels, plus at most $r+K$ calls to an
+exact bounded-geometric generator;
+\item $O(1+K\log(M+1))$ new persistent pool nodes, $O(K)$ change records,
+and $O(r)$ temporary pair records in addition to the two distribution roots.
+Random-generator scratch storage is accounted for separately in
+Section~\ref{sec:random}.
+\end{enumerate}
+For every fixed input vector in the support of $P^{\otimes M}$, the
+algorithm applies the product of the usual one-coordinate maximal-coupling
+transition kernels. If $X\sim P^{\otimes M}$ and the pair and parent choice
+are independent of the pool's random choices, then
+\begin{equation}\label{eq:law}
+ Y\sim Q^{\otimes M},\qquad
+ K\sim\operatorname{Binomial}(M,\delta),\qquad \E K=M\delta.
+\end{equation}
+No coupling of these labelled marginals can have smaller expected Hamming
+distance. With an expected-constant-arithmetic bounded-geometric sampler,
+expected refresh work is
+\begin{equation}\label{eq:expected}
+ O\bigl(F+r\log(M+1)+M\delta(\log(n+1)+\log(M+1))+1\bigr).
+\end{equation}
+\end{theorem}
+
+The sampler in Section~\ref{sec:random} realizes the stated arithmetic
+bound exactly; it does not round an inverse logarithm. Bit complexity is
+discussed separately. A new target distribution already exists when refresh
+is called; constructing its point or range edit costs an additional
+$O(\log(n+1))$ per edit.
+
+\begin{table}[ht]
+\centering\small
+\caption{RefreshTree's interface and costs. $L_n=\log_2(n+1)$,
+$L_M=\log_2(M+1)$. Randomized bounds are expectations where indicated.}
+\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule
+Operation & Cost\\
+\midrule
+Build a distribution from $n$ weights & $O(n)$ time and nodes\\
+Point assignment or interval multiplication & $O(L_n)$ time/new nodes\\
+Global positive weight scaling & $O(1)$\\
+Build an iid pool and its indexes & $O(M(L_n+L_M)+1)$ expected\\
+Fork a retained pool & $O(1)$\\
+Read sample label; count occurrences in a key interval & $O(L_M)$\\
+Refresh; report $K$ changed IDs & Equation~\eqref{eq:realized} plus random draws\\
+New pool nodes for this refresh & $O(1+KL_M)$\\
+Expected changed IDs for a valid iid pool & $M\delta$, optimal\\
+Enumerate every slot of an existing pool & $\Theta(M+1)$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{A concrete asymptotic separation}
+
+Start with a uniform distribution on an even number $n$ of keys. Multiply
+the weights of the first half by $1+1/M$. Every normalized probability
+changes. The total variation distance is
+\[
+ \delta=\frac{1}{4M+2},\qquad \E K=\frac{M}{4M+2}<\frac14.
+\]
+The pair certificate has two runs and $F=O(\log(n+1))$.
+RefreshTree therefore uses
+$O(\log(n+1)+\log(M+1))$ expected work. Calling a single-sample refresh
+routine separately for all labels performs $\Omega(M)$ visits, even when
+every sample survives. Rebuilding an explicit labelled pool also writes
+$\Omega(M)$ entries. This is a strict asymptotic improvement in the
+specified interface, including when $n$ and $M$ grow together.
+
+The comparison does not claim a universal lower bound for implicit fresh
+sample descriptions, which could defer materialization. Here the output
+contract includes an explicit change list, stable labels, indexed access,
+and retention of existing choices and associated work. Emitting that list
+already requires $\Omega(K)$ time; our per-change overhead is logarithmic.
+
+\section{Prior work and the scope of novelty}\label{sec:related}
+
+\paragraph{The supplied repositories.}
+We inspected Durable7 at commit
+\code{6ca5902dba08} and ProveIt's design
+collection at commit \code{0798ded60028}
+~\cite{durable,design}. Durable7 already implements persistent collections,
+range actions, delta indexes, and sophisticated heaps; these are not new
+contributions here. ScaleSampleTree supplies persistent weighted draws and
+grouped fresh sampling~\cite{scale}. RatioBridge supplies proportional-run
+comparison, exact residual sampling, and single-sample optimal refresh
+~\cite{ratio}. It also observes the $M\delta$ expectation when a batch is
+processed one sample at a time, and explicitly asks for a batch refresh
+that visits only rejected assignments. This paper addresses that operation.
+
+\paragraph{Couplings.}
+Maximal coupling and the overlap/residual formula are classical. The
+sampling construction appears, for example, in Jacob, O'Leary, and
+Atchad\'e~\cite{jacob}. The optimal Hamming expectation is a coordinatewise
+application of the coupling inequality. We give proofs to make the data
+structure's probability contract self-contained, not as a claim to a new
+coupling theorem. More directly, Jacob, Lindsten, and Sch\"on describe
+index-coupled multinomial resampling and its conditional construction
+given an already sampled ancestor vector~\cite{particle}. Their stated
+batch procedure is linear in the number of particles. RefreshTree
+accelerates applying that kind of conditional kernel when the existing
+sample vector is indexed and the distribution pair has a short certificate.
+
+\paragraph{Sample maintenance and reservoirs.}
+Incrementally maintaining a sample is an established problem. Gemulla,
+Lehner, and Haas study evolving data sets and reservoir maintenance
+~\cite{gemulla}. Keret and Gorfine give a batch weighted reservoir algorithm
+with replacement: draw a binomial replacement count, choose uniformly
+which slots to replace, and draw new weighted values~\cite{keret}.
+Consequently, batching replacements or using binomial selection would not
+by itself be new. The distinction here is a persistent, key-indexed pool
+under arbitrary supported point assignments and interval scalings,
+including weight decreases, zero weights, and transitions between
+retained branches. Meligrana and Fazzone's weighted reservoir sampler also
+maintains a labelled sample and skips over arriving stream weights
+~\cite{meligrana}. We do not claim to improve their insertion-stream
+operation. Our interval reweightings can change the probabilities of
+existing keys in both directions, and the index skips occurrences within
+the already materialized pool.
+
+\paragraph{Subset sampling and skipping.}
+Huang and Wang give dynamic independent subset sampling and its range
+extension~\cite{huang}. Gan et al. study parameterized subset sampling with
+query-dependent inclusion probabilities and exact random variates
+~\cite{gan}. These results already establish output-sensitive selection
+of independently marked elements. Bringmann and Friedrich give exact,
+efficient geometric random variates in a word-RAM model~\cite{bringmann}.
+Our skip generator and its proof use their block decomposition and
+alternating-series idea. We do not claim a new geometric distribution
+algorithm or a new general subset-sampling bound.
+
+\paragraph{Proposed contribution.}
+The contribution is the complete sample-maintenance ADT and its analysis:
+compile likelihood runs from shared weight versions, translate them into
+\emph{occurrence-rank} intervals, thin those intervals against the frozen
+source index, repair two persistent indexes, and return exactly the changed
+labels. This yields a joint bound in edit complexity, probability drift,
+and realized changes, without installing an individual rejection
+probability on every sample. The targeted review did not locate this exact
+combination and interface. This is a scoped research proposal with proved
+bounds; it is not a certification of historical priority over all literature.
+
+\section{Model and statistical contract}\label{sec:model}
+
+\subsection{Computation and storage}
+
+We assume $n\geq1$ and $M\geq1$ in formulas containing $1/M$ and in
+sample-mean statements. Empty pools are supported separately and refresh
+in constant time after validating the target root.
+The core bound counts exact rational operations, comparisons, integer
+index operations, pointer tests, and balanced-tree nodes. All intervals
+are half-open. Keys lie in a fixed universe $\{0,\ldots,n-1\}$; label IDs
+lie in $\{0,\ldots,M-1\}$. The number of labels is fixed within a pool
+lineage. A weight zero represents an absent outcome. A target with total
+weight zero is invalid.
+
+The random source supplies unbiased bits and uniform integers in a finite
+integer interval. Uniform integer generation by rejection is exact; its
+expected bit cost is $O(1+\log(s+1))$ for a range of size $s$. Arbitrary
+precision rational arithmetic is not free in the implementation. The
+algebraic-operation and node bounds are separated from their bit costs in
+Section~\ref{sec:random}. Floating-point probabilities are not silently
+accepted.
+
+The representation is fully persistent by path copying. There is no
+amortization over a linear update history: every branch has the same tree
+bound. Fresh random bits are used on each refresh. Child versions are
+correlated with their parents, and siblings can be correlated with each
+other. Persistence does not promise statistical independence between
+different versions.
+
+\subsection{What independence means}
+
+For fixed $P,Q$, if the random input vector has product law
+$P^{\otimes M}$, the output has product law $Q^{\otimes M}$. The same
+statement holds conditional on external information $\mathcal E$ when
+the input still has conditional law $P^{\otimes M}$ given $\mathcal E$,
+the selected distributions are determined by $\mathcal E$, and subsequent
+randomness is fresh. A fixed version tree and a sample-independent update
+schedule satisfy this condition by induction.
+
+This is different from conditioning on the realized parent vector itself.
+For a particular deterministic input vector, the output generally does
+not have law $Q^{\otimes M}$; it has the specified transition kernel.
+The \code{from\_values} constructor is useful for deterministic tests,
+but cannot certify that user-supplied values were iid draws.
+
+\begin{proposition}[Why adaptive target selection needs a condition]
+Let $M=1$ and $P=(1/2,1/2)$. After observing $X$, choose
+$Q=(3/4,1/4)$ if $X=0$ and $Q=(1/4,3/4)$ if $X=1$. The refresh always
+retains $X$. Conditional on the chosen $Q$, its output is therefore a point
+mass rather than $Q$.
+\end{proposition}
+\begin{proof}
+In both cases the observed key has $q_X/p_X=3/2$, so its acceptance
+probability is one. The chosen $Q$ reveals $X$.\qedhere
+\end{proof}
+
+Thus using the very pool being refreshed to choose its next weights can
+invalidate the iid interpretation. Sample-independent weights, a separate
+pilot sample, or an application-specific conditional-invariance proof are
+appropriate. This qualification is particularly relevant to adaptive
+learning and interacting particle systems; we do not claim an automatic
+solution for their dependent-sample laws.
+
+\section{The proportional-run backend}\label{sec:certificate}
+
+We use RatioBridge's fixed-coordinate persistent weight tree
+~\cite{ratio}, restating the needed facts and arguments. This keeps the
+new result independent of the other conditional algorithmic claims in
+the design catalog.
+
+\subsection{Scalar handles preserve useful sharing}
+
+Pad the coordinate universe with zero weights to the next power of two.
+An immutable \emph{core} stores two child handles and a total. A handle
+is $(a,u)$: the entire measure in core $u$ scaled by $a\geq0$. A global
+subtree scaling changes $a$ and preserves the core pointer. Passing a tag
+to children multiplies their incoming scalars; it does not create a chain
+of wrappers. Leaves use a common unit core and their weight as the scalar.
+
+Point assignment and interval multiplication copy only boundary paths and
+take $O(\log(n+1))$ operations and new nodes. Whole-universe scaling
+takes $O(1)$. Prefix mass and a weighted descent take logarithmic time.
+Every version keeps its own root; untouched cores are shared.
+
+To compare two versions, traverse aligned cores simultaneously, carrying
+their accumulated scalars divided by the respective root totals. Stop at
+a shared core, at a leaf, or when either side has zero mass. At a shared
+core the two normalized measures are proportional. A zero side also gives
+a valid one-sided proportional block. Skip both-zero blocks. Coalesce
+consecutive blocks with equal extended ratios, using cross multiplication
+to include zero and infinite ratios safely.
+
+\begin{lemma}[Edit-sensitive certificate]\label{lem:certificate}
+Suppose two versions come from one common ancestor by a total of $b$ point
+assignments and interval multiplications. Set
+\[
+ g(n,0)=1,\qquad g(n,b)=1+b\log_2(1+n/b)\quad(b>0).
+\]
+The simultaneous traversal visits $F=O(g(n,b))$ nodes. Coalescing gives
+at most $r\leq\min(n,2b+1)$ positive-mass runs. No edit log or common
+ancestor search is required by the algorithm.
+\end{lemma}
+\begin{proof}
+Each operation contributes at most two cut coordinates; a point assignment
+is a one-key interval. Partition the line at all these cuts. On a cell
+longer than one key, each update either misses the cell or scales it
+entirely. Thus both final cell measures are scalar multiples of the same
+ancestral measure. Singleton cells are trivially proportional. There are
+at most $2b+1$ cells, and adjacent equal ratios can be coalesced.
+
+Consider any internal dyadic interval containing no interior cut. If it
+has positive mass on both sides, all operations affecting it are whole
+scalings; its core remains shared. Otherwise the traversal stops on its
+zero side. A strict descent must therefore lie on the union of paths to
+the cuts. At depth $d$, there are at most $O(\min(2^d,b))$ such nodes.
+Summing to depth $\lceil\log_2 n\rceil$ gives
+$O(1+b\log(1+n/b))$, including the $b\geq n$ regime where the expression
+is $\Theta(n)$. For $b=0$ the shared root stops immediately.
+\end{proof}
+
+For unrelated versions, the actual traversal size $F\leq O(n)$ remains
+a valid parameter. Accidental semantic equality can reduce the number
+of runs but need not make the discovery traversal short. We do not replace
+$F$ by $r$ in the construction bound.
+
+\subsection{Masses and residual draws}
+
+On run $I_t$, write
+\[
+ p_i=a_t h_i,\quad q_i=b_t h_i\quad(i\in I_t),\qquad
+ P_t=\sum_{i\in I_t}p_i,\quad Q_t=\sum_{i\in I_t}q_i.
+\]
+Store $I_t,P_t,Q_t$, and the normalized prefix masses in each root. For a
+source-positive run, the rejection probability is
+\begin{equation}\label{eq:reject}
+ \rho_t=\left[1-\frac{Q_t}{P_t}\right]_+.
+\end{equation}
+It is the same for every source-supported coordinate in that run.
+The target residual mass is $R_t=[Q_t-P_t]_+$. Prefix sums of the $R_t$
+support choosing a positive-residual run in $O(\log(r+1))$ exact
+Bernoulli decisions. Conditional on that run, its residual distribution
+equals $Q$ restricted and renormalized to the run. A weighted descent in
+the retained $Q$ root then selects a key. Since $r\leq n$, the entire
+residual draw takes $O(\log(n+1))$ work. This sampler has no repeated
+coordinate rejection and no $1/\delta$ factor.
+
+Both-zero coordinates never occur in a valid source pool. A newly enabled
+key belongs to a target-only run and can be selected by the residual.
+A removed key belongs to a source-only run and has $\rho_t=1$.
+These conventions avoid division by zero.
+
+\section{The pool representation and refresh algorithm}\label{sec:algorithm}
+
+The new representation stores two immutable roots:
+\begin{enumerate}
+\item An order-statistic AVL tree $T$ containing the pairs $(X_j,j)$,
+ordered lexicographically. Each node caches subtree size and height.
+The unique label breaks ties between repeated sampled keys.
+\item A fixed-coordinate persistent array $A$ indexed by $j$, storing
+$X_j$. A binary segment tree is sufficient.
+\end{enumerate}
+Together they take $O(M)$ nodes for one pool. They support insertion,
+deletion, rank, select, and label assignment in $O(\log(M+1))$ time and
+new nodes. AVL rotations create immutable replacement nodes.
+The representation invariant is
+\begin{equation}\label{eq:invariant}
+ T=\{(A[j],j):0\leq j<M\}.
+\end{equation}
+
+For a coordinate run $[\ell,u)$, all its occurrences form a contiguous
+rank interval $[s,t)$ in $T$:
+\[
+ s=\operatorname{rank}_T((\ell,-1)),\qquad
+ t=\operatorname{rank}_T((u,-1)).
+\]
+Labels are nonnegative, so the sentinel $-1$ has the intended meaning.
+The run can contain many occurrences of one key, but no label repeats.
+
+\subsection{Skipping inside an occurrence interval}
+
+For probability $\rho$ and a remaining length $m$, let
+$\operatorname{Gap}(\rho,m)$ return the first success position in $m$
+independent Bernoulli($\rho$) trials, using positions $1,\ldots,m$.
+It returns $m+1$ if all trials fail. Fresh calls use fresh randomness.
+Repeated gaps generate the same success set as testing all occurrences,
+while making only one call per reported success plus one final call.
+The cases $\rho=0$ and $\rho=1$ are deterministic.
+
+\begin{lstlisting}[caption={Refresh using stable source ranks.}]
+bridge = compare(P, Q)
+if bridge.total_variation == 0: return pool.with_target(Q), []
+oldT = pool.occurrences
+newT, newA = oldT, pool.slots
+changes = []
+for run in bridge.runs:
+    if run.P_mass <= run.Q_mass: continue
+    rho = 1 - run.Q_mass / run.P_mass
+    cursor = rank(oldT, (run.lo, -1))
+    end = rank(oldT, (run.hi, -1))
+    while cursor < end:
+        g = Gap(rho, end - cursor)
+        if g > end - cursor: break
+        cursor += g - 1
+        old_key, slot = select(oldT, cursor)
+        new_key = bridge.sample_target_residual()
+        newT = insert(delete(newT, (old_key, slot)),
+                      (new_key, slot))
+        newA = assign(newA, slot, new_key)
+        changes.append((slot, old_key, new_key))
+        cursor += 1
+return Pool(Q, newT, newA), changes
+\end{lstlisting}
+
+\paragraph{Why the source root is frozen.}
+Every rank and select uses $\code{oldT}$, even while replacements are being
+inserted into $\code{newT}$. Selecting from the evolving tree would shift
+the remaining ranks and could process a new replacement again or miss an
+old occurrence. Using the immutable source root is both simple and
+essential. Runs partition the source-supported coordinates, and increasing
+rank cursors therefore visit each rejected label exactly once.
+
+\begin{lemma}[Index preservation and structural work]\label{lem:structure}
+The algorithm preserves \eqref{eq:invariant} and returns precisely the
+changed-label list. Its work and persistent allocations satisfy
+\eqref{eq:realized} and Theorem~\ref{thm:main}, excluding the internal cost
+of the bounded-geometric generator.
+\end{lemma}
+\begin{proof}
+For a rejected pair $(i,j)$, delete exactly that occurrence, insert
+$(i',j)$, and set $A[j]=i'$. Other labels are unchanged. An initial
+invariant is consequently preserved after every repair. A rejection can
+occur only at $p_i>q_i$; residual sampling returns only keys with
+$q_{i'}>p_{i'}$. These supports are disjoint, so $i'\ne i$. Each repair
+thus contributes one actual change and there are no redundant entries.
+
+There are at most two rank searches per deficient run. Each rejection
+requires one select, two AVL edits, one array edit, one residual draw, and
+one output record. These have the stated logarithmic costs. There are at
+most $K+r$ gap calls. Path copying allocates $O(\log(M+1))$ nodes per
+repair; the source roots are never altered. Pair records use $O(r)$
+space and can be discarded after refresh. The unchanged case returns
+shared roots after certificate construction without inspecting the pool.
+\end{proof}
+
+\section{Probability, optimal retention, and histories}\label{sec:probability}
+
+\begin{lemma}[The thinning law]\label{lem:thinning}
+Conditioned on any supported input pool vector, rejection indicators
+are independent, and label $j$ is rejected with probability
+$[1-q_{X_j}/p_{X_j}]_+$.
+\end{lemma}
+\begin{proof}
+In one run, successive independent geometric gaps describe exactly the
+waiting times between successes in iid Bernoulli($\rho_t$) trials. A
+specified subset $S$ of its $m$ occurrence ranks is therefore selected with
+probability $\rho_t^{|S|}(1-\rho_t)^{m-|S|}$. Independent randomness
+between runs gives the product law over all labels. Reordering labels by
+their fixed input keys has no effect on this conditional product law.
+Equation~\eqref{eq:reject} equals the desired rejection probability.
+\end{proof}
+
+\begin{lemma}[One-coordinate transition]\label{lem:coupling}
+For $X\sim P$, retain $X$ with probability
+$\min(1,q_X/p_X)$, and otherwise draw independently from
+$R(i)=[q_i-p_i]_+/\delta$. The output $Y$ has law $Q$, and
+$\Prob(Y\ne X)=\delta$.
+\end{lemma}
+\begin{proof}
+The retained probability mass at key $i$ is $\min(p_i,q_i)$. Total
+rejected mass is $\sum_i[p_i-q_i]_+=\delta$. Its redistributed mass
+at $i$ is $\delta R(i)=[q_i-p_i]_+$. Their sum is $q_i$.
+Rejected source keys and possible residual target keys have disjoint
+supports, so rejection is equivalent to an actual change. For $\delta=0$,
+retain everything and do not form $R$.
+\end{proof}
+
+\begin{proof}[Proof of the distributional claims in Theorem~\ref{thm:main}]
+Lemma~\ref{lem:thinning} and independently generated residual draws give
+the product of the transitions of Lemma~\ref{lem:coupling}, even though
+the algorithm generates them in key order. One can equivalently assign
+an independent random tape to every label and reveal only the needed
+tapes. Summing this conditional product kernel against the input product
+law gives $Q^{\otimes M}$. The coordinate pairs $(X_j,Y_j)$ are iid
+couplings, so their change indicators are iid Bernoulli($\delta$).
+This proves the binomial statement and expectation.
+
+For any coupling with these labelled marginals,
+$\Prob(X_j=Y_j)\leq\sum_i\min(p_i,q_i)=1-\delta$ for every $j$.
+Linearity of expectation yields
+$\E\sum_j\mathbf1_{X_j\ne Y_j}\geq M\delta$, regardless of
+dependencies between different labels. Our coupling attains equality.
+\end{proof}
+
+For a \emph{realized} input vector, the conditional expected number of
+changes is instead
+\[
+ \E[K\mid X]=\sum_t m_t\rho_t,
+\]
+where $m_t$ is its actual occurrence count in run $t$. Conditional on $X$,
+the count is a sum of independent binomials over runs, or a
+Poisson-binomial variable across slots. It need not be
+$\operatorname{Binomial}(M,\delta)$. The structural bound still holds.
+
+\begin{corollary}[A fixed evolving distribution sequence]\label{cor:history}
+For externally fixed distributions $P_0,\ldots,P_T$, initialize an iid
+pool at $P_0$ and refresh successively. Then each pool has the appropriate
+product law, and
+\[
+ \E\!\left[\sum_{t=1}^{T} K_t\right]
+   =M\sum_{t=1}^{T}\TV(P_{t-1},P_t).
+\]
+This is the smallest possible expected sum of per-step labelled changes
+among processes with the required per-time marginals. The same equality
+holds summed over a fixed, sample-independent tree of refresh edges.
+\end{corollary}
+\begin{proof}
+Induct along each edge using the product-kernel theorem; then use
+linearity of expectation. The one-edge marginal lower bound sums over
+the same edges. Independence between edges is unnecessary.
+\end{proof}
+
+This does not optimize the probability that an entire vector remains
+unchanged: a maximal coupling of $P^{\otimes M}$ and $Q^{\otimes M}$ is
+a different objective. Nor does it minimize the number of distinct labels
+touched over a history. Direct refresh from an old version to a final
+target can make fewer expected changes than replaying every intermediate
+distribution, by the triangle inequality for total variation.
+
+\begin{corollary}[A useful tail bound]
+For a valid iid pool and $0<\eta<1$, with probability at least $1-\eta$,
+\[
+ K\leq M\delta+\sqrt{2M\delta\log(1/\eta)}
+                   +\frac23\log(1/\eta).
+\]
+\end{corollary}
+\begin{proof}
+Apply the exponential-moment bound for a sum of independent Bernoulli
+variables, $\Pr(K-\E K\geq t)\leq
+\exp[-t^2/(2(\E K+t/3))]$, and substitute the displayed deviation.
+This controls changed-slot work, not an asserted worst-case bound on
+the random-bit generator's running time.
+\end{proof}
+
+\section{Exact geometric skipping without floating-point decisions}
+\label{sec:random}
+
+A naive geometric generator tests one coin after another and costs
+$\Theta(m)$ when a long interval contains no rejection. Computing
+$\lfloor\log U/\log(1-\rho)\rfloor$ in floating point is fast but does
+not establish exact probabilities. The supplied implementation uses an
+exact rational specialization of the method of Bringmann and Friedrich
+~\cite{bringmann}. We include the details because an inexact skip primitive
+would invalidate the pool's main statistical claim.
+
+\subsection{An exact power coin}
+
+Suppose $p\in(0,1)$, $s\geq0$ is an integer, and $sp\leq1$. To sample
+$\operatorname{Bernoulli}((1-p)^s)$, expand
+\[
+ (1-p)^s=\sum_{j=0}^{s}(-1)^j t_j,\qquad
+ t_j=\binom{s}{j}p^j,
+ \quad t_{j+1}=t_j\frac{(s-j)p}{j+1}.
+\]
+The terms decrease, and $t_j\leq(sp)^j/j!\leq1/j!$. Odd partial sums
+are lower bounds and even partial sums are upper bounds. Maintain these
+exact rational bounds. Independently reveal one more unbiased bit of a
+uniform $U\in[0,1)$ at each refinement, giving a dyadic interval
+$[u,u+2^{-j})$. Return true when that whole interval is below the lower
+bound, and false when it is above the upper bound. Otherwise refine.
+When the finite series ends, the implementation completes any unresolved
+decision with an exact conditional rational coin. If the revealed uniform
+prefix is $h/2^j$ and the exact threshold is $A/D$, the remaining
+conditional probability is $(2^jA-hD)/D$. A uniform integer below $D$
+decides that coin. For $s=1$ it directly samples a rational Bernoulli coin.
+
+\begin{lemma}[Power coin correctness and expected work]\label{lem:power}
+The procedure is exact, terminates almost surely, and uses an expected
+constant number of exact arithmetic operations and uniform-integer draws,
+uniformly in $s$ and $p$ satisfying $sp\leq1$. Random-bit complexity also
+depends on the representation of $p$.
+\end{lemma}
+\begin{proof}
+Every decision follows from certified enclosures of both $U$ and the
+probability threshold, so it equals the comparison $U<(1-p)^s$.
+After $j$ terms the threshold enclosure has width at most $1/j!$,
+and a dyadic uniform interval can intersect it only when $U$ lies in an
+interval of length at most $1/j!+2^{1-j}$. Hence the probability of
+requiring the next series refinement is at most $1/j!+2^{1-j}$.
+Its sum over $j$ is finite. Each refinement performs a bounded number of
+exact operations. At most one additional exact rational coin is needed;
+integer rejection generates it in an expected constant number of draws.
+This proves the arithmetic claim and almost-sure termination. It does
+not assert constant bit consumption for a large-denominator rational coin.
+\end{proof}
+
+\subsection{Blocks and a bounded waiting time}
+
+Let $L$ be the largest power of two not exceeding $1/p$.
+Then $1/2<pL\leq1$ (the case $p=1$ is handled directly).
+Process a block of length $s=\min(L,m)$:
+\begin{enumerate}
+\item Use the power coin to decide whether all $s$ trials fail, with
+probability $(1-p)^s$. If so, consume the block and either continue or
+return the no-success sentinel.
+\item Otherwise, draw $J$ uniformly in $\{0,\ldots,s-1\}$ and accept
+it with probability $(1-p)^J$, using another power coin. Repeat this
+proposal until acceptance, then return its position $J+1$ in the block.
+\end{enumerate}
+
+\begin{lemma}[Bounded geometric generator]\label{lem:gap}
+The block procedure returns the first success in $m$ independent
+Bernoulli($p$) trials, or $m+1$ for no success. Its expected number of
+exact rational operations and uniform-integer draws is $O(1)$, uniformly
+in $m$ and $p$. It does not eagerly form $(1-p)^m$ or scan all $m$ trials.
+\end{lemma}
+\begin{proof}
+A block is skipped with exactly its all-failure probability. Conditional
+on a success in a block, rejection sampling makes
+\[
+ \Prob(J=j\mid\text{block has success})
+ =\frac{(1-p)^j}{\sum_{h=0}^{s-1}(1-p)^h}
+ =\frac{p(1-p)^j}{1-(1-p)^s},
+\]
+which is precisely the conditional first-success distribution.
+Independent consecutive blocks therefore give the claimed law.
+
+A full block is skipped with probability
+$(1-p)^L\leq e^{-pL}<e^{-1/2}$, so only a constant expected number of
+full blocks is examined; there is at most one partial final block.
+The acceptance probability of a position proposal is at least
+$(1-p)^{s-1}\geq(1-1/s)^{s-1}\geq e^{-1}$ for $s\geq2$;
+for $s=1$ it is one. Thus a constant expected number of proposals suffices.
+All power-coin exponents satisfy $sp\leq1$ or $Jp\leq1$.
+Lemma~\ref{lem:power} gives the work bound, using conditional expected
+cost to sum over the random number of calls.
+\end{proof}
+
+\paragraph{Bit cost and what the bound does not say.}
+If $p$ has numerator and denominator of at most $B$ bits, the $j$th
+power-coin term uses integers with
+$O(j(B+\log(m+1)+\log(j+1)))$ bits. The exponentially decreasing
+refinement tail makes the expected cost polynomial in
+$B+\log(m+1)$ under standard integer arithmetic. The conditional fallback
+can use a denominator with $sB$ bits after $s$ terms, but is reached with
+exponentially small probability in $s$. The power coin uses $O(B+1)$
+expected bits, and uniform position proposals add $O(\log(m+1))$.
+In particular, the algorithm has
+no mandatory linear dependence on $m$ or on $1/p$ in the small-drift
+regime. This is not a constant bit-time claim for arbitrary rationals.
+Repeated weight scalings may grow $B$ substantially. Rare executions may
+use $O(mB)$ temporary bits; this is not persistent pool allocation.
+
+The word-RAM theorem of Bringmann and Friedrich gives the exact expected cost
+\[
+ O\bigl(1+\log(\min(1/p,m+1))/w\bigr)
+\]
+for bounded-geometric generation under its
+probability-access assumptions~\cite[Theorem 5]{bringmann}. With rational
+parameters in $O(1)$ words and $w=\Omega(\log(n+M))$, this is $O(1)$.
+Its worst-case temporary space guarantee is separate from the persistent
+node bound. The delivered Python implementation uses exact fractions and
+the explicit series specialization, not the complete optimized word-RAM
+implementation. An independent, slower dyadic-interval inversion sampler
+is included for cross-checking and experimentation.
+
+\section{Useful consequences and workloads}\label{sec:applications}
+
+\subsection{One interval reweighting}
+
+Let a key interval have probability mass $s$ under $P$, and multiply its
+unnormalized weights by $c\geq0$, retaining a positive total. Direct
+calculation gives
+\begin{equation}\label{eq:scale-tv}
+ \delta=\frac{s(1-s)|c-1|}{1-s+cs}.
+\end{equation}
+Inside the interval $q_i/p_i=c/(1-s+cs)$, and outside it the ratio is
+$1/(1-s+cs)$. Hence there are at most three positional runs, irrespective
+of how many weights changed. For $c\geq1$, rejections occur outside the
+upweighted interval, not inside it. Normalization is essential: inspecting
+only the raw edited coordinates would miss the samples that should move.
+
+For $c=1+\varepsilon$, $\varepsilon\geq0$, equation~\eqref{eq:scale-tv}
+gives $\delta\leq\varepsilon/4$. Refresh costs
+\[
+ O\bigl(\log(n+1)+\log(M+1)
+       +M\varepsilon(\log(n+1)+\log(M+1))\bigr)
+\]
+in expectation. Globally scaling all weights by the same positive factor
+has $\delta=0$ and preserves every pool entry and both pool roots.
+
+\subsection{Cached computations and paired estimates}
+
+Suppose each slot caches a deterministic expensive function $f(X_j)$.
+The change list tells the consumer exactly which caches need replacement.
+A sum can be repaired by adding
+$f(Y_j)-f(X_j)$ for the reported labels. If evaluation costs $C_f$, the
+extra expected evaluation work is $O(M\delta C_f)$ rather than
+$O(MC_f)$, assuming unchanged keys retain the same payload meaning.
+Changing the payload associated with a key is a separate invalidation
+problem not solved by probability refresh.
+
+For a real-valued $f$ whose range has width $R$, the paired estimator
+\[
+ D_M=\frac1M\sum_j\bigl(f(Y_j)-f(X_j)\bigr)
+\]
+is unbiased for $\E_Q f-\E_P f$ and satisfies
+\begin{equation}\label{eq:variance}
+ \operatorname{Var}(D_M)\leq R^2\delta/M.
+\end{equation}
+Indeed a per-slot difference is zero on retention and has magnitude at
+most $R$ on a change; different coordinate pairs are independent.
+This is a basic consequence of the coupling, included to explain why
+preserving choices is useful beyond saving writes. It is not a variance
+optimality claim.
+
+\subsection{Where the interface fits}
+
+Promising settings include materialized weighted query samples, reusable
+Monte Carlo scenarios, randomized testing pools, and weighted assignment
+or routing simulations with externally specified reweightings. Ordered
+namespaces make interval scaling natural; keys may also be preordered by
+a category or an Euler tour of a fixed hierarchy. A fixed subtree then
+corresponds to one interval. Several disjoint groups can be expressed by
+several interval updates, with their actual certificate size charged.
+
+The construction does not automatically provide weighted sampling without
+replacement, continuous distributions, arbitrary coordinate insertions,
+independent sibling versions, or iid guarantees for sample-dependent
+adaptive updates. Arbitrary unrelated distributions can require $F=\Theta(n)$,
+and a large total-variation distance forces $\Theta(M)$ expected changes.
+Its advantage is largest when the distribution transition has a short
+certificate and the total drift is small.
+
+\section{Implementation and reproducible verification}\label{sec:experiments}
+
+The executable package uses Python's standard library, immutable dataclasses,
+and exact \code{fractions.Fraction} arithmetic. The probability backend
+\code{ratio\_bridge.py} is vendored unchanged from the pinned ProveIt ZIP,
+with its license, source path, and checksum recorded. The new pool index,
+repair algorithm, geometric samplers, and verification drivers are separate
+files. No production-readiness or machine-checked proof claim is made.
+
+\input{validation.tex}
+
+\section{Further research questions}
+
+\begin{enumerate}
+\item \textbf{Batch tree repair.} Can multi-selection and join-based bulk
+updates replace $K\log(M+1)$ by
+$K\log(1+M/K)$ while preserving an explicit ID change list and the full
+persistence guarantee? Sorting rejected labels and regrouping residual
+keys must be included in the bound.
+\item \textbf{Nonconstant likelihood regions.} Range addition creates
+coordinate-dependent ratios. Can a richer local certificate support
+query-time thinning without installing a probability on every occurrence?
+The parameterized subset-sampling literature is a natural starting point.
+\item \textbf{Adaptive statistical protocols.} Which useful application
+filtrations preserve the conditional product-law hypothesis? Separate
+pilot pools provide one solution; dependent particle systems require a
+different invariant.
+\item \textbf{Growing labelled pools.} Extend the interface with persistent
+append and retirement of labels, using a balanced label map rather than
+a fixed array, and determine the best combined resize/refresh bound.
+\item \textbf{Memory and bit growth.} Engineer compaction, shared-root
+reclamation, and normalized rational tags. Quantify the tradeoff between
+exact arithmetic and explicitly controlled approximate sampling.
+\item \textbf{Empirical workloads and historical novelty.} Compare against
+specialized reservoir-maintenance systems and parameterized subset indexes
+on realistic traces. A broader literature review could identify equivalent
+constructions or sharper bounds than those located here.
+\end{enumerate}
+
+\begin{thebibliography}{20}
+\bibitem{durable}
+V. Reshetnikov and contributors.
+\emph{Durable7: persistent collections in nine languages}.
+Commit\\\code{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}.
+\href{https://github.com/VladimirReshetnikov/Durable7/tree/6ca5902dba08d1b8eab5892274f8fcdf875ca73c}{Repository};
+data-structure catalog and field guide, accessed December 3, 2026.
+
+\bibitem{design}
+ProveIt contributors.
+\emph{Data structure designs}.
+Commit\\\code{0798ded600282085b8aa3df6e00bdca9f4d20da2}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/0798ded600282085b8aa3df6e00bdca9f4d20da2/docs/design}{Pinned design collection},
+accessed December 3, 2026.
+
+\bibitem{ratio}
+ProveIt contributors.
+\emph{RatioBridge: Edit-Sensitive Comparison and Maximal Coupling of
+Persistent Discrete Distributions}. Research draft, December 3, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/0798ded600282085b8aa3df6e00bdca9f4d20da2/docs/design/RatioBridge_2026-12-03.zip}{Pinned research package}.
+Sections 5 and 10, especially the proposed bulk sample-pool refresh.
+
+\bibitem{scale}
+ProveIt contributors.
+\emph{ScaleSampleTree: persistent key-ordered weighted sampling}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/0798ded600282085b8aa3df6e00bdca9f4d20da2/docs/design/persistent-collections/scale_sample_tree/paper/scale_sample_tree_paper.tex}{Pinned LaTeX source}.
+
+\bibitem{jacob}
+P. E. Jacob, J. O'Leary, and Y. F. Atchad\'e.
+\emph{Unbiased Markov chain Monte Carlo with couplings}.
+Journal of the Royal Statistical Society, Series B, 82(3):543--600, 2020.
+\href{https://arxiv.org/abs/1708.03625}{arXiv:1708.03625}; Algorithm 2.
+
+\bibitem{particle}
+P. E. Jacob, F. Lindsten, and T. B. Sch\"on.
+\emph{Coupling of Particle Filters}.
+\href{https://arxiv.org/html/1606.01156v2}{arXiv:1606.01156v2}, 2016.
+Section 2.4 and Appendix A.
+
+\bibitem{meligrana}
+A. Meligrana and A. Fazzone.
+\emph{Weighted Reservoir Sampling With Replacement from Data Streams}.
+\href{https://arxiv.org/html/2403.20256v7}{arXiv:2403.20256v7},
+March 16, 2026.
+
+\bibitem{gemulla}
+R. Gemulla, W. Lehner, and P. J. Haas.
+\emph{A Dip in the Reservoir: Maintaining Sample Synopses of Evolving Datasets}.
+VLDB 2006, pp. 595--606.
+\href{https://www.vldb.org/conf/2006/p595-gemulla.pdf}{Proceedings PDF}.
+
+\bibitem{keret}
+N. Keret and M. Gorfine.
+\emph{Analyzing Big EHR Data---Optimal Cox Regression Subsampling
+Procedure with Rare Events}.
+Journal of the American Statistical Association, 118(544):2262--2275, 2023.
+\href{https://doi.org/10.1080/01621459.2023.2209349}{doi:10.1080/01621459.2023.2209349};
+Algorithm 1, batch weighted reservoir sampling with replacement.
+
+\bibitem{huang}
+J. Huang and S. Wang.
+\emph{Subset Sampling and Its Extensions}.
+\href{https://arxiv.org/abs/2307.11585}{arXiv:2307.11585}, 2023.
+
+\bibitem{gan}
+J. Gan, S. W. Umboh, H. Wang, A. Wirth, and Z. Zhang.
+\emph{Optimal Dynamic Parameterized Subset Sampling}.
+Proceedings of the ACM on Management of Data, 2(5), article 209, 2024;
+PODS research presentation 2025.
+\href{https://doi.org/10.1145/3695827}{doi:10.1145/3695827};
+\href{https://arxiv.org/abs/2409.18036}{arXiv:2409.18036}.
+
+\bibitem{bringmann}
+K. Bringmann and T. Friedrich.
+\emph{Exact and Efficient Generation of Geometric Random Variates and
+Random Graphs}.
+ICALP 2013, LNCS 7965, pp. 267--278.
+\href{https://doi.org/10.1007/978-3-642-39206-1_23}{doi:10.1007/978-3-642-39206-1\_23};
+\href{https://hpi.de/friedrich/docs/publications/2013/ICALP_a.pdf}{Author PDF}.
+\end{thebibliography}
+
+\end{document}
