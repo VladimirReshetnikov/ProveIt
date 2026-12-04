@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinSelectedSplit
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalSelectedDiskScorerCap
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorDerivativeCap
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorDeficitDerivative
 
 /-! The actual source score and center margin on each signed bin pay the
 original marked affine logarithm boundary product. -/
@@ -12,9 +14,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftBinAffineCap
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianRationalHorner (canonical evaluate qzero)
-open GaussianRationalMetric (bounded qnormSq)
+open GaussianRationalMetric (bounded qnormSq qnegative)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalLowerBounds (lower)
 open GaussianEuclideanDistanceName (fraction)
@@ -24,13 +26,18 @@ open QuadraticTaylorSplit (horizon splitStage)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open CountedDiskPrincipalSplitCenter (report_split_success)
 open CountedDiskAffineLogFold (product subst_product)
-open RetainedHorizontalWideChart (binCenter)
+open RetainedHorizontalWideChart (binCenter subst_binCenter)
 open RetainedHorizontalChartProduct (binSplitChart)
-open RetainedHorizontalSelectedDiskSourceCap (chargeExponent affine_bound_of_normalized_values)
+open RetainedHorizontalSelectedDiskSourceCap (chargeExponent subst_chargeExponent affine_bound_of_normalized_values)
 open RetainedHorizontalSelectedDiskScorerCap
-  (scorerCap principal_budget_exact nonprincipal_budget_exact wide_query_unit principalRoots nonprincipalRoots)
+  (scorerCap principal_budget_exact nonprincipal_budget_exact wide_query_unit principalRoots nonprincipalRoots
+    subst_scorerCap subst_principalRoots subst_nonprincipalRoots)
 open RetainedCenteredRadiusMark (translatedRoots translated_length)
-open RetainedLeftBinLogSlopes (slopesAt)
+open RetainedLeftBinLogSlopes
+  (slopesAt commonDenominatorAt common_denominator_at_two slopes_at_bounded subst_slopesAt)
+open CountedDiskMercatorDerivativeCap (affineCircleCap derivative_cap)
+open CountedDiskMercatorDeficit (deficit degree)
+open RetainedHorizontalLogDerivativePolynomial (derivative)
 open RetainedLeftBinSelectedSplit (binWideQuery binLeading bin_selected_value bin_selected_center)
 open GaussianTaylorSplitCore (status returned_status returnedRoots)
 
@@ -109,5 +116,66 @@ theorem nonprincipal_affine_bound_at (q ordinal J j k ξ : PTm n) (top : Bool)
     (RetainedNonprincipalCircleCap.bin_scorer_cap_at q ordinal J j k w top hj hq ho hk hw)
   exact affine_bound_at S B T J j M ξ top hs (RetainedHorizontalNonprincipalCenter.bin_center_lower q ordinal J j k top hj hq ho hk)
     hξ (bound_congr (.eqRefl _) (nonprincipal_budget_exact q j hq) (.eqRefl _) proof)
+
+theorem principal_affine_circle_cap (q J j L : PTm n) (top : Bool)
+    (hj : Γ ⊢[PRAAx] le j J) (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L) :
+    let R := principalRoots q J L
+    Γ ⊢[PRAAx] affineCircleCap (slopesAt (binCenter J j top) R) (length R)
+      (chargeExponent (scorerCap q j)) := by
+  refine .allI (.impI ?_)
+  let s (x : PTm n) := Syn.shift x
+  let ξ : PTm (n+1) := var 0
+  let Δ := (canonical ξ ⋏ qnormSq ξ ≐ fraction one one) :: Γ.map Fm.shift
+  have hh : Δ ⊢[PRAAx] le (s j) (s J) := by simpa [Δ,s,Fm.shift,Syn.shift] using hj.shift.wk
+  have qq : Δ ⊢[PRAAx] le one (s q) := by simpa [Δ,s,Fm.shift,Syn.shift] using hq.shift.wk
+  have ll : Δ ⊢[PRAAx] le (num 8) (s L) := by simpa [Δ,s,Fm.shift,Syn.shift] using hL.shift.wk
+  simpa only [Δ,s,ξ,Syn.shift,subst_principalRoots,subst_scorerCap,subst_chargeExponent,
+    subst_slopesAt,subst_length,subst_binCenter] using
+    principal_affine_bound_at (s q) (s J) (s j) (s L) ξ top hh qq ll
+      (Prf.hyp0 : Δ ⊢[PRAAx] canonical ξ ⋏ qnormSq ξ ≐ fraction one one)
+
+theorem nonprincipal_affine_circle_cap (q ordinal J j k : PTm n) (top : Bool)
+    (hj : Γ ⊢[PRAAx] le j J) (hq : Γ ⊢[PRAAx] le one q)
+    (ho : Γ ⊢[PRAAx] lt ordinal (count q)) (hk : Γ ⊢[PRAAx] le (num 550) k) :
+    let R := nonprincipalRoots q ordinal J k
+    Γ ⊢[PRAAx] affineCircleCap (slopesAt (binCenter J j top) R) (length R)
+      (chargeExponent (scorerCap q j)) := by
+  refine .allI (.impI ?_)
+  let s (x : PTm n) := Syn.shift x
+  let ξ : PTm (n+1) := var 0
+  let Δ := (canonical ξ ⋏ qnormSq ξ ≐ fraction one one) :: Γ.map Fm.shift
+  have hh : Δ ⊢[PRAAx] le (s j) (s J) := by simpa [Δ,s,Fm.shift,Syn.shift] using hj.shift.wk
+  have qq : Δ ⊢[PRAAx] le one (s q) := by simpa [Δ,s,Fm.shift,Syn.shift] using hq.shift.wk
+  have oo : Δ ⊢[PRAAx] lt (s ordinal) (count (s q)) := by simpa [Δ,s,Fm.shift,Syn.shift] using ho.shift.wk
+  have kk : Δ ⊢[PRAAx] le (num 550) (s k) := by simpa [Δ,s,Fm.shift,Syn.shift] using hk.shift.wk
+  simpa only [Δ,s,ξ,Syn.shift,subst_nonprincipalRoots,subst_scorerCap,subst_chargeExponent,
+    subst_slopesAt,subst_length,subst_binCenter] using
+    nonprincipal_affine_bound_at (s q) (s ordinal) (s J) (s j) (s k) ξ top hh qq oo kk
+      (Prf.hyp0 : Δ ⊢[PRAAx] canonical ξ ⋏ qnormSq ξ ≐ fraction one one)
+
+theorem bin_derivative_cap (c R B z : PTm n)
+    (hcap : Γ ⊢[PRAAx] affineCircleCap (slopesAt c R) (length R) B)
+    (hz : Γ ⊢[PRAAx] bounded z (num 19) (num 20)) :
+    let A := slopesAt c R
+    let D := commonDenominatorAt c R
+    Γ ⊢[PRAAx] bounded (derivative (deficit A (length R) D B) (degree (length R) D B) z)
+      (one+num 800*succ (succ B)) one :=
+  derivative_cap _ _ _ _ _ zero (common_denominator_at_two c R) (slopes_at_bounded c R) hcap hz
+
+/-- The signed exact affine derivative pays one more unit for the
+truncation of the computed deficit. -/
+theorem bin_log_derivative_bound (c R B z : PTm n)
+    (hcap : Γ ⊢[PRAAx] affineCircleCap (slopesAt c R) (length R) B)
+    (hz : Γ ⊢[PRAAx] bounded z (num 19) (num 20)) :
+    Γ ⊢[PRAAx] bounded
+      (qnegative (CountedDiskMercatorDerivativeTail.exactSum (slopesAt c R) (length R) z))
+      (two+num 800*succ (succ B)) one := by
+  have hD := le_trans Common.one_le_two (common_denominator_at_two (Γ := Γ) c R)
+  have tail := CountedDiskMercatorDeficitDerivative.paid_signed_deficit_tail _ _ _ B z
+    hD (slopes_at_bounded c R) hz
+  have back := GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ (le_refl one) tail
+  exact bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (GaussianRationalDistanceOrder.norm_from_distance_same (le_refl one) back
+      (bin_derivative_cap c R B z hcap hz))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftBinAffineCap

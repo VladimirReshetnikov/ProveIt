@@ -12,9 +12,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorDerivative
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianRationalHorner (qzero qadd qmul qmul_canonical)
-open GaussianRationalPolynomialBuffers (added zeros subst_added subst_zeros added_lookup zeros_lookup)
+open GaussianRationalPolynomialBuffers (added zeros subst_added subst_zeros added_lookup zeros_lookup pad_leading)
 open GaussianRationalMonicReconstruction (monus_le_left)
+open GaussianRationalMonicReduction (constant subst_constant)
+open GaussianRationalCoefficientScaling (scaled scaled_lookup subst_scaled)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right qzero_add)
 open GaussianRationalReciprocal (power powerF power_succ)
 open GaussianRationalMetric (qnegative subst_qnegative)
@@ -127,7 +130,7 @@ private theorem derivative_zero_table (d ξ : PTm n) :
       PTm.subst_succ, GaussianRationalHorner.subst_qzero] using term
   exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ hz).eqTrans (GaussianRationalPolynomialProduct.constant_zero_sum _ _)
 
-private theorem derivative_add (P Q d ξ : PTm n) :
+theorem derivative_add (P Q d ξ : PTm n) :
     Γ ⊢[PRAAx] derivative (added P Q (succ d)) d ξ ≐ qadd (derivative P d ξ) (derivative Q d ξ) := by
   let C := added P Q (succ d)
   let t := pairAddBody derivativeBody derivativeBody
@@ -160,6 +163,64 @@ private theorem derivative_add (P Q d ξ : PTm n) :
       subst_added, PTm.subst_succ] using left.eqTrans right.eqSymm
   exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ row).eqTrans
     (pair_sum_add derivativeBody derivativeBody (succ d) X Y)
+
+/-- The descending table of a scalar constant has zero derivative. -/
+theorem derivative_constant (c d ξ : PTm n) :
+    Γ ⊢[PRAAx] derivative (constant c (succ d)) d ξ ≐ qzero := by
+  let C := constant c (succ d)
+  let t := shiftBody derivativeBody
+  have hz : Γ ⊢[PRAAx] termsEqual t qzero d (derivativeData C d ξ) zero := by
+    refine .allI (.impI ?_)
+    let i : PTm (n+1) := var 0
+    let D := Syn.shift d
+    let A := Syn.shift c
+    let Z := Syn.shift ξ
+    let Δ := lt i (Syn.shift d) :: Γ.map Fm.shift
+    have hi : Δ ⊢[PRAAx] lt (monus D (succ i)) (pred (succ D)) :=
+      lt_congr (.eqRefl _) (pred_succ D).eqSymm (Common.monus_succ_lt D i Prf.hyp0)
+    have ck : Δ ⊢[PRAAx] coefficient (constant A (succ D)) D (succ i) ≐ qzero :=
+      pad_leading _ _ _ hi
+    have term := (derivative_at (Γ := Δ) (constant A (succ D)) D Z (succ i)).eqTrans
+      ((qmul_congr ck (.eqRefl _)).eqTrans (qmul_zero_left _))
+    rw [← inst2_shiftBody] at term
+    simpa only [i, D, A, Z, Δ, C, t, Syn.shift, subst_derivativeData, subst_constant, PTm.subst_succ,
+      inst2, GaussianRationalHorner.subst_qzero] using term
+  have positive := (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ hz).eqTrans
+    (GaussianRationalPolynomialProduct.constant_zero_sum _ _)
+  exact (GaussianRationalFiniteSum.sum_shift_first derivativeBody d (derivativeData C d ξ)).eqTrans
+    ((GaussianRationalSyntheticDivision.qadd_congr
+      ((derivative_at C d ξ zero).eqTrans (constant_term C d ξ)) positive).eqTrans
+      (qzero_add qzero GaussianRationalSyntheticDivision.qzero_canonical))
+
+/-- Multiplying every stored coefficient by a scalar multiplies the
+same derivative sum by that scalar. -/
+theorem derivative_scaled (P s d ξ : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d) :
+    Γ ⊢[PRAAx] derivative (scaled P s) d ξ ≐ qmul s (derivative P d ξ) := by
+  let C := scaled P s
+  let t := multiplyBody derivativeBody
+  let X := derivativeData P d ξ
+  have rows : Γ ⊢[PRAAx] termsEqual derivativeBody t (succ d) (derivativeData C d ξ) (pairT s X) := by
+    refine .allI (.impI ?_)
+    let j : PTm (n+1) := var 0
+    let A := Syn.shift P
+    let a := Syn.shift s
+    let D := Syn.shift d
+    let z := Syn.shift ξ
+    let Δ := lt j (succ D) :: Γ.map Fm.shift
+    have len : Δ ⊢[PRAAx] length A ≐ succ D := by
+      simpa only [A, D, Fm.shift, Syn.shift, Fm.subst_eq, subst_length, PTm.subst_succ] using hP.shift.wk
+    have valid : Δ ⊢[PRAAx] lt (monus D j) (length A) :=
+      lt_congr (.eqRefl _) len.eqSymm ((succ_monus_succ _ _).eqTrans (monus_le_left _ _))
+    have lookup : Δ ⊢[PRAAx] coefficient (scaled A a) D j ≐ qmul a (coefficient A D j) :=
+      scaled_lookup _ _ _ valid
+    have left := (derivative_at (Γ := Δ) (scaled A a) D z j).eqTrans
+      ((qmul_congr lookup (.eqRefl _)).eqTrans (qmul_associative _ _ _))
+    have right := (GaussianRationalFiniteSum.multiply_body_at (Γ := Δ) derivativeBody a j (derivativeData A D z)).eqTrans
+      (qmul_congr (.eqRefl _) (derivative_at A D z j))
+    simpa only [C, t, X, j, A, a, D, z, Δ, Syn.shift, subst_derivativeData, subst_pairT, subst_scaled, PTm.subst_succ]
+      using left.eqTrans right.eqSymm
+  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ rows).eqTrans
+    (GaussianRationalFiniteSum.sum_multiply derivativeBody s (succ d) X)
 
 def factorTerm (slope d ξ : PTm n) : PTm n := qmul slope (powerSum (qnegative (qmul slope ξ)) d)
 ipra_subst factorTerm [GaussianRationalOrbitMoments.subst_powerSum]

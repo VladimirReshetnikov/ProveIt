@@ -125,19 +125,15 @@ theorem shared_orbit_center_error (C J D k : PTm n)
     (le_congr (.eqRefl _) (one_mul _).eqSymm (le_trans (mul_le_mul_right (unit k) order) hC'))
     (center_error a T C J hC hj hA)
 
-/-- The matching mean of the actual finite deficit costs at most
-one beyond its center cap. This is the scalar real coordinate of the
+/-- The matching mean of a finite polynomial costs at most
+one beyond the cap at its center. This is the scalar real coordinate of the
 unweighted mean on the exact derivative orbit. -/
-theorem shared_orbit_charge_bound (J R B D k : PTm n) (top : Bool)
-    (hd : Γ ⊢[PRAAx] le (degree J R B top) (succ D)) :
-    let d := degree J R B top
-    let C := deficit J R B top
+theorem shared_orbit_charge_bound_of_center (C d B D k : PTm n)
+    (hC : Γ ⊢[PRAAx] length C ≐ succ d) (hd : Γ ⊢[PRAAx] le d (succ D))
+    (cap : Γ ⊢[PRAAx] rationalLE (fstT (evaluate C qzero)) (fraction (succ B) one)) :
     let a := level D d
     let T := precision D d (coefficientCap C d) k
     Γ ⊢[PRAAx] rationalLE (fstT (orbitMean a T C)) (fraction (succ (succ B)) one) := by
-  let d := degree J R B top
-  let C := deficit J R B top
-  let A := charge J R B top
   let a := level D d
   let T := precision D d (coefficientCap C d) k
   let x := orbitMean a T C
@@ -146,16 +142,11 @@ theorem shared_orbit_charge_bound (J R B D k : PTm n) (top : Bool)
   let b := fraction (succ B) one
   let y := fraction one U
   have hU : Γ ⊢[PRAAx] le one U := unit_positive k
-  have err := shared_orbit_center_error C d D k (deficit_length J R B top) hd
+  have err := shared_orbit_center_error C d D k hC hd
   have scalar := GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance x c one U hU
     (distance_symmetric c x one U hU err)
   have upper := RationalConvexEndpointBudget.order_of_upper _ _ _ _ hU
     (RationalValueBounds.upper_of_radius _ _ _ _ scalar)
-  have read : Γ ⊢[PRAAx] fstT c ≐ RationalArithmetic.recode A :=
-    (congrFst (deficit_center J R B top)).eqTrans (fst_pair _ _)
-  have cap : Γ ⊢[PRAAx] rationalLE (fstT c) b :=
-    rationalLE_congr read.eqSymm (.eqRefl _)
-      (transitive (RationalArgmin.eq_le (RationalArithmetic.recode_equal A)) (charge_upper J R B top))
   have errCap : Γ ⊢[PRAAx] rationalLE y (fraction one one) :=
     fraction_order _ _ _ _ hU (le_refl one) (le_congr (one_mul one).eqSymm (one_mul U).eqSymm hU)
   have sum := GaussianRationalSyntheticBounds.add_monotone _ _ _ _ cap errCap
@@ -164,17 +155,34 @@ theorem shared_orbit_charge_bound (J R B D k : PTm n) (top : Bool)
       (RationalNonnegativePowers.fraction_congr (succ_eq_add_one (succ B)).eqSymm (.eqRefl one))
   exact transitive upper (rationalLE_congr (.eqRefl _) endValue sum)
 
-/-- At the very orbit used by the paid exact derivative kernel, the
-real mean of the actual deficit is bounded by (B+2). -/
-theorem paid_orbit_charge_bound (J R B k : PTm n) (top : Bool) :
+theorem center_charge_cap (J R B : PTm n) (top : Bool) :
+    Γ ⊢[PRAAx] rationalLE (fstT (evaluate (deficit J R B top) qzero)) (fraction (succ B) one) := by
+  have read : Γ ⊢[PRAAx] fstT (evaluate (deficit J R B top) qzero) ≐
+      RationalArithmetic.recode (charge J R B top) :=
+    (congrFst (deficit_center J R B top)).eqTrans (fst_pair _ _)
+  exact rationalLE_congr read.eqSymm (.eqRefl _)
+    (transitive (RationalArgmin.eq_le (RationalArithmetic.recode_equal (charge J R B top)))
+      (charge_upper J R B top))
+
+theorem shared_orbit_charge_bound (J R B D k : PTm n) (top : Bool)
+    (hd : Γ ⊢[PRAAx] le (degree J R B top) (succ D)) :
     let d := degree J R B top
     let C := deficit J R B top
+    let a := level D d
+    let T := precision D d (coefficientCap C d) k
+    Γ ⊢[PRAAx] rationalLE (fstT (orbitMean a T C)) (fraction (succ (succ B)) one) := by
+  exact shared_orbit_charge_bound_of_center _ _ B D k (deficit_length J R B top) hd
+    (center_charge_cap J R B top)
+
+/-- At the very orbit used by the paid exact derivative kernel, the
+real mean of the finite polynomial is bounded by (B+2). -/
+theorem paid_orbit_charge_bound_of_center (C d B k : PTm n)
+    (hC : Γ ⊢[PRAAx] length C ≐ succ d)
+    (cap : Γ ⊢[PRAAx] rationalLE (fstT (evaluate C qzero)) (fraction (succ B) one)) :
     let D := kernelDegree C d k
     let a := level D d
     let T := precision D d (coefficientCap C d) (reserve d (succ k))
     Γ ⊢[PRAAx] rationalLE (fstT (orbitMean a T C)) (fraction (succ (succ B)) one) := by
-  let d := degree J R B top
-  let C := deficit J R B top
   let D := kernelDegree C d k
   let p := kernelPrecision C d k
   let B' := RetainedHorizontalLogDerivativeReproduction.boundaryCap C d
@@ -185,6 +193,16 @@ theorem paid_orbit_charge_bound (J R B k : PTm n) (top : Bool) :
     (le_trans (le_add_left d (succ k+binaryLength B'))
       (le_trans (le_add_right p (num 12))
         (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (p+num 12) (Common.one_le_succ (num 13))))))
-  exact shared_orbit_charge_bound J R B D (reserve d (succ k)) top hd
+  exact shared_orbit_charge_bound_of_center C d B D (reserve d (succ k)) hC hd cap
+
+theorem paid_orbit_charge_bound (J R B k : PTm n) (top : Bool) :
+    let d := degree J R B top
+    let C := deficit J R B top
+    let D := kernelDegree C d k
+    let a := level D d
+    let T := precision D d (coefficientCap C d) (reserve d (succ k))
+    Γ ⊢[PRAAx] rationalLE (fstT (orbitMean a T C)) (fraction (succ (succ B)) one) := by
+  exact paid_orbit_charge_bound_of_center _ _ B k (deficit_length J R B top)
+    (center_charge_cap J R B top)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalSelectedDiskLogMean

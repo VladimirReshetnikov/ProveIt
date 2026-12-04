@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalSelectedDis
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr length)
 open GaussianRationalHorner (canonical evaluate qmul subst_canonical subst_evaluate subst_qmul)
 open GaussianRationalMetric (bounded distanceBounded qnormSq subst_qnormSq)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -23,7 +23,7 @@ open GaussianBalancedRadiusSyntax (unit unit_positive)
 open GaussianRationalDyadicOrbit (rotation rotation_unit)
 open GaussianEuclideanDistanceName (fraction fraction_represents subst_fraction)
 open GaussianPositiveRadiusFiniteSum (boundBy enlarge_radius)
-open GaussianPositiveRealArithmetic (sign sign_congr)
+open GaussianPositiveRealArithmetic (sign sign_congr subst_sign)
 open RationalGaussianEmbedding (embed subst_embed)
 open RationalGaussianRealPart (realBody embedBody real_sum embed_sum real_product)
 open RationalArgmin (rationalLE rationalLE_congr denominator_positive)
@@ -33,7 +33,7 @@ open CountedDiskRationalOrbitRows (orbit_entry_unit)
 open CountedDiskBlaschkeCircularMean (evaluationBody evaluation_at)
 open RetainedHorizontalSelectedDiskLogTable (affineProduct)
 open RetainedHorizontalSelectedDiskLogDeficit (deficit degree deficit_length deficit_nonnegative)
-open RetainedHorizontalSelectedDiskLogMean (paid_orbit_charge_bound)
+open RetainedHorizontalSelectedDiskLogMean (center_charge_cap paid_orbit_charge_bound_of_center)
 open RetainedHorizontalLogDerivativeReproduction (kernelDegree paidMeanExact paid_exact_mean)
 open RetainedHorizontalLogDerivativeMonomial (level precision)
 open RetainedHorizontalLogDerivativePolynomial (coefficientCap reserve derivative)
@@ -190,39 +190,57 @@ private theorem subst_deficit {m : ℕ} (σ : Fin n → PTm m) (J R B : PTm n) (
     Syn.subst σ (deficit J R B top) = deficit (Syn.subst σ J) (Syn.subst σ R) (Syn.subst σ B) top := by
   simp [deficit]
 
-private theorem nonnegative_boundary_table (a T J R B : PTm n) (top : Bool)
-    (h : Γ ⊢[PRAAx] affineBoundaryCap J R B top) :
-    let C := deficit J R B top
+def boundaryNonnegative (C : PTm n) : Fm PTm n := .all
+  ((canonical (var 0) ⋏ qnormSq (var 0) ≐ fraction one one) ⟶
+    sign (fstT (evaluate (Syn.shift C) (var 0))))
+
+ipra_subst boundaryNonnegative [subst_sign, Syn.subst_shift, Syn.shift_subst]
+
+theorem nonnegative_boundary_table_of_circle (a T C : PTm n)
+    (h : Γ ⊢[PRAAx] boundaryNonnegative C) :
     Γ ⊢[PRAAx] nonnegativeRows (realTable (samples a T) C (sampleCount a)) (sampleCount a) := by
-  let C := deficit J R B top
   let S := samples a T
   let N := sampleCount a
-  let X := realTable S C N
   refine .allI (.impI ?_)
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   let A := Syn.shift a
   let P := Syn.shift T
+  let U := Syn.shift C
+  let V := samples A P
+  let M := sampleCount A
+  let i : PTm (n+1) := var 0
+  let ξ := entry V i
+  have hi : Δ ⊢[PRAAx] lt i M := by
+    simpa only [Δ, i, A, N, M, Syn.shift, subst_sampleCount] using
+      (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift N))
+  have guard : Δ ⊢[PRAAx] boundaryNonnegative U := by
+    simpa only [U, Fm.shift, Syn.shift, subst_boundaryNonnegative] using h.shift.wk
+  have law : Δ ⊢[PRAAx] (canonical ξ ⋏ qnormSq ξ ≐ fraction one one) ⟶
+      sign (fstT (evaluate U ξ)) := by
+    simpa only [boundaryNonnegative, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subst_canonical, subst_qnormSq,
+      subst_fraction, subst_sign, subst_fstT, subst_evaluate, Syn.subst_var, Syn.inst_zero,
+      Syn.subst_inst_shift, PTm.subst_succ, PTm.subst_zero] using guard.allE ξ
+  have unit' := orbit_entry_unit (rotation A P) M i hi (rotation_unit A P)
+  have data := law.impE unit'
+  have final := sign_congr (real_at V U M i hi).eqSymm data
+  simpa only [Δ, i, A, P, U, V, M, S, N, Syn.shift, subst_realTable, subst_samples, subst_sampleCount,
+    sign, nonnegativeRows] using final
+
+private theorem nonnegative_boundary_table (a T J R B : PTm n) (top : Bool)
+    (h : Γ ⊢[PRAAx] affineBoundaryCap J R B top) :
+    let C := deficit J R B top
+    Γ ⊢[PRAAx] nonnegativeRows (realTable (samples a T) C (sampleCount a)) (sampleCount a) := by
+  refine nonnegative_boundary_table_of_circle _ _ _ (.allI (.impI ?_))
   let J' := Syn.shift J
   let R' := Syn.shift R
   let B' := Syn.shift B
-  let u := Syn.shift C
-  let v := samples A P
-  let m := sampleCount A
-  let i : PTm (n+1) := var 0
-  let ξ := entry v i
-  have hi : Δ ⊢[PRAAx] lt i m := by
-    simpa only [Δ, i, A, N, m, Syn.shift, subst_sampleCount] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift N))
+  let ξ : PTm (n+1) := var 0
+  let Δ := (canonical ξ ⋏ qnormSq ξ ≐ fraction one one) :: Γ.map Fm.shift
   have guard : Δ ⊢[PRAAx] affineBoundaryCap J' R' B' top := by
     simpa only [J', R', B', Fm.shift, Syn.shift, subst_affineBoundaryCap] using h.shift.wk
-  have unit' := orbit_entry_unit (rotation A P) m i hi (rotation_unit A P)
-  have data : Δ ⊢[PRAAx] sign (fstT (evaluate (deficit J' R' B' top) ξ)) :=
-    deficit_nonnegative J' R' B' ξ top (unit_bounded ξ unit'.andE₂) (affine_cap_at J' R' B' ξ top guard unit')
-  have same : u = deficit J' R' B' top := subst_deficit _ J R B top
-  have final := sign_congr (real_at v (deficit J' R' B' top) m i hi).eqSymm data
-  rw [← same] at final
-  simpa only [Δ, i, A, P, u, C, v, m, S, N, X, Syn.shift, subst_realTable, subst_samples, subst_sampleCount,
-    sign, nonnegativeRows] using final
+  have u : Δ ⊢[PRAAx] canonical ξ ⋏ qnormSq ξ ≐ fraction one one := Prf.hyp0
+  simpa only [J', R', B', ξ, Δ, Syn.shift, subst_deficit] using
+    deficit_nonnegative J' R' B' ξ top (unit_bounded ξ u.andE₂) (affine_cap_at J' R' B' ξ top guard u)
 
 private theorem weighted_mass_cap (U M B : PTm n)
     (h : Γ ⊢[PRAAx] boundBy U (qmul (embed (fraction (num 800) one)) M))
@@ -245,14 +263,17 @@ private theorem weighted_mass_cap (U M B : PTm n)
     (enlarge_radius U V _ H one zero one h (le_refl one) (le_refl one)
       (fraction_represents H one (le_refl one)) (RationalValueBounds.upper_of_order _ _ _ _ cap))
 
-/-- The actual boundary mass and the paid exact derivative kernel give the
-log deficit's signed derivative a cap linear in the dyadic norm exponent. -/
-theorem derivative_cap (J R B z k : PTm n) (top : Bool) (h : Γ ⊢[PRAAx] affineBoundaryCap J R B top)
+/-- A cap at the center and nonnegative real samples on the exact orbit
+bound the finite polynomial derivative at a 19/20 query. -/
+theorem derivative_cap_of_rows (C j B z k : PTm n)
+    (hC : Γ ⊢[PRAAx] length C ≐ succ j)
+    (hCenter : Γ ⊢[PRAAx] rationalLE (fstT (evaluate C GaussianRationalHorner.qzero)) (fraction (succ B) one))
+    (hRows : let D := kernelDegree C j k
+      let a := level D j
+      let T := precision D j (coefficientCap C j) (reserve j (succ k))
+      Γ ⊢[PRAAx] nonnegativeRows (realTable (samples a T) C (sampleCount a)) (sampleCount a))
     (hz : Γ ⊢[PRAAx] bounded z (num 19) (num 20)) :
-    Γ ⊢[PRAAx] bounded (derivative (deficit J R B top) (degree J R B top) z)
-      (one+num 800*succ (succ B)) one := by
-  let C := deficit J R B top
-  let j := degree J R B top
+    Γ ⊢[PRAAx] bounded (derivative C j z) (one+num 800*succ (succ B)) one := by
   let D := kernelDegree C j k
   let a := level D j
   let T := precision D j (coefficientCap C j) (reserve j (succ k))
@@ -265,17 +286,26 @@ theorem derivative_cap (J R B z k : PTm n) (top : Bool) (h : Γ ⊢[PRAAx] affin
     .eqRefl U
   have target : Γ ⊢[PRAAx] boundBy U (qmul (embed (fraction (num 800) one)) M) :=
     GaussianPositiveRadiusFiniteSum.bound_congr ((weighted_mean_readback a T D z C j).eqTrans readU) (.eqRefl _)
-      (weighted_mean_bound a T X z hz (nonnegative_boundary_table a T J R B top h))
+      (weighted_mean_bound a T X z hz hRows)
   have mass : Γ ⊢[PRAAx] rationalLE (fstT M) (fraction B' one) :=
     rationalLE_congr (unweighted_mean_readback a T C).eqSymm (.eqRefl _)
-      (paid_orbit_charge_bound J R B k top)
+      (paid_orbit_charge_bound_of_center C j B k hC hCenter)
   have bound : Γ ⊢[PRAAx] bounded U H one := weighted_mass_cap U M B' target mass
   have approx : Γ ⊢[PRAAx] distanceBounded U (derivative C j z) one (unit k) :=
-    paid_exact_mean C j z k (deficit_length J R B top) hz
+    paid_exact_mean C j z k hC hz
   have dist : Γ ⊢[PRAAx] distanceBounded (derivative C j z) U one one :=
     GaussianRationalDistanceOrder.distance_symmetric U (derivative C j z) one one (le_refl one)
       (GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _ (unit_positive k) (le_refl one)
         (le_congr (one_mul one).eqSymm (one_mul _).eqSymm (unit_positive k)) approx)
   exact GaussianRationalDistanceOrder.norm_from_distance_same (le_refl one) dist bound
+
+/-- The actual boundary mass and the paid exact derivative kernel give the
+log deficit's signed derivative a cap linear in the dyadic norm exponent. -/
+theorem derivative_cap (J R B z k : PTm n) (top : Bool) (h : Γ ⊢[PRAAx] affineBoundaryCap J R B top)
+    (hz : Γ ⊢[PRAAx] bounded z (num 19) (num 20)) :
+    Γ ⊢[PRAAx] bounded (derivative (deficit J R B top) (degree J R B top) z)
+      (one+num 800*succ (succ B)) one := by
+  exact derivative_cap_of_rows _ _ B z k (deficit_length J R B top) (center_charge_cap J R B top)
+    (nonnegative_boundary_table _ _ J R B top h) hz
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalSelectedDiskLogDerivativeCap
