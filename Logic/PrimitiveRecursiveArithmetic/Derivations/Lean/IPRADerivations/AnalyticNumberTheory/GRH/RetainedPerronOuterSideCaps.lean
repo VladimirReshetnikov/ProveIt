@@ -35,7 +35,8 @@ open RetainedPerronClosureClearance (refined_chart_bounds)
 open RetainedPerronOuterSideGeometry (farVertex)
 open RetainedPerronOuterSideArgument (shiftedArgument shifted_argument_bounds)
 open RetainedPerronOuterSideCells (sideNumerator)
-open RetainedPerronOuterSideSum (horizontalNumeratorCap verticalNumeratorCap)
+open RetainedPerronOuterSideSum (horizontalNumeratorCapWithDenominator verticalNumeratorCapWithDenominator
+  horizontalNumeratorCap verticalNumeratorCap)
 open RetainedPerronUniformNumeratorBound (numerator_bound_at)
 open scoped Fm
 
@@ -47,7 +48,7 @@ def outerSideRadius (M H : PTm n) : PTm n := M+H+num 6
 
 ipra_subst outerSideRadius [PTm.subst_num]
 
-private theorem grid_numerator_cap (p B N G J M H S₀ U A x j : PTm n) (left : Bool)
+private theorem grid_numerator_cap (p B N G J M H S₀ U A x j D : PTm n) (left : Bool)
     (hB : Γ ⊢[PRAAx] le one B) (hN : Γ ⊢[PRAAx] le one N)
     (hBG : Γ ⊢[PRAAx] le B (unit G)) (hNG : Γ ⊢[PRAAx] le N (unit G))
     (hM : Γ ⊢[PRAAx] le two M) (hS₀ : Γ ⊢[PRAAx] le one S₀) (hA : Γ ⊢[PRAAx] le one A)
@@ -55,10 +56,11 @@ private theorem grid_numerator_cap (p B N G J M H S₀ U A x j : PTm n) (left : 
     (hl : Γ ⊢[PRAAx] le (A*chartLeft M S₀) x)
     (hr : Γ ⊢[PRAAx] le x (two*(A*chartDenominator M S₀ left)))
     (order : Γ ⊢[PRAAx] if left then le N B else le B N)
+    (hD : Γ ⊢[PRAAx] le one D) (hDN : Γ ⊢[PRAAx] le D (pw N two))
     (pay : Γ ⊢[PRAAx] le (num 12*pw (num 3) (G*outerSideRadius M H)+num 46) (unit p)) :
     let V := outerSideRadius M H
     let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-    Γ ⊢[PRAAx] bounded (sideNumerator C M S₀ U A x j left) (two*pw B (num 3)) one := by
+    Γ ⊢[PRAAx] bounded (sideNumerator C M S₀ U A x j left) (two*pw B (num 3)) D := by
   let V := outerSideRadius M H
   let R := M+H+num 4
   let z := physicalArgument M (point x (A*chartDenominator M S₀ left) j (A*U)) left
@@ -76,11 +78,11 @@ private theorem grid_numerator_cap (p B N G J M H S₀ U A x j : PTm n) (left : 
   have sign : Γ ⊢[PRAAx] if left then rationalLE (fstT w) (natCode zero)
       else rationalLE (natCode zero) (fstT w) := by
     cases left <;> exact grid.andE₂.andE₂.andE₂.andE₂.andE₁
-  exact bounded_radius_mono_den (le_refl one) (power_positive N two hN)
+  exact bounded_radius_mono_den hD hDN
     (numerator_bound_at p B N G V z left hB hN hBG hNG hz hw' order sign pay)
 
 /-- The same pointwise bound in a row formula's shifted context. -/
-private theorem shifted_grid_numerator_cap (p B N G J M H S₀ U A : PTm n) (left : Bool)
+private theorem shifted_grid_numerator_cap (p B N G J M H S₀ U A D : PTm n) (left : Bool)
     (P : Fm PTm (n+1)) (x j : PTm (n+1))
     (hB : Γ ⊢[PRAAx] le one B) (hN : Γ ⊢[PRAAx] le one N)
     (hBG : Γ ⊢[PRAAx] le B (unit G)) (hNG : Γ ⊢[PRAAx] le N (unit G))
@@ -90,17 +92,18 @@ private theorem shifted_grid_numerator_cap (p B N G J M H S₀ U A : PTm n) (lef
     (hl : (P :: Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift A*chartLeft (Syn.shift M) (Syn.shift S₀)) x)
     (hr : (P :: Γ.map Fm.shift) ⊢[PRAAx] le x (two*(Syn.shift A*chartDenominator (Syn.shift M) (Syn.shift S₀) left)))
     (order : Γ ⊢[PRAAx] if left then le N B else le B N)
+    (hD : Γ ⊢[PRAAx] le one D) (hDN : Γ ⊢[PRAAx] le D (pw N two))
     (pay : Γ ⊢[PRAAx] le (num 12*pw (num 3) (G*outerSideRadius M H)+num 46) (unit p)) :
     let V := outerSideRadius M H
     let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
     (P :: Γ.map Fm.shift) ⊢[PRAAx] bounded (sideNumerator (Syn.shift C) (Syn.shift M) (Syn.shift S₀)
-      (Syn.shift U) (Syn.shift A) x j left) (Syn.shift (two*pw B (num 3))) (Syn.shift one) := by
+      (Syn.shift U) (Syn.shift A) x j left) (Syn.shift (two*pw B (num 3))) (Syn.shift D) := by
   let Δ := P :: Γ.map Fm.shift
   let s (q : PTm n) := Syn.shift q
   have ord : Δ ⊢[PRAAx] if left then le (s N) (s B) else le (s B) (s N) := by
     cases left <;> exact (Order.shift_le order).wk
   have exactCap := grid_numerator_cap (Γ := Δ) (s p) (s B) (s N) (s G) (s J) (s M) (s H) (s S₀)
-    (s U) (s A) x j left
+    (s U) (s A) x j (s D) left
     (Order.shift_one_le hB).wk
     (Order.shift_one_le hN).wk
     (by simpa only [s,Syn.shift,subst_unit] using (Order.shift_le hBG).wk (ψ := P))
@@ -109,7 +112,9 @@ private theorem shifted_grid_numerator_cap (p B N G J M H S₀ U A : PTm n) (lef
     (Order.shift_one_le hS₀).wk
     (Order.shift_one_le hA).wk
     (by simpa only [s,Syn.shift,PTm.subst_mul] using (Order.shift_le hU).wk (ψ := P))
-    hj hl hr ord
+    hj hl hr ord (Order.shift_one_le hD).wk
+    (by simpa only [s,Syn.shift,pw,subst_ap2,PTm.subst_succ,PTm.subst_zero] using
+      (Order.shift_le hDN).wk (ψ := P))
     (by simpa only [s,Syn.shift,PTm.subst_add,PTm.subst_mul,PTm.subst_num,pw,subst_ap2,subst_outerSideRadius,
       subst_unit] using (Order.shift_le pay).wk (ψ := P))
   simpa only [s,Δ,Syn.shift,subst_numeratorBuffer,subst_mesh,subst_degreeCount,subst_outerSideRadius,
@@ -123,20 +128,20 @@ private theorem far_vertex_in_range (M S₀ A : PTm n) (left : Bool)
   · exact .andI (le_add_right _ _) (le_congr (eq_add_of_le h) (.eqRefl _) (le_refl _))
   · exact .andI (le_refl _) h
 
-/-- Every original outer side gets the same numerator cap at the
-same paid precision, independently of the size of its refinement. -/
-theorem closure_numerator_caps (p B N G J M H S₀ U A : PTm n) (left : Bool)
+private theorem closure_numerator_caps_at_denominator (p B N G J M H S₀ U A D : PTm n) (left : Bool)
     (hB : Γ ⊢[PRAAx] le one B) (hN : Γ ⊢[PRAAx] le one N)
     (hBG : Γ ⊢[PRAAx] le B (unit G)) (hNG : Γ ⊢[PRAAx] le N (unit G))
     (hM : Γ ⊢[PRAAx] le two M) (hS₀ : Γ ⊢[PRAAx] le one S₀) (hA : Γ ⊢[PRAAx] le one A)
     (hU : Γ ⊢[PRAAx] le U (S₀*H))
     (order : Γ ⊢[PRAAx] if left then le N B else le B N)
+    (hD : Γ ⊢[PRAAx] le one D) (hDN : Γ ⊢[PRAAx] le D (pw N two))
     (pay : Γ ⊢[PRAAx] le (num 12*pw (num 3) (G*outerSideRadius M H)+num 46) (unit p)) :
     let V := outerSideRadius M H
     let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
     let K := two*pw B (num 3)
-    Γ ⊢[PRAAx] horizontalNumeratorCap C M S₀ U A K left false ⋏
-      horizontalNumeratorCap C M S₀ U A K left true ⋏ verticalNumeratorCap C M S₀ U A K left := by
+    Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator C M S₀ U A K D left false ⋏
+      horizontalNumeratorCapWithDenominator C M S₀ U A K D left true ⋏
+      verticalNumeratorCapWithDenominator C M S₀ U A K D left := by
   let V := outerSideRadius M H
   let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
   let K := two*pw B (num 3)
@@ -160,7 +165,7 @@ theorem closure_numerator_caps (p B N G J M H S₀ U A : PTm n) (left : Bool)
     rw [sL, sS]
     simpa only [s,Syn.shift,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero,subst_chartLeft,
       subst_chartDenominator] using (Order.shift_le width).wk (ψ := P)
-  have horiz (top : Bool) : Γ ⊢[PRAAx] horizontalNumeratorCap C M S₀ U A K left top := by
+  have horiz (top : Bool) : Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator C M S₀ U A K D left top := by
     let j := if top then zero+two*Q else zero
     refine .allI (.impI ?_)
     let P := lt i (s W)
@@ -187,9 +192,9 @@ theorem closure_numerator_caps (p B N G J M H S₀ U A : PTm n) (left : Bool)
           rw [show s (zero+two*Q) = zero+s (two*Q) by simp only [s,Syn.shift,PTm.subst_add,PTm.subst_zero],s2Q]
         rw [topShift]
         exact le_congr (zero_add _).eqSymm (.eqRefl _) (le_refl _)
-    exact shifted_grid_numerator_cap p B N G J M H S₀ U A left P (s L+i) (s j)
-      hB hN hBG hNG hM hS₀ hA hU ordinate hlo hhi order pay
-  have vert : Γ ⊢[PRAAx] verticalNumeratorCap C M S₀ U A K left := by
+    exact shifted_grid_numerator_cap p B N G J M H S₀ U A D left P (s L+i) (s j)
+      hB hN hBG hNG hM hS₀ hA hU ordinate hlo hhi order hD hDN pay
+  have vert : Γ ⊢[PRAAx] verticalNumeratorCapWithDenominator C M S₀ U A K D left := by
     let X := farVertex M S₀ A left
     refine .allI (.impI ?_)
     let P := lt i (s (two*Q))
@@ -205,8 +210,44 @@ theorem closure_numerator_caps (p B N G J M H S₀ U A : PTm n) (left : Bool)
       have rwS : s (two*S) = two*(s S) := by simp only [s,Syn.shift,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero]
       rw [← sS, ← rwS]
       exact (Order.shift_le far.andE₂).wk
-    exact shifted_grid_numerator_cap p B N G J M H S₀ U A left P (s X) i
-      hB hN hBG hNG hM hS₀ hA hU ordinate hlo hhi order pay
+    exact shifted_grid_numerator_cap p B N G J M H S₀ U A D left P (s X) i
+      hB hN hBG hNG hM hS₀ hA hU ordinate hlo hhi order hD hDN pay
   exact .andI (horiz false) (.andI (horiz true) vert)
+
+/-- All three original outer sides retain the numerator bound 2B³/N²
+at the same paid precision and arbitrary positive refinement. -/
+theorem closure_numerator_caps_with_denominator (p B N G J M H S₀ U A : PTm n) (left : Bool)
+    (hB : Γ ⊢[PRAAx] le one B) (hN : Γ ⊢[PRAAx] le one N)
+    (hBG : Γ ⊢[PRAAx] le B (unit G)) (hNG : Γ ⊢[PRAAx] le N (unit G))
+    (hM : Γ ⊢[PRAAx] le two M) (hS₀ : Γ ⊢[PRAAx] le one S₀) (hA : Γ ⊢[PRAAx] le one A)
+    (hU : Γ ⊢[PRAAx] le U (S₀*H))
+    (order : Γ ⊢[PRAAx] if left then le N B else le B N)
+    (pay : Γ ⊢[PRAAx] le (num 12*pw (num 3) (G*outerSideRadius M H)+num 46) (unit p)) :
+    let V := outerSideRadius M H
+    let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+    let K := two*pw B (num 3)
+    let P := pw N two
+    Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator C M S₀ U A K P left false ⋏
+      horizontalNumeratorCapWithDenominator C M S₀ U A K P left true ⋏
+      verticalNumeratorCapWithDenominator C M S₀ U A K P left :=
+  closure_numerator_caps_at_denominator p B N G J M H S₀ U A (pw N two) left
+    hB hN hBG hNG hM hS₀ hA hU order (power_positive N two hN) (le_refl _) pay
+
+/-- Every original outer side gets the same numerator cap at the
+same paid precision, independently of the size of its refinement. -/
+theorem closure_numerator_caps (p B N G J M H S₀ U A : PTm n) (left : Bool)
+    (hB : Γ ⊢[PRAAx] le one B) (hN : Γ ⊢[PRAAx] le one N)
+    (hBG : Γ ⊢[PRAAx] le B (unit G)) (hNG : Γ ⊢[PRAAx] le N (unit G))
+    (hM : Γ ⊢[PRAAx] le two M) (hS₀ : Γ ⊢[PRAAx] le one S₀) (hA : Γ ⊢[PRAAx] le one A)
+    (hU : Γ ⊢[PRAAx] le U (S₀*H))
+    (order : Γ ⊢[PRAAx] if left then le N B else le B N)
+    (pay : Γ ⊢[PRAAx] le (num 12*pw (num 3) (G*outerSideRadius M H)+num 46) (unit p)) :
+    let V := outerSideRadius M H
+    let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+    let K := two*pw B (num 3)
+    Γ ⊢[PRAAx] horizontalNumeratorCap C M S₀ U A K left false ⋏
+      horizontalNumeratorCap C M S₀ U A K left true ⋏ verticalNumeratorCap C M S₀ U A K left :=
+  closure_numerator_caps_at_denominator p B N G J M H S₀ U A one left
+    hB hN hBG hNG hM hS₀ hA hU order (le_refl one) (power_positive N two hN) pay
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronOuterSideCaps
