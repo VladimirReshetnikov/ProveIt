@@ -37,7 +37,7 @@ open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def data (s q ordinal S H a W : PTm n) : PTm n := pack ![s,q,ordinal,S,H,a,W]
+def data (s q ordinal S H a W : PTm n) : PTm n := pack ![s,q,ordinal,S,H,a,W]
 private def field (k : Fin 7) (x : PTm n) : PTm n := at1 (projections 7 k) x
 private theorem subst_field {m : ℕ} (σ : Fin n → PTm m) (k : Fin 7) (x : PTm n) :
     Syn.subst σ (field k x) = field k (Syn.subst σ x) := at1_subst _ _ _

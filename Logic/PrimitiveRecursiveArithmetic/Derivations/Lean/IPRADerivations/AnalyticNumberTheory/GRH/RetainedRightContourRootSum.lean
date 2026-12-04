@@ -128,7 +128,7 @@ private theorem mesh_point_lower (a S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
   exact lower_from_representation (meshPoint a S H j) A S a one hS (le_refl one)
     (ofGaussian_represents _ _ hS) (le_congr (by ipra_ring) (by ipra_ring) cap)
 
-private theorem mesh_point_succ (a S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
+theorem mesh_point_succ (a S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] qadd (meshPoint a S H j) (naturalPoint one) ≐ meshPoint (succ a) S H j := by
   have ha : Γ ⊢[PRAAx] represents (naturalPoint one) (scale S (scale one oneCode)) S :=
     GaussianRationalSyntheticDivision.rescale_to _ _ one S S
