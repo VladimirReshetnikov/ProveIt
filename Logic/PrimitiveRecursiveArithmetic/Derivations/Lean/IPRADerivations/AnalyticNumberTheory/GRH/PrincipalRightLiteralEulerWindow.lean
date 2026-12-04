@@ -95,7 +95,7 @@ ipra_subst rowNumerator [subst_reportDen,subst_eulerDen,subst_sourcePhaseClock,s
   PrincipalRightUniformDerivative.innerNumerator,PrincipalTaylorUniformCoefficientBound.subst_sourceCoefficientCap,
   subst_anchor,two,PTm.subst_succ]
 
-private theorem row_denominator_positive (q J L S X p Y : PTm n)
+theorem row_denominator_positive (q J L S X p Y : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le one X) (hY : Γ ⊢[PRAAx] le one Y) :
     Γ ⊢[PRAAx] le one (rowDenominator q J L S X p Y) := by
   have hp := unit_positive (Γ := Γ) p
