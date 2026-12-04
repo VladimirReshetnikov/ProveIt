@@ -1,0 +1,129 @@
+\section{Evidence package and reproduction}
+\label{app:reproduction}
+
+\subsection{Contents and evidence levels}
+
+The archive contains the complete editable LaTeX report, its compiled PDF,
+the two figures in PDF and PNG form, generated tables, machine-readable
+inventories, selected historical milestones and the scripts used for the
+review. It contains no modified ProveIt source and is not a replacement
+checkout of the repository. Every repository source link in the bibliography
+uses the same full commit identifier.
+
+\begin{longtable}{L{0.34\textwidth}L{0.56\textwidth}}
+\toprule
+Artifact group & Purpose and limits\\
+\midrule\endhead
+\path{source_metrics.json}, \path{source_inventory.csv},
+\path{declaration_inventory.csv} &
+Whole-tree tracked Lean source counts, per-file SHA-256 values and lexical declaration locations. Not elaborated constant counts.\\
+\path{trust_sensitive_tokens.csv} &
+Raw lexical hits after comment/string removal. The five hits are local identifiers named \code{admit}, resolved by source inspection.\\
+\path{history_summary.json} and history CSVs &
+Default, full-history and first-parent path measurements, source-tree snapshots, author/committer dates and pinned commit links.\\
+\path{history_milestones.csv} and \path{.json} &
+Curated assessments of sixteen inspected substantive changes; interpretation is editorial, not generated from commit subjects alone.\\
+\path{docs_packet_inventory.csv} and summary &
+All 183 packet entries, placed/omitted member counts and explicit current mappings. No packet-completeness inference.\\
+\path{number_theory_claims.json}, \path{grh_obligations.json},
+\path{topic_counts.json} &
+Extracted current ledger rows and directory distributions. GRH rows are grouped status entries, not a count of all individual sub-obligations.\\
+\path{grh_doc_replay.log} and receipt &
+The independently executed 21-script default replay and its precise scope. No Lean or continuation-wide build.\\
+\path{correction_checks.json} &
+Exact small witnesses for three errors already recorded by the repository. Not full revalidation of the corresponding papers.\\
+\path{source_references.json} &
+The bibliography's repository paths, immutable URLs and file hashes.\\
+\path{review_environment.json} &
+Relevant available tools and the absence of Lean, Lake and Elan in the review environment.\\
+\bottomrule
+\end{longtable}
+
+The count and history outputs are mechanically reproducible. The report's
+mathematical assessments, selected milestones, interpretation of local
+identifier hits, and choice of representative endpoints are curated review
+work. Regenerating the tables does not regenerate that reasoning. The
+archive's README identifies each artifact's producer and dependencies.
+\cite{inventory,history,replay,corrections}
+
+\subsection{Reproducing inventories and finite checks}
+
+Use a clean checkout at the reviewed revision with complete Git commit and
+tree history. A blob-filtered clone is sufficient if Git can fetch any
+historical blobs needed for further inspection; a shallow clone is
+insufficient for the history measurements. A normal full clone also works.
+For example:
+\begin{Code}
+git clone --filter=blob:none \
+  https://github.com/VladimirReshetnikov/ProveIt.git
+git -C ProveIt checkout --detach \
+  f18492723ad4064be3ec2853533585539d543dbe
+\end{Code}
+
+The commands below run from the extracted report directory, with the repository
+as its sibling. Store regenerated evidence outside the source checkout. The
+source-reading scripts reject a different revision or a dirty tracked or
+untracked working tree; ignored generated files are permitted, and the Lean
+inventory uses Git's tracked file list.
+\begin{Code}
+python3 -B scripts/audit_snapshot.py ../ProveIt reproduced
+python3 -B scripts/inventory_docs.py ../ProveIt reproduced
+python3 -B scripts/capture_history.py ../ProveIt reproduced
+python3 -B scripts/extract_ledgers.py ../ProveIt reproduced
+python3 -B scripts/check_corrections.py \
+  reproduced/correction_checks.json
+python3 -B scripts/replay_docs.py ../ProveIt reproduced
+\end{Code}
+The replay wrapper copies the GRH report bundle into a temporary directory and
+runs its default verifier there. It does not modify the source checkout.
+Elapsed time will naturally differ from the supplied receipt. Python 3.12 was
+used for the review; the scripts use standard-library facilities except for
+the figure-generation step, which requires Matplotlib. Timezone conversion
+requires the IANA \code{America/Los_Angeles} database, supplied by the operating
+system or Python's \code{tzdata} package.
+
+The LaTeX source compiles using XeLaTeX or Tectonic and uses the DejaVu font
+family. The included build instructions describe both options. Rebuilding the
+PDF from the supplied tables and figures does not require the ProveIt checkout.
+Regenerating the report's source links, figures and tables uses:
+\begin{Code}
+python3 -B scripts/prepare_report.py ../ProveIt
+\end{Code}
+That command reads the package's \path{evidence/} directory and rewrites its
+generated presentation artifacts. Preserve the curated milestone inputs when
+substituting newly reproduced evidence.
+
+\subsection{What a separate full Lean verification would require}
+
+The repository's root toolchain is pinned to Lean 4.32.0. A full verification
+must use that pin and the committed dependency manifest, retrieve the required
+dependencies, and explicitly build the derivation library and its audit. The
+following are the relevant targets to run from the ProveIt repository root
+in a suitable Lean environment;
+\emph{they were not executed by this review}:
+\begin{Code}
+lake build IPRADerivations
+lake build IPRADerivations.Checks.Axioms
+\end{Code}
+An explicit audit target is useful even if a library-wide build has already
+selected it, because its named log then provides a clear receipt. Retain the
+full output, source SHA, dependency revisions and toolchain version. A default
+root build alone should not be treated as evidence for every optional
+derivation module.\cite{lake,readme,audit}
+
+The audit's allowlist concerns Lean's metatheory axioms:
+\code{propext}, \code{Quot.sound} and \code{Classical.choice}.
+It should be combined with exact theorem statements and source-to-claim
+mapping. It cannot establish that an implication's premises are inhabited,
+that a certificate producer exists, or that an externally indexed family
+has been internalized. Independent standalone certificate replay would need
+additional exported objects and explicit checker receipts.\cite{audit,concise}
+
+\subsection{Selected historical milestones}
+
+The following table is a curated guide to the diffs discussed in Section~3.
+Dates are committer dates in Pacific Standard Time. Complete identifiers and
+additional metadata are available in the accompanying CSV and JSON.
+\cite{history}
+
+\input{tables/milestones}

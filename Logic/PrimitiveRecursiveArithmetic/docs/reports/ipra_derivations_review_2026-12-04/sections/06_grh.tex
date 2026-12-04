@@ -1,0 +1,249 @@
+\section{The GRH translation: achievements and the remaining proof}
+\label{sec:grh}
+
+\subsection{The exact target and its interpretation}
+
+The most active recent workstream has a precise final goal:
+\begin{Code}
+Prf PRAAx [] RiemannIPRA.GRH
+\end{Code}
+The source does not currently supply this closed derivation. The main ledger
+marks the final uniform analytic transfer and closed judgment open. This
+conclusion is compatible with extensive completed arithmetic, many local
+analytic estimates, and a growing family of conditional theorems that return
+the target when supplied with explicitly stated premises.\cite{grh,grhstatus}
+
+The target is a literal sentence of primitive-recursive arithmetic. Let
+\(m=d_0+1\), \(n=t+100\), and let \(P_m(x)\) denote the value of the
+program \code{primeProduct} at parameters \(m,0,0,1,x\). In mathematical
+notation, its structure is
+\[
+P_m(x)=
+\prod_{\substack{p\le x\\p\ {\rm prime}}}
+\ \prod_{\substack{k\ge1\\p^k\le x}}p^{c(m,p,k)},
+\]
+where \(c(m,p,k)\) is the actual finite polynomial-factor scan compiled as
+\code{rootDegree}. With \(b\) the program's integer binary logarithm and
+\[
+\mathcal A(m,n)=4000(m+1)^4\bigl(1+b(2n)\bigr)^2,
+\]
+the matrix asserts
+\[
+\bigl|b(P_m(2n))-2b(P_m(n))\bigr|^2
+\ \le\ n\,\mathcal A(m,n)^2.
+\]
+The compiled implementation expresses this inequality by a truncated
+subtraction equal to zero. The closed GRH sentence universally quantifies the
+two unrestricted natural inputs \(d_0,t\). Thus the lower bounds \(m\ge1\),
+\(n\ge100\) are built into its coding.\cite{hypotheses,grhtarget}
+
+Keeping the literal scan in this definition matters. The standard mathematical
+interpretation relates it to \(\gcd(m,p^k-1)\), but the strongest corresponding
+object-level identity is not yet established at every layer. The current
+arithmetic proof of the first layer and the uniform upper degree budget are
+enough for the direct route under development; replacing the scan by its
+intended closed-form interpretation without tracking these proofs would hide
+a real distinction.\cite{rootcount,factor,grh}
+
+The three names RH, GRH and ERH designate successive specializations of the
+same compiled matrix. Their implication theorems are valid object-calculus
+specializations. They do not themselves prove any of the three sentences.
+Likewise, reading the compiled formula in the standard model is different from
+formalizing its entire relation to the conventional analytic GRH. The
+translation study develops that relation, including a paper argument from the
+arithmetic target to analytic zero exclusion, but a semantic reading or an
+arithmetic window equivalence is not the missing iPRA derivation.\cite{hypotheses,grhtarget}
+
+There is an additional scope distinction in the supporting documents. They
+refer to a separate analytic Lean project and an export whose stated type has
+no project-specific analytic hypothesis. That project uses its own toolchain
+and is outside this review's kernel-validation scope. The translation study
+itself carefully distinguishes inspecting that analytic source from rebuilding
+it. Even a successfully checked theorem in Lean's ambient analytic mathematics
+does not automatically supply a derivation in the separately defined weak
+arithmetic. This report assesses the latter construction and does not certify
+the separate analytic proof.\cite{grhtarget,grhreport}
+
+\subsection{Substantial arithmetic premises have been discharged}
+
+The finite-field degree budget is a genuine completed step. The declaration
+\code{factor_word_bound} derives the guarded finite count in the empty object
+context. For prime \(p\), the distinct monic irreducible factors selected from
+\(X^m-1\), with their degree weights and divisibility restrictions, have total
+degree at most \(m\). The implementation supplies the needed polynomial
+division, coefficient-word arithmetic, coprimality, survival through quotient
+prefixes and degree accounting. The GRH receiver no longer needs this budget
+as an additional caller-supplied proof.\cite{factor,grh}
+
+The prime guard is mathematically essential. Over the composite modulus eight,
+the four linear factors associated with the odd residues divide \(X^2-1\);
+their naive degree sum exceeds two. The source study records this example
+to explain why an unguarded residual-degree rule would be insufficient. The
+current theorem retains the appropriate field hypothesis. This is a useful
+example of formalization identifying exactly which algebraic input supports
+an apparently elementary bound.\cite{grhtarget,factor}
+
+The first-layer identity is also derived:
+\[
+c(m,p,1)=\gcd(m,p-1)
+\qquad\text{under the stated prime and parameter guards}.
+\]
+The stronger exact identity for all \(k\ge2\), and the corresponding general
+character identity, remain open in the ledger. They should not be confused
+with the already proved all-layer upper bound. The direct endpoint can absorb
+the higher layers using that upper bound and concentrate its remaining
+analytic demand on the first-layer contribution.\cite{rootcount,factor,grh}
+
+Several other arithmetic reductions are now in place: signed logarithmic
+comparisons, floor-free product ratios, elementary degree cutoffs, an exact
+dyadic window, a finite sieve and conductor restriction, bounded rounding
+losses, and reindexing into divisor progression tables. One earlier receiver,
+\code{grh_of_ratio_bounds_wide}, consumes two uniform object proofs of forward
+and backward product inequalities above
+\(n>250000(m+1)^6\); its algebraic budget is supplied internally.
+These reductions remove finite and elementary parts of the problem while
+preserving the original compiled product and allowance.\cite{factor,grh}
+
+\subsection{The current sharp interface: one bounded harmonic check}
+
+The most informative current interface is in
+\path{ComparatorHarmonicLogTransfer.lean}. It defines a bounded formula
+which checks two signed harmonic comparisons for every positive divisor
+\(r\mid m\) up to \(\lfloor\sqrt n\rfloor\), at the explicit precision and
+allowance required by the retained prime-power tables. A compiled bit
+implements the formula. The reflection theorem proves, inside iPRA, that
+the bit equals one exactly when the bounded formula holds.\cite{harmonic}
+
+The final receiver has the following essential shape, with two free object
+variables standing for the original degree and cutoff offsets:
+\begin{Code}
+h : [] |- [PRAAx]
+      (largeRange AND sieveLargeRange) ->
+      (reportSmallDivisorHarmonicBit = 1)
+------------------------------------------------
+grh_of_small_divisor_harmonic_acceptance h :
+      Prf PRAAx [] RiemannIPRA.GRH
+\end{Code}
+This display is schematic notation for the actual Lean type. The important
+fact is that \(h\) must be an \emph{object derivation with the parameters still
+free}. The theorem then handles the remaining range splits and derives the
+closed sentence. The unresolved task is to construct this uniform acceptance
+proof; the existence of the verifier and the receiver does not establish its
+universal success.\cite{harmonic,grh}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/grh_boundary.pdf}
+\caption{The present proof boundary. The arithmetic receiver is implemented.
+The orange goals require uniform production and transfer of the remaining
+analytic evidence. This is a dependency summary, not a completion estimate.
+Sources: the current receiver, analytic interface and claim ledger.\cite{harmonic,quartic,grh}}
+\end{figure}
+
+The same module also proves valuable fixed-input results. Given the appropriate
+standard-model character bounds at specified numerals \(d,t\), it constructs a
+closed object derivation of the bounded harmonic formula after substituting
+those numerals. A further theorem obtains that result from wider-box zero
+exclusion under the stated numerical guards. The mechanism is bounded truth
+reflection at fixed numerals.\cite{harmonic,numerals}
+
+This is not a merely verbal difference in quantifiers. An external statement
+that, for each pair of natural numbers, a closed proof of its instance can be
+constructed is not the same proof object as a derivation of the universally
+quantified formula. In particular, proving the acceptance condition by using
+ordinary complex analysis for each externally supplied pair does not by itself
+internalize that analytic reasoning into iPRA. The current source makes both
+interfaces explicit, which is a strength: it provides a clear place to test
+whether the outstanding uniform construction has actually been completed.
+\cite{harmonic,numerals,grh}
+
+The classical-PRA adapters have a similar precise boundary. They transfer
+proofs of the relevant quantifier-free arithmetic premises from the defined
+classical object calculus. They do not turn an arbitrary ambient Lean theorem
+with the same informal mathematical meaning into an iPRA proof. Their
+significance is proof-theoretic interoperability once the required classical
+arithmetic derivation exists.\cite{grh,grhtarget}
+
+\subsection{What the analytic and contour modules currently establish}
+
+The analytic side has progressed well beyond a collection of unimplemented
+contracts. It includes exact evaluator arithmetic, finite logarithm and
+Mercator error estimates, original-program comparison theorems, root-list
+and contraction-radius calculations, rational Poisson and Harnack estimates,
+signed contour residuals, and computed sampling and precision schedules.
+Several developments explicitly preserve the original evaluator, factor
+lists, source stages and geometric inputs rather than substitute convenient
+surrogates. This improves the prospects of composing the local proofs into
+the intended endpoint.\cite{grh}
+
+The theorem \code{quartic_primePower_bound} is a useful representative result.
+For a modulus \(4a+1\) that is prime, the designated quartic character, either
+cutoff \(y=n_0\) or \(2n_0\), and an explicitly certified grid, it derives the
+standard-model estimate
+\[
+\left\|\sum_{r\le y}\chi(r)\Lambda(r)\right\|
+\le6500\sqrt y\,L(n_0)^2.
+\]
+The full type retains \(n_0\ge100\), the conductor bound, a positive numerical
+budget and the grid certificate. Its conclusion is an ordinary Lean
+inequality over complex numbers. It is therefore a substantial conditional
+analytic bridge, while its present scope is a particular character family
+and supplied certification data. It is not the all-character uniform object
+proof required by the harmonic receiver.\cite{quartic,harmonic}
+
+The head commit provides an especially concrete picture of current work.
+\path{RetainedLeftKernelBinBounds.lean} converts two numerator estimates into
+the appropriate piecewise left-kernel bin bounds and then into actual cell
+costs. The bin weights distinguish the central bin, the intermediate range
+and the tail, with the expected forms \(8\), \(2/j\), and \(4H/j^2\), multiplied
+by the relevant scale. The later theorems connect these inequalities to the
+actual signed bin index, mesh, clearance and rounded reciprocal. The two
+numerator estimates remain hypotheses of the principal conversion theorem.
+Thus the commit closes a specific bookkeeping and integration interface; it
+does not establish all left-contour estimates or the final prime-power theorem
+unconditionally.\cite{leftkernel}
+
+\subsection{The remaining mathematical work}
+
+The current obligation ledger is the most reliable guide to what remains.
+The following grouping preserves the distinction between completed local
+arithmetic and missing uniform producers.\cite{grh,grhstatus,obligations}
+
+\begin{longtable}{L{0.18\textwidth}L{0.34\textwidth}L{0.39\textwidth}}
+\toprule
+Workstream & Established material & Remaining decisive obligation\\
+\midrule\endhead
+Literal endpoint &
+Formula, reflection, degree budget, first layer, cutoffs and conditional receivers &
+Uniform object proof of the remaining harmonic acceptance condition; the final closed judgment.\\
+Contour and evaluator transfer &
+Many exact finite comparisons, contraction and error bounds, schedules and conditional analytic estimates &
+Complete original-input margins and all required cost estimates; full uniform object-level prime-power bound.\\
+Zero exclusion and certificate production &
+Real and quartic evaluator arithmetic, finite residual tests, tails and selected lower-bound mechanisms &
+Uniform successful certificates and zero exclusion for the necessary boxes and all required characters.\\
+Scale and determinant comparison &
+Finite encodings, searches, local module facts and selected standard-model basis results &
+The common-family uniform estimates, compatible upper and lower volume inputs, and the required lower covolume comparison on the same lattice.\\
+Theta and algebraic assembly &
+Concrete coefficient, projection and local certificate components &
+Uniform object-level basis and determinant constructions with the actual common geometric and arithmetic data.\\
+\bottomrule
+\end{longtable}
+
+These are substantive mathematical obligations. An improved finite verifier
+or a tighter error budget can materially reduce them, but the number of helper
+files cannot predict their difficulty. The study's discussion of common
+families, projectors, translates, periods and determinant comparisons shows
+why matching the same data throughout is essential. Separate valid estimates
+do not compose if their lattices, bases, normalizations or marked inputs
+differ.\cite{grhstatus,grhtarget}
+
+The defensible assessment is therefore twofold. The GRH work has produced a
+large body of reusable weak-arithmetic and exact-analysis infrastructure,
+and several premises previously left to callers are now genuinely proved.
+At the same time, the final proof is open, and the remaining uniform
+analytic construction is not a routine administrative step. The most
+informative next milestone would be a theorem that supplies the exact
+acceptance proof consumed by the existing receiver, with its object scope and
+all residual hypotheses displayed explicitly.\cite{grh,harmonic}

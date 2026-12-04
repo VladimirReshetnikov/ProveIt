@@ -1,0 +1,214 @@
+\section{Development history and intellectual progress}
+\label{sec:history}
+
+The history documents a transition from delivered research packets to a large
+library of explicit iPRA derivations, followed by sustained work connecting those
+derivations to the numerical programs and representations specified in the
+papers. Its most useful milestones are changes in what the project can justify:
+the introduction of an object-language proof interface, correction of source
+claims, construction of previously supplied data, stronger auditing, and the
+discharge of specific prerequisites. Commit volume and source size describe the
+scale of this work; they do not measure theorem completion. The discussion below
+combines complete commit metadata with inspection of selected substantive
+patches. Historical build reports are treated as recorded evidence, without
+claiming that this review rebuilt those snapshots.\cite{history}
+
+\subsection{Reading the chronology correctly}
+
+At the pinned revision, the two requested directory histories have the following
+sizes. ``Default'' uses Git's ordinary path-history simplification; the other
+columns explicitly change that traversal. These are counts of commits retained
+by those queries, rather than independent mathematical contributions.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Directory & Default history & Full history & First parent \\
+\midrule
+\code{Derivations} & 3,909 & 4,023 & 3,272 \\
+\code{docs} & 147 & 197 & 63 \\
+\bottomrule
+\end{tabular}
+\caption{Path-limited commit counts at the review revision. Full history uses
+\code{--full-history}; first parent uses \code{--first-parent}.}
+\label{tab:history-counts}
+\end{table}
+
+The default Derivations history includes 93 merges; the docs history includes
+one. Author and committer timestamps differ in 321 and 42 commits respectively.
+All default-history author fields name Vladimir Reshetnikov, while several
+inspected messages also record AI coauthors. These metadata should be preserved
+as provenance rather than converted into unsupported claims about how every
+proof was produced. Dates in this report use Pacific Standard Time.\cite{history}
+
+The Derivations directory begins on 15 November 2026 at 22:02 PST. The supporting
+docs directory appears earlier that day, but its research packets have their own
+arrival history. The GRH translation report also has an earlier location:
+21 predecessor-path commits begin on 29 November under
+\path{Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation}. A directory
+history query at its present location alone misses that development. The
+accompanying metadata therefore exports both locations.\cite{docs,history}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/source_growth.pdf}
+\caption{Lean source-file counts at selected first-parent date snapshots of the
+pinned history. First-parent snapshots describe integration along that ancestry;
+development on merged branches can precede the apparent increase. File counts
+measure source scale, not completed source claims, independent theorems, or
+freshly rebuilt declarations.}
+\label{fig:source-growth}
+\end{figure}
+
+The distinction matters because substantial November work occurred on branches
+before integration. A second supplied inventory selects each day's latest dated
+path commit, including side branches. That series and the first-parent series
+differ on 18--20 November. Both end at the same reviewed tree, containing 6,782
+Lean files under Derivations. The reproduction scripts state the selection rule
+for each series.\cite{history}
+
+\subsection{From packet placement to actual object derivations}
+
+The founding distinction is explicit in
+\href{https://github.com/VladimirReshetnikov/ProveIt/commit/948fe06760595e3bce468b67d25032bbbf7f376d}{\texttt{948fe0676059}}:
+33 archives were extracted from \code{docs/drafts} without rerunning, verifying,
+or compiling their contents. The present source index retains that placement-only
+qualification for the expanded packet collection. A paper, a Lean scaffold, or a
+recorded numerical experiment in those archives is consequently evidence of a
+proposed construction, not by itself an integrated derivation.\cite{docs}
+
+The evening's
+\href{https://github.com/VladimirReshetnikov/ProveIt/commit/81eafac36f69b03b83df1d842cb2da272a64ab7a}{\texttt{81eafac36f69}}
+creates a materially different artifact: the \code{IPRADerivations} Lake library,
+with explicit judgments in \code{Prf PRAAx}. Its added triangle module contains
+object formulas for the two-square identity, Heron's algebraic identities, and
+the coordinate law of cosines. The proofs use the quotient/ring infrastructure
+and then close the object variables. The library therefore began with a concrete
+method for producing weak-arithmetic derivations, not merely with rewritten
+statements about ordinary Lean numbers.\cite{readme,quotient,tactic}
+
+The following days broaden the reusable arithmetic: division, gcd, bounded
+search, prime factors, binomial coefficients, B\'ezout identities, CRT, totients,
+Pell arithmetic, finite sums, and geometric algebra. The recurring issue is
+already visible at the origin. A complete algebraic identity in its stated
+encoding need not complete the source's geometric or analytic application;
+representation, nondegeneracy, and construction results may still be required.
+That distinction later becomes central to the claim ledgers.\cite{progress}
+
+\subsection{Claim reconciliation and explicit corrections}
+
+The 17 November patch
+\href{https://github.com/VladimirReshetnikov/ProveIt/commit/76c9ada87f47448a51f13da218881b95bf698545}{\texttt{76c9ada87f47}}
+adds two substantive source corrections. For the nested-name claim, shrinking
+nested balls produce a coherent center name, but identifying a specified
+admissible solution with that name requires compatibility with all later balls.
+The recorded counterexample uses the target set $\{0,1/8\}$ and balls centered
+at zero with radii $2^{-k-2}$. Both targets are initially admissible, but the
+second eventually leaves the balls. The missing condition is mathematical,
+rather than a matter of proof-script syntax.\cite{progress}
+
+The same patch identifies a Barnes cutoff error. With
+$B_N=2R^3/(3N)$, the displayed cutoff using $2^{p+5}$ does not imply the claimed
+$2^{-p-5}$ bound. At $R=1$, $p=0$, it chooses $N=11$, and
+$2/33>1/32$. Replacing the exponent by $p+6$ supplies the required budget.
+The current progress index records corrected object derivations in
+\code{NestedRegions} and \code{BarnesCutoff}, while preserving the explanation
+of the original errors. This is meaningful progress in specification accuracy
+as well as formal coverage.\cite{progress}
+
+A particularly instructive correction occurs in
+\href{https://github.com/VladimirReshetnikov/ProveIt/commit/4ea04954dc3082fa492143814cc77c9cb7bc939d}{\texttt{4ea04954dc30}}.
+The progress table had described an explicit stable cubic-root corollary as
+checked. The patch narrows this to the actual achievement: separation identities
+and stability and uniqueness of supplied exact rational roots with a common
+denominator. The represented-input root-name producer remains a separate
+obligation. No Lean source changes in this commit. The documentation becomes
+more accurate because it distinguishes a theorem about supplied data from an
+algorithm that constructs those data.\cite{progress}
+
+The logical interface develops in parallel.
+\href{https://github.com/VladimirReshetnikov/ProveIt/commit/d7df500996b2586b3d590659f050dec1f4c40f4a}{\texttt{d7df500996b2}}
+adds negative translation, quantifier-free recovery, and transfer for the retained
+formula class. These are Lean metatheorems constructing object derivations by
+structural recursion and induction on proofs. They later justify classical-PRA
+inputs to the GRH receivers. They do not provide a general translation of
+arbitrary Lean mathematics into iPRA.\cite{readme,grh}
+
+\subsection{Literal programs, stronger auditing, and simplification}
+
+The middle period increasingly connects proofs to the actual coefficient
+buffers, finite products, grids, samplers, precision clocks, and returned data
+specified by the papers. This explains the repeated emphasis on ``actual'' and
+``original'' objects in commit messages. A bound for an abstract object does not
+finish the task until it governs the particular numerical program consumed by
+the next theorem. The current ledgers preserve many such producer and
+representation obligations.\cite{progress}
+
+The patch
+\href{https://github.com/VladimirReshetnikov/ProveIt/commit/80f259d4d2c4eb472883ae793e86d761299d620e}{\texttt{80f259d4d2c4}}
+illustrates the precision work: it buffers a late two-shift chart by three error
+units and supplies a cofinal-order error-removal rule. Such a lemma is narrower
+than an entire analytic theorem, but its explicit error budget is essential to
+the intended weak-arithmetic construction.
+
+An important assurance improvement is
+\href{https://github.com/VladimirReshetnikov/ProveIt/commit/43feb40270245c7b946ebc60c651cedc5cc0b692}{\texttt{43feb4027024}}.
+The audit changes from manually registered theorem probes to enumeration of
+every imported library declaration, including private and auxiliary constants.
+It rejects dependencies outside \code{propext}, \code{Quot.sound}, and
+\code{Classical.choice}. The commit records a historical run over 108,429
+declarations, but that figure belongs to its earlier build and is not a current
+head statistic.\cite{audit}
+
+The subsequent history contains extensive consolidation. An unused Khinchin
+round theorem is removed while retaining the state-coded version actually
+consumed by the iteration. The patch
+\href{https://github.com/VladimirReshetnikov/ProveIt/commit/ffb22da22feaacc3114971e9b4da3f329f75568e}{\texttt{ffb22da22fea}}
+replaces 137 repeated induction scaffolds across 92 modules with the shared
+\code{ipra_qfind} tactic. Another inspected change relocates 266 analysis modules
+by subject while preserving theorem bodies. These changes improve
+maintainability and auditability; they must not be counted as hundreds of new
+mathematical results.\cite{history}
+
+\subsection{Native GRH integration and the remaining proof frontier}
+
+On 30 November,
+\href{https://github.com/VladimirReshetnikov/ProveIt/commit/a3da43a3c76d778d6d95ac2313d211adc3977e5d}{\texttt{a3da43a3c76d}}
+begins the native GRH development. Its signed endpoint reads the compiled excess
+and derives the target sentence given object derivations of two signed bounds.
+The inspected theorem type has proof arguments for those bounds. A receiver
+whose result mentions \code{Prf PRAAx [] RiemannIPRA.GRH} is therefore not an
+unconditional derivation of GRH.\cite{grh}
+
+The same day's
+\href{https://github.com/VladimirReshetnikov/ProveIt/commit/10ad26555dbfb9c693ddde645fc1bdb18e8c5cfd}{\texttt{10ad26555dbf}}
+discharges a substantial algebraic premise. An explicit residual scan over
+irreducible factors at a prime proves \code{factor_word_bound}; the ratio-bound
+receiver then supplies that proof internally. Its forward and backward analytic
+inequalities remain proof inputs. This is a concrete reduction in outstanding
+obligations, rather than a completed analytic endpoint.\cite{factor,grh}
+
+The first-layer identity subsequently gives the exponent
+$\gcd(m,p-1)$. This must be distinguished from the exact higher-layer identity
+$\gcd(m,p^k-1)$ for every $k\geq2$: the latter remains open, while an upper degree
+budget is available and suffices for the present reduction strategy.
+Further work refines progression products, character tables, sampled contours,
+and their quantitative errors. The inspected sieve-window endpoint restricts
+the remaining window to inputs above two elementary cutoffs, while still
+requiring a proof of that remaining window.\cite{rootcount,factor,grh}
+
+The report itself has a separate provenance: its move into the PRA docs directory
+and merger of continuation XI explicitly describe a receiver with open proof
+inputs. Consequently, a compiled report and a native conditional endpoint
+represent different forms of progress, neither of which by itself closes the
+analytic obligations.\cite{grhreport,grhstatus}
+
+The history also explains present documentation drift. Some report-comparison
+rows still describe first-layer porting and the factor budget as open after they
+were completed; old verification statistics remain alongside newer narrative;
+packet counts refer to different inventory generations. The current theorem
+types, dated source changes, and explicit producer obligations should govern the
+assessment. The 16 inspected milestones and complete metadata exports accompany
+this report so that these judgments can be checked without mistaking activity,
+renaming, or a conditional receiver for completion.\cite{progress,grh,history}

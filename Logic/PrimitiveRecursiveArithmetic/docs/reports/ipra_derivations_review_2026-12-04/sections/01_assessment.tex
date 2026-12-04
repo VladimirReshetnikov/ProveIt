@@ -1,0 +1,54 @@
+\section{Overall assessment and scope}
+
+\subsection{The main finding}
+
+The Derivations project is a substantial implementation of mathematics \emph{inside} an explicitly defined weak arithmetic. Its main output is a proof in ConciseIPRA's embedded intuitionistic calculus, not merely a Lean theorem that an analogous statement holds over Lean's natural numbers. The project has developed a reusable arithmetic foundation, proof-producing algebraic automation, bounded search and certificate machinery, exact rational and Gaussian-rational programs, and a large theory of quantitative observations. Those foundations support genuine witnessed theorems and significant represented-analysis results. The source definitions and representative theorem types substantiate this characterization.\cite{pr,deduction,readme,quotient,tactic}
+
+The appropriate overall status is \textbf{a mature and extensive derivation infrastructure with many completed local and application results, embedded in a larger, still unfinished formalization program}. Its research-packet inventory has not been fully reconciled claim by claim. Some results have exact closed object-theory statements, some are schemas for externally fixed programs or dimensions, some consume certificates whose uniform construction remains open, and some are ordinary Lean semantic results. The final closed derivation of the project's GRH sentence is explicitly open. A fair assessment must preserve these differences throughout.\cite{progress,fiber,finite,minkowski,gamma,grh}
+
+Several achievements deserve particular emphasis. The quotient used by the arithmetic tactics is defined by object-provable equality, so algebraic reflection genuinely returns an iPRA proof. The bounded-search layer produces actual witnesses, as illustrated by four squares and Pell existence. The analysis layer increasingly proves statements about the original numerical programs, with explicit bounds and independently chosen observation precisions. The automatic axiom audit covers all imported \code{IPRADerivations} declarations and their axiom dependencies, including private and generated declarations. Finally, formalization has already exposed and recorded errors in the delivered mathematics. These are concrete strengths, independent of whether the most ambitious motivating theorems are eventually completed.\cite{quotient,tactic,foursquares,pell,names,audit,progress}
+
+\subsection{What was reviewed}
+
+All current-source conclusions in this report refer to commit
+\begin{center}
+\code{f18492723ad4064be3ec2853533585539d543dbe}.
+\end{center}
+Its author and committer timestamp is 4 December 2026 at 09:48:50 Pacific Standard Time. The main branch was pinned at the start of the review because it was changing rapidly. ``Current'' in this document means current at that revision. The repository itself was not edited.
+
+The primary review covers \path{Logic/PrimitiveRecursiveArithmetic/Derivations}, including its specialist claim ledgers, complete Lean source inventory, import graph, selected proof implementations, and Git history. The supporting review covers \path{Logic/PrimitiveRecursiveArithmetic/docs}, especially the historical packet index and the integrated GRH translation study. ConciseIPRA's calculus, the Foundation bridge, the root Lake configuration, and endpoint receipts were inspected where needed to understand the project's meaning and integration. This is not an audit of every other mathematical project in ProveIt.\cite{parent,concise,bridge,docs,grhreport,lake,receipts}
+
+The review uses four complementary forms of evidence. First, machine-generated inventories and comment-aware scans cover the entire maintained derivation source tree. Second, targeted source reading examines the calculus, the reflection route, substantial representative endpoints, and the newest GRH transfer and contour interfaces. Third, specialist source-claim ledgers and supporting papers establish the intended mathematical scope and known exclusions. Fourth, full path-history metadata and selected substantive diffs distinguish actual mathematical additions, corrections, refactors, and moves. None of these is represented as a line-by-line mathematical audit of the entire million-line corpus.
+
+Independent execution was deliberately reported at its actual scope: the GRH report's 21 default Python/native replay scripts passed, and the small rational witnesses for the documented source corrections were reproduced. Lean, Lake, and Elan were absent from the review environment. Consequently, this report does not claim an independent fresh full Lean build, a current kernel-level axiom audit, or a rebuild of every historical snapshot. The repository's own build receipts remain useful evidence, but are identified as such.\cite{grhverify,receipts,progress}
+
+\subsection{The present footprint}
+
+The maintained derivation tree contains \textbf{6,782 Lean files}, totaling \textbf{65,303,536 UTF-8 bytes} and \textbf{1,128,337 physical source lines}. The lexical inventory identifies 105,054 declaration starts, including 73,722 \code{theorem} or \code{lemma} commands. These figures include private declarations and scaffolding and exclude constants generated during elaboration. They are source-size measurements, not a count of independently checked mathematical theorems. The inventory script, per-file hashes, and declaration table accompany this report.\cite{inventory}
+
+\input{tables/source_inventory}
+
+Analysis and analytic number theory dominate the file count. Within them, the largest immediate topic collections include Gamma (779 files), Stirling (476), Euler integration and related constructions (447), Barnes (405), polynomial methods (375), and GRH (1,672). This distribution explains the project's recent emphasis. It cannot determine how much of any source theorem remains: one missing uniform existence theorem can be more significant than hundreds of completed local comparisons.
+
+The supporting documents form a different corpus. They contain \textbf{183 historical research packets} across nine areas, with 5,844 placed packet files, plus the integrated GRH study and its artifacts. The latter is a 382-page report merging a base study and eleven continuations. The packet index expressly distinguishes archival placement from validation. Current explicit source mappings cover 176 of the 183 packets, but a mapping means that relevant implementation exists, not that the packet is complete.\cite{docs,grhreport,progress}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{L{0.39\textwidth}rL{0.38\textwidth}}
+\toprule Collection & Count & Meaning\\\midrule
+Maintained Lean sources & 6,782 & Current source files; includes umbrella and audit.\\
+Historical research packets & 183 & Delivered specifications, papers, code, and outlines.\\
+Packets with explicit current mappings & 176 & Provenance coverage, not completion.\\
+Number-theory survey claims & 106 & A local statement ledger: 75 derived, 23 partial, 8 open.\\
+Gamma ledger families & 62 & Families of related source results, with substantial work still open.\\
+Default GRH document checks rerun & 21 & Finite/native replay suite; excludes Lean and continuation-wide rebuilds.\\
+\bottomrule
+\end{tabular}
+\caption{Counts with distinct denominators. They should not be combined into an overall completion percentage. Sources: current inventories and the specialist ledgers.\cite{docs,number,gamma,grhverify}}
+\end{table}
+
+\subsection{How to read the rest of the report}
+
+Section~2 explains why the foundational design matters and how to read a theorem's proof boundary. Section~3 reconstructs the project's development. Sections~4--6 assess the major mathematical workstreams, with additional attention to represented analysis and the GRH translation. Section~7 separates actual source corrections from stale summaries and verification limitations. Section~8 gives concrete priorities and research questions. The appendices describe the evidence package, provide reproducible commands and historical milestones, and inventory all 183 source packets.
+
+Throughout, ``derived'' describes the source's explicit object-theory proof at the stated scope; ``repository-reported checked'' attributes successful builds to their recorded receipts; and ``independently rerun'' is reserved for commands actually executed during this review. Familiar theorem names are always qualified by their encoded input domain, fixed parameters, residual hypotheses, and output obligations.
