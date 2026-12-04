@@ -44,7 +44,7 @@ def binCaps (mask charge : PTm 2) (J R C u p : PTm n) : Fm PTm n :=
       (Syn.shift C*ap2 (sumF mask) (length (Syn.shift R)) (entry (Syn.shift p) (var 0)))
       (num 45*q)))
 
-private def binScore (mask charge : PTm 2) (J H R N C u p a j : PTm n) (top : Bool) : PTm n :=
+def binScore (mask charge : PTm 2) (J H R N C u p a j : PTm n) (top : Bool) : PTm n :=
   let Q := reportHeightDivisions R
   let W := valueRounding R
   let E := inst2 charge j u
@@ -54,12 +54,12 @@ private def binScore (mask charge : PTm 2) (J H R N C u p a j : PTm n) (top : Bo
 ipra_subst binScore [subst_reportHeightDivisions, subst_valueRounding, subst_weightNumerator,
   subst_markedData, subst_entry, subst_inst2, PTm.subst_num]
 
-private def matrixData (J H R N C u p : PTm n) : PTm n :=
+def matrixData (J H R N C u p : PTm n) : PTm n :=
   pairT (pairT (pairT J H) (pairT R N)) (pairT (pairT C u) p)
 
 ipra_subst matrixData
 
-private def scoreMatrix (mask charge : PTm 2) (top : Bool) : PTm 3 :=
+def scoreMatrix (mask charge : PTm 2) (top : Bool) : PTm 3 :=
   let x := fstT (var 2)
   let y := sndT (var 2)
   let jh := fstT x
@@ -68,7 +68,7 @@ private def scoreMatrix (mask charge : PTm 2) (top : Bool) : PTm 3 :=
   binScore mask charge (fstT jh) (sndT jh) (fstT rn) (sndT rn) (fstT cu) (sndT cu) (sndT y)
     (var 0) (var 1) top
 
-private theorem score_cell_at (mask charge : PTm 2) (J H R N C u p a j : PTm n) (top : Bool) :
+theorem score_cell_at (mask charge : PTm 2) (J H R N C u p a j : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] inst3 (scoreMatrix mask charge top) a j (matrixData J H R N C u p) ≐
       binScore mask charge J H R N C u p a j top := by
   simp only [scoreMatrix, inst3, subst_binScore, subst_fstT, subst_sndT, Syn.subst_var,
@@ -79,12 +79,12 @@ private theorem score_cell_at (mask charge : PTm 2) (J H R N C u p a j : PTm n) 
     with [x.fstE.fstE, x.fstE.sndE, x.sndE.fstE, x.sndE.sndE, y.fstE.fstE, y.fstE.sndE, y.sndE, .eqRefl a, .eqRefl j]
     using [matrixData, subst_binScore]
 
-private def signedData (J H R N C u p : PTm n) : PTm n :=
+def signedData (J H R N C u p : PTm n) : PTm n :=
   pairT (succ J) (matrixData J H R N C u p)
 
 ipra_subst signedData [subst_matrixData, PTm.subst_succ]
 
-private def weightedChargeBody (charge : PTm 2) : PTm 2 :=
+def weightedChargeBody (charge : PTm 2) : PTm 2 :=
   let v := fstT (var 1)
   weightNumerator (fstT v) (sndT v) (var 0)*inst2 charge (var 0) (sndT (var 1))
 
@@ -92,7 +92,7 @@ private def weightedChargeBody (charge : PTm 2) : PTm 2 :=
 def weightedChargeMass (charge : PTm 2) (J H u : PTm n) : PTm n :=
   ap2 (sumF (weightedChargeBody charge)) (succ J) (pairT (pairT J H) u)
 
-private theorem weighted_charge_at (charge : PTm 2) (J H u j : PTm n) :
+theorem weighted_charge_at (charge : PTm 2) (J H u j : PTm n) :
     Γ ⊢[PRAAx] inst2 (weightedChargeBody charge) j (pairT (pairT J H) u) ≐
       weightNumerator J H j*inst2 charge j u := by
   have x := fst_pair (Γ := Γ) (pairT J H) u
