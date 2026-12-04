@@ -25,7 +25,7 @@ open GaussianRationalTravelScaling (inverse)
 open RetainedHorizontalCostDiskMask (radiusNumerator radiusDenominator subst_radiusNumerator subst_radiusDenominator)
 open RetainedHorizontalDiskRadius (radius_upper)
 open RetainedHorizontalWideChart (binCenter subst_binCenter)
-open RetainedLeftBinDiskCount (normalizedRoot binaryMask selectedRadius)
+open RetainedLeftBinDiskCount (normalizedRoot binaryMask subst_binaryMask selectedRadius)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -131,6 +131,21 @@ theorem data_at (J R A j : PTm n) (top : Bool) (hj : Γ ⊢[PRAAx] lt j (succ J)
   ipra_congr (data (var 0) (binCenter (var 1) (var 3) top) (entry (var 2) (var 3)) : PTm 4)
     with [p.fstE,fst_pair J (pairT R A),p.sndE,.eqRefl j]
     using [subst_data,subst_binCenter,subst_entry]
+
+/-- Transport the checked binary mask through an exact parameter read. -/
+theorem binary_mask_congr (mask : PTm 2) (R : PTm n) {p p' : PTm n}
+    (he : Γ ⊢[PRAAx] p ≐ p') (h : Γ ⊢[PRAAx] binaryMask mask R p) : Γ ⊢[PRAAx] binaryMask mask R p' := by
+  have result := Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (binaryMask mask (var 0) (var 1) : Fm PTm 2)
+    ![R,p] ![R,p'] (fun i => by fin_cases i; exact .eqRefl R; exact he) (by simpa only
+      [subst_binaryMask,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using h)
+  simpa only [subst_binaryMask,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using result
+
+/-- Every live bin parameter read from the actual computed table gives a
+binary mask for the original occurrence list. -/
+theorem table_binary_at (J R A j : PTm n) (top : Bool) (hj : Γ ⊢[PRAAx] lt j (succ J)) :
+    Γ ⊢[PRAAx] binaryMask mask R (entry (dataTable J R A top) j) :=
+  binary_mask_congr mask R (data_at J R A j top hj).eqSymm
+    (binary_mask R (binCenter J j top) (entry A j))
 
 def radiusTableInRange (J R A : PTm n) : Fm PTm n :=
   .all (lt (var 0) (succ (Syn.shift J)) ⟶ le (entry (Syn.shift A) (var 0)) (length (Syn.shift R)))
