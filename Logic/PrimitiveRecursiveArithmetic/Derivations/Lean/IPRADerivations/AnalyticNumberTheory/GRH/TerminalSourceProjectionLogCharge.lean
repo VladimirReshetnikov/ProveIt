@@ -70,25 +70,28 @@ theorem projection_factor_positive (c q : PTm n) (hc : Γ ⊢[PRAAx] le one c) (
   have sq := positive_product _ _ hq hq
   exact positive_product _ _ hc (positive_product _ _ sq sq)
 
-private theorem log_group_power (G : PTm n) (hG : Γ ⊢[PRAAx] le one G) :
-    Γ ⊢[PRAAx] crossEquivalent logF groupChargeF (data (pw G four) one) (groupChargeData G) := by
-  let P := pw G four
-  let Q := pw (one : PTm n) four
-  have hP := pw_one_le hG four
-  have hQ : Γ ⊢[PRAAx] le one Q := le_congr (.eqRefl _) (pw_base_one four).eqSymm (le_refl one)
+/-- At every natural exponent, the original logarithm of the literal
+positive integer power agrees with the original natural-scale product. -/
+theorem logarithm_natural_power (G m : PTm n) (hG : Γ ⊢[PRAAx] le one G) :
+    Γ ⊢[PRAAx] crossEquivalent logF (productF logF)
+      (data (pw G m) one) (productData logF m (data G one)) := by
+  let P := pw G m
+  let Q := pw (one : PTm n) m
+  have hP := pw_one_le hG m
+  have hQ : Γ ⊢[PRAAx] le one Q := le_congr (.eqRefl _) (pw_base_one m).eqSymm (le_refl one)
   have den : Γ ⊢[PRAAx] P*Q ≐ one*P :=
-    (congrMul (.eqRefl _) (pw_base_one four)).eqTrans (mul_comm _ _)
+    (congrMul (.eqRefl _) (pw_base_one m)).eqTrans (mul_comm _ _)
   let H := GaussianHarmonicLogarithmName.nameF
   let X := GaussianHarmonicLogarithmName.data G one
   let Z := data G one
-  let T := naturalPoint (four : PTm n)
+  let T := naturalPoint (m : PTm n)
   have hs : Γ ⊢[PRAAx] source G one := .andI hG (le_refl one)
   have hc := constant_regular (Γ := Γ) T
   have hx := GaussianHarmonicLogarithmName.name_regular G one hs
   have hz := name_regular G one hs
-  have power := GaussianHarmonicLogarithmPower.original_logarithm_power G one four hs
-  have scale := scale_product_cross H four four (GaussianHarmonicLogarithmPower.radius G one) X
-    (GaussianHarmonicLogarithmPower.original_input G one hs) (le_refl four)
+  have power := GaussianHarmonicLogarithmPower.original_logarithm_power G one m hs
+  have scale := scale_product_cross H m m (GaussianHarmonicLogarithmPower.radius G one) X
+    (GaussianHarmonicLogarithmPower.original_input G one hs) (le_refl m)
   have identity := cross_symm _ _ _ _ (GaussianHarmonicLogarithmName.cross_original G one hs)
   have mapped := multiply_equivalent constantF constantF H logF T T X Z hc hc hx hz
     (cross_to_diagonal _ _ _ _ (cross_refl _ _ hc)) (cross_to_diagonal _ _ _ _ identity)
@@ -126,7 +129,7 @@ theorem projection_log_charge (h : PR 2) (c q G v : PTm n)
   have product := cross_trans _ _ _ _ _ _
     (original_logarithm_proper Q one Q (one*one) hQL productSource (by ipra_ring)) equiv
   have group := transport logF logF logF groupChargeF V V V (groupChargeData G)
-    (cross_refl _ _ (name_regular P one hPL)) (log_group_power G hG)
+    (cross_refl _ _ (name_regular P one hPL)) (logarithm_natural_power G four hG)
     (order_refl _ _ (name_regular P one hPL))
   have sum := add_order logF h logF groupChargeF D v V (groupChargeData G) classLog group
   have gt := multiply_fast constantF logF (naturalPoint four) (data G one) (constant_regular _)
