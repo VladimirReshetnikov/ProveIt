@@ -33,7 +33,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private def dotBody (w f g : PTm 2) : PTm 2 := qmul (qmul (naturalPoint w) (point f)) g
 
-private theorem dot_body_at (w f g : PTm 2) (r x : PTm n) :
+theorem dot_body_at (w f g : PTm 2) (r x : PTm n) :
     inst2 (dotBody w f g) r x =
       qmul (qmul (naturalPoint (inst2 w r x)) (point (inst2 f r x))) (inst2 g r x) := by
   simp only [inst2, dotBody, subst_qmul, subst_naturalPoint, subst_point]
@@ -152,7 +152,7 @@ theorem dot_orthogonal_sum_norm (w f g : PTm 2) (b x : PTm n)
 /-- A row stream read with an unused parameter paired in front of its original data. -/
 def withParameter (f : PTm 2) : PTm 2 := inst2 f (var 0) (sndT (var 1))
 
-private theorem with_parameter_at (f : PTm 2) (i a x : PTm n) :
+theorem with_parameter_at (f : PTm 2) (i a x : PTm n) :
     Γ ⊢[PRAAx] inst2 (withParameter f) i (pairT a x) ≐ inst2 f i x := by
   have e : Syn.subst ![i, pairT a x] (Syn.subst ![var 0, sndT (var 1)] f) =
       inst2 f i (sndT (pairT a x)) := by
@@ -265,7 +265,7 @@ theorem dot_projection_orthogonal (w u v : PTm 2) (b x : PTm n) :
         (GaussianRationalSyntheticDivision.qmul_zero_right d)))
 
 
-private theorem column_combination_at (f g : PTm 2) (r a c x : PTm n) :
+theorem column_combination_at (f g : PTm 2) (r a c x : PTm n) :
     Γ ⊢[PRAAx] inst2 (columnCombination f g) r (pairT a (pairT c x)) ≐
       qadd (qmul a (inst2 f r x)) (qmul c (inst2 g r x)) := by
   simp only [columnCombination, GaussianRationalFiniteSum.inst2_addBody]
@@ -363,7 +363,7 @@ theorem dot_projection_squared_norm (w u v : PTm 2) (b x : PTm n) :
       ((squared_product_congr W (GaussianRationalFiniteSum.addBody r s) p b lifted reassemble).eqTrans normScaled))
 
 
-private theorem gram_weight_at (w : PTm 2) (A x i j r : PTm n) :
+theorem gram_weight_at (w : PTm 2) (A x i j r : PTm n) :
     Γ ⊢[PRAAx] inst2 (gramWeight w) r (pairT A (pairT x (pairT i j))) ≐ inst2 w r x := by
   let z := pairT A (pairT x (pairT i j))
   have read : inst2 (gramWeight w) r z = inst2 w r (fstT (sndT z)) := by
@@ -375,7 +375,7 @@ private theorem gram_weight_at (w : PTm 2) (A x i j r : PTm n) :
   rw [read]
   exact congrInst2 w (.eqRefl _) ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))
 
-private theorem left_column_at (A x i j r : PTm n) :
+theorem left_column_at (A x i j r : PTm n) :
     Γ ⊢[PRAAx] inst2 leftColumn r (pairT A (pairT x (pairT i j))) ≐ cell A r i := by
   simp only [leftColumn, inst2, subst_cell, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -383,7 +383,7 @@ private theorem left_column_at (A x i j r : PTm n) :
   ipra_congr (cell (var 0) (var 1) (var 2) : PTm 3)
     with [fst_pair _ _, .eqRefl r, (congrFst tail).eqTrans (fst_pair _ _)] using [subst_cell]
 
-private theorem right_column_at (A x i j r : PTm n) :
+theorem right_column_at (A x i j r : PTm n) :
     Γ ⊢[PRAAx] inst2 rightColumn r (pairT A (pairT x (pairT i j))) ≐ cell A r j := by
   simp only [rightColumn, inst2, subst_cell, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -422,6 +422,14 @@ private theorem original_selected_diagonal (w : PTm 2) (A b N x i j : PTm n) (ot
       naturalPoint (inst2 (gramWeight w) r (pairT A' (pairT x' (pairT i' j')))) := by
     ipra_congr (naturalPoint (var 0) : PTm 1) with [weight] using [subst_naturalPoint]
   exact qmul_congr (qmul_congr natural (point_congr left)) right
+
+/-- Each original weighted Gram diagonal is fixed by Gaussian conjugation. -/
+theorem weighted_gram_diagonal_real (w : PTm 2) (A b N x i : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] point (cell (weightedGram w A b N x) i i) ≐ cell (weightedGram w A b N x) i i := by
+  let z := pairT A (pairT x (pairT i i))
+  have h := original_selected_diagonal (Γ := Γ) w A b N x i i false hi
+  exact (point_congr h).eqTrans ((dot_diagonal_real (gramWeight w) leftColumn b z).eqTrans h.eqSymm)
 
 /-- Pair the actual original Gram entries with the original columns for one clearing step. -/
 def originalResidualData (w : PTm 2) (A b N x i j : PTm n) : PTm n :=
