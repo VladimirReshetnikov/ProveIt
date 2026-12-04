@@ -163,7 +163,7 @@ theorem left_segment (J S L U R i c : PTm n) :
     ((vertical_at (s L) j (s J) (s S) (s U) r (s c)).eqTrans (weighted_query_congr _ _ _ lookup.eqSymm))
   simpa [s,j,Δ,r,d,Syn.shift,weightedPole] using e
 
-private theorem window_query (J S H U j : PTm n)
+theorem window_query (J S H U j : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hU : Γ ⊢[PRAAx] le U (S*H))
     (hj : Γ ⊢[PRAAx] lt j (two*U)) :
     Γ ⊢[PRAAx] entry (windowQueries J S H U) j ≐ centered J (two*S) S j U := by
