@@ -24,7 +24,7 @@ open scoped Fm
 
 variable {n : ℕ}
 
-private theorem read_ad (x y : PTm n) (e : Fin n → ℕ) :
+theorem read_ad (x y : PTm n) (e : Fin n → ℕ) :
     (termValue (ad x y) e : ℝ) = |(termValue x e : ℝ)-termValue y e| := by
   rw [ad,eval_add,eval_monus,eval_monus,Nat.cast_add]
   rcases _root_.le_total (termValue x e) (termValue y e) with h | h
@@ -58,7 +58,7 @@ theorem read_root_gap (S tpos tneg r : PTm n) (e : Fin n → ℕ) (hS : 0 < term
   field_simp
   ring
 
-private theorem read_shift_entry (R : PTm n) (i : ℕ) (e : Fin n → ℕ) :
+theorem read_shift_entry (R : PTm n) (i : ℕ) (e : Fin n → ℕ) :
     readGaussian (entry (Syn.shift R) (var 0)) (Fin.cases i e) = readGaussian (entry R (num i)) e := by
   let v : Fin (n+1) → ℕ := Fin.cases i e
   have hi : naturalTerms.Holds ((var 0 : PTm (n+1)) ≐ num i) v := by
