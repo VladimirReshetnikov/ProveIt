@@ -42,14 +42,14 @@ open GaussianRootSchedule (binaryLength)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem safety_positive (R : PTm n) : Γ ⊢[PRAAx] le one (safetyDenominator R) :=
+theorem safety_positive (R : PTm n) : Γ ⊢[PRAAx] le one (safetyDenominator R) :=
   positive_product _ _ (Common.one_le_succ (num 1023)) (Common.one_le_succ (length R))
 
-private theorem height_mesh_positive (R : PTm n) : Γ ⊢[PRAAx] le one (reportHeightDivisions R) :=
+theorem height_mesh_positive (R : PTm n) : Γ ⊢[PRAAx] le one (reportHeightDivisions R) :=
   positive_product _ _ (pw_one_le (Common.one_le_succ (num 1023)) (num 2))
     (pw_one_le (Common.one_le_succ (length R)) (num 3))
 
-private theorem left_mesh_positive (R J y h : PTm n) : Γ ⊢[PRAAx] le one (reportLeftDivisions R J y h) := by
+theorem left_mesh_positive (R J y h : PTm n) : Γ ⊢[PRAAx] le one (reportLeftDivisions R J y h) := by
   have j : Γ ⊢[PRAAx] le one (J+num 2) := le_trans (Common.one_le_succ (num 1)) (le_add_left _ _)
   have z : Γ ⊢[PRAAx] le one (sizeBase y h) := Common.one_le_succ _
   exact positive_product _ _ (pw_one_le (safety_positive R) (num 2))

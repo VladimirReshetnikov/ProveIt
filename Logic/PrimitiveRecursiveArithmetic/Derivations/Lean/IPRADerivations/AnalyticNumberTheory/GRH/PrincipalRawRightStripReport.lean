@@ -121,17 +121,13 @@ private theorem threshold_paid (v D : PTm n) (hD : Γ ⊢[PRAAx] le (num 12) D)
       (le_congr (by ipra_ring) (by ipra_ring) (AnalyticNumberTheory.PhiLower.le_mul_mono cross cross))
   exact RationalArgmin.transitive amount h
 
-/-- The pole-corrected raw sample has an absolute one-eighth lower
-bound at every original scorer column with real part at least two. -/
-theorem scorer_uniform_lower_sharp (q J L i j : PTm n)
-    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L) :
-    let H := J+num 8
-    let D := resolutionT q L H
-    let S := denominatorT q L H D
-    (Γ ⊢[PRAAx] le (two*S) i) →
-    let z := centeredVertex J S H i j
-    Γ ⊢[PRAAx] lower (sample q J L i S j (S*H) S z) (num 11) (num 64) := by
-  intro H D S hi z
+/-- At any exact right-strip query the literal active observation has
+its uniform lower bound with the full report stage and precision. -/
+theorem active_sample_lower (q J L a b tpos tneg den z : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b)
+    (ha : Γ ⊢[PRAAx] le (two*b) a) (hd : Γ ⊢[PRAAx] le one den)
+    (hshift : Γ ⊢[PRAAx] lower (qadd (radiusPoint (monus (anchor J) one) one) z) one one) :
+    Γ ⊢[PRAAx] lower (sample q J L a b tpos tneg den z) (num 11) (num 64) := by
   let k := prescribedStage q J L
   let s := workingPrecision q J k
   let r := suffixPrecision q J s k
@@ -139,11 +135,8 @@ theorem scorer_uniform_lower_sharp (q J L i j : PTm n)
   let N := shortCutoff q t
   let B := binaryLength q+two*t
   let p := inputPrecision s N
-  let K := samplingClock q J k B p S
+  let K := samplingClock q J k B p b
   have prec := original_precision q J L hq
-  have hD := prec.andE₂
-  have hS := denominator_positive q L H D hq (le_trans (Common.one_le_succ (num 7)) hL)
-    (le_trans (Common.one_le_succ (num 11)) hD)
   have hk : Γ ⊢[PRAAx] le (num 7) k := prec.andE₁
   have hs : Γ ⊢[PRAAx] le k s := le_add_right _ _
   have hp : Γ ⊢[PRAAx] le (num 7) p := le_trans (le_trans hk hs) (le_add_right _ _)
@@ -156,8 +149,23 @@ theorem scorer_uniform_lower_sharp (q J L i j : PTm n)
     le_trans (le_of_eq_add (d := num 15) (by ipra_ring))
       (le_trans (le_congr (pw_numeral 2 5) (.eqRefl _) (unit_monotone h5))
         (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit (two*t)) hq)))
-  exact corrected_lower_sharp N q K p i S j (S*H) S (anchor J) z
-    hq length hp hS hi hS (pole_multiplier_lower J S H i j hS hi)
+  exact corrected_lower_sharp N q K p a b tpos tneg den (anchor J) z hq length hp hb ha hd hshift
+
+/-- The pole-corrected raw sample has an absolute one-eighth lower
+bound at every original scorer column with real part at least two. -/
+theorem scorer_uniform_lower_sharp (q J L i j : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L) :
+    let H := J+num 8
+    let D := resolutionT q L H
+    let S := denominatorT q L H D
+    (Γ ⊢[PRAAx] le (two*S) i) →
+    let z := centeredVertex J S H i j
+    Γ ⊢[PRAAx] lower (sample q J L i S j (S*H) S z) (num 11) (num 64) := by
+  intro H D S hi z
+  have hD := (original_precision q J L hq).andE₂
+  have hS := denominator_positive q L H D hq (le_trans (Common.one_le_succ (num 7)) hL)
+    (le_trans (Common.one_le_succ (num 11)) hD)
+  exact active_sample_lower q J L i S j (S*H) S z hq hS hi hS (pole_multiplier_lower J S H i j hS hi)
 
 theorem scorer_uniform_lower (q J L i j : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L) :

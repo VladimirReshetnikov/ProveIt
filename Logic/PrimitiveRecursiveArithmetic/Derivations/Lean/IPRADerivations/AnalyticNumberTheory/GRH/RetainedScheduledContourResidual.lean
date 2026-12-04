@@ -224,12 +224,12 @@ private theorem clearance_guard_widen {P : Fm PTm (n+1)} {den gap : PTm (n+1)} {
     simpa only [Fm.shift, subst_le, Syn.shift] using leEW.shift.wk
   exact le_trans (.impE h.allOpen.wk .hyp0) (mul_le_mul_right gap grow)
 
-private theorem height_guard_widen (R S a b E W : PTm n)
+theorem height_guard_widen (R S a b E W : PTm n)
     (h : Γ ⊢[PRAAx] heightGuard R S a b one E) (leEW : Γ ⊢[PRAAx] le E W) :
     Γ ⊢[PRAAx] heightGuard R S a b one W :=
   clearance_guard_widen h leEW
 
-private theorem real_guard_widen (R J x S E W : PTm n)
+theorem real_guard_widen (R J x S E W : PTm n)
     (h : Γ ⊢[PRAAx] realGuard R J x S one E) (leEW : Γ ⊢[PRAAx] le E W) :
     Γ ⊢[PRAAx] realGuard R J x S one W :=
   clearance_guard_widen h leEW

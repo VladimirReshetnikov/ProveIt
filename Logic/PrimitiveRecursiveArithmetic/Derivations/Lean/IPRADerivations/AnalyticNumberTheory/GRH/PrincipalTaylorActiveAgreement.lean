@@ -103,7 +103,7 @@ theorem against_prescribed (q J L a b tpos tneg den : PTm n)
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
     (distance_triangle_same _ _ _ _ _ _ h16 first second)
 
-private theorem quarter_numerator (J : PTm n) :
+theorem quarter_numerator (J : PTm n) :
     Γ ⊢[PRAAx] monus (num 4*anchor J) one ≐ radiusNumeratorAt 3 (succ (succ (reducedAnchor J))) := by
   have hA : Γ ⊢[PRAAx] anchor J ≐ succ (succ (succ (reducedAnchor J))) :=
     (anchor_decomposition J).eqTrans (by ipra_ring)

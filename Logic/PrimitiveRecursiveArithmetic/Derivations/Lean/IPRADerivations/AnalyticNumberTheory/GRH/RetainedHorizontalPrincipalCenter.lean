@@ -116,7 +116,7 @@ private theorem center_in_split_disk (J j : PTm n) (top : Bool) (hj : Γ ⊢[PRA
     le_congr (Common.mul_one_right _).eqSymm (by ipra_ring) sum
   exact bounded_radius_mono _ _ _ _ _ h128 (le_refl one) cross (bin_center_radius J j top hj)
 
-private theorem transfer_margin (r f D : PTm n)
+theorem transfer_margin (r f D : PTm n)
     (hD : Γ ⊢[PRAAx] le (num 12) D)
     (hraw : Γ ⊢[PRAAx] lower r (num 11) (num 64))
     (hclose : Γ ⊢[PRAAx] distanceBounded r f (num 7+two) (num 16*D)) :
