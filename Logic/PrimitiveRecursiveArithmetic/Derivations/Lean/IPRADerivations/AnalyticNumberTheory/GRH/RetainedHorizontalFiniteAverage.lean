@@ -175,7 +175,7 @@ private def poleBody : PTm 2 :=
   let y := sndT (var 1)
   markedPoleTotal (fstT x) (sndT x) (fstT y) (sndT y) (var 0)
 
-private theorem pole_body_at (J R a c i : PTm n) :
+theorem pole_body_at (J R a c i : PTm n) :
     Γ ⊢[PRAAx] inst2 poleBody i (poleData J R a c) ≐ markedPoleTotal J R a c i := by
   simp only [poleBody, inst2, subst_markedPoleTotal, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]

@@ -35,9 +35,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem eval_one (e : Fin n → ℕ) : termValue one e = 1 := rfl
 
-private def diskData (J R a : PTm n) : PTm n := pairT (pairT J R) a
+def diskData (J R a : PTm n) : PTm n := pairT (pairT J R) a
 
-private def countBody (top : Bool) : PTm 2 :=
+def countBody (top : Bool) : PTm 2 :=
   let p := fstT (var 1)
   let r := sndT p
   diskBit (fstT p) r (sndT (var 1)) (entry r (var 0)) top
@@ -99,7 +99,7 @@ ipra_subst sideData
         (Syn.subst σ b) (Syn.subst σ Q) (Syn.subst σ W) top := by
   simp only [sideTotal, subst_ap2, subst_sideData]
 
-private theorem count_body_at (J R a i : PTm n) (top : Bool) :
+theorem count_body_at (J R a i : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] inst2 (countBody top) i (diskData J R a) ≐ diskBit J R a (entry R i) top := by
   simp only [inst2,countBody,subst_diskBit,subst_fstT,subst_sndT,subst_entry,
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
@@ -107,7 +107,7 @@ private theorem count_body_at (J R a i : PTm n) (top : Bool) :
   ipra_congr (diskBit (var 0) (var 1) (var 2) (entry (var 1) (var 3)) top : PTm 4)
     with [p.fstE,p.sndE,snd_pair _ _,.eqRefl i] using [diskData,subst_diskBit]
 
-private theorem row_body_at (J R a W point i : PTm n) (top : Bool) :
+theorem row_body_at (J R a W point i : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] inst2 (rowBody top) i (rowData J R a W point) ≐
       diskBit J R a (entry R i) top *
         roundedNumerator W (safetyDenominator R) (qsub point (entry R i)) := by
@@ -123,7 +123,7 @@ private theorem row_body_at (J R a W point i : PTm n) (top : Bool) :
       with [v.fstE,p.fstE.sndE,v.sndE,.eqRefl i]
       using [rowData,subst_safetyDenominator,subst_roundedNumerator,subst_qsub]
 
-private theorem side_body_at (J R a b Q W i : PTm n) (top : Bool) :
+theorem side_body_at (J R a b Q W i : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] inst2 (sideBody top) i (sideData J R a b Q W) ≐
       rowTotal J R a W (reportPoint J R b Q i top) top := by
   simp only [inst2,sideBody,subst_rowTotal,subst_reportPoint,subst_fstT,subst_sndT,
