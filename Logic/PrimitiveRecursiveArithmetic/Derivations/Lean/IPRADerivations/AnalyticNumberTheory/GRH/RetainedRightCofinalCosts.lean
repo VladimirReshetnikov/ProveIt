@@ -31,7 +31,8 @@ private theorem unit_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] unit a ≐ unit b :=
   congrAp2 powF h (.eqRefl two)
 
-private theorem mul_unit_bound {x y a b c : PTm n}
+/-- Multiply two bounds and combine their dyadic exponents. -/
+theorem mul_unit_bound {x y a b c : PTm n}
     (hx : Γ ⊢[PRAAx] le x (unit a)) (hy : Γ ⊢[PRAAx] le y (unit b))
     (e : Γ ⊢[PRAAx] a+b ≐ c) : Γ ⊢[PRAAx] le (x*y) (unit c) :=
   le_congr (.eqRefl _) ((pw_add two a b).eqSymm.eqTrans (unit_congr e)) (Common.mul_le_mul hx hy)
