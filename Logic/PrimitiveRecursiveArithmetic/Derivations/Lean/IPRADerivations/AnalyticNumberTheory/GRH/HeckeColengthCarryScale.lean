@@ -69,33 +69,49 @@ private def scaleBody : PTm 3 :=
   scaleCell (field (var 2) 0) (field (var 2) 1) (field (var 2) 2)
     (field (var 2) 3) (field (var 2) 4) (var 0) (var 1)
 
+/-- Multiply the designated row by a supplied packet residue vector. -/
+def scaleResidueRow (P C B K m p : PTm k) : PTm k := table scaleBody m m (scaleData P C B K p)
+ipra_subst scaleResidueRow [subst_table, subst_scaleData]
+
 /-- Apply the original carry's scaled pivot entry to the pivot row
 after the completed unscaled carrying operations. -/
 def scaledCarryTable (P C A a m c : PTm k) : PTm k :=
   let B := carryShearPrefix P C A a m c m
   let p := choosePivot P C (sourceColumn A m c) m
   let K := cell (carryColumn P C A a m c) p p
-  table scaleBody m m (scaleData P C B K p)
+  scaleResidueRow P C B K m p
 
 ipra_subst scaledCarryTable
-  [subst_table, subst_scaleData, subst_carryShearPrefix, subst_choosePivot, subst_sourceColumn, subst_carryColumn,
-    subst_cell]
+  [subst_scaleResidueRow, subst_carryShearPrefix, subst_choosePivot, subst_sourceColumn, subst_carryColumn, subst_cell]
 
-private theorem scaled_carry_cell (P C A a m c i j : PTm k)
+private theorem scale_residue_row_cell (P C B K m p i j : PTm k)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
-    let B := carryShearPrefix P C A a m c m
-    let p := choosePivot P C (sourceColumn A m c) m
-    let K := cell (carryColumn P C A a m c) p p
-    Γ ⊢[PRAAx] cell (scaledCarryTable P C A a m c) i j ≐ scaleCell P C B K p i j := by
-  let B := carryShearPrefix P C A a m c m
-  let p := choosePivot P C (sourceColumn A m c) m
-  let K := cell (carryColumn P C A a m c) p p
+    Γ ⊢[PRAAx] cell (scaleResidueRow P C B K m p) i j ≐ scaleCell P C B K p i j := by
   refine (table_lookup scaleBody m m (scaleData P C B K p) i j hi hj).eqTrans ?_
   simp only [scaleBody, subst_scaleCell, subst_field, Syn.subst_var, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_two]
   ipra_congr (scaleCell (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7)
     with [field_at P C B K p 0, field_at P C B K p 1, field_at P C B K p 2, field_at P C B K p 3,
       field_at P C B K p 4, .eqRefl i, .eqRefl j]
+
+theorem scale_residue_row_other_at (P C B K m p i j : PTm k)
+    (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) (hne : Γ ⊢[PRAAx] neg (i ≐ p)) :
+    Γ ⊢[PRAAx] cell (scaleResidueRow P C B K m p) i j ≐ cell B i j :=
+  (scale_residue_row_cell P C B K m p i j hi hj).eqTrans (sel_zero (eqb_of_ne hne))
+
+theorem scale_residue_row_pivot_at (P C B K m p i j : PTm k)
+    (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) (he : Γ ⊢[PRAAx] i ≐ p) :
+    Γ ⊢[PRAAx] cell (scaleResidueRow P C B K m p) i j ≐
+      productVector (modulus P) (productTable P C) (width P) K (cell B i j) :=
+  (scale_residue_row_cell P C B K m p i j hi hj).eqTrans (sel_one (eqb_of_eq he))
+
+private theorem scaled_carry_cell (P C A a m c i j : PTm k)
+    (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
+    let B := carryShearPrefix P C A a m c m
+    let p := choosePivot P C (sourceColumn A m c) m
+    let K := cell (carryColumn P C A a m c) p p
+    Γ ⊢[PRAAx] cell (scaledCarryTable P C A a m c) i j ≐ scaleCell P C B K p i j :=
+  scale_residue_row_cell P C _ _ m _ i j hi hj
 
 theorem scaled_carry_nonpivot_at (P C A a m c i j : PTm k)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m)
@@ -197,23 +213,19 @@ theorem monic_scaled_carry_source_column_at (q D F S A a m c i l : PTm k)
     exact (entry_congr same (.eqRefl l)).eqTrans (clear.eqTrans
       (chosen_pivot_clears_column P C A a m c i l pos.wk hp.wk hi.wk hl.wk Prf.hyp0).eqSymm)
 
-private theorem carry_scaled_factor_at (P C A a m c s j : PTm k)
-    (hp : Γ ⊢[PRAAx] lt (choosePivot P C (sourceColumn A m c) m) m)
+private theorem scaled_row_factor_at (P C B K m p s j : PTm k)
+    (hp : Γ ⊢[PRAAx] lt p m)
     (hs : Γ ⊢[PRAAx] lt s (count m)) (hj : Γ ⊢[PRAAx] lt j m) :
-    let p := choosePivot P C (sourceColumn A m c) m
     let w := wordCode m s
     let t := preimage m w p
-    let G := scaledCarryTable P C A a m c
-    let B := carryShearPrefix P C A a m c m
+    let G := scaleResidueRow P C B K m p
     let X := inst2 factorBody j (factorData G m w)
     let Y := inst2 factorBody j (factorData B m w)
-    Γ ⊢[PRAAx] (((j ≐ t) ⟶ X ≐ productVector (modulus P) (productTable P C) (width P) (scaledUnit P a) Y) ⋏
+    Γ ⊢[PRAAx] (((j ≐ t) ⟶ X ≐ productVector (modulus P) (productTable P C) (width P) K Y) ⋏
       (neg (j ≐ t) ⟶ X ≐ Y)) := by
-  let p := choosePivot P C (sourceColumn A m c) m
   let w := wordCode m s
   let t := preimage m w p
-  let G := scaledCarryTable P C A a m c
-  let B := carryShearPrefix P C A a m c m
+  let G := scaleResidueRow P C B K m p
   let r := digit m w j
   have valid := (checker_reflection m w).iffMpr (retained_valid m s hs)
   have found := preimage_spec m w p (retained_bound m s hs) valid hp
@@ -225,26 +237,24 @@ private theorem carry_scaled_factor_at (P C A a m c s j : PTm k)
   refine .andI (.impI ?_) (.impI ?_)
   · have hit : (j ≐ t) :: Γ ⊢[PRAAx] r ≐ p :=
       (digit_congr (.eqRefl m) (.eqRefl w) Prf.hyp0).eqTrans found.andE₂.wk
-    refine after.wk.eqTrans ((scaled_carry_factor_at P C A a m c r j live.wk hj.wk hp.wk hit).eqTrans ?_)
+    refine after.wk.eqTrans ((scale_residue_row_pivot_at P C B K m p r j live.wk hj.wk hit).eqTrans ?_)
     ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      with [.eqRefl (modulus P), .eqRefl (productTable P C), .eqRefl (width P), .eqRefl (scaledUnit P a), before.wk.eqSymm]
+      with [.eqRefl (modulus P), .eqRefl (productTable P C), .eqRefl (width P), .eqRefl K, before.wk.eqSymm]
   · have away : neg (j ≐ t) :: Γ ⊢[PRAAx] neg (r ≐ p) := .impI (.impE Prf.hyp0.wk
       (digit_injective m w j t valid.wk.wk hj.wk.wk found.andE₁.wk.wk (Prf.hyp0.eqTrans found.andE₂.eqSymm.wk.wk)))
-    exact after.wk.eqTrans ((scaled_carry_nonpivot_at P C A a m c r j live.wk hj.wk away).eqTrans before.wk.eqSymm)
+    exact after.wk.eqTrans ((scale_residue_row_other_at P C B K m p r j live.wk hj.wk away).eqTrans before.wk.eqSymm)
 
-private theorem monic_scaled_product_coordinate (q D F S U A a m c s l : PTm k)
+private theorem monic_scaled_row_product_coordinate (q D F S U B a m p s l : PTm k)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D))
     (hs : Γ ⊢[PRAAx] lt s (count m)) :
     let C := monicProductWord q D F
     let P := rawPacketFromTensor q D C S
-    let p := choosePivot P C (sourceColumn A m c) m
-    let G := scaledCarryTable P C A a m c
-    let B := carryShearPrefix P C A a m c m
+    let G := scaleResidueRow P C B (scaledUnit P a) m p
     let term M := productTerm (modulus P) (productTable P C) (width P) U M m s
     (Γ ⊢[PRAAx] lt p m) →
     (Γ ⊢[PRAAx] lt l (width P)) →
     (Γ ⊢[PRAAx] entry (term G) l ≐ rem (a * entry (term B) l) (modulus P)) := by
-  intro C P p G B term hp hl
+  intro C P G term hp hl
   let w := wordCode m s
   let t := preimage m w p
   have found := preimage_spec m w p (retained_bound m s hs)
@@ -256,21 +266,59 @@ private theorem monic_scaled_product_coordinate (q D F S U A a m c s l : PTm k)
       let s' := Syn.shift s
       let P' := Syn.shift P
       let C' := Syn.shift C
-      let A' := Syn.shift A
+      let B' := Syn.shift B
       let a' := Syn.shift a
-      let c' := Syn.shift c
+      let p' := Syn.shift p
       have hs' : Δ ⊢[PRAAx] lt s' (count m') := by
         simpa only [Δ, s', m', Syn.shift, subst_count] using (Order.shift_lt hs).wk
-      have hp' : Δ ⊢[PRAAx] lt (choosePivot P' C' (sourceColumn A' m' c') m') m' := by
-        simpa only [Δ, p, P', C', A', m', c', Syn.shift, subst_sourceColumn, subst_choosePivot] using (Order.shift_lt hp).wk
-      have result := carry_scaled_factor_at P' C' A' a' m' c' s' (var 0) hp' hs' Prf.hyp0
-      simpa only [Δ, t, w, p, G, B, P', C', A', a', c', m', s', Syn.shift, subst_preimage,
-        subst_wordCode, subst_sourceColumn, subst_choosePivot, subst_scaledCarryTable, subst_carryShearPrefix, subst_factorData,
+      have hp' : Δ ⊢[PRAAx] lt p' m' := (Order.shift_lt hp).wk
+      have result := scaled_row_factor_at P' C' B' (scaledUnit P' a') m' p' s' (var 0) hp' hs' Prf.hyp0
+      simpa only [Δ, t, w, G, P', C', B', a', p', m', s', Syn.shift, subst_preimage,
+        subst_wordCode, subst_scaleResidueRow, subst_factorData,
         scaledUnit, modulus, width, subst_fstT, subst_sndT, HeckeColengthPackedMinor.subst_augmentedCell,
         subst_productTable, ConciseIPRA.PTm.subst_zero] using result)))
   have pos : Γ ⊢[PRAAx] le one (modulus P) := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
   have cert := raw_packet_tensor_unit_certified q D C S (monic_tensor_unit_search_succeeds q D F hq hD hF)
   exact (entry_congr scale (.eqRefl l)).eqTrans (scaled_unit_times_vector_at P C a (term B) l pos cert hl)
+
+/-- Scaling one residue row by a packet scalar scales the determinant by that scalar. -/
+theorem monic_scaled_residue_row_determinant_at (q D F S U B a m p l : PTm k)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D)) :
+    let C := monicProductWord q D F
+    let P := rawPacketFromTensor q D C S
+    let det M := residueDeterminant (modulus P) (productTable P C) (width P) U M m
+    (Γ ⊢[PRAAx] lt p m) →
+    (Γ ⊢[PRAAx] lt l (width P)) →
+    (Γ ⊢[PRAAx] entry (det (scaleResidueRow P C B (scaledUnit P a) m p)) l ≐ rem (a * entry (det B) l) (modulus P)) := by
+  intro C P det hp hl
+  let G := scaleResidueRow P C B (scaledUnit P a) m p
+  have pos : Γ ⊢[PRAAx] le one (modulus P) := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
+  refine residue_determinant_scale_terms_at (modulus P) (productTable P C) (width P) U G B m l a pos hl ?_
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift (count m)) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let D' := Syn.shift D
+  let F' := Syn.shift F
+  let S' := Syn.shift S
+  let m' := Syn.shift m
+  let B' := Syn.shift B
+  let p' := Syn.shift p
+  let l' := Syn.shift l
+  let C' := monicProductWord q' D' F'
+  let P' := rawPacketFromTensor q' D' C' S'
+  have hs' : Δ ⊢[PRAAx] lt (var 0) (count m') := by
+    simpa only [Δ, m', Syn.shift, subst_count] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (count m)))
+  have hp' : Δ ⊢[PRAAx] lt p' m' := (Order.shift_lt hp).wk
+  have hl' : Δ ⊢[PRAAx] lt l' (width P') := by
+    simpa only [Δ, P', C', P, C, q', D', F', S', l', width, Syn.shift, subst_rawPacketFromTensor,
+      subst_monicProductWord, subst_fstT, subst_sndT] using (Order.shift_lt hl).wk
+  have hF' : Δ ⊢[PRAAx] lt F' (pw q' D') := by
+    simpa only [Δ, q', D', F', Syn.shift, pw, subst_ap2] using (Order.shift_lt hF).wk
+  have result := monic_scaled_row_product_coordinate q' D' F' S' (Syn.shift U) B' (Syn.shift a) m' p' (var 0) l'
+    (shift_two_le hq).wk (Order.shift_one_le hD).wk hF' hs' hp' hl'
+  simpa only [Δ, G, P', C', P, C, q', D', F', S', B', m', p', l', modulus, width, Syn.shift,
+    subst_rawPacketFromTensor, subst_monicProductWord, subst_scaleResidueRow, scaledUnit, HeckeColengthPackedMinor.subst_augmentedCell, ConciseIPRA.PTm.subst_zero,
+    subst_productTable, subst_fstT, subst_sndT] using result
 
 /-- The full chosen carrying action, including the literal diagonal
 pivot entry, scales the original residue determinant by the original scalar. -/
@@ -284,38 +332,21 @@ theorem monic_scaled_carry_determinant_at (q D F S U A a m c l : PTm k)
     (Γ ⊢[PRAAx] lt l (width P)) →
     (Γ ⊢[PRAAx] entry (det (scaledCarryTable P C A a m c)) l ≐ rem (a * entry (det A) l) (modulus P)) := by
   intro C P p det hp hl
-  let G := scaledCarryTable P C A a m c
   let B := carryShearPrefix P C A a m c m
-  have pos : Γ ⊢[PRAAx] le one (modulus P) := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
-  have preserved := monic_carry_prefix_preserves_determinant q D F S U A a m c m l hq hD hF (le_refl m) hp hl
-  refine (residue_determinant_scale_terms_at (modulus P) (productTable P C) (width P) U G B m l a pos hl ?_).eqTrans
-    (congrAp2 remF (congrMul (.eqRefl a) preserved) (.eqRefl (modulus P)))
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift (count m)) :: Γ.map Fm.shift
-  let q' := Syn.shift q
-  let D' := Syn.shift D
-  let F' := Syn.shift F
-  let S' := Syn.shift S
-  let m' := Syn.shift m
-  let A' := Syn.shift A
-  let c' := Syn.shift c
-  let l' := Syn.shift l
-  let C' := monicProductWord q' D' F'
-  let P' := rawPacketFromTensor q' D' C' S'
-  have hs' : Δ ⊢[PRAAx] lt (var 0) (count m') := by
-    simpa only [Δ, m', Syn.shift, subst_count] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (count m)))
-  have hp' : Δ ⊢[PRAAx] lt (choosePivot P' C' (sourceColumn A' m' c') m') m' := by
-    simpa only [Δ, p, P', C', P, C, q', D', F', S', A', m', c', Syn.shift, subst_sourceColumn, subst_choosePivot,
-      subst_rawPacketFromTensor, subst_monicProductWord] using (Order.shift_lt hp).wk
-  have hl' : Δ ⊢[PRAAx] lt l' (width P') := by
-    simpa only [Δ, P', C', P, C, q', D', F', S', l', width, Syn.shift, subst_rawPacketFromTensor,
-      subst_monicProductWord, subst_fstT, subst_sndT] using (Order.shift_lt hl).wk
-  have hF' : Δ ⊢[PRAAx] lt F' (pw q' D') := by
-    simpa only [Δ, q', D', F', Syn.shift, pw, subst_ap2] using (Order.shift_lt hF).wk
-  have result := monic_scaled_product_coordinate q' D' F' S' (Syn.shift U) A' (Syn.shift a) m' c' (var 0) l'
-    (shift_two_le hq).wk (Order.shift_one_le hD).wk hF' hs' hp' hl'
-  simpa only [Δ, G, B, P', C', P, C, q', D', F', S', A', m', c', l', modulus, width, Syn.shift,
-    subst_rawPacketFromTensor, subst_monicProductWord, subst_scaledCarryTable, subst_carryShearPrefix,
-    subst_productTable, subst_fstT, subst_sndT] using result
+  let M := carryColumn P C A a m c
+  let V := scaleResidueRow P C B (scaledUnit P a) m p
+  have scalar : Γ ⊢[PRAAx] cell M p p ≐ scaledUnit P a := pivot_diagonal_at P C (sourceColumn A m c) a p m hp
+  have scale : Γ ⊢[PRAAx] scaledCarryTable P C A a m c ≐ V := by
+    change Γ ⊢[PRAAx] scaleResidueRow P C B (cell M p p) m p ≐ scaleResidueRow P C B (scaledUnit P a) m p
+    ipra_congr (scaleResidueRow (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
+      with [.eqRefl P, .eqRefl C, .eqRefl B, scalar, .eqRefl m, .eqRefl p]
+  have transport : Γ ⊢[PRAAx] det (scaledCarryTable P C A a m c) ≐ det V := by
+    unfold det
+    ipra_congr (residueDeterminant (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
+      with [.eqRefl (modulus P), .eqRefl (productTable P C), .eqRefl (width P), .eqRefl U, scale, .eqRefl m]
+  have scaled := monic_scaled_residue_row_determinant_at q D F S U B a m p l hq hD hF hp hl
+  have shear := monic_carry_prefix_preserves_determinant q D F S U A a m c m l hq hD hF (le_refl m) hp hl
+  exact (entry_congr transport (.eqRefl l)).eqTrans (scaled.eqTrans
+    (congrAp2 remF (congrMul (.eqRefl a) shear) (.eqRefl (modulus P))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthCarryScale

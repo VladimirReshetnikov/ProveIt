@@ -57,46 +57,59 @@ private def prefixStep : PTm 3 :=
   carryStep (field (var 2) 0) (field (var 2) 1) (field (var 2) 3)
     (field (var 2) 4) (field (var 2) 5) (var 0) (var 1)
 
-/-- Apply the first N row positions of the chosen carry before
-scaling the pivot row. Every coefficient is from the original table. -/
+/-- Apply the supplied nonpivot coefficients to the input family,
+keeping the chosen pivot row available throughout the fold. -/
+def fixedCarryShearPrefix (P C A B m p N : PTm k) : PTm k :=
+  ap2 (rec2 prefixBase prefixStep) N (prefixData P C A B m p)
+
+ipra_subst fixedCarryShearPrefix [subst_ap2, subst_prefixData]
+
+/-- The ordinary carry takes its coefficients from the original table. -/
 def carryShearPrefix (P C A a m c N : PTm k) : PTm k :=
   let p := choosePivot P C (sourceColumn A m c) m
   let B := carryColumn P C A a m c
-  ap2 (rec2 prefixBase prefixStep) N (prefixData P C A B m p)
+  fixedCarryShearPrefix P C A B m p N
 
-ipra_subst carryShearPrefix
-  [subst_ap2, subst_prefixData, subst_carryColumn, subst_choosePivot, subst_sourceColumn]
+ipra_subst carryShearPrefix [subst_fixedCarryShearPrefix, subst_carryColumn, subst_choosePivot, subst_sourceColumn]
 
-theorem carry_shear_prefix_zero (P C A a m c : PTm k) :
-    Γ ⊢[PRAAx] carryShearPrefix P C A a m c zero ≐ A := by
-  let p := choosePivot P C (sourceColumn A m c) m
-  let B := carryColumn P C A a m c
+theorem fixed_carry_shear_prefix_zero (P C A B m p : PTm k) :
+    Γ ⊢[PRAAx] fixedCarryShearPrefix P C A B m p zero ≐ A := by
   refine (rec2_zero prefixBase prefixStep (prefixData P C A B m p)).eqTrans ?_
   simp only [prefixBase, subst_field, Syn.subst_var, Matrix.cons_val_zero]
   exact field_at P C A B m p 2
 
-private theorem carry_shear_prefix_succ (P C A a m c i : PTm k) :
-    let p := choosePivot P C (sourceColumn A m c) m
-    let B := carryColumn P C A a m c
-    Γ ⊢[PRAAx] carryShearPrefix P C A a m c (succ i) ≐
-      carryStep P C B m p i (carryShearPrefix P C A a m c i) := by
-  let p := choosePivot P C (sourceColumn A m c) m
-  let B := carryColumn P C A a m c
+private theorem fixed_carry_shear_prefix_succ (P C A B m p i : PTm k) :
+    Γ ⊢[PRAAx] fixedCarryShearPrefix P C A B m p (succ i) ≐
+      carryStep P C B m p i (fixedCarryShearPrefix P C A B m p i) := by
   refine (rec2_succ prefixBase prefixStep i (prefixData P C A B m p)).eqTrans ?_
   simp only [prefixStep, subst_carryStep, subst_field, Syn.subst_var, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_two]
-  let M := carryShearPrefix P C A a m c i
+  let M := fixedCarryShearPrefix P C A B m p i
   let x := prefixData P C A B m p
   change Γ ⊢[PRAAx] carryStep (field x 0) (field x 1) (field x 3) (field x 4) (field x 5) i M ≐
     carryStep P C B m p i M
   ipra_congr (carryStep (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7)
-    with [field_at P C A B m p 0, field_at P C A B m p 1, field_at P C A B m p 3, field_at P C A B m p 4,
-      field_at P C A B m p 5, .eqRefl i, .eqRefl M]
+    with [field_at P C A B m p 0, field_at P C A B m p 1, field_at P C A B m p 3,
+      field_at P C A B m p 4, field_at P C A B m p 5, .eqRefl i, .eqRefl M]
+
+theorem fixed_carry_shear_prefix_at_pivot (P C A B m p i : PTm k) (hi : Γ ⊢[PRAAx] i ≐ p) :
+    Γ ⊢[PRAAx] fixedCarryShearPrefix P C A B m p (succ i) ≐ fixedCarryShearPrefix P C A B m p i :=
+  (fixed_carry_shear_prefix_succ P C A B m p i).eqTrans (sel_one (eqb_of_eq hi))
+
+theorem fixed_carry_shear_prefix_at_nonpivot (P C A B m p i : PTm k) (hi : Γ ⊢[PRAAx] neg (i ≐ p)) :
+    let Q := fixedCarryShearPrefix P C A B m p i
+    Γ ⊢[PRAAx] fixedCarryShearPrefix P C A B m p (succ i) ≐
+      shearedRow (modulus P) (productTable P C) (width P) Q (cell B i p) m i p :=
+  (fixed_carry_shear_prefix_succ P C A B m p i).eqTrans (sel_zero (eqb_of_ne hi))
+
+theorem carry_shear_prefix_zero (P C A a m c : PTm k) :
+    Γ ⊢[PRAAx] carryShearPrefix P C A a m c zero ≐ A :=
+  fixed_carry_shear_prefix_zero P C A (carryColumn P C A a m c) m (choosePivot P C (sourceColumn A m c) m)
 
 theorem carry_shear_prefix_at_pivot (P C A a m c i : PTm k)
     (hi : Γ ⊢[PRAAx] i ≐ choosePivot P C (sourceColumn A m c) m) :
     Γ ⊢[PRAAx] carryShearPrefix P C A a m c (succ i) ≐ carryShearPrefix P C A a m c i :=
-  (carry_shear_prefix_succ P C A a m c i).eqTrans (sel_one (eqb_of_eq hi))
+  fixed_carry_shear_prefix_at_pivot P C A (carryColumn P C A a m c) m _ i hi
 
 theorem carry_shear_prefix_at_nonpivot (P C A a m c i : PTm k)
     (hi : Γ ⊢[PRAAx] neg (i ≐ choosePivot P C (sourceColumn A m c) m)) :
@@ -105,7 +118,7 @@ theorem carry_shear_prefix_at_nonpivot (P C A a m c i : PTm k)
     let Q := carryShearPrefix P C A a m c i
     Γ ⊢[PRAAx] carryShearPrefix P C A a m c (succ i) ≐
       shearedRow (modulus P) (productTable P C) (width P) Q (cell B i p) m i p :=
-  (carry_shear_prefix_succ P C A a m c i).eqTrans (sel_zero (eqb_of_ne hi))
+  fixed_carry_shear_prefix_at_nonpivot P C A (carryColumn P C A a m c) m _ i hi
 
 private def detAt (P C U M m l : PTm k) : PTm k :=
   entry (residueDeterminant (modulus P) (productTable P C) (width P) U M m) l
@@ -117,6 +130,72 @@ private theorem det_at_congr (P C U m l : PTm k) {A B : PTm k}
     Γ ⊢[PRAAx] detAt P C U A m l ≐ detAt P C U B m l := by
   ipra_congr (detAt (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
     with [.eqRefl P, .eqRefl C, .eqRefl U, h, .eqRefl m, .eqRefl l]
+
+/-- The unscaled operations with fixed carrying coefficients preserve every
+determinant coordinate through all live prefix lengths. -/
+theorem monic_fixed_carry_prefix_preserves_determinant (q D F S U A B m p N l : PTm k)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D))
+    (hN : Γ ⊢[PRAAx] le N m) :
+    let C := monicProductWord q D F
+    let P := rawPacketFromTensor q D C S
+    (Γ ⊢[PRAAx] lt p m) →
+    (Γ ⊢[PRAAx] lt l (width P)) →
+    (Γ ⊢[PRAAx] entry (residueDeterminant (modulus P) (productTable P C) (width P) U
+      (fixedCarryShearPrefix P C A B m p N) m) l ≐ entry (residueDeterminant (modulus P) (productTable P C)
+        (width P) U A m) l) := by
+  intro C P hp hl
+  let P' := Syn.shift P
+  let C' := Syn.shift C
+  let U' := Syn.shift U
+  let A' := Syn.shift A
+  let B' := Syn.shift B
+  let m' := Syn.shift m
+  let p' := Syn.shift p
+  let l' := Syn.shift l
+  let i : PTm (k+1) := var 0
+  let I : Fm PTm (k+1) := detAt P' C' U' (fixedCarryShearPrefix P' C' A' B' m' p' i) m' l' ≐ detAt P' C' U' A' m' l'
+  have result : Γ ⊢[PRAAx] I.subst (Syn.inst N) := by
+    refine qfIndUpTo N trivial ?_ ?_
+    · have base := det_at_congr P C U m l (fixed_carry_shear_prefix_zero (Γ := Γ) P C A B m p)
+      simpa only [I, P', C', U', A', B', m', p', l', i, Fm.subst_eq, subst_detAt, subst_fixedCarryShearPrefix,
+        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using base
+    · refine .impI ?_
+      let Δ := lt i (Syn.shift N) :: I :: Γ.map Fm.shift
+      let M := fixedCarryShearPrefix P' C' A' B' m' p' i
+      have hp' : Δ ⊢[PRAAx] lt p' m' := (Order.shift_lt hp).wk.wk
+      have hl' : Δ ⊢[PRAAx] lt l' (width P') := by
+        simpa only [Δ, l', P', Syn.shift, width, subst_fstT, subst_sndT] using (Order.shift_lt hl).wk.wk
+      have hi : Δ ⊢[PRAAx] lt i m' :=
+        lt_of_lt_of_le Prf.hyp0 (Order.shift_le hN).wk.wk
+      have step : Δ ⊢[PRAAx] detAt P' C' U' (fixedCarryShearPrefix P' C' A' B' m' p' (succ i)) m' l' ≐
+          detAt P' C' U' M m' l' := by
+        refine .orE (eq_or_ne i p') (det_at_congr P' C' U' m' l' (fixed_carry_shear_prefix_at_pivot P' C' A' B' m' p' i Prf.hyp0)) ?_
+        let Λ := neg (i ≐ p') :: Δ
+        let q' := Syn.shift q
+        let D' := Syn.shift D
+        let F' := Syn.shift F
+        let S' := Syn.shift S
+        have hq' : Λ ⊢[PRAAx] le two q' := (shift_two_le hq).wk.wk.wk
+        have hD' : Λ ⊢[PRAAx] le one D' := (Order.shift_one_le hD).wk.wk.wk
+        have hF' : Λ ⊢[PRAAx] lt F' (pw q' D') := by
+          simpa only [Λ, q', D', F', Syn.shift, pw, subst_ap2] using (Order.shift_lt hF).wk.wk.wk
+        let K := cell B' i p'
+        let W := shearedRow (modulus P') (productTable P' C') (width P') M K m' i p'
+        have eq : Λ ⊢[PRAAx] detAt P' C' U' W m' l' ≐ detAt P' C' U' M m' l' := by
+          have live : Λ ⊢[PRAAx] lt l' (width (rawPacketFromTensor q' D' (monicProductWord q' D' F') S')) := by
+            simpa only [P', P, C, q', D', F', S', Syn.shift, subst_rawPacketFromTensor, subst_monicProductWord] using hl'.wk
+          have here := monic_carry_shear_preserves_determinant q' D' F' S' U' M K m' i p' l' hq' hD' hF'
+            hi.wk hp'.wk (Prf.hyp0 : Λ ⊢[PRAAx] neg (i ≐ p')) live
+          simpa only [detAt, W, P', C', P, C, q', D', F', S', Syn.shift, subst_rawPacketFromTensor,
+            subst_monicProductWord] using here
+        exact (det_at_congr P' C' U' m' l' (fixed_carry_shear_prefix_at_nonpivot P' C' A' B' m' p' i Prf.hyp0)).eqTrans eq
+      have complete := step.eqTrans (Prf.hyp0.wk : Δ ⊢[PRAAx] I)
+      simpa only [I, M, P', C', U', A', B', m', p', l', i, Fm.subst_eq, subst_detAt, subst_fixedCarryShearPrefix,
+        Syn.subst_var, Syn.repl_zero, subst_repl_shift] using complete
+  have finish : Γ ⊢[PRAAx] detAt P C U (fixedCarryShearPrefix P C A B m p N) m l ≐ detAt P C U A m l := by
+    simpa only [I, P', C', U', A', B', m', p', l', i, Fm.subst_eq, subst_detAt, subst_fixedCarryShearPrefix,
+      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using result
+  exact finish
 
 /-- The selected unscaled carrying operations preserve every
 determinant coordinate through all live prefix lengths. -/
@@ -132,61 +211,7 @@ theorem monic_carry_prefix_preserves_determinant (q D F S U A a m c N l : PTm k)
       (carryShearPrefix P C A a m c N) m) l ≐ entry (residueDeterminant (modulus P) (productTable P C)
         (width P) U A m) l) := by
   intro C P p hp hl
-  let P' := Syn.shift P
-  let C' := Syn.shift C
-  let U' := Syn.shift U
-  let A' := Syn.shift A
-  let a' := Syn.shift a
-  let m' := Syn.shift m
-  let c' := Syn.shift c
-  let l' := Syn.shift l
-  let i : PTm (k+1) := var 0
-  let I : Fm PTm (k+1) := detAt P' C' U' (carryShearPrefix P' C' A' a' m' c' i) m' l' ≐ detAt P' C' U' A' m' l'
-  have result : Γ ⊢[PRAAx] I.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · have base := det_at_congr P C U m l (carry_shear_prefix_zero (Γ := Γ) P C A a m c)
-      simpa only [I, P', C', U', A', a', m', c', l', i, Fm.subst_eq, subst_detAt, subst_carryShearPrefix,
-        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using base
-    · refine .impI ?_
-      let Δ := lt i (Syn.shift N) :: I :: Γ.map Fm.shift
-      let p' := choosePivot P' C' (sourceColumn A' m' c') m'
-      let B := carryColumn P' C' A' a' m' c'
-      let M := carryShearPrefix P' C' A' a' m' c' i
-      have hp' : Δ ⊢[PRAAx] lt p' m' := by
-        simpa only [Δ, p', p, P', C', A', m', c', Syn.shift, subst_choosePivot, subst_sourceColumn] using
-          (Order.shift_lt hp).wk.wk
-      have hl' : Δ ⊢[PRAAx] lt l' (width P') := by
-        simpa only [Δ, l', P', Syn.shift, width, subst_fstT, subst_sndT] using (Order.shift_lt hl).wk.wk
-      have hi : Δ ⊢[PRAAx] lt i m' :=
-        lt_of_lt_of_le Prf.hyp0 (Order.shift_le hN).wk.wk
-      have step : Δ ⊢[PRAAx] detAt P' C' U' (carryShearPrefix P' C' A' a' m' c' (succ i)) m' l' ≐
-          detAt P' C' U' M m' l' := by
-        refine .orE (eq_or_ne i p') (det_at_congr P' C' U' m' l' (carry_shear_prefix_at_pivot P' C' A' a' m' c' i Prf.hyp0)) ?_
-        let Λ := neg (i ≐ p') :: Δ
-        let q' := Syn.shift q
-        let D' := Syn.shift D
-        let F' := Syn.shift F
-        let S' := Syn.shift S
-        have hq' : Λ ⊢[PRAAx] le two q' := (shift_two_le hq).wk.wk.wk
-        have hD' : Λ ⊢[PRAAx] le one D' := (Order.shift_one_le hD).wk.wk.wk
-        have hF' : Λ ⊢[PRAAx] lt F' (pw q' D') := by
-          simpa only [Λ, q', D', F', Syn.shift, pw, subst_ap2] using (Order.shift_lt hF).wk.wk.wk
-        let K := cell B i p'
-        let W := shearedRow (modulus P') (productTable P' C') (width P') M K m' i p'
-        have eq : Λ ⊢[PRAAx] detAt P' C' U' W m' l' ≐ detAt P' C' U' M m' l' := by
-          have live : Λ ⊢[PRAAx] lt l' (width (rawPacketFromTensor q' D' (monicProductWord q' D' F') S')) := by
-            simpa only [P', P, C, q', D', F', S', Syn.shift, subst_rawPacketFromTensor, subst_monicProductWord] using hl'.wk
-          have here := monic_carry_shear_preserves_determinant q' D' F' S' U' M K m' i p' l' hq' hD' hF'
-            hi.wk hp'.wk (Prf.hyp0 : Λ ⊢[PRAAx] neg (i ≐ p')) live
-          simpa only [detAt, W, P', C', P, C, q', D', F', S', Syn.shift, subst_rawPacketFromTensor,
-            subst_monicProductWord] using here
-        exact (det_at_congr P' C' U' m' l' (carry_shear_prefix_at_nonpivot P' C' A' a' m' c' i Prf.hyp0)).eqTrans eq
-      have complete := step.eqTrans (Prf.hyp0.wk : Δ ⊢[PRAAx] I)
-      simpa only [I, M, P', C', U', A', a', m', c', l', i, Fm.subst_eq, subst_detAt, subst_carryShearPrefix,
-        Syn.subst_var, Syn.repl_zero, subst_repl_shift] using complete
-  have finish : Γ ⊢[PRAAx] detAt P C U (carryShearPrefix P C A a m c N) m l ≐ detAt P C U A m l := by
-    simpa only [I, P', C', U', A', a', m', c', l', i, Fm.subst_eq, subst_detAt, subst_carryShearPrefix,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using result
-  exact finish
+  exact monic_fixed_carry_prefix_preserves_determinant q D F S U A (carryColumn P C A a m c) m p N l
+    hq hD hF hN hp hl
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthCarryPrefix

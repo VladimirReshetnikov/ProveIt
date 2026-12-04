@@ -9,7 +9,7 @@ open_ipra exports
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (eqb_symmetric)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel)
-open HeckeColengthCarryCoefficientSupport (carryDotTerm subst_carryDotTerm carry_coefficient_dot_support)
+open HeckeColengthCarryCoefficientSupport (carryDotTerm subst_carryDotTerm carry_coefficient_dot_support_on)
 open HeckeColengthCarryPrefix (subst_carryColumn)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
@@ -130,19 +130,20 @@ ipra_subst carryDotSum [subst_ap2, subst_dotData]
 
 /-- The exact finite coefficient dot product collapses to its two selected
 entries, including the case where the pivot is the row itself. -/
-theorem carry_coefficient_dot_sum (P C A a n c i j l : PTm k)
+theorem carry_coefficient_dot_sum_on (P C A X a n c i j l : PTm k)
     (hi : Γ ⊢[PRAAx] lt i n) (hl : Γ ⊢[PRAAx] lt l (width P)) :
     let p := choosePivot P C (sourceColumn A n c) n
     let M := carryColumn P C A a n c
-    let atIndex t := carryDotTerm P C M A i j t l
+    let atIndex t := carryDotTerm P C M X i j t l
     (Γ ⊢[PRAAx] lt p n) →
-    (Γ ⊢[PRAAx] carryDotSum P C M A n i j l ≐ sel (eqb i p) zero (atIndex i) + atIndex p) := by
+    (Γ ⊢[PRAAx] carryDotSum P C M X n i j l ≐ sel (eqb i p) zero (atIndex i) + atIndex p) := by
   intro p M atIndex hp
-  refine sum_two_delta dotBody (dotData P C M A i j l) i p (sel (eqb i p) zero (atIndex i)) (atIndex p) n
+  refine sum_two_delta dotBody (dotData P C M X i j l) i p (sel (eqb i p) zero (atIndex i)) (atIndex p) n
     hi hp (.allI (.impI ?_))
   let P' := Syn.shift P
   let C' := Syn.shift C
   let A' := Syn.shift A
+  let X' := Syn.shift X
   let a' := Syn.shift a
   let n' := Syn.shift n
   let c' := Syn.shift c
@@ -154,9 +155,20 @@ theorem carry_coefficient_dot_sum (P C A a n c i j l : PTm k)
   let Δ := lt s n' :: Γ.map Fm.shift
   have hL : Δ ⊢[PRAAx] lt l' (width P') := by
     simpa only [Δ, l', P', Syn.shift, width, subst_fstT, subst_sndT] using (Order.shift_lt hl).wk
-  have support := carry_coefficient_dot_support P' C' A' a' n' c' i' j' s l' (Order.shift_lt hi).wk Prf.hyp0 hL
-  simpa only [Δ, s, M', P', C', A', a', n', c', i', j', l', M, p, atIndex, Syn.shift, subst_dotData, subst_carryColumn,
+  have support := carry_coefficient_dot_support_on P' C' A' X' a' n' c' i' j' s l' (Order.shift_lt hi).wk Prf.hyp0 hL
+  simpa only [Δ, s, M', P', C', A', X', a', n', c', i', j', l', M, p, atIndex, Syn.shift, subst_dotData, subst_carryColumn,
     subst_choosePivot, subst_sourceColumn, subst_carryDotTerm, PTm.subst_add, PTm.subst_mul, PTm.subst_monus, subst_eqb, sel, one, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero] using (dot_body_at P' C' M' A' i' j' s l').eqTrans support
+    ConciseIPRA.PTm.subst_zero] using (dot_body_at P' C' M' X' i' j' s l').eqTrans support
+
+/-- The exact finite coefficient dot product collapses to its two selected
+entries, including the case where the pivot is the row itself. -/
+theorem carry_coefficient_dot_sum (P C A a n c i j l : PTm k)
+    (hi : Γ ⊢[PRAAx] lt i n) (hl : Γ ⊢[PRAAx] lt l (width P)) :
+    let p := choosePivot P C (sourceColumn A n c) n
+    let M := carryColumn P C A a n c
+    let atIndex t := carryDotTerm P C M A i j t l
+    (Γ ⊢[PRAAx] lt p n) →
+    (Γ ⊢[PRAAx] carryDotSum P C M A n i j l ≐ sel (eqb i p) zero (atIndex i) + atIndex p) :=
+  carry_coefficient_dot_sum_on P C A A a n c i j l hi hl
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthCarryCoefficientSum
