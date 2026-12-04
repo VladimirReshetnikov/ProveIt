@@ -75,7 +75,7 @@ theorem kernel_later (p t y h S H j : PTm n)
     (GaussianRationalPowerAlgebra.qmul_commutative (reciprocal D) b) (one_mul U) (.eqRefl _)
     (distance_mul_left h₆h (unit_positive p) recip diff)
 
-private theorem contour_step_bound (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
+theorem contour_step_bound (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] bounded (contourStep S) one S := by
   let I := ComplexPhase.numerator (one : PTm n) zero
   have e : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq I ≐ one := by
