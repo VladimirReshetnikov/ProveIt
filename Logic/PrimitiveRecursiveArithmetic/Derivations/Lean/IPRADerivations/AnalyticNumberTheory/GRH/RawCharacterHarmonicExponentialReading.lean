@@ -89,16 +89,21 @@ def anchorTaylorRow (p N A z : PTm n) : PTm n :=
   let t := anchorClock p N A z
   qmul (inversePower A N) (scalarSum (qmul (negativeLog (meshClock t N z) N) z) (cutoff t N z))
 
-theorem factored_sample_at (p N A a b tpos tneg den : PTm n) :
-    Γ ⊢[PRAAx] factoredSample p N A a b tpos tneg den ≐
-      anchorTaylorRow p N A (displacement A a b tpos tneg den) := by
-  let z := displacement A a b tpos tneg den
+theorem anchor_sample_at (p N A z : PTm n) :
+    Γ ⊢[PRAAx] ap2 (GaussianNameArithmetic.multiplyF constantF nameF) p
+      (GaussianNameArithmetic.multiplyData constantF nameF (inversePower A N) (data N z)) ≐
+      anchorTaylorRow p N A z := by
   let t := anchorClock p N A z
   let c := inversePower A N
   have read := GaussianNameArithmetic.multiply_at (Γ := Γ) constantF nameF c (data N z) p
   have values := qmul_congr (constant_at (Γ := Γ) t c) (exponential_at t N z)
   exact read.eqTrans ((GaussianNameArithmetic.recode_congr values).eqTrans
     (GaussianExponentialReference.recode_fixed _ (qmul_canonical _ _)))
+
+theorem factored_sample_at (p N A a b tpos tneg den : PTm n) :
+    Γ ⊢[PRAAx] factoredSample p N A a b tpos tneg den ≐
+      anchorTaylorRow p N A (displacement A a b tpos tneg den) :=
+  anchor_sample_at p N A (displacement A a b tpos tneg den)
 
 /-- An original weighted raw row compared directly with a finite
 Taylor row at its computed mesh and degree. -/

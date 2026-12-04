@@ -156,7 +156,7 @@ def observationClockAtRadius (p B L M : PTm n) : PTm n := meshPrecisionAtRadius 
 ipra_subst meshPrecisionAtRadius [GaussianFastValueCut.subst_exponent,pw,subst_ap2,two]
 ipra_subst observationClockAtRadius
 
-private theorem actual_row_against_common_at_radius (p j M N A z B L : PTm n)
+theorem actual_row_against_common_at_radius (p j M N A z B L : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hz : Γ ⊢[PRAAx] bounded z L one)
     (hnew : Γ ⊢[PRAAx] le (meshPrecisionAtRadius p B L) j)
     (hold : Γ ⊢[PRAAx] bounded (negativeLog (actualRowMesh (observationClockAtRadius p B L M) N A z) N) B one)
