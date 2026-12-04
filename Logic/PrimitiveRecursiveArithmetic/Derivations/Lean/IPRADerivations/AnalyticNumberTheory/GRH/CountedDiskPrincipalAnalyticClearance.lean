@@ -80,7 +80,7 @@ theorem stronger_than_nearby_exponent (q J L : PTm n) (e : Fin n → ℕ) (hL : 
   rw [Nat.mul_left_comm β 2] at h
   omega
 
-private theorem norm_of_bound (p A B : PTm n) (e : Fin n → ℕ)
+theorem norm_of_bound (p A B : PTm n) (e : Fin n → ℕ)
     (hB : 0 < termValue B e) (h : naturalTerms.Holds (bounded p A B) e) :
     ‖readGaussian p e‖ ≤ (termValue A e : ℝ)/(termValue B e : ℝ) := by
   change naturalTerms.Holds (RationalArgmin.rationalLE
@@ -251,7 +251,7 @@ private theorem holds_not_eq_of_read (p q : PTm n) (e : Fin n → ℕ) (h : read
   have proof : termValue p e ≠ termValue q e := fun eq => h (read_eq_of_value_eq e eq)
   exact proof
 
-private theorem holds_inst_numeral (F : Fm PTm (n+1)) (e : Fin n → ℕ) (i : ℕ) :
+theorem holds_inst_numeral (F : Fm PTm (n+1)) (e : Fin n → ℕ) (i : ℕ) :
     naturalTerms.Holds (F.subst (Syn.inst (num i))) e ↔ naturalTerms.Holds F (Fin.cases i e) := by
   rw [TermModel.holds_subst]
   have h : (fun j => naturalTerms.eval (Syn.inst (num i) j) e) = Fin.cases i e := by
