@@ -71,6 +71,19 @@ theorem read_represented_div (q z D : PTm k) (e : Fin k → Nat)
   · exact (Complex.div_natCast_re (readGaussianInteger z e) (termValue D e)).symm
   · exact (Complex.div_natCast_im (readGaussianInteger z e) (termValue D e)).symm
 
+/-- The squared norm of the raw numerator is the squared norm of the
+read value multiplied by the square of its raw denominator. -/
+theorem read_raw_norm_sq (q : PTm k) (e : Fin k → ℕ) :
+    (termValue (normSq (rawGaussian q)) e : ℝ) =
+      (termValue (rawDen q) e : ℝ)^2*‖readGaussian q e‖^2 := by
+  have hD : 0 < termValue (rawDen q) e := (holds_le one _ e).1
+    (naturalTerms_sound (raw_den_positive (Γ := []) q) e (by simp))
+  have dp : (0 : ℝ) < termValue (rawDen q) e := Nat.cast_pos.mpr hD
+  rw [read_norm_sq, ← Complex.sq_norm,
+    read_represented_div q (rawGaussian q) (rawDen q) e (raw_represents q) hD,
+    Complex.norm_div, Complex.norm_natCast]
+  field_simp [dp.ne']
+
 private theorem common_representations (q r : PTm k) (Γ : List (Fm PTm k)) :
     let D := rawDen q * rawDen r
     let z := scale (rawDen r) (rawGaussian q)

@@ -24,8 +24,7 @@ open LeanProofs.IPRA.Foundations.BoundedSyntax
   (BFm formula bit bit_subst formula_subst bounded_reflection)
 open LeanProofs.IPRA.Search.Finite (mu applyBody search_found)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
-open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents subst_rawDen subst_rawGaussian)
-open GaussianRationalLowerBounds (lower lower_from_representation)
+open GaussianRationalL1 (rawDen rawGaussian raw_den_positive subst_rawDen subst_rawGaussian)
 open GaussianRationalMetric (qsub)
 open ComplexLogarithmRemainder (normSq subst_normSq)
 open OneSidedPoleAverage (truncatedPole)
@@ -42,7 +41,7 @@ open StandardArithmetic (holds_le eval_mul eval_add eval_zero eval_succ)
 open StandardGaussianFiniteFolds (eval_numeral)
 open StandardGaussian (readGaussian)
 open StandardGaussianCoefficientError (read_qsub)
-open StandardGaussianDistance (lower_sound)
+open StandardGaussianDistance (read_raw_norm_sq)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -106,54 +105,60 @@ theorem rounded_numerator_spec (W G q : PTm n) :
   exact .andI (upper_of_body_zero (roundedNumerator W G q) G W q found.andE₂.andE₁)
     found.andE₂.andE₂
 
+private theorem reads_le (a b : PTm n) (e : Fin n → ℕ) :
+    naturalTerms.Holds (le a b) e ↔ (termValue a e : ℝ) ≤ termValue b e :=
+  (holds_le a b e).trans Nat.cast_le.symm
+
+private theorem squared_norm_test (u W q : PTm n) (e : Fin n → ℕ) :
+    naturalTerms.Holds (le (W*W*(rawDen q*rawDen q)) (u*u*normSq (rawGaussian q))) e ↔
+      (termValue W e : ℝ) ≤ (termValue u e : ℝ)*‖readGaussian q e‖ := by
+  let w : ℝ := termValue W e
+  let x : ℝ := termValue u e
+  let d : ℝ := termValue (rawDen q) e
+  let v := ‖readGaussian q e‖
+  have hd : 0 < d := Nat.cast_pos.mpr ((holds_le one _ e).1
+    (naturalTerms_sound (raw_den_positive (Γ := []) q) e (by simp)))
+  rw [reads_le]
+  simp only [eval_mul, Nat.cast_mul, read_raw_norm_sq]
+  change w*w*(d*d) ≤ x*x*(d^2*v^2) ↔ w ≤ x*v
+  rw [show w*w*(d*d) = w^2*d^2 by ring, show x*x*(d^2*v^2) = (x*v)^2*d^2 by ring,
+    mul_le_mul_iff_left₀ (pow_pos hd _)]
+  exact sq_le_sq₀ (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (norm_nonneg _))
+
+private theorem upper_iff (u G W q : PTm n) (e : Fin n → ℕ)
+    (hG : 0 < termValue G e) (hW : 0 < termValue W e) :
+    naturalTerms.Holds (upper u G W q) e ↔
+      (max ‖readGaussian q e‖ (1/(termValue G e : ℝ)))⁻¹ ≤
+        (termValue u e : ℝ)/termValue W e := by
+  let x : ℝ := termValue u e
+  let w : ℝ := termValue W e
+  let g : ℝ := termValue G e
+  let v := ‖readGaussian q e‖
+  have hg : 0 < g := Nat.cast_pos.mpr hG
+  have hw : 0 < w := Nat.cast_pos.mpr hW
+  have hx : 0 ≤ x := Nat.cast_nonneg _
+  have peak : 0 < max v (1/g) := (one_div_pos.mpr hg).trans_le (le_max_right _ _)
+  have capped : naturalTerms.Holds (le (W*G) u) e ↔ w ≤ x*(1/g) := by
+    rw [reads_le, eval_mul, Nat.cast_mul]
+    change w*g ≤ x ↔ w ≤ x*(1/g)
+    rw [mul_one_div]
+    exact (le_div_iff₀ hg).symm
+  change (naturalTerms.Holds (le (W*G) u) e ∨
+    naturalTerms.Holds (le (W*W*(rawDen q*rawDen q)) (u*u*normSq (rawGaussian q))) e) ↔
+    (max v (1/g))⁻¹ ≤ x/w
+  rw [capped,squared_norm_test]
+  change (w ≤ x*(1/g) ∨ w ≤ x*v) ↔ (max v (1/g))⁻¹ ≤ x/w
+  rw [or_comm, ← le_max_iff, ← mul_max_of_nonneg v _ hx, le_div_iff₀ hw,
+    ← div_eq_inv_mul, div_le_iff₀ peak]
+
 /-- Reading any accepted numerator bounds the original truncated pole,
 at the same truncation radius and in the same Euclidean norm. -/
 theorem upper_sound (u G W q : PTm n) (e : Fin n → ℕ)
     (hG : 0 < termValue G e) (hW : 0 < termValue W e)
     (h : naturalTerms.Holds (upper u G W q) e) :
     (max ‖readGaussian q e‖ (1/(termValue G e : ℝ)))⁻¹ ≤
-      (termValue u e : ℝ)/termValue W e := by
-  let D := rawDen q
-  let z := rawGaussian q
-  let C := le (W*W*(D*D)) (u*u*normSq z)
-  have hg : (0 : ℝ) < termValue G e := Nat.cast_pos.mpr hG
-  have hw : (0 : ℝ) < termValue W e := Nat.cast_pos.mpr hW
-  have heta : (0 : ℝ) < 1/termValue G e := by positivity
-  change naturalTerms.Holds (le (W*G) u) e ∨ naturalTerms.Holds C e at h
-  rcases h with cap | hc
-  · have hn := (holds_le _ _ e).1 cap
-    rw [eval_mul] at hn
-    have paid : (termValue G e : ℝ) ≤ (termValue u e : ℝ)/termValue W e := by
-      apply (le_div_iff₀ hw).2
-      rw [_root_.mul_comm]
-      exact_mod_cast hn
-    calc
-      _ ≤ (1/(termValue G e : ℝ))⁻¹ := inv_anti₀ heta (le_max_right _ _)
-      _ = termValue G e := by simp
-      _ ≤ _ := paid
-  · have hd : 0 < termValue D e := (holds_le one D e).1
-      (naturalTerms_sound (raw_den_positive (Γ := []) q) e (by simp))
-    have hn := (holds_le _ _ e).1 hc
-    simp only [eval_mul] at hn
-    have hu : 0 < termValue u e := by
-      by_contra hz
-      simp only [Nat.eq_zero_of_not_pos hz, Nat.zero_mul] at hn
-      exact (Nat.not_lt_zero _) ((Nat.mul_pos (Nat.mul_pos hW hW) (Nat.mul_pos hd hd)).trans_le hn)
-    let Δ := [C, le one u]
-    have valid : ∀ φ ∈ Δ, naturalTerms.Holds φ e := by
-      intro φ hφ
-      simp only [Δ,List.mem_cons,List.not_mem_nil,or_false] at hφ
-      rcases hφ with rfl | rfl
-      · exact hc
-      · exact (holds_le one u e).2 hu
-    have fromSq : Δ ⊢[PRAAx] lower q W u :=
-      lower_from_representation q z D W u (raw_den_positive q) .hyp1 (raw_represents q) .hyp0
-    have lowerNorm := lower_sound e valid (.hyp1 : Δ ⊢[PRAAx] le one u) fromSq
-    have hu' : (0 : ℝ) < termValue u e := Nat.cast_pos.mpr hu
-    have hp : (0 : ℝ) < (termValue W e : ℝ)/termValue u e := div_pos hw hu'
-    calc
-      _ ≤ ((termValue W e : ℝ)/termValue u e)⁻¹ := inv_anti₀ hp (lowerNorm.trans (le_max_left _ _))
-      _ = _ := inv_div _ _
+      (termValue u e : ℝ)/termValue W e :=
+  (upper_iff u G W q e hG hW).mp h
 
 /-- The literal computed sample is an upper rounding of the original pole
 cost. Translating both point and root by the real anchor has no effect on it. -/
@@ -172,49 +177,6 @@ private theorem rounded_numerator_le (W G q u : PTm n) (h : Γ ⊢[PRAAx] upper 
   · exact le_trans (rounded_numerator_spec W G q).andE₂
       (le_trans (le_succ_self _) Prf.hyp0)
 
-private theorem upper_complete (u G W q : PTm n) (e : Fin n → ℕ)
-    (hG : 0 < termValue G e) (hW : 0 < termValue W e)
-    (h : (max ‖readGaussian q e‖ (1/(termValue G e : ℝ)))⁻¹ ≤
-      (termValue u e : ℝ)/termValue W e) :
-    naturalTerms.Holds (upper u G W q) e := by
-  let D := rawDen q
-  let z := rawGaussian q
-  let C := le (W*W*(D*D)) (u*u*normSq z)
-  have hg : (0 : ℝ) < termValue G e := Nat.cast_pos.mpr hG
-  have hw : (0 : ℝ) < termValue W e := Nat.cast_pos.mpr hW
-  have heta : (0 : ℝ) < 1/termValue G e := by positivity
-  change naturalTerms.Holds (le (W*G) u) e ∨ naturalTerms.Holds C e
-  by_cases hc : ‖readGaussian q e‖ ≤ 1/(termValue G e : ℝ)
-  · left
-    have cap : (termValue G e : ℝ) ≤ (termValue u e : ℝ)/termValue W e := by
-      rw [max_eq_right hc, one_div, inv_inv] at h
-      exact h
-    have paid := (le_div_iff₀ hw).1 cap
-    apply (holds_le _ _ e).2
-    rw [eval_mul, Nat.mul_comm]
-    exact_mod_cast paid
-  · right
-    have hnorm : 0 < ‖readGaussian q e‖ := heta.trans (lt_of_not_ge hc)
-    rw [max_eq_left (le_of_not_ge hc)] at h
-    have hu : 0 < termValue u e := by
-      by_contra hz
-      simp only [Nat.eq_zero_of_not_pos hz, Nat.cast_zero, zero_div] at h
-      exact (not_le_of_gt (inv_pos.mpr hnorm)) h
-    have hu' : (0 : ℝ) < termValue u e := Nat.cast_pos.mpr hu
-    have scaled := mul_le_mul_of_nonneg_left ((le_div_iff₀ hw).1 h) hnorm.le
-    rw [← _root_.mul_assoc, mul_inv_cancel₀ hnorm.ne', _root_.one_mul] at scaled
-    have bound := StandardGaussianDistance.lower_complete q W u e hu ((div_le_iff₀ hu').2 scaled)
-    let Δ := [lower q W u, le one u]
-    have valid : ∀ φ ∈ Δ, naturalTerms.Holds φ e := by
-      intro φ hφ
-      simp only [Δ,List.mem_cons,List.not_mem_nil,or_false] at hφ
-      rcases hφ with rfl | rfl
-      · exact bound
-      · exact (holds_le one u e).2 hu
-    exact naturalTerms_sound
-      (GaussianRationalLowerBounds.lower_to_cleared q z D W u (raw_den_positive q) .hyp1
-        (raw_represents q) .hyp0) e valid
-
 /-- The rounding error for one exact pole sample is less than `1/W`. -/
 theorem rounded_cost_error (W G q : PTm n) (e : Fin n → ℕ)
     (hG : 0 < termValue G e) (hW : 0 < termValue W e) :
@@ -231,7 +193,7 @@ theorem rounded_cost_error (W G q : PTm n) (e : Fin n → ℕ)
   let limit := Nat.ceil (cost*w)
   let u : PTm n := num limit
   have eu : termValue u e = limit := eval_numeral _ _
-  have up : naturalTerms.Holds (upper u G W q) e := upper_complete u G W q e hG hW (by
+  have up : naturalTerms.Holds (upper u G W q) e := (upper_iff u G W q e hG hW).mpr (by
     apply (le_div_iff₀ hw).2
     rw [eu]
     exact Nat.le_ceil _)
