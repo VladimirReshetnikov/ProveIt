@@ -51,7 +51,7 @@ theorem coefficient_succ (tpos tneg D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
   exact canonical_unique _ _ c D (qadd_canonical _ _) (qnegative_canonical _) hD
     (represents_congr (.eqRefl _) eq (.eqRefl _) sum) (coefficient_represents (succ tpos) tneg D hD)
 
-private theorem step_coefficient_bound (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
+theorem step_coefficient_bound (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] bounded (coefficient one zero D) one D := by
   have size : Γ ⊢[PRAAx] normSq (ComplexLogarithmRemainder.neg (numerator (one : PTm n) zero)) ≐ one := by
     refine (normSq_neg (Γ := Γ) _).eqTrans ?_
