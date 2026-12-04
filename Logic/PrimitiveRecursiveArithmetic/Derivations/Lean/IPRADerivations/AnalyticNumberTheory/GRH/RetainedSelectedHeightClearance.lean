@@ -117,7 +117,7 @@ private theorem height_base_guards (R J E : PTm n) (hE : Γ ⊢[PRAAx] le (horiz
     | simpa [Δ,i,s,r,c,m,u,M,b,heightDivisions,horizontalBudget,Syn.shift,one] using paid zero u dist.andE₁
     | simpa [Δ,i,s,r,c,m,u,M,b,heightDivisions,horizontalBudget,Syn.shift,one] using paid u zero dist.andE₂
 
-private theorem height_guard_congr (R S a b a' b' E : PTm n)
+theorem height_guard_congr (R S a b a' b' E : PTm n)
     (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b')
     (h : Γ ⊢[PRAAx] heightGuard R S a b one E) :
     Γ ⊢[PRAAx] heightGuard R S a' b' one E := by
