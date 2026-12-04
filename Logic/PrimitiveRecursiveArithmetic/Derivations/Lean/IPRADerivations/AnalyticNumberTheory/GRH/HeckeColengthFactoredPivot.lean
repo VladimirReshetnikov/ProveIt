@@ -79,7 +79,9 @@ private theorem scalar_unit_left (P C a W : PTm k)
     subst_fstT, subst_sndT, subst_productVector, subst_productTable, subst_scalarVector, residueWordVector,
     subst_digitRows] using result
 
-private theorem quotient_of_factored_pair (q D F S a X Y V W J : PTm k)
+/-- A unit in the computed normalization supplies an admissible quotient
+for two actual residues with a common scalar factor. -/
+theorem quotient_of_factored_pair (q D F S a X Y V W J : PTm k)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D)) :
     let C := monicProductWord q D F
     let P := rawPacketFromTensor q D C S

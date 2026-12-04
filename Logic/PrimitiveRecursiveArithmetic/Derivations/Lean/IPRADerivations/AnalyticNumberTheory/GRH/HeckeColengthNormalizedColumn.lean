@@ -99,35 +99,51 @@ private theorem divide_source_row_at (q D a Z n i : PTm k) (hi : Γ ⊢[PRAAx] l
       Prf.allE i h
   exact read.impE hi
 
+/-- A reduced residue with a positive common factor is recovered
+coordinatewise by multiplying the computed quotient by that factor. -/
+theorem normalized_residue_row_factor (q D a X : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (ha : Γ ⊢[PRAAx] le one a)
+    (h : Γ ⊢[PRAAx] divisibleResidueRow q D a X) :
+    Γ ⊢[PRAAx] scaledCoordinates q D a (normalizedResidueRow a D X) X := by
+  refine .allI (.impI ?_)
+  let q' := Syn.shift q
+  let D' := Syn.shift D
+  let a' := Syn.shift a
+  let X' := Syn.shift X
+  let l : PTm (k+1) := var 0
+  let Δ := lt l D' :: Γ.map Fm.shift
+  let x := entry X' l
+  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
+  have shifted : Δ ⊢[PRAAx] divisibleResidueRow q' D' a' X' := by
+    simpa only [q', D', a', X', Fm.shift, Syn.shift, subst_divisibleResidueRow] using h.shift.wk
+  have digit := divisible_residue_row_at q' D' a' X' l shifted live
+  have coefficient := normalized_residue_row_at a' D' X' l live
+  have exactFactor : Δ ⊢[PRAAx] x ≐ a'*quo x a' :=
+    (divide_spec a' x (Order.shift_one_le ha).wk).andE₁.eqTrans
+      ((congrAdd (.eqRefl _) digit.andE₂).eqTrans (add_zero _))
+  have final := (remainder_small q' x (Order.shift_one_le hq).wk digit.andE₁).eqSymm.eqTrans
+    (congrAp2 remF (exactFactor.eqTrans (congrMul (.eqRefl a') coefficient.eqSymm)) (.eqRefl q'))
+  simpa only [Δ, l, q', D', a', X', x, Syn.shift, subst_entry, subst_normalizedResidueRow] using final
+
 private theorem normalized_source_factor_row (q D a Z n i : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) (ha : Γ ⊢[PRAAx] le one a) (hi : Γ ⊢[PRAAx] lt i n)
     (h : Γ ⊢[PRAAx] divisibleResidueRow q D a (entry Z i)) :
     Γ ⊢[PRAAx] scaledCoordinates q D a (entry (normalizedSourceColumn a D Z n) i) (entry Z i) := by
   refine .allI (.impI ?_)
-  let q' := Syn.shift q
-  let D' := Syn.shift D
-  let a' := Syn.shift a
-  let Z' := Syn.shift Z
-  let n' := Syn.shift n
-  let i' := Syn.shift i
   let l : PTm (k+1) := var 0
-  let Δ := lt l D' :: Γ.map Fm.shift
-  let X := entry Z' i'
-  let V := entry (normalizedSourceColumn a' D' Z' n') i'
-  let x := entry X l
-  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
-  have shifted : Δ ⊢[PRAAx] divisibleResidueRow q' D' a' X := by
-    simpa only [q', D', a', X, Z', i', Fm.shift, Syn.shift, subst_divisibleResidueRow, subst_entry] using h.shift.wk
-  have column := divisible_residue_row_at q' D' a' X l shifted live
-  have row := normalized_source_column_row (Γ := Δ) a' D' Z' n' i' (Order.shift_lt hi).wk
-  have coefficient : Δ ⊢[PRAAx] entry V l ≐ quo x a' :=
-    (entry_congr row (.eqRefl l)).eqTrans (normalized_residue_row_at a' D' X l live)
-  have exactFactor : Δ ⊢[PRAAx] x ≐ a'*quo x a' :=
-    (divide_spec a' x (Order.shift_one_le ha).wk).andE₁.eqTrans
-      ((congrAdd (.eqRefl _) column.andE₂).eqTrans (add_zero _))
-  have final := (remainder_small q' x (Order.shift_one_le hq).wk column.andE₁).eqSymm.eqTrans
-    (congrAp2 remF (exactFactor.eqTrans (congrMul (.eqRefl a') coefficient.eqSymm)) (.eqRefl q'))
-  simpa only [Δ, l, q', D', a', Z', n', i', X, V, x, Syn.shift, subst_entry, subst_normalizedSourceColumn] using final
+  let Δ := lt l (Syn.shift D) :: Γ.map Fm.shift
+  have row := normalized_source_column_row (Γ := Δ) (Syn.shift a) (Syn.shift D) (Syn.shift Z)
+    (Syn.shift n) (Syn.shift i) (Order.shift_lt hi).wk
+  have scaled := normalized_residue_row_factor q D a (entry Z i) hq ha h
+  have digit : Δ ⊢[PRAAx] entry (entry (Syn.shift Z) (Syn.shift i)) l ≐
+      rem (Syn.shift a*entry (normalizedResidueRow (Syn.shift a) (Syn.shift D)
+        (entry (Syn.shift Z) (Syn.shift i))) l) (Syn.shift q) := by
+    simpa only [Δ, l, Syn.shift, subst_entry, subst_normalizedResidueRow, subst_ap2, PTm.subst_mul,
+      Syn.subst_var, Fin.succ_zero_eq_one] using
+      scaled.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt l (Syn.shift D))
+  have coords := entry_congr row (.eqRefl l)
+  have result := digit.eqTrans (congrAp2 remF (congrMul (.eqRefl (Syn.shift a)) coords.eqSymm) (.eqRefl (Syn.shift q)))
+  simpa only [Δ, l, Syn.shift, subst_entry, subst_normalizedSourceColumn] using result
 
 /-- The computed normalization supplies the original bounded search
 with exactly the common coordinate factor it needs. -/
