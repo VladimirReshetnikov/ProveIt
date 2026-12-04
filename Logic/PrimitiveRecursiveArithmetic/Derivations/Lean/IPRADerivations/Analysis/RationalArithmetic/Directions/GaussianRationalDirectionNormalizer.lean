@@ -3,7 +3,7 @@ import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.RationalSquare
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.GaussianRationalProductWitness
 import IPRADerivations.Foundations.DemandClosure
 import IPRADerivations.Combinatorics.FiniteBijection
-import IPRADerivations.AnalyticNumberTheory.Totatives
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives
 
 /-!
 # An actual rational normalizer and initial unit direction

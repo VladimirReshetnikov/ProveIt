@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.RootCount
-import IPRADerivations.AnalyticNumberTheory.GcdPhiSum
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.GcdPhiSum
 import IPRADerivations.Foundations.ProductPowers
 import IPRADerivations.Core.Fubini
 

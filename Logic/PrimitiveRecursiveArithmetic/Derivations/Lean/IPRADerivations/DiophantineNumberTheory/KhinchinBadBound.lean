@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.KhinchinBadSum
-import IPRADerivations.AnalyticNumberTheory.SquareReciprocal
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.SquareReciprocal
 import IPRADerivations.Core.LinearCombination
 import IPRADerivations.Core.Header
 import IPRADerivations.Core.SumOrder

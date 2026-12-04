@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Cayley.FiniteTelescopes.GaussianArctangentFiniteCayleyBudget
 import IPRADerivations.Analysis.Gamma.HalfInteger.SquareRoots.GaussianGammaHalfPiName
-import IPRADerivations.AnalyticNumberTheory.ZetaFiniteContract
+import IPRADerivations.AnalyticNumberTheory.Zeta.ZetaFiniteContract
 
 /-!
 # Dyadic error budget for the arctangent Cayley telescope

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GoldbachGeometric
+import IPRADerivations.AnalyticNumberTheory.GoldbachEuler.GoldbachGeometric
 import IPRADerivations.Core.OrderCertificates
 
 /-!

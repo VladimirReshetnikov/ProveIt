@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.CoprimeModulus
-import IPRADerivations.AnalyticNumberTheory.Multiplicative
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CoprimeModulus
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
 
 /-!
 # Unit products under reduction to a divisor modulus

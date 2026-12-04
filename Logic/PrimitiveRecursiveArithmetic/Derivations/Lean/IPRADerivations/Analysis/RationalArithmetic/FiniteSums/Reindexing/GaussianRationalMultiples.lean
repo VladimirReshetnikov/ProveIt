@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalBlockSums
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.GaussianRationalFiniteProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalMatrixFiniteSums
-import IPRADerivations.AnalyticNumberTheory.Multiplicative
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
 
 /-!
 # Reindexing a finite Gaussian sum over positive multiples

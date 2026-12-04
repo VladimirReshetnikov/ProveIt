@@ -1,8 +1,8 @@
 import IPRADerivations.Analysis.RationalArithmetic.Powers.PowerIncrement
 import IPRADerivations.Core.OrderCertificates
-import IPRADerivations.AnalyticNumberTheory.LocalFactor
-import IPRADerivations.AnalyticNumberTheory.Valuation
-import IPRADerivations.AnalyticNumberTheory.PowerCleared
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PowerCleared
 
 /-!
 # The weighted arithmetic–geometric mean inequality for two values

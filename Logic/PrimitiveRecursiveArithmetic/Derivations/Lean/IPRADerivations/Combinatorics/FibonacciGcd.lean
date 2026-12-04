@@ -1,5 +1,5 @@
 import IPRADerivations.Combinatorics.Fibonacci
-import IPRADerivations.AnalyticNumberTheory.PhiUpper
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiUpper
 
 /-!
 # Divisibility of Fibonacci numbers and d'Ocagne's identity

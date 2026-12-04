@@ -1,0 +1,133 @@
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.FactorVector
+import IPRADerivations.Core.BoundedSums
+
+/-!
+# The least-factor trace
+
+Packet: `analytic-number-theory/von_mangoldt_totient_ipra_2026-11-15`, Lemma `lem:factor-trace`:
+the primitive-recursive trace `x₀ = n`, `x_{i+1} = x_i / ℓ(x_i)` for `x_i > 1` and `1` otherwise
+(`ℓ` the least prime factor) reaches `1` by stage `n` for `n > 0`, every nontrivial factor it
+selects is prime, and `n = ∏_{p ≤ n} p^{v_p(n)}`.
+
+* `trT i n`: the trace, by primitive recursion with the step `x ↦ ⌊x/ℓ(x)⌋ + [x ≤ 1]`, which is
+  `x/ℓ(x)` for `x ≥ 2` (`step_big`) and `1` for `x ≤ 1` (`step_small`);
+* `trace_prime`: when `x_i ≥ 2`, `ℓ(x_i)` is prime and `x_{i+1} · ℓ(x_i) = x_i`; `trace_lt`:
+  then `x_{i+1} < x_i`;
+* `trace_bound`: the quantifier-free invariant `i ≤ n → x_i + i ≤ n + 1`, by induction on `i`;
+* `trace_end`: `x_n = 1` for `n ≥ 1`;
+* `factor_product`: `n = ∏_{p<n+1} p^{v_p(n)}` (`FactorVector.reconstruct`).
+-/
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.FactorTrace
+
+open_ipra exports
+open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (lpf_prime' reconstruct R)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (pos_of_eq_mul one_le_of_pos)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- The step `x ↦ ⌊x/ℓ(x)⌋ + [x ≤ 1]`. -/
+abbrev stepT (x : PTm n) : PTm n := quo x (lpf x) + monus one (monus x one)
+
+/-- Variables: `0 = i`, `1 = x_i`, `2 = n`. -/
+abbrev stepB : PTm 3 := stepT (var 1)
+abbrev trF : PR 2 := rec2 (var 0) stepB
+/-- The trace `x_i` of `n`. -/
+abbrev trT (i N : PTm n) : PTm n := ap2 trF i N
+
+theorem tr_zero (N : PTm n) : Γ ⊢[PRAAx] trT zero N ≐ N := by
+  simpa using rec2_zero (Γ := Γ) (var 0) stepB N
+
+theorem tr_succ (i N : PTm n) : Γ ⊢[PRAAx] trT (succ i) N ≐ stepT (trT i N) := by
+  simpa using rec2_succ (Γ := Γ) (var 0) stepB i N
+
+/-! ## The step -/
+
+alias lpf_two := Valuation.two_le_lpf
+
+theorem lpf_pos (x : PTm n) : Γ ⊢[PRAAx] lpf x ≐ succ (pred (lpf x)) := Common.succ_pos _
+
+theorem step_big {x : PTm n} (hx : Γ ⊢[PRAAx] le two x) :
+    Γ ⊢[PRAAx] (stepT x ≐ quo x (lpf x)) ⋏ (x ≐ lpf x * quo x (lpf x)) := by
+  have h0 := Common.one_le_monus_of_lt one x hx
+  exact .andI ((congrAdd (.eqRefl _) h0).eqTrans (add_zero _)) (Smooth.K_split hx)
+
+theorem step_small {x : PTm n} (hx : Γ ⊢[PRAAx] le x one) : Γ ⊢[PRAAx] stepT x ≐ one := by
+  have hlt : Γ ⊢[PRAAx] lt x (lpf x) := le_trans (Order.succ_le_succ hx) (lpf_two x)
+  have q₀ := (Division.div_mod_of_lt (lpf_pos x) hlt).andE₁
+  have m₀ : Γ ⊢[PRAAx] monus one (monus x one) ≐ one :=
+    (congrMonus (.eqRefl one) hx).eqTrans (monus_zero _)
+  exact (congrAdd q₀ m₀).eqTrans (zero_add _)
+
+alias two_pos := Common.pos_of_two_le
+
+theorem step_pos (x : PTm n) : Γ ⊢[PRAAx] le one (stepT x) := by
+  refine .orE (lt_or_le one x) ?_ ?_
+  · have b := step_big (Prf.hyp0 : (lt one x :: Γ) ⊢[PRAAx] le two x)
+    have hq := pos_of_eq_mul (two_pos Prf.hyp0) (Prf.andE₂ b)
+    exact le_congr (.eqRefl _) (Prf.andE₁ b).eqSymm (one_le_of_pos hq)
+  · exact le_congr (.eqRefl _) (step_small Prf.hyp0).eqSymm (le_refl _)
+
+/-- For `x ≥ 2`, `x/ℓ(x) + 1 ≤ x`. -/
+theorem quo_succ_le {x : PTm n} (hx : Γ ⊢[PRAAx] le two x) : Γ ⊢[PRAAx] le (succ (quo x (lpf x))) x :=
+  Smooth.cof_lt hx
+
+theorem step_bound {x i N : PTm n} (h : Γ ⊢[PRAAx] le (succ i) N) (ih : Γ ⊢[PRAAx] le (x + i) (succ N)) :
+    Γ ⊢[PRAAx] le (stepT x + succ i) (succ N) := by
+  refine .orE (lt_or_le one x) ?_ ?_
+  · have hx : (lt one x :: Γ) ⊢[PRAAx] le two x := Prf.hyp0
+    have l := quo_succ_le hx
+    have l' : (lt one x :: Γ) ⊢[PRAAx] le (stepT x + succ i) (x + i) := by
+      refine le_congr (congrAdd (Prf.andE₁ (step_big hx)).eqSymm (.eqRefl _)) (.eqRefl _) ?_
+      refine le_of_eq_add (d := monus x (succ (quo x (lpf x)))) ?_
+      ipra_lc natEq (eq_add_of_le l)
+    exact le_trans l' ih.wk
+  · have s := step_small (Prf.hyp0 : (le x one :: Γ) ⊢[PRAAx] le x one)
+    have h₂ : (le x one :: Γ) ⊢[PRAAx] le (succ (succ i)) (succ N) := Order.succ_le_succ h.wk
+    refine le_congr ?_ (.eqRefl _) h₂
+    exact (by ipra_ring : (le x one :: Γ) ⊢[PRAAx] succ (succ i) ≐ one + succ i).eqTrans
+      (congrAdd s.eqSymm (.eqRefl _))
+
+/-! ## The invariant -/
+
+/-- Variables: `0 = i`, `1 = n`. -/
+private abbrev bndF : Fm PTm 2 := le (var 0) (var 1) ⟶ le (trT (var 0) (var 1) + var 0) (succ (var 1))
+
+private theorem bnd₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] bndF := by
+  refine Prf.allOpen (Γ := ([] : List (Fm PTm 1))) (φ := bndF) (qfIndAllUpTo (var 0) (le_QF _ _) ?_ ?_)
+  · simp
+    exact le_congr ((tr_zero _).eqSymm.eqTrans (add_zero _).eqSymm) (.eqRefl _) (le_succ_self _)
+  · simp
+    exact .impI (le_congr (congrAdd (tr_succ _ _).eqSymm (.eqRefl _)) (.eqRefl _) (step_bound Prf.hyp0 Prf.hyp1))
+
+/-- `i ≤ n → x_i + i ≤ n + 1`. -/
+theorem trace_bound (i N : PTm n) : Γ ⊢[PRAAx] le i N ⟶ le (trT i N + i) (succ N) := by
+  simpa using inst (Γ := Γ) bnd₀ (![i, N] : Fin 2 → PTm n)
+
+/-- The trace reaches `1` by stage `n`, for `n ≥ 1`. -/
+theorem trace_end {N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) : Γ ⊢[PRAAx] trT N N ≐ one := by
+  have b := Prf.impE (trace_bound (Γ := Γ) N N) (le_refl N)
+  have up : Γ ⊢[PRAAx] le (trT N N) one := by
+    refine le_of_eq_add (d := monus (succ N) (trT N N + N)) ?_
+    ipra_lc natEq (eq_add_of_le b)
+  have lo : Γ ⊢[PRAAx] le one (trT N N) :=
+    le_congr (.eqRefl _) ((tr_succ (pred N) N).eqSymm.eqTrans (congrAp2 trF hN.eqSymm (.eqRefl N)))
+      (step_pos _)
+  exact le_antisymm up lo
+
+/-- Every nontrivial factor selected is prime, and it divides off exactly. -/
+theorem trace_prime {i N : PTm n} (h : Γ ⊢[PRAAx] le two (trT i N)) :
+    Γ ⊢[PRAAx] prime (lpf (trT i N)) ⋏ (trT (succ i) N * lpf (trT i N) ≐ trT i N) := by
+  have b := step_big h
+  refine .andI (lpf_prime' h) ?_
+  exact (congrMul ((tr_succ i N).eqTrans (Prf.andE₁ b)) (.eqRefl _)).eqTrans ((mul_comm _ _).eqTrans (Prf.andE₂ b).eqSymm)
+
+/-- While `x_i ≥ 2`, the trace strictly decreases. -/
+theorem trace_lt {i N : PTm n} (h : Γ ⊢[PRAAx] le two (trT i N)) : Γ ⊢[PRAAx] lt (trT (succ i) N) (trT i N) :=
+  lt_congr ((Prf.andE₁ (step_big h)).eqSymm.eqTrans (tr_succ i N).eqSymm) (.eqRefl _) (quo_succ_le h)
+
+/-- `n = ∏_{p<n+1} p^{v_p(n)}` for `n ≥ 1`. -/
+theorem factor_product {N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) : Γ ⊢[PRAAx] R (succ N) N ≐ N :=
+  reconstruct hN (monus_self _)
+
+end LeanProofs.IPRA.AnalyticNumberTheory.FactorTrace

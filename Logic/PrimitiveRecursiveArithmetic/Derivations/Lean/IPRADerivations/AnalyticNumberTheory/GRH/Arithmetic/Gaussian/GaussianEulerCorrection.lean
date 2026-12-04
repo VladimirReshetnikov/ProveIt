@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.Radical
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Radical
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.GaussianRationalFiniteProduct
 import IPRADerivations.Analysis.Polynomials.Coefficients.NamedCoefficients.GaussianCoefficientNameBounds
 import IPRADerivations.Foundations.GuardedTotalization

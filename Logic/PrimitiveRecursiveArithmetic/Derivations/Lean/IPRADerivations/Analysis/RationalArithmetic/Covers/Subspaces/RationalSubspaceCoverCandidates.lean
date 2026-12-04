@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.Covers.Subspaces.RationalFiniteSpanCover
 import IPRADerivations.Foundations.SequenceEquality
-import IPRADerivations.AnalyticNumberTheory.RSA
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 
 /-!
 # Actual finite mask-tuple candidates for rational span covers

@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.BrunElementary
-import IPRADerivations.AnalyticNumberTheory.LocalFactor
-import IPRADerivations.AnalyticNumberTheory.RSA
-import IPRADerivations.AnalyticNumberTheory.SumReindex
+import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.BrunElementary
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SumReindex
 import IPRADerivations.Analysis.Polynomials.RootFinding.Deflation.FactorTransport.GaussianFactorBudget
 
 /-!

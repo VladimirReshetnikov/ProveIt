@@ -1,6 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.RectangleCount
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
-import IPRADerivations.AnalyticNumberTheory.ConvolutionAssoc
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.ConvolutionAssoc
 
 /-!
 # Folded residues

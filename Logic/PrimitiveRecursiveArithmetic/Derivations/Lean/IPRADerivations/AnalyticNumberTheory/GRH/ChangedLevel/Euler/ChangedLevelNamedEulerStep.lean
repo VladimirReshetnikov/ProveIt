@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.Fermat
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Fermat
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedLevelAlignedRawPrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelEulerFactorName
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelPrimeWeightClock

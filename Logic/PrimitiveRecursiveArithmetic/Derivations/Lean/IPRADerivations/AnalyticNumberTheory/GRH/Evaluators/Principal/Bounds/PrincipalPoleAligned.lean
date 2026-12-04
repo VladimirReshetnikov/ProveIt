@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorPoleCorrection
 import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 import IPRADerivations.Analysis.Euler.Integration.Decay.Damping.GaussianEulerWeightedHalfDecay
-import IPRADerivations.AnalyticNumberTheory.Multiplicative
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
 
 /-! An aligned cutoff uses the same fresh-prime split for the finite
 pole correction as for the finite principal head. -/

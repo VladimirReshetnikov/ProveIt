@@ -17,7 +17,7 @@ a Bezout relation `u d = v m + 1` (`m = m' + 1`):
   linear combination of the division equations and the Bezout relation, followed by
   `rem_unique`;
 * `residue_sum`: `∑_{j<m} σ(j) = ∑_{j<m} j`, by `sum_perm` of
-  `AnalyticNumberTheory/Totatives`;
+  `AnalyticNumberTheory/ArithmeticFunctions/Totient/Totatives`;
 * `weighted_dimension_coprime`: `prop:weighted-dimension` without the hypothesis on residues:
   for `d (m - 1) ≤ L + m` and `u d = v m + 1`, `2 n(L) + (m - 1)(d - 1) = 2 (L + 1)`.
 

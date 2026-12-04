@@ -2,7 +2,7 @@ import IPRADerivations.Analysis.Gamma.Taylor.FinitePolynomials.GaussianGammaFini
 import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalPowerBounds.RationalReciprocalPowerTail
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianRealPart
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianIntegerFractionPowers
-import IPRADerivations.AnalyticNumberTheory.LocalFactor
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
 
 /-!
 # Original Gamma degree cells and reciprocal-power partial sums

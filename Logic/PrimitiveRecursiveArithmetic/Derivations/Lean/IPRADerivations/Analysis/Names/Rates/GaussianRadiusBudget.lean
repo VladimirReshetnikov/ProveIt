@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GoldbachGeometric
+import IPRADerivations.AnalyticNumberTheory.GoldbachEuler.GoldbachGeometric
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalL1
 
 /-!

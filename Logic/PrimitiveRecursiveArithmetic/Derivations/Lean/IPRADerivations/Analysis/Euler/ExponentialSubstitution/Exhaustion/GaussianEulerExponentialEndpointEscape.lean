@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.Doubling
-import IPRADerivations.AnalyticNumberTheory.PsiModulus
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Contraction.Doubling
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.PsiModulus
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.GaussianPositiveRationalLogarithmSign
 import IPRADerivations.Analysis.Gamma.Integrals.GaussianGammaIntegralCutoffs
 

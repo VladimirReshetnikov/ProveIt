@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Stirling.Binet.Oscillatory.Arctangent.SineComparisons.GaussianBinetArctangentSineGridComparison
 import IPRADerivations.Analysis.Integration.CompactGrids.GaussianCompactMeshIndependence
 import IPRADerivations.Analysis.Names.Order.GaussianFastValueCut
-import IPRADerivations.AnalyticNumberTheory.ZetaFiniteContract
+import IPRADerivations.AnalyticNumberTheory.Zeta.ZetaFiniteContract
 
 /-!
 # A common damped sine schedule for the actual arctangent sampler

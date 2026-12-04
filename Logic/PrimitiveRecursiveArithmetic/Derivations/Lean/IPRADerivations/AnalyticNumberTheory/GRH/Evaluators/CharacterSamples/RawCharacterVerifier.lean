@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RawExponentTableProgram
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CharacterExponentValidity
 import IPRADerivations.Foundations.BoundedSyntax
-import IPRADerivations.AnalyticNumberTheory.SievePairSum
+import IPRADerivations.AnalyticNumberTheory.Sieve.QuadraticForms.SievePairSum
 
 /-!
 # Primitive-recursive recognition of nonprincipal exponent vectors

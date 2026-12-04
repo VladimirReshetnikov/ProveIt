@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebra
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticCharacter
-import IPRADerivations.AnalyticNumberTheory.GoldbachPhi
+import IPRADerivations.AnalyticNumberTheory.GoldbachEuler.GoldbachPhi
 import IPRADerivations.DiophantineNumberTheory.SquareResidues
 import IPRADerivations.Core.Fubini
 import IPRADerivations.Core.SumOrder

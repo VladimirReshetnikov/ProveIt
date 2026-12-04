@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedExpone
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterCommonTaylorRow
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedOuterWindowRootBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterTaylorMeshRetiming
-import IPRADerivations.AnalyticNumberTheory.RSA
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorCommonPoleTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedLocalTermCountBound

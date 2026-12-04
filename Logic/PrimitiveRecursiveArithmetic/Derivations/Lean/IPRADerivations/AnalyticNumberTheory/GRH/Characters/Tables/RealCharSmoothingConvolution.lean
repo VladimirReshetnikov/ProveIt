@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharSmoothingMass
-import IPRADerivations.AnalyticNumberTheory.ConvSummatory
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.ConvSummatory
 
 /-!
 # Regrouping the smoothed character divisor sum

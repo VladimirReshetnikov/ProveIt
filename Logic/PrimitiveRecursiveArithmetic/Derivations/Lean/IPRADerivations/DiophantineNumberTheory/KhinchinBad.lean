@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.KhinchinSieve
-import IPRADerivations.AnalyticNumberTheory.SumReindex
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SumReindex
 import IPRADerivations.Probability.Independence
 import IPRADerivations.DiophantineNumberTheory.HurwitzMargin
 

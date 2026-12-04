@@ -2,7 +2,7 @@ import IPRADerivations.Analysis.Barnes.Taylor.Coefficients.ExponentCoefficients.
 import IPRADerivations.Analysis.Inequalities.WeightedComparison.GaussianWeightedErrorBudget
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialDilation
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerExpansion
-import IPRADerivations.AnalyticNumberTheory.LocalFactor
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
 
 /-!
 # An order-independent weighted mass for the stored Barnes exponent

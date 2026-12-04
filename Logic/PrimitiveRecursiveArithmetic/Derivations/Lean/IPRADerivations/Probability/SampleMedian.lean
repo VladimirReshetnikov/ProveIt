@@ -1,7 +1,7 @@
 import IPRADerivations.Probability.ProductPower
 import IPRADerivations.Combinatorics.BinomialIdentities
-import IPRADerivations.AnalyticNumberTheory.EulerProduct
-import IPRADerivations.AnalyticNumberTheory.WeightedMangoldt
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 import IPRADerivations.Probability.Histogram
 
 /-!

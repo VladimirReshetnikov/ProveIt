@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.FourSquaresAlgebra
-import IPRADerivations.AnalyticNumberTheory.Mobius
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.Mobius
 
 /-!
 # Four squares: one step of the descent

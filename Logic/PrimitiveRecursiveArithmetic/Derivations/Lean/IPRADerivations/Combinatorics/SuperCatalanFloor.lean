@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.SumReindex
-import IPRADerivations.AnalyticNumberTheory.Totient
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SumReindex
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totient
 
 /-!
 # The floor inequality of the super-Catalan numbers (`catalan_numbers_ipra_2026-11-16`, (7.15))

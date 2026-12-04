@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalNormalForm
 import IPRADerivations.Analysis.RationalArithmetic.RationalArithmetic
-import IPRADerivations.AnalyticNumberTheory.RSA
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 
 /-!
 # Source size bounds for the actual denominator-cleared rational matrix

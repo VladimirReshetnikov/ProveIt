@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Minors.RationalMinorMaskExtension
-import IPRADerivations.AnalyticNumberTheory.SumPhi
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.SumPhi
 
 /-!
 # The actual larger minors at the first free column

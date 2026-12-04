@@ -1,6 +1,6 @@
 import IPRADerivations.Combinatorics.BinomialIdentities
 import IPRADerivations.Combinatorics.BellTouchardPower
-import IPRADerivations.AnalyticNumberTheory.Primes
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
 import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.Foundations.BoundedReflection
 

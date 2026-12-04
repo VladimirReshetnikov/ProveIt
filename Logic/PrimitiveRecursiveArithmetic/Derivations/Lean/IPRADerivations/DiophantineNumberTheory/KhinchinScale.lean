@@ -1,6 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.KhinchinSeparated
 import IPRADerivations.Foundations.PackingPointwise
-import IPRADerivations.AnalyticNumberTheory.DivisorHyperbola
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.DivisorSums.DivisorHyperbola
 
 /-!
 # The measure of one Khinchin scale (`hurwitz_khinchin_ipra`, (K8))

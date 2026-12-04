@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ModArith
 import IPRADerivations.Foundations.EigenvalueBound
-import IPRADerivations.AnalyticNumberTheory.PowerResidue
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 
 /-!
 # GRH in iPRA, step 53: the group algebra of `(ℤ/qℤ)^×`, without roots of unity

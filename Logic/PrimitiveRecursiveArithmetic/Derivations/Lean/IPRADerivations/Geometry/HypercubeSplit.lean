@@ -1,7 +1,7 @@
 import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Core.SumOrder
-import IPRADerivations.AnalyticNumberTheory.LocalFactor
-import IPRADerivations.AnalyticNumberTheory.PowerCleared
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PowerCleared
 import IPRADerivations.Probability.Expectation
 
 /-!

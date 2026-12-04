@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Minors.RationalMinorAugmentation
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Minors.RationalMinorMaskDeletion
 import IPRADerivations.Analysis.LinearAlgebra.Cofactors.Minors.RationalIntegerMinorDeterminants
-import IPRADerivations.AnalyticNumberTheory.PowerCleared
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PowerCleared
 import IPRADerivations.DiophantineNumberTheory.IntegerRootBound
 
 /-!

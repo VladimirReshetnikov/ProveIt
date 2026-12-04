@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharDivisor
-import IPRADerivations.AnalyticNumberTheory.WeightedMangoldt
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 
 /-!
 # The real character divisor sum at a prime power

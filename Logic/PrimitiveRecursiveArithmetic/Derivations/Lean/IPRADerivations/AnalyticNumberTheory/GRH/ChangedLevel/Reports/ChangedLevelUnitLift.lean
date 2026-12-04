@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.CoprimeModulus
-import IPRADerivations.AnalyticNumberTheory.PhiDivides
-import IPRADerivations.AnalyticNumberTheory.Smooth
-import IPRADerivations.AnalyticNumberTheory.ValuationMul
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CoprimeModulus
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiDivides
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.Smooth
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 import IPRADerivations.Foundations.CrtCoprime
 

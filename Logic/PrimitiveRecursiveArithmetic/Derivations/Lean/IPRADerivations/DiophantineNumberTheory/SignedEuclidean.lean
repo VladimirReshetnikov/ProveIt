@@ -1,5 +1,5 @@
 import IPRADerivations.Core.IntCancel
-import IPRADerivations.AnalyticNumberTheory.Totatives
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives
 
 /-!
 # Actual Euclidean division of signed integer pairs

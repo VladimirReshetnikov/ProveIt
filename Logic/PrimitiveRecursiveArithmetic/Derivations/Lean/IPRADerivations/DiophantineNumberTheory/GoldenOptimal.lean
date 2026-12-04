@@ -1,6 +1,6 @@
 import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.Topology.CollisionScales
-import IPRADerivations.AnalyticNumberTheory.SquareReciprocal
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.SquareReciprocal
 
 /-!
 # Optimality of `1/√5` for the golden ratio (`hurwitz_khinchin_ipra`)

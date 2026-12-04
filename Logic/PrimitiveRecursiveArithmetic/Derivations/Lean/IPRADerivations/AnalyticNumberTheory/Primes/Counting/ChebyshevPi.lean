@@ -1,0 +1,181 @@
+import IPRADerivations.AnalyticNumberTheory.Primes.Counting.PrimeRank
+
+/-!
+# An integer Chebyshev lower bound for the prime count
+
+Packet: `analytic-number-theory/prime-counting-ipra`, `sections/growth.tex`, Proposition "Integer Chebyshev
+bounds", the lower half: "`L_n ≤ n^{π(n)}` ... the latter bound using the largest power of each prime separately".
+
+With `L_P = lcm(1, …, P)` (`LcmUpto.lcmu`) and `π = PrimeRank.pc`:
+
+* `val_full`: for a prime `q`, `v_q(L_P) ≤ [q prime] v_q(L_P) [q ≤ P]`, since `q^v ≤ P` forces `q ≤ P`;
+* `lcm_dvd_full`: `L_P ∣ ∏_{i ≤ P} i^{[i prime] v_i(L_P)}`, by comparing valuations (`BinomialLcm.dvd_of_val_le`);
+* `factor_le_pw`: each factor is at most `P^{[i prime]}`, for `P ≥ 1`;
+* `prod_le_pi`: `∏_{i ≤ j} i^{[i prime] v_i(L_P)} ≤ P^{π(j)}`, by induction on `j`;
+* **`lcm_le_pi`**: `L_P ≤ P^{π(P)}` for `P ≥ 1`;
+* **`cheb_lower`**: `2^{P−1} ≤ (P + 1) · P^{π(P)}` for `P ≥ 1`, that is
+  `π(P) log P ≥ (P − 1) log 2 − log(P + 1)`, from `PrimorialLower.two_pow_lcm`;
+* `exp_le_of_pw_le`: `2^a ≤ 2^b` gives `a ≤ b`;
+* **`cheb_lower_log`**: for `1 ≤ P < 2^{b+1}`, `P − 1 ≤ (b + 1)(π(P) + 1)`: the prime count is at least of the
+  order `P / log₂ P`, with the binary length `b + 1` of `P` in place of the logarithm (the packet states this
+  half as `⌊n/2⌋ ≤ (b + 1) π(n)`);
+* `cb_succ_ge`, `cb_lower`: `2 C(2k, k) ≤ C(2k + 2, k + 1)` (from `Catalan.cat_telescope`) and `2^k ≤ C(2k, k)`;
+* **`cb_le_pi`**: `C(2m, m) ≤ (2m)^{π(2m)}` for `m ≥ 1`
+  (`number_theory_ipra_2026-11-22`, `chapters/analytic.tex`, `an:binomial`, second inequality);
+* **`cheb_dyadic_lower`**: `2^k ≤ (k + 1) π(2^{k+1})` for every `k`, the lower bound `2^{K−1} ≤ K π(2^K)` of
+  `an:chebyshev` in the same packet (there for `K ≥ 3`; here for every `K ≥ 1`).
+-/
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevPi
+
+open_ipra exports
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP isP_of_prime pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (f_zero f_one one_le_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (dvd_of_all_val_le PE XE val_PE inst2_XE inst2_PE PE_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (prime_le_of_val_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialLower (vB inst2_vB Sm factor_le two_pow_lcm)
+open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_zero pc_succ congrPc)
+open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBounds (two_pos')
+open LeanProofs.IPRA.Combinatorics.Catalan (cb cat cb_zero cat_spec cat_telescope)
+open LeanProofs.IPRA.Combinatorics.CentralBinomial (central_pos)
+open LeanProofs.IPRA.Signum (sg)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-! ## The prime powers of `lcm(1, …, P)` -/
+
+theorem alg_full {I V S : PTm n} (i : Γ ⊢[PRAAx] I ≐ one) (s : Γ ⊢[PRAAx] S ≐ one) :
+    Γ ⊢[PRAAx] I * V * S ≐ V + zero := by
+  ipra_lc 𝔞 V * 𝔞 S * natEq i + 𝔞 V * natEq s
+
+/-- For a prime `q`: `v_q(L_P) ≤ [q prime] v_q(L_P) [q ≤ P]`. -/
+theorem val_full {q P : PTm n} (hq : Γ ⊢[PRAAx] prime q) :
+    Γ ⊢[PRAAx] le (val q (lcmu P)) (isP q * val q (lcmu P) * sg (monus (succ P) q)) := by
+  have ip := isP_of_prime hq
+  refine .orE (zero_or_succ (val q (lcmu P))) (le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le _)) ?_
+  let C : List (Fm PTm n) := (val q (lcmu P) ≐ succ (pred (val q (lcmu P)))) :: Γ
+  have Ep : C ⊢[PRAAx] val q (lcmu P) ≐ succ (pred (val q (lcmu P))) := Prf.hyp0
+  have s2 : C ⊢[PRAAx] sg (monus (succ P) q) ≐ one :=
+    sg_lt (Order.succ_le_succ (prime_le_of_val_pos hq.wk Ep))
+  exact le_of_eq_add (d := zero) (alg_full ip.wk s2)
+
+/-- `L_P ∣ ∏_{i ≤ P} i^{[i prime] v_i(L_P)}`. -/
+theorem lcm_dvd_full (P : PTm n) : Γ ⊢[PRAAx] dvd (lcmu P) (Sm P P) := by
+  have hs1 : Syn.shift (lcmu P) = lcmu (Syn.shift P) := by simp [Syn.shift]
+  have hs2 : Syn.shift (Sm P P) = Sm (Syn.shift P) (Syn.shift P) := by simp [Syn.shift]
+  refine dvd_of_all_val_le (lcmu_pos _) (PE_pos vB (succ P) P) (.allI (.impI ?_))
+  rw [hs1, hs2]
+  let Q : List (Fm PTm (n + 1)) := (isP (var 0) ≐ one) :: Γ.map Fm.shift
+  have hv : Q ⊢[PRAAx] prime (var 0) := prime_of_isP Prf.hyp0
+  have v1 := val_PE hv vB (succ (Syn.shift P)) (Syn.shift P)
+  rw [inst2_XE, inst2_vB] at v1
+  exact le_congr (.eqRefl _) v1.eqSymm (val_full hv)
+
+/-! ## The product against `P^{π}` -/
+
+/-- Each factor `i^{[i prime] v_i(L_P)}` is at most `P^{[i prime]}`, for `P ≥ 1`. -/
+theorem factor_le_pw {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) (i : PTm n) :
+    Γ ⊢[PRAAx] le (pw i (isP i * val i (lcmu P))) (pw P (isP i)) := by
+  refine .orE (isP_01 i) ?_ ?_
+  · have h0 : ((isP i ≐ zero) :: Γ) ⊢[PRAAx] isP i ≐ zero := Prf.hyp0
+    exact le_congr (f_zero h0).eqSymm ((congrAp2 powF h0 (.eqRefl P)).eqTrans (pw_zero P)).eqSymm (le_refl one)
+  · have h1 : ((isP i ≐ one) :: Γ) ⊢[PRAAx] isP i ≐ one := Prf.hyp0
+    exact le_congr (.eqRefl _) ((congrAp2 powF h1 (.eqRefl P)).eqTrans (pw_one P)).eqSymm (factor_le hP.wk i)
+
+/-- Raising a base to the prime count adds one indicator power at the next index. -/
+theorem pc_power_succ (A j : PTm n) :
+    Γ ⊢[PRAAx] pw A (pc (succ j)) ≐ pw A (pc j) * pw A (isP (succ j)) :=
+  (congrAp2 powF (pc_succ j) (.eqRefl A)).eqTrans (pw_add _ _ _)
+
+/-- `∏_{i ≤ j} i^{[i prime] v_i(L_P)} ≤ P^{π(j)}` for `P ≥ 1`. -/
+theorem prod_le_pi {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) (j : PTm n) :
+    Γ ⊢[PRAAx] le (ap2 (prodF (PE vB)) (succ j) P) (pw P (pc j)) := by
+  have h := PrimorialLower.valuation_prod_le_of_step (Γ := Γ) (pw (var 1) (pc (var 0))) P j (by
+    simp [inst2]
+    have p0 : Γ ⊢[PRAAx] pw P (pc zero) ≐ one := (congrAp2 powF pc_zero (.eqRefl P)).eqTrans (pw_zero P)
+    exact le_congr (.eqRefl _) p0.eqSymm (le_refl _)) (by
+    rw [inst2_PE, inst2_XE, inst2_vB]
+    simp [inst2]
+    exact le_congr (.eqRefl _) (pc_power_succ _ _).eqSymm
+      (le_mul_mono (le_refl _) (factor_le_pw (Common.pos_shift hP) (succ (var 0)))))
+  simpa [inst2] using h
+
+/-! ## The bounds -/
+
+/-- `lcm(1, …, P) ≤ P^{π(P)}` for `P ≥ 1`. -/
+theorem lcm_le_pi {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) : Γ ⊢[PRAAx] le (lcmu P) (pw P (pc P)) :=
+  le_trans (dvd_le' (lcmu_pos _) (lcm_dvd_full P) (PE_pos vB (succ P) P)) (prod_le_pi hP P)
+
+/-- **Integer Chebyshev lower bound**: `2^{P−1} ≤ (P + 1) · P^{π(P)}` for `P ≥ 1`. -/
+theorem cheb_lower {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) :
+    Γ ⊢[PRAAx] le (pw two (pred P)) (succ P * pw P (pc P)) :=
+  le_trans (two_pow_lcm P) (le_mul_mono (le_refl _) (lcm_le_pi hP))
+
+/-! ## The logarithmic form -/
+
+/-- `2^a ≤ 2^b` gives `a ≤ b`. -/
+theorem exp_le_of_pw_le {a b : PTm n} (h : Γ ⊢[PRAAx] le (pw two a) (pw two b)) : Γ ⊢[PRAAx] le a b := by
+  refine .orE (lt_or_le b a) ?_ Prf.hyp0
+  have hl : (lt b a :: Γ) ⊢[PRAAx] lt b a := Prf.hyp0
+  exact le_lt_absurd _ h.wk (WeightedMangoldt.pw_lt_exp (le_refl two) hl)
+
+theorem expo_alg (B Q : PTm n) : Γ ⊢[PRAAx] succ B + succ B * Q ≐ succ B * succ Q := by
+  ipra_ring
+
+/-- For `1 ≤ P < 2^{b+1}`: `P − 1 ≤ (b + 1)(π(P) + 1)`. -/
+theorem cheb_lower_log {P b : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P))
+    (hb : Γ ⊢[PRAAx] lt P (pw two (succ b))) : Γ ⊢[PRAAx] le (pred P) (succ b * succ (pc P)) := by
+  have c := cheb_lower hP
+  have h1 : Γ ⊢[PRAAx] le (succ P) (pw two (succ b)) := hb
+  have h2 : Γ ⊢[PRAAx] le (pw P (pc P)) (pw (pw two (succ b)) (pc P)) := pw_le_pw (pc P) (le_of_lt hb)
+  have e : Γ ⊢[PRAAx] pw two (succ b) * pw (pw two (succ b)) (pc P) ≐ pw two (succ b * succ (pc P)) :=
+    (congrMul (.eqRefl _) (RSA.pw_mul two (succ b) (pc P))).eqTrans
+      ((pw_add two (succ b) (succ b * pc P)).eqSymm.eqTrans (congrAp2 powF (expo_alg b (pc P)) (.eqRefl _)))
+  exact exp_le_of_pw_le (le_trans c (le_congr (.eqRefl _) e (le_mul_mono h1 h2)))
+
+/-! ## The central binomial coefficient and the dyadic bound -/
+
+theorem ge_alg {c S C K : PTm n} (t : Γ ⊢[PRAAx] two * c + S ≐ (two * two) * C)
+    (s : Γ ⊢[PRAAx] succ K * c ≐ C) : Γ ⊢[PRAAx] S ≐ two * C + two * (K * c) := by
+  ipra_lc natEq t - 2 * natEq s
+
+/-- `2 C(2k, k) ≤ C(2k + 2, k + 1)`. -/
+theorem cb_succ_ge (k : PTm n) : Γ ⊢[PRAAx] le (two * cb k) (cb (succ k)) :=
+  le_of_eq_add (ge_alg (cat_telescope k) (cat_spec k))
+
+/-- `2^k ≤ C(2k, k)`; variable `0 = k`. -/
+abbrev cbF : Fm PTm 1 := le (pw two (var 0)) (cb (var 0))
+
+theorem cb_lower_open : ([] : List (Fm PTm 1)) ⊢[PRAAx] cbF := by
+  ipra_ind (le_QF _ _) [subst_le, subst_ap2]
+  · exact le_congr (pw_zero two).eqSymm cb_zero.eqSymm (le_refl one)
+  · have ih : [cbF] ⊢[PRAAx] le (pw two (var 0)) (cb (var 0)) := Prf.hyp0
+    have a : [cbF] ⊢[PRAAx] le (two * pw two (var 0)) (two * cb (var 0)) := le_mul_mono (le_refl two) ih
+    have e : [cbF] ⊢[PRAAx] pw two (succ (var 0)) ≐ two * pw two (var 0) :=
+      (pw_succ two (var 0)).eqTrans (mul_comm _ _)
+    exact le_congr e.eqSymm (.eqRefl _) (le_trans a (cb_succ_ge (var 0)))
+
+/-- `2^k ≤ C(2k, k)`. -/
+theorem cb_lower (k : PTm n) : Γ ⊢[PRAAx] le (pw two k) (cb k) := by
+  have i := inst (Γ := Γ) cb_lower_open ![k]
+  simpa using i
+
+/-- `an:binomial`, second inequality: `C(2m, m) ≤ (2m)^{π(2m)}` for `m ≥ 1`. -/
+theorem cb_le_pi {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
+    Γ ⊢[PRAAx] le (cb m) (pw (two * m) (pc (two * m))) := by
+  have cpos := BinomialThree.pos_of_one_le (central_pos (Γ := Γ) m)
+  have hP : Γ ⊢[PRAAx] two * m ≐ succ (pred (two * m)) := Combinatorics.Binomial.pos_mul two_pos' hm
+  exact le_trans (dvd_le' cpos (central_dvd_lcm m) (lcmu_pos _)) (lcm_le_pi hP)
+
+/-- **`an:chebyshev`, the lower bound**: `2^k ≤ (k + 1) · π(2^{k+1})`, that is `2^{K−1} ≤ K π(2^K)` for
+`K = k + 1 ≥ 1`. -/
+theorem cheb_dyadic_lower (k : PTm n) : Γ ⊢[PRAAx] le (pw two k) (succ k * pc (pw two (succ k))) := by
+  have Tpos : Γ ⊢[PRAAx] pw two k ≐ succ (pred (pw two k)) := pw_pos' two_pos' k
+  have e2 : Γ ⊢[PRAAx] two * pw two k ≐ pw two (succ k) := (mul_comm _ _).eqTrans (pw_succ two k).eqSymm
+  have c1 := cb_lower (Γ := Γ) (pw two k)
+  have c2 := cb_le_pi Tpos
+  have r : Γ ⊢[PRAAx] pw (two * pw two k) (pc (two * pw two k)) ≐ pw two (succ k * pc (pw two (succ k))) :=
+    (congrAp2 powF (congrPc e2) e2).eqTrans (RSA.pw_mul two (succ k) (pc (pw two (succ k))))
+  exact exp_le_of_pw_le (le_congr (.eqRefl _) r (le_trans c1 c2))
+
+end LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevPi

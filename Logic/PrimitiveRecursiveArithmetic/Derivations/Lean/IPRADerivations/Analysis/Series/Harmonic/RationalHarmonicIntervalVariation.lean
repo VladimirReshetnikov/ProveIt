@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Series.Harmonic.RationalHarmonicInterval
-import IPRADerivations.AnalyticNumberTheory.LogElementary
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.LogElementary
 
 /-!
 # Finite harmonic interval variation on an original positive-time domain

@@ -1,8 +1,8 @@
 import IPRADerivations.Combinatorics.Vandermonde
-import IPRADerivations.AnalyticNumberTheory.Fermat
-import IPRADerivations.AnalyticNumberTheory.Multiplicative
-import IPRADerivations.AnalyticNumberTheory.EulerProduct
-import IPRADerivations.AnalyticNumberTheory.FactorVector
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Fermat
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.FactorVector
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 import IPRADerivations.Foundations.BoundedReflection
 

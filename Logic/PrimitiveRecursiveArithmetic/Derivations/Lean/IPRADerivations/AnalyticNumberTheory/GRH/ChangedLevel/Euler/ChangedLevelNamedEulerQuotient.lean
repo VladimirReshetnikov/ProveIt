@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Reports.ChangedLevelRawSampleChain
-import IPRADerivations.AnalyticNumberTheory.ConvolutionDivisorWeights
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.ConvolutionDivisorWeights
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelCorrectionName
 
 /-!

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalCostDiskMask
 import IPRADerivations.DiophantineNumberTheory.MinkowskiPigeonhole
-import IPRADerivations.AnalyticNumberTheory.CanonicalDecomposition
+import IPRADerivations.AnalyticNumberTheory.GoldbachEuler.CanonicalDecomposition
 
 /-!
 # Select the actual radius without a boundary root

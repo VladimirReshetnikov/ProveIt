@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.TotientCorollaries
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.TotientCorollaries
 
 /-!
 # The pigeonhole principle, with explicit search witnesses

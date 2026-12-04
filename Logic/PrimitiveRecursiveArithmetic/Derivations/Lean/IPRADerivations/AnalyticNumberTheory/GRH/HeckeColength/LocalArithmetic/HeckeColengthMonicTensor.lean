@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueUnitDeterminant
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.DivUnique
-import IPRADerivations.AnalyticNumberTheory.WeightedMangoldt
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 
 /-!
 # Compute the power-basis tensor by monic long division

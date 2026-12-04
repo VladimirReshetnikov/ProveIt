@@ -2,7 +2,7 @@ import IPRADerivations.Core.SumOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.LinearRoots
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.FirstLayerRead
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.PrimeTest
-import IPRADerivations.AnalyticNumberTheory.RSA
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 
 /-!
 # GRH in iPRA, step 46: the first-layer exponent is `gcd(m, p − 1)`

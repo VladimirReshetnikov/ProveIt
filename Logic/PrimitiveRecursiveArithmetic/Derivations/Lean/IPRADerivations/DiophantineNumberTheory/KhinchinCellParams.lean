@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.KhinchinMargin
-import IPRADerivations.AnalyticNumberTheory.LogRefinement
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.LogRefinement
 import IPRADerivations.Foundations.CrossingSearch
 
 /-!

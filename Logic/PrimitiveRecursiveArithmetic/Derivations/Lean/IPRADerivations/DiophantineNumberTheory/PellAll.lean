@@ -1,6 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.PellDescent
 import IPRADerivations.DiophantineNumberTheory.Recurrences
-import IPRADerivations.AnalyticNumberTheory.Fermat
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Fermat
 import IPRADerivations.Algebra.CubeRootTwo
 
 /-!

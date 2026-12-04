@@ -1,6 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.RungeProduct
 import IPRADerivations.Core.IntCancel
-import IPRADerivations.AnalyticNumberTheory.PhiLower
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 import IPRADerivations.Core.OrderCertificates
 
 /-!

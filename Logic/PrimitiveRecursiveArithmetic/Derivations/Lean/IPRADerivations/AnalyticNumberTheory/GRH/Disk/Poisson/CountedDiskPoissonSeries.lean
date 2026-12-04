@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.GaussianRationalOrbitMoments
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalConjugation
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameArithmetic
-import IPRADerivations.AnalyticNumberTheory.BlockChain
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Contraction.BlockChain
 
 /-! # Finite Fourier approximation of the rational Poisson kernel
 

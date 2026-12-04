@@ -2,8 +2,8 @@ import IPRADerivations.Combinatorics.BellWindowBackward
 import IPRADerivations.Foundations.MixedRadix
 import IPRADerivations.Foundations.TermCompiler
 import IPRADerivations.Topology.InjectionBound
-import IPRADerivations.AnalyticNumberTheory.Multiplicative
-import IPRADerivations.AnalyticNumberTheory.Primes
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
 
 /-!
 # The Bell numbers are periodic modulo every `m` (`bell_numbers_ipra`, `thm:all-moduli-period`)

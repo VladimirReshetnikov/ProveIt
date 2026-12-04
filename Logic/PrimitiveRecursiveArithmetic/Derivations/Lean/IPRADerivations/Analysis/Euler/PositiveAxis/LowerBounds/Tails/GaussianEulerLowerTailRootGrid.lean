@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Gamma.Integrals.CompactQuadrature.GaussianGammaCompactCutoffSplit
-import IPRADerivations.AnalyticNumberTheory.LocalFactor
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
 
 /-!
 # The power-transformed grid for the original lower cutoff interval

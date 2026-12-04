@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.Valuation
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 import IPRADerivations.Core.ProdLemmas
 
 /-!

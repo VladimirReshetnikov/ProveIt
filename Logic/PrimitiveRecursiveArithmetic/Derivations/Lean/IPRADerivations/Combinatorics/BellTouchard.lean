@@ -1,9 +1,9 @@
 import IPRADerivations.Combinatorics.BellSpivey
 import IPRADerivations.Combinatorics.BellStirling
-import IPRADerivations.AnalyticNumberTheory.Fermat
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Fermat
 import IPRADerivations.Combinatorics.LegendreFact
 import IPRADerivations.Combinatorics.FallingFactorial
-import IPRADerivations.AnalyticNumberTheory.ValuationMul
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
 
 /-!
 # Touchard's congruence

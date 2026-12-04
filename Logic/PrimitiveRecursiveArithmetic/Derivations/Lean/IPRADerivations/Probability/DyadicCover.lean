@@ -1,5 +1,5 @@
 import IPRADerivations.Probability.DyadicAssembly
-import IPRADerivations.AnalyticNumberTheory.RobinLogInterval
+import IPRADerivations.AnalyticNumberTheory.Robin.Names.RobinLogInterval
 
 /-!
 # The bad event is covered by the dyadic blocks

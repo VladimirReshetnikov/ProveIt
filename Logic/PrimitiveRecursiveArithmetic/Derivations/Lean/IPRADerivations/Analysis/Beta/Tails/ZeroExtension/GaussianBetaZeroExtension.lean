@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Beta.CompactKernels.Regularity.GaussianBetaKernelGridComparison
 import IPRADerivations.Analysis.Beta.CompactKernels.Regularity.GaussianBetaKernelRefinement
-import IPRADerivations.AnalyticNumberTheory.WeightedMangoldt
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 
 /-!
 # Zero extension of the actual beta row at the degree

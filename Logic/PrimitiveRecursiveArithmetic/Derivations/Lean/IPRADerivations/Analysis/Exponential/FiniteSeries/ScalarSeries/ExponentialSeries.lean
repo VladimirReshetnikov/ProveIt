@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.Primes
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
 import IPRADerivations.Core.OrderCertificates
 
 /-!

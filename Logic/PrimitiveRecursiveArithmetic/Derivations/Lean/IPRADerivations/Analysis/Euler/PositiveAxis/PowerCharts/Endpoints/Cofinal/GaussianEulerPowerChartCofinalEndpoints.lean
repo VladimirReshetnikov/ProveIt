@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Euler.PositiveAxis.PowerCharts.Logarithms.GaussianEulerPowerChartRationalPowers
-import IPRADerivations.AnalyticNumberTheory.Order
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
 
 /-!
 # Explicit cofinal endpoints for the original rational power chart

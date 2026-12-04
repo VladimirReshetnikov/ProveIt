@@ -1,0 +1,113 @@
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
+
+/-!
+# The valuation of a sum
+
+Packet: `diophantine-number-theory/number_theory_ipra_2026-11-22`, `chapters/algebraic.tex`, Theorem
+`ag:valuation`: `v_p(ab) = v_p(a) + v_p(b)`, `v_p(a + b) ≥ min(v_p(a), v_p(b))`, with equality when the two
+valuations differ. The packet truncates the valuation at a precision `k` in order to give `0` a value; here the
+laws are derived for positive arguments with the untruncated valuation `Valuation.val`, of which the truncated
+one is `min(k, ·)`. The product law is `ValuationMul.val_mul`.
+
+* `le_val_of_dvd`: `p^t ∣ m` gives `t ≤ v_p(m)` for `m ≥ 1`; `dvd_of_le_val`: the converse;
+* **`val_add_ge`**: `t ≤ v_p(a)` and `t ≤ v_p(b)` give `t ≤ v_p(a + b)`, for `a + b ≥ 1`;
+* **`val_add_eq`**: for a prime `p` and `a ≥ 1` with `v_p(a) < v_p(b)`, `v_p(a + b) = v_p(a)`;
+* `val_mono`, **`val_gcd_le`**, **`val_gcd_ge`**: `v_p(gcd(a, b)) = min(v_p(a), v_p(b))` in the form of the two
+  bounds (`el:valuation` of the same packet).
+-/
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd
+
+open_ipra exports
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val val_dvd val_not_dvd pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_dvd_pw)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-! ## Divisibility by a power and the valuation -/
+
+/-- `p^t ∣ m` gives `t ≤ v_p(m)` for `m ≥ 1`. -/
+theorem le_val_of_dvd {p m t : PTm n} (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
+    (h : Γ ⊢[PRAAx] dvd (pw p t) m) : Γ ⊢[PRAAx] le t (val p m) :=
+  (WeightedMangoldt.dvd_iff_le_val hp hm).1 h
+
+/-- `t ≤ v_p(m)` gives `p^t ∣ m`. -/
+theorem dvd_of_le_val {p m t : PTm n} (hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx] le t (val p m)) :
+    Γ ⊢[PRAAx] dvd (pw p t) m := by
+  have hp1 := p_pos hp
+  exact dvd_trans' (pw_pos' hp1 t) (pw_pos' hp1 (val p m)) (pw_dvd_pw hp h) val_dvd
+
+/-! ## The sum -/
+
+/-- `v_p(a + b) ≥ min(v_p(a), v_p(b))`: a common lower bound of the two valuations bounds the valuation of the
+sum. -/
+theorem val_add_ge {p a b t : PTm n} (hp : Γ ⊢[PRAAx] le two p)
+    (hs : Γ ⊢[PRAAx] a + b ≐ succ (pred (a + b))) (ha : Γ ⊢[PRAAx] le t (val p a))
+    (hb : Γ ⊢[PRAAx] le t (val p b)) : Γ ⊢[PRAAx] le t (val p (a + b)) :=
+  le_val_of_dvd hp hs (dvd_add' (pw_pos' (p_pos hp) t) (dvd_of_le_val hp ha) (dvd_of_le_val hp hb))
+
+theorem split_alg {Ps A Pr Pw p : PTm n} (e1 : Γ ⊢[PRAAx] Ps ≐ A * Pw) (e2 : Γ ⊢[PRAAx] A ≐ Pr * p) :
+    Γ ⊢[PRAAx] Ps ≐ Pr * (p * Pw) :=
+  e1.eqTrans ((congrMul e2 (.eqRefl _)).eqTrans (mul_assoc _ _ _))
+
+theorem sum_alg {a b Pr Ps u v Pw p : PTm n} (ea : Γ ⊢[PRAAx] a ≐ Pr * u) (eb : Γ ⊢[PRAAx] b ≐ Ps * v)
+    (ep : Γ ⊢[PRAAx] Ps ≐ Pr * (p * Pw)) : Γ ⊢[PRAAx] a + b ≐ Pr * (u + p * (Pw * v)) := by
+  have b_factors := eb.eqTrans ((congrMul ep (.eqRefl v)).eqTrans
+    ((mul_assoc Pr (p * Pw) v).eqTrans (congrMul (.eqRefl Pr) (mul_assoc p Pw v))))
+  exact (congrAdd ea b_factors).eqTrans (mul_add _ _ _).eqSymm
+
+theorem pos_add {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) :
+    Γ ⊢[PRAAx] a + b ≐ succ (pred (a + b)) :=
+  pos_of_eq_succ ((congrAdd ha (.eqRefl b)).eqTrans (succ_add _ _))
+
+/-- **Equality for different valuations**: for a prime `p` and `a ≥ 1` with `v_p(a) < v_p(b)`,
+`v_p(a + b) = v_p(a)`. -/
+theorem val_add_eq {p a b : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
+    (hlt : Γ ⊢[PRAAx] lt (val p a) (val p b)) :
+    Γ ⊢[PRAAx] val p (a + b) ≐ val p a := by
+  have h2 := prime_two hp
+  refine le_antisymm (.orE (lt_or_le (val p a) (val p (a + b))) ?_ Prf.hyp0)
+    (val_add_ge h2 (pos_add ha) (le_refl _) (le_trans (le_succ_self _) hlt))
+  let C : List (Fm PTm n) := lt (val p a) (val p (a + b)) :: Γ
+  have sum_dvd : C ⊢[PRAAx] dvd (pw p (succ (val p a))) (a + b) := dvd_of_le_val h2.wk Prf.hyp0
+  have b_dvd : C ⊢[PRAAx] dvd (pw p (succ (val p a))) b := dvd_of_le_val h2.wk hlt.wk
+  exact .botE _ (.impE (val_not_dvd h2.wk ha.wk)
+    (dvd_sub' (pw_pos' (p_pos h2.wk) _) sum_dvd b_dvd))
+
+/-! ## Divisors and the greatest common divisor -/
+
+/-- `d ∣ m` gives `v_p(d) ≤ v_p(m)`, for `d, m ≥ 1`. -/
+theorem val_mono {p d m : PTm n} (hp : Γ ⊢[PRAAx] le two p) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
+    (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : Γ ⊢[PRAAx] dvd d m) : Γ ⊢[PRAAx] le (val p d) (val p m) :=
+  le_val_of_dvd hp hm (dvd_trans' (pw_pos' (p_pos hp) (val p d)) hd val_dvd h)
+
+/-- `v_p(gcd(a, b)) ≤ v_p(a)` and `≤ v_p(b)`, for `a, b ≥ 1`. -/
+theorem val_gcd_le {p a b : PTm n} (hp : Γ ⊢[PRAAx] le two p) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
+    (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
+    Γ ⊢[PRAAx] le (val p (gcd a b)) (val p a) ⋏ le (val p (gcd a b)) (val p b) := by
+  have hg := gcd_pos (B := b) ha
+  have d := gcd_dvd' (b := b) ha
+  exact .andI (val_mono hp hg ha (Prf.andE₁ d)) (val_mono hp hg hb (Prf.andE₂ d))
+
+/-- A common lower bound of `v_p(a)` and `v_p(b)` is a lower bound of `v_p(gcd(a, b))`: with `val_gcd_le`,
+`v_p(gcd(a, b)) = min(v_p(a), v_p(b))` (`el:valuation` of the same packet). -/
+theorem val_gcd_ge {p a b t : PTm n} (hp : Γ ⊢[PRAAx] le two p) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
+    (h1 : Γ ⊢[PRAAx] le t (val p a)) (h2 : Γ ⊢[PRAAx] le t (val p b)) :
+    Γ ⊢[PRAAx] le t (val p (gcd a b)) :=
+  le_val_of_dvd hp (gcd_pos (B := b) ha)
+    (gcd_greatest' (pw_pos' (p_pos hp) t) (dvd_of_le_val hp h1) (dvd_of_le_val hp h2))
+
+/-- A positive common valuation would force a positive valuation of the gcd. -/
+theorem val_coprime_cases {p a b : PTm n} (hp : Γ ⊢[PRAAx] le two p) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
+    (hc : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] (val p a ≐ zero) ⋎ (val p b ≐ zero) := by
+  refine .orE (zero_or_succ (val p a)) (.orI₁ Prf.hyp0) ?_
+  refine .orE (zero_or_succ (val p b)) (.orI₂ Prf.hyp0) ?_
+  let C : List (Fm PTm n) := (val p b ≐ succ (pred (val p b))) :: (val p a ≐ succ (pred (val p a))) :: Γ
+  have h1 : C ⊢[PRAAx] le one (val p a) := Common.one_le_of_pos Prf.hyp1
+  have h2 : C ⊢[PRAAx] le one (val p b) := Common.one_le_of_pos Prf.hyp0
+  have g := val_gcd_ge hp.wk.wk ha.wk.wk h1 h2
+  have z := (ValuationMul.val_congr p (hc.wk.wk : C ⊢[PRAAx] _)).eqTrans (ValuationMul.val_one hp.wk.wk)
+  exact not_succ_le_self zero _ (le_congr (.eqRefl _) z g)
+
+end LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd

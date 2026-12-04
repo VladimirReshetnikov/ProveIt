@@ -2,7 +2,7 @@ import IPRADerivations.Analysis.Gamma.Digamma.Series.GaussianGammaDigammaRecipro
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalInverseQuadraticAlgebra
 import IPRADerivations.Analysis.Stirling.Telescoping.NamedTails.GaussianStirlingTailComparison
 import IPRADerivations.Analysis.Stirling.Bounds.Multiplicative.GaussianStirlingMultiplicativeBoundsLog
-import IPRADerivations.AnalyticNumberTheory.PhiLower
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 
 /-!
 # Finite lower slope of the Euler digamma approximants

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.RationalPrimeProductFormula
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.RationalPrimeProductFormula
 import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalScalarPowerGaussianEmbedding
 
 /-!

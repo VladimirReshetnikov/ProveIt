@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticSmoothingKernel
 import IPRADerivations.Geometry.TriangleIsoperimetry
-import IPRADerivations.AnalyticNumberTheory.Harmonic
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.Harmonic
 
 /-!
 # Monotonicity of the quadratic smoothing error

@@ -1,5 +1,5 @@
 import IPRADerivations.Core.IntOrder
-import IPRADerivations.AnalyticNumberTheory.AbsDiff
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
 import IPRADerivations.Geometry.HypercubeSplit
 
 /-!

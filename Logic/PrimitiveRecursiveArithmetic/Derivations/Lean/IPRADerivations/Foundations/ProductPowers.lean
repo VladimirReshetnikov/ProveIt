@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.SignedSums
-import IPRADerivations.AnalyticNumberTheory.Mobius
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.Mobius
 
 /-!
 # Products of powers with a constant base, and delta products

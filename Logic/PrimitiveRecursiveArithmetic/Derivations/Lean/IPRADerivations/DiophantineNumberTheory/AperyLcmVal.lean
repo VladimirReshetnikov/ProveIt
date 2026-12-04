@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.AperyMultinomial
-import IPRADerivations.AnalyticNumberTheory.BinomialLcm
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.BinomialLcm
 
 /-!
 # The valuation of the Apéry multinomial

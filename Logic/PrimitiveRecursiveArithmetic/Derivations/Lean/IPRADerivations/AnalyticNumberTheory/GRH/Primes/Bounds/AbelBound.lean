@@ -1,8 +1,8 @@
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Core.Telescoping
 import IPRADerivations.Foundations.EigenvalueBound
-import IPRADerivations.AnalyticNumberTheory.AbelParts
-import IPRADerivations.AnalyticNumberTheory.AbsDiff
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbelParts
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
 
 /-!
 # GRH in iPRA, step 65: Abel's inequality for signed coefficients and antitone weights
@@ -10,7 +10,7 @@ import IPRADerivations.AnalyticNumberTheory.AbsDiff
 The evaluator's truncation error (`grh_ipra_translation`, `disks.tex`, `dsk:group-evaluator`) is bounded by partial
 summation: if the partial sums of a signed sequence `a = a⁺ − a⁻` are bounded by `K` in absolute value and the
 weights `g ≥ 0` are antitone, then `|Σ a(n) g(n)| ≤ K · g(first index)`. This module derives that inequality from
-the library identity `AnalyticNumberTheory/AbelParts.abel_parts`.
+the library identity `AnalyticNumberTheory/PrimeNumberTheorem/Selberg/AbelParts.abel_parts`.
 
 **Index convention** (that of `abel_parts`): bodies `a`, `g` read `(n, y)` (`0 = n`, `1 = y`); the sums run over
 `0 ≤ n ≤ N`, i.e. `Σ_{n<N+1}` (`ap2 (sumF _) (succ N) y`); `A(n) = Σ_{k≤n} a(k) = ap2 (sumF a) (succ n) y`; the first

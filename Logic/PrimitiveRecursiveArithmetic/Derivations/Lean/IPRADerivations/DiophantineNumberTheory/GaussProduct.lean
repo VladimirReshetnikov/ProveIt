@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.FoldedPermutation
-import IPRADerivations.AnalyticNumberTheory.LcmBridgeExact
+import IPRADerivations.AnalyticNumberTheory.Robin.LcmBridge.LcmBridgeExact
 import IPRADerivations.Combinatorics.BellTouchard
 import IPRADerivations.Foundations.SignedSums
 import IPRADerivations.Core.CertificateTactics

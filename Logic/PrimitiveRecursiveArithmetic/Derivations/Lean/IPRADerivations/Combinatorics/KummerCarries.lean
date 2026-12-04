@@ -1,6 +1,6 @@
 import IPRADerivations.Combinatorics.KummerDigits
-import IPRADerivations.AnalyticNumberTheory.FactorialLambda
-import IPRADerivations.AnalyticNumberTheory.RSA
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.FactorialLambda
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 import IPRADerivations.Core.OrderCertificates
 
 /-!

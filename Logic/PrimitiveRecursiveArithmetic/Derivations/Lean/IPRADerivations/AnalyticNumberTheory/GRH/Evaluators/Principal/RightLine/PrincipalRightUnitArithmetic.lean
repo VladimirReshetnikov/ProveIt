@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.CoprimeModulus
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CoprimeModulus
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelPrimeFactor
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorCommonHead
 

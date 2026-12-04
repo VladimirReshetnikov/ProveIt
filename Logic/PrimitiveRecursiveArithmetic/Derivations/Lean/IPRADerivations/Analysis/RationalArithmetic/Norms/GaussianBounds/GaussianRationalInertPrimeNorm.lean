@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.TwoSquaresValuation
-import IPRADerivations.AnalyticNumberTheory.ValuationAdd
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationAdd
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeValuation
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRationalFiniteRoots
 import IPRADerivations.Foundations.FiniteObservations.MetricKernel

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.LcmBridgeExact
+import IPRADerivations.AnalyticNumberTheory.Robin.LcmBridge.LcmBridgeExact
 
 /-!
 # Pairing along an involution

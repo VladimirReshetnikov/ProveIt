@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicBalancedPlaceProfile
-import IPRADerivations.AnalyticNumberTheory.RationalPrimeProductHeight
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.RationalPrimeProductHeight
 
 /-!
 # A finite height comparison for the actual coefficient norm

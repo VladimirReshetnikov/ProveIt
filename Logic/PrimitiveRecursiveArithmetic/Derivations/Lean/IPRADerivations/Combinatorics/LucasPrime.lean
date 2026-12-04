@@ -2,8 +2,8 @@ import IPRADerivations.Combinatorics.FibonacciPeriod
 import IPRADerivations.Combinatorics.BinomialTransform
 import IPRADerivations.Combinatorics.LucasIdentities
 import IPRADerivations.Combinatorics.BellPascalInversion
-import IPRADerivations.AnalyticNumberTheory.Fermat
-import IPRADerivations.AnalyticNumberTheory.PhiLower
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Fermat
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 
 /-!
 # The prime-index Lucas congruence

@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.Prin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Taylor.NonprincipalTaylorUnitWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RawExponentTableProgram
 import IPRADerivations.Analysis.Polynomials.RootFinding.DominantTerms.DirectionSelection.GaussianDominantPairAlgebra
-import IPRADerivations.AnalyticNumberTheory.SieveWeightFacts
+import IPRADerivations.AnalyticNumberTheory.Sieve.Weights.SieveWeightFacts
 
 /-! The finite principal pole correction at cutoff N is the residue
 density times (N^{1-z}). This uses the literal cutoff and logarithm

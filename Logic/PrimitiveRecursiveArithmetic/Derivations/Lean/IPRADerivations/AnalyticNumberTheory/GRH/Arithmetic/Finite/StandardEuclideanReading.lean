@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardArithmetic
-import IPRADerivations.AnalyticNumberTheory.Order
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
 
 /-!
 # Standard readings for the Euclidean and equality operations

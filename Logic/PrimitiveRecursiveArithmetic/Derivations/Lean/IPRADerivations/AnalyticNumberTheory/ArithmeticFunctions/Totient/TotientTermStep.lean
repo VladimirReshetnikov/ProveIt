@@ -1,0 +1,146 @@
+import IPRADerivations.AnalyticNumberTheory.Sieve.Weights.SieveWeightFacts
+import IPRADerivations.AnalyticNumberTheory.GoldbachEuler.GoldbachPhi
+
+/-!
+# The prime step for the terms `[d ∣ a] z!/φ(d)`
+
+Packet: `analytic-number-theory/prime_distribution_ipra`, `paper/sections/05_sieve.tex`, the proof of the
+denominator bound `eq:sieve-denominator`: the sum `G = ∑_d μ(d)²/φ(d)` over squarefree `d` is built prime by
+prime. For a modulus `a` (a product of distinct primes) the squarefree `d` composed of its primes are the
+divisors of `a`, and the term of `z! G` at `d` is
+
+    g_a(d) = [d ≥ 1][d ∣ a] ⌊z!/φ(d)⌋                                             (`gt`).
+
+For a prime `p ∤ a`, pointwise:
+
+* **`split_pt`**: `g_{ap}(d) = g_a(d) + [p ∣ d] g_{ap}(d)`: a divisor of `a p` is a divisor of `a` or a multiple
+  of `p`, never both;
+* **`scale_pt`**: `(p − 1) g_{ap}(p k) = g_a(k)` for `p k ≤ z`: `[p k ∣ a p] = [k ∣ a]`, and for `k ∣ a`,
+  `φ(p k) = (p − 1) φ(k)` divides `z!` (`SieveWeightFacts.phi_quo`).
+
+These are the terms of `G_{ap}(t) = G_a(t) + (p − 1)^{−1} G_a(⌊t/p⌋)`.
+-/
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.TotientTermStep
+
+open_ipra exports
+open LeanProofs.IPRA.Analysis.Products (fact)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg zero_mul_l)
+open LeanProofs.IPRA.AnalyticNumberTheory.GoldbachPhi (phi_prime)
+open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
+open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
+open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- `g_a(d) = [d ≥ 1][d ∣ a] ⌊F/φ(d)⌋`. -/
+abbrev gt (a F d : PTm n) : PTm n := sg d * (eqb (rem a d) zero * quo F (phi d))
+
+theorem gt_zero {a F d : PTm n} (h : Γ ⊢[PRAAx] d ≐ zero) : Γ ⊢[PRAAx] gt a F d ≐ zero :=
+  zero_mul_l ((congrSg h).eqTrans sg_zero) _
+
+theorem gt_ndvd {a F d : PTm n} (h : Γ ⊢[PRAAx] neg (dvd d a)) : Γ ⊢[PRAAx] gt a F d ≐ zero :=
+  mul_eq_zero_of_right (zero_mul_l (eqb_of_ne h) _)
+
+theorem gt_dvd {a F d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ ⊢[PRAAx] dvd d a) :
+    Γ ⊢[PRAAx] gt a F d ≐ quo F (phi d) :=
+  (congrMul ((congrSg hd).eqTrans (sg_succ _)) ((congrMul (eqb_of_eq h) (.eqRefl _)).eqTrans (one_mul _))).eqTrans
+    (one_mul _)
+
+/-! ## The split -/
+
+theorem all0 {X Y e : PTm n} (hX : Γ ⊢[PRAAx] X ≐ zero) (hY : Γ ⊢[PRAAx] Y ≐ zero) :
+    Γ ⊢[PRAAx] X ≐ Y + e * X :=
+  hX.eqTrans (((congrAdd hY (mul_eq_zero_of_right hX)).eqTrans (zero_add _)).eqSymm)
+
+theorem nd_alg {X Y e : PTm n} (he : Γ ⊢[PRAAx] e ≐ zero) (h : Γ ⊢[PRAAx] X ≐ Y) :
+    Γ ⊢[PRAAx] X ≐ Y + e * X :=
+  h.eqTrans (((congrAdd (.eqRefl Y) (mul_eq_zero_of_left he)).eqTrans (add_zero _)).eqSymm)
+
+theorem yd_alg {X Y e : PTm n} (he : Γ ⊢[PRAAx] e ≐ one) (hY : Γ ⊢[PRAAx] Y ≐ zero) :
+    Γ ⊢[PRAAx] X ≐ Y + e * X :=
+  ((congrAdd hY (mul_eq_of_left_one he)).eqTrans (zero_add _)).eqSymm
+
+theorem comm_mul_alg (a p : PTm n) : Γ ⊢[PRAAx] a * p ≐ p * a := mul_comm a p
+
+/-- `g_{ap}(d) = g_a(d)` for `p ∤ d`. -/
+theorem gt_drop {p a F d : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
+    (hnd : Γ ⊢[PRAAx] neg (dvd p d)) : Γ ⊢[PRAAx] gt (a * p) F d ≐ gt a F d := by
+  have hc : Γ ⊢[PRAAx] gcd d p ≐ one := gcd_comm_one hd (gcd_prime hp hnd)
+  have e : Γ ⊢[PRAAx] eqb (rem (a * p) d) zero ≐ eqb (rem a d) zero :=
+    GcdFiber.eqb_iff
+      (.impI (gauss hd.wk hc.wk (dvd_congr (mul_comm a p) Prf.hyp0)))
+      (.impI (dvd_mul' hd.wk p Prf.hyp0))
+  exact congrMul (.eqRefl _) (congrMul e (.eqRefl _))
+
+/-- **The split**: `g_{ap}(d) = g_a(d) + [p ∣ d] g_{ap}(d)` for a prime `p ∤ a`. -/
+theorem split_pt {p a F : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hpa : Γ ⊢[PRAAx] neg (dvd p a)) (d : PTm n) :
+    Γ ⊢[PRAAx] gt (a * p) F d ≐ gt a F d + eqb (rem d p) zero * gt (a * p) F d := by
+  have hp1 := p_pos (prime_two hp)
+  refine .orE (zero_or_succ d) ?_ ?_
+  · exact all0 (gt_zero Prf.hyp0) (gt_zero Prf.hyp0)
+  · let C : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
+    have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
+    refine .orE (eq_or_ne (rem d p) zero) ?_ ?_
+    · have hpd : ((rem d p ≐ zero) :: C) ⊢[PRAAx] dvd p d := Prf.hyp0
+      have hn : ((rem d p ≐ zero) :: C) ⊢[PRAAx] neg (dvd d a) :=
+        .impI (.impE hpa.wk.wk.wk (dvd_trans' hp1.wk.wk.wk hd.wk.wk hpd.wk Prf.hyp0))
+      exact yd_alg (eqb_of_eq hpd) (gt_ndvd hn)
+    · have hnd : (neg (rem d p ≐ zero) :: C) ⊢[PRAAx] neg (dvd p d) := Prf.hyp0
+      exact nd_alg (eqb_of_ne hnd) (gt_drop hp.wk.wk hd.wk hnd)
+
+/-! ## The scaling -/
+
+theorem phi_p_alg {p ph : PTm n} (h1 : Γ ⊢[PRAAx] ph + one ≐ p) (h2 : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
+    Γ ⊢[PRAAx] ph ≐ pred p :=
+  add_right_cancel (h1.eqTrans (h2.eqTrans (succ_eq_add_one _)))
+
+theorem fact_alg {Fz ppk pp phk php Q : PTm n} (e1 : Γ ⊢[PRAAx] Fz ≐ ppk * Q) (e2 : Γ ⊢[PRAAx] ppk ≐ php * phk)
+    (e3 : Γ ⊢[PRAAx] php ≐ pp) : Γ ⊢[PRAAx] Fz ≐ phk * (pp * Q) + zero := by
+  have factor := e1.eqTrans (congrMul (e2.eqTrans (mul_comm _ _)) (.eqRefl Q))
+  have regroup := factor.eqTrans (mul_assoc _ _ _)
+  exact regroup.eqTrans ((congrMul (.eqRefl phk) (congrMul e3 (.eqRefl Q))).eqTrans (add_zero _).eqSymm)
+
+theorem ap_alg {a k w p : PTm n} (e : Γ ⊢[PRAAx] a ≐ k * w) : Γ ⊢[PRAAx] a * p ≐ (p * k) * w :=
+  (congrMul e (.eqRefl p)).eqTrans ((mul_comm _ _).eqTrans (mul_assoc _ _ _).eqSymm)
+
+theorem cancel_alg {a k w p : PTm n} (e : Γ ⊢[PRAAx] a * p ≐ (p * k) * w) : Γ ⊢[PRAAx] p * a ≐ p * (k * w) :=
+  (mul_comm p a).eqTrans (e.eqTrans (mul_assoc _ _ _))
+
+theorem zero_scale {c X Y : PTm n} (hX : Γ ⊢[PRAAx] X ≐ zero) (hY : Γ ⊢[PRAAx] Y ≐ zero) :
+    Γ ⊢[PRAAx] c * X ≐ Y :=
+  (mul_eq_zero_of_right hX).eqTrans hY.eqSymm
+
+/-- **The scaling**: `(p − 1) g_{ap}(p k) = g_a(k)` for a prime `p ∤ a` and `p k ≤ z`, with `F = z!`. -/
+theorem scale_pt {p a k z : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hpa : Γ ⊢[PRAAx] neg (dvd p a))
+    (hkz : Γ ⊢[PRAAx] le (p * k) z) :
+    Γ ⊢[PRAAx] pred p * gt (a * p) (fact z) (p * k) ≐ gt a (fact z) k := by
+  have hp1 := p_pos (prime_two hp)
+  refine .orE (zero_or_succ k) ?_ ?_
+  · have h0 : ((k ≐ zero) :: Γ) ⊢[PRAAx] k ≐ zero := Prf.hyp0
+    exact zero_scale (gt_zero (mul_eq_zero_of_right h0)) (gt_zero h0)
+  · let C : List (Fm PTm n) := (k ≐ succ (pred k)) :: Γ
+    have hk : C ⊢[PRAAx] k ≐ succ (pred k) := Prf.hyp0
+    have hpk : C ⊢[PRAAx] p * k ≐ succ (pred (p * k)) := pos_mul hp1.wk hk
+    refine .orE (eq_or_ne (rem a k) zero) ?_ ?_
+    · let D : List (Fm PTm n) := (rem a k ≐ zero) :: C
+      have hka : D ⊢[PRAAx] dvd k a := Prf.hyp0
+      have hpka : D ⊢[PRAAx] dvd (p * k) (a * p) :=
+        dvd_congr (mul_comm p a) (GcdFiber.dvd_mul_both hp1.wk.wk hk.wk hka)
+      have hnk : D ⊢[PRAAx] neg (dvd p k) :=
+        .impI (.impE hpa.wk.wk.wk (dvd_trans' hp1.wk.wk.wk hk.wk.wk Prf.hyp0 hka.wk))
+      have hc : D ⊢[PRAAx] gcd p k ≐ one := gcd_prime hp.wk.wk hnk
+      have e1 : D ⊢[PRAAx] fact z ≐ phi (p * k) * quo (fact z) (phi (p * k)) :=
+        phi_quo hpk.wk hkz.wk.wk
+      have e2 : D ⊢[PRAAx] phi (p * k) ≐ phi p * phi k := phi_mul_at hp1.wk.wk hk.wk hc
+      have e3 : D ⊢[PRAAx] phi p ≐ pred p := phi_p_alg (phi_prime hp.wk.wk) hp1.wk.wk
+      have q := Division.quo_eq_mul (Order.phi_pos hk.wk) ((fact_alg e1 e2 e3).eqTrans (add_zero _))
+      exact (congrMul (.eqRefl _) (gt_dvd hpk.wk hpka)).eqTrans (q.eqSymm.eqTrans (gt_dvd hk.wk hka).eqSymm)
+    · let D : List (Fm PTm n) := neg (rem a k ≐ zero) :: C
+      have hn : D ⊢[PRAAx] neg (dvd k a) := Prf.hyp0
+      have hn' : D ⊢[PRAAx] neg (dvd (p * k) (a * p)) :=
+        .impI (.impE hn.wk (GcdFiber.dvd_cancel hp1.wk.wk.wk hk.wk.wk (dvd_congr (mul_comm a p) Prf.hyp0)))
+      exact zero_scale (gt_ndvd hn') (gt_ndvd hn)
+
+end LeanProofs.IPRA.AnalyticNumberTheory.TotientTermStep

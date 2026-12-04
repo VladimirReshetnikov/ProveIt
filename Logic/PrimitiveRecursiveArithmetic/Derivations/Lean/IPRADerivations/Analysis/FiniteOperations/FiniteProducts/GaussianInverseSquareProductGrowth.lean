@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.FiniteOperations.FiniteProducts.GaussianInverseSquareProductTail
 import IPRADerivations.Analysis.RationalArithmetic.Powers.PowerIncrement
-import IPRADerivations.AnalyticNumberTheory.LocalFactor
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
 
 /-!
 # Uniform growth for finite inverse-square products

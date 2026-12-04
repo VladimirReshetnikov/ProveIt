@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.GaussianUpperTimeLogarithmBound
-import IPRADerivations.AnalyticNumberTheory.LogElementary
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.LogElementary
 
 /-!
 # Actual positive time for the substitution u = exp(-t)

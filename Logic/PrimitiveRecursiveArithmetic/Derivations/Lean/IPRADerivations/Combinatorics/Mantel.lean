@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GramBound
+import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.GramBound
 
 /-!
 # Mantel's theorem: the triangle-free case of Turán's theorem

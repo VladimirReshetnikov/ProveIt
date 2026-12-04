@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.Mobius
-import IPRADerivations.AnalyticNumberTheory.ValuationMul
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.Mobius
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
 import IPRADerivations.Combinatorics.LegendreFact
 import IPRADerivations.Combinatorics.LegendreDigits
 

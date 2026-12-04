@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.ExcessReading
-import IPRADerivations.AnalyticNumberTheory.AbsDiff
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
 import IPRADerivations.Core.Pairing
 import IPRADerivations.Foundations.NegativeTranslation
 

@@ -2,7 +2,7 @@ import IPRADerivations.Analysis.Polynomials.RootFinding.Deflation.GaussianRation
 import IPRADerivations.Analysis.RationalArithmetic.Representations.GaussianRationalReconstruction
 import IPRADerivations.Analysis.Polynomials.Division.GaussianRationalSyntheticCoefficientValues
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicResidualRadius
-import IPRADerivations.AnalyticNumberTheory.PowerCleared
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PowerCleared
 
 /-!
 # The product from separated rational root samples

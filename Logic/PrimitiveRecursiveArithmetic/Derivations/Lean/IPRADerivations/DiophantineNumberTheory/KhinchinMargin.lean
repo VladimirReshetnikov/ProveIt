@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.SumReindex
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SumReindex
 import IPRADerivations.Foundations.CoverLocal
 
 /-!

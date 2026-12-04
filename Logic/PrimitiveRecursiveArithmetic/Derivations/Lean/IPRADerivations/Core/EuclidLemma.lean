@@ -1,5 +1,5 @@
 import IPRADerivations.Core.Bezout
-import IPRADerivations.AnalyticNumberTheory.Primes
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
 
 /-!
 # Euclid's lemma

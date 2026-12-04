@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.BoundedReflection
-import IPRADerivations.AnalyticNumberTheory.Valuation
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 
 /-!
 # Finite reconstruction (`ipra_presentations_to_witnesses`, `prop:reconstruction`)

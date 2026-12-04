@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticSmoothingReciprocal
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.MeanZeroBridge
-import IPRADerivations.AnalyticNumberTheory.Order
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
 import IPRADerivations.Foundations.EmptyWindow
 
 /-!

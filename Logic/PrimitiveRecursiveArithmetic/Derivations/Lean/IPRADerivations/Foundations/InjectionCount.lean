@@ -1,5 +1,5 @@
 import IPRADerivations.Core.OrderCertificates
-import IPRADerivations.AnalyticNumberTheory.Mobius
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.Mobius
 import IPRADerivations.Topology.StaggeredGrids
 import IPRADerivations.Core.Reindex
 

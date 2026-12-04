@@ -1,6 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.QuadraticReciprocityGoal
-import IPRADerivations.AnalyticNumberTheory.DivisorHyperbola
-import IPRADerivations.AnalyticNumberTheory.Mobius
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.DivisorSums.DivisorHyperbola
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.Mobius
 
 /-!
 # The lattice count of quadratic reciprocity

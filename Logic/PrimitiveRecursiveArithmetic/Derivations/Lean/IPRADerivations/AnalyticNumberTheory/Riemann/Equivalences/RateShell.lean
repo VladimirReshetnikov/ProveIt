@@ -1,0 +1,401 @@
+import IPRADerivations.AnalyticNumberTheory.Riemann.Equivalences.RateAbel
+
+/-!
+# Shell arithmetic for the weighted series (`riemann_ipra_equivalences_2026-11-20`, `thm:rate`, (1) ⇒ (2))
+
+Packet: `analytic-number-theory/riemann_ipra_equivalences_2026-11-20`, `series.tex`, proof of Theorem `thm:rate`:
+"For (1) to (3), use the supplied witness `c` at index `2r`, giving `|M(i)|^{4r} ≤ c i^{2r+1}`. For any `i < B^{j+1}`
+this implies `|M(i)| ≤ (c+1)2^{r(j+1)+⌈(j+1)/2⌉}`. Raise to `4r` to verify the inequality in integers."
+
+* `lg_one`, `lg_step` (`⌊log₂(N+1)⌋ ≤ ⌊log₂ N⌋ + 1`), `jj_step` (`j(N+1) ≤ j(N) + 1`);
+* `shell_bound`: `N < B^{j(N)+1} = 2^{2r(j(N)+1)}`;
+* `m_bound`: from `|M(N)|^{4r} ≤ c N^{2r+1}`, `2^{⌊j/2⌋}|M(N)| ≤ (c+1) 2^{(r+1) + (r+1)j}` with `j = j(N)` — the packet's
+  estimate with its half-integer exponent cleared by the factor `2^{⌊j/2⌋}`: after raising to `4r`, the exponents
+  compare as `4r⌊j/2⌋ + 2r(2r+1)(j+1) ≤ 4r(r+1)(j+1)`, i.e. `2⌊j/2⌋ ≤ j + 1`.
+-/
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.RateShell
+
+open_ipra exports
+open LeanProofs.IPRA.AnalyticNumberTheory.RateAbel
+open LeanProofs.IPRA.Geometry.HypercubeSplit (exp_le_of_pw_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
+open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerTransfer (k4)
+
+set_option autoImplicit false
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-! ## The floor logarithm along `N` -/
+
+theorem lg_one : Γ ⊢[PRAAx] lg (one : PTm n) ≐ zero := by
+  have b := (lg_bracket (Γ := Γ) (x := (one : PTm n)) (le_refl _)).andE₁
+  exact le_antisymm (exp_le_of_pw_le (le_congr (.eqRefl _) (pw_zero two).eqSymm b)) (zero_le _)
+
+theorem lg_step {N : PTm n} (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx] le (lg (succ N)) (succ (lg N)) := by
+  have b1 := Prf.andE₂ (lg_bracket hN)
+  have b2 := Prf.andE₁ (lg_bracket (Γ := Γ) (x := succ N) (by ipra_le sl hN + 1))
+  exact exp_le_of_pw_le (le_trans b2 b1)
+
+theorem jj_step {r N : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] le (jj r (succ N)) (succ (jj r N)) := by
+  have q := quo_mono (two_r_pos hr) (lg_step hN)
+  have f := natEq (LeanProofs.IPRA.AnalyticNumberTheory.SummatoryPhi.quo_succ (N := lg N) (two_r_pos hr))
+  have eb := eqb_le_one (Γ := Γ) (rem (succ (lg N)) (two * r)) zero
+  ipra_le sl q + sl eb with -f
+
+/-- `N < 2^{2r(j(N)+1)}`. -/
+theorem shell_bound {r N : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] lt N (pw two (two * r * succ (jj r N))) := by
+  have b := Prf.andE₂ (lg_bracket hN)
+  have d := div_mod_at (Γ := Γ) (x := lg N) (y := two * r) (c := pred (two * r)) (two_r_pos hr)
+  have e1 := natEq (Prf.andE₁ d)
+  have r1 := Prf.andE₂ d
+  have hl : Γ ⊢[PRAAx] le (succ (lg N)) (two * r * succ (jj r N)) := by ipra_le sl r1 with -e1
+  exact le_trans b (pw_le_exp two_pos hl)
+
+/-! ## One value of the prefix inside its shell -/
+
+/-- The packet's `|M(i)| ≤ (c+1)2^{r(j+1)+⌈(j+1)/2⌉}`, cleared: `2^{⌊j/2⌋}|M(N)| ≤ (c+1) 2^{(r+1) + (r+1)j}`. -/
+theorem m_bound {r c N X : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hN : Γ ⊢[PRAAx] le one N)
+    (hc : Γ ⊢[PRAAx] le (pw X (k4 r)) (c * pw N (succ (two * r)))) :
+    Γ ⊢[PRAAx] le (pw two (quo (jj r N) two) * X) (succ c * pw two (succ r + succ r * jj r N)) := by
+  have hk : Γ ⊢[PRAAx] k4 r ≐ succ (pred (k4 r)) := pos_of_one_le (by ipra_le sl hr + 𝔞 r + 𝔞 r + 𝔞 r)
+  refine pw_le_cancel (k := pred (k4 r)) ?_
+  refine le_congr (congrPw (.eqRefl _) hk) (congrPw (.eqRefl _) hk) ?_
+  -- left side: `2^{h·4r} X^{4r} ≤ c 2^{h·4r + 2r(j+1)(2r+1)}`
+  have eL : Γ ⊢[PRAAx] pw (pw two (quo (jj r N) two) * X) (k4 r) ≐
+      pw two (quo (jj r N) two * k4 r) * pw X (k4 r) :=
+    (pw_mul_base _ _ _).eqTrans (congrMul (pw_mul _ _ _) (.eqRefl _))
+  have sb := le_trans (le_succ_self N) (shell_bound hr hN)
+  have nb : Γ ⊢[PRAAx] le (pw N (succ (two * r)))
+      (pw two (two * r * succ (jj r N) * succ (two * r))) :=
+    le_congr (.eqRefl _) (pw_mul _ _ _) (pw_le_pw _ sb)
+  have l1 := le_mul_mono (le_refl (pw two (quo (jj r N) two * k4 r))) hc
+  have l2 := le_mul_mono (le_refl (pw two (quo (jj r N) two * k4 r) * c)) nb
+  have eA : Γ ⊢[PRAAx] pw two (quo (jj r N) two * k4 r) * c * pw two (two * r * succ (jj r N) * succ (two * r)) ≐
+      c * pw two (quo (jj r N) two * k4 r + two * r * succ (jj r N) * succ (two * r)) :=
+    (by ipra_ring : Γ ⊢[PRAAx] _ ≐ c * (pw two (quo (jj r N) two * k4 r) *
+      pw two (two * r * succ (jj r N) * succ (two * r)))).eqTrans (congrMul (.eqRefl c) (pw_add two _ _).eqSymm)
+  -- right side: `(c+1)^{4r} 2^{(r+1)(j+1)·4r}`
+  have eR : Γ ⊢[PRAAx] pw (succ c * pw two (succ r + succ r * jj r N)) (k4 r) ≐
+      pw (succ c) (k4 r) * pw two ((succ r + succ r * jj r N) * k4 r) :=
+    (pw_mul_base _ _ _).eqTrans (congrMul (.eqRefl _) (pw_mul _ _ _))
+  have cb : Γ ⊢[PRAAx] le c (pw (succ c) (k4 r)) :=
+    le_trans (le_succ_self c) (le_congr (.eqRefl _) (congrPw (.eqRefl _) hk.eqSymm) (le_self_pw c (pred (k4 r))))
+  -- the exponents: `4r⌊j/2⌋ + 2r(2r+1)(j+1) ≤ 4r(r+1)(j+1)`
+  have dj := div_mod_at (Γ := Γ) (x := jj r N) (y := two) (c := one) (.eqRefl _)
+  have ej := natEq ((congrMul (.eqRefl r) (Prf.andE₁ dj)).eqTrans (by ipra_ring) :
+    Γ ⊢[PRAAx] r * jj r N ≐ two * (r * quo (jj r N) two) + r * rem (jj r N) two)
+  have ex : Γ ⊢[PRAAx] le (quo (jj r N) two * k4 r + two * r * succ (jj r N) * succ (two * r))
+      ((succ r + succ r * jj r N) * k4 r) := by
+    ipra_le 𝔞 r + 𝔞 r + 𝔞 (r * rem (jj r N) two) + 𝔞 (r * rem (jj r N) two) with ej + ej
+  have pe := pw_le_exp two_pos ex
+  have r1 := le_mul_mono cb pe
+  exact le_congr eL.eqSymm eR.eqSymm (le_trans (le_trans l1 (le_congr (mul_assoc _ _ _) (.eqRefl _) l2))
+    (le_congr eA.eqSymm (.eqRefl _) r1))
+
+/-! ## Splitting `j + 1` into halves -/
+
+theorem shell_parity_bound (j : PTm n) : Γ ⊢[PRAAx] le (rem j two) one :=
+  Order.le_of_lt_succ (Prf.andE₂ (div_mod_at (x := j) (y := two) (c := one) (.eqRefl _)))
+
+theorem half_succ {j : PTm n} :
+    Γ ⊢[PRAAx] ((rem j two ≐ zero) ⋏ (quo (succ j) two ≐ quo j two) ⋏ (rem (succ j) two ≐ one)) ⋎
+      ((rem j two ≐ one) ⋏ (quo (succ j) two ≐ succ (quo j two)) ⋏ (rem (succ j) two ≐ zero)) := by
+  refine .orE (lt_or_le (rem j two) one) ?_ ?_
+  · let C := lt (rem j two) one :: Γ
+    have r0 : C ⊢[PRAAx] rem j two ≐ zero := (monus_zero _).eqSymm.eqTrans (Order.le_of_lt_succ Prf.hyp0)
+    have bit := (Common.congrEqb (congrSucc r0) (.eqRefl two)).eqTrans (eqb_zero_of_lt (le_refl two))
+    have step := Division.div_mod_succ_no_carry bit
+    exact .orI₁ (.andI r0 (.andI step.andE₁ (step.andE₂.eqTrans (congrSucc r0))))
+  · let C := le one (rem j two) :: Γ
+    have r1 : C ⊢[PRAAx] rem j two ≐ one := le_antisymm (shell_parity_bound j).wk Prf.hyp0
+    have bit := (Common.congrEqb (congrSucc r1) (.eqRefl two)).eqTrans (eqb_of_eq (.eqRefl two))
+    exact .orI₂ (.andI r1 (Division.div_mod_succ_carry bit))
+
+/-! ## The weighted error `E = W − M` across one step -/
+
+variable (aP aN : PTm 2)
+
+/-- `|E(N)| = |(M⁺ + W⁻) − (M⁻ + W⁺)|`. -/
+abbrev Eab (r y N : PTm n) : PTm n := absd (Mv aP y N + Wv aN r y N) (Mv aN y N + Wv aP r y N)
+/-- `|M(N)|`. -/
+abbrev Mab (y N : PTm n) : PTm n := absd (Mv aP y N) (Mv aN y N)
+
+/-- The signed recurrence for `E = W − M`, expressed as a balance of natural terms. -/
+theorem error_step_balance (r y N : PTm n) :
+    let p := fun k => Wv aP r y k + Mv aN y k
+    let m := fun k => Wv aN r y k + Mv aP y k
+    Γ ⊢[PRAAx] p (succ N) + (rho r N * m N + pred (rho r N) * Mv aN y N) ≐
+      m (succ N) + (rho r N * p N + pred (rho r N) * Mv aP y N) := by
+  dsimp only
+  have hρ := pos_of_one_le (rho_pos (Γ := Γ) r N)
+  ipra_lc natEq (prefix_difference_balance aN aP r y N) +
+    (𝔞 (Mv aP y N) + 𝔞 (Wv aN r y N) - 𝔞 (Mv aN y N) - 𝔞 (Wv aP r y N)) * natEq hρ
+
+/-- `E(N+1) = ρ_N E(N) + (ρ_N − 1) M(N)`, so `|E(N+1)| ≤ ρ_N |E(N)| + (ρ_N − 1)|M(N)|`. -/
+theorem e_step (r y N : PTm n) :
+    Γ ⊢[PRAAx] le (Eab aP aN r y (succ N)) (rho r N * Eab aP aN r y N + pred (rho r N) * Mab aP aN y N) := by
+  have e (k : PTm n) : Γ ⊢[PRAAx] absd (Wv aN r y k + Mv aP y k) (Wv aP r y k + Mv aN y k) ≐
+      Eab aP aN r y k :=
+    WeightedBound.absd_congr (add_comm _ _) (add_comm _ _)
+  exact le_congr (e (succ N)) (congrAdd (congrMul (.eqRefl _) (e N))
+    (congrMul (.eqRefl _) (AbsDiff.absd_symm _ _)))
+    (absd_affine_bound (error_step_balance aN aP r y N))
+
+/-! ## The invariant -/
+
+/-- `8`. -/
+abbrev eight : PTm n := two * (two * two)
+/-- `A = (c+1) 2^r`. -/
+abbrev Ac (r c : PTm n) : PTm n := succ c * pw two r
+/-- `2^{⌊j(N)/2⌋}`. -/
+abbrev Hh (r N : PTm n) : PTm n := pw two (quo (jj r N) two)
+
+/-- `2^{⌊j/2⌋}|E(N)| + 8 A u_N ≤ A u_N (8·2^{⌊j/2⌋} + 2(j mod 2))`. -/
+abbrev Inv (r c y N : PTm n) : Fm PTm n :=
+  le (Hh r N * Eab aP aN r y N + eight * (Ac r c * uu r N))
+    (Ac r c * uu r N * (eight * Hh r N + two * rem (jj r N) two))
+
+/-- The input bound at `N`, cleared into the invariant's units: `2^{⌊j/2⌋}|M(N)| ≤ 2 A u_N`. -/
+theorem m_bound' {r c y N : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hN : Γ ⊢[PRAAx] le one N)
+    (hc : Γ ⊢[PRAAx] le (pw (Mab aP aN y N) (k4 r)) (c * pw N (succ (two * r)))) :
+    Γ ⊢[PRAAx] le (Hh r N * Mab aP aN y N) (two * (Ac r c * uu r N)) := by
+  have b := m_bound hr hN hc
+  have e : Γ ⊢[PRAAx] succ c * pw two (succ r + succ r * jj r N) ≐ two * (Ac r c * uu r N) :=
+    (congrMul (.eqRefl _) ((pw_add two _ _).eqTrans (congrMul (pw_succ two r) (.eqRefl _)))).eqTrans
+      (by ipra_ring)
+  exact le_congr (.eqRefl _) e b
+
+/-- The geometric shell budget with height `H`, error `D`, and parity bit `p`. -/
+abbrev ShellBudget (H D A B p : PTm n) : Fm PTm n :=
+  le (H * D + eight * B) (H * A + two * B * p)
+
+private theorem shell_budget_congr {H H' D A A' B B' p p' : PTm n}
+    (hH : Γ ⊢[PRAAx] H ≐ H') (hA : Γ ⊢[PRAAx] A ≐ A') (hB : Γ ⊢[PRAAx] B ≐ B')
+    (hp : Γ ⊢[PRAAx] p ≐ p') (h : Γ ⊢[PRAAx] ShellBudget H D A B p) :
+    Γ ⊢[PRAAx] ShellBudget H' D A' B' p' :=
+  le_congr (congrAdd (congrMul hH (.eqRefl _)) (congrMul (.eqRefl _) hB))
+    (congrAdd (congrMul hH hA) (congrMul (congrMul (.eqRefl _) hB) hp)) h
+
+/-- One step of the geometric majorant, with the error increment bounded at the old shell height.
+Each budget coefficient scales by `ρ`. At a shell crossing the next height is either unchanged or doubled. -/
+theorem shell_budget_step {r N D D' A B : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hN : Γ ⊢[PRAAx] le one N)
+    (ih : Γ ⊢[PRAAx] ShellBudget (Hh r N) D A B (rem (jj r N) two))
+    (step : Γ ⊢[PRAAx] le (Hh r N * D') (rho r N * (Hh r N * D) + pred (rho r N) * (two * B))) :
+    Γ ⊢[PRAAx] ShellBudget (Hh r (succ N)) D' (rho r N * A) (rho r N * B) (rem (jj r (succ N)) two) := by
+  have hρ := Common.pos_of_one_le (rho_pos (Γ := Γ) r N)
+  refine .orE (lt_or_le (jj r N) (jj r (succ N))) ?_ ?_
+  · let C : List (Fm PTm n) := lt (jj r N) (jj r (succ N)) :: Γ
+    have hJ : C ⊢[PRAAx] jj r (succ N) ≐ succ (jj r N) := le_antisymm (jj_step hr hN).wk Prf.hyp0
+    refine .orE (half_succ (Γ := C) (j := jj r N)) ?_ ?_
+    · let even : Fm PTm n := (rem (jj r N) two ≐ zero) ⋏
+        (quo (succ (jj r N)) two ≐ quo (jj r N) two) ⋏ (rem (succ (jj r N)) two ≐ one)
+      have h : even :: C ⊢[PRAAx] even := Prf.hyp0
+      have eH := congrPw (.eqRefl two) ((congrAp2 quoF hJ.wk (.eqRefl _)).eqTrans h.andE₂.andE₁)
+      have ep := (congrAp2 remF hJ.wk (.eqRefl _)).eqTrans h.andE₂.andE₂
+      refine shell_budget_congr eH.eqSymm (.eqRefl _) (.eqRefl _) ep.eqSymm ?_
+      have i : even :: C ⊢[PRAAx] _ := ih.wk.wk
+      have s : even :: C ⊢[PRAAx] _ := step.wk.wk
+      ipra_le sl s + 𝔞 (rho r N) * sl i + 𝔞 two * 𝔞 B
+        with 𝔞 two * 𝔞 B * (natEq hρ.wk.wk - 𝔞 (rho r N) * natEq h.andE₁)
+    · let odd : Fm PTm n := (rem (jj r N) two ≐ one) ⋏
+        (quo (succ (jj r N)) two ≐ succ (quo (jj r N) two)) ⋏ (rem (succ (jj r N)) two ≐ zero)
+      have h : odd :: C ⊢[PRAAx] odd := Prf.hyp0
+      have eH := (congrPw (.eqRefl two) ((congrAp2 quoF hJ.wk (.eqRefl _)).eqTrans h.andE₂.andE₁)).eqTrans
+        (pw_succ two _)
+      have ep := (congrAp2 remF hJ.wk (.eqRefl _)).eqTrans h.andE₂.andE₂
+      refine shell_budget_congr eH.eqSymm (.eqRefl _) (.eqRefl _) ep.eqSymm ?_
+      have i : odd :: C ⊢[PRAAx] _ := ih.wk.wk
+      have s : odd :: C ⊢[PRAAx] _ := step.wk.wk
+      ipra_le 𝔞 two * (sl s + 𝔞 (rho r N) * sl i + 𝔞 two * 𝔞 B)
+        with 𝔞 two * 𝔞 two * 𝔞 B * (natEq hρ.wk.wk - 𝔞 (rho r N) * natEq h.andE₁)
+  · let C : List (Fm PTm n) := le (jj r (succ N)) (jj r N) :: Γ
+    have hJ : C ⊢[PRAAx] jj r (succ N) ≐ jj r N := le_antisymm Prf.hyp0 (jj_mono hr hN).wk
+    have m0 := (congrMonus hJ (.eqRefl _)).eqTrans (monus_self _)
+    have r1 : C ⊢[PRAAx] rho r N ≐ one :=
+      (congrPw (.eqRefl _) (mul_eq_zero_of_right m0)).eqTrans (pw_zero two)
+    have r0 := (congrPred r1).eqTrans (pred_succ _)
+    have drift : C ⊢[PRAAx] le (Hh r N * D') (Hh r N * D) :=
+      le_congr (.eqRefl _)
+        ((congrAdd ((congrMul r1 (.eqRefl _)).eqTrans (one_mul _)) (mul_eq_zero_of_left r0)).eqTrans (add_zero _))
+        step.wk
+    have eH := congrPw (.eqRefl two) (congrAp2 quoF hJ.eqSymm (.eqRefl two))
+    have ep := congrAp2 remF hJ.eqSymm (.eqRefl two)
+    refine shell_budget_congr eH ((congrMul r1 (.eqRefl _)).eqTrans (one_mul _)).eqSymm
+      ((congrMul r1 (.eqRefl _)).eqTrans (one_mul _)).eqSymm ep ?_
+    have i : C ⊢[PRAAx] _ := ih.wk
+    ipra_le sl drift + sl i
+
+/-- The parity allowance is at most the reserve, so a positive shell height cancels. -/
+theorem shell_budget_bound {H D A B p : PTm n} (hH : Γ ⊢[PRAAx] le one H) (hp : Γ ⊢[PRAAx] le p one)
+    (h : Γ ⊢[PRAAx] ShellBudget H D A B p) : Γ ⊢[PRAAx] le D A := by
+  apply Common.mul_cancel_le hH
+  have allowance := le_mul_mono (le_refl (two * B)) hp
+  have reserve := zero_le (Γ := Γ) B
+  ipra_le sl h + sl allowance + 6 * sl reserve
+
+/-- One step of the invariant, for `N ≥ 1`. -/
+theorem inv_step {r c y N : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hN : Γ ⊢[PRAAx] le one N)
+    (ih : Γ ⊢[PRAAx] Inv aP aN r c y N)
+    (hc : Γ ⊢[PRAAx] le (pw (Mab aP aN y N) (k4 r)) (c * pw N (succ (two * r)))) :
+    Γ ⊢[PRAAx] Inv aP aN r c y (succ N) := by
+  let B := Ac r c * uu r N
+  have curr : Γ ⊢[PRAAx] ShellBudget (Hh r N) (Eab aP aN r y N) (eight * B) B (rem (jj r N) two) := by
+    dsimp only [ShellBudget, B]
+    ipra_le sl ih
+  have drift : Γ ⊢[PRAAx] le (Hh r N * Eab aP aN r y (succ N))
+      (rho r N * (Hh r N * Eab aP aN r y N) + pred (rho r N) * (two * B)) := by
+    have e := le_mul_mono (le_refl (Hh r N)) (e_step (Γ := Γ) aP aN r y N)
+    have m := le_mul_mono (le_refl (pred (rho r N))) (m_bound' aP aN hr hN hc)
+    dsimp only [B]
+    ipra_le sl e + sl m
+  have next := shell_budget_step hr hN curr drift
+  have eB : Γ ⊢[PRAAx] Ac r c * uu r (succ N) ≐ rho r N * B :=
+    (congrMul (.eqRefl _) (uu_succ hr hN)).eqTrans (by dsimp only [B]; ipra_ring)
+  refine le_congr (congrAdd (.eqRefl _) (congrMul (.eqRefl _) eB.eqSymm))
+    (congrMul eB.eqSymm (.eqRefl _)) ?_
+  ipra_le sl next
+
+/-! ## The start of the induction -/
+
+/-- `E(1) = 0`. -/
+theorem e_one (r y : PTm n) : Γ ⊢[PRAAx] le (Eab aP aN r y one) zero :=
+  prefix_difference_one aP aN r y
+
+theorem jj_one {r : PTm n} (hr : Γ ⊢[PRAAx] le one r) : Γ ⊢[PRAAx] jj r one ≐ zero :=
+  (congrAp2 quoF lg_one (.eqRefl _)).eqTrans
+    (LeanProofs.IPRA.Combinatorics.LegendreDigits.quo_small (two_r_pos hr) (by ipra_le sl hr + 𝔞 r))
+
+/-- The invariant at `N = 1`. -/
+theorem inv_one {r c : PTm n} (hr : Γ ⊢[PRAAx] le one r) (y : PTm n) : Γ ⊢[PRAAx] Inv aP aN r c y one := by
+  have j1 := jj_one (Γ := Γ) hr
+  have eq0 : Γ ⊢[PRAAx] quo (jj r one) two ≐ zero :=
+    (congrAp2 quoF j1 (.eqRefl _)).eqTrans (LeanProofs.IPRA.Combinatorics.LegendreDigits.quo_small two_pos (by ipra_le 1))
+  have eH : Γ ⊢[PRAAx] one ≐ Hh r one := ((congrPw (.eqRefl _) eq0).eqTrans (pw_zero two)).eqSymm
+  have eR : Γ ⊢[PRAAx] zero ≐ rem (jj r one) two :=
+    ((congrAp2 remF j1 (.eqRefl _)).eqTrans
+      (LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionAssoc.rem_small (by ipra_le 1))).eqSymm
+  have e1 := e_one (Γ := Γ) aP aN r y
+  have core : Γ ⊢[PRAAx] le (one * Eab aP aN r y one + eight * (Ac r c * uu r one))
+      (Ac r c * uu r one * (eight * one + two * zero)) := by ipra_le sl e1
+  exact le_congr (congrAdd (congrMul eH (.eqRefl _)) (.eqRefl _))
+    (congrMul (.eqRefl _) (congrAdd (congrMul (.eqRefl _) eH) (congrMul (.eqRefl _) eR))) core
+
+/-! ## The invariant for every `N ≥ 1` -/
+
+/-- The input `|M(N)|^{4r} ≤ c N^{2r+1}` for every `N`. -/
+abbrev InM (r c y : PTm n) : Fm PTm n :=
+  Fm.all (le (pw (Mab aP aN (Syn.shift y) (var 0)) (k4 (Syn.shift r))) (Syn.shift c * pw (var 0) (succ (two * Syn.shift r))))
+
+theorem shift_inM_formula (r c y : PTm n) :
+    Fm.shift (InM aP aN r c y) = InM aP aN (Syn.shift r) (Syn.shift c) (Syn.shift y) := by
+  ipra_ind_simp [InM, Fm.shift, Fm.subst_all, subst_le, subst_ap2, Syn.up_zero, subst_up_shift_pal,
+    LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorGrowth.subst_sh]
+
+theorem inM_shift {r c y : PTm n} (hc : Γ ⊢[PRAAx] InM aP aN r c y) :
+    Γ.map Fm.shift ⊢[PRAAx] InM aP aN (Syn.shift r) (Syn.shift c) (Syn.shift y) := by
+  simpa only [shift_inM_formula] using hc.shift
+
+theorem inM_at {r c y : PTm n} (hc : Γ ⊢[PRAAx] InM aP aN r c y) (N : PTm n) :
+    Γ ⊢[PRAAx] le (pw (Mab aP aN y N) (k4 r)) (c * pw N (succ (two * r))) := by
+  have b := Prf.allE N hc
+  simp only [subst_le, subst_ap2, PTm.subst_add, PTm.subst_mul, PTm.subst_monus, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at b
+  exact b
+
+/-- `Inv(m+1)` for every `m`. -/
+theorem inv_all {r c y : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hc : Γ ⊢[PRAAx] InM aP aN r c y) (m : PTm n) :
+    Γ ⊢[PRAAx] Inv aP aN r c y (succ m) := by
+  have hall : Γ ⊢[PRAAx] Fm.all (Inv aP aN (Syn.shift r) (Syn.shift c) (Syn.shift y) (succ (var 0))) := by
+    ipra_qfind (le_QF _ _) [Inv, subst_le, subst_ap2, subst_pairT]
+    · exact inv_one aP aN hr y
+    · let φ : Fm PTm (n + 1) := Inv aP aN (Syn.shift r) (Syn.shift c) (Syn.shift y) (succ (var 0))
+      let Δ : List (Fm PTm (n + 1)) := φ :: Γ.map Fm.shift
+      have hr' : Δ ⊢[PRAAx] le one (Syn.shift r) := (Order.shift_one_le hr).wk
+      have hc' : Δ ⊢[PRAAx] InM aP aN (Syn.shift r) (Syn.shift c) (Syn.shift y) := (inM_shift aP aN hc).wk
+      exact inv_step aP aN hr' (by ipra_le 𝔞 (var 0)) Prf.hyp0 (inM_at aP aN hc' (succ (var 0)))
+  have a := Prf.allE m hall
+  simp only [Inv, subst_le, subst_ap2, PTm.subst_add, PTm.subst_mul, PTm.subst_monus, subst_pairT,
+    LeanProofs.IPRA.PTm.subst_pred, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
+    Syn.inst_zero, Syn.subst_inst_shift] at a
+  exact a
+
+/-! ## The weighted sums are bounded -/
+
+/-- `K = c + r + 4`. -/
+abbrev Kc (r c : PTm n) : PTm n := succ (succ (succ (succ (c + r))))
+
+/-- `16 A ≤ 2^{c+r+4}`. -/
+theorem kc_majorizes (r c : PTm n) :
+    Γ ⊢[PRAAx] le (two * (two * (two * (two * Ac r c)))) (pw two (Kc r c)) := by
+  have cb := LeanProofs.IPRA.Topology.CollisionScales.lt_pw_two (Γ := Γ) c
+  have cb' := le_mul_mono (le_refl (two * (two * (two * two)))) (le_mul_mono cb (le_refl (pw two r)))
+  have eK : Γ ⊢[PRAAx] pw two (Kc r c) ≐ two * (two * (two * two)) * (pw two c * pw two r) := by
+    refine ((pw_succ two _).eqTrans (congrMul ((pw_succ two _).eqTrans (congrMul ((pw_succ two _).eqTrans
+      (congrMul ((pw_succ two _).eqTrans (congrMul (pw_add two c r) (.eqRefl _))) (.eqRefl _))) (.eqRefl _)))
+      (.eqRefl _))).eqTrans ?_
+    ipra_ring
+  have f := natEq eK
+  ipra_le sl cb' with f
+
+/-- `|W(m+1)| ≤ 2^{c+r+4} u_{m+1}`. -/
+theorem w_bound {r c y : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hc : Γ ⊢[PRAAx] InM aP aN r c y) (m : PTm n) :
+    Γ ⊢[PRAAx] le (absd (Wv aP r y (succ m)) (Wv aN r y (succ m))) (pw two (Kc r c) * uu r (succ m)) := by
+  have iv := inv_all aP aN hr hc m
+  have hN : Γ ⊢[PRAAx] le one (succ m) := by ipra_le 𝔞 m
+  have mb := m_bound' aP aN hr hN (inM_at aP aN hc (succ m))
+  have hH : Γ ⊢[PRAAx] le one (Hh r (succ m)) := one_le_pw' (by ipra_le 1) _
+  have curr : Γ ⊢[PRAAx] ShellBudget (Hh r (succ m)) (Eab aP aN r y (succ m))
+      (eight * (Ac r c * uu r (succ m))) (Ac r c * uu r (succ m)) (rem (jj r (succ m)) two) := by
+    ipra_le sl iv
+  have hE := shell_budget_bound hH (shell_parity_bound _) curr
+  -- `|M| ≤ 2 A u`
+  have hM0 := le_mul_mono hH (le_refl (Mab aP aN y (succ m)))
+  have hM : Γ ⊢[PRAAx] le (Mab aP aN y (succ m)) (two * (Ac r c * uu r (succ m))) := by
+    ipra_le sl hM0 + sl mb
+  -- `|W| ≤ |E| + |M|`
+  have l1 := le_absd_l (Γ := Γ) (Mv aP y (succ m) + Wv aN r y (succ m)) (Mv aN y (succ m) + Wv aP r y (succ m))
+  have l2 := le_absd_r (Γ := Γ) (Mv aP y (succ m) + Wv aN r y (succ m)) (Mv aN y (succ m) + Wv aP r y (succ m))
+  have l3 := le_absd_l (Γ := Γ) (Mv aP y (succ m)) (Mv aN y (succ m))
+  have l4 := le_absd_r (Γ := Γ) (Mv aP y (succ m)) (Mv aN y (succ m))
+  have cap := le_mul_mono (kc_majorizes (Γ := Γ) r c) (le_refl (uu r (succ m)))
+  have room := zero_le (Γ := Γ) (Ac r c * uu r (succ m))
+  refine absd_le ?_ ?_
+  · ipra_le sl l2 + sl l3 + sl hE + sl hM + sl cap + 6 * sl room
+  · ipra_le sl l1 + sl l4 + sl hE + sl hM + sl cap + 6 * sl room
+
+/-- `thm:rate` (1) ⇒ (2), core: `|M(i)|^{4r} ≤ c i^{2r+1}` for every `i` gives `|W(i)| ≤ 2^{c+r+4} u_i` for every `i`,
+i.e. `|S_r(i)| ≤ 2^{c+r+4}`. -/
+theorem w_all {r c y : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hc : Γ ⊢[PRAAx] InM aP aN r c y) :
+    Γ ⊢[PRAAx] WBound aP aN r y (Kc r c) := by
+  refine .allI ?_
+  rw [show Syn.shift (Kc r c) = Kc (Syn.shift r) (Syn.shift c) by simp [Syn.shift]]
+  have hr' := Order.shift_one_le hr
+  have hc' := inM_shift aP aN hc
+  refine .orE (lt_or_le zero (var 0)) ?_ ?_
+  · let C : List (Fm PTm (n + 1)) := lt zero (var 0) :: Γ.map Fm.shift
+    have hp : C ⊢[PRAAx] (var 0 : PTm (n + 1)) ≐ succ (pred (var 0)) := pos_of_one_le Prf.hyp0
+    have w := w_bound (Γ := C) aP aN hr'.wk hc'.wk (pred (var 0))
+    have e : C ⊢[PRAAx] succ (pred (var 0)) ≐ (var 0 : PTm (n + 1)) := hp.eqSymm
+    have cWP : C ⊢[PRAAx] Wv aP (Syn.shift r) (Syn.shift y) (succ (pred (var 0))) ≐ Wv aP (Syn.shift r) (Syn.shift y) (var 0) :=
+      congrAp2 _ e (.eqRefl _)
+    have cWN : C ⊢[PRAAx] Wv aN (Syn.shift r) (Syn.shift y) (succ (pred (var 0))) ≐ Wv aN (Syn.shift r) (Syn.shift y) (var 0) :=
+      congrAp2 _ e (.eqRefl _)
+    have cu : C ⊢[PRAAx] uu (Syn.shift r) (succ (pred (var 0))) ≐ uu (Syn.shift r) (var 0) :=
+      congrPw (.eqRefl _) (congrMul (.eqRefl _) (congrAp2 quoF (congrPred (congrAp2 _ (congrSucc (congrSucc e))
+        (congrSucc e))) (.eqRefl _)))
+    exact le_congr (congrAdd (congrMonus cWP cWN) (congrMonus cWN cWP)) (congrMul (.eqRefl _) cu) w
+  · let C : List (Fm PTm (n + 1)) := le (var 0) zero :: Γ.map Fm.shift
+    have hz : C ⊢[PRAAx] (var 0 : PTm (n + 1)) ≐ zero := (monus_zero _).eqSymm.eqTrans Prf.hyp0
+    have z1 := natEq ((congrAp2 _ hz (.eqRefl _)).eqTrans (W_zero aP _ _) :
+      C ⊢[PRAAx] Wv aP (Syn.shift r) (Syn.shift y) (var 0) ≐ zero)
+    have z2 := natEq ((congrAp2 _ hz (.eqRefl _)).eqTrans (W_zero aN _ _) :
+      C ⊢[PRAAx] Wv aN (Syn.shift r) (Syn.shift y) (var 0) ≐ zero)
+    refine absd_le ?_ ?_
+    · ipra_le 𝔞 (pw two (Kc (Syn.shift r) (Syn.shift c)) * uu (Syn.shift r) (var 0)) with z2 - z1
+    · ipra_le 𝔞 (pw two (Kc (Syn.shift r) (Syn.shift c)) * uu (Syn.shift r) (var 0)) with z1 - z2
+
+end LeanProofs.IPRA.AnalyticNumberTheory.RateShell

@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.FermatQuartic
-import IPRADerivations.AnalyticNumberTheory.RSA
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 
 /-!
 # Fermat's Last Theorem for exponents divisible by 4

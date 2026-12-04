@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.GaussianPositiveRationalLogarithmProperness
 import IPRADerivations.Analysis.Names.Rates.Order.GaussianNamedRealOrderTransport
-import IPRADerivations.AnalyticNumberTheory.HarmonicChebyshev
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.HarmonicChebyshev
 
 /-!
 # The original positive-time logarithm has the correct sign at one

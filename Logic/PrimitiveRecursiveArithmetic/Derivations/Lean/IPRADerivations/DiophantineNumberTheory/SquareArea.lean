@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.PhiLower
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 
 /-!
 # No right triangle has square area

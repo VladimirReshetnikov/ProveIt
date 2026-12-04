@@ -1,5 +1,5 @@
 import IPRADerivations.Core.OrderCertificates
-import IPRADerivations.AnalyticNumberTheory.Valuation
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 import IPRADerivations.Foundations.BooleanBits
 
 /-!

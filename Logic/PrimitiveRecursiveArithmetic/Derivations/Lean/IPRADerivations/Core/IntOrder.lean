@@ -1,5 +1,5 @@
 import IPRADerivations.Probability.Variance
-import IPRADerivations.AnalyticNumberTheory.PhiLower
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 
 /-!
 # Order on integer terms, and the triangle inequality without square roots

@@ -6,7 +6,7 @@ import IPRADerivations.Core.InductionTactic
 # Strong induction for a violation term
 
 Framework layer (first use: the weight bound of the Selberg sieve,
-`AnalyticNumberTheory/SieveWeightBound`).
+`AnalyticNumberTheory/Sieve/Weights/SieveWeightBound`).
 
 iPRA has induction for quantifier-free formulas only, so the hypothesis "the claim holds for all `i < N`" of strong
 (course-of-values) induction cannot be stated with a quantifier. It can be stated as an equation: a claim about `N`
@@ -20,7 +20,7 @@ For a claim `a(N, x) ≤ b(N, x)` the violation term is `a ∸ b` itself, since 
 equation it is `1 ∸ [a = b]`. A side condition `c(x)` on the parameter, which a step function quantified over all
 contexts cannot assume, is put into the term as a factor `[c(x)]`.
 
-The pattern was used ad hoc before (`AnalyticNumberTheory/EulerProduct`, with the violation term
+The pattern was used ad hoc before (`AnalyticNumberTheory/ArithmeticFunctions/Totient/EulerProduct`, with the violation term
 `1 ∸ [LHS = RHS]`); `sum_zero_elim` recovers the induction hypothesis at each `i < N`.
 -/
 

@@ -1,7 +1,7 @@
 import IPRADerivations.Foundations.SumLocal
 import IPRADerivations.DiophantineNumberTheory.KhinchinMargin
 import IPRADerivations.Foundations.CrossingSearch
-import IPRADerivations.AnalyticNumberTheory.LogRefinement
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.LogRefinement
 
 /-!
 # The (K11) count inside one coarse cell (`hurwitz_khinchin_ipra`)

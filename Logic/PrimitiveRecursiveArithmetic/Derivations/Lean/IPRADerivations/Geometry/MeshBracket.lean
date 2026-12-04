@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GcdFiber
-import IPRADerivations.AnalyticNumberTheory.Multiplicative
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.GcdFiber
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
 
 /-!
 # The exact mesh bracket for rational square roots

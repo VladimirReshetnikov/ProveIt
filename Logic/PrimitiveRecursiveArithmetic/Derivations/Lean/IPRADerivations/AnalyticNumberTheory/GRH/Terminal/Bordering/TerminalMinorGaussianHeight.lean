@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMinorRamifiedPrimeValuation
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalPrimeCharges
-import IPRADerivations.AnalyticNumberTheory.RationalPrimeProductHeight
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.RationalPrimeProductHeight
 
 /-!
 # Finite height from the actual Gaussian minor and its computed charges

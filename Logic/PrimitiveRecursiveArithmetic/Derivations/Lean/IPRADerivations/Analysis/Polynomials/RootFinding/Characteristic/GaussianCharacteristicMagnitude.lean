@@ -2,7 +2,7 @@ import IPRADerivations.Analysis.Polynomials.RootFinding.Characteristic.GaussianC
 import IPRADerivations.Analysis.Polynomials.Determinants.ErrorBounds.GaussianPolynomialDeterminantStageNorm
 import IPRADerivations.Analysis.Polynomials.Determinants.ErrorBounds.GaussianPolynomialDeterminantNorm
 import IPRADerivations.Analysis.Polynomials.Coefficients.Norms.GaussianCoefficientNormEntries
-import IPRADerivations.AnalyticNumberTheory.LocalFactor
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
 
 /-!
 # Original matrix-entry bounds for actual characteristic coefficients

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.ValuationMul
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
 import IPRADerivations.Probability.Variance
 import IPRADerivations.Probability.MedianCounts
 import IPRADerivations.Combinatorics.FiniteBijection

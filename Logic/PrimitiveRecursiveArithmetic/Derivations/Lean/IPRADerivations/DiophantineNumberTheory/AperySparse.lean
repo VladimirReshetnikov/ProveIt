@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.AperyLcmCount
-import IPRADerivations.AnalyticNumberTheory.ChebyshevBounds
+import IPRADerivations.AnalyticNumberTheory.Primes.Counting.ChebyshevBounds
 
 /-!
 # The sparse lcm bound of the Apéry packet

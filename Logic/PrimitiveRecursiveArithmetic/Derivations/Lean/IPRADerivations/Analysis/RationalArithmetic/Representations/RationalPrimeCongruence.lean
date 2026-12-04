@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeValuation
-import IPRADerivations.AnalyticNumberTheory.ValuationAdd
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationAdd
 
 /-!
 # Congruence of prime-integral rational codes

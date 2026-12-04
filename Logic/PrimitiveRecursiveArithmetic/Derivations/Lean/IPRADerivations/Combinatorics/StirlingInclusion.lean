@@ -2,7 +2,7 @@ import IPRADerivations.Combinatorics.BellPascalInversion
 import IPRADerivations.Combinatorics.CatalanBallot
 import IPRADerivations.Combinatorics.StirlingBinomial
 import IPRADerivations.Combinatorics.BellStirling
-import IPRADerivations.AnalyticNumberTheory.Totient
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totient
 
 /-!
 # Inclusion–exclusion for the Stirling numbers

@@ -7,7 +7,7 @@ import IPRADerivations.Foundations.EigenvalueBound
 
 `(a · b) · c = a · (b · c)` for coefficient words modulo `p` (`pmul_assoc`). Coefficientwise, both
 sides are `Σ a_l b_m c_n` over `l + m + n = J` modulo `p`. The proof follows the library's
-`AnalyticNumberTheory/ConvolutionAssoc` (the Dirichlet case) in the additive setting:
+`AnalyticNumberTheory/ArithmeticFunctions/Convolution/ConvolutionAssoc` (the Dirichlet case) in the additive setting:
 
 * the left side is `Σ_{i ≤ J} conv(a, b, i) · c_{J−i}` modulo `p` (`conv_pmul_left`); each row
   `conv(a, b, i) · c_{J−i}` is the full row `Σ_{l ≤ J} [l ≤ i] a_l b_{i−l} c_{J−i}` (`assoc_row`: the

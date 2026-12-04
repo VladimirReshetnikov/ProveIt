@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.PowerResidue
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalPermutationSum
 
 /-!

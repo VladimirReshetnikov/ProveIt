@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Gamma.EulerProducts.FiniteHeads.Denominators.GaussianGammaEulerRationalHead
 import IPRADerivations.Analysis.Inequalities.Weighted.WeightedAMGM
-import IPRADerivations.AnalyticNumberTheory.RSA
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 
 /-!
 # Weighted comparison of the original rational Euler heads

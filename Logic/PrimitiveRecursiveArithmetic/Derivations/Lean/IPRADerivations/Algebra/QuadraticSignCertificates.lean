@@ -1,7 +1,7 @@
 import IPRADerivations.Algebra.QuadraticExtension
 import IPRADerivations.Core.IntCertificates
 import IPRADerivations.Foundations.GuardedTotalization
-import IPRADerivations.AnalyticNumberTheory.Totatives
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives
 import IPRADerivations.Core.CongruenceTactic
 
 /-!

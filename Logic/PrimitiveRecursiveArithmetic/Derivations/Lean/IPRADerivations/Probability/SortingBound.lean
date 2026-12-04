@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.RSA
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 import IPRADerivations.Probability.MedianCounts
 
 /-!

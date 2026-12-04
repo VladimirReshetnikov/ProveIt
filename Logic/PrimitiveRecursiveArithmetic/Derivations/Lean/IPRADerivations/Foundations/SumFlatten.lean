@@ -1,7 +1,7 @@
 import IPRADerivations.Core.Fubini
 import IPRADerivations.Core.SumSplit
 import IPRADerivations.Core.OrderCertificates
-import IPRADerivations.AnalyticNumberTheory.Totient
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totient
 
 /-!
 # Flattening a double sum

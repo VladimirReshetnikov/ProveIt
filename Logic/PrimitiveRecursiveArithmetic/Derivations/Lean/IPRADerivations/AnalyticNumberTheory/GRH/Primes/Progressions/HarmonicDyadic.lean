@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RatioEndpoint
-import IPRADerivations.AnalyticNumberTheory.HarmonicChebyshev
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.HarmonicChebyshev
 
 /-!
 # Harmonic numerators at the exact dyadic prime-log weights

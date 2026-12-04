@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedEulerWeightedProduct
-import IPRADerivations.AnalyticNumberTheory.BlockCross
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Contraction.BlockCross
 
 /-!
 # Finite convolution on the retained prime-power coefficients

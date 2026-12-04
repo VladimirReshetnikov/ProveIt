@@ -2,8 +2,8 @@ import IPRADerivations.Analysis.Gamma.EulerProducts.GammaEulerConstantName
 import IPRADerivations.Analysis.RationalArithmetic.Grids.RationalCubeMidpoint
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.SlackRemoval.GapRemoval
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentations
-import IPRADerivations.AnalyticNumberTheory.RobinLipSum
-import IPRADerivations.AnalyticNumberTheory.LogElementary
+import IPRADerivations.AnalyticNumberTheory.Robin.Names.RobinLipSum
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.LogElementary
 
 /-!
 # The actual harmonic mesh and Robin logarithm at the same rational argument

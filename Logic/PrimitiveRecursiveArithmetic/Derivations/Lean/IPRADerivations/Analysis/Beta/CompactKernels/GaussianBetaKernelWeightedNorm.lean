@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Products.Powers.GaussianWeightedPolynomialPowerBound
 import IPRADerivations.Analysis.Beta.EulerProducts.GaussianEulerBetaPolynomialPrimitive
-import IPRADerivations.AnalyticNumberTheory.BinomialThree
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.BinomialThree
 
 /-!
 # Uniform weighted coefficient norm of the original beta kernel

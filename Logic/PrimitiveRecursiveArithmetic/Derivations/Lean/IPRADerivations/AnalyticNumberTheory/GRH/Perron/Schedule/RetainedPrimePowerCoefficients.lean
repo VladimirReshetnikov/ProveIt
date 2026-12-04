@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Averages.RetainedPrimeAverageUnsmoothing
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.LocalEulerScheduledUnit
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalHarmonicLogDyadicBound
-import IPRADerivations.AnalyticNumberTheory.PrimePowerMangoldt
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.PrimePowerMangoldt
 
 /-! The original finite character and logarithm observations on the prime-power rows. -/
 

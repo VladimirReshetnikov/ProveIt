@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.SpecialFunctions.Hypergeometric.HypergeometricRatio
-import IPRADerivations.AnalyticNumberTheory.PhiLower
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 
 /-!
 # An explicit ratio threshold for hypergeometric terms

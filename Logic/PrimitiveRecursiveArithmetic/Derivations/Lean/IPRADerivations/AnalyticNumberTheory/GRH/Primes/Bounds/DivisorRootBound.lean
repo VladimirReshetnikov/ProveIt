@@ -1,6 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.TauParity
-import IPRADerivations.AnalyticNumberTheory.DivisorSwap
-import IPRADerivations.AnalyticNumberTheory.SievePrimes
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.DivisorSums.TauParity
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.DivisorSums.DivisorSwap
+import IPRADerivations.AnalyticNumberTheory.Sieve.Counting.SievePrimes
 
 /-!
 # Divisor pairs and the integer square root

@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedRightPerronSeparation
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Averages.RetainedPrimeAverageUnsmoothing
 import IPRADerivations.Analysis.Integration.Quadrature.GaussianRationalQuadratureDifference
-import IPRADerivations.AnalyticNumberTheory.BlockFamily
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Contraction.BlockFamily
 
 /-! The exact two-cutoff decomposition of the scalar sampled Perron
 window and its correspondence with the original ramp. -/

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.ModulusEndpoint
-import IPRADerivations.AnalyticNumberTheory.DenominatorBound
+import IPRADerivations.AnalyticNumberTheory.Sieve.Denominator.DenominatorBound
 import IPRADerivations.Foundations.ChineseRemainder
 
 /-!

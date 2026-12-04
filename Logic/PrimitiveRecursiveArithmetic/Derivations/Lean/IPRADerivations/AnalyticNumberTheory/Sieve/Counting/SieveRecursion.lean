@@ -1,0 +1,175 @@
+import IPRADerivations.AnalyticNumberTheory.Sieve.Counting.SieveSurvivors
+import IPRADerivations.AnalyticNumberTheory.Sieve.QuadraticForms.SievePairSum
+
+/-!
+# The recursion of Legendre's sieve
+
+Packet: `analytic-number-theory/prime-counting-ipra`, `sections/sieve.tex`, Proposition "Legendre's identity and
+sieve recursion", second identity: `Φ(N, a) + Φ(⌊N/p_a⌋, a − 1) = Φ(N, a − 1)`.
+
+Here `Φ(x; P) = #{1 ≤ m ≤ x : gcd(m, P) = 1}` (`Phi`, the sum of `LegendreSieve.coB`), and the list of the first
+primes is replaced by a modulus: for a prime `p` and `P ≥ 1` with `gcd(p, P) = 1`,
+
+    Φ(x; P) = Φ(x; P p) + Φ(⌊x/p⌋; P)                                             (**`recursion`**).
+
+The packet's proof: "the integers lost at step `a` are exactly `p_a u` with `1 ≤ u ≤ N/p_a` surviving step
+`a − 1`."
+
+* `pt`: at each `m`, `[gcd(m, P) = 1] = [gcd(m, P p) = 1] + [p ∣ m][gcd(m/p, P) = 1]` (with the factors
+  `[m ≥ 1]`, `[m/p ≥ 1]`), by the cases `m = 0`, `p ∣ m`, `p ∤ m`;
+* `cM_succ`: there are `⌊x/p⌋ + 1` multiples of `p` in `[0, x]`;
+* `recursion`: the sum over `m ≤ x`, the multiples reindexed by `SumReindex.reindex_eq`;
+* **`phi_step_prime`**, `phi_step_comp`, **`phi_step`**: for the primorials `P(r)`:
+  `Φ(x; P(r)) = Φ(x; P(r + 1)) + [r + 1 prime] Φ(⌊x/(r + 1)⌋; P(r))`.
+-/
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.SieveRecursion
+
+open_ipra exports
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg congrEqb')
+open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (shift_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.SumReindex (riB inst2_riB reindex_eq cM)
+open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialUpper (pri pri_pos pri_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveSurvivors (not_coprime le_of_dvd_pri)
+open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
+open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+export Euler (shift_cop)
+export SumPhi (shift_mul')
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-! ## The term at `m` -/
+
+theorem z_alg {s b3 b1 e su b2 : PTm n} (hs : Γ ⊢[PRAAx] s ≐ zero) (hsu : Γ ⊢[PRAAx] su ≐ zero) :
+    Γ ⊢[PRAAx] s * b3 ≐ s * b1 + e * (su * b2) := by
+  ipra_lc (𝔞 b3 - 𝔞 b1) * natEq hs - 𝔞 e * 𝔞 b2 * natEq hsu
+
+theorem a_alg {s b3 b1 e su b2 : PTm n} (hs : Γ ⊢[PRAAx] s ≐ one) (hb1 : Γ ⊢[PRAAx] b1 ≐ zero)
+    (he : Γ ⊢[PRAAx] e ≐ one) (hsu : Γ ⊢[PRAAx] su ≐ one) (h : Γ ⊢[PRAAx] b2 ≐ b3) :
+    Γ ⊢[PRAAx] s * b3 ≐ s * b1 + e * (su * b2) := by
+  ipra_lc 𝔞 b3 * natEq hs - 𝔞 s * natEq hb1 - 𝔞 su * 𝔞 b2 * natEq he - 𝔞 b2 * natEq hsu - natEq h
+
+theorem b_alg {s b3 b1 e X : PTm n} (he : Γ ⊢[PRAAx] e ≐ zero) (h : Γ ⊢[PRAAx] b1 ≐ b3) :
+    Γ ⊢[PRAAx] s * b3 ≐ s * b1 + e * X := by
+  ipra_lc -𝔞 s * natEq h - 𝔞 X * natEq he
+
+/-- `[gcd(m, P) = 1] = [gcd(m, P p) = 1] + [p ∣ m][gcd(m/p, P) = 1]` for a prime `p` coprime to `P ≥ 1`. -/
+theorem pt {m p P : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hP : Γ ⊢[PRAAx] P ≐ succ (pred P))
+    (hc : Γ ⊢[PRAAx] gcd p P ≐ one) :
+    Γ ⊢[PRAAx] inst2 coB m P ≐ inst2 coB m (P * p) + inst2 (riB coB) m (pairT p P) := by
+  have hp1 := p_pos (prime_two hp)
+  have r : Γ ⊢[PRAAx] inst2 (riB coB) m (pairT p P) ≐ eqb (rem m p) zero * inst2 coB (quo m p) P := by
+    rw [inst2_riB]
+    exact congrMul (congrEqb' (congrAp2 remF (.eqRefl _) (fst_pair _ _)) (.eqRefl _))
+      (congrInst2 coB (congrAp2 quoF (.eqRefl _) (fst_pair _ _)) (snd_pair _ _))
+  refine .eqTrans ?_ (congrAdd (.eqRefl _) r.eqSymm)
+  rw [inst2_coB, inst2_coB, inst2_coB]
+  refine .orE (zero_or_succ m) ?_ ?_
+  · -- `m = 0`
+    have h0 : ((m ≐ zero) :: Γ) ⊢[PRAAx] m ≐ zero := Prf.hyp0
+    have q0 : ((m ≐ zero) :: Γ) ⊢[PRAAx] quo m p ≐ zero :=
+      (congrAp2 quoF h0 (.eqRefl _)).eqTrans (quo_zero p)
+    exact z_alg ((congrSg h0).eqTrans sg_zero) ((congrSg q0).eqTrans sg_zero)
+  · let C : List (Fm PTm n) := (m ≐ succ (pred m)) :: Γ
+    have hm : C ⊢[PRAAx] m ≐ succ (pred m) := Prf.hyp0
+    have s1 : C ⊢[PRAAx] sg m ≐ one := (congrSg hm).eqTrans (sg_succ _)
+    refine .orE (eq_or_ne (rem m p) zero) ?_ ?_
+    · -- `p ∣ m`
+      let D : List (Fm PTm n) := (rem m p ≐ zero) :: C
+      have hd : D ⊢[PRAAx] dvd p m := Prf.hyp0
+      have e := eq_of_dvd' hp1.wk.wk hd
+      have hu := pos_of_eq_mul hm.wk e
+      have su1 : D ⊢[PRAAx] sg (quo m p) ≐ one := (congrSg hu).eqTrans (sg_succ _)
+      have b1 : D ⊢[PRAAx] eqb (gcd m (P * p)) one ≐ zero :=
+        not_coprime hp.wk.wk hd (dvd_of_eq' hp1.wk.wk (mul_comm P p))
+      have e1 : D ⊢[PRAAx] eqb (rem m p) zero ≐ one := eqb_of_eq hd
+      have b23 : D ⊢[PRAAx] eqb (gcd (quo m p) P) one ≐ eqb (gcd m P) one :=
+        ((congrEqb' (congrGcd e (.eqRefl _)) (.eqRefl _)).eqTrans
+          ((CoprimeModulus.cop_mul_bit hP.wk.wk).eqTrans
+            (mul_eq_of_left_one (eqb_of_eq hc.wk.wk)))).eqSymm
+      exact a_alg s1.wk b1 e1 su1 b23
+    · -- `p ∤ m`
+      let D : List (Fm PTm n) := neg (rem m p ≐ zero) :: C
+      have hn : D ⊢[PRAAx] neg (dvd p m) := Prf.hyp0
+      have e0 : D ⊢[PRAAx] eqb (rem m p) zero ≐ zero := eqb_of_ne hn
+      have gmp : D ⊢[PRAAx] gcd m p ≐ one := gcd_comm_one hm.wk (gcd_prime hp.wk.wk hn)
+      have b13 : D ⊢[PRAAx] eqb (gcd m (P * p)) one ≐ eqb (gcd m P) one :=
+        (Multiplicative.cop_split hP.wk.wk hp1.wk.wk m).eqSymm.eqTrans
+          ((congrMul (.eqRefl _) (eqb_of_eq gmp)).eqTrans (Common.mul_one_right _))
+      exact b_alg e0 b13
+
+/-! ## The sum -/
+
+theorem cm_alg {x p Q R : PTm n} (d : Γ ⊢[PRAAx] x ≐ p * Q + R) (hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
+    Γ ⊢[PRAAx] succ x + pred p ≐ p * succ Q + R :=
+  Totient.succ_add_of_div_eq d hp1
+
+/-- There are `⌊x/p⌋ + 1` multiples of `p` in `[0, x]`. -/
+theorem cM_succ {x p : PTm n} (hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
+    Γ ⊢[PRAAx] cM (succ x) p ≐ succ (quo x p) :=
+  Totient.count_multiples_succ hp1
+
+theorem shift_isP_eq {p : PTm n} (h : Γ ⊢[PRAAx] isP p ≐ one) :
+    Γ.map Fm.shift ⊢[PRAAx] isP (Syn.shift p) ≐ one := by
+  have e := h.shift
+  simp only [Fm.shift, Fm.subst_eq, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at e
+  rw [subst_isP] at e
+  exact e
+
+/-- `Φ(x; P) = #{1 ≤ m ≤ x : gcd(m, P) = 1}`. -/
+abbrev Phi (x P : PTm n) : PTm n := ap2 (sumF coB) (succ x) P
+
+/-- **The sieve recursion**: `Φ(x; P) = Φ(x; P p) + Φ(⌊x/p⌋; P)` for a prime `p` coprime to `P ≥ 1`. -/
+theorem recursion {p P : PTm n} (hI : Γ ⊢[PRAAx] isP p ≐ one) (hP : Γ ⊢[PRAAx] P ≐ succ (pred P))
+    (hc : Γ ⊢[PRAAx] gcd p P ≐ one) (x : PTm n) :
+    Γ ⊢[PRAAx] Phi x P ≐ Phi x (P * p) + Phi (quo x p) P := by
+  have hp1 := p_pos (prime_two (prime_of_isP hI))
+  have hI' := shift_isP_eq hI
+  have hP' := shift_pos hP
+  have hc' := shift_cop hc
+  have s : Γ ⊢[PRAAx] ap2 (sumF coB) (succ x) P ≐
+      ap2 (sumF coB) (succ x) (P * p) + ap2 (sumF (riB coB)) (succ x) (pairT p P) := by
+    refine sum_add2 coB (riB coB) coB (.allI (.impI ?_))
+    rw [shift_pairT, shift_mul']
+    exact pt (prime_of_isP hI'.wk) hP'.wk hc'.wk
+  exact s.eqTrans (congrAdd (.eqRefl _)
+    ((reindex_eq coB (succ x) hp1).eqTrans (congrAp2 (sumF coB) (cM_succ hp1) (.eqRefl _))))
+
+/-! ## Primorials -/
+
+alias mul_one_r := Common.mul_one_right
+
+/-- At a prime `r + 1`: `Φ(x; P(r)) = Φ(x; P(r + 1)) + Φ(⌊x/(r + 1)⌋; P(r))`. -/
+theorem phi_step_prime {r : PTm n} (hI : Γ ⊢[PRAAx] isP (succ r) ≐ one) (x : PTm n) :
+    Γ ⊢[PRAAx] Phi x (pri r) ≐ Phi x (pri (succ r)) + Phi (quo x (succ r)) (pri r) := by
+  have hp := prime_of_isP hI
+  have nd : Γ ⊢[PRAAx] neg (dvd (succ r) (pri r)) :=
+    .impI (lt_irrefl r _ (le_of_dvd_pri hp.wk Prf.hyp0))
+  have e : Γ ⊢[PRAAx] pri (succ r) ≐ pri r * succ r :=
+    (pri_succ r).eqTrans (congrMul (.eqRefl _) ((f_one hI).eqTrans (pw_one _)))
+  exact (recursion hI (pri_pos r) (gcd_prime hp nd) x).eqTrans
+    (congrAdd (congrAp2 (sumF coB) (.eqRefl _) e.eqSymm) (.eqRefl _))
+
+/-- At a composite `r + 1` the count does not change. -/
+theorem phi_step_comp {r : PTm n} (hI : Γ ⊢[PRAAx] isP (succ r) ≐ zero) (x : PTm n) :
+    Γ ⊢[PRAAx] Phi x (pri (succ r)) ≐ Phi x (pri r) :=
+  congrAp2 (sumF coB) (.eqRefl _)
+    ((pri_succ r).eqTrans ((congrMul (.eqRefl _) (f_zero hI)).eqTrans (mul_one_r _)))
+
+theorem step_alg0 {A B I X : PTm n} (h : Γ ⊢[PRAAx] B ≐ A) (hI : Γ ⊢[PRAAx] I ≐ zero) :
+    Γ ⊢[PRAAx] A ≐ B + I * X := by
+  ipra_lc -natEq h - 𝔞 X * natEq hI
+
+theorem step_alg1 {A B I X : PTm n} (h : Γ ⊢[PRAAx] A ≐ B + X) (hI : Γ ⊢[PRAAx] I ≐ one) :
+    Γ ⊢[PRAAx] A ≐ B + I * X := by
+  ipra_lc natEq h - 𝔞 X * natEq hI
+
+/-- **The sieve recursion over the primorials**:
+`Φ(x; P(r)) = Φ(x; P(r + 1)) + [r + 1 prime] Φ(⌊x/(r + 1)⌋; P(r))`. -/
+theorem phi_step (r x : PTm n) :
+    Γ ⊢[PRAAx] Phi x (pri r) ≐ Phi x (pri (succ r)) + isP (succ r) * Phi (quo x (succ r)) (pri r) := by
+  refine .orE (isP_01 (succ r)) ?_ ?_
+  · exact step_alg0 (phi_step_comp Prf.hyp0 x) Prf.hyp0
+  · exact step_alg1 (phi_step_prime Prf.hyp0 x) Prf.hyp0
+
+end LeanProofs.IPRA.AnalyticNumberTheory.SieveRecursion

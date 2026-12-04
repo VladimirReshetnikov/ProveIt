@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Horner.Perturbation.GaussianRationalHornerPerturbation
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.GaussianEuclideanResidualRadius
-import IPRADerivations.AnalyticNumberTheory.GoldbachGeometric
+import IPRADerivations.AnalyticNumberTheory.GoldbachEuler.GoldbachGeometric
 
 /-!
 # Exact runtime Lipschitz bounds for original rational Horner evaluation

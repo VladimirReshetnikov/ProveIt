@@ -1,7 +1,7 @@
 import IPRADerivations.Core.Fubini
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Foundations.BoundedFormulas
-import IPRADerivations.AnalyticNumberTheory.Valuation
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 
 /-!
 # Summing cleared comparisons of powers

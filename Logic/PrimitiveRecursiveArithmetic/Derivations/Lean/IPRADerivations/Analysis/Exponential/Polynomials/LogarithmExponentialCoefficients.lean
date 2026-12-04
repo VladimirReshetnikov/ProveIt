@@ -1,7 +1,7 @@
 import IPRADerivations.Combinatorics.Bell
 import IPRADerivations.Combinatorics.BinomialIdentities
 import IPRADerivations.Probability.Independence
-import IPRADerivations.AnalyticNumberTheory.Mobius
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.Mobius
 
 /-!
 # Actual Bell coefficients for the local logarithmic exponential

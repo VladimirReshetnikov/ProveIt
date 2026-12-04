@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
-import IPRADerivations.AnalyticNumberTheory.FactorialError
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.FactorialError
 import IPRADerivations.Core.IntCertificates
 
 /-!

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.FactorTrace
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.FactorTrace
 import IPRADerivations.Foundations.GuardedTotalization
 
 /-!

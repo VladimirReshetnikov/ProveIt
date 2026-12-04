@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.SumPhi
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.SumPhi
 import IPRADerivations.Topology.CrossingParity
 
 /-!

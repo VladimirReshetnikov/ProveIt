@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GramBound
+import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.GramBound
 
 /-!
 # Incidence counts of a block design and Fisher's quadratic form

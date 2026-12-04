@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.AbsDiff
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
 
 /-!
 # The open cube is homeomorphic to Euclidean space

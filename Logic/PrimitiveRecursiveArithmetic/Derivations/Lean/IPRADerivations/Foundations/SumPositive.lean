@@ -6,7 +6,7 @@ import IPRADerivations.Core.OrderCertificates
 # A sum whose term at `0` vanishes
 
 Framework layer (first use: the weight bound and the count of small primes of the Selberg sieve,
-`AnalyticNumberTheory/SieveWeightAbs`, `AnalyticNumberTheory/SievePrimesSharp`).
+`AnalyticNumberTheory/Sieve/Weights/SieveWeightAbs`, `AnalyticNumberTheory/Sieve/Counting/SievePrimesSharp`).
 
 A sum over `i ≤ N` whose terms are bounded by a constant `c` is at most `(N + 1) c`
 (`Foundations/AuxiliaryEnvelope.sum_le_const`). When the term at `i = 0` vanishes, as it does for every sum over

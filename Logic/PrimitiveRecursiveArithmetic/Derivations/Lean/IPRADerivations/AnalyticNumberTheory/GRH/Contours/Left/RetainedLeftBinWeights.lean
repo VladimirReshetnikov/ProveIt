@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContour
 import IPRADerivations.Foundations.BoundedSyntax
-import IPRADerivations.AnalyticNumberTheory.Primes
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
 import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardArithmetic
 

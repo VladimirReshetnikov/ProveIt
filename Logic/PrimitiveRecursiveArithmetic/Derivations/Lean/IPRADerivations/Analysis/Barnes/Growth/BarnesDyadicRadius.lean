@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.ZetaFiniteContract
+import IPRADerivations.AnalyticNumberTheory.Zeta.ZetaFiniteContract
 import IPRADerivations.Analysis.Polynomials.Coefficients.NamedCoefficients.GaussianCoefficientNameBounds
 
 /-!

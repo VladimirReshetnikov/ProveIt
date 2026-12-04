@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalScalarDeterminantGaussianEmbedding
-import IPRADerivations.AnalyticNumberTheory.RationalPrimeProductFormula
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.RationalPrimeProductFormula
 
 /-!
 # The finite prime product for a nonzero rational determinant

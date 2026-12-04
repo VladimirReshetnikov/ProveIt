@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.BisectionInvariant
-import IPRADerivations.AnalyticNumberTheory.Valuation
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 
 /-!
 # The bisection bracket of the cubic `y³ + y = x`

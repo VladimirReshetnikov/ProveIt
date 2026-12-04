@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.Primes
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
 import Mathlib.Data.Nat.Prime.Defs
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Nat.Factorial.Basic

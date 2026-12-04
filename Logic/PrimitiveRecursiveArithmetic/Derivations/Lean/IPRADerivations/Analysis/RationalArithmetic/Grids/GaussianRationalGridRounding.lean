@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalMetric
-import IPRADerivations.AnalyticNumberTheory.Multiplicative
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
 import IPRADerivations.Foundations.GapDecision
 
 /-!

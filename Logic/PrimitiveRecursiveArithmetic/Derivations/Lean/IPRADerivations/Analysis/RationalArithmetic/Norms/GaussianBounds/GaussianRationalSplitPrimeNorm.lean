@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.ValuationCongruence
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationCongruence
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalInertPrimeNorm
 
 /-!

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.PowerResidue
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 
 /-!
 # The involution `x ↦ a x⁻¹` on the units modulo a prime
@@ -10,7 +10,7 @@ an involution", "Pair product":
   fixed points are exactly the square roots of `a`."
 
 Here `p` is a prime, `gcd(a, p) = 1`, and `T(x) = res x p a = (x⁻¹ a) mod p` with the inverse of
-`AnalyticNumberTheory/PowerResidue`. On the indices `i < p − 1` (for `x = i + 1`) the map is
+`AnalyticNumberTheory/Riemann/PrimeCriteria/PowerResidue`. On the indices `i < p − 1` (for `x = i + 1`) the map is
 `σ(i) = T(i + 1) − 1` (`sB`, over `0 = i`, `1 = ⟨p, a⟩`). This module derives:
 
 * `unit_of_lt`: `gcd(x, p) = 1` for `1 ≤ x < p`;

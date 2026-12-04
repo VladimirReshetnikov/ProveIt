@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedLevelExponentPacketValidity
-import IPRADerivations.AnalyticNumberTheory.SieveWeightFacts
+import IPRADerivations.AnalyticNumberTheory.Sieve.Weights.SieveWeightFacts
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.UnitResiduePermutation
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CharacterCycleCancellation
 

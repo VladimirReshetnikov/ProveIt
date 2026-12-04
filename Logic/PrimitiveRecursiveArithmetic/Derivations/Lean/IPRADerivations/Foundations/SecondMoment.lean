@@ -1,5 +1,5 @@
 import IPRADerivations.Probability.FiniteCauchySchwarz
-import IPRADerivations.AnalyticNumberTheory.Mobius
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.Mobius
 import IPRADerivations.DiophantineNumberTheory.KhinchinMoment
 import IPRADerivations.Core.Reindex
 

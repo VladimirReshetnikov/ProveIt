@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.AbelianCodes
-import IPRADerivations.AnalyticNumberTheory.Totatives
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives
 
 /-!
 # Finite generation from a computable reducing step

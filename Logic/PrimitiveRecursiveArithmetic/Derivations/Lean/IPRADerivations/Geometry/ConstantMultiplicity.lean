@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.BoundedReflection
-import IPRADerivations.AnalyticNumberTheory.Valuation
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 
 /-!
 # A closed two-chain has constant coefficients (`conway_criterion_ipra_2026-11-16`, `lem:constantmultiplicity`)

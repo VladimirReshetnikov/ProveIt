@@ -1,5 +1,5 @@
 import IPRADerivations.Combinatorics.Catalan
-import IPRADerivations.AnalyticNumberTheory.LocalFactor
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
 import IPRADerivations.Core.ProdLemmas
 
 /-!

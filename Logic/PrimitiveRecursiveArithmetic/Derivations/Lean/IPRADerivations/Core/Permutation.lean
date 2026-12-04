@@ -1,5 +1,5 @@
 import IPRADerivations.Core.MultiSums
-import IPRADerivations.AnalyticNumberTheory.Fermat
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Fermat
 
 /-!
 # Products over a permuted range

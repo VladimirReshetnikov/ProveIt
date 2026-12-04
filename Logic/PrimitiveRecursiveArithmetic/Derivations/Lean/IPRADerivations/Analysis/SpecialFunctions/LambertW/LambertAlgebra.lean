@@ -1,5 +1,5 @@
 import IPRADerivations.Core.PolynomialImplications
-import IPRADerivations.AnalyticNumberTheory.LocalFactor
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
 
 /-!
 # Algebraic identities of the Lambert function

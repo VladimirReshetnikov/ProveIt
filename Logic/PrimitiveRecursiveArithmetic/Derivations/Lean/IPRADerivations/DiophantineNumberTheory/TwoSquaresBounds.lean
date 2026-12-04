@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.TwoSquaresByDescent
-import IPRADerivations.AnalyticNumberTheory.PrimeGaps
+import IPRADerivations.AnalyticNumberTheory.Primes.Counting.PrimeGaps
 
 /-!
 # Fermat's two-square theorem: sorted bounds and the biconditional

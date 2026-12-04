@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.PrimesModFour
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.PrimesModFour
 
 /-!
 # Primes `q ≡ 3 (mod 4)` and sums of two squares

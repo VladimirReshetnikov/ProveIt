@@ -1,6 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.FoldedResidues
 import IPRADerivations.DiophantineNumberTheory.EisensteinParity
-import IPRADerivations.AnalyticNumberTheory.PowerResidue
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 
 /-!
 # The folded residues form a permutation
@@ -12,7 +12,7 @@ half): for an odd `p = 2h + 1` and `gcd(p, a) = 1`,
 
 The map `σ(i) = b_{i+1} − 1` on `[0, h)` has the inverse `τ(j) = b'_{j+1} − 1`, where `b'` is formed with
 `a' = a⁻¹ mod p` (`FoldedResidues.comp` in both directions), so `Totatives.sum_perm` applies (`perm_sum`).
-With the inverse of `AnalyticNumberTheory/PowerResidue` this gives the hypothesis of
+With the inverse of `AnalyticNumberTheory/Riemann/PrimeCriteria/PowerResidue` this gives the hypothesis of
 `EisensteinParity.floor_parity`, hence
 
   `par (floorSum p a) = par N_p(a)`   for odd `p`, odd `a`, `gcd(p, a) = 1`                 (`floor_gauss_parity`),

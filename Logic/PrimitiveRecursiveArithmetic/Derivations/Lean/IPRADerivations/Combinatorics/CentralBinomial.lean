@@ -1,6 +1,6 @@
 import IPRADerivations.Probability.BinomialLaw
 import IPRADerivations.Probability.Variance
-import IPRADerivations.AnalyticNumberTheory.RSA
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 import IPRADerivations.Geometry.HypercubeSplit
 import IPRADerivations.Combinatorics.CatalanValuation
 import IPRADerivations.Probability.MedianL1

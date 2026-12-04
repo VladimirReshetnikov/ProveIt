@@ -1,7 +1,7 @@
 import IPRADerivations.Algebra.DescentPigeonhole
 import IPRADerivations.Probability.Lotus
 import IPRADerivations.Core.SumPalindrome
-import IPRADerivations.AnalyticNumberTheory.Valuation
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Core.IntOrder
 

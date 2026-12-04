@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelPrimeChain
-import IPRADerivations.AnalyticNumberTheory.EulerProduct
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
 import IPRADerivations.Core.CongruenceTactic
 
 /-!

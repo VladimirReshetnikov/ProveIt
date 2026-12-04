@@ -1,8 +1,8 @@
 import IPRADerivations.DiophantineNumberTheory.PellDirichlet
 import IPRADerivations.DiophantineNumberTheory.IrrationalSqrt
-import IPRADerivations.AnalyticNumberTheory.SquareReciprocal
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.SquareReciprocal
 import IPRADerivations.Core.OrderCertificates
-import IPRADerivations.AnalyticNumberTheory.Smooth
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.Smooth
 
 /-!
 # Bounded norm with a prescribed lower denominator

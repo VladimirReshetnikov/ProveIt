@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.Evaluation.NamedValues.GaussianGeneralPolynomialSamples
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerDifference
 import IPRADerivations.Analysis.RationalArithmetic.RationalArithmetic
-import IPRADerivations.AnalyticNumberTheory.Totatives
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives
 
 /-!
 # Actual leading-zero degree padding of general coefficient names

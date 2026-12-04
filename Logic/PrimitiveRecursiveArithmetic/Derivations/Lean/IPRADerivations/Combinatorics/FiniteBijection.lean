@@ -1,5 +1,5 @@
 import IPRADerivations.Probability.Lotus
-import IPRADerivations.AnalyticNumberTheory.Fermat
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Fermat
 import IPRADerivations.Probability.MedianCounts
 
 /-!

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.SummatoryPhi
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.SummatoryPhi
 import IPRADerivations.Core.OrderCertificates
 
 /-!
@@ -8,7 +8,7 @@ Packet: `diophantine-number-theory/diophantine_geometry_ipra`, Lemma `lem:conic-
 `G(N)` of pairs `1 ≤ s, t ≤ N` with `gcd(s, t) = 1`, `4 G(N) ≥ N²` for every `N ≥ 1`. "Every pair with gcd
 greater than one belongs to at least one of the sets `E_d` ... `#E_d = ⌊N/d⌋²`."
 
-The union bound is read off the Möbius form of the count (`AnalyticNumberTheory/SummatoryPhi.summatory_phi`):
+The union bound is read off the Möbius form of the count (`AnalyticNumberTheory/ArithmeticFunctions/Totient/SummatoryPhi.summatory_phi`):
 `D⁺(N) = D⁻(N) + G(N)` with `D^±(N) = ∑_{1 ≤ d ≤ N} μ^±(d) ⌊N/d⌋²`. The `d = 1` term gives `D⁺ ≥ N²`; the
 `d = 0, 1` terms of `D⁻` vanish and `μ⁻ ≤ 1`, so `D⁻ ≤ ∑_{2 ≤ d ≤ N} ⌊N/d⌋² = Q(N − 1)`, with
 `Q(L) = ∑_{i<L} ⌊N/(i+2)⌋²`. Finally `4 Q(N − 1) ≤ 3N²`:

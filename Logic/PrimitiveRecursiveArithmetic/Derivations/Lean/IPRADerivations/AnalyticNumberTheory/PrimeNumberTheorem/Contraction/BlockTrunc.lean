@@ -1,0 +1,120 @@
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Contraction.BlockFloor
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.PNTStageStep
+import IPRADerivations.Foundations.ProductSumDomination
+
+/-!
+# Truncating the excess sum of the Chebyshev block identity (`pnt_ipra_constructive_2026-11-14`, `con:signed`)
+
+Packet: `analytic-number-theory/pnt_ipra_constructive_2026-11-14`, `selberg.tex`, `sb:signed-integral`. In
+`ChebyshevBlock.block_id` the excess `E_b(D) = Σ_{1≤n≤x} b(n)(⌊x/n⌋ ∸ D)` only has terms with `n ≤ P = ⌊x/D⌋`,
+and there `⌊x/n⌋ ≥ D`, so
+
+  `E_b(D) = Σ_{n≤P} b(n)⌊x/n⌋ − D Σ_{n≤P} b(n)`:
+
+* `quo_le_of_gt`: `⌊x/k⌋ ≤ D` for `k ≥ ⌊x/D⌋ + 1`; `le_quo_of_le`: `D ≤ ⌊x/k⌋` for `1 ≤ k ≤ ⌊x/D⌋`;
+* `e_trunc`: `E_b(D) = Σ_{n≤P} b(n)(⌊x/n⌋ ∸ D)`;
+* `e_split`: `Σ_{n≤P} b(n)⌊x/n⌋ = Σ_{n≤P} b(n)(⌊x/n⌋ ∸ D) + Σ_{n≤P} D b(n)` (body `dB`);
+* `d_lam`: `Σ_{n≤P} D Λ(n) = D ψ(P)`; `d_f`: `Σ_{n≤P} D F = D (F P)`.
+-/
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.BlockTrunc
+
+open_ipra exports
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (sg_lam)
+open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBlock (eB gB eB_at gB_at)
+open LeanProofs.IPRA.AnalyticNumberTheory.BlockFloor (lB fB lB_at fB_at)
+open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (cancel_pos pos_of_one_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.MobiusSummatory (gS inst2_gS)
+open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryInstances (sum_sg_one)
+open LeanProofs.IPRA.Analysis.Products (fact)
+open LeanProofs.IPRA.Signum (sg sg_zero)
+
+set_option autoImplicit false
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- `⌊x/k⌋ ≤ D` for `D ≥ 1` and `k ≥ ⌊x/D⌋ + 1`. -/
+theorem quo_le_of_gt {x D k : PTm n} (hD : Γ ⊢[PRAAx] le one D) (hk : Γ ⊢[PRAAx] le (succ (quo x D)) k) :
+    Γ ⊢[PRAAx] le (quo x k) D := by
+  have hk1 := le_trans (zero_lt_succ (quo x D)) hk
+  have hi := Division.lt_mul_of_quo_lt (pos_of_one_le hD) hk
+  exact le_of_lt (Division.quo_lt_of_lt_mul (pos_of_one_le hk1) (lt_congr (.eqRefl _) (mul_comm _ _) hi))
+
+/-- `D ≤ ⌊x/k⌋` for `1 ≤ k ≤ ⌊x/D⌋`. -/
+theorem le_quo_of_le {x D k : PTm n} (hk1 : Γ ⊢[PRAAx] le one k) (hk : Γ ⊢[PRAAx] le k (quo x D)) :
+    Γ ⊢[PRAAx] le D (quo x k) := by
+  refine .orE (zero_or_succ D) (Common.le_of_eq_zero Prf.hyp0) ?_
+  exact le_quo_of_mul_le (pos_of_one_le hk1.wk)
+    (le_congr (mul_comm _ _) (.eqRefl _) (Division.mul_le_of_le_quo Prf.hyp0 hk.wk))
+
+/-- `E_b(D) = Σ_{n≤⌊x/D⌋} b(n)(⌊x/n⌋ ∸ D)`. -/
+theorem e_trunc (b : PTm 2) {x D z : PTm n} (hD : Γ ⊢[PRAAx] le one D) :
+    Γ ⊢[PRAAx] ap2 (sumF (eB b)) (succ x) (pairT x (pairT D z)) ≐
+      ap2 (sumF (eB b)) (succ (quo x D)) (pairT x (pairT D z)) := by
+  have hP := Order.succ_le_succ (Division.quo_le_self (x := x) (pos_of_one_le hD))
+  refine sum_cut_at (eB b) hP (.allI ?_)
+  simp only [shift_pairT]
+  rw [show Syn.shift (succ (quo x D)) = succ (quo (Syn.shift x) (Syn.shift D)) by simp [Syn.shift]]
+  have q := quo_le_of_gt (x := Syn.shift x) (Order.shift_one_le hD) (le_add_right _ (var 0))
+  exact (eB_at _ _ _ _ _).eqTrans (mul_eq_zero_of_right q)
+
+/-- `[n ≥ 1] D b(n)` over `0 = n`, `1 = (x, (D, z))`. -/
+abbrev dB (b : PTm 2) : PTm 2 := fstT (sndT (var 1)) * (sg (var 0) * Syn.subst ![var 0, sndT (var 1)] b)
+
+theorem dB_at (b : PTm 2) (k X D z : PTm n) :
+    Γ ⊢[PRAAx] inst2 (dB b) k (pairT X (pairT D z)) ≐ D * (sg k * inst2 b k (pairT D z)) := by
+  have raw : inst2 (dB b) k (pairT X (pairT D z)) =
+      fstT (sndT (pairT X (pairT D z))) * (sg k * inst2 b k (sndT (pairT X (pairT D z)))) := by
+    simp only [inst2, dB, PTm.subst_mul, subst_reindex2]; simp [sg]
+  rw [raw]
+  exact congrMul (Prf.fstE (snd_pair _ _))
+    (congrMul (.eqRefl _) (congrInst2 b (.eqRefl _) (snd_pair _ _)))
+
+theorem split_alg {s c q d D : PTm n} (h : Γ ⊢[PRAAx] q ≐ D + d) :
+    Γ ⊢[PRAAx] (s * c) * q ≐ (s * c) * d + D * (s * c) :=
+  (congrMul (.eqRefl _) h).eqTrans ((mul_add _ _ _).eqTrans
+    ((congrAdd (mul_comm _ _) (.eqRefl _)).eqTrans (add_comm _ _)))
+
+theorem split_zero {s c q d D : PTm n} (h : Γ ⊢[PRAAx] s ≐ zero) :
+    Γ ⊢[PRAAx] (s * c) * q ≐ (s * c) * d + D * (s * c) := by
+  have hc : Γ ⊢[PRAAx] s * c ≐ zero := mul_eq_zero_of_left h
+  exact (mul_eq_zero_of_left hc).eqTrans
+    (((congrAdd (mul_eq_zero_of_left hc) (mul_eq_zero_of_right hc)).eqTrans (zero_add _)).eqSymm)
+
+/-- `Σ_{n≤P} b(n)⌊x/n⌋ = Σ_{n≤P} b(n)(⌊x/n⌋ ∸ D) + Σ_{n≤P} D b(n)`, `P = ⌊x/D⌋`. -/
+theorem e_split (b : PTm 2) (x D z : PTm n) :
+    Γ ⊢[PRAAx] ap2 (sumF (gB b)) (succ (quo x D)) (pairT x (pairT D z)) ≐
+      ap2 (sumF (eB b)) (succ (quo x D)) (pairT x (pairT D z)) + ap2 (sumF (dB b)) (succ (quo x D)) (pairT x (pairT D z)) := by
+  refine (sum_congr_bounded (gB b) (addBody (eB b) (dB b)) _ _ _ (.allI (.impI ?_))).eqTrans
+    (sum_add _ _ _ _)
+  simp only [shift_pairT, inst2_addBody]
+  refine (gB_at _ _ _ _).eqTrans (.eqTrans ?_ (congrAdd (eB_at _ _ _ _ _) (dB_at _ _ _ _ _)).eqSymm)
+  refine .orE (zero_or_succ (var 0)) (split_zero ((congrSg Prf.hyp0).eqTrans sg_zero)) ?_
+  let Δ := lt (var 0) (Syn.shift (succ (quo x D))) :: Γ.map Fm.shift
+  have atCut : Δ ⊢[PRAAx] le (var 0) (Syn.shift (quo x D)) :=
+    Order.le_of_lt_succ BlockFloor.hyp_succ
+  rw [show Syn.shift (quo x D) = quo (Syn.shift x) (Syn.shift D) by simp [Syn.shift]] at atCut
+  exact split_alg (eq_add_of_le (le_quo_of_le (Common.one_le_of_pos Prf.hyp0) atCut.wk))
+
+/-- `Σ_{n≤P} D Λ(n) = D ψ(P)`. -/
+theorem d_lam (N x D z : PTm n) :
+    Γ ⊢[PRAAx] ap2 (sumF (dB lB)) (succ N) (pairT x (pairT D z)) ≐ D * Psi wt N z := by
+  refine sum_scale_bounded (dB lB) (LamB wt) (succ N) D z (pairT x (pairT D z)) (.allI (.impI ?_))
+  simp only [shift_pairT]
+  rw [inst2_LamB]
+  exact (dB_at _ _ _ _ _).eqTrans (congrMul (.eqRefl _) ((congrMul (.eqRefl _) (lB_at _ _ _)).eqTrans (sg_lam _ _)))
+
+/-- `Σ_{n≤P} D F = D (F P)`. -/
+theorem d_f (N x D K L : PTm n) :
+    Γ ⊢[PRAAx] ap2 (sumF (dB fB)) (succ N) (pairT x (pairT D (pairT K (fact L)))) ≐ D * (fact L * N) := by
+  have scaled := sum_scale_bounded (Γ := Γ) (dB fB) (gS one) (succ N) (D * fact L) zero (pairT x (pairT D (pairT K (fact L))))
+    (.allI (.impI (by
+      simp only [shift_pairT, shift_fact', inst2_gS, Mobius.one_inst]
+      rw [show Syn.shift (D * fact L) = Syn.shift D * fact (Syn.shift L) by simp [Syn.shift]]
+      refine (dB_at _ _ _ _ _).eqTrans (.eqTrans ?_ (congrMul (.eqRefl _) (Common.mul_one_right _)).eqSymm)
+      exact (congrMul (.eqRefl _) ((congrMul (.eqRefl _) (fB_at _ _ _ _)).eqTrans (mul_comm _ _))).eqTrans
+        (mul_assoc _ _ _).eqSymm)))
+  exact scaled.eqTrans ((congrMul (.eqRefl _) (sum_sg_one N zero)).eqTrans (mul_assoc _ _ _))
+
+end LeanProofs.IPRA.AnalyticNumberTheory.BlockTrunc

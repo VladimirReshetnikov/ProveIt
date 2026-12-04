@@ -1,6 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.Primes
-import IPRADerivations.AnalyticNumberTheory.GcdFiber
-import IPRADerivations.AnalyticNumberTheory.PhiDouble
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.GcdFiber
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiDouble
 import IPRADerivations.Combinatorics.BinomialIdentities
 import IPRADerivations.Combinatorics.Bell
 import IPRADerivations.Probability.Independence

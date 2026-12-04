@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.BoundedFormulas
-import IPRADerivations.AnalyticNumberTheory.Valuation
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 
 /-!
 # Uniform finite gluing (`ipra_categorical_methods`, `thm:finite-glue`)

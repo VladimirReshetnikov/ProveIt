@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Minors.RationalSelectedMinors
 import IPRADerivations.Probability.UnionUtility
-import IPRADerivations.AnalyticNumberTheory.Multiplicative
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
 import IPRADerivations.DiophantineNumberTheory.FLTMultiples
 import IPRADerivations.Foundations.RuntimeWordAppend
 

@@ -1,5 +1,5 @@
 import IPRADerivations.Probability.GeometricTail
-import IPRADerivations.AnalyticNumberTheory.RSA
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 import IPRADerivations.Probability.MedianWeighted
 
 /-!

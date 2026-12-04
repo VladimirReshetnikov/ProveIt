@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.SquareReciprocal
-import IPRADerivations.AnalyticNumberTheory.SumReindex
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.SquareReciprocal
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SumReindex
 import IPRADerivations.Core.OrderCertificates
 
 /-!

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardEuclideanReading
-import IPRADerivations.AnalyticNumberTheory.SievePairSum
+import IPRADerivations.AnalyticNumberTheory.Sieve.QuadraticForms.SievePairSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalDirichletCoefficients
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorCoefficientReading
 

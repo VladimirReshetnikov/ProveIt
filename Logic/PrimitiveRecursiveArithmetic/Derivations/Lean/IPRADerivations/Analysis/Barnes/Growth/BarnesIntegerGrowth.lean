@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Barnes.FunctionalEquations.IntegerValues.BarnesInteger
-import IPRADerivations.AnalyticNumberTheory.EtaSchedule
-import IPRADerivations.AnalyticNumberTheory.RSA
+import IPRADerivations.AnalyticNumberTheory.Robin.Estimates.EtaSchedule
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 
 /-!
 # A lower-growth witness for the integer Barnes sequence

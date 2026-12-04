@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthQuotientSearch
 import IPRADerivations.Foundations.BooleanizationCorollaries
-import IPRADerivations.AnalyticNumberTheory.SievePeriod
+import IPRADerivations.AnalyticNumberTheory.Sieve.Counting.SievePeriod
 
 /-!
 # A bounded quotient for a colength pivot

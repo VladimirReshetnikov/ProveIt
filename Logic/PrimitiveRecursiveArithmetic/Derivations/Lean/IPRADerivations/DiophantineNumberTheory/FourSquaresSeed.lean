@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.ThueGrid
-import IPRADerivations.AnalyticNumberTheory.ConvolutionAssoc
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.ConvolutionAssoc
 
 /-!
 # Four squares: a small multiple of an odd prime of the form `a² + b² + 1`

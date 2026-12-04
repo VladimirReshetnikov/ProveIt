@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Series.Harmonic.RationalHarmonicInterval
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveRealArithmetic
 import IPRADerivations.Analysis.RationalArithmetic.Grids.RationalCubeMidpoint
-import IPRADerivations.AnalyticNumberTheory.HarmonicChebyshev
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.HarmonicChebyshev
 
 /-! # Exact successor on a fixed-factorial harmonic interval -/
 

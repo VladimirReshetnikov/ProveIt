@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.SieveWeightedCount
-import IPRADerivations.AnalyticNumberTheory.TauParity
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.DivisorSums.TauParity
 
 /-!
 # The GRH first-layer product from the weighted sieve

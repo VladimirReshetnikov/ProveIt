@@ -15,7 +15,7 @@ numbers":
   prime divisors and hence `Cat_n < 2n`, while the preceding lemma gives the integer inequality
   `Cat_n ≥ 2n`. This is a contradiction."
 
-With `prime` of `AnalyticNumberTheory/Primes`:
+With `prime` of `AnalyticNumberTheory/Primes/Elementary/Primes`:
 
 * `pos_of_two_le`: `2 ≤ p` gives `p ≥ 1`;
 * `prime_dvd_cat_le`: a prime `p` dividing `Cat_N` satisfies `p ≤ 2N` (through

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.PhiLower
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 
 /-!
 # Rational closure: eliminating a vanishing dyadic error

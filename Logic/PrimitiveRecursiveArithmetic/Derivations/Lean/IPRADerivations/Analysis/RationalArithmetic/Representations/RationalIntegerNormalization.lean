@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Names.LogisticName
 import IPRADerivations.Analysis.RationalArithmetic.Distances.Scalar.RationalSupMetric
-import IPRADerivations.AnalyticNumberTheory.Order
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
 
 /-!
 # Gcd reduction and literal integer outputs of rational normalization

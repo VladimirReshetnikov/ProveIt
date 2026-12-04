@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.ConvolutionAssoc
-import IPRADerivations.AnalyticNumberTheory.PlusPower
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.ConvolutionAssoc
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PlusPower
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 
 /-!

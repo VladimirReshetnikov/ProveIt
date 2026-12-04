@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ProgressionEndpoint
-import IPRADerivations.AnalyticNumberTheory.GcdPhiSum
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.GcdPhiSum
 import IPRADerivations.Core.ProdLemmas
 
 /-!

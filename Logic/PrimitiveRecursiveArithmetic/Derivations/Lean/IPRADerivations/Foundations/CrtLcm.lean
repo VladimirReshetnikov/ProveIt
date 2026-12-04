@@ -1,6 +1,6 @@
 import IPRADerivations.Foundations.CrtCoprime
-import IPRADerivations.AnalyticNumberTheory.BinomialLcm
-import IPRADerivations.AnalyticNumberTheory.ValuationAdd
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.BinomialLcm
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationAdd
 
 /-!
 # Least common multiples of finite families

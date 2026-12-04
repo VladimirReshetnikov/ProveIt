@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebra
-import IPRADerivations.AnalyticNumberTheory.AbsDiff
-import IPRADerivations.AnalyticNumberTheory.FactorialLambda
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.FactorialLambda
 
 /-!
 # GRH in iPRA, step 55: signed elements of the group algebra and the `ℓ¹` norm
@@ -9,7 +9,7 @@ The certificate inequality of the translation report, `|Û(χ)| ≥ (1 − ‖e 
 signed coefficients and the true `ℓ¹` norm. `GRH/Characters/Arithmetic/GroupAlgebra` works over natural coefficients; here
 a signed element is a pair of natural bodies `(f⁺, f⁻)` (positive and negative part) read at one
 parameter `u`, with value `f(c) = f⁺(c, u) − f⁻(c, u)` at a residue `c < q`. Absolute values are
-`AnalyticNumberTheory/AbsDiff.absd` (`|a − b| = (a ∸ b) + (b ∸ a)`).
+`AnalyticNumberTheory/PrimeNumberTheorem/Selberg/AbsDiff.absd` (`|a − b| = (a ∸ b) + (b ∸ a)`).
 
 **Definitions.**
 

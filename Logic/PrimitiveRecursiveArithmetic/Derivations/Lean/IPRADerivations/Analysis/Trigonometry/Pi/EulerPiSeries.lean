@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Integration.Moments.Even.EvenPowerIntegrals
-import IPRADerivations.AnalyticNumberTheory.LocalFactor
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
 
 /-!
 # Euler's series for `π` against the Riemann-sum code

@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Inequalities.Weighted.WeightedAMGM
 import IPRADerivations.Combinatorics.BinomialTheorem
-import IPRADerivations.AnalyticNumberTheory.PhiLower
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 import IPRADerivations.Core.LinearCombination
 import IPRADerivations.Core.Header
 

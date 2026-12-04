@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ResidueMod
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.MonoConv
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.PacketDivides
-import IPRADerivations.AnalyticNumberTheory.PowerResidue
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 import IPRADerivations.DiophantineNumberTheory.Coprime
 
 /-!

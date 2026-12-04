@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.PellAll
-import IPRADerivations.AnalyticNumberTheory.FactorVector
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.FactorVector
 
 /-!
 # An explicit Pell family: `D = t² − 1`

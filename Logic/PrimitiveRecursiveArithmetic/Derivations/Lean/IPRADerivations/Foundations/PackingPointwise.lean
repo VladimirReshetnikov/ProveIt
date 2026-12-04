@@ -7,7 +7,7 @@ Framework companion of `Foundations/IntervalPacking` (packet `diophantine-number
 `khinchin.tex`, (K8)–(K9)). `IntervalPacking.packing` takes its two hypotheses as vanishing sums. In
 applications they are proved one member (resp. one pair of members) at a time, so `packing_pt` accepts
 them pointwise, schematically in every context extending the shifted context (the style of
-`AnalyticNumberTheory/MobiusBounds.sum_ext`):
+`AnalyticNumberTheory/ArithmeticFunctions/Mobius/MobiusBounds.sum_ext`):
 
 * `hT`: for every `a < K`, `A_a + [act_a] w ≤ T` (the member lies in the grid);
 * `hS`: for every `a < b < K`, `[act_a][act_b][A_a < A_b + w][A_b < A_a + w] = 0` (separation).

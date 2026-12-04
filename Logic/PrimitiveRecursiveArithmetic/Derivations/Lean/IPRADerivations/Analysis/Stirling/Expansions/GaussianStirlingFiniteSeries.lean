@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Stirling.Expansions.StirlingRationalSeries
 import IPRADerivations.Analysis.Stirling.Expansions.OddSeries.GaussianStirlingOddSeries
 import IPRADerivations.Analysis.Stirling.Telescoping.FiniteTelescopes.GaussianStirlingRationalTelescopers
-import IPRADerivations.AnalyticNumberTheory.EnergyWitness
+import IPRADerivations.AnalyticNumberTheory.Riemann.Equivalences.EnergyWitness
 
 /-!
 # The literal finite Stirling series and its cleared Horner fold

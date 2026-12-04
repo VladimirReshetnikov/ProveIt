@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.Recurrences
-import IPRADerivations.AnalyticNumberTheory.PhiUpper
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiUpper
 
 /-!
 # Strong divisibility of the Pell sequence

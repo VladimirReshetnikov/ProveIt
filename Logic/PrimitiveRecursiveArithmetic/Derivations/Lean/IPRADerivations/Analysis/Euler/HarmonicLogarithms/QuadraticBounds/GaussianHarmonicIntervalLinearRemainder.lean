@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.GaussianPositiveRationalLogarithmProperness
-import IPRADerivations.AnalyticNumberTheory.LogElementary
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.LogElementary
 
 /-!
 # Linear remainder on the original finite harmonic interval

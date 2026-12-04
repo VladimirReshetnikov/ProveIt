@@ -1,6 +1,6 @@
 import IPRADerivations.Core.SumOrder
-import IPRADerivations.AnalyticNumberTheory.PhiLower
-import IPRADerivations.AnalyticNumberTheory.Order
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
 
 /-!
 # The finite toolkit of the constructive fundamental theorem of algebra

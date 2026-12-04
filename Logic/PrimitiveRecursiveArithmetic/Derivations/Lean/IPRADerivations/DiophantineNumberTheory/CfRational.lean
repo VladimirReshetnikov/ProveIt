@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.CrtCoprime
-import IPRADerivations.AnalyticNumberTheory.CoprimeModulus
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CoprimeModulus
 
 /-!
 # Finite continued fractions of rationals

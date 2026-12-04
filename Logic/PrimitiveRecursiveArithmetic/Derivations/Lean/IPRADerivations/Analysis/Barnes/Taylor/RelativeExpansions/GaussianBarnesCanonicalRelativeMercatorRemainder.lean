@@ -2,7 +2,7 @@ import IPRADerivations.Analysis.Barnes.Taylor.RelativeExpansions.GaussianBarnesC
 import IPRADerivations.Analysis.Logarithm.Local.GaussianLocalLogarithmTaylorRemainder
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateTransport
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateRadius
-import IPRADerivations.AnalyticNumberTheory.LocalFactor
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
 
 /-!
 # Arbitrary-order ordinary Mercator increments in the Barnes relative chart

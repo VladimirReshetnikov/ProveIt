@@ -3,7 +3,7 @@ import IPRADerivations.Analysis.Euler.PositiveAxis.UnitKernel.Panels.GaussianEul
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateTransport
 import IPRADerivations.Analysis.Gamma.Integrals.CompactQuadrature.GaussianGammaCompactCutoffAlignment
 import IPRADerivations.Analysis.RationalArithmetic.Distances.Scalar.RationalNativeFractionDisplacement
-import IPRADerivations.AnalyticNumberTheory.PowerTransfer
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerTransfer
 
 /-!
 # Endpoint continuity of the actual unit quadrature at different denominators

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.InverseSearch
-import IPRADerivations.AnalyticNumberTheory.PrimeGaps
-import IPRADerivations.AnalyticNumberTheory.Fermat
+import IPRADerivations.AnalyticNumberTheory.Primes.Counting.PrimeGaps
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Fermat
 
 /-!
 # GRH in iPRA, step 43: every prime passes the packet's prime test

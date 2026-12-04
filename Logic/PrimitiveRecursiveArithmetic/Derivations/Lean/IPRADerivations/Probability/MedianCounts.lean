@@ -1,6 +1,6 @@
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Probability.Variance
-import IPRADerivations.AnalyticNumberTheory.EulerDomination
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.EulerDomination
 
 /-!
 # Balance medians by counting

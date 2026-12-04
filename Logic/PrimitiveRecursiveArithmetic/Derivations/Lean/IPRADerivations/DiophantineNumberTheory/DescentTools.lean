@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.PhiLower
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 
 /-!
 # The gcd tools and the primitive Pythagorean parametrization

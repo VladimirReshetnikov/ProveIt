@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Inequalities.Weighted.WeightedAMGM
-import IPRADerivations.AnalyticNumberTheory.PhiLower
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 
 /-!
 # Products of pointwise inequalities and the log-convexity of the Euler approximants

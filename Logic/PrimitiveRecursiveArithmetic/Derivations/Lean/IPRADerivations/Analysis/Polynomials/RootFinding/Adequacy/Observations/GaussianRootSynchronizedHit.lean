@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicRootAdequacy
-import IPRADerivations.AnalyticNumberTheory.RobinThreePos
+import IPRADerivations.AnalyticNumberTheory.Robin.Estimates.RobinThreePos
 
 /-!
 # A fixed-stage hit for every represented monic root

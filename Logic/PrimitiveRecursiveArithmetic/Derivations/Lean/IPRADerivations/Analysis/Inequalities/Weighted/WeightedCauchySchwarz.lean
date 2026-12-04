@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.FiniteOperations.FiniteProducts.WeierstrassProduct
-import IPRADerivations.AnalyticNumberTheory.PowerCleared
-import IPRADerivations.AnalyticNumberTheory.PhiLower
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PowerCleared
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 
 /-!
 # The weighted Cauchy–Schwarz inequality for finite sums

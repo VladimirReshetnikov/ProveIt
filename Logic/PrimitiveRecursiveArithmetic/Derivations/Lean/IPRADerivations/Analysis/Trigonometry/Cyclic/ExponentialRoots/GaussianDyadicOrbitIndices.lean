@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.PhiLower
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 
 /-! # Dyadic indices for finite circle moments -/
 

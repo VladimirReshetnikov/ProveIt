@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Euler.PositiveAxis.PowerCharts.ImageGrids.Lattice.GaussianEulerPositivePowerChartCorrectedPanel
-import IPRADerivations.AnalyticNumberTheory.CoprimeModulus
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CoprimeModulus
 import IPRADerivations.Geometry.HypercubeSplit
 
 /-!

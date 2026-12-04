@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharDivisor
-import IPRADerivations.AnalyticNumberTheory.PowerResidue
-import IPRADerivations.AnalyticNumberTheory.Totatives
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives
 
 /-!
 # Cancellation and half-modulus prefix bounds for a real character

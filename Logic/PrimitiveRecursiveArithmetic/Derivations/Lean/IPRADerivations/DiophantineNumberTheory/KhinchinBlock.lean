@@ -1,7 +1,7 @@
 import IPRADerivations.DiophantineNumberTheory.KhinchinBlockScales
 import IPRADerivations.DiophantineNumberTheory.KhinchinBlockArith
 import IPRADerivations.DiophantineNumberTheory.KhinchinScaleCount
-import IPRADerivations.AnalyticNumberTheory.Primes
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
 import IPRADerivations.Core.Header
 import IPRADerivations.Core.SumOrder
 

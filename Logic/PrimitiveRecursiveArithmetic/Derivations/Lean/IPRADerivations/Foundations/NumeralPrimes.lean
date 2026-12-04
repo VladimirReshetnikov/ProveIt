@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.ValuationMul
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
 import IPRADerivations.Foundations.BoundedDecision
 import IPRADerivations.Core.OrderCertificates
 
@@ -22,7 +22,7 @@ numeral `j`, and `p = j ⌊p/j⌋ + (p mod j)` with `0 < p mod j < j` excludes `
 * `prime_num`: `prime (num p)`.
 
 The size of the derivation is linear in `r`. First use: the ten primes of the finite certificate of
-Bertrand's postulate (`AnalyticNumberTheory/BertrandCertificate`).
+Bertrand's postulate (`AnalyticNumberTheory/Primes/Bertrand/BertrandCertificate`).
 -/
 
 namespace LeanProofs.IPRA.Foundations.NumeralPrimes

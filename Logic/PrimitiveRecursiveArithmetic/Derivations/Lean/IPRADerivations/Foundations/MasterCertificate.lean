@@ -1,6 +1,6 @@
 import IPRADerivations.Foundations.BoundedFormulas
 import IPRADerivations.Core.ClockedDescent
-import IPRADerivations.AnalyticNumberTheory.Totatives
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives
 
 /-!
 # Finite master certificates

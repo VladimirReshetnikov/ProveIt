@@ -1,6 +1,6 @@
 import IPRADerivations.Foundations.MixedRadix
 import IPRADerivations.Probability.TowerCommonDen
-import IPRADerivations.AnalyticNumberTheory.MobiusInversion
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.MobiusInversion
 import IPRADerivations.Core.Reindex
 
 /-!

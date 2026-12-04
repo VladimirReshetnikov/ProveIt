@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.WeightedMangoldt
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 import IPRADerivations.Combinatorics.CoefficientLogConcave
 import IPRADerivations.Foundations.FiniteAMGM
 

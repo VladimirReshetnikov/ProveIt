@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedContourGuardScaling
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedInteriorRootSquare
-import IPRADerivations.AnalyticNumberTheory.CanonicalDecomposition
+import IPRADerivations.AnalyticNumberTheory.GoldbachEuler.CanonicalDecomposition
 
 /-! # Cleared exact contours make every selected occurrence strict -/
 

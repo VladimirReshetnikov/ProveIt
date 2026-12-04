@@ -1,6 +1,6 @@
 import IPRADerivations.Probability.ProductPower
 import IPRADerivations.Probability.ExpectationCorollaries
-import IPRADerivations.AnalyticNumberTheory.Valuation
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 import IPRADerivations.DiophantineNumberTheory.SquareArea
 
 /-!

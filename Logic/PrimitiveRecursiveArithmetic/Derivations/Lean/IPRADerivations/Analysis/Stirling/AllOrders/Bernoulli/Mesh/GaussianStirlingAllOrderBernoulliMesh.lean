@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Stirling.AllOrders.Bernoulli.GaussianStirlingAllOrderBernoulliCoefficients
-import IPRADerivations.AnalyticNumberTheory.RobinThreePos
+import IPRADerivations.AnalyticNumberTheory.Robin.Estimates.RobinThreePos
 import Mathlib.Algebra.MvPolynomial.Funext
 
 /-!

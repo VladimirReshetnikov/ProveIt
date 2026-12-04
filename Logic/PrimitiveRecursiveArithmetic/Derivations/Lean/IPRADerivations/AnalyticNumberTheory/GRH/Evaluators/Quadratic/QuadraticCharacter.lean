@@ -1,8 +1,8 @@
 import IPRADerivations.DiophantineNumberTheory.ResidueCharacter
-import IPRADerivations.AnalyticNumberTheory.Multiplicative
-import IPRADerivations.AnalyticNumberTheory.CoprimeModulus
-import IPRADerivations.AnalyticNumberTheory.PowerResidue
-import IPRADerivations.AnalyticNumberTheory.Fermat
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CoprimeModulus
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Fermat
 
 /-!
 # GRH in iPRA, step 57: the principal and the quadratic character as real characters

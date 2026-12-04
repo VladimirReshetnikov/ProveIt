@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Chebyshev
 import IPRADerivations.Analysis.RationalArithmetic.Powers.Pochhammer
-import IPRADerivations.AnalyticNumberTheory.Mobius
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.Mobius
 
 /-!
 # The terminating hypergeometric series

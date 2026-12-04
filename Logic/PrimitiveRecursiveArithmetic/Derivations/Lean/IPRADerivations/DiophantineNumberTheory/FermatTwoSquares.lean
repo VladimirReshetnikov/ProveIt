@@ -1,7 +1,7 @@
 import IPRADerivations.DiophantineNumberTheory.ThueGrid
 import IPRADerivations.DiophantineNumberTheory.QuadraticSupplements
 import IPRADerivations.Combinatorics.IndependentSets
-import IPRADerivations.AnalyticNumberTheory.BertrandFactor
+import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandFactor
 
 /-!
 # Fermat's theorem on sums of two squares, with primitive recursive witnesses

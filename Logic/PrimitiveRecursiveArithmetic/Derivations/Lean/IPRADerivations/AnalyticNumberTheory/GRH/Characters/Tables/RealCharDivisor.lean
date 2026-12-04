@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CharPartialSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharClosure
-import IPRADerivations.AnalyticNumberTheory.ConvolutionSignedAlgebra
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.ConvolutionSignedAlgebra
 import IPRADerivations.Core.IntOrder
 import IPRADerivations.Core.ParityArith
 

@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.FiniteOperations.FiniteProducts.Products
-import IPRADerivations.AnalyticNumberTheory.LocalFactor
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
 import IPRADerivations.Combinatorics.Binomial
-import IPRADerivations.AnalyticNumberTheory.Euler
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Euler
 import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Core.CongruenceTactic
 

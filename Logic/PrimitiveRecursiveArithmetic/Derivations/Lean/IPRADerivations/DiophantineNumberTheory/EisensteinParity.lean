@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.RectangleCount
-import IPRADerivations.AnalyticNumberTheory.ConvolutionAssoc
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.ConvolutionAssoc
 
 /-!
 # The parity conversion in Eisenstein's lemma

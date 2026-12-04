@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.SievePrimeProduct
-import IPRADerivations.AnalyticNumberTheory.Harmonic
-import IPRADerivations.AnalyticNumberTheory.BrunElementary
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.Harmonic
+import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.BrunElementary
 
 /-!
 # A dyadic bound for the weighted progression count

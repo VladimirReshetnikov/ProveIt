@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.Valuation
-import IPRADerivations.AnalyticNumberTheory.PhiLower
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 import IPRADerivations.Core.SumOrder
 
 /-!

@@ -1,7 +1,7 @@
 import IPRADerivations.Probability.DyadicBlock
 import IPRADerivations.Probability.DyadicUnion
 import IPRADerivations.Geometry.HypercubeSplit
-import IPRADerivations.AnalyticNumberTheory.Valuation
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 
 /-!
 # The dyadic eventual-uniform bound (dyadic strong law), the block parameters

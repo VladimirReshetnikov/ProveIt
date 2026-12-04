@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Gamma.EulerProducts.LogGamma.Derivatives.GaussianLogGammaEulerArgumentIncrement
 import IPRADerivations.Analysis.Polynomials.RootFinding.DominantTerms.DirectionSelection.GaussianDominantPairAlgebra
-import IPRADerivations.AnalyticNumberTheory.BertrandPostulate
+import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandPostulate
 
 /-!
 # Reciprocal bound for the actual Euler logarithm displacement

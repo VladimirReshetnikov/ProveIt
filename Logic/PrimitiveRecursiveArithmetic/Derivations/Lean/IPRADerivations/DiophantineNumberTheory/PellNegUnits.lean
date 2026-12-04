@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.PellAll
-import IPRADerivations.AnalyticNumberTheory.PhiLower
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 
 /-!
 # Negative units square to the fundamental unit

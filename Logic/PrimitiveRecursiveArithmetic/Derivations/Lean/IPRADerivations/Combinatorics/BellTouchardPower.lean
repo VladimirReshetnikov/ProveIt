@@ -2,7 +2,7 @@ import IPRADerivations.Combinatorics.BellTouchard
 import IPRADerivations.Combinatorics.BinomialTransform
 import IPRADerivations.Probability.Lotus
 import IPRADerivations.Foundations.BoundedReflection
-import IPRADerivations.AnalyticNumberTheory.Valuation
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 
 /-!
 # The generalized Touchard congruence (`bell_numbers_ipra`, `thm:touchard-power`)

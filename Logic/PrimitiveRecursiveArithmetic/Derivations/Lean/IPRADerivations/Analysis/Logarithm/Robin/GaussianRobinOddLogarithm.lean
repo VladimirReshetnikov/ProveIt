@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.RobinLogName
+import IPRADerivations.AnalyticNumberTheory.Robin.Names.RobinLogName
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianEmbedding
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalFiniteSum
 import IPRADerivations.Analysis.RationalArithmetic.Grids.RationalCubeMidpoint

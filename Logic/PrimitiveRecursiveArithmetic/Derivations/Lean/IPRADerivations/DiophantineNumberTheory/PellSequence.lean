@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.PellApprox
-import IPRADerivations.AnalyticNumberTheory.PrimorialUpper
+import IPRADerivations.AnalyticNumberTheory.Primes.Counting.PrimorialUpper
 
 /-!
 # The sequence of approximations and its classes

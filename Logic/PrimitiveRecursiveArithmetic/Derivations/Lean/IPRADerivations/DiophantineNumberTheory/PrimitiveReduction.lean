@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.Smooth
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.Smooth
 
 /-!
 # Primitive reduction

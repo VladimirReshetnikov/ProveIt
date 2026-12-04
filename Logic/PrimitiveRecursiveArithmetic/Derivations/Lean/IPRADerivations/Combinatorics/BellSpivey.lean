@@ -1,8 +1,8 @@
 import IPRADerivations.Combinatorics.BellPascalInversion
 import IPRADerivations.Combinatorics.BinomialTwo
-import IPRADerivations.AnalyticNumberTheory.Order
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
 import IPRADerivations.Combinatorics.BellStirling
-import IPRADerivations.AnalyticNumberTheory.PhiLower
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 import IPRADerivations.Analysis.RationalArithmetic.Powers.PowerSums
 
 /-!

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedLevelExponentPacket
-import IPRADerivations.AnalyticNumberTheory.PhiDivides
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiDivides
 
 /-!
 # Object bounds for changing the level of a generated character packet

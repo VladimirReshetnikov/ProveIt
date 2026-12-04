@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.GeneratedExponentTables
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CharacterRawExponentVectors
 import IPRADerivations.Foundations.ConstantRadixPacking
-import IPRADerivations.AnalyticNumberTheory.SievePairSum
+import IPRADerivations.AnalyticNumberTheory.Sieve.QuadraticForms.SievePairSum
 
 /-!
 # Change the level of an exact exponent packet

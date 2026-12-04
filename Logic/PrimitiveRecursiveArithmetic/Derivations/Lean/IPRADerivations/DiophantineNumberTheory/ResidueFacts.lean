@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.ConvolutionAssoc
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.ConvolutionAssoc
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 import IPRADerivations.Core.ParityArith
 

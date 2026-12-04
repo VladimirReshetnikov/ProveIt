@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.PhiUpper
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiUpper
 
 /-!
 # Bell numbers by course-of-values recursion

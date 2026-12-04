@@ -1,6 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.Primes
-import IPRADerivations.AnalyticNumberTheory.RSA
-import IPRADerivations.AnalyticNumberTheory.Valuation
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 import IPRADerivations.Core.OrderCertificates
 
 /-!

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.Order
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
 import IPRADerivations.Core.BoundedSums
 
 /-!

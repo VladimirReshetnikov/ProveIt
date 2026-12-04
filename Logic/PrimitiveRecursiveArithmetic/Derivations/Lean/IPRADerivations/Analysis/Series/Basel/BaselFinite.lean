@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.Harmonic
-import IPRADerivations.AnalyticNumberTheory.PhiLower
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.Harmonic
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 import IPRADerivations.Combinatorics.Fibonacci
 
 /-!

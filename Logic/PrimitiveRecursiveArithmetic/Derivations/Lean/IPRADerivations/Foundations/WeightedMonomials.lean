@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.CrtBijection
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtBijection
 import IPRADerivations.Foundations.AuxiliaryEnvelope
 
 /-!
