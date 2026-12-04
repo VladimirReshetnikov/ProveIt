@@ -32,7 +32,7 @@ open CountedDiskPoissonGeometricError (samples sampleCount subst_samples subst_s
 open CountedDiskRationalOrbitRows (orbit_entry_unit)
 open CountedDiskBlaschkeCircularMean (evaluationBody evaluation_at)
 open RetainedHorizontalSelectedDiskLogTable (affineProduct)
-open RetainedHorizontalSelectedDiskLogDeficit (deficit degree charge deficit_length deficit_nonnegative)
+open RetainedHorizontalSelectedDiskLogDeficit (deficit degree deficit_length deficit_nonnegative)
 open RetainedHorizontalSelectedDiskLogMean (paid_orbit_charge_bound)
 open RetainedHorizontalLogDerivativeReproduction (kernelDegree paidMeanExact paid_exact_mean)
 open RetainedHorizontalLogDerivativeMonomial (level precision)
@@ -188,8 +188,7 @@ private theorem affine_cap_at (J R B ξ : PTm n) (top : Bool)
 
 private theorem subst_deficit {m : ℕ} (σ : Fin n → PTm m) (J R B : PTm n) (top : Bool) :
     Syn.subst σ (deficit J R B top) = deficit (Syn.subst σ J) (Syn.subst σ R) (Syn.subst σ B) top := by
-  simp [deficit, degree, charge, RetainedHorizontalSelectedDiskLogDeficit.logBuffer,
-    RetainedHorizontalSelectedDiskLogTable.logPolynomial]
+  simp [deficit]
 
 private theorem nonnegative_boundary_table (a T J R B : PTm n) (top : Bool)
     (h : Γ ⊢[PRAAx] affineBoundaryCap J R B top) :
