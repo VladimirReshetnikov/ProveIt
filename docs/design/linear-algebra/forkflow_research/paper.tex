@@ -1,0 +1,401 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.9in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,hyperref}
+\definecolor{ink}{HTML}{163D55}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+ pdftitle={ForkFlow: Real-time persistent transfer networks and what-if queries},pdfauthor={AI-assisted research manuscript}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\scshape ForkFlow}\rhead{\small Research manuscript \textbullet\ December 2026}\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parskip}{4pt}\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\MM}{\mathsf M}
+\newcommand{\Q}{\mathsf Q}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Id}{\mathrm I}
+\newcommand{\depth}{\operatorname{depth}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\api}[1]{\texttt{#1}}
+\newcommand{\OO}{\mathcal O}
+\title{\vspace{-1em}\textcolor{ink}{\textbf{ForkFlow: Real-Time Persistent Transfer Networks}}\\[5pt]\large Fast branching edits, counterfactual scenarios, and batched exact sensitivities}
+\author{AI-assisted research manuscript for the ProveIt and Durable7 projects}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We introduce a fully persistent data structure for weighted, topologically ordered acyclic networks. Each edge-weight assignment creates an immutable child of any historical version. Queries return exact weighted path sums, including under a list of temporary modifications that are never committed. Applications include products of arbitrarily selected intervals of transfer matrices, linear dataflow programs, vertex masks, and exact first and second sensitivities to edge weights. The structural insight is that, after ordering buffered edge edits by their tails, the small interaction matrix of the inverse-update formula is strictly upper triangular off the diagonal. No factorization is needed during an edit. Combined with a replay-safe midpoint scheduler, a checkpoint of size $n^2$ costs only $\MM(n,B)/B$ work per insertion, where $\MM(n,B)$ multiplies $n\times B$ by $B\times n$ matrices. Assuming the rectangular multiplication law catalogued in ProveIt (OpenAI family 379), $B=\lceil n^{3/4}\rceil$ yields $O_\eps(n^{4/3+\eps})$ worst-case updates, $O(n^{3/2})$ worst-case path-sum queries even with $O(n^{3/4})$ temporary edits, and $O(n^2+Tn^{5/4})$ retained space for $T$ edits. This improves the update exponent of the compact real-time BranchInverse profile for the common restricted interface with query budget $O(n^{3/2})$. All $n$ vertex-gate sensitivities to one source--target transfer take $O(n^{7/4})$ time; a full transfer block costs $O_\eps(n^{25/12+\eps})$. A compiled scenario with $k$ candidate edits can thereafter be evaluated in $O(k^2)$ time independent of $n$. The algebraic and scheduling proofs are explicit, and a classical exact finite-field prototype tests the reductions, not the fast multiplication kernel. An unconditional subquadratic tradeoff follows from Strassen's algorithm. These are scoped improvements, not a claim to supersede all dynamic inverse or reachability algorithms.
+\end{abstract}
+
+\section{A collection for branching computations}
+A calculation is often not a single timeline. A user changes one coefficient of a model, forks an earlier state, asks what would happen if a number of links were disabled, and compares the result to a different scenario. An ordinary dynamic data structure supports the current state. A persistent collection supports all historical states. A \emph{counterfactual query} asks about a hypothetical state without creating or retaining that state. We design for all three needs.
+
+Let $n\ge2$ be fixed. The vertices are $1,\ldots,n$ in a fixed topological order. A version $v$ represents a matrix $A_v\in\F^{n\times n}$ with $(A_v)_{ij}=0$ for $i\ge j$. Zero-weight edges may be inserted and nonzero edges removed, but all edits preserve this order. Define the transfer matrix
+\begin{equation}\label{eq:path}
+ P_v=(\Id-A_v)^{-1}=\Id+A_v+\cdots+A_v^{n-1}.
+\end{equation}
+Then $(P_v)_{st}$ is the sum over directed $s$--$t$ paths of the product of their edge weights; the empty path contributes one for $s=t$. This familiar algebraic representation underlies dynamic transitive closure \cite{sankowski,vdbns,gkmp}. We do not claim the representation itself is new.
+
+\paragraph{Why a new structure?} The ProveIt catalog already contains persistent inverse designs (BranchInverse, BranchWood, midpoint inverse forests), SpectralJet for walk series, BranchRank for rank-sensitive matrices, and several range and correlation indexes \cite{design,branchinverse,branchwood,spectral}. These are related but not the same collection. We specialize to acyclic transfer networks to remove the bordered-factor maintenance cost, and provide a scenario and sensitivity interface that can exploit the specialization. A single general inverse-entry oracle is an insufficient abstraction for the batching improvements: we expose the compact interaction state. Durable7's emphasis on immutable handles, structural sharing, and adversarial fork tests motivates the design \cite{durable}.
+
+\begin{definition}[Interface]\label{def:api}
+A manager holds the initial DAG and an arbitrary online tree of versions, each nonroot version having one parent. The following operations are supported.
+\begin{itemize}
+\item $\api{add}(v,i,j,\delta)$, for $i<j$, creates a child $w$ with $A_w=A_v+\delta e_i e_j^T$; $\api{assign}$ changes one coefficient to a given value. $\api{weight}$ reads that coefficient. $\api{fork}$ aliases a version in constant time.
+\item $\api{transfer}(v,s,t;E)$ returns the transfer entry after a temporary list $E$ of additive forward-edge edits. $E$ can be empty. Its edits are not retained. Repeated edits to the same edge are allowed.
+\item $\api{block}(v,R,C;E)$ returns the submatrix on arbitrary supplied row and column lists $R,C$, including repeated endpoints if desired.
+\item $\api{sensitivity}(v,s,t;E,L)$ returns the transfer and all first derivatives with respect to the edges of a supplied candidate list $L$. A second-order query returns all mixed derivatives for the same list. They are evaluated after the temporary modifications in $E$.
+\item $\api{compileScenario}(v,s,t,L)$ creates an immutable, independent small object encoding the transfer under arbitrary additive changes to the candidate list $L$. Its evaluation creates no version and does not inspect the manager or its history.
+\end{itemize}
+All field calculations are exact. The time model charges arithmetic, comparisons of indices, and indexed memory accesses. Space is in field elements and pointer/index words of $O(\log(n+T+2))$ bits, with suitably larger indices for a longer supplied list. For a fixed finite field this is a word-RAM bound. For arbitrary rationals it is an arithmetic-operation bound, not a bit-complexity assertion.
+\end{definition}
+
+The version graph is a tree, not a merge DAG. There is no future look-ahead, and queries need not be known or frequent. A single sequential manager may monotonically publish internal caches, without changing the represented matrices. Lock-free parallel calls, physical durability, and garbage collection of versions are outside the theorem.
+
+\section{The main theorem and cost profiles}\label{sec:main}
+Fix a batch parameter $1\le B\le n$. Let $\MM(n,B)$ be a deterministic operation bound for an $n\times B$ by $B\times n$ product, including the input/output work. For our checkpoint kernel require a resumable implementation with $O(n^2)$ workspace, and inversion of unit triangular matrices of size at most $B$ within $O(\MM(n,B))$ time and $O(n^2)$ workspace. These conditions hold for classical and Strassen kernels and for the catalogued algebraic exponent instantiations, as justified in Section~\ref{sec:kernel}.
+
+\begin{theorem}[ForkFlow, parameterized]\label{thm:general}
+There is a deterministic fully persistent data structure with the interface of Definition~\ref{def:api}. After root initialization, every update takes
+\[
+ O\bigl(\log(n+1)+B+\MM(n,B)/B\bigr)
+ \qquad\text{worst-case time}.
+\]
+Weight lookup costs $O(\log(n+1))$, and fork costs $O(1)$. After $T$ edits the retained and peak update space is
+\begin{equation}\label{eq:space}
+ O\bigl(n^2+T\log(n+1)+\lfloor T/B\rfloor n^2\bigr),
+\end{equation}
+including unfinished checkpoint jobs. For $q=|E|$ temporary additive edits write $b=3B+q+1$; constants in the following bounds do not depend on history size.
+\begin{enumerate}
+\item A single transfer costs $O(b^2)$ worst-case time and $O(b)$ additional scratch space.
+\item For $h$ candidate edges with $d_L$ distinct tails and $d_R$ distinct heads, the transfer and all first sensitivities cost
+\begin{equation}\label{eq:gradbound}
+ O\bigl(b^2+(d_L+d_R)b+h\bigr)
+\end{equation}
+worst-case time and $O(b+h)$ scratch including output, plus $O(n)$ reusable manager workspace initialized once.
+\item A block with $r=|R|$ and $c=|C|$ can be read in $O(b^2+rb^2+rcb+rc)$ time by row solves, or symmetrically by column solves. For a nonempty block with $k=\max(r,c)$, using a square multiplication kernel of exponent $\sigma$ gives the improved bound
+\begin{equation}\label{eq:blockgeneral}
+ \Q(b,k)=
+ \begin{cases}
+ O(b^2 k^{\sigma-2})& k\le b,\\
+ O(k^2 b^{\sigma-2})& k\ge b,
+ \end{cases}
+\end{equation}
+with $O(b^2+k^2)$ query workspace, assuming quadratic-space square multiplication. If $k\ge b$, one can instead use $O(\MM(k,b))$ whenever the corresponding rectangular kernel is available. As usual, a claimed infimum exponent allows arbitrary positive slack.
+\item For $h$ candidate edges, the $h\times h$ Hessian can be computed in $O(\Q(b,k)+b^2+kb+h^2)$ time, where $k=\max(1,d_L,d_R)$ and the block bound can use either applicable kernel. A scenario object for $h$ candidates can be compiled using a single $(h+1)\times(h+1)$ block (with $q=0$), $O(h^2+h\log(h+1)+1)$ additional work and $O(h^2+1)$ retained space. Thereafter evaluation costs $O(h^2+1)$ time and $O(h+1)$ scratch, independent of $n$ and $T$.
+\end{enumerate}
+There is no charge to future updates for any of these queries. Scratch used by a query is additional to \eqref{eq:space}; in particular for $q=O(B)$ and blocks with dimensions $O(n)$ it is $O(n^2)$ excluding potentially larger explicit outputs. Scenario objects retained by the caller are accounted for separately.
+\end{theorem}
+
+\paragraph{Imported complexity input.} We use the claimed rectangular multiplication exponent in the OpenAI~379.6 catalog and its Lean coverage page, also stated explicitly in ProveIt's exact rectangular exponent note \cite{openai,rect,lean}:
+\begin{equation}\label{eq:f}
+ f(\beta)=\omega(1,\beta,1)=
+ \begin{cases}2,&0<\beta\le 1/2,\\
+ 1+\beta+1/(4\beta),&1/2\le\beta\le1.
+ \end{cases}
+\end{equation}
+The upper bounds alone suffice. In particular $\omega(1,1,1)\le9/4$. As requested, we assume the catalogued results; we do not independently establish their correctness or a Lean formalization of the new theorem.
+
+\begin{corollary}[Conditional exponent frontier]\label{cor:exponents}
+For any fixed rational $0<\beta\le1$, set $B=\lceil n^\beta\rceil$, capped at $n$. Under \eqref{eq:f}, for every $\eps>0$ ForkFlow has
+\begin{align*}
+ U_\beta&=O_\eps(n^{f(\beta)-\beta+\eps}) &&\text{worst-case update},\\
+ Q_\beta&=O(n^{2\beta}) &&\text{transfer, including }q=O(B),\\
+ S_\beta&=O(n^2+T n^{2-\beta}) &&\text{space},\\
+ D_\beta&=O(n^{1+\beta}) &&\text{all }n\text{ gate sensitivities, }q=O(B).
+\end{align*}
+For square blocks of side $k=\lceil n^\gamma\rceil$, $0<\gamma\le1$, and $q=O(B)$, the worst-case block cost is $O_\eps(n^{g(\beta,\gamma)+\eps})$, where
+\begin{equation}\label{eq:blockexp}
+ g(\beta,\gamma)=
+ \begin{cases}
+ 2\beta+\gamma/4,&\gamma\le\beta,\\
+ \gamma+\beta+\gamma^2/(4\beta),&\beta\le\gamma\le2\beta,\\
+ 2\gamma,&\gamma\ge2\beta.
+ \end{cases}
+\end{equation}
+The formulas agree at the boundaries. In the last regime the bound is output-size optimal up to exponent slack for an explicit block.
+\end{corollary}
+\begin{proof}
+Use \eqref{eq:f} in Theorem~\ref{thm:general}, and note that $B$ and $\log n$ are dominated by $\MM(n,B)/B$ in these regimes. The $n$ candidate gate edges have at most $n$ distinct tails and heads, so \eqref{eq:gradbound} is $O(B^2+nB+n)=O(nB)$. If $k\le B$ use blocked square multiplication with $\sigma=9/4+\eps$; if $k\ge B$ use the rectangular product with outer size $k$ and inner exponent $\beta/\gamma$. Padding by constant factors, including the $3B$ in $b$, does not change exponents. This proves \eqref{eq:blockexp}; any required rational sizes can be padded to the fixed-shape recursive kernels of Section~\ref{sec:kernel}.
+\end{proof}
+
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$\beta$ & Update & Single transfer & Extra space/edit$^*$ & $n$ gates & Full block\\
+\midrule
+$1/2$ & $1.500$ & $1.000$ & $1.500$ & $1.500$ & $2.000$\\
+$2/3$ & $1.375$ & $1.333$ & $1.333$ & $1.667$ & $2.042$\\
+$3/4$ & $4/3$ & $3/2$ & $5/4$ & $7/4$ & $25/12$\\
+$4/5$ & $1.3125$ & $1.600$ & $1.200$ & $1.800$ & $2.1125$\\
+$9/10$ & $1.2778$ & $1.800$ & $1.100$ & $1.900$ & $2.1778$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent{\small Entries are exponents, displayed numerically for orientation where not exact; fast arithmetic bounds include positive slack. $^*$Cumulative extra space divided by $T$, not per-call peak allocation. Root $O(n^2)$ storage is additional.}
+
+We emphasize $\beta=3/4$. At this point, the single-entry query budget is $O(n^{3/2})$, and the update exponent $4/3$ is smaller than the minimum update exponent $(1+\sqrt3)/2\simeq1.366025$ in the compact real-time BranchInverse upper-bound family \cite{branchinverse}. At that same batch size the generic family has an $O(B^2)$ per-edit bordered-factor term, which alone gives an exponent $3/2$. The restriction to fixed-order DAGs is essential to eliminating it. By contrast, BranchWood reports a smaller \emph{amortized} update bound and a smaller scalar query exponent for a different, general-matrix interface \cite{branchwood}; we do not claim to dominate it. Section~\ref{sec:compare} discusses the exact scope of the comparison.
+
+\begin{corollary}[Unconditional subquadratic profile]\label{cor:uncond}
+Let $\sigma_0=\log_2 7$. With Strassen multiplication alone, one obtains worst-case update and transfer time $O_\eps(n^{4/(5-\sigma_0)+\eps})$, about $O_\eps(n^{1.824281+\eps})$, and $O(n^2+Tn^{2-2/(5-\sigma_0)+\eps})$ space, using rational $\beta$ arbitrarily close to $2/(5-\sigma_0)$. Temporary lists of length $O(B)$ remain within the same transfer bound. If only the imported square exponent $9/4$ is used, blocking yields the balanced exponents $16/11$ for update and transfer and $14/11$ for extra space per edit (positive slack for fast arithmetic).
+\end{corollary}
+\begin{proof}
+Tiling the two outer dimensions by blocks of size $B$ gives $\MM(n,B)=O(n^2 B^{\sigma-2})$. The two exponents to balance are $2-(3-\sigma)\beta$ and $2\beta$, so take $\beta=2/(5-\sigma)$ up to rational approximation. For $\sigma=9/4$ the value is $8/11$. No claimed rectangular improvement is needed for this argument.
+\end{proof}
+
+\section{The triangular edit interaction identity}\label{sec:triangle}
+Consider any ready checkpoint $A$ with $P=(\Id-A)^{-1}$. Let $E=((a_i,c_i,\delta_i))_{i=1}^m$ be a list of additive changes to forward edges, representing the committed edits after that checkpoint together with the optional temporary edits. Sort the list by nondecreasing tail $a_i$ (arbitrary order for ties). As these are additive changes, reordering preserves the final adjacency matrix. Define $U=(e_{a_1},\ldots,e_{a_m})$, $V=(e_{c_1},\ldots,e_{c_m})$, and $D=\operatorname{diag}(\delta_1,\ldots,\delta_m)$, where each $a_i<c_i$. The new matrix is $A'=A+UDV^T$.
+
+\begin{lemma}[Triangularity and transfer identity]\label{lem:triangle}
+Set
+\begin{equation}\label{eq:small}
+ H=V^TP,\qquad G=PUD,\qquad K=\Id_m-V^TPUD.
+\end{equation}
+Then $K$ is unit upper triangular, and the transfer matrix $P'$ of $A'$ satisfies
+\begin{equation}\label{eq:wood}
+ P'=P+GK^{-1}H.
+\end{equation}
+This holds over every field, with repeated edges, zero changes, and arbitrary cancellations, including characteristic two.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:path}, $P$ is upper triangular with diagonal one. If $i\ge j$, then $c_i>a_i\ge a_j$, whence $(V^TPUD)_{ij}=P_{c_i,a_j}\delta_j=0$. Thus the correction to $\Id_m$ is strictly upper triangular, proving the first assertion. Both $\Id-A$ and $\Id-A'$ are invertible because their adjacency matrices are strictly upper triangular. Direct multiplication yields
+\[
+ (\Id-A')P=\Id-UDH,\qquad (\Id-A')G=UDK.
+\]
+Consequently $(\Id-A')(P+GK^{-1}H)=\Id$. This proves \eqref{eq:wood}. No division by a weight or a nontrivial pivot has occurred. The empty list is interpreted as zero correction.
+\end{proof}
+
+There is a combinatorial interpretation. An entry of $G$ follows an old path to the tail of an edited edge, then traverses that edit with weight $\delta_i$. The interaction from edit $i$ to edit $j$ follows an old path from the head of $i$ to the tail of $j$ before taking the next edit. Every such next edit has a strictly larger tail. Expanding $(\Id-T)^{-1}=\sum_{k=0}^{m-1}T^k$, with $T=V^TPUD$, sums over increasing edit sequences. This also explains why repeated edits on a single edge cannot be traversed twice in one expanded path.
+
+\begin{lemma}[Two one-sided solves]\label{lem:onesolve}
+For given $s,t$, set $x=G_{s,:}K^{-1}$ and $y=K^{-1}H_{:,t}$. They can be computed from the checkpoint and sorted list in $O((m+1)^2)$ time and $O(m+1)$ scratch, without materializing $K,G,H$. They satisfy, for every $u,v$,
+\begin{align}
+ x_j&=\delta_j\Big(P_{s,a_j}+\sum_{i<j}x_iP_{c_i,a_j}\Big),\label{eq:x}\\
+ y_i&=P_{c_i,t}+\sum_{j>i}P_{c_i,a_j}\delta_j y_j,\label{eq:y}\\
+ P'_{sv}&=P_{sv}+\sum_i x_iP_{c_i,v},\label{eq:row}\\
+ P'_{ut}&=P_{ut}+\sum_i P_{u,a_i}\delta_i y_i.\label{eq:col}
+\end{align}
+Thus any additional entry in the same row or column costs only $O(m+1)$ after the corresponding solve.
+\end{lemma}
+\begin{proof}
+The equation $xK=G_{s,:}$ is a forward substitution, giving \eqref{eq:x}; $Ky=H_{:,t}$ is a backward substitution, giving \eqref{eq:y}. All coefficients are obtained by constant-time checkpoint lookups and multiplication. Each solve has at most $m(m-1)/2$ correction terms. The last two identities are the corresponding row and column of \eqref{eq:wood}.
+\end{proof}
+
+\paragraph{Key distinction from a generic inverse.} In a generic nonsingular matrix the small matrix in the Woodbury identity need not be triangular in any known order. A real-time index such as BranchInverse constructs and preserves normalized bordered factors during updates. Here every prefix and every virtual edit list is legal, and unit triangularity is supplied for free by the graph order, even when historical order and topological order differ. The entire interaction system can be reconstructed just for the particular query. Hence a persistent version record needs only the single edit, not its factor rows or columns. This is what permits the faster worst-case update frontier at large batch sizes.
+
+\section{A replay-safe fully persistent scheduler}\label{sec:schedule}
+We use the midpoint scheduling principle of BranchInverse \cite{branchinverse}; the following proof is included to make the data structure independent of a black-box inverse implementation. Root and checkpoint matrices are dense immutable transfer matrices, not dense copies of each adjacency matrix. A \emph{mark} on a version is ready (published) or pending (a paused construction). Once marked, a vertex remains marked; once ready, it remains ready. Each pending checkpoint has exactly $B$ scheduled work quanta, with publication delayed until its $B$th quantum even if its computation finishes earlier.
+
+\begin{center}\small
+\fbox{\begin{minipage}{0.92\linewidth}
+\textbf{On insertion of a child $w$ of version $v$:}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item Find the deepest marked ancestor $a$ of $v$ (including $v$). Append the new edit record with parent $v$.
+\item If $a$ is pending, execute its next work quantum; publish it if this is its $B$th quantum.
+\item If $a$ is ready and $\dist(a,w)=2B$, mark the midpoint $z$ on this path, $B$ edges below $a$, as pending. Capture the $B$ immutable edits from $a$ to $z$ and the ready transfer matrix at $a$. Start the construction for $z$ without executing its first quantum.
+\end{enumerate}
+No other checkpoint job is advanced. No query advances any job.\end{minipage}}
+\end{center}
+
+\begin{lemma}[Distance and charge bounds]\label{lem:schedule}
+For every tree grown by this procedure:
+\begin{enumerate}
+\item If the deepest mark of $x$ is ready, its distance from $x$ is less than $2B$.
+\item If the deepest mark $z$ of $x$ is pending and has executed $c<B$ quanta, then $\dist(z,x)\le B+c<2B$. There is a ready ancestor of $z$ at distance $B$.
+\item Every version has a ready ancestor at distance less than $3B$. Both deepest ancestors can be found by parent walks of length at most $3B$.
+\item After $T$ insertions at most $\lfloor T/B\rfloor$ nonroot marks have been created, including unfinished ones. Each insertion advances at most one job and starts at most one job.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Induct on insertions, starting with the root ready. When a child has a ready deepest mark $a$, its distance from $a$ is at most $2B$ by the parent's bound. If it reaches $2B$, the new midpoint has distance $B$ from the child. Any older vertex for which the new midpoint becomes the deepest mark formerly had deepest mark $a$ and was within $2B-1$ edges of $a$, so is within $B-1$ of the midpoint. The midpoint is pending with zero quanta, and $a$ is its ready ancestor at distance $B$. Other vertices' deepest marks are unchanged.
+
+If instead the new child has pending deepest mark $z$ with $c$ previous quanta, its distance is at most $B+c+1$. Step 2 advances the job. If it is still pending, the invariant now holds with $c+1$; if it becomes ready, old descendants were within $2B-1$ and only the new child could be at distance $2B$. Step 3 in that case creates a new midpoint exactly as in the first case. A mark above another deepest mark never changes its descendant's deepest mark. This establishes the first two bounds, and the ready-ancestor distance follows by adding the two segments.
+
+For the charge count, assign each created midpoint $z$ the $B$ vertices strictly below it on its triggering path to $w$. The depths of these vertices range from $\depth(a)+B+1$ to $\depth(a)+2B$. Suppose a charge vertex was already charged by an older midpoint $z'$. Then $z'$ is an ancestor of that vertex and hence of $w$. All older marks on the triggering path lie at or above $a$, which was its deepest mark before creation. Thus every vertex charged by $z'$ has depth at most $\depth(a)+B$, a contradiction. The charge sets are disjoint and contain only nonroot vertices. The final assertion follows directly from the scheduler.
+\end{proof}
+
+\paragraph{Why not just rebuild every $B$ steps?} If one eagerly rebuilt at the last leaf of a path of length $B$, repeated forks of the parent of that leaf could force the same dense work on every fork. Charging to the shared $B-1$ ancestors would be invalid. Midpoint marking moves the shared materialization to an ancestor of the triggering leaf; future descendants share it. Cold branches may leave jobs unfinished indefinitely, which is why counting every mark, not just finished ones, is necessary for \eqref{eq:space}.
+
+\subsection{Checkpoint computation and record layout}
+The job for a midpoint $z$ computes $P_z$ from the captured ready matrix $P_a$ and its $B$ edits. It sorts those edits, forms $G,K,H$ as in \eqref{eq:small}, inverts the unit triangular $K$, multiplies $G K^{-1}$ and then $G K^{-1} H$, and adds $P_a$. Padding the first product's second factor to $B\times n$ permits two invocations of the same $n\times B$ by $B\times n$ kernel. Forming the matrices costs $O(nB+B^2)$ and writing the output costs $O(n^2)$, both dominated by $\MM(n,B)$. The total job cost is $O(\MM(n,B))$, including sorting and triangular inversion. A resumable implementation divides this work into $B$ quanta of cost $O(1+\MM(n,B)/B)$. Allocate and initialize large buffers as part of the charged job, not all at its creation. The paused state uses $O(n^2)$ words/field elements. The root is initialized by unit triangular inversion of $\Id-A_0$ in $O(n^\sigma)$ time for a square kernel of exponent $\sigma$ (or $O(n^3)$ classically).
+
+Each version record stores parent, depth, one additive edit, a pointer to the persistent edge-weight map, and optional mark metadata. To support assignment rather than just addition, store the edge weights in a path-copied binary tree on the fixed universe of $n^2$ ordered pairs. The root tree can be constructed bottom-up in $O(n^2)$ time and space. A lookup and update use $O(\log(n+1))$ time and the update allocates $O(\log(n+1))$ nodes. The delta for an assignment is its new value minus its value in the parent. The edge-weight tree is not needed for transfer queries with purely additive input; one may omit it in an additive-only API. Nodes and handles can be allocated individually, so array resizing is not part of the worst-case bound.
+
+By Lemma~\ref{lem:schedule}, inserting a child uses $O(B)$ ancestor traversal and capture work, $O(\log(n+1))$ for the edge map, and one job quantum. There are at most $\lfloor T/B\rfloor$ nonroot checkpoint jobs, each retaining at most $O(n^2)$ storage for its matrices, scratch, and eventual output. There are $T$ immutable records and path-copied weight-map paths. This proves the update and space assertions of Theorem~\ref{thm:general}. In the additive-only case the $T\log(n+1)$ term becomes $T$, though the dense checkpoints dominate it for our choices of $B$.
+
+\subsection{Queries and legal rebasing}
+To prepare a query at version $v$, find its deepest ready mark $a$ and gather the committed edits on the path from $a$ to $v$, which has fewer than $3B$ edges. Append the temporary list $E$ and sort by tail. By Lemma~\ref{lem:triangle} the represented adjacency is exactly $A_v$ plus $E$, regardless of when $a$ became ready. We have not relied on any factor descriptor tied to an older checkpoint: the entire edit interaction is reconstructed from the new ready matrix. This is why rebasing is particularly simple in this setting. Sorting $m<3B+q$ edits costs $O(m\log(m+1))$, dominated by $O(b^2)$. A scalar transfer follows from \eqref{eq:x} and \eqref{eq:row}, proving the first query bound. At no point must a query materialize a new version, allocate a new dense checkpoint, or execute a pending job.
+
+\section{Bulk reads, sensitivities, and scenario compilation}\label{sec:bulk}
+\subsection{Selected blocks}
+Let $m$ be the actual size of the prepared list. Extract the base submatrix $P[R,C]$ and the factors $G_R=P[R,(a_i)]D$, $H_C=P[(c_i),C]$. Formula \eqref{eq:wood} restricted to the requested endpoints is
+\begin{equation}\label{eq:block}
+ P'[R,C]=P[R,C]+G_RK^{-1}H_C.
+\end{equation}
+Rows (or columns) can be computed by independent one-sided solves, reusing each solve for all entries on that row. For large blocks we can do better than repeating even these solves.
+
+\begin{lemma}[Block triangular read]\label{lem:block}
+Suppose square matrices of side $k$ can be multiplied in $O(k^\sigma)$ time with $O(k^2)$ workspace, where $\sigma>2$. A square block of side $k$ in \eqref{eq:block}, padded to $b$ edit slots if necessary, can be computed within \eqref{eq:blockgeneral}. For $k\ge b$, if a rectangular kernel $\MM(k,b)$ with quadratic workspace is available, the cost can be reduced to $O(\MM(k,b))$, provided inversion of a unit triangular matrix of order $b$ fits that bound.
+\end{lemma}
+\begin{proof}
+Pad a nonsquare query to a square one of side $k$ by repeating endpoints (or zero padded factor rows and columns). The preprocessing costs $O(b^2+bk+k^2)$, already within each stated bound. If $k\le b$, divide the $b\times b$ triangular system $KY=H_C$ into blocks of side $k$ (zero-pad edit slots with an identity diagonal). Back substitution needs $O((b/k+1)^2)$ matrix products on $k\times k$ blocks and $O(b/k+1)$ diagonal unit triangular solves. A diagonal solve costs $O(k^\sigma)$ by recursive triangular inversion and multiplication. The final product $G_RY$ costs $O((b/k+1)k^\sigma)$, dominated by the solve. This gives $O(b^2 k^{\sigma-2})$. If $k\ge b$, invert $K$ in $O(b^\sigma)$ time, solve for the $k$ right-hand sides in blocks of width $b$, then compute the final product by $b\times b$ tiling, in $O(k^2 b^{\sigma-2})$ time. Alternatively pad $K^{-1}$ to a $k\times b$ matrix and multiply by $H_C$, then multiply $G_R$ by the resulting $b\times k$ matrix, both via the rectangular kernel. In each case the stored factors, triangular matrix, result, and scratch fit $O(b^2+k^2)$ space. Constant-size and empty-list cases use direct lookup; the theorem uses $b\ge1$.
+\end{proof}
+
+A full materialization under the $\beta=3/4$ profile costs $O_\eps(n^{25/12+\eps})$, as opposed to $O(n^{7/2})$ independent scalar calls, or $O(n^{11/4})$ by independent row solves followed by their output ($O(n B^2+n^2 B)$). More importantly, one need not materialize anything outside the arbitrary requested endpoints. The explicit block baseline of a dense ready snapshot is $O(k^2)$, which can be faster but is obtained by paying for dense matrices on updates. The $\beta=1/2$ profile gives full materialization in $O_\eps(n^{2+\eps})$.
+
+\subsection{Sensitivity at a scenario}
+Let $P'$ denote the transfer matrix after the temporary edits (or of the unmodified version if the list is empty). For any forward edge $(a,c)$,
+\begin{equation}\label{eq:deriv}
+ \frac{\partial P'_{st}}{\partial A'_{ac}}=P'_{sa}P'_{ct}.
+\end{equation}
+One can see this by differentiating the inverse identity formally over the polynomial ring, or by splitting paths at the occurrence of the edge. No path traverses an edge twice. In particular the finite difference for any additive change $\delta$ to one edge is exactly $\delta P'_{sa}P'_{ct}$; this is not just a first-order approximation. For $h$ edges, compute $x$ and $y$ once via Lemma~\ref{lem:onesolve}; compute the needed $d_L$ entries of row $s$ and $d_R$ entries of column $t$ by \eqref{eq:row}--\eqref{eq:col}; output the products in \eqref{eq:deriv}. This costs \eqref{eq:gradbound}. To deduplicate endpoints without a sorting overhead, use two initialized direct-address arrays of length $n$ and lists of touched positions, clearing only those positions after each sequential query. With all $n(n-1)/2$ candidates the output is quadratic and the time is $O(n^2)$ for $q=O(B)$; for only $n$ candidates it is $O(nB)$.
+
+\begin{proposition}[Exact Hessian]\label{prop:hessian}
+For two candidates $e=(a,c)$ and $f=(d,g)$, the mixed derivative is
+\begin{equation}\label{eq:hess}
+ \frac{\partial^2 P'_{st}}{\partial A'_{ac}\,\partial A'_{dg}}
+ = P'_{sa}P'_{cd}P'_{gt}+P'_{sd}P'_{ga}P'_{ct}.
+\end{equation}
+The second derivative with respect to the same edge is zero. For arbitrary candidate lists, the entire Hessian follows by reading one transfer block between all distinct heads and all distinct tails, and using the one-sided solves for the exterior factors. Its cost is the one in Theorem~\ref{thm:general}.
+\end{proposition}
+\begin{proof}
+Apply the product rule and \eqref{eq:deriv}; alternatively split paths at their two ordered edges. Both terms cannot correspond to realizable edge orders in a DAG, because the forward-edge and path-order inequalities would be contradictory. If $e=f$, the middle transfer is $P'_{ca}=0$. Given the indicated row, column, and block, each requested Hessian entry costs a constant number of field operations. Its $h^2$ output entries are explicitly charged. This reasoning is valid over every characteristic, and the finite mixed difference for two unit additive changes agrees with \eqref{eq:hess}, including a repeated edge.
+\end{proof}
+
+For $h=n$ gate edges and $B=n^{3/4}$, $O_\eps(n^{25/12+\eps})$ time suffices for the entire Hessian. Unlike all-single-failure sensitivity, the Hessian measures the interaction of two failures; it need not be zero when the individual changes are independent coordinates. A full multi-edge scenario is evaluated exactly by \eqref{eq:wood}, rather than by truncating this Hessian.
+
+\subsection{The scenario capsule: removing $n$ from repeated what-if evaluation}
+Fix a version $v$, a source and target $s,t$, and a candidate list $L=((a_i,c_i))_{i=1}^h$, sorted by tail. There may be repetitions, whose original order is recorded by a permutation. Use one block query with row list $(s,c_1,\ldots,c_h)$ and column list $(t,a_1,\ldots,a_h)$ to obtain
+\begin{equation}\label{eq:capsule}
+ p=(P_v)_{st},\quad u_j=(P_v)_{s,a_j},\quad
+ w_i=(P_v)_{c_i,t},\quad Z_{ij}=(P_v)_{c_i,a_j}.
+\end{equation}
+The matrix $Z$ is strictly upper triangular; all coefficients are retained in a small immutable object. For each new delta vector $d\in\F^h$ compute
+\begin{equation}\label{eq:scenario}
+ z_j=d_j\Big(u_j+\sum_{i<j}z_iZ_{ij}\Big),\qquad
+ \operatorname{value}(d)=p+\sum_i z_iw_i.
+\end{equation}
+This is precisely Lemma~\ref{lem:onesolve} applied with $P_v$ as the base, not the earlier checkpoint. It costs $O(h^2+1)$ time and $O(h+1)$ scratch, with no further manager access. For fixed candidate edges and $h\le B$, conditional compilation costs $O_\eps(B^2(h+1)^{1/4+\eps})$ time plus its $O(h^2+1)$ retained storage, then each scenario costs only $O(h^2+1)$. This separation is important in optimization and interactive scenario analysis: after choosing the variables, an arbitrary number of candidate parameter vectors can be evaluated independently of the global network size or version history. The capsule binds the version at compilation; later changes to a version's ready checkpoint do not affect it. One can save the base candidate weights too if an assignment-valued interface is desired, using $h$ point-map lookups.
+
+All the query and capsule bounds in Theorem~\ref{thm:general} have now been proved.
+
+\section{Applications and useful restrictions}\label{sec:apps}
+\subsection{Vertex-weight changes and failure masks}
+Replace each vertex $i$ by an input port $i^-$ and output port $i^+$, ordered $i^-<i^+<(i+1)^-$. Add an internal gate edge $i^-\to i^+$ of weight $g_i$. Each original edge $i\to j$ becomes $i^+\to j^-$ with its original weight. This doubles the number of vertices, with no change to the exponent bounds. The transfer from $s^-$ to $t^+$ counts each visited vertex's gate weight, including endpoints. A vertex deletion is the single gate assignment $g_i=0$. A vertex can be restored by assigning its former weight, without changing the incident edges. The same technique implements activation masks, unary evidence in a weighted model, and scalar attenuation.
+
+For a query that excludes a supplied set $S$ of $q$ vertices, obtain the current gate weights and append the corresponding additive changes to zero. A gate whose weight is already zero requires no change. Deduplicate the set or treat it as supplied without repetitions. The extra point-map work is $O(q\log(n+1))$ plus any input deduplication. This is dominated by the scalar query bound at the displayed polynomial batch sizes when $q=O(B)$ (indeed $q\log n=O(B^2)$). If gate weights are fixed at one in every committed version, no lookup is needed. The result is the exact transfer avoiding $S$, even when $S$ includes an endpoint. The gain is that an arbitrary $O(B)$-size mask needs only one ordinary-budget query, not a chain of committed updates or a copy of the graph.
+
+With a fixed source and target, a sensitivity query on the $n$ gate edges gives the exact change for each individual gate failure; the Hessian gives pair interactions, and a scenario capsule handles arbitrary combinations on selected gates. For a nonzero gate weight $g_i$, the total weight of paths using it is $g_i$ times the derivative in \eqref{eq:deriv}. In all cases this product remains valid even if $g_i=0$. No assumption of probabilistic independence is needed.
+
+\subsection{Fully persistent products of transfer matrices}
+Let $M_1,\ldots,M_\ell$ be arbitrary $d\times d$ matrices, including singular ones. Construct a layered DAG with $\ell+1$ layers of $d$ vertices each, with edges from layer $j-1$ to layer $j$ of weights $(M_j)_{ab}$. The number of vertices is $n=(\ell+1)d$. Each point assignment in a matrix is one forward-edge assignment. For $0\le p<q\le\ell$, the transfer block from layer $p$ to layer $q$ is exactly
+\[
+ M_{p+1}M_{p+2}\cdots M_q.
+\]
+For $p=q$ it is the identity. This equality follows by expanding the product over the intermediate layer indices. A historical arbitrary interval entry or a selected block is therefore a native transfer query; no inverses of the factors are required. Temporary edits to any factors or to intermediate-state gates are supported in the same query. This applies to transfer operators, weighted automata on a fixed sequence of transitions, and linear time-varying systems.
+
+For comparison, an eager persistent product segment tree stores a dense product at each internal node. A rank-one leaf edit can be propagated as a rank-one correction at each ancestor, using a dense matrix-vector product and outer product at each node. Its update cost is $O(d^2\log(\ell+1))$ worst-case, and its extra path-copied space per edit is $O(d^2\log(\ell+1))$. An arbitrary interval entry can be computed by propagating a row vector through its $O(\log(\ell+1))$ canonical products, in $O(d^2\log(\ell+1))$ time (with faster special aligned queries). In the high-dimensional, relatively short-chain regime $\ell=O(d^\lambda)$ for a fixed $0<\lambda<1/3$, ForkFlow with $\beta=3/4$ gives
+\begin{align*}
+ \text{update} &\quad O_\eps(d^{(4/3)(1+\lambda)+\eps}),\\
+ \text{arbitrary interval entry} &\quad O(d^{(3/2)(1+\lambda)}),\\
+ \text{extra space per edit (cumulative)} &\quad O(d^{(5/4)(1+\lambda)}).
+\end{align*}
+All three exponents are below two, so these worst-case upper bounds improve the displayed eager-tree bounds in this regime. For example $\lambda=1/4$ gives $5/3$, $15/8$, and $25/16$, respectively. ForkFlow's $O((\ell d)^2)$ root index is larger than the eager tree's $O(\ell d^2)$ root storage. An aligned interval or a whole product entry is faster in the eager tree, and the advantage does not hold for arbitrarily long chains. This is a tradeoff, not uniform domination.
+
+\subsection{Linear dataflow, weighted inference, and scenario analysis}
+A finite acyclic linear dataflow program with a scalar at each node and a weighted incoming sum is a transfer network. A local coefficient assignment or gate change is an edge update; the influence of input $s$ on output $t$ is a transfer entry. First and second sensitivities give coefficient-level perturbation effects. For a wide finite-state hidden-state chain, unnormalized forward weights and evidence-masked transition products are exactly matrix-chain queries; conditional ratios can be computed where denominators are nonzero. Other concrete uses include sensitivity of a weighted dependency graph, versioned path-count summaries, and evaluation of restricted acyclic algebraic branching programs. The structure does not implement nonlinear gates, arbitrary directed cycles, or general network reliability probabilities (different paths can overlap and their events are not disjoint).
+
+\section{The arithmetic kernel and its implementation requirements}\label{sec:kernel}
+We spell out why exponent-based multiplication can be used in a real-time checkpoint rather than simply quoting an arithmetic circuit size and ignoring memory.
+
+\begin{lemma}[Quadratic-space, resumable fixed-shape kernels]\label{lem:kernel}
+Suppose for a fixed field and positive rational shape exponents the formal bilinear matrix product has arithmetic exponent at most $\tau$. For every fixed $\eps>0$ the corresponding shape admits a deterministic, resumable algorithm of cost $O(n^{\tau+\eps})$ with storage of order the sum of the input and output dimensions (numbers of entries). In particular the balanced rectangular products used here have $O(n^2)$ workspace. Square unit triangular inversion at order $k$ costs $O(k^{\omega+\eps})$ and $O(k^2)$ space when the square exponent is at most $\omega$.
+\end{lemma}
+\begin{proof}
+For rational shapes choose integer dimensions at a sufficiently large fixed perfect-power scale. The arithmetic exponent bounds the rank of a fixed-size bilinear algorithm up to constant factors: one may bilinearize a division-free circuit for the formal product by keeping the bihomogeneous components of bidegree $(0,0),(1,0),(0,1),(1,1)$; every multiplication contributes at most two products of a linear form in each input to the mixed component. The mixed output is then a linear combination of these products. This standard argument also works in small characteristic because identities are formal, not merely equalities on the field's points. Select the base size so that the rank and fixed linear-combination work yield the desired exponent with slack. Recursively apply the fixed bilinear algorithm to matching subblocks of the two inputs, padding to a power of the fixed base size. Each rank term forms its two linear combinations, recurses on a single product, and accumulates the term into output blocks before moving to the next term. The recursion stack therefore keeps only a geometrically shrinking sequence of pairs of input-block arrays and output arrays (plus fixed control data). Its total space is bounded by a constant times the root's input/output size. The time recurrence is the rank term count times recursive work plus constant multiples of the total input/output size at each recursion node; the latter is also within exponent slack. Rational shapes can be padded by constant factors at the root. This is an explicit sequential arithmetic program with a resumable control stack; pausing after an arbitrary number of charged elementary operations preserves the stated storage bound. The fixed base-size constants can be enormous; they are not a performance guarantee.
+
+For unit triangular inversion split the matrix into two diagonal blocks. The identity
+\[
+ \begin{pmatrix}L&C\\0&R\end{pmatrix}^{-1}
+ =\begin{pmatrix}L^{-1}&-L^{-1}CR^{-1}\\0&R^{-1}\end{pmatrix}
+\]
+recursively uses two inversions of half the order and two square products of half the order. Time is $O(k^{\omega+\eps})$ by geometric summation and depth-first scratch is $O(k^2)$. For $B\le n$, a square product of order $B$ can be padded to the $n\times B$ by $B\times n$ shape; for the stated exponents its required inversion time is within the rectangular job bound after choosing the exponent slack consistently. This proves the required kernel properties.
+\end{proof}
+
+The imported square and rectangular exponent assertions are used only for the complexity instantiations. The identity, the scheduler, the exact counterfactual semantics, and the query algorithms are independent of these claims. The appendix artifacts use elementary field arithmetic and a classical resumable checkpoint kernel, which meets the parameterized theorem's correctness requirements but has no fast rectangular exponent in actual execution.
+
+\section{Comparison, evidence, and limits}\label{sec:compare}
+\subsection{What improves asymptotically?}
+The following comparisons hold in the specified arithmetic and persistence model. They are comparisons of explicit algorithmic bounds, not lower bounds for all conceivable structures.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xccc@{}}
+\toprule
+Representation & Update & Transfer & Extra space/edit$^*$\\
+\midrule
+Persistent weights + dense DAG DP & $\log n$ & $n^2$ & $\log n$\\
+Explicit transfer matrix per version & $n^2$ & $1$ & $n^2$\\
+BranchInverse compact real-time (balanced) & $n^{1.3661+\eps}$ & $n^{1.3661}$ & $n^{1.3170}$\\
+BranchWood, amortized update & $n^{1.31+\eps}$ & $n^{1.3096}$ & $n^{37/31}$\\
+ForkFlow, $B=n^{3/4}$ (worst-case) & $n^{4/3+\eps}$ & $n^{3/2}$ & $n^{5/4}$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\noindent{\small Entries omit big-$O$ and round numerical exponents upward; fast bounds use the relevant imported multiplication assumptions. $^*$Cumulative extra space divided by the update count. Root index space and query workspace are excluded here. The first row's bound is for dense graphs, not for sparse DAGs.}
+
+The persistent-weight baseline can scan a dense adjacency array in $O(n^2)$ time after materializing it by a traversal of its persistent tree. One-source DP then costs $O(n^2)$. For the explicit transfer baseline a single additive edit changes the matrix by the outer product $\delta P_{:,a}P_{c,:}$, and a worst-case edit affects quadratically many entries. It gives the best scalar query time in the table, but pays quadratic update time and storage. ForkFlow improves its update and storage exponents while giving subquadratic scalar queries, without claiming better scalar lookup than the explicit dense table.
+
+For the compact BranchInverse family the stated update bound is $O(B^2+\MM(n,B)/B)$ and the entry bound is $O(B^2)$ \cite{branchinverse}. Under \eqref{eq:f} minimizing the update exponent over $0<\beta\le1$ gives the crossing at $\beta=(1+\sqrt3)/4$ and update exponent $(1+\sqrt3)/2$. At the query budget $O(n^{3/2})$ that family can select its balanced profile, but its advertised compact real-time update bound is still larger than ForkFlow's $4/3+\eps$. This is an exponent improvement for the restricted DAG interface and for the respective proven upper bounds, not a lower bound on BranchInverse's actual cost on DAGs. Indeed, the specialization is a natural way to improve it. The same comparison improves the cumulative extra-space exponent from approximately $1.317$ to $1.25$, at the more permissive query budget. BranchWood's bound is amortized rather than worst-case; it and other dynamic inverse algorithms can be attractive when that distinction is unimportant. Ordinary dynamic matrix inverse already has sophisticated, often faster ephemeral tradeoffs \cite{vdbns,gkmp}. Batched submatrix queries in particular are known for ephemeral inverse indexes \cite{gkmp}. No publication-priority claim is made for low-rank identities, derivatives, or batching alone.
+
+The new composition offers operations that can substantially outperform straightforward scalar-oracle implementations. For $\beta=3/4$ and $q=O(B)$:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+Operation & Direct scalar use of ForkFlow & Batched method\\
+\midrule
+All $n$ gate sensitivities & $O(n^{5/2})$ & $O(n^{7/4})$\\
+Full transfer matrix & $O(n^{7/2})$ & $O_\eps(n^{25/12+\eps})$\\
+All pairwise gate interactions & $O(n^{7/2})$ & $O_\eps(n^{25/12+\eps})$\\
+One scenario after capsule compilation & $O(n^{3/2})$ & $O(h^2+1)$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+These direct bounds use the same versioned representation and query budget, not an artificially slow graph algorithm. The scenario row compares ordinary repeated scalar counterfactual calls for a fixed $h=O(B)$ candidate set, against a separately charged capsule compilation. A generic inverse index may be extended with other bulk-read routines; the table is not a lower bound against such extensions. For an independent comparison, at $B=n^{3/4}$ the $n$-gate gradient also beats the $O(n^2)$ forward/backward dense-DAG DP baseline without maintaining a dense transfer table at every version. The improvement in the weighted matrix-chain regime in Section~\ref{sec:apps} compares against a concrete eager, rank-one-propagating persistent structure.
+
+\subsection{Reference evidence}
+The accompanying Python implementation uses arithmetic modulo a supplied prime. It implements a path-copied weight map, midpoint scheduling, a resumable classical triangular rebuild, scalar and block queries, gradient/Hessian queries, and scenario capsules. Its tests compare against a separately implemented dense DAG dynamic program and, for derivatives, exact finite differences. Tests include small characteristics, repeated and cancelling edits, zero weights, arbitrary historical forks, old ready and pending checkpoint reuse, vertex gate masks, and matrix-chain products. The implementation's block routine uses repeated one-sided solves rather than fast multiplication; its checkpoint routine uses elementary loops. The observed test output is archived in \api{verification.txt}. The rational exponent checks in \api{exponents.py} verify the algebraic exponent formulas, not the truth of the imported theorem. These are executable consistency tests, not a formal proof or empirical evidence that the asymptotic kernels will be practical at any particular input size.
+
+\subsection{Limitations and next steps}
+\begin{itemize}
+\item The fixed order is fundamental. Inserting a backward edge, changing the topological order, or permitting cycles can destroy unit triangularity of the interaction matrix. Such updates are outside the API.
+\item Dense root preprocessing costs $O_\eps(n^{9/4+\eps})$ under the imported square exponent and $O(n^2)$ storage. A sparse DAG with $m\ll n^2$ may be better served by a sparse adjacency structure and $O(n+m)$ dynamic programming per query. This work does not improve all graph sparsity regimes.
+\item Exact arithmetic in a field is not exact real floating-point arithmetic. Integer path counts can be exponentially large in bit length relative to a word. Modular equality to zero is not a deterministic reachability test, and signed weights can cancel. We do not claim a deterministic Boolean reachability breakthrough or bit-complexity bounds for unbounded rational weights.
+\item The fixed-size fast arithmetic algorithms give asymptotic bounds with arbitrary positive slack. They are not implemented in the prototype. A practical library should choose a classical, blocked, or available fast kernel based on measured workloads. Engineering would also require safe arena reclamation, synchronization, explicit field APIs, and version-bound cursors if desired.
+\item A promising direction is a multiscale version of the factor-free checkpoint representation, possibly improving the balanced real-time exponent further. Another is a sparse or low-interface-width variant for long networks. Neither extension is proved here.
+\end{itemize}
+
+\section{Conclusion}
+The new data structure comes from exploiting a known order, not from discovering a new general matrix inverse algorithm. The order makes all edit-interaction systems triangular, including hypothetical edits to arbitrary historical states. This converts an expensive per-edit factorization problem into a query-local reconstruction, and the midpoint scheduler ensures that checkpoint work is never paid for repeatedly by the same shared ancestor path. The resulting fully persistent transfer collection combines subquadratic real-time updates and queries with a reusable small scenario representation and fast bulk sensitivities. It illustrates how the assumed recent rectangular multiplication results can improve concrete, reusable collection contracts without claiming a breakthrough for problems outside the stated model.
+
+\begin{thebibliography}{99}\small
+\bibitem{sankowski} P. Sankowski, \emph{Dynamic transitive closure via dynamic matrix inverse}, FOCS 2004, pp.~509--517. \href{https://doi.org/10.1109/FOCS.2004.25}{DOI}. The acyclic specialization also appears in his thesis, Section 7.1.
+\bibitem{vdbns} J. van den Brand, D. Nanongkai, T. Saranurak, \emph{Dynamic Matrix Inverse: Improved Algorithms and Matching Conditional Lower Bounds}, FOCS 2019. \url{https://arxiv.org/abs/1905.05067}.
+\bibitem{gkmp} G. Goranci, A. Karczmarz, A. Momeni, N. Parotsidis, \emph{Fully Dynamic Algorithms for Transitive Reduction}, ICALP 2025, LIPIcs 334:92. In particular, Theorem 6.2 and Lemma 6.3. \url{https://doi.org/10.4230/LIPIcs.ICALP.2025.92}.
+\bibitem{openai} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, November 24, 2026, as catalogued in ProveIt web family 379.6. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Catalog statement}. Assumed input, not independently verified here.
+\bibitem{lean} ProveIt web catalog, OpenAI family 379, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Lean coverage page}; declarations \api{square\_exponent}, \api{dual\_exponent}, \api{rectangular\_exponent}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean}{Pinned upstream comparator}.
+\bibitem{rect} ProveIt, \emph{Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths under $\omega=9/4$}, 3 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/exact_rectangular_matrix_exponents/exact_rectangular_matrix_exponents.tex}{LaTeX source}, Proposition (Unified balanced rectangular law).
+\bibitem{design} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}{Data structure designs}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{theorem collection}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog}.
+\bibitem{branchinverse} ProveIt, \emph{BranchInverse: Real-Time Fully Persistent Matrix Inversion and Determinants}, 3 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/linear-algebra/BranchInverse_research/paper.tex}{LaTeX source}. The general fully persistent inverse theorem and the checkpoint scheduler of Section 2 are the direct antecedents of the present specialized scheduler and comparator.
+\bibitem{branchwood} ProveIt, \emph{BranchWood: A two-scale fully persistent matrix inverse index}, 3 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/linear-algebra/branchwood_persistent_matrix_inverse/paper.tex}{LaTeX source}.
+\bibitem{spectral} ProveIt, \emph{SpectralJet}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/linear-algebra/SpectralJet}{design directory} (as listed in the design catalog).
+\bibitem{durable} Durable7, \emph{Persistent data structures and authenticated collections}, \href{https://github.com/VladimirReshetnikov/Durable7}{repository and README}.
+\bibitem{strassen} V. Strassen, \emph{Gaussian elimination is not optimal}, Numerische Mathematik 13 (1969), 354--356.
+\end{thebibliography}
+\end{document}

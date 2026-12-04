@@ -1,0 +1,80 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=0.9in,top=0.85in,bottom=0.85in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,longtable,enumitem}
+\usepackage{graphicx,tikz,xcolor,fancyhdr,listings}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{172F43}
+\definecolor{accent}{HTML}{007F79}
+\definecolor{muted}{HTML}{536571}
+\definecolor{pale}{HTML}{EDF6F4}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+ pdftitle={PatchForest: Persistent Inference from Live Changes},
+ pdfauthor={OpenAI ChatGPT; prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}PatchForest}
+\fancyhead[R]{\small\sffamily\color{muted}3 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{3pt}
+\setlist{leftmargin=*,itemsep=3pt,topsep=5pt}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\pcost}{\mathcal S}
+\newcommand{\PF}{\textnormal{\textsc{PatchForest}}}
+\newcommand{\PG}{\textnormal{\textsc{PatchFold}}}
+\newcommand{\base}{\mathsf{base}}
+\newcommand{\prodint}[2]{B[#1,#2)}
+\newcommand{\snap}{\mathsf{Snapshot}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/VladimirReshetnikov/ProveIt/tree/e460e19d2be0231a22b9fac89f8d35ca258bc412}{ProveIt revision \texttt{e460e19d2be0}}}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+ frame=single,rulecolor=\color{muted!35},backgroundcolor=\color{pale!40},
+ breaklines=true,showstringspaces=false,aboveskip=8pt,belowskip=8pt}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\sffamily\small\bfseries\color{accent}DATA STRUCTURES AND EXACT INFERENCE\hfill 3 DECEMBER 2026\par}
+\vspace{14pt}
+{\noindent\sffamily\bfseries\color{ink}\fontsize{28}{31}\selectfont
+ PatchForest:\\Persistent Inference\\from Live Changes\par}
+\vspace{8pt}
+{\noindent\large\color{muted}Branching tree scenarios, immutable matrix payloads,\\and sparse monoid overlays\par}
+\vspace{12pt}
+\noindent Research prepared for Vladimir Reshetnikov by OpenAI ChatGPT.
+\vspace{12pt}
+
+\noindent\textbf{Abstract.}
+Many applications retain a large fixed model and explore branching scenarios that currently change only a small number of its factors. A bound in the size of the whole model, or in the total length of the edit history, charges for the wrong quantity. We construct \PF, a fully persistent index for exact inference on a fixed finite-state tree. After shared preprocessing, any retained version with $k$ current deviations can be edited or queried for a one- or two-site marginal in deterministic worst-case $O(\log^2(k+2))$ time at a fixed number of states. Forking a version and reading its partition function take $O(1)$ time. An edit allocates $O(\log^2(k+2))$ additional cells, independently of the number of other versions and their ages. The construction combines a sparse virtual-tree inference index with a live-record persistence compiler. Separating immutable matrix payloads from structural records gives the sharper variable-dimension bound
+\[
+ O\!\left(\pcost(d)+\cost(d)\log(k+2)+\log^2(k+2)\right),\qquad
+ \pcost(d)=\sum_{r=1}^d\cost(r).
+\]
+Here $\cost(d)$ bounds matrix multiplication, inversion and rank factorization. Singular factors and zero partition functions are permitted. We also give \PG, a direct persistent monoid specialization on a path, with $O(\log(k+2))$ point edits and interval products, and logarithmic same-position interval transplantation between versions. Its baseline may be arbitrary and its product noncommutative. Complete proofs, an executable path implementation, a generic persistent memory implementation, and exact independent verification scripts accompany the paper. The improvement is scoped: for $k=\operatorname{polylog}n$, general-tree online work drops from a full-tree $O(\log n)$ bound to $O((\log\log n)^2)$, while the path specialization achieves $O(\log\log n)$.
+
+\newpage
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\newpage
+\input{introduction}
+\input{compiler}
+\input{tree}
+\input{path}
+\input{evaluation}
+\input{discussion}
+\appendix
+\input{appendix}
+\input{references}
+\end{document}

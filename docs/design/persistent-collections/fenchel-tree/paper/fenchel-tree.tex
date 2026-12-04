@@ -1,0 +1,989 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathcal{Q}}
+\newcommand{\G}{\Gamma}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\infc}{\mathbin{\square}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\op}[1]{\textup{\mdseries\textsc{#1}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\M}{\mathfrak{M}}
+\definecolor{ft}{HTML}{1B6F6A}
+\definecolor{mute}{HTML}{6B6B6B}
+
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
+  mathescape=true,xleftmargin=1.2em,aboveskip=4pt,belowskip=2pt}
+
+\title{The Fenchel Tree\\[4pt]
+\large A persistent representation of convex piecewise linear-quadratic\\
+functions of one variable under the symmetries of the slope plane}
+\author{Claude (Fable 5.2, Anthropic)\\[2pt]
+\small written at the request of Vladimir Reshetnikov,\\
+\small after a reading of the design notes in the ProveIt repository}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Convex functions of one variable made of finitely many linear and quadratic
+pieces are the working material of isotonic and total-variation regression,
+of dynamic programs with convex cost-to-go, of the ``slope trick'', of supply
+curve aggregation and of flow problems on series-parallel networks. The
+programs that use them need a mixture of operations: local changes (add a
+kink, cut the domain), global transforms (conjugate, add a quadratic, take a
+Moreau envelope), combinations of two functions (sum, infimal convolution)
+and point queries (value, slope, minimiser). Each published representation is
+good at part of this list.
+
+This paper describes one representation that covers the whole list. A function
+is stored as the graph of its subdifferential, a monotone polyline in the
+plane of points $(x,s)$, with the edge vectors of the polyline kept in a
+persistent balanced tree. Each subtree is summarised by its displacement and
+by the signed area between the polyline and its chord. That summary is
+equivariant under linear maps of the plane, so a map can be left pending at
+the root of a subtree. The consequences are: conjugation, the addition of a
+quadratic, the Moreau envelope, scaling and reflection cost $O(1)$ and one new
+node; evaluation of $f$, of $f^*$ and of their subdifferentials costs $O(\log n)$;
+adding or removing a kink, restricting the domain and clamping the slopes
+cost $O(\log n)$; the sum and the infimal convolution of functions with $n\ge m$
+edges cost $O(m\log(n/m+1)+\log n)$. All bounds are worst-case and every
+version of every function remains usable.
+
+Every ingredient is known. What the paper contributes is their combination
+and the observation that makes it work, the choice of a summary on which the
+relevant group acts. A Python implementation, tests against the definitions
+of the operations, a seeded-defect check of those tests, and measurements are
+supplied. Section~\ref{sec:limits} lists what the structure does not do.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\Q$ be the set of closed proper convex functions $f\colon\R\to\R\cup\{+\infty\}$
+whose domain is cut by finitely many points into intervals on each of which
+$f$ is a polynomial of degree at most two. The class contains $|x|$, hinges,
+quadratics, Huber's function, indicators of intervals and all finite sums of
+these; it is closed under conjugation, under sums, and under infimal
+convolution when the result is proper (Section~\ref{sec:class}).
+
+Programs that compute with members of $\Q$ mix four kinds of operation.
+
+\begin{description}[leftmargin=1.5em,itemsep=1pt,topsep=3pt]
+\item[Local edits.] $f + w\,|x-a|$, $f + w\max(0,x-a)$, $f$ restricted to an
+interval, and the reverse of the first two.
+\item[Global transforms.] The conjugate $f^*$, $f + \tfrac12 a x^2$, the Moreau
+envelope, $\alpha f$, $f(x/\mu)$, $f(-x)$, shifts.
+\item[Combinations.] $f+g$ and $f \infc g$, where $(f\infc g)(y)=\inf_x f(x)+g(y-x)$.
+\item[Queries.] $f(x)$, $\partial f(x)$, $\min f$, $\arg\min f$, the proximal point.
+\end{description}
+
+\noindent
+The dynamic program for the fused lasso~\cite{johnson} alternates the addition
+of a quadratic with an infimal convolution by $\lambda|\cdot|$; the one for
+isotonic regression alternates a loss term with a running minimum; on a tree
+the messages of several children are summed~\cite{kolmogorov}; on a
+series-parallel network series composition is a sum and parallel composition
+an infimal convolution~\cite{booth-tarjan,tseng-luo}.
+
+\paragraph{What exists.}
+The libraries of computational convex analysis keep the pieces of $f$, or the
+corners of the graph of $\partial f$, in arrays, and transform them in time
+linear in their number~\cite{lucet-llt,plq,gardiner-lucet,lucet-survey,girard}.
+The ``slope trick'' of competitive programming~\cite{slope-trick} keeps the
+kinks of a piecewise-linear $f$ in two heaps: local edits take $O(\log n)$,
+but only the minimum is available, a kink cannot be taken back out, and there
+is no conjugate. Tseng and Luo~\cite{tseng-luo} keep breakpoints and slopes of
+a piecewise-linear function in a balanced search tree whose nodes hold offsets
+relative to their ancestors; a one-kink function is added, or convolved, by one
+insertion, and two general functions are combined by inserting the pieces of
+the smaller into the larger one at a time. Booth and Tarjan~\cite{booth-tarjan}
+solve the series-parallel flow problem in $O(m\log m)$ total time.
+
+\paragraph{What is added here.}
+One structure with the following properties together.
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=3pt]
+\item The class is $\Q$, with quadratic pieces, not only piecewise-linear functions.
+\item The global transforms listed above cost $O(1)$ each, in the worst case, and
+compose with everything else: after any sequence of them, local edits, queries and
+combinations keep their bounds.
+\item Values are available: $f(x)$ and $f^*(s)$ in $O(\log n)$.
+\item $f+g$ and $f\infc g$ cost $O(m\log(n/m+1)+\log n)$ for sizes $n\ge m$,
+which is the number of comparisons needed merely to interleave two sorted lists of those sizes.
+\item Nothing is ever modified. Every version of every function stays valid,
+versions share structure, and the bounds are worst-case, so they hold on any
+branch of a history and not only along one line of it.
+\end{enumerate}
+
+\noindent
+The technical content is small and is all in Section~\ref{sec:summary}:
+store the polyline by its edge vectors, so that translations of the plane
+never touch the tree; summarise a run of edges by its displacement $D$ and by
+the sum $W$ of the cross products of its pairs of edges; observe that a
+linear map $M$ sends $(D,W)$ to $(MD,\det M\cdot W)$. Then $M$ can wait at the
+root of a subtree, exactly as a reversal flag waits in a reversible sequence.
+The transforms of the second list above are linear maps of the $(x,s)$ plane
+(Table~\ref{tab:maps}), sums and infimal convolutions are sums of polylines
+along one axis, and $W$ is what turns slopes back into values.
+
+\paragraph{What is not claimed.}
+No ingredient is new. Storing the graph of the subdifferential and transforming
+it by matrices is the graph-matrix calculus of Gardiner and Lucet~\cite{gardiner-lucet};
+trees over both breakpoints and slopes, with the duality between sum and
+infimal convolution, are in Tseng and Luo~\cite{tseng-luo}; joining and
+splitting balanced trees is classical~\cite{just-join}, as is path copying~\cite{dsst}
+and lazy propagation of a group action. An array with one global pending matrix
+would already give an $O(1)$ conjugate. The specialised linear-time algorithms
+for the chain problems~\cite{johnson,condat,pav} are faster than anything
+built on this structure. The contribution is that the operations above are
+available together, with proofs, an implementation and tests. All proofs are
+elementary; nothing is imported from conjectural or conditional results.
+
+\section{The class and its picture}\label{sec:class}
+
+For $f\in\Q$ let $\G(f)=\{(x,s): s\in\partial f(x)\}$ be the graph of its
+subdifferential. For a closed proper convex function of one variable this is a
+\emph{complete non-decreasing curve}: a connected set, unbounded in both
+directions, on which neither coordinate ever decreases, and $f$ is determined
+by the curve up to an additive constant~\cite[\S 24]{rockafellar}. For $f\in\Q$
+the curve is a polyline with finitely many edges, the first and last of which
+are rays (Figure~\ref{fig:picture}):
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+part of $\G(f)$ & meaning for $f$\\
+\midrule
+horizontal edge $(\Delta x,0)$ & linear piece of length $\Delta x$\\
+vertical edge $(0,\Delta s)$ & kink: the slope jumps by $\Delta s$\\
+slanted edge $(\Delta x,\Delta s)$ & quadratic piece with $f''=\Delta s/\Delta x$\\
+ray of direction $(1,c)$, $0\le c<\infty$ & $f$ continues to infinity with $f''=c$\\
+vertical ray & the domain ends\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Conversely every monotone polyline of this kind, together with the value of
+$f$ at one point of its domain, is a member of $\Q$: the value elsewhere is
+recovered by integrating $s\,dx$ along the curve.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.82,>=Stealth,font=\small]
+  % left: graph of the subdifferential of f
+  \begin{scope}
+    \draw[->,mute] (-2.6,0) -- (4.2,0) node[below] {$x$};
+    \draw[->,mute] (0,-1.9) -- (0,3.9) node[left] {$s$};
+    \draw[ft,very thick,<-] (-2.5,-1) -- (0,-1);
+    \draw[ft,very thick] (0,-1) -- (0,1) -- (1,1) -- (3,2);
+    \draw[ft,very thick,->] (3,2) -- (3,3.7);
+    \fill[ft] (0,-1) circle (2pt) (0,1) circle (2pt) (1,1) circle (2pt) (3,2) circle (2pt);
+    \node[ft,above] at (-1.45,-1) {ray, $c=0$};
+    \node[ft,anchor=west] at (0.08,-0.5) {kink};
+    \node[ft,anchor=west] at (0.1,1.32) {linear};
+    \node[ft,anchor=west] at (1.9,1.15) {quadratic};
+    \node[ft,anchor=west] at (3.08,3.1) {domain ends};
+    \node[mute,anchor=west] at (0.08,-1.32) {$(x_0,s_0)$};
+    \node at (1,-2.6) {$\G(f)$ for $f(x)=|x|+\tfrac14\max(0,x-1)^2$ on $x\le 3$};
+  \end{scope}
+  % right: the mirror image
+  \begin{scope}[xshift=9.0cm]
+    \draw[->,mute] (-2.6,0) -- (4.2,0) node[below] {$s$};
+    \draw[->,mute] (0,-1.9) -- (0,3.9) node[left] {$x$};
+    \draw[ft,very thick,<-] (-1,-1.8) -- (-1,0);
+    \draw[ft,very thick] (-1,0) -- (1,0) -- (1,1) -- (2,3);
+    \draw[ft,very thick,->] (2,3) -- (4.0,3);
+    \fill[ft] (-1,0) circle (2pt) (1,0) circle (2pt) (1,1) circle (2pt) (2,3) circle (2pt);
+    \node[ft,anchor=east] at (-1.08,-1.1) {domain ends};
+    \node[ft,anchor=east] at (-0.08,0.32) {linear};
+    \node[ft,anchor=west] at (1.08,0.5) {kink};
+    \node[ft,anchor=west] at (1.65,1.95) {quadratic};
+    \node[ft,above] at (3.2,3) {ray, $c=0$};
+    \node at (1,-2.6) {$\G(f^*)$: the same curve, mirrored};
+  \end{scope}
+\end{tikzpicture}
+\caption{A member of $\Q$ and its conjugate as graphs of subdifferentials.
+Three edges lie between two rays. Reflection in the diagonal exchanges kinks with
+linear pieces and the end of the domain with linear growth at infinity, and
+keeps quadratic pieces quadratic.}\label{fig:picture}
+\end{figure}
+
+\subsection{Transforms are maps of the plane}
+
+\begin{proposition}\label{prop:maps}
+Let $f\in\Q$, let $(x_0,s_0)\in\G(f)$ and $v=f(x_0)$. For each row of
+Table~\ref{tab:maps}, the function $g$ in the first column belongs to $\Q$,
+$\G(g)$ is the image of $\G(f)$ under the map in the second column, and the
+value of $g$ at the first coordinate of the image of $(x_0,s_0)$ is the entry of the third.
+\end{proposition}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+$g$ & map of the plane $(x,s)\mapsto$ & value at the image & linear part\\
+\midrule
+$f^*$ & $(s,\;x)$ & $x_0s_0-v$ & $\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$\\[3pt]
+$f+\tfrac12ax^2+bx+c$,\; $a\ge0$ & $(x,\;s+ax+b)$ & $v+\tfrac12ax_0^2+bx_0+c$ & $\left(\begin{smallmatrix}1&0\\a&1\end{smallmatrix}\right)$\\[3pt]
+$e_\lambda f$,\; $\lambda>0$ & $(x+\lambda s,\;s)$ & $v+\tfrac12\lambda s_0^2$ & $\left(\begin{smallmatrix}1&\lambda\\0&1\end{smallmatrix}\right)$\\[3pt]
+$\alpha f$,\; $\alpha>0$ & $(x,\;\alpha s)$ & $\alpha v$ & $\left(\begin{smallmatrix}1&0\\0&\alpha\end{smallmatrix}\right)$\\[3pt]
+$f(\cdot/\mu)$,\; $\mu>0$ & $(\mu x,\;s/\mu)$ & $v$ & $\left(\begin{smallmatrix}\mu&0\\0&1/\mu\end{smallmatrix}\right)$\\[3pt]
+$f(\cdot-c)$ & $(x+c,\;s)$ & $v$ & identity\\[3pt]
+$f(-\,\cdot\,)$ & $(-x,\;-s)$ & $v$ & $\left(\begin{smallmatrix}-1&0\\0&-1\end{smallmatrix}\right)$\\
+\bottomrule
+\end{tabular}
+\caption{Transforms of $f$ as affine maps of the plane of $\G(f)$. Here
+$e_\lambda f(y)=\min_x f(x)+(x-y)^2/(2\lambda)$ is the Moreau envelope.}\label{tab:maps}
+\end{table}
+
+\begin{proof}
+For the conjugate, $s\in\partial f(x)$ holds if and only if $x\in\partial f^*(s)$,
+and then $f(x)+f^*(s)=xs$~\cite[Theorem~23.5]{rockafellar}. Adding a
+differentiable convex function adds its derivative to every subgradient. For
+the envelope~\cite{moreau}, $y=x+\lambda s$ with $s\in\partial f(x)$ says that $x$ minimises
+$f(\cdot)+(\cdot-y)^2/(2\lambda)$; the minimum is $f(x)+\lambda s^2/2$, and the derivative of
+$e_\lambda f$ at $y$ is $(y-x)/\lambda=s$. The remaining rows are changes of
+variable. In every case the image of a complete non-decreasing polyline is
+again one, so $g\in\Q$.
+\end{proof}
+
+The linear parts in the table have all entries non-negative, or all
+non-positive, and non-zero determinant. Let $\M^+$ be the set of such
+matrices with non-negative entries, $\M^-=-\M^+$ and $\M=\M^+\cup\M^-$. $\M$ is
+closed under products, and $\sgn(MN)=\sgn(M)\sgn(N)$. A member of $\M^+$ maps a
+monotone polyline to a monotone polyline with the same orientation; a member
+of $\M^-$ reverses the orientation, so that the edge that was last becomes first.
+
+\subsection{Sums are sums along one axis}
+
+\begin{proposition}\label{prop:sums}
+Let $f,g\in\Q$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt,topsep=2pt,label=(\roman*)]
+\item If $\dom f\cap\dom g\neq\emptyset$ then $f+g\in\Q$ and
+$\G(f+g)=\{(x,s+t):(x,s)\in\G(f),\ (x,t)\in\G(g)\}$.
+\item If $\dom f^*\cap\dom g^*\neq\emptyset$ then $f\infc g\in\Q$, the infimum
+defining it is attained at every point of its domain,
+$f\infc g=(f^*+g^*)^*$, and $\G(f\infc g)=\{(x+z,s):(x,s)\in\G(f),\ (z,s)\in\G(g)\}$.
+If $\dom f^*\cap\dom g^*=\emptyset$ then $f\infc g$ has no affine minorant and
+is not in $\Q$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) In the interior of the common domain one-sided derivatives add. At an end
+of the common domain the missing one-sided derivative is infinite for at least
+one summand and therefore for the sum; this covers the case where the two
+domains share a single point, where $f+g$ is finite at that point only and its
+subdifferential there is all of $\R$.
+
+(ii) Put $h=(f^*+g^*)^*$; by (i) and Proposition~\ref{prop:maps}, $h\in\Q$.
+For every $\sigma\in\dom f^*\cap\dom g^*$ and every $x,z$ the Fenchel--Young
+inequality gives $f(x)+g(z)\ge\sigma(x+z)-f^*(\sigma)-g^*(\sigma)$, hence
+$f\infc g\ge h$ everywhere. Let $y\in\dom h$. Members of $\Q$ have a
+subgradient at every point of their domain, so there is $\sigma\in\partial h(y)$,
+that is, $y\in\partial(f^*+g^*)(\sigma)=\partial f^*(\sigma)+\partial g^*(\sigma)$
+by (i). Write $y=x+z$ with $x\in\partial f^*(\sigma)$ and $z\in\partial g^*(\sigma)$.
+Then $f(x)=\sigma x-f^*(\sigma)$ and $g(z)=\sigma z-g^*(\sigma)$, so
+$f(x)+g(z)=\sigma y-(f^*+g^*)(\sigma)=h(y)$. Thus $f\infc g=h$, with the
+infimum attained, and the description of the graph is (i) read in mirror image.
+If the domains of $f^*$ and $g^*$ are disjoint then
+$(f\infc g)^*=f^*+g^*\equiv+\infty$~\cite[Theorem~16.4]{rockafellar}.
+\end{proof}
+
+So the sum adds two polylines along the $s$ axis, the infimal convolution adds
+them along the $x$ axis, and conjugation exchanges the two.
+
+\section{Displacement and area}\label{sec:summary}
+
+Write $u\wedge u'=ab'-ba'$ for $u=(a,b)$, $u'=(a',b')$. For a finite sequence
+$P=(d_1,\dots,d_k)$ of vectors of the plane define
+\[
+D(P)=\sum_i d_i,\qquad W(P)=\sum_{i<j} d_i\wedge d_j .
+\]
+If the $d_i$ are the edges of a polyline, $D$ is its displacement and
+$\tfrac12 W$ is the signed area enclosed by the polyline and its chord.
+
+\begin{lemma}[Concatenation]\label{lem:concat}
+$D(PQ)=D(P)+D(Q)$ and $W(PQ)=W(P)+W(Q)+D(P)\wedge D(Q)$.
+\end{lemma}
+
+\begin{lemma}[Equivariance]\label{lem:equi}
+For a linear map $M$ applied to every vector, $D(MP)=M\,D(P)$ and
+$W(MP)=\det(M)\,W(P)$. For the reversed sequence $P^{\mathrm r}$,
+$D(P^{\mathrm r})=D(P)$ and $W(P^{\mathrm r})=-W(P)$.
+\end{lemma}
+
+\begin{lemma}[Area gives values]\label{lem:area}
+Let $P$ be a monotone polyline starting at $(x_0,s_0)$, with $D(P)=(D_x,D_s)$. Then
+\[
+\int_P (s-s_0)\,dx=\tfrac12\bigl(D_xD_s-W(P)\bigr).
+\]
+Consequently, if $P$ is a part of $\G(f)$,
+$f(x_0+D_x)=f(x_0)+s_0D_x+\tfrac12(D_xD_s-W(P))$.
+\end{lemma}
+
+\begin{proof}
+Lemma~\ref{lem:concat} is bilinearity of $\wedge$, and Lemma~\ref{lem:equi}
+follows from $Mu\wedge Mu'=\det(M)\,u\wedge u'$ and $u\wedge u'=-u'\wedge u$.
+For Lemma~\ref{lem:area} write $d_i=(a_i,b_i)$. Along edge $j$ the quantity
+$s-s_0$ rises linearly from $\sum_{i<j}b_i$ by $b_j$ while $x$ advances by
+$a_j$, so the integral is $\sum_{i<j}b_ia_j+\tfrac12\sum_ja_jb_j$. On the
+other hand $D_xD_s=\sum_{i<j}a_ib_j+\sum_{i<j}b_ia_j+\sum_ia_ib_i$ and
+$W=\sum_{i<j}a_ib_j-\sum_{i<j}b_ia_j$; subtract and halve. The last statement
+is $f(x_0+D_x)-f(x_0)=\int_P s\,dx$.
+\end{proof}
+
+\begin{remark}
+The pairs $(D,W)$ with the product of Lemma~\ref{lem:concat} form the
+Heisenberg group; $(D,\tfrac12W)$ is the signature of the path truncated at
+level two, and Lemma~\ref{lem:concat} is Chen's identity~\cite{chen}. The
+lemmas say that the area is the one extra number that makes the summary
+closed under concatenation, covariant under $GL_2$, odd under reversal, and
+sufficient to integrate. A summary made of $D$ and the integral itself would
+not be covariant: a shear changes the integral by a term that depends on
+second moments of the edges.
+\end{remark}
+
+\section{The structure}\label{sec:structure}
+
+\subsection{Representation}
+
+A function $f\in\Q$ is a record
+\[
+(x_0,\ s_0,\ v,\ c_{\mathrm L},\ c_{\mathrm R},\ t)
+\]
+where $(x_0,s_0)$ is the first corner of the polyline, $v=f(x_0)$,
+$c_{\mathrm L},c_{\mathrm R}\in[0,\infty]$ are the curvatures of the two rays
+($\infty$ for a vertical ray) and $t$ is a tree holding the edge vectors
+between the rays, in order. The record is \emph{canonical} if no two
+consecutive edges are parallel and neither the first nor the last edge
+continues its ray; the number $n$ of edges is then determined by $f$ and is at
+most the number of pieces plus the number of kinks. All operations return
+canonical records. Positions and slopes appear in the tree only as differences, so
+the translations of Table~\ref{tab:maps} change $x_0$, $s_0$ and $v$ and
+nothing else.
+
+\subsection{The tree}
+
+The tree is an AVL tree with one edge vector per node, in symmetric order. A
+node $t$ has fields
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+$t.\ell,\ t.r$ & children\\
+$t.d$ & its own edge vector, non-zero, with non-negative coordinates\\
+$t.M$ & a matrix of $\M$ pending for the children, or none\\
+$t.D,\ t.W$ & displacement and area of the whole subtree\\
+$t.h,\ t.c$ & height and number of nodes
+\end{tabular}
+\end{center}
+Define the action of $M\in\M$ on a sequence by $M\cdot P=(Md_1,\dots,Md_k)$ for
+$M\in\M^+$ and $M\cdot P=(-Md_k,\dots,-Md_1)$ for $M\in\M^-$; this is the
+sequence of edges of the image polyline, read in the direction of increasing
+coordinates, and $(MN)\cdot P=M\cdot(N\cdot P)$. The sequence denoted by a node is
+\[
+\operatorname{seq}(t)=t.M\cdot\operatorname{seq}(t.\ell)\;\; (t.d)\;\; t.M\cdot\operatorname{seq}(t.r).
+\]
+By Lemma~\ref{lem:equi}, $D(M\cdot P)=\sgn(M)\,M\,D(P)$ and
+$W(M\cdot P)=\sgn(M)\det(M)\,W(P)$.
+
+\begin{lstlisting}
+apply(t, M):                         # the tree denoting M . seq(t); one new node
+    n.d = |M| t.d;   n.D = |M| t.D;   n.W = sgn(M) det(M) t.W
+    n.l, n.r = (t.l, t.r) if M in $\M^+$ else (t.r, t.l)
+    n.M = M t.M;     n.h, n.c = t.h, t.c
+\end{lstlisting}
+
+\noindent
+The sign of a pending matrix is therefore the reversal flag of the subtree,
+and composing matrices composes reversals. A node is \emph{exposed} by
+replacing its children with \code{apply(child, t.M)}, two new nodes. Fields
+$D$ and $W$ of a node built from exposed children follow from
+Lemma~\ref{lem:concat}. No node is ever modified after it is built.
+
+Four operations on trees are used; each exposes the nodes it passes.
+\begin{description}[leftmargin=1.5em,itemsep=1pt,topsep=3pt]
+\item[\op{join}$(L,d,R)$] concatenates $L$, the single edge $d$ and $R$ and
+rebalances along one spine, as in~\cite{just-join}, in $O(|h(L)-h(R)|+1)$.
+\item[\op{split}$(t,p,\mathit{side})$] cuts the polyline at horizontal offset
+$p$ from its start. An edge that crosses the cut is divided in proportion; a
+kink standing exactly at the cut goes to the side named.
+\item[\op{cat}$(A,B)$] concatenates two polylines and merges the two edges at
+the seam if they are parallel. It removes the last edge of $A$ and joins.
+\item[\op{walk}$(t,p,\mathit{side})$] descends without allocating, carrying the
+product of the pending matrices met so far, and returns $D$ and $W$ of the
+longest prefix that stays at horizontal offset at most $p$, with or without a
+kink standing at $p$, and the edge it stopped inside, if any.
+\end{description}
+
+\begin{lemma}\label{lem:tree}
+With $n$ nodes, the height is at most $1.4405\log_2(n+2)$. \op{apply} takes
+$O(1)$ time and one node. \op{split} and \op{cat} take $O(\log n)$ time and
+nodes, \op{walk} takes $O(\log n)$ time and no node. All bounds are worst-case.
+\end{lemma}
+
+\begin{proof}
+Heights are not changed by \op{apply}, which exchanges or keeps children, so
+the tree is an AVL tree at all times. Exposing a node costs $O(1)$. \op{split}
+follows one root path and performs one \op{join} per level, whose costs
+telescope~\cite{just-join}. \op{walk} follows one root path; at each node the
+summary of the left child under the accumulated matrix is computed in $O(1)$
+by Lemma~\ref{lem:equi}.
+\end{proof}
+
+\section{Operations}\label{sec:ops}
+
+Throughout, $n$ is the number of edges of the function operated on.
+
+\subsection{Symmetries}
+
+\begin{theorem}\label{thm:sym}
+Each transform of Table~\ref{tab:maps} takes $O(1)$ time and allocates at most
+one tree node, in the worst case, and returns a canonical record.
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:maps} the new record has first corner and value
+given by the table, ray curvatures obtained by applying the linear part to the
+ray directions, and tree \code{apply}$(t,M)$. For the reflection the first
+corner of the image is the image of the last corner of the original, whose
+position and value are known from $t.D$, $t.W$ and Lemma~\ref{lem:area}, and
+the two rays change places. An invertible linear map preserves parallelism, so
+canonical form is preserved.
+\end{proof}
+
+\subsection{Queries}
+
+To evaluate $f$ at $x\ge x_0$, call \op{walk}$(t,x-x_0)$. It returns the
+prefix $(p_x,p_s,w)$ ending at the last corner not beyond $x$; then
+\[
+f(x)=v+s_0p_x+\tfrac12(p_xp_s-w)+(s_0+p_s)\,\delta+\tfrac12\kappa\,\delta^2,\qquad \delta=x-x_0-p_x,
+\]
+where $\kappa$ is the curvature of the edge the walk stopped in, or of the
+right ray; the result is $+\infty$ if $\delta>0$ on a vertical ray. For
+$x<x_0$ the left ray is used. The subdifferential at $x$ is the interval
+between $s_0+p_s$ for the walk that excludes a kink at $x$ and the same for
+the walk that includes it, with an infinite end where a vertical ray stands.
+The other queries go through the conjugate:
+\[
+\arg\min f=\partial f^*(0),\qquad \min f=-f^*(0),\qquad
+\operatorname{prox}_{\lambda f}(y)=y-\lambda\,(e_\lambda f)'(y).
+\]
+
+\begin{theorem}\label{thm:query}
+$f(x)$, $\partial f(x)$, $f^*(s)$, $\partial f^*(s)$, $\min f$, $\arg\min f$ and
+$\operatorname{prox}_{\lambda f}(y)$ take $O(\log n)$ time in the worst case.
+The first two allocate nothing; the others allocate one node.
+\end{theorem}
+
+\subsection{Local edits}
+
+\begin{description}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item[{\op{restrict}$(f,[lo,hi])$.}] To cut at $hi$: split the polyline at
+$hi-x_0$, keep the left part, and make the right ray vertical. If $hi$ lies on
+a ray, first materialise the stretch of the ray up to $hi$ as an edge. The cut
+at $lo$ is the same operation on the reflected function.
+\item[\op{add\_kink}$(f,a,w)$,] that is $f+w\max(0,x-a)$: split at $a-x_0$,
+and \op{cat} the left part, the vertical edge $(0,w)$ and the right part. For
+$w<0$, the last edge of the left part must be vertical and at least $|w|$
+long; it is shortened or removed, and otherwise the operation is refused
+because the result would not be convex.
+\item[\op{add\_abs}$(f,a,w)$,] that is $f+w|x-a|$: add the linear function
+$w(a-x)$ and a kink $2w$ at $a$.
+\item[{\op{clamp\_slopes}$(f,[lo,hi])$}] is $(\op{restrict}(f^*,[lo,hi]))^*$. It
+equals $f\infc\sigma$ for the support function $\sigma(z)=\max(lo\cdot z,\,hi\cdot z)$.
+Special cases: the running minimum $y\mapsto\min_{x\le y}f(x)$ is the clamp
+to $(-\infty,0]$; the Lipschitz regularisation $f\infc L|\cdot|$ is the clamp to $[-L,L]$.
+\item[{\op{window\_min}$(f,[a,b])$,}] that is $y\mapsto\min_{a\le z\le b}f(y-z)$:
+conjugate, add the linear function $as$ and a kink $b-a$ at $s=0$, conjugate.
+\end{description}
+
+\begin{theorem}\label{thm:edit}
+Each local edit takes $O(\log n)$ time and allocates $O(\log n)$ nodes, in the
+worst case, and returns a canonical record. The argument is unchanged.
+\end{theorem}
+
+\begin{proof}
+Each consists of $O(1)$ symmetries, splits and concatenations, followed by a
+normalisation that removes at most one edge at each end.
+Correctness of the edits on the conjugate side is Proposition~\ref{prop:sums}(ii)
+with the conjugates of an indicator and of a support function.
+\end{proof}
+
+\subsection{Sum and infimal convolution}
+
+To add $f$ and $g$, first bring both polylines to the same horizontal
+extent $[A,B]$: where the common domain is bounded, cut; where one polyline
+starts later or ends earlier than the other, materialise the missing stretch
+of its ray as an edge. This takes $O(\log n)$. The first corner of the sum is
+at $A$ with slope and value the sums of those of $f$ and $g$ there, and its
+rays are vertical where the common domain ends and have the sum of the two
+curvatures elsewhere. It remains to add two polylines $T$ and $S$ of equal
+horizontal extent along the $s$ axis. Let $S$ be the one with fewer edges.
+
+\begin{lstlisting}
+merge(T, S):                               # recursion on the shape of S
+    if S is empty: return T
+    if T is empty: return S
+    (l, d, r) = expose(S);   (a, b) = d
+    (TL, T') = split(T, $D_x$(l), kinks at the cut go left)
+    if a = 0:                              # d is a kink of S
+        return cat(cat(merge(TL, l), (0, b)), merge(T', r))
+    (TM, TR) = split(T', a, kinks at the cut go right)
+    if b > 0: TM = apply(TM, $\left(\begin{smallmatrix}1&0\\b/a&1\end{smallmatrix}\right)$)       # d is a quadratic piece of S
+    return cat(cat(merge(TL, l), TM), merge(TR, r))
+\end{lstlisting}
+
+\noindent
+A kink of $S$ is inserted into $T$. A linear piece of $S$ leaves the part of
+$T$ under it alone. A quadratic piece of $S$ with curvature $b/a$ adds
+$(b/a)\,x$ to the slopes of $T$ under it, which is a shear of that part of $T$
+and is left pending at its root. This last case is where a tree with only
+additive offsets would have to visit every edge of $T$ under the piece.
+
+The infimal convolution is $\,(f^*+g^*)^*$, three symmetries around a sum.
+
+\begin{theorem}\label{thm:merge}
+Let $f$ and $g$ have $n\ge m$ edges. $f+g$ and $f\infc g$ are computed in
+$O(m\log(n/m+1)+\log n)$ time, allocating as many nodes, in the worst case, or
+reported not to be in $\Q$. The result is canonical and has at most
+$n+2m+O(1)$ edges. The arguments are unchanged.
+\end{theorem}
+
+\begin{proof}
+Correctness is Proposition~\ref{prop:sums} and the three cases above.
+For the cost, the recursion visits each node $u$ of $S$ once, with an argument
+$T_u$ that is the part of $T$ over the horizontal extent of the subtree of
+$u$. Let $p_u$ be the size of $T_u$ and $k_u$ the size of the subtree of $u$.
+The work at $u$ outside the recursive calls is two splits of trees of size at
+most $p_u$ and two concatenations of trees of size at most $p_u+k_u+2$, hence
+$O(\log(p_u+k_u+2))$ by Lemma~\ref{lem:tree}.
+
+Group the nodes of $S$ by height. Nodes of the same height $i$ have disjoint
+subtrees, so their arguments $T_u$ are disjoint parts of $T$, apart from
+edges divided by a split, of which there are at most $2m$ in all; hence
+$\sum_u(p_u+k_u+2)\le N$ over such nodes, with $N=n+5m$.
+A subtree of height $i$ in an AVL tree has at least $\varphi^{i}$ nodes up to
+a constant factor, with $\varphi=(1+\sqrt5)/2$, so there are at most
+$c_i\le\min(m,\,Cm\varphi^{-i})$ nodes of height $i$. By concavity of the logarithm the work
+at height $i$ is at most $c_i\log(N/c_i)$. The function $c\mapsto c\log(N/c)$ is
+increasing for $c\le N/e$, and $c_i\le m<N/e$, so the work at height $i$ is
+$O\bigl(m\varphi^{-i}(\log(n/m+1)+i+1)\bigr)$. Summing the geometric
+series over $i$ gives $O(m\log(n/m+1)+m)$. Bringing the two polylines to a
+common extent and normalising the result add $O(\log n)$.
+\end{proof}
+
+\begin{remark}[The merge bound cannot be improved by comparisons]
+If $f$ and $g$ are sums of $n$ and $m$ hinges at distinct positions, the edge
+sequence of $f+g$ lists the positions in sorted order, so producing it decides
+one of $\binom{n+m}{m}$ interleavings, which takes
+$\log_2\binom{n+m}{m}\ge m\log_2(n/m+1)$ comparisons of positions. This is
+the classical bound for merging~\cite{hwang-lin}, met for sorted lists stored
+in balanced trees by Brown and Tarjan~\cite{brown-tarjan}.
+\end{remark}
+
+\begin{remark}[Logarithmic queries and edits]
+The structure solves the dynamic partial-sums problem for non-negative
+entries: keep $f=\sum_i a_i\max(0,x-i)$, change $a_i$ with \op{add\_kink}, and
+read $\sum_{i\le k}a_i$ as $f'(k+\tfrac12)$. Under the conditions of the
+cell-probe lower bound for partial sums~\cite{patrascu-demaine}, update and
+query cannot both be $o(\log n)$. We have not checked that the hard instances
+of that bound respect the sign restriction, so this is an indication and not a theorem.
+\end{remark}
+
+\subsection{Summary and comparison}
+
+Table~\ref{tab:compare} sets the bounds beside those of the representations
+named in the introduction. The entries for other work describe the published
+structures as we read them; in particular an array equipped with one global
+pending matrix would have an $O(1)$ conjugate, and lazy deletion can be added
+to heaps.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & arrays & two heaps & tree of \cite{tseng-luo} & this paper\\
+ & \cite{plq,gardiner-lucet,girard} & \cite{slope-trick} & & \\
+\midrule
+class & $\Q$ & piecewise linear & piecewise linear & $\Q$\\
+$f(x)$, $\partial f(x)$ & $O(\log n)$ & $O(n)$ & not kept & $O(\log n)$\\
+$\min f$, $\arg\min f$ & $O(\log n)$ & $O(1)$ & n.s. & $O(\log n)$\\
+add a kink, $|x-a|$ & $O(n)$ & $O(\log n)$ & $O(\log n)$ & $O(\log n)$\\
+take a kink out & $O(n)$ & --- & n.s. & $O(\log n)$\\
+restrict, clamp slopes & $O(n)$ & $O(\log n)$ am. & n.s. & $O(\log n)$\\
+conjugate & $O(n)$ & --- & implicit & $O(1)$\\
+$+\tfrac12ax^2$, Moreau envelope & $O(n)$ & --- & --- & $O(1)$\\
+$f+g$ & $O(n+m)$ & $O(m\log n)$ & $O(m\log n)$ & $O(m\log(n/m+1))$\\
+$f\infc g$ & $O(n+m)$ & --- & $O(m\log n)$ & $O(m\log(n/m+1))$\\
+keep the old version & $O(n)$ & --- & --- & no extra cost\\
+\bottomrule
+\end{tabular}
+\caption{Costs for functions with $n\ge m$ edges; $O(\log n)$ additive terms
+omitted in the last two rows of combinations. ``am.''\ is amortised;
+``implicit'' means that breakpoints and slopes are both stored so that either
+order can be read, without a conjugation operation; ``n.s.''\ means not stated in our reading of the paper; ``---'' means not
+provided as published. Bounds in the last column are worst-case.}\label{tab:compare}
+\end{table}
+
+\section{Three programs}\label{sec:apps}
+
+The file \code{fenchel/apps.py} contains three solvers, each a few lines.
+They are included to show how the operations compose and to test the
+structure end to end. For the first two, specialised algorithms with better
+bounds exist~\cite{pav,johnson,condat}.
+
+\paragraph{Isotonic regression.} Minimise $\sum_i w_i\,\ell(b_i-y_i)$ subject to
+$b_1\le\dots\le b_n$, with $\ell$ the square or the absolute value. With
+$h_k(b)$ the best cost of the first $k$ terms given $b_k=b$,
+\[
+h_k=\ell_k+\op{prefix\_min}(h_{k-1}),\qquad b_n=\arg\min h_n,\qquad b_k=\min(b_{k+1},\arg\min h_k).
+\]
+The backward pass needs every $h_k$. Here they are simply kept: by
+Theorem~\ref{thm:edit} each costs $O(\log n)$ nodes beyond its predecessor.
+
+\paragraph{Fused lasso.} Minimise $\sum_i\tfrac12w_i(b_i-y_i)^2+\lambda\sum_i|b_{i+1}-b_i|$:
+\[
+h_k=q_k+\op{clamp\_slopes}(h_{k-1},[-\lambda,\lambda]),
+\]
+one $O(\log n)$ edit and one $O(1)$ symmetry per step. In the backward pass
+$b_k=b_{k+1}$ unless the slope of $h_k$ at $b_{k+1}$ leaves $[-\lambda,\lambda]$,
+in which case $b_k$ is the point where the slope equals the violated bound,
+a query $\partial h_k^*(\pm\lambda)$.
+
+\paragraph{Dispatch.} Given unit cost functions $c_1,\dots,c_k\in\Q$ and a
+demand $P$, minimise $\sum_ic_i(p_i)$ subject to $\sum_ip_i=P$. The aggregate
+cost is $C=c_1\infc\dots\infc c_k$, computed by a balanced reduction; the price
+is a slope of $C$ at $P$; unit $i$ produces a point of $\partial c_i^*(\text{price})$.
+Because the aggregate is a persistent value, $C$ can be queried for any number
+of demands, and the aggregates of sub-fleets remain available.
+
+The same two combinators evaluate a series-parallel network of convex
+elements, sum for elements traversed by the same flow and infimal convolution
+for elements sharing it, and with $\Q$ in place of piecewise-linear costs the
+elements may be quadratic. Summing the messages of the children of a tree node
+smaller-into-larger costs $O(N\log N)$ in total by Theorem~\ref{thm:merge}.
+
+\section{Implementation and measurements}\label{sec:experiments}
+
+The implementation is about 950 lines of Python without dependencies:
+\code{tree.py} (the tree of Section~\ref{sec:structure}), \code{plq.py} (the
+function type) and \code{apps.py}. Arithmetic is exact over integers and
+\code{Fraction}.
+
+\paragraph{Tests.} Three references are used. \code{model.py} stores a
+function as explicit quadratic pieces and knows nothing about subdifferential
+graphs; it evaluates conjugates, infimal convolutions and envelopes directly
+as suprema and infima over pieces. Against it are checked values and
+subdifferentials of random sums of terms, the conjugate, the biconjugate,
+every row of Table~\ref{tab:maps}, every local edit, the edits on the
+conjugate side as infimal convolutions with their kernels, minima, and
+Moreau's identity $e_\lambda f(y)+e_{1/\lambda}f^*(y/\lambda)=y^2/(2\lambda)$. \code{naive.py} is a second
+implementation on plain arrays with linear-time operations; random programs of
+60 operations over a pool of functions, drawn from all operations of
+Section~\ref{sec:ops}, are run on both and compared after each step, including
+which operations are refused. After every operation the tests verify the AVL
+balance, the summaries $D$ and $W$ of every node recomputed from the leaves,
+the sign discipline of pending matrices and the canonical form. Further tests
+check that old versions are unchanged after later operations, that the counted
+costs stay within explicit multiples of the bounds, and that the three solvers
+return optimal solutions (pool-adjacent-violators, a quadratic-time dynamic
+program, and the optimality conditions, respectively). All comparisons are
+exact. \code{mutation\_check.py} seeds 22 defects, one at a time, each bending
+one mechanism of Sections~\ref{sec:summary}--\ref{sec:ops}; the tests detect all of them.
+
+\paragraph{Measurements.} Figure~\ref{fig:exp} reports exact node counts.
+The test function has $n/2$ kinks alternating with $n/2$ pieces, every other
+piece quadratic.
+
+\emph{(a) One operation.} At $n=2^{18}$ a point evaluation visits 18 nodes,
+the height of the tree. Adding a kink allocates 69 nodes on average (at most
+85), a restriction 100 (120), a clamp of the slopes 131 (162). Conjugation and
+the Moreau envelope allocate one node at every size. With a chain of six
+symmetries pending at the root the same edits allocate 118, 147 and 127 nodes:
+exposing nodes under a pending matrix costs two extra nodes per level.
+
+\emph{(b) Sum.} For $n=2^{17}$ the cost of $f+g$ grows from 150 nodes at
+$m=1$ to $1.3\times10^6$ at $m=n$ when $g$ consists of quadratic pieces. Over all 64 runs (two values of $n$, two
+kinds of $g$) the ratio of nodes allocated to $m\log_2(n/m+1)+\log_2n$ stays
+between 2.6 and 10.3. A merge of two arrays writes $n+m$ entries; the tree
+allocates fewer nodes than that up to $m\approx n/16$ for kinks and $n/32$ for quadratic pieces, and four to five times
+more at $m=n$.
+
+\emph{(c) Two dynamic programs.} For $L_1$ isotonic regression the messages
+$h_k$ grow to tens of thousands of edges (25\,953 at input length $2^{15}$ on
+random data) and the cost per input element grows with the logarithm of the
+length. For the fused lasso on a random walk the messages stay below 8 edges
+and the cost per element is flat. Wall-clock times of a single run under
+CPython~3.13, forward and backward pass, were 5.0\,s, 7.8\,s and 6.6\,s at
+length $2^{15}$ for the three curves, that is 150 to 240 microseconds per
+element; they are dominated by interpreter overhead and exact arithmetic.
+
+\emph{(d) History.} After 1000 successive operations, mixing edits with
+conjugations, envelopes, shears and reflections and keeping every version, the
+number of distinct nodes added per version is between 33 and 57 for $n$ from
+$2^7$ to $2^{17}$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.93\textwidth]{fenchel_experiments.png}
+\caption{Measured node counts of the Python implementation. \textbf{a}, mean
+nodes allocated by one local edit or symmetry, and nodes visited by one
+evaluation, over 200 random positions. \textbf{b}, nodes allocated by $f+g$
+for $n=2^{17}$ against the number $m$ of edges of $g$, for $g$ made of kinks
+or of quadratic pieces, beside the $n+m$ writes of an array merge.
+\textbf{c}, nodes allocated per input element by the isotonic-regression and
+fused-lasso programs of Section~\ref{sec:apps}. \textbf{d}, distinct nodes
+added per version over a history of 1000 retained versions, beside the cost
+$n$ of copying.}\label{fig:exp}
+\end{figure}
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Computational convex analysis.} The linear-time Legendre
+transform~\cite{lucet-llt}, the piecewise linear-quadratic model~\cite{plq}
+and the survey~\cite{lucet-survey} treat the class $\Q$ and its closure
+properties on arrays. Gardiner and Lucet~\cite{gardiner-lucet} store the graph
+of the subdifferential and obtain the conjugate, and other operators, by
+multiplying the stored points by a matrix; Table~\ref{tab:maps} is their
+observation. The present structure defers the multiplication. Girard~\cite{girard}
+propagates convex value functions through restrictions and infimal
+convolutions with conjugation as a linear pass over derivative records, on
+arrays or ordered maps.
+
+\paragraph{Trees over breakpoints and slopes.} Tseng and Luo~\cite{tseng-luo}
+evaluate nested sums and infimal convolutions of piecewise-linear functions
+with balanced trees whose nodes store breakpoint and slope as offsets from
+ancestors, in $O(N\log N)$ for serial nesting, with a matching lower bound, and
+$O(N\log^2N)$ in general. Their tree stores both coordinates and exploits the
+duality of the two operations, as ours does; it keeps no values, is updated in
+place, and its offsets form a pending translation where ours form a pending
+linear map, which is what admits quadratic pieces. Booth and
+Tarjan~\cite{booth-tarjan} obtain $O(m\log m)$ for minimum-cost flow in
+series-parallel networks. Sato, Yamada and Kashima~\cite{sato} use a dynamic
+program whose states are convex piecewise-linear functions for unbalanced
+optimal transport on a tree, in quasi-linear time, and Kolmogorov, Pock and
+Rol\'inek~\cite{kolmogorov} one for total variation on a tree.
+
+\paragraph{Data-structure techniques.} Join-based balanced
+trees~\cite{just-join}, path copying~\cite{dsst} and merging in
+$O(m\log(n/m))$~\cite{brown-tarjan} are used as found. Storing positions as
+differences is the idea of every rope and of the elastic interval map that
+preceded this note~\cite{eim}. A persistent sequence with a lazily applied
+involution whose summaries are mapped by the involution, and an interval
+tree over a monoid chosen to be invariant under shifts, are designs in the
+ProveIt repository~\cite{proveit}; the Fenchel tree applies the same recipe
+with the group $\M$ in place of an involution and the pair $(D,W)$ as the
+summary. The design goals, worst-case bounds that survive branching and
+novelty stated narrowly, are those of Durable7~\cite{durable7}.
+
+\section{Where the guarantees stop}\label{sec:limits}
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=3pt]
+\item \textbf{Arithmetic.} The bounds count arithmetic operations. With exact
+rationals the numbers grow: every shear, envelope or dilation multiplies into
+the pending matrices, and the bit length of a coordinate can grow linearly in
+the number of such maps applied since the function was built. In the history of experiment~(d) at $n=2^{11}$ the largest numerator or denominator held at the root had 131 bits after 100 operations and 1201 bits after 1000. With
+floating point the costs are as stated but ties are decided by rounding:
+parallel neighbours may fail to merge, a position may fall beside a corner
+instead of on it, and the removal of a kink may be refused. The function
+represented stays convex in all these cases, but canonical form is lost.
+\item \textbf{Constants.} A kink costs about 70 nodes at $n=2^{18}$ and each
+node carries nine fields. For small functions, and for sums of functions of
+comparable size, arrays do less work (Figure~\ref{fig:exp}b).
+\item \textbf{Missing operations.} There is no pointwise maximum or minimum of two
+functions, no composition, no multiplication by a negative number, and no
+subtraction or deconvolution beyond the removal of a kink. None of these is a
+sum of polylines along an axis.
+\item \textbf{One variable.} Nothing here extends to $\R^d$, except trivially
+to separable functions.
+\item \textbf{Equality.} Canonical form makes the edge sequence unique, but
+comparing two functions takes linear time, and when there are no edges and the
+two rays are parallel the first corner is an arbitrary point of a line.
+\item \textbf{Improper results.} An infimal convolution that is unbounded below
+is reported as an error; the class has no value for it.
+\item \textbf{No finger.} A run of edits near the same place pays $O(\log n)$
+each. A finger-search variant would pay the logarithm of the distance.
+\item \textbf{Lower bounds.} The two remarks of Section~\ref{sec:ops} are
+indications in restricted models, not optimality theorems for the whole interface.
+\item \textbf{Prior art.} The descriptions of~\cite{tseng-luo}
+and~\cite{girard} in this paper rest on a reading of their text made through
+an automated summary, and those of~\cite{gardiner-lucet,booth-tarjan,sato} on
+their abstracts; details there should be checked against the papers.
+\end{enumerate}
+
+\section{Conclusion}
+
+Convex piecewise linear-quadratic functions of one variable are polylines in
+the plane of positions and slopes; the transforms used in practice are linear
+maps of that plane or sums along one of its axes; and the pair of displacement
+and enclosed area is a summary of a polyline on which linear maps act. A
+balanced persistent tree over that summary supports the transforms in constant
+time, local edits and queries in logarithmic time, and combinations in the
+time needed to merge.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{pav}
+M.~J. Best and N.~Chakravarti.
+\newblock Active set algorithms for isotonic regression; a unifying framework.
+\newblock \emph{Mathematical Programming}, 47:425--439, 1990.
+
+\bibitem{just-join}
+G.~E. Blelloch, D.~Ferizovic, and Y.~Sun.
+\newblock Just join for parallel ordered sets.
+\newblock In \emph{Proc.\ 28th ACM Symposium on Parallelism in Algorithms and
+  Architectures (SPAA)}, pages 253--264, 2016.
+
+\bibitem{booth-tarjan}
+H.~Booth and R.~E. Tarjan.
+\newblock Finding the minimum-cost maximum flow in a series-parallel network.
+\newblock \emph{Journal of Algorithms}, 15(3):416--446, 1993.
+
+\bibitem{brown-tarjan}
+M.~R. Brown and R.~E. Tarjan.
+\newblock A fast merging algorithm.
+\newblock \emph{Journal of the ACM}, 26(2):211--226, 1979.
+
+\bibitem{chen}
+K.-T. Chen.
+\newblock Integration of paths, geometric invariants and a generalized
+  Baker--Hausdorff formula.
+\newblock \emph{Annals of Mathematics}, 65(1):163--178, 1957.
+
+\bibitem{condat}
+L.~Condat.
+\newblock A direct algorithm for 1-D total variation denoising.
+\newblock \emph{IEEE Signal Processing Letters}, 20(11):1054--1057, 2013.
+
+\bibitem{dsst}
+J.~R. Driscoll, N.~Sarnak, D.~D. Sleator, and R.~E. Tarjan.
+\newblock Making data structures persistent.
+\newblock \emph{Journal of Computer and System Sciences}, 38(1):86--124, 1989.
+
+\bibitem{durable7}
+\emph{Durable7: persistent collections in nine languages.}
+\newblock Repository \url{https://github.com/VladimirReshetnikov/Durable7},
+  documentation read December 2026.
+
+\bibitem{eim}
+\emph{Elastic interval maps: stabbing queries on an editable line.}
+\newblock Companion note by the same author, 3 December 2026; a copy is in the
+  repository of~\cite{proveit} under \texttt{docs/design}.
+
+\bibitem{gardiner-lucet}
+B.~Gardiner and Y.~Lucet.
+\newblock Graph-matrix calculus for computational convex analysis.
+\newblock In \emph{Fixed-Point Algorithms for Inverse Problems in Science and
+  Engineering}, Springer Optimization and Its Applications~49, pages 243--259.
+  Springer, 2011.
+
+\bibitem{girard}
+R.~Girard.
+\newblock Exact value functions and sensitivities for energy storage by fast
+  Legendre transforms.
+\newblock arXiv:2610.31213, 2026.
+
+\bibitem{hwang-lin}
+F.~K. Hwang and S.~Lin.
+\newblock A simple algorithm for merging two disjoint linearly ordered sets.
+\newblock \emph{SIAM Journal on Computing}, 1(1):31--39, 1972.
+
+\bibitem{johnson}
+N.~A. Johnson.
+\newblock A dynamic programming algorithm for the fused lasso and
+  $L_0$-segmentation.
+\newblock \emph{Journal of Computational and Graphical Statistics},
+  22(2):246--260, 2013.
+
+\bibitem{kolmogorov}
+V.~Kolmogorov, T.~Pock, and M.~Rol\'inek.
+\newblock Total variation on a tree.
+\newblock \emph{SIAM Journal on Imaging Sciences}, 9(2):605--636, 2016.
+
+\bibitem{lucet-llt}
+Y.~Lucet.
+\newblock Faster than the fast Legendre transform, the linear-time Legendre
+  transform.
+\newblock \emph{Numerical Algorithms}, 16(2):171--185, 1997.
+
+\bibitem{lucet-survey}
+Y.~Lucet.
+\newblock What shape is your conjugate? A survey of computational convex
+  analysis and its applications.
+\newblock \emph{SIAM Review}, 52(3):505--542, 2010.
+
+\bibitem{plq}
+Y.~Lucet, H.~H. Bauschke, and M.~Trienis.
+\newblock The piecewise linear-quadratic model for computational convex
+  analysis.
+\newblock \emph{Computational Optimization and Applications}, 43(1):95--118,
+  2009.
+
+\bibitem{moreau}
+J.-J. Moreau.
+\newblock Proximit\'e et dualit\'e dans un espace hilbertien.
+\newblock \emph{Bulletin de la Soci\'et\'e Math\'ematique de France},
+  pages 273--299, 1965.
+
+\bibitem{patrascu-demaine}
+M.~P\u{a}tra\c{s}cu and E.~D. Demaine.
+\newblock Logarithmic lower bounds in the cell-probe model.
+\newblock \emph{SIAM Journal on Computing}, 35(4):932--963, 2006.
+
+\bibitem{proveit}
+\emph{ProveIt}, directory \texttt{docs/design}, in particular
+  \texttt{persistent-collections}.
+\newblock Repository \url{https://github.com/VladimirReshetnikov/ProveIt},
+  read December 2026.
+
+\bibitem{rockafellar}
+R.~T. Rockafellar.
+\newblock \emph{Convex Analysis}.
+\newblock Princeton University Press, 1970.
+
+\bibitem{sato}
+R.~Sato, M.~Yamada, and H.~Kashima.
+\newblock Fast unbalanced optimal transport on a tree.
+\newblock arXiv:2006.02703, 2020; accepted to NeurIPS 2020.
+
+\bibitem{slope-trick}
+zscoder.
+\newblock Slope trick.
+\newblock Codeforces blog entry 47821,
+  \url{https://codeforces.com/blog/entry/47821}.
+
+\bibitem{tseng-luo}
+P.~Tseng and Z.-Q. Luo.
+\newblock On computing the nested sums and infimal convolutions of convex
+  piecewise-linear functions.
+\newblock \emph{Journal of Algorithms}, 21(2):240--266, 1996.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,3 +1,21 @@
+- [`BranchPath_research_2026-12-03/`](path-indexes/BranchPath_research_2026-12-03/paper.tex):
+  **BranchPath**, a real-time persistent exact distance oracle under
+  directed edge insertions and weight decreases, with negative weights
+  allowed.
+  - Each insertion is one immutable tropical outer product. Dense distance
+    checkpoints are tiled and filled in lazily by later edits.
+  - With s^(3−δ) min-plus multiplication: Õ(n^(2−2δ/3) + n^(5/3))
+    worst-case edits and O(n^(2/3)) queries. Liu's catalogued min-plus
+    bound (C11) gives Õ(n^1.994418) edits; AF-F11 gives a smaller
+    integer saving.
+- [`marked_path_histograms/`](path-indexes/marked_path_histograms/marked_path_histograms.tex):
+  **marked-path histograms**: for two endpoints and k marked vertices in a
+  weighted DAG, the exact histogram of routes by the number of marks they
+  cross, plus all k single-mark sensitivities.
+  - With h bins, h = Θ(k^ρ): at most the cost of a k×k by k×k^ρ
+    product, with a matching reverse reduction.
+  - Under the rectangular law the first Θ(√k) bins have exponent 2. The
+    full profile uses ω = 9/4 (OpenAI family 107).
 # Data structure designs
 
 This directory holds delivered research documents whose main contribution is a
@@ -30,17 +48,19 @@ these designs.
 
 | Family | Problem | Designs |
 | --- | --- | ---: |
-| [`linear-algebra/`](linear-algebra/) | inverse, determinant, pseudoinverse, rank and resolvent series of a matrix under entry updates, persistently or dynamically | 7 |
+| [`linear-algebra/`](linear-algebra/) | inverse, determinant, pseudoinverse, rank and resolvent series of a matrix and DAG path sums under point or rectangle updates, persistently or dynamically | 10 |
 | [`inner-product-indexes/`](inner-product-indexes/) | exact inner products, multiway and offset correlations, distances and rank/select between versions of a persistent vector | 7 |
 | [`weighted-product-indexes/`](weighted-product-indexes/) | entries of A·diag(w)·B and pairwise vector statistics under updates | 3 |
 | [`polynomial-products/`](polynomial-products/) | coefficients of products of persistent polynomials, group-algebra elements and linear factors | 3 |
 | [`quantile-indexes/`](quantile-indexes/) | quantiles and range queries over all pairwise sums or two-edge paths | 2 |
 | [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions, modes and set intersections over ranges of persistent arrays | 8 |
-| [`persistent-collections/`](persistent-collections/) | persistent sequences, strings, interval sets, interval maps over an edited line, and priority search queues, with richer operations than the classical structures they extend | 5 |
-| [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability, partition counts and marginals over a tree under factor or clause edits | 3 |
+| [`persistent-collections/`](persistent-collections/) | persistent sequences, strings, interval sets, interval maps over an edited line, priority search queues, weighted samplers and piecewise convex functions, with richer operations than the classical structures they extend | 7 |
+| [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability, partition counts and marginals over a tree under factor or clause edits | 4 |
 | [`subgraph-counting/`](subgraph-counting/) | four-clique and four-cycle counts of a graph under persistent edge edits | 2 |
 | [`string-indexes/`](string-indexes/) | comparisons between substrings, windows or point sequences, exactly or up to an affine map | 3 |
-| [`distance-indexes/`](distance-indexes/) | exact shortest-path distances and betweenness scores in fixed graphs and tree products | 2 |
+| [`path-indexes/`](path-indexes/) | exact distances, betweenness, and checkpoint-coverage histograms of paths in graphs, DAGs and tree products | 4 |
+| [`transport-networks/`](transport-networks/) | exact transport cost after sparse supply changes or new links on cactus and tree networks | 2 |
+| *(no family)* | dynamic Hamming-shell histograms on the Boolean cube | 1 |
 
 ## Linear algebra
 
@@ -51,7 +71,10 @@ replay on a branching version tree. SpectralJet applies the same checkpoint
 technique to a matrix over a truncated polynomial ring, whose inverse holds
 the walk series. BranchRank builds a rank index on an inverse backend such as
 BranchWood, and RankLens adds cheap comparisons between nearby versions to
-it. The pseudoinverse design is dynamic rather than persistent.
+it. PanelPatch extracts inverse submatrices from BranchWood, RangeInverse
+reduces rectangle updates to any point-update inverse index, and ForkFlow
+specializes the inverse-update formula to acyclic transfer networks. The
+pseudoinverse design is dynamic rather than persistent.
 
 - [`BranchInverse_research/`](linear-algebra/BranchInverse_research/paper.tex):
   **BranchInverse**, a real-time persistent inverse.
@@ -117,6 +140,34 @@ it. The pseudoinverse design is dynamic rather than persistent.
     rank queries, and Õ((s+1)²·R^(1.30992+ε)) for s hypothetical changes or
     a version pair at edit distance s. This is a power of R below
     BranchRank's pair routine when s is small.
+- [`panelpatch_research_2026-12-03/`](linear-algebra/panelpatch_research_2026-12-03/paper.tex):
+  **PanelPatch**, small experiments on large persistent matrices: a
+  selected k×k inverse submatrix of a BranchWood version, from three
+  rectangular products and a solve.
+  - Costs O(n^(12991/9920)+ε) for k = O(n^(4025/12991)), the same leading
+    exponent as a single entry query, with no extra storage per version.
+  - A panel supports determinant, rank, inverse, derivative and
+    leave-one-out tests for a hypothetical sparse patch. A two-block lift
+    turns a k-coordinate region into its own persistent sandbox.
+  - Also removes a quadratic readout overhead in RankLens.
+- [`RangeInverse_2026-12-03/`](linear-algebra/RangeInverse_2026-12-03/paper.tex):
+  **RangeInverse**, persistent linear algebra with rectangle updates (add a
+  scalar to a Cartesian rectangle of entries) and block responses (sum of a
+  rectangle of the inverse).
+  - Reduction: any persistent point-update inverse index handles a
+    rectangle update with at most eight point updates and four entry
+    queries, via the congruence B = DAD^T.
+  - On BranchWood: O(n^1.31+ε) amortized rectangle updates and
+    O(n^(12991/9920)) block responses.
+- [`forkflow_research/`](linear-algebra/forkflow_research/paper.tex):
+  **ForkFlow**, real-time persistent transfer networks: exact weighted path
+  sums in a topologically ordered DAG under edge-weight assignments, with
+  what-if queries under temporary edits.
+  - The interaction matrix of the inverse-update formula is strictly upper
+    triangular, so edits need no factorization.
+  - Under the rectangular law: O(n^(4/3)+ε) worst-case updates and
+    O(n^(3/2)) path-sum queries, even with O(n^(3/4)) temporary edits.
+    This beats BranchInverse at that query budget.
 
 ## Inner-product indexes
 
@@ -334,7 +385,7 @@ exponent, by different rebuilding identities.
 ## Persistent collections
 
 These extend classical persistent structures from the Durable7 suite with
-operations those structures lack. All five are unconditional (they import
+operations those structures lack. All seven are unconditional (they import
 no theorem) and include tested reference implementations.
 
 - [`acted_persistent_finger_tree/`](persistent-collections/acted_persistent_finger_tree/paper/apft_paper.tex):
@@ -376,6 +427,21 @@ no theorem) and include tested reference implementations.
   - O(1) worst-case findMin and global transforms, and O(log n) keyed
     operations, range minimum and key-range transforms.
   - Batch threshold eviction of r entries costs O(r·log(n/r + 1) + 1).
+- [`scale_sample_tree/`](persistent-collections/scale_sample_tree/paper/scale_sample_tree_paper.tex):
+  **ScaleSampleTree**, persistent key-ordered weighted sampling.
+  - O(1) total weight and global scaling, and O(log n) lookup, upsert,
+    delete, range weight, single sampling and key-range scaling.
+  - Exact batch sampling of m draws with r distinct keys costs
+    O(r·log(n/r + 1) + 1) expected time, via binomial and Poisson splits.
+- [`fenchel-tree/`](persistent-collections/fenchel-tree/paper/fenchel-tree.tex):
+  the **Fenchel tree**, persistent piecewise linear-quadratic convex
+  functions of one variable, as used in isotonic regression, the slope
+  trick and series-parallel flows.
+  - Stores the subdifferential graph as a persistent polyline with
+    linear-map-equivariant subtree summaries.
+  - O(1) conjugation, quadratic addition, Moreau envelope and scaling.
+    O(log n) evaluation, kink edits and domain cuts.
+  - Sum and infimal convolution cost O(m·log(n/m + 1) + log n).
 
 ## Tree-structured counting
 
@@ -403,6 +469,13 @@ no theorem) and include tested reference implementations.
     bound.
   - Unconditional. The catalogued ω = 9/4 only improves the dependence on
     the number of states d.
+- [`patchforest_2026-12-03/`](tree-structured-counting/patchforest_2026-12-03/paper.tex):
+  **PatchForest**, the fully persistent version: any retained version with
+  k current factor deviations is edited, or queried for a one- or two-site
+  marginal, in deterministic worst-case O(log²(k+2)) time at a fixed
+  number of states.
+  - O(1) forks and partition-function reads, and O(log²(k+2)) cells per
+    edit, independent of the other versions.
 
 ## Subgraph counting
 
@@ -458,12 +531,12 @@ time, exactly or up to an affine change of frame.
     t = n^τ, 0 < τ ≤ 437/18437. Majdoddin's refinement (AF-F12) gives the
     denominator exponent 898/403.
 
-## Distance indexes
+## Path indexes
 
-Both preprocess fixed weighted structures so that exact shortest-path
+These preprocess fixed weighted graphs, DAGs or trees so that exact path
 quantities can be queried below the cost of recomputing them.
 
-- [`geodesic_group_index/`](distance-indexes/geodesic_group_index/geodesic_group_index.tex):
+- [`geodesic_group_index/`](path-indexes/geodesic_group_index/geodesic_group_index.tex):
   **subcubic queries for exact group betweenness**: the fraction of
   shortest-path traffic, under arbitrary demands, that visits a query set
   of k vertices. All k leave-one-out scores come at the same cost.
@@ -473,7 +546,7 @@ quantities can be queried below the cost of recomputing them.
     deterministic queries with the catalogued weighted-equality algorithm
     (AF-F16). Õ(k^2.999773929) holds for positive real lengths. The
     classical bound is O(k³).
-- [`tree_distance_oracles/`](distance-indexes/tree_distance_oracles/tree_distance_oracles.tex):
+- [`tree_distance_oracles/`](path-indexes/tree_distance_oracles/tree_distance_oracles.tex):
   **exact distance queries in products of weighted trees**: each record
   names one vertex in each of d trees, and a query returns the summed tree
   distance between two stored records.
@@ -482,3 +555,36 @@ quantities can be queried below the cost of recomputing them.
   - With AF-F14, for 2 ≤ d ≤ N^(1/40): O(N²/d^0.06) words and O(d^0.424)
     worst-case queries. The same index answers exact tree-transport queries
     between stored histograms.
+
+## Transport networks
+
+Both price a small change to a min-cost transport problem on a sparse
+network exactly, without re-solving it.
+
+- [`cactus_transport_sensitivity/`](transport-networks/cactus_transport_sensitivity/paper.tex):
+  **exact transport after sparse changes on cactus networks**.
+  - O(n·log n) preprocessing, then any balanced k-vertex supply change costs
+    O(k·log³ n) worst case. An edge of one optimal flow takes O(log² n).
+  - Cycle costs compile to convex piecewise-linear functions, and a weighted
+    median handles cycles with several changed branches.
+  - Periodic rebuilding gives O(√n·log² n) worst-case updates.
+  - The main index is unconditional. A corollary for dense named
+    scenarios across disjoint regions uses AF-F14.
+- [`shortcut_transport/`](transport-networks/shortcut_transport/paper/shortcut_transport.tex):
+  **pricing new links in a transport tree**.
+  - O(n·log n) preprocessing. A proposed link is tested for strict savings
+    in O(1), and its exact new cost, optimal link flow and tree exchange
+    take O(log n).
+  - Two links take O(log² n) even with overlapping cycles. Larger proposals
+    reduce to a graph linear in the number of changed sites.
+
+## Designs without a family
+
+- [`dynamic_hamming_shells/`](dynamic_hamming_shells/hamming_shells.tex):
+  **dynamic Hamming shells**: weights on the d-dimensional Boolean cube,
+  N = 2^d. An update adds weight by Hamming distance from a center, and a
+  query returns the total weight at every distance from another center.
+  - Õ(N^α) worst-case updates and queries with Õ(N) space, where
+    α = log₂(1+√29)/6 ≈ 0.4458, below the Õ(√N) of a balanced split.
+  - Unconditional. A companion result repairs missing rows and columns of a
+    group-invariant linear transform.

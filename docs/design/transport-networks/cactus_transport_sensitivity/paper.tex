@@ -1,0 +1,241 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.93in,top=0.83in,bottom=0.84in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,hyperref}
+\definecolor{ink}{HTML}{183440}
+\definecolor{accent}{HTML}{006C66}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+ pdftitle={Exact transport after sparse changes on cactus networks},pdfauthor={AI-assisted research manuscript}}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2.3pt}
+\setlength{\emergencystretch}{1.7em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cost}{\mathcal T}
+\newcommand{\pos}[1]{(#1)_{+}}
+\newcommand{\layer}[1]{\textbf{#1.}\enspace}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\proveref}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e460e19d2be0231a22b9fac89f8d35ca258bc412/#1}{#2}}
+\begin{document}
+\begin{center}
+{\color{accent}\small ALGORITHMS AND DATA STRUCTURES}\par\vspace{6pt}
+{\color{ink}\LARGE\bfseries Exact transport after sparse changes\\[3pt]on cactus networks}\par\vspace{7pt}
+{\small Research manuscript\qquad December 3, 2026}
+\end{center}
+\begin{abstract}
+A transport network can have supply or demand at every vertex even when a proposed change affects only two sites. We build an exact sensitivity index for this setting. On a weighted cactus with $n$ vertices, $O(n\log n)$ preprocessing and space suffice to evaluate any balanced $k$-vertex change in $O(k\log^3 n)$ worst-case time. Cycles may meet at articulation vertices. An optional query result also exposes any edge of one optimal flow in $O(\log^2 n)$ time. The construction compiles the cost of passing any signed amount through a cycle into a convex piecewise-linear function, then evaluates the few cycles with several changed branches by a weighted median over shifted intervals. Periodic rebuilding gives a dynamic cost index with $O(\sqrt n\log^2 n)$ worst-case updates. A path already forces $\Omega(k\log(1+n/k))$ comparisons in a rational computation-tree model. We extend the index to fixed two-terminal series-parallel subnetworks and give a separate consequence of the catalogued thin-product oracle for large collections of interventions.
+\end{abstract}
+
+\section{The query and its cost}
+Fix a connected simple undirected graph $G=(V,E)$ and positive edge lengths $w_e$. A cactus is a graph in which each edge belongs to at most one simple cycle. Choose an arbitrary orientation and let $Bf$ denote net outflow at every vertex. For any balanced signed vector $b$ define
+\[
+ \cost_G(b)=\min_{Bf=b}\sum_{e\in E} w_e |f_e|.
+\]
+A query supplies a balanced list $\delta$ of signed changes and returns the number $\cost_G(b+\delta)$. The baseline $b$ may be dense. For histograms $\mu,\nu$ of equal mass, $\cost_G(\mu-\nu)$ is their earth mover's cost in the shortest-path metric. For probabilities this equals $W_1$. Routing shipments along shortest paths and decomposing a feasible flow into paths after deleting circulations prove the equivalence.
+
+\begin{theorem}[Sparse transport index]\label{thm:main}
+Put $L=\lceil\log_2(n+2)\rceil$. A deterministic index for $(G,w,b)$ uses $O(nL)$ construction time and space. It answers independent queries on $k\ge1$ changed vertices in $O(kL^3)$ worst-case time. An empty query returns the stored baseline cost in $O(1)$.
+\end{theorem}
+Operations are comparisons, exact arithmetic and accesses to indexed records. Coordinates and edge lengths may be real in this model. For polynomially bounded integral data every scalar in the main construction fits in $O(\log(n+2))$ bits. We count $k$ after coalescing entries. A raw list of length $h$ can instead be sorted in $O(h\log(h+1))$ additional time. The basic output is a scalar. Corollary~\ref{cor:witness} gives access to individual edges of an optimal flow when a routing decision is needed. Writing out the entire flow can require $\Theta(n)$ entries.
+
+\newpage
+\section{What changes on a network with loops}
+Tran et al. give a linear-time static algorithm for trees, cycles and cacti with vertex-disjoint cycles \cite[Theorems 5.1--5.2]{tran}. The tree formula appears in Evans and Matsen \cite{evans}, and the circular shift formula appears in Rabin, Delon and Gousseau \cite{rabin}. We use the full linear solve as the comparison for repeated changes to a common baseline. On the same subclass our bound improves its per-scenario cost whenever $k=o(n/L^3)$. Over $q$ scenarios with support sizes $k_j$, the construction and all answers cost $O(nL+L^3\sum_j(k_j+1))$. The dense linear algorithm also gives a fallback for larger changes.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}\toprule
+Operation & Time & Fixed data or returned value\\\midrule
+Construct index & $O(nL)$ & Graph, lengths and baseline\\
+One arbitrary transfer & $O(L^3)$ & Source, sink and amount supplied online\\
+$k$ changed sites on one ring & $O((k+1)L^2)$ & Arbitrary balanced list\\
+Online transfer, with rebuilding & $O(\sqrt n L^2)$ & Current cost readable in $O(1)$\\
+\bottomrule\end{tabular}
+\end{center}
+
+For example, two histograms on a circular grid may already overlap in complicated ways. Raising the supply at one site and the demand at another can initially \emph{reduce} their transport cost. On the six-site grid in Figure~\ref{fig:ring}, the vertex balances are $(-7,2,3,-4,3,3)$. One feasible clockwise flow is $(-3,-1,2,-2,1,4)$. Adding $t$ at vertex 0 and $-t$ at vertex 3 shifts the first three edge flows by $t$. All six flows can still be translated by a common circulation. Centering them at a median gives the response shown in the figure. The slopes are $-3,-1,1,3$, with changes at $-4,2,7$.
+
+\begin{figure}[h]\centering
+\includegraphics[width=.94\linewidth]{figures/ring_profile.pdf}
+\caption{Signed labels outside the ring give the baseline balances. Sending two additional units from vertex 0 toward vertex 3 lowers the optimum from 13 to 11. The same two terminals have a different marginal cost once $t$ exceeds 7.}\label{fig:ring}
+\end{figure}
+
+This is the repeated-workload setting of the result. A single transfer over a zero baseline has cost $|t|$ times a shortest distance. Even with a nonzero integral baseline, one unit can be priced along a shortest residual path from an optimal integral flow. Arbitrarily large changes and simultaneous changes on the same cycle require the full response.
+
+Goranci et al. maintain transport costs on the hierarchical trees used in their dynamic metric embeddings \cite{goranci}. Here the network itself is fixed, can have arbitrary depth, and may contain cycles. ProveIt's index for products of weighted trees compares named histograms in a fixed catalog, including changes to precomputed subtree-mass coordinates \cite{provetrees}. A change at two distant vertices can alter linearly many such coordinates. Its sparse tree-inference design compresses paths of unchanged finite-state factors \cite{proveinf}. The present problem has a real-valued flow across each cut and a continuous optimization at each affected cycle. Section~\ref{sec:catalog} uses a CS result from the repository's \code{web} catalog for a second query interface.
+
+\newpage
+\section{A cycle has two useful representations}
+\subsection{Conservation at the blocks}
+Form the incidence tree with one node for every original vertex and one for every block (bridge or cycle), joining a block to its vertices. It is a tree because distinct blocks intersect only at articulation vertices and a cycle of blocks would merge them into a single biconnected block. Its size is $O(n)$. One can find the blocks by a depth-first traversal. Every nontree edge closes a path to an ancestor, and these fundamental cycles are edge-disjoint. Scanning all of their edges takes linear time on a cactus.
+
+Root the incidence tree at an original vertex. For a block $C$, call its parent vertex $v_0$. The net amount that any child vertex $v_i$ must send into $C$ equals the total baseline supply $c_i$ in its descendant subtree. Put $c_0=-\sum_{i>0}c_i$. The same rule gives the local changes from subtree sums of $\delta$. The rule is necessary by conservation below the child. It is sufficient because the local specified outflows telescope to $b_v$ at every vertex, including an articulation incident to several cycles. Edge costs add over blocks, so their optimal flows can be chosen independently.
+
+A bridge with child supply $c$ costs $w|c|$. On a cycle number the vertices $v_0,\ldots,v_{m-1}$ clockwise, with edge $i$ going from $v_i$ to $v_{i+1\bmod m}$. Take any baseline levels $a_i$ with $a_i-a_{i-1}=c_i$, for instance the inclusive prefix sums of $c$. Feasible edge flows are exactly $a_i+z$ for $z\in\R$. A change $d_i$ in the port supplies adds $s_i=\sum_{j=0}^i d_j$ to those levels. Consequently the local answer is
+\begin{equation}
+  \min_{M\in\R}\sum_{i=0}^{m-1}w_i |a_i+s_i-M|. \label{eq:cycle}
+\end{equation}
+For a full static solve, a weighted median of the $m$ values and one accumulation suffice. Deterministic linear selection by an ordinary median followed by partitioning and retaining the appropriate side by total weight takes $O(m)$ total work. This proves a linear static cost algorithm even when cycles share vertices.
+
+\subsection{Compiling a fixed pair of ports}
+Choose a child $u$ of a cycle and inject $+t$ at $u$ and $-t$ at its parent port $v_0$. Let $I$ be the clockwise arc from $u$ to $v_0$ and $J$ its complement. A feasible change adds $t$ on $I$ and zero on $J$. Write
+\[
+ f(x)=\sum_{i\in I}w_i|x+a_i|,\qquad g(y)=\sum_{i\in J}w_i|y-a_i|.
+\]
+The local cost as a function of $t$ is the infimal convolution
+\begin{equation}
+ F(t)=\min_y \{ f(t-y)+g(y)\}.\label{eq:inf}
+\end{equation}
+Indeed $-y$ is the remaining free clockwise circulation. On a bridge the corresponding function is simply $F(t)=w|c+t|$.
+
+\begin{lemma}[Two-port profile]\label{lem:profile}
+For an $m$-edge cycle, $F$ has $O(m)$ slope changes. Its value at zero, leftmost slope and ordered list of slope jumps can be computed in $O(m\log(m+1))$ time.
+\end{lemma}
+\begin{proof}
+For a convex function $f$ let $f^*(s)=\sup_x(sx-f(x))$. If $f$ is a sum of weighted absolute values with total weight $W_f$, then $f^*$ is finite on $[-W_f,W_f]$. At a knot $x$ of $f$, with adjacent slopes $a<b$, one has $f^*(s)=sx-f(x)$ on $[a,b]$. Sorting the knots and accumulating twice their weights lists these intervals in order, including repeated knots after coalescing.
+
+Equation~\eqref{eq:inf} gives $F^*=f^*+g^*$ by separating the two suprema. The finite convex function $F$ is continuous and equals its biconjugate. Set $D=\min(W_f,W_g)$ and overlay the two lists on $[-D,D]$, obtaining endpoints $s_0<\cdots<s_r$. Write $H=f^*+g^*$. Its slope $q_j$ on $(s_{j-1},s_j)$ is the sum of the two active knots and is nondecreasing. Maximizing $st-H(s)$ gives
+\begin{equation}
+ F(t)=s_0t-H(s_0)+\sum_{j=1}^{r}(s_j-s_{j-1})\pos{t-q_j}.\label{eq:hinge}
+\end{equation}
+Indeed each successive interval adds $(s_j-s_{j-1})(t-q_j)$ to $st-H(s)$, and the positive increments form an initial segment. The number of intervals is linear in $m$. Sorting dominates the cost. Equation~\eqref{eq:cycle} supplies $F(0)$, so evaluation only needs the changes of the hinge sum relative to zero. Ties and unequal total lengths of the two arcs are covered by the domain intersection.
+\end{proof}
+
+\subsection{Several arbitrary ports on one cycle}
+\begin{lemma}[Shifted arc medians]\label{lem:arcs}
+An $m$-edge cycle admits $O(m\log(m+1))$ preprocessing and space such that $p$ changed ports cost $O((p+1)\log^2(m+1))$ time.
+\end{lemma}
+\begin{proof}
+Sort the changed port indices. Their cumulative change $s_i$ is constant on at most $p+1$ ordinary edge intervals partitioning the circle cut at zero. Each interval represents a sorted multiset of its original levels plus one common shift. To access it, rank-compress the $a_i$ and build a persistent count tree for every prefix of the clockwise order. Each node stores count, total edge weight, and weighted first moment $\sum w_i a_i$. Inserting one edge copies one root-to-leaf path. Subtracting two prefix roots represents an interval. Descent gives a count-order statistic, counts and true weights below and through a threshold, and the moment of the lower part, each in $O(\log(m+1))$ time. Subtract the shift from the threshold for these lookups.
+
+For completeness, find a weighted median without binary search on the numerical magnitudes. Maintain the interval of still-eligible \emph{ranks} in each implicit list. Obtain its middle record by count. Choose a median $P$ of these representatives weighted by their numbers of surviving records. In the \emph{full} lists find the true weights $A$ strictly below $P$ and $B$ at most $P$. If $A\le W/2\le B$ for total edge weight $W$, return $P$. If $B<W/2$, discard all active records at most $P$. Otherwise discard all at least $P$. The comparisons retain a true weighted median. Representatives on the discarded side account for at least half of all live records, and each loses at least half its list. Thus the live count falls by a factor at least $4/3$ on every unsuccessful round. Ties can only increase the number discarded.
+
+There are $O(\log(m+1))$ rounds. Sorting representatives and questioning all the prefix-root pairs costs $O((p+1)\log(m+1))$ per round. Finally, let $M$ be the selected median and $u$ an interval shift. With $x=M-u$, total weight and moment $W',S'$, and their parts $W_{<},S_{<}$ below $x$, that interval contributes
+\[
+ x(2W_{<}-W')+S'-2S_{<}.
+\]
+This is the corresponding summand of \eqref{eq:cycle}. The rank pruning uses counts even if a single edge accounts for almost all of the objective weight.
+\end{proof}
+
+\section{Combining the local indexes}\label{sec:assembly}
+At each nonleaf of the incidence tree mark an edge to a child of largest subtree size as heavy. Every other child has at most half the subtree size of its parent. Each root path therefore comprises $O(L)$ intervals of heavy chains \cite{sleator}. Visit heavy children first in preorder. Both subtrees and individual chains are then contiguous in the appropriate order, with every heavy chain appearing as a consecutive run of positions.
+
+For a block $C$, compile its profile $F_C$ for its heavy child $h(C)$ and parent port. Store $H_C(t)=F_C(t)-F_C(0)$ at the preorder position of $h(C)$, and store zero at unused positions. Keep $T_0=\sum_C F_C(0)$ separately. Build a segment tree over preorder with the sum of the normalized profiles at each node. To merge two nodes, add their left slopes and merge the sorted locations and weights of their slope jumps. For numerical evaluation at $t$, prefix sums of jump weights and their location-weight products implement \eqref{eq:hinge} by one binary search. Thus a contiguous interval of positions costs $O(L^2)$ to evaluate at a common $t$. All block profiles together contain $O(n)$ jumps. Each jump participates in $O(L)$ segment-tree levels. Sorted merging, the local cycle tables and the rooted decomposition together cost $O(nL)$ time and space.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+A change $d$ at vertex $v$ contributes $d$ on the whole incidence-tree path from $v$ to the root. For each of its $O(L)$ chain intervals $[i,j)$, emit endpoint events $(i,d),(j,-d)$. Whenever this path enters a cycle from a light child $u$, also record the triple $(C,u,d)$. Sort the interval endpoints and sweep. On every stretch with constant accumulated amount $t$, add the sum of its stored normalized profiles at $t$ to $T_0$.
+
+At position $h(C)$ the sweep accumulated precisely $t_h=\sum_{v\in\mathrm{subtree}(h(C))}\delta_v$. Consequently it charged each block the exact change it would incur if its heavy child alone supplied that amount. This is already correct for every bridge and every cycle whose total change at \emph{each} light child is zero. For all other cycles, group the recorded triples by block and child, sum their changes, add $t_h$ at the heavy child and the compensating change at the parent. One can obtain $t_h$ independently by two binary searches in the sorted preorder positions of the marked vertices and a prefix sum. Replace the tentative contribution by adding
+\[
+  \mathrm{cost}_C(\text{all changed ports})-F_C(t_h).
+\]
+Lemma~\ref{lem:arcs} computes the first term. Block independence now gives precisely $\cost_G(b+\delta)$, including cases where changes from several branches cancel above their common ancestor.
+
+There are $O(kL)$ endpoint pairs, changed light-child incidences and sweep intervals. Sorting costs $O(kL^2)$ since $k\le n$. Range evaluation costs $O(kL^3)$. The total number of port records processed by exceptional cycles is $O(kL)$, including each heavy and parent port once per exception. Lemma~\ref{lem:arcs} gives $O(kL^3)$ for all their exact corrections. An ordered implementation obtains these bounds deterministically.
+\end{proof}
+
+
+\begin{corollary}[Access to an optimal flow]\label{cor:witness}
+In the same query time the index can return a handle to a particular optimal flow. The handle occupies $O(1+kL)$ additional cells and supplies the signed flow on any named edge in $O(L^2)$ worst-case time. Independent handles may coexist.
+\end{corollary}
+\begin{proof}
+Retain the queried vertices in preorder with prefix sums of changes. For a bridge these give its updated subtree imbalance, hence its flow. At each exceptional cycle retain the selected median $M$ from Lemma~\ref{lem:arcs} and a sorted list of changed ports with cumulative shifts. Its oriented edge $i$ carries $a_i+s_i-M$, using one predecessor lookup for $s_i$. Together these lists contain $O(kL)$ entries. For every other cycle, the changed local port vector is supported on its parent and heavy child. Retrieve the heavy child's change from the preorder prefix sums. Rerunning the median algorithm for these two ports costs $O(L^2)$, and its deterministic tie rule depends only on the fixed local data and the scenario. An untouched cycle uses a stored baseline median. Local answers therefore refer to one consistent collection of minimizing circulations. Correcting the sign for the original edge orientation completes the readout.
+\end{proof}
+
+\section{Changing the baseline and a lower bound}
+\begin{corollary}[An online cost index]\label{cor:online}
+On a fixed cactus, an arbitrary transfer changes the current balances by $+t$ and $-t$ at two named vertices. One can implement such updates in $O(\sqrt n L^2)$ worst-case time, read the current cost in $O(1)$, and use $O(nL)$ space.
+\end{corollary}
+\begin{proof}
+For an epoch length $B\ge1$, after $B$ transfers the difference from an epoch's starting balance has support at most $2B$. Store that difference in an ordered dictionary, removing zeros. An update costs $O((B+1)L^3)$ to recompute and cache the current scalar. A rebuild costs $O(nL)$, yielding amortized update time $O((B+1)L^3+nL/B)$.
+
+For worst-case time, freeze the balances at each epoch boundary as the target of the next build. Build that target's index in $B$ installments while serving queries from the previous completed snapshot. The current balances differ from that snapshot by at most $2B$ transfers, hence at most $4B$ sites. Keep two sparse difference dictionaries, one for each reference. At the handover the newer dictionary is already current. A path-copying balanced array freezes a dense balance vector by retaining its root, and its $O(n)$ traversal is part of construction. The construction is a bounded sequence of RAM steps and can be suspended after $O(1+nL/B)$ steps per transfer. Retire the old work arena in bulk or reclaim it in installments during the next epoch. A constant number of arenas suffices. Initially a completed index for time zero serves the first epoch. Taking $B=\max(1,\lceil\sqrt n/L\rceil)$ proves the assertion, with constants absorbing the bounded small-$n$ range.
+\end{proof}
+
+\begin{theorem}[A path comparison bound]\label{thm:lower}
+For even $2\le k\le n$, worst-case sparse queries require $\Omega(k\log(1+n/k))$ comparisons in a bounded-branch rational algebraic computation tree, even for a unit-length path with fixed query ports and arbitrary finite preprocessing.
+\end{theorem}
+\begin{proof}
+Write $k=2r$. Embed $r$ vertex-disjoint intervals of $m=\lfloor n/r\rfloor-1\ge1$ edges in the path. Set the baseline oriented flows to $-1,\ldots,-m$ along each interval and zero elsewhere, then take their divergences as $b$. Inject $+t_j$ and $-t_j$ at the start and end of interval $j$. The unique flow has cost
+\[
+      \sum_{j=1}^r\sum_{i=1}^m |t_j-i|.
+\]
+Each of $(m+1)^r$ open boxes has a distinct gradient. At any leaf of a finite-depth rational computation tree, the output is one rational function of the $t_j$. If it agrees with an affine form on a nonempty open subset, it agrees with that form identically wherever its denominator is nonzero. At least one leaf has an open subset in each box, since the leaves' domains are semialgebraic and there are finitely many. Hence the tree has at least $(m+1)^r$ leaves. The logarithm of this number gives the bound. The argument works on a bounded open domain chosen to meet all boxes, with nonzero $t_j$.
+\end{proof}
+The lower bound permits fixed memory addresses selected by previous comparisons. Real-to-integer floor, real-valued array addressing and more powerful numerical primitives change the model. The path construction concerns the cost of an exact static sensitivity query. It leaves the fully dynamic complexity open.
+
+\section{Cactus networks with two-terminal subnetworks}\label{sec:gadgets}
+A road or transport corridor may contain alternative routes that share edges, so the corridor itself can fail to be a cactus. Suppose its two endpoints are the only contacts with the rest of the network. Its internal supplies can be dense and fixed. We can still answer sparse changes at junctions if each such corridor is a two-terminal series-parallel network with a supplied decomposition. Parametric minimum-cost flow on series-parallel networks is classical \cite{bein}. Here the internal loads affect both the transfer coordinate and the endpoint balances of the compiled instance.
+
+\begin{theorem}[Two-terminal substitution]\label{thm:sp}
+Replace each edge of a cactus skeleton by a private series-parallel network with the same terminals, positive undirected lengths and fixed internal supplies. Let $M$ be the total number of original edges and $H$ the maximum supplied construction-tree height, counting leaves. Queries at $k$ skeleton vertices have time $O((k+1)\log^3(M+2))$ after $O(MH+M\log(M+2))$ preprocessing, with $O(M\log(M+2))$ retained space.
+\end{theorem}
+\begin{proof}
+Orient a subnetwork from $s$ to $t$. Write $b_*$ for its total internal supply and $F(y)$ for its minimum cost when its external divergences at $s,t$ are $y,-b_*-y$. A single edge has $F(y)=w|y|$. Terminal reversal sends $F(y)$ to $F(-b_*-y)$. If two subnetworks are joined in series at a vertex with supply $\beta$, conservation gives
+\[
+ b_*=b_1+b_2+\beta,\qquad F(y)=F_1(y)+F_2(y+b_1+\beta).
+\]
+Parallel composition gives $b_*=b_1+b_2$ and $F=F_1\mathbin{\square}F_2$ as in \eqref{eq:inf}. Induction shows that $F$ is convex polygonal with extreme slopes $\pm d(s,t)$, where $d$ is the terminal shortest distance. Series adds the limiting slopes and merges translated knot lists. Parallel takes the minimum of the two distances and overlays conjugate lists on their common slope domain as in Lemma~\ref{lem:profile}. In either case the number of distinct knots is at most the sum of the child counts. Merging sorted lists costs linear time, including finding the value at zero by evaluating or sweeping the conjugates. Thus one profile has at most as many knots as edges, and the charges over all construction levels are $O(MH)$.
+
+Write the final profile for a skeleton edge as
+\[
+ F(y)=C+\sum_{j=1}^{h}w'_j|y-x_j|,\qquad x_1<\cdots<x_h,\quad w'_j>0.
+\]
+Here $w'_j$ is half the slope jump. Symmetric limiting slopes ensure that the residual is a constant. Replace this edge by a chain with lengths $w'_j$ and flows $y-x_j$. Give the private vertex between edges $j,j+1$ supply $x_j-x_{j+1}$. Relative to the original port budgets, add $-x_1$ at $s$ and $b_*+x_h$ at $t$. To verify the adjustments at a common junction, observe that each chain contributes $y-x_1$ at $s$ and $-y+x_h$ at $t$, where the original contributions were $y$ and $-b_*-y$. This gives a bijection of feasible boundary assignments. Each subnetwork independently attains its profile. Add back $\sum C$ to the synthetic cactus optimum. The expanded cactus has $O(M)$ edges, so Theorem~\ref{thm:main} applies. Child profiles may be discarded after each merge. For integral inputs the knots and slopes are integral by the same induction. Doubling all costs permits integer chain lengths even when some $w'_j$ are half-integral.
+\end{proof}
+
+\section{A catalog of interventions in independent regions}\label{sec:catalog}
+The sparse index is advantageous when the changes themselves are short. Consider also a database in which each named intervention simultaneously changes many regions. The following use of ProveIt's \code{web} theorem AF-F14 \cite{af} permits dense, named interventions. Its large-catalog hypothesis is explicit.
+
+Take $D$ connected regions of the cactus, each a union of whole blocks, with pairwise disjoint sets of blocks. Regions may meet at articulation vertices. In region $j$ fix two balanced interventions $r_j,s_j$ on its vertices. There are two catalogs, each with $N$ binary records of length $D$. A query selecting a pair $(x,y)$ requests the cost after $\sum_j(x_jr_j+y_js_j)$. A region's two interventions can interact nonlinearly.
+
+\begin{corollary}[Dense named scenarios]\label{cor:catalog}
+Assume the catalogued AF-F14 theorem, $N\ge D^{18}$, integral data, and $n$, costs and input magnitudes polynomially bounded in $N$. After constructing the sparse index, computing three independent scenario values per region, and spending $O(N^2/D^{0.063})$ additional word operations and storage, each named pair costs $O(D^{0.437})$ worst-case word operations.
+\end{corollary}
+\begin{proof}
+Put $T=\cost_G(b)$. The single-region values for $r_j,s_j,r_j+s_j$, each minus $T$, are $u_j,v_j,z_j$. A balanced change within a connected region has a feasible routing supported there. Starting from any feasible baseline flow, add these fixed local routings. All remaining degrees of freedom are independent cycle circulations. Thus a block's optimized cost depends only on the chosen interventions in its own region. The global answer is exactly
+\[
+ T+\sum_j u_j x_j+\sum_j v_j y_j+
+       \sum_j (z_j-u_j-v_j)x_jy_j .
+\]
+The first two sums are cached as row and column biases. The last is a single product entry for an $N\times D$ matrix of $x$ rows and a $D\times N$ matrix of weighted $y$ columns. AF-F14 gives the bounds. The $O(ND)$ input and bias work fits within the stated additional time. If the templates have total list length $S$ after local coalescing, the three regional evaluations cost $O((S+D)L^3)$. The signed interaction coefficient is allowed by the integer-product theorem.
+\end{proof}
+For growing $D$, this improves a scalar scan over $D$ coordinates and uses a factor $D^{0.063}$ less space than an explicit $N$-by-$N$ table in the product component. On a star, let the regions be single edges, choose opposite unit interventions on each edge and take baseline zero. The resulting objective is weighted Hamming distance. The bilinear term already occurs on these simple graphs. The sparse oracle and the rebuilding bound hold unconditionally.
+
+\section{Implementation, evidence and open problems}\label{sec:tests}
+The archive provides the cycle and graph indexes, the series-parallel compiler, and an online wrapper that rebuilds synchronously. The wrapper realizes the amortized version of Corollary~\ref{cor:online}. Its worst-case scheduling is a proved algorithmic refinement. The reference accepts integers of arbitrary magnitude and uses Python dictionaries for bookkeeping. Sorted event records, arrays of vertex indices and ordered dictionaries give the deterministic model bounds in the proofs. The catalog artifact tests the four-value reduction with direct dot products. Its accelerated backend is the stated external theorem.
+
+An independent verifier solves transshipment by successive shortest augmentations with Bellman--Ford on a residual graph. It directly uses the original edges and supplies. Checks on 105 graphs include shuffled labels and edge orientations, bridges, long and short cycles sharing vertices, cancellation and large transfers. All 105 baseline comparisons, 3,150 sparse scenarios and 1,260 successive updates agreed. A separate test checked 114,120 small two-port evaluations by exhaustive minimization, plus 1,200 random multi-port and 6,000 random two-port comparisons. Across 512 retained scenarios we also checked the divergence of every reported optimal flow, its edge-by-edge cost and its agreement with an independent optimum. The series-parallel tests include 256 raw-network comparisons and a half-integral chain-length example. The catalog reduction passed every one of 64 catalog pairs in a three-region instance.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+\multicolumn{5}{@{}l}{Median query time in microseconds, $n=30{,}001$}\\[2pt]
+Topology & $k$ & Index & Dense Python & Dense NumPy\\\midrule
+Ring & 2 & 844.2 & 9,969.1 & 428.7\\
+Ring & 8 & 2,321.9 & 10,167.9 & 424.9\\
+Triangle chain & 2 & 99.6 & 3,923.3 & 188.7\\
+Triangle chain & 8 & 324.6 & 3,819.2 & 180.6\\\bottomrule
+\end{tabular}\end{center}
+
+\newpage
+The table reports the median of three independent runs, each taking the median of 31 seeded queries per cell with unit edge lengths, on an AMD EPYC 9V74 under CPython 3.12.16 and NumPy 2.3.5. Both dense implementations exploit the known topology. Each run also measured three index builds. The median of their medians was 0.366 s for the ring and 0.906 s for the triangle chain. At this size the sparse Python index was fastest for two changes on the chain. Vectorized dense scans won the other three comparisons. The archive contains all twelve rows for three sizes. These timings help distinguish the proven asymptotic gain from the crossover for a particular implementation.
+
+\layer{Beyond exact cactus metrics} There is also an approximate use on arbitrary finite metrics. Sample $r$ independent dominating trees of expected stretch $D_0=O(\log n)$ by Fakcharoenphol, Rao and Talwar \cite{frt}. Suppress unary Steiner nodes, keeping $O(n)$ nodes per tree, and index the same balances on their leaves. For a fixed scenario, each dominating tree gives a cost at least as large as the true optimum. Routing a fixed optimal coupling in a random tree bounds the expected cost above by $D_0$ times that optimum. Markov's inequality and independence give a factor $2D_0$ upper bound for the minimum tree answer with probability at least $1-2^{-r}$. The extra indexing cost after constructing the trees is $O(rnL)$, and each query takes $O(r(k+1)L^3)$. The probability statement is per query fixed independently of the sampled trees.
+
+\layer{Further research} Can the $O(kL^3)$ index achieve $O(k\log(1+n/k)+L)$ with near-linear space? The path lower bound leaves room for faster aggregation both across heavy paths and inside a shifted cycle median. A second question is whether exact sparse queries on arbitrary series-parallel graphs retain polylogarithmic dependence on size when changes may occur \emph{inside} their substituted subnetworks. Another target is sparse sensitivity on graphs where two cycles share an edge. An overlap couples their circulations, so the independent weighted medians in the present proof no longer suffice.
+
+\small
+\begin{thebibliography}{10}
+\bibitem{tran} T.-L. Tran, T. Ngo, T.-T. Nguyen, D. Nguyen, N. Nguyen and K. T. Nguyen. \emph{New safe screening rule for fast optimal transport on tree, cycle and cactus graphs}. Author manuscript, October 23, 2025, Theorems 5.1--5.2. \href{https://doi.org/10.13140/RG.2.2.17465.84326}{Manuscript}.
+\bibitem{evans} S. N. Evans and F. A. Matsen. The phylogenetic Kantorovich--Rubinstein metric for environmental sequence samples. \emph{JRSS B} 74, 569--592, 2012. \href{https://doi.org/10.1111/j.1467-9868.2011.01018.x}{DOI}.
+\bibitem{rabin} J. Rabin, J. Delon and Y. Gousseau. Transportation distances on the circle. \emph{J. Math. Imaging Vis.} 41, 147--167, 2011. \href{https://doi.org/10.1007/s10851-011-0284-0}{DOI}.
+\bibitem{sleator} D. D. Sleator and R. E. Tarjan. A data structure for dynamic trees. \emph{J. Comput. Syst. Sci.} 26, 362--391, 1983. \href{https://doi.org/10.1016/0022-0000(83)90006-5}{DOI}.
+\bibitem{bein} W. W. Bein, P. Brucker and A. Tamir. Minimum cost flow algorithms for series-parallel networks. \emph{Discrete Applied Mathematics} 10, 117--124, 1985. \href{https://doi.org/10.1016/0166-218X(85)90006-X}{DOI}.
+\bibitem{provetrees} ProveIt. \emph{Exact distance queries in products of weighted trees}. \proveref{docs/design/distance-indexes/tree_distance_oracles/tree_distance_oracles.tex}{Design manuscript}, snapshot of December 3, 2026.
+\bibitem{proveinf} ProveIt. \emph{Sparse changes in exact inference on trees}. \proveref{docs/design/tree-structured-counting/sparse_tree_inference/paper.tex}{Design manuscript}, same snapshot. See also \proveref{docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/tree_path_complexity/README.md}{the separate offline tree-path matrix workload}.
+\bibitem{af} J. Alman and V. Vassilevska Williams. \emph{Truly subquadratic 3SUM and truly subcubic APSP via triangles in sparse lopsided graphs}. \href{https://arxiv.org/abs/2610.06783v1}{arXiv:2610.06783v1}, Corollary 26. \proveref{docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{ProveIt web catalog, AF-F14}.
+\bibitem{goranci} G. Goranci, S. H.-C. Jiang, P. Kiss, Q. Kong, Y. Qian and E. Szilagyi. Tree embedding in high dimensions: dynamic and massively parallel. \emph{SODA}, 2026, Section 5.3. \href{https://arxiv.org/abs/2510.22490}{Author version}.
+\bibitem{frt} J. Fakcharoenphol, S. Rao and K. Talwar. A tight bound on approximating arbitrary metrics by tree metrics. \emph{STOC}, 2003. \href{https://doi.org/10.1145/780542.780608}{DOI}.
+\end{thebibliography}
+\end{document}

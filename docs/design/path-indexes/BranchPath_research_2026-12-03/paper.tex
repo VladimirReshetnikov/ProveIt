@@ -1,0 +1,248 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\BP}{\textsc{BranchPath}}
+\newcommand{\OO}{\widetilde O}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\infy}{+\infty}
+\newcommand{\minplus}{\mathbin{\star}}
+\newcommand{\depth}{\operatorname{depth}}
+\newcommand{\arc}{\operatorname{AddArc}}
+\newcommand{\dd}{\operatorname{Distance}}
+\newcommand{\first}{\operatorname{FirstAtMost}}
+\title{BranchPath: Real-Time Persistent Exact Distances\\ via Tiled Tropical Checkpoints}
+\author{Research design study for ProveIt and Durable7}
+\date{3 December 2026}
+\hypersetup{pdftitle={BranchPath: Real-Time Persistent Exact Distances},pdfauthor={Research design study}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a fully persistent exact distance oracle for a fixed vertex set of $n$ vertices and arbitrary branching sequences of directed edge insertions and weight decreases. Negative weights are allowed; negative-cycle-producing edits are rejected. The construction factors a single insertion into one immutable tropical outer product, and maintains dense distance checkpoints at aligned depths in the version tree. A checkpoint is not computed at its creation: independent output tiles are materialized by subsequent edits on any of its descendant branches. No edit or query replays a long history or pays for an entire checkpoint. If square min-plus multiplication of order $s$ takes deterministic worst-case time $\OO(s^{3-\delta})$, then, for $b=\lfloor n^{2/3}\rfloor$, the oracle has $\OO(n^{2-2\delta/3}+n^{5/3})$ worst-case edit time, $O(n^{2/3})$ exact distance-query time, and $O(n^2+U n^{4/3})$ retained words after $U$ successful edits. In particular, the min-plus bound of Liu (30 November 2026), catalogued as C11 in ProveIt's \texttt{web} directory, gives $\OO(n^{1.994418})$ edits for arbitrary real weights in its exact-real model. A separate instantiation of Alman--Vassilevska Williams' AF-F11 theorem gives a smaller saving for polynomially bounded integers. The result improves the quadratic edit cost of the conventional explicit APSP matrix while using substantially less space for branching histories; the price is a sublinear rather than constant pair-query time. We also support historical threshold search and give a near-linear-per-version storage regime. The reductions and scheduling analysis are proved here; the recent static algorithmic inputs are accepted as premises, not independently verified.
+\end{abstract}
+
+\section{Problem and contributions}
+Consider a route network, dependency graph, or system of difference constraints, and retain every scenario after adding a connection or lowering its cost. A user may return to any old scenario, add a different arc, and query an arbitrary ordered pair in either scenario. The same problem arises in planning, network design, incremental constraint solving, and versioned graph analytics. Ordinary immutable adjacency maps store such histories cheaply, but do not index shortest distances. Copying a dense distance matrix for each snapshot makes queries cheap at quadratic edit and allocation cost.
+
+We address exact rather than approximate distances. An operation is allowed to fork from \emph{any} retained version; we do not know future updates or queries. We call this full persistence in the sense of Driscoll et al.~\cite{persistence}; merging two version histories is not an operation. The central contribution is a static-to-dynamic compiler for monotone distance changes, not a new static min-plus multiplication algorithm. Three features distinguish it from a routine periodic rebuild:
+\begin{enumerate}
+\item An update record is an immutable outer product of two distance vectors in the actual parent graph, independent of any checkpoint. Consequently an old version can start using a newly completed ancestor checkpoint without modifying or rebasing its record.
+\item Checkpoints are aligned to a depth grid and \emph{one} pending checkpoint is serviced by each new version. An arbitrary number of forks at a boundary cannot force full rebuilds. The proof is a pathwise deadline argument, not amortization along the most recently edited path.
+\item Independent tiles have bounded cost, bounded scratch space, and output size small enough to charge even abandoned partial checkpoints. A worst-case edit bound is obtained without assuming that a general black-box algorithm can be suspended efficiently or that all its intermediate state can be retained at every fork.
+\end{enumerate}
+The main theorem applies to dense graphs, where the classical quadratic edit cost is a meaningful baseline. It also applies to sparse graphs, but is not claimed to dominate sparse-graph algorithms.
+
+\section{Interface, model, and static inputs}
+Let $V=[n]$ be fixed. A version $v$ denotes a directed multigraph $G_v$ obtained from a root graph by a sequence of arc insertions on the unique root-to-$v$ path. Parallel arcs can equivalently be represented by their minimum weight; an arc that lowers an existing weight is an insertion of a cheaper parallel arc. Let $D_v(i,j)$ denote the least weight of an $i$--$j$ walk, with $\infy$ if no walk exists. A length-zero walk is permitted. Every accepted graph has no negative directed cycle. Distances are attained by simple paths (or a zero-length walk), since cycles of nonnegative weight can be removed.
+
+The public interface is
+\begin{center}
+\begin{tabular}{@{}lp{0.62\linewidth}@{}}
+\toprule
+Operation & Meaning \\
+\midrule
+$\arc(v,x,y,w)$ & Return a new version adding arc $(x,y,w)$; reject if it creates a negative cycle. \\
+$\dd(v,i,j)$ & Exact distance, or $\infy$. \\
+$\first(v,i,j,t)$ & Optional: earliest ancestor of $v$ whose distance is finite and at most finite threshold $t$, or none. \\
+\textsc{Snapshot}$(v)$ & Retain a version handle; no graph or index copy. \\
+\bottomrule
+\end{tabular}
+\end{center}
+No deletion, weight increase, vertex insertion, path witness, or confluent merge is promised. An accepted redundant insertion may create a distinct version, even when all distances remain unchanged.
+
+We use an arithmetic RAM with constant-time indexed access to resident words (including pointers) and exact arithmetic/comparison on distances. For the integer instantiation, fix a constant $\nu$ with all arc weights bounded by $n^\nu$ in magnitude. Distances and sentinels have $O(\log n)$ bits, and the address word size accommodates $n$ and the number $U$ of retained versions. For the real instantiation, real words hold exact arbitrary reals, and real additions, subtractions, and comparisons are unit cost. Integer addressing and bookkeeping can instead be charged at bit cost, contributing polylogarithmic factors in $n+U$ to the stated operation counts. We state query and space bounds in word accesses and words, respectively. No arbitrary-precision real bit-complexity claim is made. $\OO$ hides fixed polylogarithmic factors (in the relevant sizes). Work is sequential; auxiliary indexing state is mutable but the meaning of a handle is immutable.
+
+\subsection{Imported min-plus theorems}
+Write $(A\minplus B)_{ij}=\min_k(A_{ik}+B_{kj})$. The sole nonclassical ingredient is the following parameterized premise.
+\begin{quote}
+\textbf{MP($\delta$).} For fixed $0<\delta<1$, a deterministic algorithm returns the exact min-plus product of two finite $s\times s$ matrices in worst-case time $\OO(s^{3-\delta})$ in the stated model. Temporary storage is at most this time in allocated words (or accessed cells, implemented sparsely with polylogarithmic overhead).
+\end{quote}
+The restriction $\delta<1$ merely avoids an impossible sub-output exponent. Two explicit instantiations occur in the requested repository:
+\begin{itemize}
+\item ProveIt \texttt{docs/theorems/web/hexagon\_complexity\_catalog.tex}, C11, records Liu's Theorem 1.1~\cite{liu,hexagon}. Its exponent $2.991627$ on finite exact real entries gives $\delta_L=0.008373$. Auxiliary integer operations and indexed memory accesses in the original theorem are bit-charged. The catalog reports a paper proof, not a replayed formal proof. This is our primary numerical premise.
+\item Anthropic entry AF-F11 (Theorem 22~\cite{af,afcatalog}) gives $\OO(s^{3-0.00175/3})$ deterministic min-plus multiplication for integer entries bounded by a fixed polynomial in $s$. Here $\delta_A=7/12000$. The catalog links the running-time Lean declarations. For $s=n^{\Theta(1)}$, the bounded-integer promise is preserved by our sentinel construction. We use the premise as stated, not a fresh formal verification.
+\end{itemize}
+The usual cubic algorithm gives an unconditional version of the compiler with $\delta=0$; it does not give a polynomial saving in update time. The root distance matrix can be built by Floyd--Warshall in $O(n^3)$ operations and $O(n^2)$ words, or by a supplied faster static APSP routine if desired. The initialization cost is separate from edit bounds.
+
+\section{Main theorem}
+\begin{theorem}[Tiled persistent distance oracle]\label{thm:main}
+Assume MP($\delta$), or take $\delta=0$ with the cubic kernel. Fix an integer $1\le b\le n$, and define
+\[
+ q=\min\{b,\lfloor n/\sqrt b\rfloor\}.
+\]
+When using a kernel restricted to polynomially bounded integers in its own matrix order, take $b=n^{\beta+o(1)}$ for a fixed $0<\beta\le1$. There is a deterministic fully persistent oracle with the following worst-case bounds after root initialization:
+\begin{align*}
+ T_{\rm edit}&=\OO(nb+n^2q^{-\delta}),\\
+ T_{\rm distance}&=O(b),\\
+ S_{\rm retained}(U)&=O\bigl(n^2+U(n+n^2/b)\bigr).
+\end{align*}
+Snapshot retention is $O(1)$, and rejected edits cost $O(b)$ with no persistent allocation. At most $\OO(q^{3-\delta}+q^2+b)$ additional scratch words are needed during an edit (hence $\OO(n^2)$). Every bound holds for each individual operation of any adaptive branching history. Optional binary-lifting tables give $O(b\log(U+2))$ historical threshold queries with $O(\log(U+2))$ extra update work and words per version.
+\end{theorem}
+\begin{corollary}[Fastest update setting]\label{cor:main}
+For $b=\lfloor n^{2/3}\rfloor$, $q=\Theta(b)$. MP($\delta_L$) gives
+\[
+ \boxed{T_{\rm edit}=\OO(n^{1.994418}),\quad
+ T_{\rm distance}=O(n^{2/3}),\quad
+ S=O(n^2+Un^{4/3}).}
+\]
+Using AF-F11 instead gives $\OO(n^{2-7/18000})$ worst-case edits, with the same other bounds, for polynomially bounded integers.
+\end{corollary}
+The word-cost query bound becomes $\OO(n^{2/3})$ when integer addresses are charged at bit cost. For either instantiation the update exponent is strictly less than two, and no checkpoint is exposed partially to a query.
+
+\section{Tropical differences are independent of checkpoints}
+\begin{lemma}[One-edge distance identity]\label{lem:edge}
+If inserting $(x,y,w)$ into $G_p$ creates no negative cycle, the new distance matrix is
+\begin{equation}\label{eq:rankone}
+ D_v(i,j)=\min\{D_p(i,j),\ D_p(i,x)+w+D_p(y,j)\}.
+\end{equation}
+The insertion creates a negative cycle if and only if $D_p(y,x)+w<0$, with the usual infinite-distance convention.
+\end{lemma}
+\begin{proof}
+Every new negative cycle contains the inserted arc, since the parent has none. A negative closed walk contains a negative simple cycle. Removing the inserted arc from that cycle gives a parent path from $y$ to $x$, establishing the necessary inequality. Conversely concatenate a parent shortest $y$--$x$ path with the new arc; negative weight implies a negative cycle. For a valid edit, choose a simple shortest path in the new graph. If it avoids the arc, its weight is at least $D_p(i,j)$; otherwise its prefix and suffix lie in the parent and its weight is at least the second term. Each finite term is itself the weight of a walk in the new graph; hence the minimum equals the new distance. The proof includes zero-weight cycles, self-loops and parallel arcs. If no finite term exists there is no path.
+\end{proof}
+Define the two immutable arrays belonging to an accepted nonroot version $v$ by
+\[
+ L_v(i)=D_{p(v)}(i,x)+w,\qquad R_v(j)=D_{p(v)}(y,j),
+\]
+where $p(v)$ is its parent. Each record takes $2n$ distance words. Let $P(a,v)$ denote the nonroot nodes strictly after ancestor $a$ through $v$, in path order.
+\begin{lemma}[Checkpoint-free corrections]\label{lem:path}
+For every ancestor $a$ of $v$,
+\begin{equation}\label{eq:path}
+ D_v(i,j)=\min\left(D_a(i,j),\min_{z\in P(a,v)}(L_z(i)+R_z(j))\right).
+\end{equation}
+An empty inner minimum is $\infy$.
+\end{lemma}
+\begin{proof}
+Iterate \eqref{eq:rankone}. The outer product of each $z$ is computed in its \emph{actual parent graph}, and therefore already accounts for all earlier insertions on that path. No assumption of commutativity of the original edge insertions or of independence of paths is required. The resulting elementwise minimum is associative, giving \eqref{eq:path} for every ancestor.
+\end{proof}
+If $D_a$ is available, a query at distance $k$ in the version tree requires $k$ scalar outer-product entries. Conversely a complete checkpoint $D_z$ at distance $b$ below a ready ancestor $a$ is an elementwise minimum of $D_a$ and a rectangular min-plus product $X\minplus Y$, where $X_{i,h}=L_{z_h}(i)$, $Y_{h,j}=R_{z_h}(j)$ and $z_1,\ldots,z_b$ are the path records. This rectangular product is materialized only in independent tiles.
+
+\section{Real-time checkpoints on a branching history}\label{sec:scheduler}
+A grid node is any version of depth divisible by $b$. The root is ready. Every other grid node $z$ has a checkpoint job, created when $z$ itself is inserted. The job's predecessor is the unique grid ancestor $a$ exactly $b$ edges above $z$. A job stores the $b$ path-record pointers, a directory of initially absent output tiles, a cursor, and a ready bit. Once complete the tiles are immutable and the ready bit never changes back.
+
+A new version $v$ has grid owner $g(v)$, the deepest grid ancestor including itself. It is available by inheriting the parent's owner unless $v$ is itself on the grid. After constructing the correction record for $v$, perform one quantum of the job for $g(v)$, unless the job is already ready (or the owner is the root). The quantum always completes at least one tile if work remains; at most $b$ quanta suffice for a job. No other job is serviced by that insertion. A query never performs background work.
+
+\begin{lemma}[Pathwise deadline]\label{lem:deadline}
+At the creation of a nonroot grid node $z$ its grid predecessor $a$ is already ready. After each successful edit, every version has a ready ancestor at distance less than $2b$. These facts hold with arbitrary forks and without knowledge of future descendants.
+\end{lemma}
+\begin{proof}
+If $a$ is the root it is ready initially. Otherwise consider the $b$ nodes on the path from $a$ through the parent of $z$ (inclusive). Each was inserted earlier than $z$, and each assigned its one quantum to the job owned by $a$. If that job ever finished earlier, it remains ready; otherwise these $b$ quanta complete it. The job was started with a ready predecessor by induction over insertions. Thus $z$'s predecessor is ready at its creation. For a node of depth $jb+r$, $0\le r<b$, if $j=0$ use the root; otherwise its grid owner at depth $jb$ was created with a ready predecessor at depth $(j-1)b$. The gap is $b+r<2b$. Completing additional jobs only shortens the gap. Branching cannot undo quanta already spent, because the jobs are attached to common ancestor handles rather than to a global latest version.
+\end{proof}
+
+\paragraph{Distance algorithm.} Start with $v$ and a running minimum of $\infy$. Until the current node is ready, include its outer-product entry in the minimum and follow its parent pointer. At a ready node include its stored dense distance entry and return. By Lemmas~\ref{lem:path} and \ref{lem:deadline}, this reads fewer than $2b$ correction records and one dense entry. A later query of the same handle may use a different ready ancestor; its answer is identical.
+
+\paragraph{Edit algorithm.} Validate the arc with Lemma~\ref{lem:edge} using one distance query. On acceptance compute $L_v$ and $R_v$ by $2n$ parent queries. Publish the record, its parent, depth, weight bound, arc, and grid owner. If on the grid, initialize its checkpoint job with the predecessor and the intervening $b$ records. Perform the owner's quantum and return the handle. All steps before the quantum take $O(nb)$ operations except the tile-directory initialization, accounted for below. There is no hidden reconstruction of an adjacency matrix; the only graph representation required by the distance index is the root distance matrix plus arc records.
+
+\paragraph{Fork storm example.} Suppose a long shared prefix ends at depth $b-1$, and a million children are added at depth $b$. Each child starts its own job, which may remain unfinished forever. Each child has nevertheless a ready ancestor (the root) and can answer queries in at most $b$ outer-product reads. Each child pays for only one quantum and retains only the resulting tiles. If one branch later grows to depth $2b$, the $b$ edits along that branch have paid for its first checkpoint. Queries of other children do not need to complete their jobs. This is precisely the adversarial case where na\"ive synchronous grid rebuilds would fail.
+
+\section{Tiling, infinities, and resource proof}\label{sec:tiles}
+Partition row indices and column indices into consecutive blocks of at most $q$ indices. There are $g=\lceil n/q\rceil$ blocks on each axis and $J=g^2$ output tiles. Partition the $b$ inner indices into $h=\lceil b/q\rceil$ blocks of size at most $q$. Every tile is computed independently as follows:
+\begin{enumerate}
+\item Initialize a $q\times q$ output buffer with the corresponding entries of the ready predecessor $D_a$ (padding outside the actual row/column ranges).
+\item For each of the $h$ inner blocks, form the two $q\times q$ matrices of correction entries from the job's immutable record pointers. Pad missing indices by infinity. Invoke the square min-plus kernel and take an entrywise minimum with the running tile.
+\item Install the completed tile pointer at its directory position. Do not expose the checkpoint to distance queries until all $J$ tiles are installed.
+\end{enumerate}
+Correctness follows from \eqref{eq:path} and the identity that a minimum over a partition is the minimum of its block minima. Each tile takes $\OO(hq^{3-\delta})=\OO(bq^{2-\delta})$ work, including copying inputs, reading the base, and reducing partial minima. Scratch for a single square call is $\OO(q^{3-\delta})$ words; the $h$ calls execute sequentially and their workspace is recycled. A tile stores $q^2$ words.
+
+\subsection{Finite sentinels for imported kernels}
+The imported algorithms need finite entries, so infinity cannot be encoded as an unchecked machine maximum. Store with every version $v$ a bound $W_v\ge1$ on the absolute magnitude of all arcs in its history. It is the maximum of its parent's bound and the magnitude of its new arc. For a checkpoint $z$, any finite parent distance in its records has magnitude at most $(n-1)W_z$. Every finite $L$ has magnitude at most $nW_z$ and every finite $R$ at most $(n-1)W_z$. Replace all infinite or padding entries in a kernel input by $M=10nW_z$. A truly finite candidate sum has magnitude at most $2nW_z$; a sum with a sentinel is at least $9nW_z$, even if its other term is negative. Interpret every kernel result greater than $3nW_z$ as infinity. Thus no sentinel creates a false minimum and no valid finite result is lost. A real RAM computes the integer multiple $10nW_z$ by repeated doubling and addition in $O(\log n)$ operations; an integer RAM uses sufficiently wide words. For $q=n^{\Theta(1)}$ and $W_z\le n^{\nu}$, each encoded input is bounded by a fixed polynomial in $q$, as required for AF-F11. The ordinary scalar distance queries themselves use tagged infinity, not sentinels.
+
+\subsection{Quantum size}
+Set $K=\lceil J/b\rceil$. Each quantum computes the next at most $K$ whole output tiles. After $b$ quanta all tiles exist. By the definition of $q$, $q^2\le n^2/b$ and hence $J\ge b$. Consequently
+\[
+ K=O(n^2/(bq^2)),\qquad Kq^2=O(n^2/b).
+\]
+The time to service one job is therefore
+\[
+ \OO\left(\frac{n^2}{bq^2}\,bq^{2-\delta}\right)
+ =\OO(n^2q^{-\delta}).
+\]
+It is important that the scheduling unit is an \emph{output tile}, not an entire rectangular product and not a square kernel invocation whose state might have to be suspended. Initializing a new job's pointer directory takes $O(J)$ words/time, which is $O(n^2/q^2)$ and hence within the edit-time budget. But at small $q$ the directory could exceed the desired per-edit space. To avoid this, use a directory of $K$-tile chunks: initialize an outer array of $\lceil J/K\rceil\le b$ pointers; allocate at most one new chunk of at most $K$ pointers per quantum. All tiles are produced in order, so lookup is two array accesses by quotient and remainder. A new job also stores $b$ record pointers. Both the outer directory and record list fit within $O(n)$ words. The chunk scheme is needed even for jobs that will never finish; using a full directory instead would fail the uniform retained-space claim for small $b$ and $q$. No resize copies a long directory. Allocation of output buffers and pointer chunks is charged to their size.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Lemma~\ref{lem:deadline} gives the query and path bounds. Lemma~\ref{lem:edge} and the distance algorithm give exact rejection and the $O(nb)$ record-construction time. The quantum calculation bounds the additional worst-case edit work. All metadata operations outside the optional ancestry table fit in the bounds: a new handle is a constant-size record pointer; jobs and version nodes can be allocated directly without dynamic-array resizing; traversing the $b$ parents when starting a job costs $O(b)$. A single quantum allocates $O(n^2/b)$ output words and at most $O(K)$ directory entries. Every new version starts at most one job, stores $O(n+b)$ permanent metadata and vectors, and executes at most one quantum. Therefore after $U$ accepted versions all full and partial jobs together use $O(U(n+n^2/b))$ words, in addition to $O(n^2)$ root space. No argument assumes that jobs have finished or that versions occur on one path. Only one tile computation is active, with scratch $\OO(q^{3-\delta}+q^2+b)$; since $q\le n^{2/3}$, this is $\OO(n^2)$. For fixed $\delta>0$ it is $O(n^2)$ up to harmless addressing conventions. Queries require constant scratch in the scalar implementation. The historical threshold extension is proved in Section~\ref{sec:history}.
+\end{proof}
+
+\section{Parameter choices and comparisons}
+Write $b=n^{\beta+o(1)}$ with $0<\beta\le1$. The tile exponent is $\gamma=\min\{\beta,1-\beta/2\}$ and the update exponent is
+\begin{equation}\label{eq:tradeoff}
+ e(\beta)=\max\{1+\beta,\ 2-\delta\gamma\}.
+\end{equation}
+The query exponent is $\beta$ and the per-version retained-space exponent is $2-\beta$ (at least one). For the small positive $\delta$ in either imported theorem, $\beta=2/3$ minimizes \eqref{eq:tradeoff}: $\gamma$ peaks there, and the $1+\beta$ term is smaller than $2-2\delta/3$. This proves Corollary~\ref{cor:main} (the argument applies when $\delta\le1/2$).
+
+A storage-oriented choice is $\beta=1-\delta/2$, for $0<\delta<1/2$. Then $\gamma=1/2+\delta/4$, the first term of \eqref{eq:tradeoff} dominates, and
+\[
+ T_{\rm edit}=\OO(n^{2-\delta/2}),\quad Q=O(n^{1-\delta/2}),\quad
+ S=O(n^2+Un^{1+\delta/2}).
+\]
+For Liu's premise the corresponding exponents are $1.9958135$, $0.9958135$, and $1.0041865$. This regime is attractive when the version history is very large, although queries are nearly linear. Choosing smaller $\beta$ buys quicker queries at a smaller update saving. For example $\beta=1/2$ gives update exponent $1.9958135$, query exponent $1/2$, and space exponent $3/2$ using C11.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Method & Edit time & Pair query & Retained words \\
+\midrule
+Dense APSP per version & $O(n^2)$ & $O(1)$ & $O(n^2+Un^2)$ \\
+Immutable edge log, SSSP on demand$^*$ & $O(1)$ & $\OO(n^2+\ell)$ & $O(n^2+U)$ \\
+Tiled cubic kernel, $b=n^{2/3}$ & $O(n^2)$ & $O(n^{2/3})$ & $O(n^2+Un^{4/3})$ \\
+AF-F11, $b=n^{2/3}$ & $\OO(n^{1.999612})$ & $O(n^{2/3})$ & $O(n^2+Un^{4/3})$ \\
+C11, $b=n^{2/3}$ & $\OO(n^{1.994418})$ & $O(n^{2/3})$ & $O(n^2+Un^{4/3})$ \\
+C11, $b=n^{0.9958135}$ & $\OO(n^{1.9958135})$ & $O(n^{0.9958135})$ & $O(n^2+Un^{1.0041865})$ \\
+\bottomrule
+\end{tabular}
+\caption{Dense graph comparison. Initialization excluded; $\ell$ is history depth. $^*$The on-demand baseline assumes nonnegative weights and rebuilds the graph along the selected history before dense Dijkstra; negative weights can require more work. The AF-F11 exponent is rounded upward.}
+\label{tab:compare}
+\end{table}
+
+The explicit matrix baseline uses \eqref{eq:rankone} for every entry after each edit, copying a dense matrix if old versions must survive. The quadratic bound is classical; a single new arc can improve $\Theta(n^2)$ entries (e.g. link two disjoint dense connected components). It is not a lower bound on implicit oracles. Table~\ref{tab:compare} is a tradeoff, not simultaneous domination of all operations. The edge-log baseline has cheaper edits; the dense baseline has cheaper queries. \BP{} offers an intermediate point with a strictly subquadratic deterministic worst-case update, sublinear exact distance query, and subquadratic persistent allocation. The exponent saving is modest, and the static kernels are sophisticated; the theoretical gain should not be sold as a practical wall-clock speedup.
+
+\section{Historical threshold queries and applications}\label{sec:history}
+\begin{proposition}[First improving version]
+For finite $t$, $\first(v,i,j,t)$ is answered in $O(b\log(U+2))$ time with optional $O(\log(U+2))$ ancestor pointers per version. It returns the first ancestor of $v$ (including the root or $v$) whose distance is finite and at most $t$, or none.
+\end{proposition}
+\begin{proof}
+Distances along any version-tree path are nonincreasing in the extended order by \eqref{eq:rankone}. First test the predicate at $v$; if false no ancestor satisfies it. Otherwise use the standard binary-lifting table of ancestors $2^k$ edges above a node, testing candidate jumps in decreasing $k$. Jump whenever the ancestor satisfies the predicate. The satisfying nodes form a suffix of the path, so greedy binary lifting finds its first node. There are $O(\log(U+2))$ tests, each a distance query; computing the jump table for a new version costs the same logarithmic number of pointer operations. No version off the selected path is considered.
+\end{proof}
+Examples include locating the change that made a route viable, identifying when a difference constraint first implied a target bound, and auditing historical reachability (use the monotone predicate $D_v(i,j)<\infy$ instead). Reachability is the distance predicate with zero-weight arcs. For difference constraints $X_y-X_x\le w$, a negative cycle exactly means infeasibility, so accepted versions index a feasible history and rejection detects the first inconsistent added constraint. If an undirected edge has nonnegative weight, insert its two directed arcs using two edits and expose the second handle; intermediate records can remain internal. A multi-edge insertion is handled by successive edits; no extra batch speedup is claimed.
+
+\paragraph{Integration with Durable7.} A natural proposed type is \texttt{PersistentDistanceGraph}, with a version handle tied to one fixed-vertex arena. The graph's existing persistent adjacency collection may be carried as an optional payload for enumeration and edge provenance, updated separately at its own costs. Immutable correction vectors and completed checkpoint tiles can be shared by reference; a private mutable arena owns jobs and readiness flags. The reference implementation uses a sequential arena and retains all handles. It does not implement thread-safe publication, reclamation of abandoned histories, or any of the nine production-language ports. Durable7's insertion-only connection forest and persistent directed graph~\cite{durable} do not themselves index general weighted shortest distances; this proposed type would complement, not replace, them.
+
+\section{Relation to prior results and scope}
+\paragraph{Incremental shortest paths.} G\'orkiewicz and Karczmarz~\cite{incremental} identify the classical $O(n^2)$ exact APSP update and discuss the difficulty of faster exact incremental weighted algorithms. Their phased approximate algorithm also treats insertion endpoints; our rank-one representation instead records full parent distance vectors and leverages exact min-plus multiplication. Their approximation and sparse regimes are not directly comparable. Karczmarz and Sankowski~\cite{sparse} give fully dynamic exact algorithms with sparse-dependent complexity; our monotone dense setting is narrower, but adds branching history and a subquadratic bound for dense graphs under the imported premises.
+
+Saha et al.~\cite{lower} give a conditional near-quadratic-in-$m$ total-time lower bound for partially dynamic exact shortest paths based on the Min-Weight 4-Clique Hypothesis. This is not an unconditional obstruction to our result. Indeed, MP($\delta$) already falsifies that standard dense min-weight 4-clique time hypothesis: enumerate one of four clique vertices, fold its incident weights into the remaining triangle's three edge weights, and find a minimum-weight triangle via one min-plus product followed by an entrywise minimum with the closing edge weights. Use finite sentinels for missing edges. This takes $\OO(n^{4-\delta})$ total time, and preserves polynomial integer bounds when relevant. In a linear dense insertion history of $\Theta(n^2)$ edits with one query per edit, our main setting gives $\OO(n^{4-2\delta/3})$ total time including cubic initialization (for the stated small $\delta$). The same conclusion is not asserted in every sparsity regime, and our algorithm does not maintain all distances explicitly.
+
+\paragraph{ProveIt design boundary.} We inspected the theorem and design directory indexes, the Anthropic fine-grained statements and formalization index, the Hexagon complexity catalog, and selected existing persistence designs. BranchGram's midpoint promotion and BranchWood's checkpoint-independent inverse differences~\cite{design,branchgram,branchwood} are relevant precedents. Their domains are ordinary ring inner products and inverse matrices, not tropical closure with arbitrary signed weights. Here the underlying rank-one correction is a minimum of outer products, not a subtraction, and its invariance permits a different aligned, partially materialized scheduling policy. SpectralJet indexes formal walk-series coefficients and ForkCycle/BranchClique count motifs; these are different queries. We did not audit all hundreds of research packages or search every possible historical source. We establish the construction and explicit improvement over the classical matrix-maintenance baseline, not a certified worldwide priority or an unrestricted optimality theorem.
+
+\paragraph{Limitations.} Deletion and weight increase invalidate monotone minima; old corrections may no longer be feasible paths. Arbitrary real arithmetic is a model assumption, not a finite-precision numerical algorithm. No negative-cycle distances of $-\infty$ are represented; those versions are rejected. Retained-space bounds assume all versions retained and direct pointer access; dropping handles and reclamation are separate engineering work. The proof is mathematical, not mechanically formalized. The conditional fast kernels are not implemented in our artifact, so the measured tests demonstrate correctness and scheduling, not the imported asymptotic speedup.
+
+\section{Reproducible implementation and checks}
+The archive includes a Python reference with exact integers and a replaceable cubic finite min-plus kernel, plus randomized differential tests against independently recomputed Floyd--Warshall matrices for every sampled version. The tests include negative arcs without negative cycles, rejected negative cycles, unreachable pairs, repeated/zero-weight arcs, old-version forks, and very large integers to exercise the sentinel logic. An adversarial fork storm creates 100 grid-node siblings with partially completed jobs and subsequently grows one branch across the next grid boundary. The tests check the maximum correction scan and maximum number of tiles per edit against the derived bounds; historical threshold queries are checked against a direct ancestor scan. A recorded run contains 2,035 successful edits, 205 rejected edits, and 195,844 distance-entry checks. The Python implementation is a semantic prototype: its lists/dictionaries and interpreter do not provide the theoretical deterministic worst-case memory allocator guarantees, and the fast square kernel is not bundled. Its checkpoint directories use chunked allocation as in the analysis. All tests use a fixed pseudorandom seed set; no claim of exhaustive formal verification is made.
+
+\section{Conclusion}
+A faster static min-plus product does more than accelerate rebuilding an all-pairs table. Combining immutable actual-parent outer products with a pathwise schedule of independent output tiles produces a deterministic, fully persistent distance index with worst-case, rather than amortized, subquadratic edit time under the catalogued result. The construction isolates the imported assumption to one square-kernel interface and keeps correctness, historical queries, and branching guarantees independent of that assumption. Whether stronger rectangular tropical algorithms or different local representations can yield a much larger exponent saving remains a natural direction.
+
+\begin{thebibliography}{10}\small
+\bibitem{liu} Yilin Liu. \emph{Faster deterministic min-plus matrix multiplication}. Hexagon, 30 Nov. 2026, Theorem 1.1. \url{https://hexagonmath.org/2611.01425v1}.
+\bibitem{hexagon} ProveIt. \emph{A Catalog of Important Asymptotic Complexity Results on Hexagon}, 2 Dec. 2026, C11. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/hexagon_complexity_catalog.tex}{Catalog source}.
+\bibitem{af} Josh Alman and Virginia Vassilevska Williams. \emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs}. arXiv:2610.06783v1, Theorem 22. \url{https://arxiv.org/abs/2610.06783v1}.
+\bibitem{afcatalog} ProveIt. Anthropic fine-grained algorithms, AF-F11. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Statements}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/lean.md}{formalization index}.
+\bibitem{persistence} James R. Driscoll, Neil Sarnak, Daniel D. Sleator, and Robert E. Tarjan. Making data structures persistent. \emph{J. Comput. Syst. Sci.} 38(1):86--124, 1989. \url{https://doi.org/10.1016/0022-0000(89)90034-2}.
+\bibitem{incremental} Adam G\'orkiewicz and Adam Karczmarz. On Incremental Approximate Shortest Paths in Directed Graphs. ICALP 2025, 93:1--93:20. \url{https://doi.org/10.4230/LIPIcs.ICALP.2025.93}.
+\bibitem{sparse} Adam Karczmarz and Piotr Sankowski. Fully Dynamic Shortest Paths in Sparse Digraphs. \url{https://arxiv.org/abs/2408.14406}, 2024.
+\bibitem{lower} Barna Saha, Virginia Vassilevska Williams, Yinzhan Xu, and Christopher Ye. Fine-Grained Optimality of Partially Dynamic Shortest Paths and More. SODA 2025, 5147--5190. \url{https://arxiv.org/abs/2407.09651}.
+\bibitem{design} ProveIt. Data structure design index. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}.
+\bibitem{branchgram} ProveIt. BranchGram. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/inner-product-indexes/BranchGram/paper.tex}{Design source}.
+\bibitem{branchwood} ProveIt. BranchWood. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/linear-algebra/branchwood_persistent_matrix_inverse/paper.tex}{Design source}.
+\bibitem{durable} Durable7. Persistent data structures and authenticated collections. \url{https://github.com/VladimirReshetnikov/Durable7}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.93in,top=0.87in,bottom=0.9in,headheight=14pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,graphicx,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{19384A}
+\definecolor{accent}{HTML}{007970}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+ pdftitle={Pricing new links in a transport tree},pdfauthor={OpenAI ChatGPT}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Pricing new links in a transport tree}
+\fancyhead[R]{\small\sffamily\color{ink}Algorithms and data structures}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headsep}{14pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.3pt plus .6pt}
+\setlength{\emergencystretch}{1.7em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\begin{document}
+\thispagestyle{plain}
+{\color{accent}\small\sffamily ALGORITHMS AND DATA STRUCTURES\hfill 3 DECEMBER 2026}\par
+\vspace{8pt}
+{\color{ink}\fontsize{26}{31}\selectfont\bfseries Pricing new links in a transport tree\par}
+\vspace{3pt}
+{\large Exact flow costs, break-even prices, and interacting shortcuts\par}
+\vspace{10pt}
+\textbf{Abstract.}
+A distribution tree may carry flow on every edge even when a proposed new link affects only one route. We preprocess the tree and its supplies in $O(n\log n)$ time and space. For a link specified by its endpoints and unit price, the index tests strict savings in $O(1)$ time and returns the exact new cost, an optimal link flow, and an optimal tree exchange in $O(\log n)$ time. Chung and Robertson's scan for the same unweighted exchange takes time linear in the length of the fundamental cycle. Our two-link algorithm takes $O(\log^2 n)$ even when the two cycles overlap. For larger proposals we replace long paths with implicit convex costs on a graph whose size is linear in the number of changed sites and new links. This gives both a magnitude-independent algorithm at fixed cycle rank and a polynomial dependence on the number of links for integral balances.
+
+\section{The decision a query answers}
+Fix a connected, undirected tree $T$ on $n$ vertices with nonnegative edge prices $w_e$. A signed balance $b(v)>0$ is supply and $b(v)<0$ is demand, with $\sum b(v)=0$. Each edge carries any signed amount and costs $w_e$ times the absolute amount. A query proposes links with their own prices, and may change finitely many balances. It asks for the least total cost of meeting the new balances. Each proposal starts from the same tree and baseline. A shipment planner can compare bids for a new route. The same query compares histograms under a change to the distances allowed between bins: with normalized masses the cost is the $1$-Wasserstein distance in the new shortest-path metric.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}p{0.57\linewidth}l@{}}
+\toprule
+Operation after preprocessing & Worst-case query time\\
+\midrule
+Break-even tariff for a single link & $O(1)$\\
+Exact cost, link flow, or best uncapped tree exchange & $O(L)$\\
+Two arbitrary links with unchanged balances & $O(L^2)$\\
+Can a bundle of $h$ links strictly improve the baseline? & $O((h+1)^2)$\\
+Exact cost, fixed $h$ and $k$ changed sites & $O_h((k+1)L^{h+1})$\\
+Exact cost, variable $h$, integral balances & $O(r^2(L+\log(r+1))\log(B+2))$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $L=\lceil\log_2(n+2)\rceil$, $r=1+h+k$, and $B$ bounds the required changes in flow. The bounds count comparisons, exact arithmetic, and indexed memory operations. The bounds are deterministic. A site appearing several times in raw input can be coalesced by sorting before applying the $k$-site bound. Preprocessing is paid once per baseline tree, including its balances and prices.
+\newpage
+
+\section{A path distribution for one proposed link}
+Root the tree and orient its edges from child to parent. On the edge from $v$ the unique baseline flow is $F_v=\sum_{t\in T_v}b(t)$, the sum in its subtree. Its total cost is $C_0=\sum_{v\ne\mathrm{root}} w_v |F_v|$. This is the discrete tree transport formula \cite{evans}. For vertices $u,v$ let $a$ be their lowest common ancestor (LCA). Write $(a,u]$ for the edges down to $u$, identified by their child. Sending $x$ on the proposed link $u\to v$ subtracts $x$ from tree flow on $(a,u]$ and adds $x$ on $(a,v]$. No other tree flow changes.
+
+Form a weighted multiset $H$ with an atom of mass $w_e$ at $F_e$ on the first leg and at $-F_e$ on the second. At symmetric tariff $c$, add mass $c$ at zero to form $H_c$. The new optimum is
+\[
+ C_0+\min_x\sum_{(t,w)\in H_c}w\bigl(|x-t|-|t|\bigr).
+ \tag{1}
+\]
+The sum is convex, and its minimizers are exactly the weighted medians when its total weight is positive. When all the weights vanish we choose $x=0$. This cycle identity is classical \cite{rabin,chung}. The data structure makes the median and its cost accessible without extracting the path.
+
+\begin{theorem}\label{thm:one}
+$O(nL)$ preprocessing and space suffice to return the optimal cost and a signed optimal flow on any one proposed link in $O(L)$ worst-case time. A symmetric capacity and separate nonnegative prices in the two directions are allowed.
+\end{theorem}
+\begin{proof}
+Sort the common site universe $\mathcal A=\{0\}\cup\{\pm F_e:e\in T\}$. Store for each vertex two persistent segment trees over $\mathcal A$, containing the positive-orientation keys $F_e$ and reflected keys $-F_e$ along its root path. Both store total weight and weighted first moment in every node. Each vertex extends its parent's structures by one insertion each. A postorder pass computes $F$; path copying allocates $O(L)$ nodes per edge. An Euler walk and a sparse table of minimum depths give constant-time LCA \cite{lca}.
+
+The multiset $H$ is the sum of two differences of root histograms. Descend its four roots together, inspecting their left-child weights, with a virtual atom at zero. Each difference represents an actual path, so all subtree weights in the result are nonnegative. A single descent selects the first key at which cumulative weight reaches half the total. For any proposed $x$, write $W,M$ for total weight and first moment of a histogram and $W_\ell,M_\ell$ for their values on sites at most $x$. Then
+\[
+ \sum w|x-t|=x(2W_\ell-W)+M-2M_\ell .
+ \tag{2}
+\]
+A prefix query gives (2) in $O(L)$ time, including $x$ between sites.
+
+For forward and reverse prices $p,q$, the leftmost slope starts at $-W-q$, where $W$ is the weight of $H$. Its jumps are twice the path weights plus a jump $p+q$ at zero. Select the first key where cumulative jump reaches $W+q$. If $W+q=0$, zero is optimal. Convexity permits projection onto $[-U,U]$ for a capacity $U$. Evaluate the path cost and the actual tariff at the resulting flow.
+\end{proof}
+\newpage
+
+\section{Break-even prices and tree exchanges}
+Let $A(v)=\sum_{e\in(\mathrm{root},v]}w_e\sgn(F_e)$ and $Z(v)=\sum_{e\in(\mathrm{root},v],\,F_e=0}w_e$. Precompute both by a preorder traversal. With $a=\operatorname{LCA}(u,v)$, set $D=A(u)-A(v)$ and $Z_{uv}=Z(u)+Z(v)-2Z(a)$.
+\begin{theorem}\label{thm:threshold}
+A symmetric link of positive capacity strictly improves the optimum exactly when
+\[
+ c<c_*(u,v),\qquad c_*(u,v)=\max\{0,|D|-Z_{uv}\}.
+ \tag{3}
+\]
+\end{theorem}
+\begin{proof}
+At zero the signed derivative contributed by nonzero sites is $-D$. Each zero-flow edge contributes the interval $[-w_e,w_e]$, and the tariff contributes $[-c,c]$. The convex objective has a strictly better feasible value precisely when this sum of intervals excludes zero. This yields (3), including equality and ties. If only screening is needed, two prefix arrays and a linear-preprocessing constant-time LCA structure \cite{lca} give $O(n)$ construction time and space.
+\end{proof}
+
+\begin{center}
+\includegraphics[width=.91\linewidth]{example.pdf}
+\end{center}
+{\small\textbf{Figure 1.} Vertex labels give the signed balances below their names. An edge label lists its price and its baseline flow toward the root. For the proposed link $3\to0$, the optimal cost is $\min\{8+2c,10+c,16\}$. At price $1$ the link carries two units, saves six, and zeroes the rightmost tree edge. At price $6$ it breaks even.}\par
+
+\textbf{Recovering an exchange.}
+For an uncapped symmetric link giving strict savings, the selected median is a nonzero knot of positive path weight. The corresponding tree edge has zero final flow. Deleting it gives a spanning tree that attains the augmented optimum. Store the deepest original occurrence of each key at its copied leaf, including edges of zero price. Once we find a leg with positive mass at the median, the deeper endpoint's stored occurrence is below the LCA. This returns the removed edge in $O(L)$. On a tie we may keep the original tree. If the insertion and a tree-edge deletion are compulsory ($u\ne v$), the admissible flows are precisely the signed keys of original path edges. If zero is optimal for (1), it suffices by convexity to check the predecessor and successor of zero among those keys, including equality. Subtree occurrence counts find them in $O(L)$ even on weightless edges. Over $m$ independent candidates, $p$ of which strictly improve, one best optional exchange takes $O(m+pL)$ time after construction. For a new baseline tree the index must be rebuilt.
+
+\textbf{A matching comparison bound.}
+On a unit-price chain of $d$ edges choose signed path knots $1,\ldots,d$, realizable by successive differences of subtree balances. At tariff $c$ the objective in (1) has the unique median $j$ on $d-2j<c<d-2j+2$, for $\Theta(d)$ positive-length intervals in $c\ge0$. A comparison tree returning a stored optimal knot needs $\Omega(\log d)$ comparisons in the worst case. Even an arithmetic comparison tree using rational operations needs that depth to return the cost: its value has a different affine slope $j$ on each interval, and one rational leaf expression cannot agree on open intervals with two such lines. This applies with a real tariff and comparisons for data-dependent branching or addressing.
+\newpage
+
+\section{Two links whose routes overlap}
+Suppose the baseline balances are unchanged. Give the two links signed flows $x$ and $y$. Along the intersection of their fundamental tree paths the two orientations agree everywhere or disagree everywhere, since the intersection is connected. Reverse the coordinate $y$ if necessary. Subdividing the paths at endpoints, branching points, and LCAs gives constantly many ancestor segments; the coefficient of each flow is constant on each. The objective, up to an additive constant, becomes
+\[
+                   F(x)+G(y)+H(x+y).                      \tag{4}
+\]
+Each function is a nonnegative sum of weighted absolute deviations. The exclusive parts of the paths and the two tariff atoms form $F,G$. The shared part forms $H$. On a segment with increment $\sigma x$ the site is $-\sigma F_e$, so all three distributions use $\mathcal A$. An empty intersection gives $H=0$. Write $W_J$ for the total weight of group $J$.
+
+\begin{theorem}\label{thm:two}
+For any pair of uncapped, symmetric links, their joint optimum and both signed flows can be returned in $O(L^2)$ comparisons and arithmetic operations, independent of their numerical sizes.
+\end{theorem}
+\begin{proof}
+Define $I_J(t)=\{z:t\in\partial J(z)\}$. For $|t|\le W_J$, this is a closed interval, possibly unbounded. Its two endpoints are the first keys whose cumulative mass reaches or strictly exceeds $(W_J+t)/2$, respectively, using $-\infty$ for the lower endpoint at zero target and $+\infty$ for the upper endpoint at full target. A zero function gives the whole line at $t=0$. A descent in the constant number of signed roots gives either endpoint in $O(L)$.
+
+Optimality for (4) is equivalent to finding a scalar $\lambda$ such that
+\[
+  \bigl(I_F(-\lambda)+I_G(-\lambda)\bigr)\ \cap\ I_H(\lambda)\ne\varnothing .
+ \tag{5}
+\]
+Indeed this is the subgradient test $0\in\partial(F(x)+G(y)+H(x+y))$. A minimizer exists because a finite polyhedral objective bounded below attains its infimum. Thus a $\lambda$ in $[-m,m]$ exists, where $m=\min(W_F,W_G,W_H)$. The left interval in (5) moves left as $\lambda$ grows and the right interval moves right. If the former is strictly to the right of the latter, increase $\lambda$; in the reverse case decrease it.
+
+It suffices to test $\pm m$ and the three sorted arrays of signed slopes at global sites $t\in\mathcal A$. With $P_J(t)$ inclusive prefix weight, these values are $W_J-2P_J(t)$ for $J=F,G$, and $2P_H(t)-W_H$ for $H$. Between consecutive candidates every inverse interval is constant. Feasibility in an open gap extends to its endpoints by closedness of the subgradient graphs. Hence one of the arrays or boundary values contains a feasible candidate. Binary-search each array separately by the directed test, reversing its order as necessary. A prefix evaluation and (5) each cost $O(L)$. There are $O(L)$ probes. For a feasible slope take any finite $z$ in the intersection, take $x\in I_F(-\lambda)\cap(z-I_G(-\lambda))$, and put $y=z-x$. Undo the orientation change and use (2) to price the result.
+\end{proof}
+For $h$ links with pairwise edge-disjoint fundamental paths, the changes are independent and $h$ one-link queries cost $O(hL)$ if disjointness is promised. For an overlapping example, take a four-vertex path with consecutive prices $(3,9,2)$ and balances $(3,2,-1,-4)$. The baseline costs $62$. Adding either $0$--$2$ or $1$--$3$ at price one gives costs $19$ and $16$, respectively. Together the links carry three and two units and reduce the cost to $9$. On the shared middle edge their increments add to five.
+\newpage
+\section{Compressing the network changed by a proposal}
+Let $h$ symmetric uncapacitated links and a balanced vector $\delta$ of changes at $k$ sites arrive together. Include the root, every changed site, and both endpoints of each link as terminals. In preorder, add the LCA of each consecutive pair of terminals. These include all branching points of their rooted connecting subtree: two successive occupied child-subtrees at a branch contain a consecutive pair with that LCA. Sort the enlarged set again and attach each vertex to its nearest retained ancestor using a stack of open ancestors. The resulting \emph{virtual tree} has $O(r)$ vertices and takes $O(r\log(r+1))$ time to construct for $r=1+h+k$.
+
+\begin{lemma}\label{lem:core}
+Each virtual edge $P=(p,v]$ can be replaced by one arc $v\to p$ of signed flow $z_P$ and convex cost $g_P(z_P)=\sum_{e\in P}w_e|F_e+z_P|$. Its value or either one-sided slope can be obtained in $O(L)$. Minimize the sum of these arc costs and link tariffs on the virtual tree plus the proposed links, with net outflow $\delta$ at its vertices. Adding the unchanged baseline cost off the virtual paths gives exactly the original query answer.
+\end{lemma}
+\begin{proof}
+Subtract the baseline from any feasible tree flow. The deviation satisfies the new balance equations with right side $\delta$, including the link flows. A hanging component with no terminals has zero deviation on all its edges, by peeling its leaves. Conservation at the unmarked degree-two vertices forces a single deviation along each remaining virtual path. Conversely, expanding any feasible core flow by these rules gives a feasible original flow. Costs agree term by term. Formula (2) evaluates $g_P$ from two root histograms. For the left or right slope use the total weight below, or at most, $-z_P$, treating equality with the appropriate sign.
+\end{proof}
+The core also gives a compact route description: store each path, its signed increment, and the flow on each new link. The latter immediately describes how much traffic each proposal should carry. With no links the increments are subtree sums of $\delta$ on the virtual tree, giving $O((k+1)L)$ time including the sort.
+
+\textbf{A joint screening test.}
+When balances stay fixed, a tree-optimal dual potential $\phi$ satisfies $\phi(v)-\phi(p)=w_e\sgn F_e$ on an edge $v\to p$ with $F_e\ne0$, and $\phi(v)-\phi(p)\in[-w_e,w_e]$ otherwise. These conditions follow from equality in the flow bound $\sum_v b(v)\phi(v)\le\sum_e w_e|f_e|$. Along a virtual path the allowed differences sum to $[S-J,S+J]$, where $S=A(v)-A(p)$ and $J=Z(v)-Z(p)$. Every value in this interval is attainable by distributing it over the free edges. Disjoint path interiors and hanging trees extend consistently. Each link adds $|\phi(u)-\phi(v)|\le c$. All inequalities together are difference constraints over $O(h+1)$ vertices and arcs. Feasibility, equivalent by flow duality to zero savings, is decided by a negative-cycle test in $O((h+1)^2)$ time including construction.
+
+For example, join a center to leaves $s,t,q$ at prices $3,3,5$. Route one unit from $s$ to $t$. Either of the links $s$--$q$, $q$--$t$ at price $1$ alone leaves the optimum at $6$. Together they reduce it to $2$. Screening a bundle one link at a time would discard both.
+\newpage
+
+\begingroup\setlength{\parskip}{2.3pt}\input{fixed_rank}\endgroup
+\clearpage
+\section{A polynomial bound for an arbitrary number of links}
+For integral $b,\delta$, we can remove the fixed-$h$ constant from the operation count. Let $P_0=\sum_v\max\{0,b(v)\}$, $D=\sum_v\max\{0,\delta(v)\}$ and $B=2P_0+D$. The new total supply is at most $P_0+D$. A minimum-cost original flow can be chosen cycle-free by deleting directed circulations of nonnegative cost, and hence every absolute edge flow is at most the total supply. It follows that $[-B,B]$ on all core increments and link flows contains an optimum. An integral optimum exists by the usual integral min-cost flow theorem after splitting each undirected edge into both directions. Purely integral flows are also sufficient on the core by Lemma~\ref{lem:core}.
+
+\begin{theorem}\label{thm:scale}
+For variable $h,k$, an exact solution with integral link flows can be found in
+\[
+ O\bigl(r^2(L+\log(r+1))\log(B+2)\bigr)
+\]
+arithmetic operations. The compressed witness has $O(r)$ entries.
+\end{theorem}
+\begin{proof}
+Apply convex capacity scaling \cite{minoux,amo} on the $O(r)$ arcs of the core. For completeness, the following variant starts from the feasible tree-only correction and zero link flow. For an arc $i\to j$ with cost $g$ and flow $f$, a residual step $+\Delta$ has per-unit reduced cost
+\[
+ [g(f+\Delta)-g(f)]/\Delta+\pi_i-\pi_j .
+\]
+Reverse steps use the analogous expression. Omit steps leaving the box. Start with $\pi=0$ and a power of two larger than $2B$. We maintain feasibility and nonnegative step costs at the end of every scale.
+
+Halve the scale to $\Delta$. With the old potentials, push one step on each arc having a strictly negative reduced step. Convexity prevents both directions from being negative. The new reverse has positive cost. If a second forward step is admissible, its reduced cost plus the first equals twice the old nonnegative $2\Delta$ marginal, so it too is nonnegative. Thus one pass repairs the marginal costs. Its intermediate imbalance has at most $O(r)\Delta$ total positive excess.
+
+Repair feasibility $\Delta$ units at a time along a shortest residual path from a positive excess to any nearest deficit. Such a deficit is reachable: the difference back to the former feasible flow is a multiple of $\Delta$ on every arc and decomposes into feasible residual paths and cycles. Use nonnegative reduced costs in Dijkstra's algorithm. If the nearest deficit has distance $d_*$, increase each potential by $\min(d(v),d_*)$, using $d_*$ for unreachable vertices. Triangle inequalities preserve nonnegative reduced costs everywhere, and the path becomes tight. After augmentation, each newly available reverse has zero reduced cost, and the next forward step costs at least as much by convexity. At most $O(r)$ paths repair the scale.
+
+At $\Delta=1$, compare the result with any feasible integral flow. Convexity bounds each arc's cost change below by the number of unit steps times its first unit marginal in that direction. The reduced marginals are nonnegative and the potential differences telescope by equal balances. This proves optimality. Each shortest-path computation needs $O(rL)$ for its marginal costs and $O(r\log(r+1))$ for the heap. There are $O(\log(B+2))$ scales. Returning the compact witness and adding the outside baseline fit the same bound.
+\end{proof}
+For data with polynomially bounded magnitudes and $h+k=O(1)$, this bound is polylogarithmic in $n$. Its dependence on $\log B$ measures scaling phases; bit complexity additionally charges arithmetic at the represented precision.
+
+\newpage
+\section{Comparison and reproducibility}
+Chung and Robertson \cite[Sec.~6]{chung} compute signed subtree flows, then scan the fundamental cycle for each possible inserted edge to choose an exchange. With unit prices their evaluation costs $O(\ell)$ for an $\ell$-edge cycle. Our preprocessing changes from $O(n)$ to $O(nL)$ and gives $O(L)$ per evaluation on the same fixed tree. If $m$ distinct candidates all have $\ell=\Theta(n)$, this changes a sweep from $\Theta(mn)$ explicit scan work to $O(nL+mL)$ for all scores. If only the best optional exchange is wanted, (3) gives $O(nL+m+pL)$. For very short paths a direct scan is competitive. The comparison concerns one fixed-tree sweep; it leaves the number of subsequent optimization iterations open.
+
+Rabin, Delon and Gousseau \cite{rabin} derive the circular weighted-median formula. He, Munro and Zhou \cite{path} study selection of node weights on tree paths. Here each flow key carries a second weight, its edge tariff, and the signed query also needs first moments. Chen, Shi and Xu \cite[Thm.~5]{chen} solve a one-shot unconstrained min-cost flow in linear time at fixed cycle rank via weighted absolute-value regression. Our fixed-rank query reuses an indexed tree across many choices of chords and sparse changes to its balances. We have not established priority over every possible specialized oracle.
+
+The ProveIt tree-distance design \cite{proveit} compares records drawn from a preprocessed family, including histograms on a fixed tree. Its sparse tree inference design contracts paths for finite-state factors. The companion cactus manuscript \cite{cactus} prices balance changes on a fixed graph. Here the endpoints and prices of previously absent links are query inputs. Durable7 \cite{durable} provides the persistence pattern used by the root histograms; the transport index itself is static.
+
+\textbf{Reference checks.}
+The archive includes exact Python routines and an independent small-network solver. This verifier expands each undirected edge into two directed arcs and uses Bellman--Ford shortest augmentations on the residual network. The single-link suite checks 18,828 scenarios, including asymmetric tariffs and capacities, and verifies 2,485 compulsory exchanges by enumerating every allowable deletion. The two-link suite checks 14,364 exhaustive small cases and 750 seeded cases, repricing both returned flows. The integral multi-link suite checks 1,081 scenarios, expanding each compact witness and checking every original balance and the total cost. The fixed-rank suite checks 240 exact rational scenarios at ranks zero through four. In 64 of these, every proposed cycle uses the same tree edge. Tests include zero tariffs and lengths, equal sites, loops and parallel links.
+
+\begin{center}\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Vertices & Path entries materialized by scan & Histogram records read by index\\
+\midrule
+257 & 9,280 & 8,202\\
+1,025 & 37,632 & 9,727\\
+4,097 & 157,440 & 11,366\\
+16,385 & 731,904 & 13,033\\
+32,769 & 1,518,336 & 13,846\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 1.} Each row covers 48 distinct long-path queries with unit prices and baseline edge flows $1,\ldots,n-1$. Both methods returned the same costs and signed flows. The counts describe two specific kinds of access and exclude construction. The scan also sums over its materialized entries. The constant-time screen reads the prefix and LCA tables and makes zero histogram reads. The measurements give no wall-clock speed ratio.}
+\newpage
+\section{Scope and further questions}
+The results concern divisible, single-commodity flow with linear price per unit on each original edge. The one-link result accommodates asymmetric tariffs and a capacity on the proposed link. The bundle results use symmetric uncapped links. Scenarios can share an index for as long as their underlying tree, tariffs and baseline stay fixed. A solver that needs to list every original edge flow still pays for that output.
+
+The arbitrary-link scaling bound and the fixed-rank bound answer different algorithmic questions. Scaling makes the number of links an ordinary polynomial parameter. The fixed-rank construction permits arbitrary real balances in the comparison-and-arithmetic model, at the cost of a rapidly growing constant in $h$. The two-link specialization avoids the general fixed-dimensional feasibility computations. All four query algorithms have executable references. The fixed-rank code uses exact rational arithmetic and enumerates facet directions in its small geometric tests; the hidden rank dependence can dominate even on small trees.
+
+Three questions follow directly from these distinctions.
+\begin{enumerate}
+\item Can one preprocess in linear space while retaining arbitrary real edge prices, $O(1)$ screening, $O(\log n)$ exact cost, and an exchange witness?
+\item For three overlapping links, can the $O(\log^4 n)$ fixed-rank bound at unchanged balances be reduced to $O(\log^2 n)$ by exploiting the restricted ways three paths meet?
+\item After accepting a tree exchange, can one update the signed path distributions in sublinear time? The subtree imbalances may change on the entire fundamental cycle, so rebuilding the current index costs $O(n\log n)$.
+\end{enumerate}
+
+{\small
+\begin{thebibliography}{10}
+\bibitem{chung} F. Chung and S. J. Robertson.
+\href{https://arxiv.org/abs/2608.14839}{Optimal Transport on Graphs and Stochastically Evolving Trees}.
+arXiv:2608.14839, 2026, Sec.~6.
+\bibitem{rabin} J. Rabin, J. Delon, and Y. Gousseau.
+\doi{10.1007/s10851-011-0284-0}{Transportation distances on the circle}.
+\emph{Journal of Mathematical Imaging and Vision} 41 (2011), 147--167.
+\bibitem{evans} S. N. Evans and F. A. Matsen.
+\doi{10.1111/j.1467-9868.2011.01018.x}{The phylogenetic Kantorovich--Rubinstein metric for environmental sequence samples}.
+\emph{JRSS B} 74 (2012), 569--592.
+\bibitem{path} M. He, J. I. Munro, and G. Zhou.
+\doi{10.1007/978-3-642-25591-5_16}{Path queries in weighted trees}. ISAAC, 2011.
+\bibitem{chen} Y. Chen, K. Shi, and C. Xu.
+\doi{10.4230/LIPIcs.ISAAC.2025.18}{An optimal algorithm for the stacker crane problem on fixed topologies}.
+ISAAC, 2025, Thm.~5.
+\bibitem{lca} M. A. Bender and M. Farach-Colton.
+\doi{10.1007/10719839_9}{The LCA problem revisited}. LATIN, 2000, 88--94.
+\bibitem{minoux} M. Minoux.
+\doi{10.1007/BFb0121104}{Solving integer minimum cost flows with separable convex objective polynomially}.
+\emph{Mathematical Programming Studies} 26 (1986), 237--239.
+\bibitem{amo} R. K. Ahuja, T. L. Magnanti, and J. B. Orlin.
+\emph{Network Flows: Theory, Algorithms, and Applications}. Prentice Hall, 1993, Sec.~14.5.
+\bibitem{proveit} V. Reshetnikov, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/ac9c4315beced5202aaf458f763a5c7fac35c177/docs/design}{ProveIt design catalog}, snapshot \texttt{ac9c431}, Dec.~2026.
+\bibitem{cactus} \emph{Exact transport after sparse changes on cactus networks}.
+Companion research manuscript, Dec.~3, 2026.
+\bibitem{durable} V. Reshetnikov, \href{https://github.com/VladimirReshetnikov/Durable7/tree/6ca5902dba08d1b8eab5892274f8fcdf875ca73c}{Durable7}, snapshot \texttt{6ca5902}.
+\end{thebibliography}
+}
+\end{document}

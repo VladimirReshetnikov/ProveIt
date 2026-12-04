@@ -1,0 +1,818 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.94in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,graphicx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={PanelPatch: Small Experiments on Large Persistent Matrices},pdfauthor={AI-assisted research manuscript prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small\scshape PanelPatch}
+\rhead{\small Research manuscript \(\cdot\) 3 December 2026}
+\cfoot{\thepage}
+\setlength{\emergencystretch}{3em}
+\setlist[itemize]{topsep=4pt,itemsep=3pt}
+\setlist[enumerate]{topsep=4pt,itemsep=3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\K}{\mathbb K}
+\newcommand{\T}{\mathsf T}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\op}[1]{\mathsf{#1}}
+\newcommand{\patch}{\mathcal P}
+\newcommand{\muval}{\frac{25}{31}}
+\newcommand{\nuval}{\frac{161}{320}}
+\newcommand{\qval}{\frac{12991}{9920}}
+\newcommand{\kapval}{\frac{4025}{12991}}
+\newcommand{\repourl}{https://github.com/VladimirReshetnikov/ProveIt/blob/f4dbaf5eec9db18771d7d238a7f645de3ee6fb0b}
+\title{\textcolor{MidnightBlue}{\textbf{PanelPatch: Small Experiments on\\Large Persistent Matrices}}\\[6pt]
+\large Batched inverse readouts, sparse sensitivity certificates,\\and reusable coordinate sandboxes}
+\author{AI-assisted research manuscript\\prepared for Vladimir Reshetnikov}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We design a query extension of the compact fully persistent BranchWood inverse index and a reusable data structure for experiments restricted to selected coordinates. A selected \(k\times k\) inverse submatrix is extracted by three rectangular products and a solve using an already stored bordered factorization. No additional matrices are retained per historical version. Under the rectangular multiplication upper law accepted from ProveIt's OpenAI~379 catalog, the extraction costs \(O_\eps(n^{12991/9920+\eps})\) for every \(k=O(n^{4025/12991})\): the same leading exponent as one scalar inverse query. The inherited update bound is \(O_\eps(n^{1.31+\eps})\) amortized over arbitrary online branching, and retained space is \(O(n^2+Un^{37/31})\).
+
+One extracted panel supports simultaneous determinant, rank, inverse, derivative, and leave-one-out tests for a sparse hypothetical patch, including singular outcomes and patches with singular intermediate prefixes. A two-block lift then turns a chosen \(k\)-coordinate region into an independent fully persistent sandbox with \(O_\eps(k^{1.31+\eps})\) updates and \(O(k^{12991/9920})\) entry queries; the extracted inverse panel need not be invertible. We also remove the documented quadratic scalar-readout overhead in the compact RankLens sensitivity routine and give its full improved exponent curve.
+
+Inverse-panel queries and matrix-formula linearization are established techniques. The contribution is their storage-aware realization on the inspected persistent representation, its precise sensitivity improvement, and the resulting sandbox contract. Algebraic correctness is unconditional; the displayed numerical fast exponents use the accepted catalog inputs. Exact prime-field code and reproducible checks accompany the paper.
+\end{abstract}
+
+\section{The problem: many small experiments on one large state}
+\label{sec:intro}
+
+Consider a matrix edited along a branching history. A user chooses an old version, proposes changes to a few coefficients, and asks several related questions: Is the proposed system singular? How much does its determinant change? Which of the changes is responsible? What happens to a selected covariance block? The proposed changes need not be committed. A second workload fixes a small set of coordinates and explores many alternative changes there, retaining all of those local branches.
+
+An inverse-entry interface is awkward for these workloads. A small calculation often needs a whole block of the inverse, and paying the entry-query cost independently for all \(k^2\) entries can dominate the actual small-matrix computation. The existing RankLens paper identifies precisely this overhead as an open design direction in its final section~\cite{ranklens}. We answer it for its compact BranchWood backend~\cite{branchwood}.
+
+The design has three layers:
+\begin{enumerate}
+\item \textbf{Panel extraction.} Read a selected rectangular block of an old inverse directly from the shared factors.
+\item \textbf{One-shot certificates.} Use the block to evaluate an entire hypothetical patch, without publishing intermediate versions.
+\item \textbf{Coordinate sandboxes.} Pay for a panel once, then maintain a much smaller persistent matrix representing all subsequent experiments on those coordinates.
+\end{enumerate}
+This is a new interface and analysis over an existing representation. It preserves the representation's compact historical storage. It does not propose a new matrix-multiplication algorithm.
+
+\subsection{Results at a glance}
+
+Throughout, write
+\begin{equation}\label{eq:constants}
+ \mu=\muval,\qquad \nu=\nuval,\qquad
+ q=\mu+\nu=\qval,\qquad
+ \kappa_0=\frac{\mu\nu}{\mu+\nu}=\kapval,\qquad
+ \sigma=2-\mu=\frac{37}{31}.
+\end{equation}
+Numerically, \(q=1.3095766\ldots\), \(\kappa_0=0.3098298\ldots\), and
+\(\sigma=1.1935483\ldots\). Exponent slack is any fixed \(\eps>0\).
+
+\begin{theorem}[PanelPatch, principal profile]\label{thm:headline}
+Assume the rectangular arithmetic input in Section~\ref{sec:model} and the BranchWood storage contract in Section~\ref{sec:representation}. An invertible \(n\times n\) matrix admits a deterministic fully persistent index with:
+\begin{align*}
+ \text{initialization}&:\quad O_\eps(n^{9/4+\eps}),\\
+ \text{accepted scalar edit}&:\quad O_\eps(n^{1.31+\eps})\ \text{amortized},\\
+ \text{determinant or fork}&:\quad O(1),\\
+ \text{inverse panel with at most \(n^{\kappa_0}\) rows and columns}
+   &:\quad O_\eps(n^{q+\eps})\ \text{worst case},\\
+ \text{retained and peak space after \(U\) accepted edits}
+   &:\quad O(n^2+Un^\sigma).
+\end{align*}
+The panel's indices are supplied at query time. Old versions remain queryable and editable. Panel queries allocate temporary workspace only.
+
+From any retained version and any nonempty set \(S\) of \(k\) coordinates, a sandbox can be opened at the cost of extracting its principal inverse panel plus \(O(k^2)\) work. It supports all invertible matrices of the form
+\[
+ A_v+E_S\Delta E_S^\T
+\]
+reachable by its accepted edits, using \(O_\eps(k^{1.31+\eps})\) amortized scalar edits, \(O(k^q)\) worst-case inverse-entry queries on \(S\times S\), \(O(1)\) determinant queries, and \(O(k^2+Vk^\sigma)\) space after \(V\) local edits. Its base \(A_v\) and support \(S\) stay fixed.
+\end{theorem}
+
+The matrix \(E_S\) has the coordinate basis vectors indexed by \(S\) as columns. No assumption that \(A_v^{-1}[S,S]\) is invertible appears in the sandbox theorem.
+
+For example, when \(k=n^{\kappa_0}\), one setup costs \(O_\eps(n^{1.309577+\eps})\), after which local queries cost
+\[
+ k^q=n^{\mu\nu}=n^{805/1984}=n^{0.4057459\ldots},
+\]
+and local updates cost
+\[
+ O_\eps(n^{(131/100)\kappa_0+\eps})
+   =O_\eps(n^{0.4058772\ldots+\eps}).
+\]
+These are leading arithmetic exponents, not measured latency ratios.
+
+\subsection{What is improved, and what is inherited}
+
+The inspected ProveIt design index contains 45 designs in 11 families~\cite{design}; the theorem survey included its \texttt{web} subtree~\cite{web}. We concentrate on BranchWood, BranchRank, and RankLens rather than repackage one of the many existing Gram or range-join interfaces. Durable7 supplies the motivating version semantics and the warning that amortization must remain valid under repeated branching~\cite{durable}.
+
+Batched inverse queries already appear explicitly in van den Brand, Nanongkai, and Saranurak~\cite[Theorem 4.3 and Lemma 4.9]{bns}. Their ephemeral algebra has the same panel-exponent phenomenon after the same parameter substitution. More recent uses also state selected-submatrix interfaces~\cite[Theorem 6.2]{transitive}. Our new comparison is therefore specific:
+\begin{itemize}
+\item the panel routine runs directly on BranchWood's \emph{actually retained} immutable difference blocks, preserving \(O(n^2+Un^\sigma)\) historical storage;
+\item it improves the documented compact RankLens sensitivity upper bounds under the same arithmetic assumptions and update budget;
+\item it supplies a complete reusable sandbox contract with a singularity-tolerant response lift and no new ambient factorization.
+\end{itemize}
+The paper does not establish a global optimality or publication-priority claim against every possible retuning of previous dynamic algorithms.
+
+\section{Model and accepted arithmetic inputs}\label{sec:model}
+
+Let \(\F\) be a fixed field. We count exact field additions, multiplications, and divisions by nonzero elements, together with indexed word operations. Over a fixed finite field this gives a word model with sufficient address length. Over infinite fields this is an algebraic operation count; it does not bound rational bit growth or floating-point error. A finite extension used by a randomized adapter can use fixed kernels over the base field, whose formal identities remain valid in the extension.
+
+A version is a handle. An accepted operation \(\op{Add}(v,i,j,\delta)\) creates one child representing \(A_v+\delta e_ie_j^\T\). The main inverse index rejects a singular endpoint without publishing a version. A fork aliases a handle in constant time. All earlier handles remain valid. This is full persistence, not confluent merging, and updates may choose their parents online.
+
+\begin{definition}[Accepted rectangular upper law]\label{def:rho}
+For fixed positive rational shape exponents, sort the arguments as \(x\ge y\ge z>0\), and put
+\begin{equation}\label{eq:rho}
+ \rho(x,y,z)
+ =x+y+\frac{\max\{0,(x+y)z-xy\}^2}{4xyz}.
+\end{equation}
+We assume exact formal matrix multiplication of that shape in
+\(O_{\F,\eps}(n^{\rho(x,y,z)+\eps})\) operations. The law is symmetric in the three original arguments. Zero exponents below mean constant dimensions and are handled by elementary multiplication or the continuous boundary value.
+\end{definition}
+
+This is the upper-bound part of the full rectangular statement recorded in the OpenAI~379 Lean-scope catalog~\cite{rectscope}, with upstream declaration
+\path{OAI.LinearAlgebra.SpectralBooks.rectangular_exponent}~\cite{upstream}.
+The square-only statement would not suffice for all our numerical bounds. We adopt the catalogued claim as requested; no fresh Lean build is asserted.
+
+The law implies square exponent at most \(9/4\). Standard fast elimination, rank computation, and triangular inversion therefore cost \(O_\eps(t^{9/4+\eps})\) for side \(t\)~\cite{bunch}. Fixed-shape bilinear kernels can use workspace proportional to their largest input or output: recurse on a fixed base, evaluate one recursive product at a time, accumulate it into output blocks, and release the temporary arrays. The workspace recurrence is a geometric sum. We use this conventional space-conscious implementation throughout.
+
+For dimensioned statements write \(\MM(r,h,c)\) for the cost of a chosen multiplication kernel on an \(r\times h\) matrix and an \(h\times c\) matrix, including operand and output access. Constants may depend on the fixed field, exponent slack, and kernel. This is an existence theorem for algorithms with specified asymptotic costs; our accompanying code uses elementary kernels.
+
+\section{The persistent representation we actually query}
+\label{sec:representation}
+
+We give the complete storage interface needed from BranchWood~\cite{branchwood}. Its rebuilding proof and numerical update bound are imported; the new readout algorithm and storage accounting are proved below.
+
+Choose aligned scales \(1\le b\mid B\le n\). A dense macrocheckpoint \(a\) stores
+\(C_a=A_a^{-1}\). Every microcheckpoint \(t\) has a previous microcheckpoint \(p(t)\), exactly \(b\) accepted edits earlier on its path, and stores two immutable factors
+\[
+ L_t\in\F^{n\times b},\qquad R_t\in\F^{b\times n},
+ \qquad C_t-C_{p(t)}=L_tR_t.
+\]
+At creation, a microcheckpoint \(m\) saves a pointer \(a(m)\) to an existing dense ancestor. That pointer never changes. Concatenating the difference factors along this microchain gives a \emph{logical} representation
+\begin{equation}\label{eq:base}
+ C_m=C_a+LR,\qquad L\in\F^{n\times h},\quad
+ R\in\F^{h\times n},\quad h<2B.
+\end{equation}
+The concatenation is not copied and retained at each version.
+
+An ordinary version \(v\) keeps its original descriptor relative to a microcheckpoint \(m\). It consists of \(\ell<2b\) accepted entry increments. Let
+\[
+ I=(i_1,\ldots,i_\ell),\quad J=(j_1,\ldots,j_\ell),\quad
+ D=\diag(\delta_1,\ldots,\delta_\ell),\quad
+ H=I_\ell+C_m[J,I]D.
+\]
+The index stores a bordered factorization \(H=\Lambda D_H\Upsilon\), where
+\(\Lambda,\Upsilon\) are unit triangular and \(D_H\) has nonzero diagonal.
+Each descriptor node contributes one triangular row, one triangular column, and one pivot. It does not store a separate dense factorization at every version. Repeated coordinate indices and zero increments are permitted.
+
+The Woodbury identity gives
+\begin{equation}\label{eq:local}
+ C_v=C_m-C_m[:,I]D H^{-1}C_m[J,:].
+\end{equation}
+Every descriptor prefix is an accepted version, so all needed leading pivots are nonzero. This remains true after later checkpoints are added because the version's original descriptor and all the referenced factors are immutable.
+
+\paragraph{Imported cost and persistence contract.}
+For \(B=\Theta(n^\mu)\), \(b=\Theta(n^\nu)\), rounded to aligned powers of two, BranchWood proves
+\begin{align}
+ t(\mu,\nu)&=\max\{\mu+\nu,\ \rho(1,1,\mu)-\mu,\
+       \rho(1,\mu,\nu)-\nu,\ 2\nu\},\label{eq:backendtime}\\
+ Q_{\rm entry}&=O(Bb),\qquad
+ S=O(n^2+Un^{2-\mu}).\label{eq:backendspace}
+\end{align}
+Updates have exponent \(t+\eps\), amortized over the whole inserted version tree.
+Midpoint marking charges every promotion to previously uncharged vertices even under replay from an old branch. The new panel routine does not change the marking, rebasing, or update rules, so it inherits this proof rather than reusing ephemeral amortized credits.
+
+For \eqref{eq:constants}, the four terms in \eqref{eq:backendtime} are
+\[
+ \frac{12991}{9920},\quad
+ \frac{131}{100},\quad
+ \frac{52297289}{39928000},\quad
+ \frac{161}{160}.
+\]
+Their maximum is \(131/100\). All are checked with rational arithmetic in the accompanying script.
+
+\section{A panel from three products}\label{sec:panel}
+
+Let \(S,T\) be ordered index lists of lengths \(r,c\). Duplicates are allowed; an empty list returns the correctly shaped empty matrix.
+For a nonempty request, use the immutable records above and compute
+\begin{align}
+ Z&=C_a[S,T]+L[S,:]R[:,T],\label{eq:Z}\\
+ X&=\big(C_a[S,I]+L[S,:]R[:,I]\big)D,\label{eq:X}\\
+ Y&=C_a[J,T]+L[J,:]R[:,T].\label{eq:Y}
+\end{align}
+Recover \(H^{-1}\) from its \emph{stored} triangular factors. Return
+\begin{equation}\label{eq:panelreturn}
+                  Z-XH^{-1}Y.
+\end{equation}
+If the local descriptor is empty, omit \(X,Y,H\). If the microchain is empty, the three products are absent.
+
+\begin{lemma}[Correctness and access cost]\label{lem:gather}
+The result of \eqref{eq:panelreturn} is \(C_v[S,T]\).
+Gathering the needed operands and the triangular factors costs
+\[
+ O\big(B(r+c+b)+rc+(r+c)b+b^2\big)
+\]
+field or word accesses. It does not require scanning any whole \(n\times B\) factor.
+\end{lemma}
+\begin{proof}
+Equations \eqref{eq:Z}--\eqref{eq:Y} are the indicated restrictions of
+\eqref{eq:base}; substituting into \eqref{eq:local} proves correctness.
+
+Traverse the immutable microchain once. From each factor copy only its selected \(S\)- and \(J\)-rows and its \(T\)- and \(I\)-columns. Over total width \(h<2B\), this reads
+\(O(B(r+c+2\ell))\) entries. The selected dense-checkpoint entries number
+\(rc+r\ell+\ell c\). Reconstructing the linked triangular records reads
+\(O(\ell^2)\) coefficients. The \(O(B/b)\) micro pointers and \(O(\ell)\)
+descriptor pointers are absorbed. Nothing redirects a primary descriptor or changes an old version.
+\end{proof}
+
+There is a consequential distinction between this procedure and forming a large rectangle on the unions \(S\cup J\), \(T\cup I\). The latter would also recompute the local \(J\times I\) block by a product of shape \(b\times B\times b\). That block is already represented by the stored \(H\). Paying for it again would lose the small-panel bound.
+
+\begin{theorem}[General panel bound]\label{thm:generalpanel}
+With the storage contract above, a selected \(r\times c\) panel can be read in
+\begin{align}
+ O\big(&B(r+c+b)+rc+(r+c)b+b^2 \notag\\
+ &+\MM(r,B,c)+\MM(r,B,b)+\MM(b,B,c) \notag\\
+ &+b^{9/4+\eps}+\MM(r,b,c)
+       +\min\{\MM(r,b,b),\MM(b,b,c)\}\big).\label{eq:rectcost}
+\end{align}
+For \(r,c\le k\), fixed-shape exponent notation simplifies this to
+\begin{equation}\label{eq:panelshape}
+ O_\eps\big(\MM(k,B,\max\{k,b\})+b^{9/4+\eps}\big),
+\end{equation}
+where symmetry and constant-factor dimension padding are used. The query is read-only and uses \(O(n^2)\) scratch for \(k\le n\).
+\end{theorem}
+\begin{proof}
+The three outer products have exactly the shapes in
+\eqref{eq:rectcost}. Invert the two stored triangular matrices and scale by
+\(D_H^{-1}\), at cost \(O_\eps(b^{9/4+\eps})\); fast triangular inversion does not assume any additional pivot pattern. Compute either \(XH^{-1}\) or \(H^{-1}Y\) first and then complete the product, accounting for the last two terms.
+
+If \(k\le b\), all product shapes are dominated by a permutation and padding of \((k,B,b)\). Its largest input dimension, \(Bb\), also dominates the gathering and output terms. If \(k\ge b\), the dominating shape is \((k,B,k)\). The retained representation is unchanged. Selected arrays, factor inverses, and space-conscious kernels require at most
+\[
+ O\big(B\max\{k,b\}+k^2+b^2\big)=O(n^2)
+\]
+live scratch, freed after the query.
+\end{proof}
+
+\begin{remark}[What elementary kernels already save]\label{rem:classical}
+With ordinary multiplication, solve the stored triangular system for the \(c\) columns of \(Y\), instead of explicitly inverting \(H\).
+A square request then costs
+\[
+ O\big(Bk\max\{k,b\}\big),
+\]
+whereas \(k^2\) separate scalar calls cost \(O(Bbk^2)\).
+The factor \(\min\{k,b\}\) saving is a representation-level comparison requiring no imported fast exponent. It does not assert that the original fast update bounds hold without their arithmetic input. The reference implementation follows this batched triangular-solve route.
+\end{remark}
+
+\subsection{The plateau and the full panel curve}
+
+\begin{theorem}[Closed-form panel exponent]\label{thm:curve}
+For the scales \eqref{eq:constants}, a panel with \(O(n^\kappa)\) rows and columns, \(0\le\kappa\le1\), has worst-case query cost
+\(O_\eps(n^{g(\kappa)+\eps})\), where
+\begin{equation}\label{eq:g}
+ g(\kappa)=
+ \begin{cases}
+ q,&0\le\kappa\le\kappa_0,\\[2pt]
+ q+\dfrac{(q\kappa-\mu\nu)^2}{4\mu\nu\kappa},
+       &\kappa_0\le\kappa\le\nu,\\[7pt]
+ \mu+\kappa+\dfrac{\kappa^2}{4\mu},
+       &\nu\le\kappa\le1.
+ \end{cases}
+\end{equation}
+The update and retained-space bounds remain those of BranchWood.
+\end{theorem}
+\begin{proof}
+The product exponent from \eqref{eq:panelshape} is
+\(\rho(\kappa,\mu,\max\{\kappa,\nu\})\). If \(\kappa\le\nu\), the largest two exponents are \(\mu,\nu\), and the positive-part term vanishes exactly when
+\((\mu+\nu)\kappa\le\mu\nu\). This is the first branch of \eqref{eq:g}; the same substitution gives the second.
+
+For \(\nu\le\kappa\le\mu\), the shape is \((\mu,\kappa,\kappa)\), giving
+\(\mu+\kappa+\kappa^2/(4\mu)\). For \(\mu\le\kappa\le1\), sorting gives
+\((\kappa,\kappa,\mu)\). Because \(1<2\mu\), its expression is
+\[
+ 2\kappa+\frac{(2\mu-\kappa)^2}{4\mu}
+ =\mu+\kappa+\frac{\kappa^2}{4\mu}.
+\]
+Finally \((9/4)\nu=1449/1280<q\), so inversion of \(H\) never dominates.
+The joins agree exactly. For constant \(k\), the ordinary scalar/batched routine gives the boundary \(O(Bb)\).
+\end{proof}
+
+For an arbitrary rectangle with side exponents \(r,c\), the appropriate bound is
+\begin{equation}\label{eq:asymmetric}
+ E(r,c)=\max\{\rho(r,\mu,c),\rho(r,\mu,\nu),
+                    \rho(\nu,\mu,c),(9/4)\nu\}.
+\end{equation}
+Both side terms are needed. Equation \eqref{eq:asymmetric} is symmetric under \(r,c\) exchange, and all rectangles whose two sides lie on the plateau have exponent at most \(q\).
+
+At the opposite endpoint, the complete inverse can be output in
+\(O_\eps(n^{6561/3100+\eps})=O_\eps(n^{2.116452+\eps})\) from an existing version. This includes its \(n^2\) output. It is an extraction bound after dynamic preprocessing, not an improved static inversion exponent.
+
+\section{Sparse hypothetical patches and singular outcomes}
+\label{sec:patch}
+
+Fix an invertible version \(A=A_v\), \(C=A^{-1}\), and a list of \(s\) proposed coordinate increments
+\[
+ \patch=((i_1,j_1,\delta_1),\ldots,(i_s,j_s,\delta_s)).
+\]
+Define \(U=[e_{i_1}\ \cdots\ e_{i_s}]\), \(V=[e_{j_1}\ \cdots\ e_{j_s}]\), \(D=\diag(\delta_1,\ldots,\delta_s)\),
+\[
+ A'=A+UDV^\T,\qquad G=V^\T C U,\qquad K=I_s+GD.
+\]
+One panel gives \(G\). Repetitions and cancelling records are legal.
+
+\begin{theorem}[Patch certificate]\label{thm:patch}
+The certificate \(G,K,\det A\) determines
+\begin{align}
+ \det A'&=\det A\det K,\label{eq:detpatch}\\
+ \rk A'&=n-s+\rk K.\label{eq:rankpatch}
+\end{align}
+The rank formula remains valid when \(A'\) is singular. If \(K\) is invertible, any requested panel is
+\begin{equation}\label{eq:patchedpanel}
+ (A')^{-1}[P,Q]
+  =C[P,Q]-C[P,I]D K^{-1}C[J,Q].
+\end{equation}
+All required inverse data is contained in the single ambient panel with rows \(P\cup J\) and columns \(Q\cup I\). After extraction, the arithmetic cost for determinant, rank, and the corrected panel is
+\(O_\eps(k^{9/4+\eps})\), where \(k\) bounds \(s,|P|,|Q|\).
+The operation creates no version and imposes no nonsingularity requirement on hypothetical prefixes.
+\end{theorem}
+\begin{proof}
+Taking the two Schur complements of
+\[
+ \begin{pmatrix} A&UD\\-V^\T&I_s\end{pmatrix}
+\]
+gives determinant \(\det A\det K=\det A'\). Block elimination also gives
+rank \(n+\rk K=s+\rk A'\), proving \eqref{eq:rankpatch} without assuming \(K\) invertible. In the nonsingular case, multiplying
+\(C-CUDK^{-1}V^\T C\) by \(A+UDV^\T\) verifies the inverse formula.
+The union panel supplies its three blocks. Square padding and fast elimination bound the remaining work.
+\end{proof}
+
+\paragraph{An atomic experiment that scalar commits cannot reproduce directly.}
+Starting at \(I_2\), change both diagonal entries to zero and both off-diagonal entries to one, ending at
+\(\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)\).
+Both endpoints are invertible over every field. A diagonal edit first is singular. After either off-diagonal edit first, every choice of second edit is singular. Thus no ordering of the four literal increments has nonsingular prefixes. The certificate still evaluates the final matrix correctly. This example separates the query contract from repeated use of an inverse backend's scalar-update API.
+
+\subsection{All omission scores, including at singular patches}
+
+\begin{proposition}[Determinant gradients and leave-one-out values]\label{prop:gradient}
+Let \(f(\delta)=\det(A+UDV^\T)\). Over every field,
+\begin{equation}\label{eq:gradient}
+ \frac{\partial f}{\partial\delta_j}
+   =\det A\,(\adj(K)G)_{jj}.
+\end{equation}
+The determinant obtained by omitting record \(j\) is
+\begin{equation}\label{eq:omit}
+ f(\delta)-\delta_j\frac{\partial f}{\partial\delta_j}.
+\end{equation}
+All \(s\) gradients and all \(s\) omission values can be returned together in
+\(O_\eps(s^{9/4+\eps})\) further operations and \(O(s^2)\) scratch, even when \(K\) is singular.
+\end{proposition}
+\begin{proof}
+The formal differential identity for the determinant is
+\(d\det K=\operatorname{tr}(\adj(K)\,dK)\). Here
+\(\partial K/\partial\delta_j=G e_j e_j^\T\), giving \eqref{eq:gradient}.
+Each \(\delta_j\) changes the ambient matrix by a rank-one matrix, so \(f\)
+has degree at most one in that variable, proving \eqref{eq:omit}. This uses formal polynomials, not differentiation of functions on a finite field.
+
+To compute the adjugate at fast-elimination cost, first find \(\rk K\).
+For full rank use \(\adj K=\det(K)K^{-1}\).
+For rank at most \(s-2\), all \((s-1)\)-minors vanish and \(\adj K=0\).
+For rank \(s-1\), permute rows and columns to expose an invertible
+\((s-1)\times(s-1)\) block \(B\), writing the permuted matrix as
+\(\left(\begin{smallmatrix}B&u\\v^\T&d\end{smallmatrix}\right)\).
+Its Schur complement is zero, and its adjugate is
+\[
+ \det(B)
+ \begin{pmatrix}-B^{-1}u\\1\end{pmatrix}
+ \begin{pmatrix}-v^\T B^{-1}&1\end{pmatrix}.
+\]
+Undo the permutations with their determinant signs. Finding the rank profile, factoring \(B\), and multiplying by \(G\) cost
+\(O_\eps(s^{9/4+\eps})\). For \(s=1\) the empty minor has determinant one.
+The empty-patch case is handled directly.
+\end{proof}
+
+Returning a scalar determinant alone does not eliminate the small-matrix work in this theorem. For \(s=n^\kappa\), the resulting upper exponent is
+\begin{equation}\label{eq:sensitivity}
+ F(\kappa)=\max\{g(\kappa),(9/4)\kappa\}.
+\end{equation}
+The factorization term matters for large patches and must not be omitted.
+
+\section{Coordinate sandboxes without inverting the response block}
+\label{sec:sandbox}
+
+A one-shot certificate is useful for unrelated patches. For many experiments on the same coordinate region, retain the response panel itself.
+
+Fix a version \(A\), determinant \(d_A\), and a nonempty coordinate set \(S\) of size \(k\). Extract
+\[
+                         G=A^{-1}[S,S].
+\]
+The intended local state is a \(k\times k\) correction \(\Delta\); it represents the ambient matrix \(A+E_S\Delta E_S^\T\). Instead of attempting to invert \(G\), maintain
+\begin{equation}\label{eq:lift}
+ M(\Delta)=
+ \begin{pmatrix}I_k&-G\\ \Delta&I_k\end{pmatrix}.
+\end{equation}
+
+\begin{lemma}[Response lift]\label{lem:lift}
+For every \(\Delta\),
+\[
+ \det M(\Delta)=\det(I_k+G\Delta)
+             =\frac{\det(A+E_S\Delta E_S^\T)}{\det A}.
+\]
+Whenever these determinants are nonzero,
+\begin{equation}\label{eq:liftinverse}
+ M(\Delta)^{-1}[1\!:\!k,k+1\!:\!2k]
+    =(I_k+G\Delta)^{-1}G
+    =(A+E_S\Delta E_S^\T)^{-1}[S,S].
+\end{equation}
+Neither statement assumes \(G\) invertible.
+\end{lemma}
+\begin{proof}
+Eliminate either identity diagonal block in \eqref{eq:lift}; use
+\(\det(I+XY)=\det(I+YX)\) and the determinant lemma for the ambient matrix.
+For the inverse block, solve
+\(x-Gy=0\), \(\Delta x+y=b\).
+This gives \(x=G(I+\Delta G)^{-1}b=(I+G\Delta)^{-1}Gb\).
+The ambient Woodbury formula restricted to \(S\) is
+\[
+ G-G\Delta(I+G\Delta)^{-1}G=(I+G\Delta)^{-1}G,
+\]
+where the equality follows by multiplying on the left by \(I+G\Delta\).
+\end{proof}
+
+\begin{theorem}[Persistent sandbox]\label{thm:sandbox}
+After the panel extraction, initialize a dimension-\(2k\) BranchWood backend with
+\[
+ M(0)=\begin{pmatrix}I&-G\\0&I\end{pmatrix},
+ \qquad
+ M(0)^{-1}=\begin{pmatrix}I&G\\0&I\end{pmatrix},
+ \qquad \det M(0)=1.
+\]
+This certified initialization costs \(O(k^2)\), with no elimination. A correction increment \(\Delta_{ij}\leftarrow\Delta_{ij}+\delta\) is exactly the scalar edit \(M_{k+i,j}\leftarrow M_{k+i,j}+\delta\).
+The following operations are supported:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Operation & Result & Bound\\ \midrule
+Local edit or fork & A persistent child or alias & \(O_\eps(k^{1.31+\eps})\) amortized, or \(O(1)\)\\
+Entry \((i,j)\) & Ambient inverse at \((S_i,S_j)\) & \(O(k^q)\) worst case\\
+Determinant & \(d_A\det M(\Delta)\) & \(O(1)\)\\
+Rejected scalar edit & Singularity flag, no child & \(O(k^q)\) worst case\\
+Retained space & After \(V\) accepted local edits & \(O(k^2+Vk^\sigma)\)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The sandbox's answers are exact and deterministic.
+\end{theorem}
+\begin{proof}
+The initialized matrices multiply to the identity by direct block multiplication. This is an internally proved inverse, not an unchecked inverse supplied by a caller. Every later local edit is a legal single-entry edit to the lifted matrix exactly when the intended ambient endpoint is nonsingular, by Lemma~\ref{lem:lift}. The query coordinates in the small backend are \((i,k+j)\). Multiply its determinant by the frozen \(d_A\). All time, branching, and storage bounds follow by applying the imported backend at side \(2k\).
+\end{proof}
+
+\paragraph{Why the singular-block case matters.}
+For
+\[
+ A=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad S=\{1\},
+ \qquad G=[0],
+\]
+every ambient matrix \(A+\delta e_1e_1^\T\) has determinant \(-1\),
+and its selected inverse entry is zero. Both \(G\) and the complementary principal block of \(A\) are singular. A construction requiring \(G^{-1}\), or elimination of that complementary block, would be undefined. The lift works unchanged.
+
+\paragraph{Frozen base and scope.}
+A sandbox remains tied to its source version and chosen support. Later edits elsewhere in the ambient index do not silently enter it. To include such edits, open a new sandbox from the desired ambient version. Observed coordinates can be included in \(S\) even when their corrections are always zero. Several sandboxes share the ambient index but have separate local state: total additional storage is the sum of their \(O(k_i^2+V_i k_i^\sigma)\) bounds. A nested sandbox on a nonempty subset \(T\subseteq S\) may be opened by extracting the corresponding top-right inverse subpanel from the current lift. It freezes the current full ambient determinant value in its own header, so determinant queries do not recurse through nesting levels. New coordinates outside \(S\) require a new ambient extraction. Empty support can be represented separately by a constant-size handle with the frozen determinant and no editable coordinates; no dimension-zero backend is needed.
+
+\subsection{Constant-size atomic edits}
+
+An application may want a symmetric rank-one update, comprising four scalar entries, as one public operation. Its literal scalar order can encounter singular intermediate matrices. The interpolation detour used by RankLens~\cite{ranklens} supplies an appropriate adapter.
+
+\begin{lemma}[Constant-size detour]\label{lem:detour}
+Suppose \(M\) and \(M+\sum_{j=1}^cD_j\) are nonsingular, each \(D_j\) is supported at one entry, \(c\) is fixed, and \(|\F|>2c^2\).
+A path of at most \(2c\) single-entry edits joins the endpoints through nonsingular matrices. It can be found using a constant-size inverse panel at \(M\) and \(O_c(1)\) further operations.
+\end{lemma}
+\begin{proof}
+Try the sequence \(tD_1,\ldots,tD_c\), followed by
+\((1-t)D_1,\ldots,(1-t)D_c\).
+Each first-leg prefix determinant is a polynomial of degree at most \(c\) in \(t\), nonzero at \(t=0\). Each second-leg prefix determinant is nonzero at \(t=1\). Their product is a nonzero polynomial of degree at most \(2c^2\). Test \(2c^2+1\) distinct field values using the determinant lemma and the common constant-size panel. One succeeds. Execute the chosen path and publish only its final logical handle.
+\end{proof}
+
+Thus fixed-size atomic sandbox edits keep the same \(k^{1.31+\eps}\) amortized exponent; private intermediate states count in the constant-factor storage cost. The field-size condition is explicit. General growing-size atomic patches remain one-shot queries at the cost in Section~\ref{sec:patch}; no claim of a scalar-edit-rate atomic commit is made for them.
+
+\section{Removing RankLens's scalar-probe overhead}\label{sec:ranklens}
+
+The deterministic nonsingular core already has useful applications. The strongest direct comparison with the inspected catalog arises by using its panels internally in RankLens~\cite{ranklens}. We state exactly which imported randomized algebra is preserved.
+
+RankLens represents an ambient possibly singular matrix of promised rank at most \(R\) by
+\(B=S_{\rm out}A T_{\rm out}\in\K^{K\times K}\), where
+\(K=O(RL)\) and each ambient coordinate image has at most \(L\) nonzeros.
+The logarithmic parameter \(L\), sample field, operation horizon, and error tolerance are chosen as in that construction. A nonsingular completion of side \(5K\) has inverse blocks
+\[
+ G_B,\qquad W_o\bar D,\qquad \bar J W_i,
+\]
+where \(G_B\) is a generalized inverse, and the other two blocks are randomized left- and right-nullspace readouts.
+
+For a hypothetical compressed perturbation \(P Q^\T\) with \(s\) columns per factor, form
+\begin{equation}\label{eq:rankcertificate}
+ X=(W_o\bar D)_{[s],:}P,\qquad
+ Y=Q^\T(\bar J W_i)_{:,[s]},\qquad
+ Z=I_s+Q^\T G_B P,\qquad
+ H_s=\begin{pmatrix}0&X\\-Y&Z\end{pmatrix}.
+\end{equation}
+On RankLens's original simultaneous success event,
+\begin{equation}\label{eq:ranklensformula}
+                  \rk(B+PQ^\T)=\rk(B)-s+\rk H_s.
+\end{equation}
+The identity comes from bordered elimination followed by two-sided compression of subspaces of dimension at most \(s\). We reuse that input, including its hypotheses, rather than claim a new rank-preserving random sketch.
+
+The original implementation obtains \eqref{eq:rankcertificate} through
+\(O(s^2L^2)\) scalar inverse probes. Replace them by \emph{one} selected inverse panel:
+\begin{itemize}
+\item its row set contains the compressed-coordinate support of \(Q^\T\), together with the first \(s\) output-readout coordinates;
+\item its column set contains the compressed-coordinate support of \(P\), together with the first \(s\) input-readout coordinates.
+\end{itemize}
+Each side has \(O(sL)\) entries. All three required blocks are present.
+Forming \(X,Y,Z\) afterwards costs \(O(s^2L^2)\) ordinary arithmetic, rather than that many separately charged inverse queries.
+
+\begin{theorem}[Compact PanelLens adapter]\label{thm:panellens}
+Keep the compact RankLens initialization, updates, rank cap, randomized completion, and probability parameters unchanged. For hypothetical edit lists of length \(1\le s\le R\), or nearby-version paths of length \(1\le s\le R\), with \(s=O(R^\kappa)\) and \(0\le\kappa\le1\), the corresponding queries admit worst-case cost
+\[
+                       \softO_\eps(R^{F(\kappa)+\eps}),
+\]
+where \(F\) is \eqref{eq:sensitivity}. Updates remain
+\(\softO_\eps(R^{1.31+\eps})\) amortized and retained space remains
+\(\softO(m+n+R^2+UR^{37/31})\).
+The simultaneous probability of correct public answers is the original \(1-\eta\), under the same output-adaptive operation-horizon assumptions. Empty patches and a pair consisting of one handle twice retain their constant-time cases. Pair queries whose path exceeds the existing \(R\)-step cap use the static fallback.
+\end{theorem}
+\begin{proof}
+The selected completion has side \(\softO(R)\), and the panel side is
+\(\softO(s)\). Theorem~\ref{thm:curve}, sparse contraction, and fast rank of \(H_s\) give the stated exponent, including the \(s^{9/4+\eps}\) term.
+Polylogarithmic support inflation is absorbed by \(\softO\) and arbitrarily small exponent slack. One can alternatively stay below the plateau endpoint by a fixed margin.
+
+For nearby historical versions, their edit-tree path yields a signed list of \(s\) records in \(O(s)\) time. RankLens uses \(X,Y\) to obtain row- and column-space join dimensions; the same panel supplies both. The rank of the difference itself can be obtained from the small matrix of net edited coordinates. Stop the path walk and use the existing static fallback when the prescribed cap is exceeded.
+
+The query changes only the evaluation order of the very same certificate. Exact internal inverse values introduce no random bad event. The original sketch, border, and readout-rank success events therefore imply the same answers. The update process and retained records are unchanged, and scratch is \(\softO(R^2)\).
+\end{proof}
+
+\paragraph{Private panels in the randomized adapter.}
+The raw completion panels are internal. The public RankLens API continues to reveal only its intended semantic rank or subspace answers. Exposing the random readout matrices, raw completion inverses, internal addresses, or timing would fall outside the imported output-adaptive guarantee. Ordinary PanelPatch panels on nonsingular matrices have no such secrecy requirement: their core is deterministic.
+
+\subsection{Full sensitivity curve and a strict comparison}
+
+Since
+\[
+ g(\kappa)-\frac94\kappa
+  =\frac{(\kappa-\mu)(\kappa-4\mu)}{4\mu}
+       \quad(\kappa\ge\nu),
+\]
+we obtain
+\begin{equation}\label{eq:F}
+ F(\kappa)=
+ \begin{cases}
+ q,&0\le\kappa\le\kappa_0,\\[2pt]
+ q+\dfrac{(q\kappa-\mu\nu)^2}{4\mu\nu\kappa},
+       &\kappa_0\le\kappa\le\nu,\\[7pt]
+ \mu+\kappa+\dfrac{\kappa^2}{4\mu},
+       &\nu\le\kappa\le\mu,\\[7pt]
+ \dfrac94\kappa,&\mu\le\kappa\le1.
+ \end{cases}
+\end{equation}
+The documented compact RankLens routine, including its static fallback, has exponent
+\[
+                        F_{\rm old}(\kappa)=\min\{q+2\kappa,9/4\}.
+\]
+
+\begin{corollary}[Strict improvement for every polynomially sized proper patch]
+\label{cor:strict}
+For every fixed \(0<\kappa<1\),
+\(F(\kappa)<F_{\rm old}(\kappa)\).
+The endpoint exponents coincide at \(\kappa=0,1\).
+For sufficiently small fixed slack, the new routine therefore saves a power of \(R\) while preserving the compact update and historical-space bounds.
+\end{corollary}
+\begin{proof}
+On the plateau, \(q<q+2\kappa\) and \(q<9/4\).
+On \([\kappa_0,\nu]\), the extra term is increasing and at most
+\(\nu^2/(4\mu)<2\kappa_0\); also \(g(\nu)<9/4\).
+On \([\nu,\mu]\), \(g\le(9/4)\mu<9/4\), and
+\[
+ g-(q+2\kappa)=\frac{\kappa^2}{4\mu}-\kappa-\nu<0.
+\]
+On \([\mu,1)\), \(F=(9/4)\kappa<9/4\) and
+\(F<q+2\kappa\) because \(\kappa/4<q\).
+The inequalities at each interior fixed exponent have positive slack.
+\end{proof}
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Patch size \(s\) & Old compact exponent & PanelPatch exponent & Exponent saved\\
+\midrule
+\(R^{1/4}\) & 1.809577 & 1.309577 & 0.500000\\
+\(R^{\kappa_0}\) & 1.929236 & 1.309577 & 0.619660\\
+\(R^{1/2}\) & 2.250000 & 1.386006 & 0.863994\\
+\(R^{25/31}\) & 2.250000 & 1.814516 & 0.435484\\
+\(R\) & 2.250000 & 2.250000 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+All numbers omit logarithmic factors and arbitrarily small positive exponent slack. These compare specified upper bounds, not lower bounds on previous data structures.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{artifacts/exponent_profile.pdf}
+\caption{The proved leading-exponent profiles. The inverse-panel curve and the certificate curve separate for \(\kappa>\mu\), when small-matrix elimination dominates. The static fallback is already included in the old compact RankLens comparator.}
+\label{fig:profile}
+\end{figure}
+
+\section{Applications and precise scope}\label{sec:applications}
+
+\subsection{Gaussian conditioning and local precision changes}
+Let \(A\) be a positive-definite precision matrix and \(C=A^{-1}\) its covariance. For disjoint observation coordinates \(O\) and requested coordinates \(T\), one panel on \(O\cup T\) gives
+\[
+ C_{T\mid O}=C[T,T]-C[T,O]\,C[O,O]^{-1}C[O,T].
+\]
+If the relevant prior mean coordinates are supplied, the conditional mean is
+\[
+ m_T+C[T,O]C[O,O]^{-1}(y_O-m_O).
+\]
+Positive definiteness makes \(C[O,O]\) invertible. These formulas follow by completing the square, or by the Schur-complement identity. If
+\(|O|+|T|=O(n^{\kappa_0})\), the exact covariance and supplied-mean update have the same \(n^{q+\eps}\) leading bound as the panel.
+
+For repeated precision interventions on a fixed coordinate set, the sandbox maintains the relevant covariance entries and precision determinant. Public Gaussian states must stay positive definite; the algebraic index itself tests nonsingularity, not positivity. Log-determinants, square roots, normalizing constants, and numerical conditioning are additional analytic or numerical tasks outside the field-operation count.
+
+\subsection{Network interventions and terminal electrical quantities}
+For a connected undirected graph with positive edge conductances, ground one vertex and let \(L\) be the reduced Laplacian. It is positive definite. A conductance change on edge \(uv\) adds
+\[
+                 \delta b_{uv}b_{uv}^{\T}
+\]
+to \(L\), with \(b_{uv}=e_u-e_v\) after grounding (or one basis vector for an edge incident to ground). It affects at most four scalar entries. A query involving a set of changed endpoints and terminal vertices therefore needs only the corresponding principal panel of \(L^{-1}\).
+
+After any connected, positive-weight final intervention, effective resistance is
+\[
+ R_{\rm eff}(u,v)=b_{uv}^{\T}(L')^{-1}b_{uv}.
+\]
+All requested terminal resistances come from the corrected panel, followed by constant work per terminal pair. The weighted matrix-tree identity identifies \(\det L\) with the spanning-tree weight sum, so \eqref{eq:detpatch} gives its exact multiplicative change. These are standard electrical and determinant interpretations; the new contribution is the persistent query/setup cost.
+
+If a legal nonnegative-weight edge-removal experiment disconnects the graph, the one-shot certificate still gives determinant zero and exact rank. For a graph with \(c\) connected components, the grounded matrix has nullity \(c-1\), hence the certificate detects the component count. A sandbox's inverse operations only accept connected endpoints. A constant-size interpolation detour can implement a public edge edit without requiring the private scalar intermediates to be symmetric; the public final graph remains the intended one.
+
+Counting spanning trees over a finite field gives a modular answer. An exact integer count has separate bit-size and reconstruction costs. Likewise, the rank/component interpretation uses the real/rational Laplacian (or a separately justified field choice), not arbitrary modular cancellation.
+
+\subsection{Sparse constraint experiments and revision comparisons}
+The RankLens adapter applies when public matrices may be singular and rectangular. Examples include the rank effect of a proposed batch of constraint coefficients and the dimensions of row- or column-space joins between nearby revisions. Its public cap \(R\) controls the cost rather than the ambient dimensions.
+
+This benefit requires an actual sparse edit list or a short path in the version tree. Two distant histories can cancel to a small net change, but we do not claim a free method to discover that cancellation. The known source routine's stopped traversal and static fallback remain necessary.
+
+\subsection{When to use a sandbox}
+A sandbox is suitable when the large base is reused while experiments repeatedly touch a small known coordinate set. It is less useful when each operation selects a disjoint large region, because each new region pays for another extraction. The inverse of \(G\) is not needed, so the construction also applies to general nonsymmetric algebraic systems, not only positive-definite matrices.
+
+The certificate exposes the whole response on its support, not a lossless copy of the ambient matrix. To return ordinary matrix entries or materialize all edit histories, retain the original updates or a separate persistent map. This storage belongs to the chosen public API and is not silently supplied by the response index.
+
+\section{Relation to earlier data structures}\label{sec:related}
+
+\paragraph{Dynamic inverse panels.}
+Theorem 4.3 and Lemma 4.9 of van den Brand, Nanongkai, and Saranurak~\cite{bns} already combine rectangular products to answer submatrix queries. Under the same rectangular law, their two-scale ephemeral expressions give the same \(g(\kappa)\). Thus the plateau is an inherited arithmetic opportunity. This paper realizes it with the smaller retained-space coefficient of the concrete BranchWood persistent representation and transfers it to an interface whose delivered implementation only charged scalar reads.
+
+Goranci, Karczmarz, Momeni, and Parotsidis~\cite[Theorem 6.2]{transitive}, attributing their inverse tool to Sankowski, state square-panel queries in
+\(O(n^{\omega(\delta,a,\delta)})\), with an update tradeoff
+\(O(n^{\omega(1,a,1)-a}+n^{1+a}+|Y|)\).
+That is an additional relevant panel baseline, not a scalar-only method. It has a different update budget and maintains one evolving state. A generic persistent simulation of a worst-case inverse algorithm may preserve time exponents with logarithmic overhead, but that observation alone does not establish BranchWood's exact \(U n^{37/31}\) retained-space coefficient. We make no lower-bound claim against a better engineered persistent simulation.
+
+\paragraph{Formula linearization and sensitivity.}
+Embedding a matrix formula as a block of an inverse is a broad established method; van den Brand's matrix-formula framework~\cite{formula} is directly relevant to \eqref{eq:lift}. Determinant lemmas, Schur complements, Woodbury corrections, and rank profiles are classical ingredients. The two-block matrix is consequently not claimed as a new algebraic identity. The sandbox theorem specifies how to construct its response from an arbitrary historical state, initialize it without a large elimination, keep all local branches, and handle singular response panels.
+
+\paragraph{The exact catalog comparison.}
+BranchRank~\cite{branchrank} provides the cap-sensitive persistent rank backend and general static pair comparisons. RankLens~\cite{ranklens} provides the random nullspace certificate and the compact scalar-probe sensitivity bound. Its final section explicitly suggests reducing the quadratic readout cost through a block-query backend. Theorem~\ref{thm:panellens} resolves that design question for its compact profile. Its real-time profile, its higher-update-budget query-intensive option, and actual-rank-adaptive algorithms are different tradeoffs; our table does not dominate all of them.
+
+\paragraph{Persistence and implementation.}
+The historical storage is shared across the ambient version tree. Opening a sandbox copies its \(k^2\)-sized response once, rather than a full ambient inverse. Branching within that sandbox uses the same replay-safe marking rule in dimension \(2k\). The design specifies sequential semantics. Lock-free publication, concurrent reclamation, serialization, and the nine-language parity contracts of Durable7 are engineering work beyond this manuscript.
+
+\section{Reproducible artifacts and validation}\label{sec:validation}
+
+The archive contains the LaTeX source and compiled paper, a dependency-free prime-field reference implementation, algebraic regression tests, an exact rational exponent checker, CSV/JSON results, the standalone exponent figure, and a source ledger with pinned repository paths and blob identifiers.
+
+The new panel code performs selected factor gathering and three block products; it does not obtain the requested rectangle by looping over scalar inverse queries. Its elementary kernel uses batched solves against the stored \(LDU\). The sandbox uses the proved initial inverse of its lift. Tests compare answers with separate dense modular elimination on explicitly reconstructed ambient matrices, including branching and replay, repeated indices, cancelling edits, singular final patches, and a singular selected response block. Finite-field tests are checks of identities and program behavior, not statistical evidence for the assumed asymptotic kernels.
+
+The exponent checker uses exact fractions to verify the inherited parameter inequalities, the branch joins of \eqref{eq:g} and \eqref{eq:F}, the asymmetric maximum \eqref{eq:asymmetric}, and sampled values of the full curves. The strict continuum comparison is proved in Corollary~\ref{cor:strict}; sampling is not a substitute for that proof.
+
+\IfFileExists{artifacts/verification_summary.tex}{\input{artifacts/verification_summary.tex}}{}
+
+\paragraph{What the executable does not claim.}
+It implements the new deterministic panel, certificate, and sandbox algebra with elementary kernels. It does not implement the catalogued fast matrix multiplication circuits, the asymptotically fast rank kernel, the full sparse randomized RankLens outer adapter, or the constant-size interpolation commit procedure of Lemma~\ref{lem:detour}. The adapter's improvement is a theorem in Section~\ref{sec:ranklens}, obtained by evaluating its existing certificate through the new internal interface. No upstream Lean theorem was rebuilt and no repository integration or production performance measurement is claimed.
+
+\section{Further directions}
+
+The fixed scales were chosen to match the existing compact backend. A workload-aware optimization could choose \((\mu,\nu)\) jointly for a desired panel width and update frequency, using Theorem~\ref{thm:generalpanel} and \eqref{eq:backendtime}. The retained-space constraint should remain explicit in that optimization.
+
+The most useful engineering extension would be an adaptive kernel dispatcher: small panels use batched triangular solves, larger panels use blocked multiplication, and repeated support experiments enter a sandbox. The theoretical large-\(n\) kernels need not be practical at the matrix sizes where these representation-level savings matter.
+
+For the mathematical interface, useful remaining questions include reducing initialization work for many overlapping supports, obtaining the compact profile with worst-case rather than amortized updates, and handling changing rank caps without invalid branching amortization. Each asks for an additional representation or scheduling argument; none follows merely from the panel theorem.
+
+\appendix
+\section{Implementation pseudocode and edge cases}
+
+\paragraph{Panel query.}
+\begin{enumerate}
+\item Resolve the immutable primary microcheckpoint of the requested version and its linked local descriptor. Return immediately for an empty dimension.
+\item Traverse its immutable microchain to gather only selected rows and columns of \(L_t,R_t\), together with the three selected dense-checkpoint blocks.
+\item Compute \(Z,X,Y\) in \eqref{eq:Z}--\eqref{eq:Y}.
+\item Use the existing local \(LDU\) to solve \(HW=Y\), or use fast triangular inversion and multiplication for the asymptotic kernel profile.
+\item Return \(Z-XW\); release query scratch.
+\end{enumerate}
+This ordering never reconstructs \(C_m[J,I]\) through a large outer product. Duplicate request indices are returned in their supplied order. The empty local descriptor is the identity of the correction formula.
+
+\paragraph{Patch query.}
+Build the ordered support lists for the edit records and requested output coordinates. Deduplicate the ambient gather sets, preserving maps back to repeated records. Form \(G,K\); compute rank and determinant even if \(K\) is singular. Only request an inverse correction if \(K\) is nonsingular. Adjugate-based omission scores remain defined in every case.
+
+\paragraph{Sandbox edit.}
+Translate coordinate \(i,j\) to lifted coordinate \(k+i,j\). The usual rank-one determinant test is
+\[
+  1+\delta\, M(\Delta)^{-1}_{j,k+i}\ne0.
+\]
+Reject if it vanishes. Otherwise make the persistent lifted edit and return a new local handle. The frozen factor \(d_A\) is shared by all local versions.
+
+\section{Exact numerical identities}
+
+The two plateau identities are
+\[
+ q=\frac{12991}{9920},\qquad
+ \kappa_0q=\mu\nu=\frac{805}{1984}.
+\]
+The principal certificate examples are
+\[
+ F(1/4)=\frac{12991}{9920},\qquad
+ F(1/2)=\frac{442723681}{319424000},\qquad
+ F(\mu)=\frac{225}{124},\qquad F(1)=\frac94.
+\]
+The full-panel endpoint is \(g(1)=6561/3100\), while the full certificate endpoint is \(F(1)=9/4\). Keeping these endpoints distinct prevents an invalid claim that a full rank/determinant sensitivity certificate costs only the extraction exponent.
+
+\begin{thebibliography}{99}\small
+\bibitem{design}
+V. Reshetnikov, \emph{ProveIt: Data structure designs}, snapshot
+\texttt{f4dbaf5eec9d} (full identifier in the source ledger), accessed 3 December 2026.
+\href{\repourl/docs/design/README.md}{Pinned design catalog}.
+
+\bibitem{web}
+V. Reshetnikov, \emph{ProveIt: Web theorem catalog}, same snapshot.
+\href{\repourl/docs/theorems/web/README.md}{Pinned web index};
+\href{\repourl/docs/theorems/README.md}{theorem-package index}.
+
+\bibitem{branchwood}
+ProveIt research collection, \emph{BranchWood: A two-scale fully persistent matrix inverse index}, 3 December 2026.
+\href{\repourl/docs/design/linear-algebra/branchwood_persistent_matrix_inverse/paper.tex}{Pinned manuscript}.
+Source blob \texttt{241d0c4ac9a9879bc7b0ddd64129b30b1e70af32}.
+
+\bibitem{ranklens}
+ProveIt research collection, \emph{RankLens: Sparse sensitivity in fully persistent linear algebra}, 3 December 2026.
+\href{\repourl/docs/design/linear-algebra/ranklens_research/paper.tex}{Pinned manuscript}.
+Source blob \texttt{5d48d734b16cd62361fd1207cd1e4c367a08fe7d}.
+
+\bibitem{branchrank}
+ProveIt research collection, \emph{BranchRank}, 3 December 2026.
+\href{\repourl/docs/design/linear-algebra/branchrank_research/paper.tex}{Pinned manuscript}.
+
+\bibitem{rectscope}
+ProveIt web catalog, \emph{OpenAI 379: Lean proofs and exact formalization scope}, matrix-multiplication section.
+\href{\repourl/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Pinned full rectangular statement}.
+
+\bibitem{upstream}
+OpenAI, \emph{ExactExponent.lean}, OpenAI/math snapshot
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{Upstream declaration source}.
+Used through the accepted catalog statement.
+
+\bibitem{bns}
+J. van den Brand, D. Nanongkai, and T. Saranurak,
+\emph{Dynamic Matrix Inverse: Improved Algorithms and Matching Conditional Lower Bounds},
+FOCS 2019.
+\href{https://arxiv.org/abs/1905.05067}{arXiv:1905.05067}.
+Especially the selected-submatrix interfaces in Theorem 4.3 and Lemma 4.9.
+
+\bibitem{transitive}
+G. Goranci, A. Karczmarz, A. Momeni, and N. Parotsidis,
+\emph{Fully Dynamic Algorithms for Transitive Reduction},
+ICALP 2025, LIPIcs 334, Article 92.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2025.92}{doi:10.4230/LIPIcs.ICALP.2025.92}.
+Theorem 6.2 states an inverse-panel/update tradeoff.
+
+\bibitem{formula}
+J. van den Brand, \emph{Unifying Matrix Data Structures: Simplifying and Speeding up Iterative Algorithms},
+SOSA 2021.
+\href{https://arxiv.org/abs/2010.13888}{arXiv:2010.13888};
+\href{https://doi.org/10.1137/1.9781611976496.1}{doi:10.1137/1.9781611976496.1}.
+
+\bibitem{bunch}
+J. R. Bunch and J. E. Hopcroft,
+\emph{Triangular factorization and inversion by fast matrix multiplication},
+Mathematics of Computation 28 (1974), 231--236.
+\href{https://doi.org/10.1090/S0025-5718-1974-0331751-8}{doi:10.1090/S0025-5718-1974-0331751-8}.
+
+\bibitem{durable}
+V. Reshetnikov, \emph{Durable7: Persistent data structures and authenticated collections},
+README inspected 3 December 2026.
+\href{https://github.com/VladimirReshetnikov/Durable7}{Repository}.
+\end{thebibliography}
+\end{document}

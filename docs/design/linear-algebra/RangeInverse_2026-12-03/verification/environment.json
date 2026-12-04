@@ -1,0 +1,66 @@
+{
+  "delivery_date": "2026-12-03",
+  "date_timezone": "America/Los_Angeles",
+  "python": "3.12.16",
+  "operating_system": "Linux",
+  "machine": "x86_64",
+  "python_validation_dependencies": "Python standard library only; Python 3.10 or later.",
+  "pdf_engine": "pdfTeX 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian)",
+  "pdf_pages": 16,
+  "pdf_all_fonts_embedded": true,
+  "pdf_layout_inspection": "A rendered overview of all 16 pages and full-page checks of the title, bounds table, diagram, and atomic-update proof were visually inspected.",
+  "pdf_compile_check": "No LaTeX/package warnings, undefined references/citations, or overfull boxes in the final compilation log.",
+  "pdf_build_note": "The hosted TeX installation lacked a prebuilt pdflatex format and a configured font map. A local format was generated from its installed pdflatex.ini; the installed Latin Modern and AMS font maps were combined. No paper source alteration is needed in a normally configured TeX Live installation. Use the two standard pdflatex commands in README.md.",
+  "validation_commands": [
+    {
+      "command": "python3 code/verify.py",
+      "result": "PASS"
+    },
+    {
+      "command": "python3 verification/check_generalizations.py",
+      "result": "PASS"
+    },
+    {
+      "command": "python3 code/demo.py",
+      "result": "PASS"
+    }
+  ],
+  "core_validation_totals": {
+    "matrices_initialized": 244,
+    "updates_attempted": 6960,
+    "updates_accepted": 6231,
+    "updates_rejected_singular": 729,
+    "no_op_identity_checks": 1148,
+    "inverse_entry_checks": 100114,
+    "inverse_rectangle_checks": 33537,
+    "determinant_checks": 10047,
+    "old_version_checks": 3798,
+    "backend_intermediate_checks": 10508,
+    "max_backend_updates_per_rectangle": 8,
+    "max_inverse_panel_reads_per_rectangle": 4,
+    "max_candidate_values_tested": 5,
+    "hypothetical_queries_checked": 1200,
+    "hypothetical_singular_endpoints": 39
+  },
+  "generalization_validation_totals": {
+    "tree_cases": 157,
+    "tree_subtree_singleton_checks": 915,
+    "tree_point_degree_checks": 915,
+    "tree_single_entry_response_checks": 5641,
+    "grid_cases": 10,
+    "grid_box_boundary_checks": 250,
+    "grid_point_support_checks": 66,
+    "polynomial_transform_cases": 30,
+    "polynomial_interval_support_checks": 4560,
+    "polynomial_point_support_checks": 160,
+    "piecewise_polynomial_support_checks": 240,
+    "unequal_transform_cases": 7,
+    "inverse_transport_matrices": 204,
+    "determinant_transport_checks": 204,
+    "bilinear_transport_checks": 3441,
+    "update_transport_checks": 816
+  },
+  "implementation_scope": "An exact finite-field adapter with a dense immutable O(n^2)-per-point-update backend. The imported n^1.31 backend is not implemented or benchmarked.",
+  "mathematical_status": "Human-readable proofs, a separate adversarial mathematical review, and executable checks. No new machine-checked formalization or worldwide-priority certification.",
+  "numerical_premises": "The ProveIt repository results are accepted as premises, in accordance with the user request. The range reduction itself is independent of the new multiplication exponent."
+}

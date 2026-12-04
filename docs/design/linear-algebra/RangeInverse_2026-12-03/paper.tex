@@ -1,0 +1,825 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.96in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,longtable,enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={RangeInverse: Persistent Linear Algebra with Rectangle Updates and Block Responses},pdfauthor={AI-assisted research prepared for Vladimir Reshetnikov}}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\scshape RangeInverse}
+\rhead{\small 3 December 2026}
+\cfoot{\thepage}
+\setlength{\emergencystretch}{2em}
+\setlist[itemize]{topsep=4pt,itemsep=2pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\I}{I}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\T}{\mathsf T}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\upd}{\mathsf{Update}}
+\newcommand{\qry}{\mathsf{Entry}}
+\newcommand{\resp}{\mathsf{Response}}
+\newcommand{\addrect}{\mathsf{AddRectangle}}
+\newcommand{\api}[1]{\texttt{#1}}
+\title{\vspace{-12pt}\textbf{RangeInverse: Persistent Linear Algebra\\with Rectangle Updates and Block Responses}\\[5pt]
+\large A constant-overhead equivalence between point operations\\and dense range operations}
+\author{AI-assisted research prepared for Vladimir Reshetnikov}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We design a fully persistent index for a nonsingular matrix: an update adds a scalar to an arbitrary Cartesian rectangle of entries, and a query returns the sum of an arbitrary rectangle of its inverse. Every historical version remains queryable and can be the parent of a new update. The two rectangles can be unrelated and contain quadratically many entries.
+
+Our main result is a reduction with explicit constants. Any persistent point-update inverse index yields the range index with at most eight point updates and four inverse-entry queries per accepted rectangle addition, and at most four inverse-entry queries per block response. Determinant queries retain their original cost. The change of coordinates is the first-difference congruence \(B=DAD^\T\). It simultaneously localizes update profiles and inverse readouts. To use an unmodified backend that accepts only nonsingular intermediate states, we prove a deterministic atomic-update compiler: a small inverse panel certifies a two-stage route through at most eight safe point updates, using at most seventeen candidate scalars. Thus only the public endpoints must be nonsingular.
+
+Taking the supplied repository results as premises, a BranchWood instantiation has \(O_\eps(n^{1.31+\eps})\) amortized rectangle updates, \(O(n^{12991/9920})\) worst-case block responses, constant-time determinant queries, and \(O(n^2+Tn^{37/31})\) retained space after \(T\) accepted updates. The improvement is over explicit dense inverse snapshots and volume-dependent point expansions; the point-inverse exponent itself is inherited. We also prove extensions for grid boxes, tree subtrees, piecewise-polynomial profiles, and simultaneous hypothetical rectangle changes. An exact finite-field reference implementation and independent verification accompany the paper.
+\end{abstract}
+
+\section{Problem, result, and useful scope}\label{sec:intro}
+
+Suppose a matrix describes interactions between ordered groups of objects. A change may affect every interaction between two consecutive groups, rather than one matrix entry. The corresponding question may concern the \emph{total} response of one group to forcing on another. Gaussian precision matrices, linear systems, and weighted acyclic networks all give this situation. Retaining many alternative histories makes copying the matrix or its inverse particularly expensive.
+
+The desired operations are the following. Let \(A_v\in F^{n\times n}\) be the nonsingular matrix represented by a version \(v\), and let \(I,J,K,L\subseteq\{1,\ldots,n\}\) be intervals.
+\begin{align}
+ \addrect(v,I,J,\delta)&:\quad A_w=A_v+\delta\one_I\one_J^\T,
+ \label{eq:api-update}\\
+ \resp(v,K,L)&:\quad \one_K^\T A_v^{-1}\one_L
+       =\sum_{i\in K}\sum_{j\in L}(A_v^{-1})_{ij}.
+ \label{eq:api-response}
+\end{align}
+The update creates a new version if its endpoint is nonsingular; otherwise it reports singularity and leaves the history unchanged. We also support single inverse entries, determinants, and a constant-time fork by retaining a version handle. Empty intervals and zero increments return the original handle. The response to an empty interval is zero.
+
+The response in \eqref{eq:api-response} is one scalar. It is not a request to list a submatrix. Matrix dimension and the coordinate order remain fixed. A rectangle operation is \emph{addition of a uniform scalar}; it is not assignment of an arbitrary dense block.
+
+\begin{theorem}[Point--range equivalence, explicit operation counts]\label{thm:equivalence}
+Let a fully persistent inverse backend over \(F\) support a nonsingular matrix, point additions, inverse-entry queries, and determinant queries. Suppose \(F\) has at least seventeen elements, with seventeen distinct constants available.
+
+There is a fully persistent structure for \eqref{eq:api-update}--\eqref{eq:api-response} with the following costs:
+\begin{itemize}
+ \item Initialization: one backend initialization and \(O(n^2)\) additional work.
+ \item Accepted nonzero rectangle addition: at most eight accepted backend point additions, four backend inverse-entry queries, and \(O(1)\) additional arithmetic and metadata.
+ \item Rejected rectangle addition: at most four inverse-entry queries and \(O(1)\) arithmetic, with no backend updates.
+ \item Block response or inverse entry: at most four inverse-entry queries and \(O(1)\) arithmetic.
+ \item Determinant: one backend determinant query.
+\end{itemize}
+Only a constant number of additional words per public version is needed. A public history with \(T\) accepted updates expands to a valid backend history with at most \(8T\) accepted updates, regardless of branching.
+
+Conversely, a range index implements point addition and inverse-entry query by using singleton intervals. Thus the two interfaces are equivalent up to a constant number of primitive operations, \(O(n^2)\) initialization work, and constant-size field extension when necessary.
+\end{theorem}
+
+If backend update and query bounds are \(U(n)\) and \(Q(n)\), respectively, the transformed bounds are \(O(U(n)+Q(n)+1)\) and \(O(Q(n)+1)\). In particular, when \(Q(n)=O(U(n))\), rectangle additions have the same update exponent as point additions. The theorem does not claim to preserve a very small update time when the backend has a much larger query time.
+
+\subsection{Numerical instantiation from the supplied collection}
+
+The user asks us to take the supplied mathematical claims as correct. We use that premise explicitly. The construction and its reduction proof are independent of the new matrix-multiplication claims. The numerical exponent below is obtained by applying the construction to the existing BranchWood theorem \cite{branchwood}, whose exact hypotheses are recorded in Section~\ref{sec:inputs}.
+
+\begin{corollary}[A persistent rectangle inverse index]\label{cor:main}
+Under the rectangular multiplication input and the BranchWood theorem stated in Section~\ref{sec:inputs}, for every fixed \(\eps>0\), RangeInverse has
+\begin{align*}
+ \text{accepted rectangle addition, amortized:}&
+     \quad O_\eps(n^{131/100+\eps}),\\
+ \text{block response or inverse entry, worst case:}&
+     \quad O(n^{12991/9920}),\\
+ \text{determinant or fork, worst case:}&\quad O(1),\\
+ \text{retained and peak space after \(T\) accepted additions:}&
+     \quad O(n^2+Tn^{37/31}).
+\end{align*}
+Preprocessing takes \(O_\eps(n^{9/4+\eps})\) field operations.
+A rejected update has worst-case cost \(O(n^{12991/9920})\).
+All bounds allow arbitrary online choices of historical parents.
+\end{corollary}
+
+Here \(12991/9920\approx1.3095766\) and \(37/31\approx1.1935484\).
+The factor involving the area of a rectangle is absent from all these bounds.
+The data structure is deterministic in the exact arithmetic model.
+
+\subsection{What improves, and what is inherited}
+
+The result broadens an existing fast inverse index from point operations to dense range operations. It does not improve the point-inverse exponent of BranchWood. The point--range equivalence is the central result: a large family of dense edits and dense aggregate readouts can be represented at constant cost in the backend interface.
+
+An explicit inverse maintained by Sherman--Morrison \cite{sherman} takes \(O(n^2)\) arithmetic per rank-one update. An additional two-dimensional prefix-sum array makes a rectangle sum of that inverse constant time, but maintaining it still takes \(O(n^2)\) work. Keeping dense versions uses \(O(n^2+Tn^2)\) space. RangeInverse trades these constant-time queries for smaller update and storage exponents.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xccc@{}}
+\toprule
+Representation & Rectangle addition & Block response & Space after \(T\) updates\\
+\midrule
+Dense inverse and inverse-prefix array per version
+& \(O(n^2)\) & \(O(1)\) & \(O(n^2+Tn^2)\)\\
+RangeInverse with BranchWood
+& \(O_\eps(n^{1.31+\eps})\) amortized
+& \(O(n^{1.309577})\)
+& \(O(n^2+Tn^{1.193549})\)\\
+\bottomrule
+\end{tabularx}
+\caption{A comparison between two specified representations with the same public operations. Rounded exponents in the last row are rounded upward. Both answer determinants in \(O(1)\). The second row uses the supplied repository premises. It is not a claim that every operation improves or that all possible specialized algorithms are dominated.}
+\label{tab:comparison}
+\end{table}
+
+The quadratic cost in the explicit representation can actually occur: if
+\(C=A^{-1}=I+\one\one^\T\), a legal nonzero change to \(A_{11}\) produces an inverse correction with every entry nonzero over \(\Q\). An explicitly stored new inverse must then write \(n^2\) changed values. This is a representation-specific argument, not a lower bound for implicit data structures.
+
+\section{Model and imported inputs}\label{sec:inputs}
+
+\subsection{Arithmetic and persistence}
+
+A field operation, a zero test, and an access to an index or version handle cost one unit. Divisions are performed only by nonzero elements. Over \(\Q\) or \(\R\), this is an exact algebraic model; it does not bound rational bit lengths or numerical conditioning. Over a fixed finite field, arithmetic can be implemented in constant time on words large enough for addresses. All space bounds count both field elements and ordinary words.
+
+Full persistence means that any retained version may be read or used as a parent. A new public version has one parent. We do not provide confluent merging of two matrices, deletion of versions, concurrent writers, or garbage-collection bounds. The shared backend arena may maintain administrative metadata while preserving every represented matrix. This is the same distinction used by the imported persistent inverse designs and by Durable7 \cite{durable,dsst}.
+
+\begin{definition}[Inverse backend]\label{def:backend}
+For a nonsingular \(B_0\), the backend initializes a root and supports
+\[
+ \upd(r,i,j,\eta),\qquad \qry(r,i,j),\qquad \mathsf{Det}(r).
+\]
+An accepted update represents \(B_r+\eta e_i e_j^\T\), preserves its parent, and returns a new root. It is permitted only when the new matrix is nonsingular.
+The query returns \((B_r^{-1})_{ij}\). The determinant query returns \(\det B_r\).
+Its guarantees hold over the complete online tree of backend versions.
+\end{definition}
+
+Our adapter only invokes \(\upd\) on endpoints already certified to be nonsingular. Therefore it works even when rejection behavior is not part of a backend's public interface.
+
+\subsection{The exact premise used for the 1.31 exponent}
+
+For sorted positive shape parameters \(x\ge y\ge z\), write
+\begin{equation}
+ \rho(x,y,z)=x+y+
+       \frac{\bigl[\max\{0,(x+y)z-xy\}\bigr]^2}{4xyz}.
+ \label{eq:rectangular}
+\end{equation}
+Extend this expression symmetrically to other orderings.
+
+\paragraph{Imported multiplication input R.}
+Over the field used by the backend, multiplication of power-sized rectangular matrices with shape \((x,y,z)\) has formal, division-free arithmetic exponent at most \(\rho(x,y,z)\). Arbitrarily small fixed exponent slack is allowed. The full formula is recorded in the ProveIt OpenAI family 379 Lean-scope catalog \cite{rectscope}; the associated declaration is \api{OAI.LinearAlgebra.SpectralBooks.rectangular\_exponent}. Only the upper bound is needed.
+
+This is more specific than the square assertion \(\omega=9/4\). The square assertion alone does not imply \eqref{eq:rectangular}. The separate primary manuscript on rectangular multiplication \cite{uznanski} supplies the corresponding upper formula in characteristic zero. Its scope should not be confused with the all-field scope recorded in the repository. We take the latter as a premise where the numerical all-field instantiation is used; we did not rebuild that formalization.
+
+\paragraph{Imported backend B.}
+The BranchWood theorem \cite[Theorem 1.1]{branchwood}, under input R, supplies Definition~\ref{def:backend} with
+\begin{equation}
+ U(n)=O_\eps(n^{131/100+\eps}),\quad
+ Q(n)=O(n^{12991/9920}),\quad
+ S(n,m)=O(n^2+mn^{37/31}),
+ \label{eq:backend}
+\end{equation}
+\(O(1)\) determinant queries, and \(O_\eps(n^{9/4+\eps})\) initialization.
+Updates are amortized globally over arbitrary branching histories; queries are worst case. No advance operation horizon is required.
+
+BranchWood's checkpoint selection, low-rank difference records, and amortization are imported, not reproved here. Our proof establishes that its interface is used legally and only a constant number of times. This separates the new reduction from the substantial existing backend machinery.
+
+Other backends can be substituted without altering the construction. For example, the catalogued BranchInverse real-time backend \cite{branchinverse} gives \(O_\eps(n^{(1+\sqrt3)/2+\eps})\) worst-case rectangle additions and \(O(n^{(1+\sqrt3)/2})\) responses, with its retained-space bound preserved up to constants. The square-only variant of midpoint inverse forests \cite{midpoint} gives a balanced exponent \((3+w)/(6-w)\) from a square multiplication exponent \(w<3\); classical Strassen multiplication yields an unconditional exponent below \(1.82\). These are inherited alternatives, not new exponent derivations.
+
+\section{A representation that localizes both sides}\label{sec:representation}
+
+Let \(D\) be the anchored first-difference matrix
+\begin{equation}
+ D_{ij}=
+ \begin{cases}
+  1,&i=j,\\
+  -1,&i=j+1,\\
+  0,&\text{otherwise}.
+ \end{cases}
+ \qquad
+ (Dx)_i=x_i-x_{i-1},\quad x_0=0.
+ \label{eq:D}
+\end{equation}
+It is lower triangular with determinant one. Its inverse \(L=D^{-1}\) is the prefix-sum matrix: \(L_{ij}=1\) when \(j\le i\), and zero otherwise.
+
+For an interval \(I=[a,b]\), put
+\begin{equation}
+ \partial I=e_a-e_{b+1},
+ \label{eq:boundary}
+\end{equation}
+where \(e_{n+1}\) means the zero vector. Empty intervals have boundary zero.
+
+\begin{lemma}[Two endpoints]\label{lem:boundary}
+For every interval \(I\), \(D\one_I=\partial I\), which has at most two nonzero coordinates. Moreover \(De_i=e_i-e_{i+1}\), with the same endpoint convention.
+\end{lemma}
+\begin{proof}
+Inside the interval, consecutive indicator values are equal, and their difference is zero. The only changes are entering at \(a\) and leaving at \(b+1\), if the latter coordinate exists. A singleton is the special case \(a=b=i\).
+\end{proof}
+
+\begin{definition}[Stored coordinates]\label{def:stored}
+The backend root associated with public version \(v\) stores
+\begin{equation}
+ B_v=D A_vD^\T.
+ \label{eq:B}
+\end{equation}
+The dimension remains \(n\). No auxiliary matrix dimension is introduced.
+\end{definition}
+
+\begin{lemma}[Update and readout identities]\label{lem:transport}
+For \(B=DAD^\T\),
+\begin{align}
+ D(A+\delta\one_I\one_J^\T)D^\T
+     &=B+\delta(\partial I)(\partial J)^\T,\label{eq:update-transport}\\
+ A^{-1}&=D^\T B^{-1}D,\label{eq:inverse-transport}\\
+ \one_K^\T A^{-1}\one_L
+     &=(\partial K)^\T B^{-1}(\partial L),\label{eq:response-transport}\\
+ \det A&=\det B.\label{eq:det-transport}
+\end{align}
+\end{lemma}
+\begin{proof}
+Equation~\eqref{eq:update-transport} follows by distributing the congruence and applying Lemma~\ref{lem:boundary}. Inverting \(B=DAD^\T\) and rearranging gives \eqref{eq:inverse-transport}. Multiplying that identity by the two interval selectors gives \eqref{eq:response-transport}. Finally \(\det D=1\).
+\end{proof}
+
+A rectangle addition therefore changes at most four \emph{stored} entries.
+The signs are \(+\delta,-\delta,-\delta,+\delta\) at the four endpoint pairs, omitting coordinates outside the domain. A block response reads the analogous four entries of \(B^{-1}\) with signs \(+,-,-,+\).
+For example, when all four coordinates exist,
+\[
+ \resp(v,[a,b],[c,d])
+ =(B_v^{-1})_{a,c}-(B_v^{-1})_{a,d+1}
+ -(B_v^{-1})_{b+1,c}+(B_v^{-1})_{b+1,d+1}.
+\]
+The inverse readout is localized by the \emph{same} difference operator as the update. A representation that only compresses the edit would not establish the theorem.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.55cm,y=0.55cm,>=Stealth,font=\small]
+\begin{scope}
+\fill[MidnightBlue!18] (1,1) rectangle (5,5);
+\draw[step=1,gray!60,thin] (0,0) grid (6,6);
+\node at (3,6.7) {Uniform rectangle in \(A\)};
+\node at (3,-0.75) {\(\delta\one_{[2,5]}\one_{[2,5]}^\T\)};
+\node[MidnightBlue] at (3,3) {\(\delta\)};
+\end{scope}
+\draw[->,thick] (6.7,3)--node[above]{\(X\mapsto DXD^\T\)} (10.6,3);
+\begin{scope}[shift={(11.4,0)}]
+\fill[ForestGreen!28] (1,4) rectangle (2,5);
+\fill[BrickRed!22] (5,4) rectangle (6,5);
+\fill[BrickRed!22] (1,0) rectangle (2,1);
+\fill[ForestGreen!28] (5,0) rectangle (6,1);
+\draw[step=1,gray!60,thin] (0,0) grid (6,6);
+\node at (3,6.7) {Endpoint entries in \(B\)};
+\node at (1.5,4.5) {\(+\)};
+\node at (5.5,4.5) {\(-\)};
+\node at (1.5,0.5) {\(-\)};
+\node at (5.5,0.5) {\(+\)};
+\node at (3,-0.75) {\(\delta(e_2-e_6)(e_2-e_6)^\T\)};
+\end{scope}
+\end{tikzpicture}
+\caption{A dense edit becomes four endpoint edits. The same four-endpoint formula computes a block sum of the inverse from \(B^{-1}\). The illustrated grid has indices increasing downward and to the right.}
+\label{fig:corners}
+\end{figure}
+
+\subsection{Initialization}
+
+The transformed matrix can be written in \(O(n^2)\) work:
+\[
+ B_{ij}=A_{ij}-A_{i-1,j}-A_{i,j-1}+A_{i-1,j-1},
+\]
+where out-of-domain entries with index zero are zero. The backend is initialized on this nonsingular \(B\). The public root stores the backend handle, the dimension, and the fixed coordinate convention. The initial \(A\) need not be copied into every version.
+
+\section{Atomic updates with nonsingular endpoints}\label{sec:atomic}
+
+The four-corner identity does not by itself justify four sequential calls to an inverse backend. A partial corner update can be singular even when the full update is legal.
+
+\subsection{A minimal obstruction}
+
+Take
+\[
+ A=\begin{pmatrix}1&1\\1&2\end{pmatrix},\qquad
+ D=\begin{pmatrix}1&0\\-1&1\end{pmatrix},\qquad B=DAD^\T=I_2.
+\]
+Adding \(-1\) to the singleton rectangle \(\{1\}\times\{1\}\) gives the nonsingular endpoint
+\[
+ A'=\begin{pmatrix}0&1\\1&2\end{pmatrix},
+ \qquad
+ B'=\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+\]
+But the first row-major corner update changes \(B_{11}\) from one to zero and makes \(B\) singular. Merely assuming nonsingularity of public versions would miss this failure.
+
+Native bounded-support rank-one updates are one solution, and they already appear in BranchInverse's spanning-tree application \cite{branchinverse}. The following compiler instead uses an unmodified point-update backend.
+
+\subsection{A sparse atomic compiler}
+
+Let a patch \(\Delta\) have \(k\) nonzero entries, supported within rows \(R\) and columns \(C\), where \(r=|R|\), \(c=|C|\), and \(d=\min(r,c)\).
+Let \(E_R,E_C\) be the matrices selecting these coordinates, and write
+\[
+ \Delta=E_RF E_C^\T.
+\]
+In a fixed ordering of its nonzero entries, let \(\Delta_h\) be the first \(h\) entries, with \(\Delta_0=0\) and \(\Delta_k=\Delta\). Let \(F_h\) be the corresponding small coefficient matrix.
+
+\begin{lemma}[One inverse panel certifies every intermediate]\label{lem:panel}
+Read
+\[
+ G=E_C^\T B^{-1}E_R\in F^{c\times r}.
+\]
+For every \(r\times c\) matrix \(Z\),
+\begin{equation}
+ \frac{\det(B+E_RZE_C^\T)}{\det B}
+   =\det(I_c+GZ)=\det(I_r+ZG).
+ \label{eq:small-det}
+\end{equation}
+Thus the singularity of every patch on \(R\times C\) is determined by the same \(rc\) entries of the original inverse.
+\end{lemma}
+\begin{proof}
+Factor out \(B\) and use \(\det(I+XY)=\det(I+YX)\).
+The latter identity follows by taking the two Schur complements of a block matrix with identity diagonal blocks. It holds over every field.
+\end{proof}
+
+\begin{lemma}[Two-stage nonsingular route]\label{lem:route}
+Suppose \(B\) and \(B+\Delta\) are nonsingular. If \(F\) contains more than \(2kd\) elements, some scalar \(t\) among any fixed \(2kd+1\) distinct candidates makes all the matrices
+\begin{align}
+ B+t\Delta_h \quad &(h=1,\ldots,k),\label{eq:route1}\\
+ B+\Delta_h+t(\Delta-\Delta_h)\quad &(h=1,\ldots,k)\label{eq:route2}
+\end{align}
+nonsingular. Following \eqref{eq:route1} and then \eqref{eq:route2} reaches \(B+\Delta\) by at most \(2k\) safe point additions.
+\end{lemma}
+\begin{proof}
+Each displayed determinant divided by \(\det B\) is, by Lemma~\ref{lem:panel}, a polynomial in \(t\) of degree at most \(d\). The first kind is nonzero at \(t=0\), because the matrix is then \(B\). The second kind is nonzero at \(t=1\), because the matrix is then \(B+\Delta\). None is the zero polynomial.
+
+There are at most \(2k\) such polynomials. Their union of roots has at most \(2kd\) field elements. At least one supplied candidate avoids all roots.
+
+The first stage adds \(t\) times each patch entry, reaching \(B+t\Delta\).
+The second stage adds \(1-t\) times each patch entry in the same order. After its \(h\)-th step, the matrix is the one in \eqref{eq:route2}. Its endpoint is \(B+\Delta\). Any zero increment is skipped.
+\end{proof}
+
+\begin{theorem}[Endpoint-valid sparse patch adapter]\label{thm:sparse-adapter}
+Given a nonsingular backend version \(B\) and a \(k\)-entry patch on \(R\times C\), first fetch the \(rc\)-entry panel \(G\).
+Use \eqref{eq:small-det} to reject a singular endpoint without any backend update. Otherwise choose a certified route from Lemma~\ref{lem:route}, using only \(G\) and small local matrices, and execute its at most \(2k\) point additions.
+
+For fixed \(k\), this costs \(2k\) backend updates, \(rc\) backend inverse-entry queries, and \(O(1)\) extra field work. For variable \(k\), straightforward elimination gives the conservative bound
+\[
+ O\bigl(kU(n)+rc\,Q(n)+k^6\bigr)
+\]
+and \(O(k^2)\) auxiliary field storage, assuming a list of \(2kd+1\) distinct scalars is available.
+\end{theorem}
+\begin{proof}
+The endpoint test and candidate tests all use the original panel; no speculative backend roots are created during the search. Each small determinant can be evaluated by ordinary exact elimination, including row interchanges, so no unjustified nonzero pivot is required.
+There are \(O(k^2)\) candidates and \(O(k)\) states per candidate; forming and evaluating a determinant of order at most \(k\) costs \(O(k^3)\). The resulting conservative total is \(O(k^6)\). The selected route is legal by Lemma~\ref{lem:route}.
+\end{proof}
+
+For a rectangle, \(r,c\le2\), \(k\le4\), and \(d\le2\). Therefore seventeen candidates suffice, the panel has at most four entries, and at most eight backend updates occur. The local tests are determinants of order at most two. For the obstruction above, \(t=2\) gives a safe route over \(\Q\) and over the finite fields used in our tests.
+
+\paragraph{Fields with fewer than seventeen elements.}
+The algebraic transport identities have no field-size restriction. To use this particular adapter over a smaller finite field \(F_q\), run the backend over a fixed extension \(F_{q^e}\) with \(q^e\ge17\). One can take \(e\le5\). For fixed fields the arithmetic overhead is constant. Public matrices, their inverses, and their answers belong to \(F_q\), although internal route matrices can use the extension. Alternatively, use a backend with native sparse rank-one updates. For an infinite field of small characteristic, the seventeen constants must actually be distinct field elements; the integer residues \(0,\ldots,16\) need not be distinct.
+
+\section{The data structure and its proof}\label{sec:algorithm}
+
+Each public record contains a backend root; a parent handle may also be retained for genealogy. The unchanged transform \(D\) is implicit. A query evaluates \eqref{eq:response-transport} directly.
+
+For an update, compute \(a=\partial I\), \(b=\partial J\), and the at-most-four nonzero entries of \(\Delta=\delta ab^\T\).
+Fetch \(G=(B^{-1})_{C,R}\), with row and column sets \emph{reversed} as prescribed by Lemma~\ref{lem:panel}. The final determinant ratio may be computed either from the small determinant or from the rank-one identity
+\begin{equation}
+ \frac{\det(B+\delta ab^\T)}{\det B}
+       =1+\delta\,b^\T B^{-1}a.
+ \label{eq:ratio}
+\end{equation}
+Reject if it is zero. Otherwise perform only the selected certified route and publish its final backend root.
+
+\begin{center}
+\begin{minipage}{0.94\linewidth}
+\hrule\smallskip
+\textbf{Rectangle addition from a historical version \(v\)}\\[-3pt]
+\begin{enumerate}[leftmargin=1.7em,itemsep=2pt]
+\item Validate intervals and normalize \(\delta\) in the field. Return \(v\) for an empty interval or zero increment.
+\item Form the sparse endpoint patch \(\Delta=\delta(\partial I)(\partial J)^\T\).
+\item Read the at-most-\(2\times2\) inverse panel from the backend root of \(v\).
+\item Reject if the final small determinant is zero.
+\item Test the fixed list of seventeen scalars against the two route stages; retain a successful scalar \(t\).
+\item Starting at \(v\)'s backend root, add \(t\Delta\) entry by entry, then \((1-t)\Delta\) entry by entry, skipping zero increments.
+\item Publish one public record with the final root and parent \(v\).
+\end{enumerate}
+\smallskip\hrule
+\end{minipage}
+\end{center}
+
+\begin{theorem}[Correctness, including arbitrary forks]\label{thm:correct}
+At every public version \(v\), its root represents \(B_v=DA_vD^\T\).
+All inverse, response, and determinant queries return their specified values.
+Accepted updates preserve all previous versions. A singular endpoint is rejected before any backend update.
+\end{theorem}
+\begin{proof}
+Initialization establishes the invariant. Suppose it holds at the chosen historical parent. Equation~\eqref{eq:update-transport} gives the exact endpoint patch. Lemma~\ref{lem:panel} correctly determines whether that endpoint is nonsingular. In the accepted case, Lemma~\ref{lem:route} gives a legal backend path whose net increment is \(\Delta\). Hence its final root represents \(DA_wD^\T\).
+Backend persistence preserves the parent and every other root, independently of which version was chosen. Induction applies to any sequence of parent choices.
+
+The readout and determinant identities in Lemma~\ref{lem:transport} prove query correctness. A rejected endpoint is detected in the preflight calculation, which reads but does not update the backend.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:equivalence}]
+The algorithm and the rectangle case of Theorem~\ref{thm:sparse-adapter} give the operation counts. Equation~\eqref{eq:response-transport} uses at most four entries; a single inverse entry is the response on singleton intervals.
+A backend determinant is the original determinant by \eqref{eq:det-transport}.
+
+To account for persistence, expand each accepted public edge into its at-most-eight certified backend edges. Each expanded edge is a legal point update. Different public children of an old version attach their paths to the same old backend root. Private intermediate roots remain in the backend history for accounting purposes. The result is precisely a valid online version tree with at most \(8T\) edges. The backend's global bounds therefore apply directly, without reusing an amortization credit or assuming a linear update history. Candidate tests create no extra branches.
+The reverse reduction uses singleton intervals.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:main}]
+Substitute \eqref{eq:backend} into Theorem~\ref{thm:equivalence}.
+Since \(12991/9920<131/100\), the four preflight queries are absorbed by the amortized update bound. Replace \(m\) by \(8T\) in the backend space bound; the factor eight and the \(O(T)\) public records do not change its exponent. The initialization transform adds only \(O(n^2)\).
+\end{proof}
+
+\subsection{Preserving alternative backend guarantees}
+
+If a backend has worst-case point-update and entry-query bounds, the adapter preserves them as \(O(U+Q)\) and \(O(Q)\): candidate search is a fixed amount of work and the number of calls is bounded on each operation.
+If its updates are amortized, the adapter yields amortized updates, not a worst-case guarantee.
+No time has been charged to future queries.
+
+A field-extension implementation must instantiate the backend over the extension field before initialization. For a fixed extension degree, both field-element storage and arithmetic change by constants. If one uses the imported numerical multiplication premise, it is the premise for that working field that is required.
+
+\subsection{Optional reads of the original matrix}
+
+The main interface does not need to recover \(A_{ij}\) during an update. If original-matrix entry reads or single-entry assignments are desirable, retain \(A_0\) once and add a persistent two-dimensional difference-sum index for the accumulated rectangle edits. A standard nested segment tree stores the four corner changes, with \(O(\log^2 n)\) time and new nodes per point update; a two-dimensional prefix query recovers the accumulated change at \(A_{ij}\). Four corner changes per rectangle keep the same bound.
+Then a single-entry assignment first reads \(A_{ij}\) and adds the corresponding singleton increment.
+This optional component uses \(O(n^2+T\log^2 n)\) space, which is dominated by the main instantiation. It is not needed by the reference adapter.
+
+\section{Simultaneous hypothetical changes}\label{sec:whatif}
+
+An operation can ask about the result of several rectangle additions without committing any version. This is useful for comparing candidate interventions or applying a transaction whose intermediate matrices would be singular.
+
+Let
+\[
+ A'=A+UV^\T,\qquad
+ U_h=\delta_h\one_{I_h},\quad V_h=\one_{J_h},\quad 1\le h\le s.
+\]
+For query selectors \(f=\one_K\), \(g=\one_L\), form
+\begin{align*}
+ H&=I_s+V^\T A^{-1}U,\\
+ a&=f^\T A^{-1}U,\qquad
+ b=V^\T A^{-1}g,\qquad
+ c=f^\T A^{-1}g.
+\end{align*}
+
+\begin{theorem}[Read-only rectangle scenarios]\label{thm:whatif}
+At any retained version, a query on \(s\) simultaneous rectangle additions can return their determinant ratio, certify whether the endpoint is singular, and, when it is nonsingular, return \(f^\T A'^{-1}g\).
+It uses at most \(4(s+1)^2\) backend inverse-entry queries and
+\(O_\eps((s+1)^{\omega+\eps})\) additional field arithmetic, where \(\omega\) is any applicable square multiplication exponent. It creates no persistent backend roots and uses \(O((s+1)^2)\) scratch field storage.
+\end{theorem}
+\begin{proof}
+Every entry of \(V^\T A^{-1}U\), \(a\), and \(b\) is a scalar multiple of an interval response; each such response uses at most four backend entries. Including \(c\), there are \((s+1)^2\) such scalars.
+The matrix determinant lemma gives
+\[
+ \det A'=\det A\det H.
+\]
+If \(\det H=0\), the endpoint is singular. Otherwise the Woodbury identity gives
+\begin{equation}
+ f^\T A'^{-1}g=c-aH^{-1}b.
+ \label{eq:scenario}
+\end{equation}
+The identity used here follows by multiplying $A+UV^\T$ by $A^{-1}-A^{-1}UH^{-1}V^\T A^{-1}$ and using $H=I+V^\T A^{-1}U$; the product is the identity. Exact determinant and linear-system computation on the \(s\times s\) matrix give the arithmetic bound. Ordinary elimination gives the unconditional alternative \(O(s^3)\). The procedure is entirely read-only.
+\end{proof}
+
+Under the main input, the time is
+\(O(s^2n^{12991/9920}+s^{9/4+\eps})\), up to the harmless \(s+1\) convention.
+No prefix of the list is required to be nonsingular, and overlapping rectangles or exact cancellation cause no problem. A ratio of zero is a meaningful answer; the inverse response is then undefined and explicitly reported as such.
+
+This is a query interface. Committing an arbitrary growing batch with exactly this time bound is not asserted. The general sparse atomic compiler can commit its coalesced endpoint patch with its stated, potentially larger, polynomial dependence on the patch size.
+
+\section{A general transport principle}\label{sec:general}
+
+The first difference is one useful coordinate transform. The essential condition is that both update profiles and dual query profiles have small transformed support.
+
+\begin{theorem}[Sparse-profile transport]\label{thm:general}
+Let \(P,Q\in F^{n\times n}\) be fixed invertible matrices. Store
+\(B=PAQ^\T\). An update \(A\leftarrow A+\delta uv^\T\) becomes
+\[
+ B\leftarrow B+\delta(Pu)(Qv)^\T.
+\]
+A query \(x^\T A^{-1}y\) becomes
+\begin{equation}
+ (Qx)^\T B^{-1}(Py),
+ \label{eq:general-readout}
+\end{equation}
+and \(\det A=\det B/(\det P\det Q)\).
+
+Suppose the sparse lists \(Pu,Qv,Qx,Py\) can be generated efficiently.
+If their support sizes are at most \(a,b,c,d\), respectively, the update is a patch with at most \(ab\) entries and the query uses at most \(cd\) inverse-entry calls.
+For fixed \(a,b,c,d\), Theorem~\ref{thm:sparse-adapter} gives constant backend overhead for updates, subject to its field-size or extension condition.
+\end{theorem}
+\begin{proof}
+Distribute the matrix products for the update. Inverting \(B=PAQ^\T\) gives \(A^{-1}=Q^\T B^{-1}P\), which proves the readout formula. The determinant formula is multiplicativity. The support count follows from the outer product.
+\end{proof}
+
+The crossed placement of \(Q\) and \(P\) in \eqref{eq:general-readout} matters for nonsymmetric matrices and different row and column geometries. Small \emph{update} supports alone do not guarantee cheap inverse queries. The preprocessing cost of applying \(P,Q\), and the cost of generating their sparse profiles, must also be included.
+
+\subsection{Cartesian grids}
+
+Let coordinates be a fixed \(d\)-dimensional grid with side lengths \(n_1,\ldots,n_d\) and total size \(N=\prod_i n_i\).
+Use
+\[
+ D_{\rm grid}=D_{n_1}\otimes\cdots\otimes D_{n_d}.
+\]
+A box indicator is a tensor product of interval indicators, so its image has support at most \(2^d\). The same is true for a standard basis vector. Thus an addition on a Cartesian product of a row box and a column box changes at most \(4^d\) transformed entries, and a block inverse response takes at most \(4^d\) entry queries.
+For fixed \(d\), all exponents in \(N\) are unchanged. Applying differences along the axes initializes the transform in \(O(dN^2)\) work.
+The constants grow exponentially with \(d\); this is a fixed-dimensional result, not a dimension-free improvement.
+
+\subsection{Rooted trees and hierarchical groups}
+
+On a fixed rooted tree, define the anchored difference
+\[
+ (D_Tx)_v=
+ \begin{cases}
+  x_v,&v\text{ is the root},\\
+  x_v-x_{\operatorname{parent}(v)},&\text{otherwise}.
+ \end{cases}
+\]
+In a parent-before-child ordering this is unit lower triangular. If \(S_v\) is the descendant subtree of \(v\), then
+\[
+ D_T\one_{S_v}=e_v.
+\]
+Consequently a subtree-by-subtree addition is \emph{one} backend entry addition, and a subtree-by-subtree inverse sum is \emph{one} inverse-entry query. Endpoint nonsingularity is exactly the backend condition, so no detour is needed. If the backend does not itself provide rejection, one inverse-entry preflight tests the determinant ratio before that single point addition.
+
+There is a qualification: \(D_Te_v\) is supported on \(v\) and its children. An individual inverse entry at vertices \(u,v\) can therefore require
+\((1+\deg^+(u))(1+\deg^+(v))\) backend entries.
+For arbitrary-degree trees, use depth-first order and the ordinary path difference if constant-cost point queries are also required. Each descendant subtree is then an interval, so the four-read construction applies independently of degree.
+
+\subsection{Piecewise-polynomial profiles}
+
+Let \(r\) be fixed and use \(D^r\). For a vector supported on one interval and equal there to a polynomial in the index of degree less than \(r\), its \(r\)-th backward difference vanishes whenever the entire difference stencil lies strictly within that polynomial piece or strictly in a zero region.
+There are at most \(r\) affected coordinates near each endpoint. Thus
+\[
+ |\supp(D^ru)|\le2r.
+\]
+For \(m\) interval pieces, the support is at most \(2rm\), with overlap only reducing the count. A point selector has at most \(r+1\) transformed coordinates.
+Therefore fixed-degree, fixed-piece polynomial profiles in updates and inverse responses have constant backend overhead. This includes interval ramps and piecewise-affine forcing when \(r=2\). Initialization by \(r\) difference passes per axis costs \(O(rn^2)\). The theorem does not cover an unrestricted dense profile presented as \(n\) unrelated coefficients.
+
+\section{Applications}\label{sec:applications}
+
+\subsection{Aggregate covariance under grouped observations}
+
+Let \(A\) be a positive-definite precision matrix of a real Gaussian model; its covariance is \(A^{-1}\).
+An observation of the sum of variables in an interval \(I\), with precision \(\lambda\ge0\), adds
+\[
+ \lambda\one_I\one_I^\T
+\]
+to the precision matrix. Positive definiteness is preserved because
+\(z^\T(A+\lambda\one_I\one_I^\T)z=z^\T A z+\lambda(\one_I^\T z)^2>0\)
+for every nonzero \(z\).
+The covariance between the two group sums on \(K\) and \(L\) is exactly
+\(\resp(v,K,L)\).
+The determinant supplies the algebraic normalization statistic. The data structure returns the determinant itself; logarithms and square roots are outside its base field-operation interface.
+
+This yields exact branching histories of group observations, with cheap comparisons of the resulting group uncertainty. The hypothetical-query theorem evaluates several proposed observations simultaneously without changing any version.
+Removing an observation is also an algebraic rectangle addition, but a probabilistic interpretation requires that the resulting precision matrix remain positive definite. The general adapter tests nonsingularity, not positive definiteness.
+
+These are exact arithmetic statements. They do not assert that applying finite differences improves the conditioning of a floating-point implementation. In fact, the coordinate transform can worsen it.
+
+\subsection{Responses of linear systems to regional forcing}
+
+For a system \(Az=b\), take \(b=\one_L\). Then
+\[
+ \sum_{i\in K}z_i=\one_K^\T A^{-1}\one_L.
+\]
+Thus a query asks for the total response in region \(K\) to a unit load on region \(L\).
+Changing a uniform interaction between two groups is a rectangle addition.
+Grid boxes, tree subtrees, or piecewise-polynomial loads can be substituted by Section~\ref{sec:general}.
+Several source regions can be combined by linearity, with cost proportional to their number.
+The structure does not output the entire solution vector at the cost of one scalar query.
+
+\subsection{Dense edits in weighted acyclic networks}
+
+Let \(W\) be the weighted adjacency matrix of a DAG, with a fixed topological order. Then \(W^n=0\), and
+\[
+ (I-W)^{-1}=I+W+\cdots+W^{n-1}.
+\]
+An inverse entry is the total weight of all directed paths between its endpoints; a block response is the total between two groups of endpoints.
+If every vertex of interval \(I\) precedes every vertex of interval \(J\), adding the same weight to all arcs in \(I\times J\) preserves acyclicity. It is one rectangle addition of \(-\delta\) to \(A=I-W\), affecting potentially \(\Theta(n^2)\) arcs.
+RangeInverse therefore gives the main update and query bounds for exact path-weight aggregates in branching dense DAG scenarios.
+
+Over a finite field these are field-valued path counts; over \(\Q\) they are exact weighted sums in the arithmetic model. Zero-length paths contribute the identity term.
+This application concerns sums of path weights, not shortest-path distances, arbitrary cyclic path enumeration, or bit complexity of large integer counts.
+
+\section{Prior work and novelty boundary}\label{sec:prior}
+
+The Sherman--Morrison and Woodbury identities are classical \cite{sherman,woodbury}.
+Dynamic inverse algorithms with element and column updates were developed by Sankowski and strengthened by van den Brand, Nanongkai, and Saranurak \cite{sankowski,bns}. General reductions from dynamic rational matrix expressions to an inverse are also established \cite{unifying}, with more recent work addressing bit complexity and determinants \cite{bitcomplexity}.
+The difference-array identity that encodes an interval by its two endpoints is elementary. Congruence and the matrix determinant lemma are likewise standard.
+
+The proposed contribution is the \emph{specific persistent range interface and its proved constant-overhead implementation}: the same representation makes both dense edits and dense inverse sums local; a deterministic endpoint-valid compiler makes the interface usable with an unmodified entry-only backend; and the exact operation counts establish the point--range equivalence without increasing dimension. A general matrix-expression compiler gives a broader alternative framework once the sparse coordinates are identified. We do not claim to have invented that framework.
+
+We reviewed the supplied design catalog, which at retrieval contained 45 designs in 11 families \cite{designcatalog}. Its linear-algebra family contains BranchInverse, BranchWood, midpoint inverse forests, SpectralJet, dynamic pseudoinverse maintenance, BranchRank, and RankLens.
+Their roles are different:
+\begin{itemize}
+ \item BranchWood supplies the numerical persistent inverse bounds.
+ \item BranchInverse already handles constant-support rank-one changes in its spanning-tree application. Our atomic compiler is an adapter for an entry-only interface, not the first bounded-support update algorithm.
+ \item RankLens treats sparse sensitivity and rank-oriented queries. Our physical-coordinate changes can be dense, and our principal readout is an inverse block sum.
+ \item The displacement-rank theorem in the theorem collection concerns discovering and recovering structured residuals of implicit matrix products \cite{displacement}. Here the difference transform is fixed and invertible; neither the matrix nor its inverse is promised to have low rank or low displacement rank.
+\end{itemize}
+
+Durable7 motivated the interface requirements: old versions remain valid, repeated forks must be included in amortization, and no-op operations preserve identity \cite{durable}.
+We do not claim a nine-language port or integration into that project.
+
+The literature search did not identify an earlier structure stating precisely this rectangle-add/inverse-rectangle-sum persistent interface with the operation-count equivalence. That is a scoped observation, not a certification of worldwide novelty.
+The asymptotic improvement proved here is against the explicit dense representation and direct volume-dependent adaptations. No optimality claim is made for exponent \(1.31\), and no claim is made to improve every operation over every possible specialized structure.
+
+\section{Reference artifacts and validation}\label{sec:verification}
+
+The archive contains the complete LaTeX source and compiled paper, a standalone Python adapter, a dense persistent inverse backend, a demonstration, verification scripts and recorded results, source provenance, and proof-review notes.
+
+\paragraph{What the executable does.}
+The reference operates over a prime field with prime at least seventeen.
+It implements the exact endpoint transform, preflight inverse panel, candidate search, and safe publication procedure.
+The dense backend maintains immutable inverse matrices by Sherman--Morrison. It performs \(O(n^2)\) arithmetic and allocates \(O(n^2)\) field entries per nonzero point update.
+Consequently the executable is a semantic reference and an operation-count check; it does \emph{not} implement the imported fast rectangular kernels or achieve the \(1.31\) running-time exponent.
+
+\paragraph{Independent checks.}
+The verifier compares the public matrix against a separately updated dense matrix and independently computes inverses and determinants by pivoted Gaussian elimination.
+It exercises random branching histories, old-version reads, interval endpoints, wide and empty rectangles, no-op identity, singular rejection, and the singular-intermediate counterexample.
+It checks that preflight reads are at most four and committed point updates at most eight, independently of rectangle area.
+Generalization checks validate the algebraic transforms on small grids and rooted trees, and the hypothetical-query implementation is compared with direct simultaneous updates.
+The separate script \api{verification/check\_generalizations.py} and its \api{generalizations.json} report cover the general transforms. Exact run counts are recorded in \api{verification/verification.json}; the human-readable transcript is \api{verification/verification.txt}.
+
+Finite examples do not prove an asymptotic bound or establish novelty.
+Their purpose is to catch indexing, sign, atomicity, and persistence errors in the concrete adapter. The mathematical guarantees follow from the reduction proofs and the declared backend premises. No new Lean or Rocq proof is claimed.
+
+\section{Conclusions and remaining work}
+
+RangeInverse makes a dense range operation as cheap, up to constant backend calls, as the corresponding point operation. The key property is simultaneous locality of the transformed update and inverse readout. The nonsingularity detour closes a real gap between a formal four-corner identity and a legal persistent inverse implementation.
+
+The resulting design is useful when updates and questions concern groups that have small boundaries in a fixed coordinate system. It is less attractive when inverse entries must be returned in constant time, when dense vectors with no such structure are supplied, or when a floating-point stability guarantee is essential.
+Implementing a practical backend, studying crossover sizes, and developing stable numerical variants are separate engineering and analysis tasks. The backend-independent theorem allows those improvements to be adopted without changing the range interface.
+
+\appendix
+\section{A worked update and exact response}\label{app:worked}
+
+For
+\[
+ A_0=\begin{pmatrix}1&1\\1&2\end{pmatrix},
+ \qquad A_0^{-1}=\begin{pmatrix}2&-1\\-1&1\end{pmatrix},
+\]
+the full-domain response is \(1\).
+Apply \(\delta=-1\) on \([1,1]\times[1,1]\). The transformed root is \(B_0=I_2\) and its patch is
+\[
+ \Delta=\begin{pmatrix}-1&1\\1&-1\end{pmatrix}.
+\]
+The final determinant ratio is \(-1\), so the endpoint is legal.
+With \(t=2\), the first-stage matrices are
+\[
+ \begin{pmatrix}-1&0\\0&1\end{pmatrix},\
+ \begin{pmatrix}-1&2\\0&1\end{pmatrix},\
+ \begin{pmatrix}-1&2\\2&1\end{pmatrix},\
+ \begin{pmatrix}-1&2\\2&-1\end{pmatrix},
+\]
+with determinants \(-1,-1,-5,-3\).
+The second-stage matrices are
+\[
+ \begin{pmatrix}0&2\\2&-1\end{pmatrix},\
+ \begin{pmatrix}0&1\\2&-1\end{pmatrix},\
+ \begin{pmatrix}0&1\\1&-1\end{pmatrix},\
+ \begin{pmatrix}0&1\\1&0\end{pmatrix},
+\]
+with determinants \(-4,-2,-1,-1\).
+All are nonsingular over \(\Q\), and over every prime field used by the prototype.
+
+The public endpoint inverse is
+\[
+ A_1^{-1}=\begin{pmatrix}-2&1\\1&0\end{pmatrix},
+\]
+whose full-domain sum is zero.
+Since \(D\one_{\{1,2\}}=e_1\), that sum is just \((B_1^{-1})_{11}=0\).
+The old root still returns response \(1\), and either root may be forked again.
+
+\section{Proof obligations and limits}\label{app:obligations}
+
+\begin{longtable}{@{}p{0.34\linewidth}p{0.60\linewidth}@{}}
+\toprule
+Obligation & Resolution\\
+\midrule
+\endhead
+Large rectangle changes many entries &
+Difference congruence maps its two selectors to endpoint vectors (Lemma~\ref{lem:transport}).\\
+Queries might lose the savings &
+The inverse transforms contravariantly, and the same selectors become endpoint vectors (Equation~\ref{eq:response-transport}).\\
+Intermediate corner updates may be singular &
+Preflight panel and two-stage routing certify every backend state (Section~\ref{sec:atomic}).\\
+Candidate search could create many speculative versions &
+All tests use the original small panel; only the chosen route is executed.\\
+Repeated forking could replay a rebuild credit &
+The expanded history is a legitimate arbitrary branching backend tree with at most \(8T\) edges. The imported theorem is global over this tree.\\
+Only square multiplication might be available &
+The \(1.31\) numerical corollary explicitly requires the full rectangular upper bound; the structural theorem does not.\\
+Small characteristic could collapse candidate constants &
+Supply genuinely distinct field elements or use a fixed extension; do not reduce seventeen integers blindly.\\
+Arbitrary-degree tree point queries &
+Use their degree-dependent support cost, or the depth-first interval transform.\\
+Hypothetical batch contains singular prefixes &
+Woodbury only tests the simultaneous endpoint; no prefixes are executed.\\
+Prototype uses classical arithmetic &
+Recorded checks validate semantics and backend-call counts, not fast-kernel runtime.\\
+\bottomrule
+\end{longtable}
+
+\begin{thebibliography}{99}\small
+
+\bibitem{branchwood}
+ProveIt research collection.
+\emph{BranchWood: A two-scale fully persistent matrix inverse index}.
+3 December 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e460e19d2be0231a22b9fac89f8d35ca258bc412/docs/design/linear-algebra/branchwood_persistent_matrix_inverse/paper.tex}{Pinned source paper}.
+Blob \texttt{241d0c4ac9a9879bc7b0ddd64129b30b1e70af32}.
+
+\bibitem{branchinverse}
+ProveIt research collection.
+\emph{BranchInverse: Real-Time Fully Persistent Matrix Inversion and Determinants}.
+3 December 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e460e19d2be0231a22b9fac89f8d35ca258bc412/docs/design/linear-algebra/BranchInverse_research/paper.tex}{Pinned source paper}.
+Blob \texttt{a3e35652d8ad94f0f45610b01677b7b98cf0697d}.
+
+\bibitem{midpoint}
+ProveIt research collection.
+\emph{Midpoint inverse forests}.
+3 December 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e460e19d2be0231a22b9fac89f8d35ca258bc412/docs/design/linear-algebra/midpoint_inverse_forests/paper.tex}{Pinned source paper}.
+Blob \texttt{e1e825222d861063230a376663f77689b01bbf8e}.
+
+\bibitem{rectscope}
+ProveIt web theorem catalog.
+\emph{OpenAI family 379: Lean declarations and formalization scope}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e460e19d2be0231a22b9fac89f8d35ca258bc412/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Pinned scope file}.
+Blob \texttt{c2802f8ff071abfd34153f02e615880af1e6e360}.
+See the rectangular exponent declaration and the scope discussion in Section~\ref{sec:inputs}.
+
+\bibitem{uznanski}
+P.~Uzna\'nski.
+\emph{Rectangular matrix multiplication from polynomial products}.
+arXiv:2610.10494v2, 2026.
+\url{https://arxiv.org/html/2610.10494v2}.
+
+\bibitem{designcatalog}
+V.~Reshetnikov, ProveIt.
+\emph{Data structure designs}, catalog retrieved 3 December 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e460e19d2be0231a22b9fac89f8d35ca258bc412/docs/design/README.md}{Pinned catalog}.
+Blob \texttt{52fa3d39068d2ef53c432fbbb7e38e78d83d9651}.
+
+\bibitem{durable}
+V.~Reshetnikov.
+\emph{Durable7: Persistent collections in nine languages}.
+Repository and design documentation, retrieved 3 December 2026.
+\url{https://github.com/VladimirReshetnikov/Durable7}.
+
+\bibitem{sherman}
+J.~Sherman and W.~J.~Morrison.
+Adjustment of an inverse matrix corresponding to a change in one element of a given matrix.
+\emph{Annals of Mathematical Statistics} 21(1), 124--127, 1950.
+\url{https://doi.org/10.1214/aoms/1177729893}.
+
+\bibitem{woodbury}
+M.~A.~Woodbury.
+\emph{Inverting modified matrices}.
+Memorandum Report 42, Statistical Research Group, Princeton University, 1950.
+The identities used here are also proved directly in Sections~\ref{sec:atomic} and \ref{sec:whatif}.
+
+\bibitem{sankowski}
+P.~Sankowski.
+Dynamic transitive closure via dynamic matrix inverse.
+\emph{FOCS 2004}, 509--517.
+\url{https://doi.org/10.1109/FOCS.2004.25}.
+
+\bibitem{bns}
+J.~van den Brand, D.~Nanongkai, and T.~Saranurak.
+Dynamic matrix inverse: Improved algorithms and matching conditional lower bounds.
+\emph{FOCS 2019}, 456--480.
+\url{https://arxiv.org/abs/1905.05067}.
+
+\bibitem{unifying}
+J.~van den Brand.
+Unifying matrix data structures: Simplifying and speeding up iterative algorithms.
+\emph{SOSA 2021}, 1--13.
+\url{https://arxiv.org/abs/2010.13888}.
+
+\bibitem{bitcomplexity}
+E.~Anand, J.~van den Brand, M.~Ghadiri, and D.~Zhang.
+The bit complexity of dynamic algebraic formulas and their determinants.
+\emph{ICALP 2024}, LIPIcs 297, 10:1--10:20.
+\url{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ICALP.2024.10}.
+
+\bibitem{dsst}
+J.~R.~Driscoll, N.~Sarnak, D.~D.~Sleator, and R.~E.~Tarjan.
+Making data structures persistent.
+\emph{Journal of Computer and System Sciences} 38(1), 86--124, 1989.
+\url{https://doi.org/10.1016/0022-0000(89)90034-2}.
+
+\bibitem{displacement}
+ProveIt research collection.
+\emph{The sharp displacement-rank law for implicit matrix products}.
+3 December 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e460e19d2be0231a22b9fac89f8d35ca258bc412/docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/displacement_rank_law/paper.tex}{Pinned source paper}.
+Blob \texttt{1f546e369fec36adb014b39fad32fcc6ac66920d}.
+
+\end{thebibliography}
+\end{document}
+

@@ -1,0 +1,238 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=.94in,right=.94in,top=.81in,bottom=.83in,headheight=15pt,headsep=16pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal]{hyperref}
+\definecolor{ink}{RGB}{25,48,66}
+\definecolor{sea}{RGB}{0,96,95}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{sea}Marked-path histograms}
+\fancyhead[R]{\small\sffamily\color{ink}Algorithms and data structures}\fancyfoot[C]{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus .5pt}
+\setlength{\abovedisplayskip}{6.5pt}\setlength{\belowdisplayskip}{6.5pt}
+\renewcommand{\arraystretch}{1.17}\raggedbottom
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}\newcommand{\wt}{\mathrm{wt}}\newcommand{\mm}{\mathsf M}
+\newcommand{\ip}{\mathsf P}\newcommand{\soft}{\widetilde O}
+\newcommand{\term}[1]{\textbf{\color{ink}#1}}
+\newcommand{\rep}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/c7367eeba309df2709cb786ba0426ada7eeb7019/#1}{#2}}
+\hypersetup{pdftitle={An index for marked-path histograms},pdfauthor={OpenAI}}
+\begin{document}
+\thispagestyle{plain}
+{\small\sffamily\bfseries\color{sea} RESEARCH PAPER\hfill 3 DECEMBER 2026}\par
+\vspace{5pt}\hrule\vspace{13pt}
+{\huge\bfseries\color{ink} An index for marked-path histograms\par}
+\vspace{4pt}
+{\large\color{ink} Exact checkpoint sensitivities in rectangular matrix multiplication time\par}
+\vspace{11pt}
+\term{Abstract.} A route can cross several checkpoints. To measure redundancy, a planner needs the number of routes crossing exactly $j$ checkpoints and how that number changes if any one checkpoint is withdrawn. We preprocess a weighted directed acyclic graph into a quadratic-space index. Given two endpoints, $k$ marked vertices, and a cutoff of $h$ bins, it returns the exact histogram and all $k$ single-checkpoint sensitivities. The query depends on $k$ and $h$ alone. For $h=\Theta(k^\rho)$ its arithmetic exponent is at most that of multiplying a $k\times k$ matrix by a $k\times k^\rho$ matrix. Conversely, an algorithm given the indexed path sums can be used to multiply matrices of precisely these dimensions. The reverse reduction works even for ordinary counts in unweighted acyclic graphs when the input matrices are binary.
+
+Under the rectangular exponent law in the supplied ProveIt collection, the first $\Theta(\sqrt{k})$ bins have exponent two, while the full profile has exponent $9/4$. We also give an index for arbitrary endpoint pairs on positive-length shortest routes and a persistent extension for branching scenarios with sparse edge edits.
+
+\section*{The cost of asking for more bins}
+The first $h$ bins have indices $0,\ldots,h-1$. A full query has $h=k+1$. Each entry in the table is an exponent in $k$, with arbitrarily small additive exponent slack. The comparison uses the same precomputed path sums.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Number of bins & Scalar coefficient DP & Full Krylov expansion & This index\\
+\midrule
+Constant & $2$ & $2.25$ & $2$\\
+$\Theta(k^{1/2})$ & $2.5$ & $2.25$ & $2$\\
+$\Theta(k^{3/4})$ & $2.75$ & $2.25$ & $25/12$\\
+$k+1$ & $3$ & $2.25$ & $2.25$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These figures use the collection's exact rectangular law \cite{catalog}. Both the reduction and the algorithm apply with any available matrix multiplication bounds. The full-output column reflects an existing fast algebraic route to the full histograms. The improvement over that route is strict for a polynomial range of truncated queries.
+
+\newpage
+\section{What the index stores and returns}
+Let $G$ have $n$ vertices, $m$ arcs, and weights over a fixed field $\F$. Parallel arcs may be combined by addition. A path's weight is the product of its arc weights. A path of length zero has weight one. In a topological order let $A$ be the weighted adjacency matrix. Store this order and the entries
+\[
+ \ip(u,v)=\sum_{p:u\leadsto v}\wt(p),\qquad
+ \ip=I+A+\cdots+A^{n-1}=(I-A)^{-1}.
+\]
+A forward scan from each start takes $O(n(n+m))$ operations. Alternatively invert the unit triangular matrix by diagonal blocks: for a block matrix with top row $(U,B)$ and bottom row $(0,V)$, the upper-right inverse block is $-U^{-1}BV^{-1}$. This costs $n^{\omega+o(1)}$ arithmetic operations after assembling $A$, where $\omega$ is the square multiplication exponent. The retained index occupies $O(n^2)$ field cells and $O(n)$ vertex identifiers. Counting an operation on a large integer or rational as one is an arithmetic model. Exact bit cost also depends on the encoding and coefficient growth.
+
+A query gives $s,t$, a set $S$ of $k$ distinct vertices, and $1\le h\le k+1$. Endpoint marks count once. Write $A_p=V(p)\cap S$ and return coefficients modulo $z^h$ of
+\begin{align*}
+ F(z)&=\sum_{p:s\leadsto t}\wt(p) z^{|A_p|},\\
+ U_i(z)&=\sum_{p:s\leadsto t}\wt(p) z^{|A_p\setminus\{i\}|} && (i\in S).
+\end{align*}
+The result also gives $D_i$, the histogram with paths through $i$ discarded, and $T_i$, the histogram of paths through $i$ with their other marks counted. A disconnected pair has zero mass. If $s=t$, the empty path visits that vertex once. Unit weights give exact counts over the rationals, and reduction modulo a prime gives modular counts. For nonnegative weights and positive total mass, division by $\ip(s,t)$ gives the distribution of checkpoint coverage under weighted route sampling.
+
+\term{A six-route example.} Take unit arcs $s\to a,b,t$, $a\to b,c$, $b\to c,t$, and $c\to t$. Mark $a,b,c$. The two routes avoiding $b$ are the direct route and $s\to a\to c\to t$. Four other routes pass through $b$.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Query result & 0 visits & 1 visit & 2 visits & 3 visits\\
+\midrule
+All routes, $F$ & 1 & 1 & 3 & 1\\
+Ignore the checkpoint at $b$, $U_b$ & 2 & 2 & 2 & 0\\
+Remove routes through $b$, $D_b$ & 1 & 0 & 1 & 0\\
+Routes through $b$, other visits only, $T_b$ & 1 & 2 & 1 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a two-checkpoint coverage policy, four routes originally qualify and two qualify after ignoring $b$. The same query computes the corresponding change for each of the other checkpoints.
+
+\term{Checkpoint attribution.} The same full query gives each checkpoint's Shapley value for any policy paying $g(j)$ for a route that meets $j$ checkpoints. Over the rationals its value for checkpoint $i$ is
+\[
+   \phi_i=\sum_{j=0}^{k-1}[z^j]T_i\,\frac{g(j+1)-g(0)}{j+1}.
+\]
+Indeed, along a route with $j+1$ eligible checkpoints, each checkpoint is equally likely to occupy any position in a random ordering. Its mean marginal reward is a telescoping sum divided by $j+1$. Vertices outside the route contribute zero. Summing over routes proves the formula. Changing the policy after the query costs only $O(k^2)$ arithmetic operations for all attributions.
+
+\newpage
+\section{Compressing the path family to its marks}
+Sort the marked vertices $v_1,\ldots,v_k$ topologically. Gather an upper triangular matrix $K$ and two columns $a,b$:
+\[
+ K_{ij}=\begin{cases}\ip(v_i,v_j)&i<j,\\0&i\ge j,\end{cases}\qquad
+ a_i=\ip(s,v_i),\quad b_i=\ip(v_i,t),\quad c=\ip(s,t).
+\]
+The gathered data, which we call the \emph{terminal path sums}, cost $O(k^2+k\log(k+1)+1)$ lookups and comparisons. An entry of $K$ includes segments that cross other marks. Subsequence expansion is what permits their use.
+
+\begin{lemma}[Two triangular solves]\label{lem:solve}
+In $\F[z]/(z^h)$ put $x=z-1$. The unique solutions
+\[
+ R=b+xKR,\qquad L=a+xK^{\mathsf T}L
+\]
+give the entire response:
+\begin{align}
+ F&=c+x a^{\mathsf T}R, & T_i&=L_iR_i,\label{eq:response}\\
+ U_i&=F-xT_i,          & D_i&=F-zT_i.\nonumber
+\end{align}
+\end{lemma}
+\begin{proof}
+Give each visit the factor $1+x$. Expanding along a path selects an ordered subsequence of marked vertices. A fixed subsequence $i_1<\cdots<i_j$ contributes
+\[
+ x^j a_{i_1}K_{i_1i_2}\cdots K_{i_{j-1}i_j}b_{i_j}.
+\]
+Indeed, splitting at the selected vertices is a bijection to tuples of independent path segments. Concatenation is a path because the topological order prevents any internal overlap. Extra marks along a segment are permitted. The empty subsequence contributes $c$. Summing by first selected vertex gives the formula for $F$. Nilpotence of $K$ makes both solves finite even at $z=0$.
+
+For paths required to traverse $v_i$, split at $v_i$. Earlier selected marks yield the prefix mass $L_i$, later selected marks yield the suffix mass $R_i$. Their product counts every such path, weighting each of its other visits by $z$. In $F$ the contribution of these paths is $zT_i$. Ignoring mark $i$ replaces it by $T_i$, whereas discarding those paths removes it altogether. All identities hold for full polynomials and therefore in the quotient.
+\end{proof}
+
+Working in the variable $z$ matters. Truncating the expansion in $x$ would give only a few binomial moments at $z=1$. High-degree powers of $(z-1)$ can contribute to the zero-visit bin. Truncation modulo $z^h$ preserves exactly the requested low bins, even when some routes encounter all $k$ marks. In the special case $h=1$ the solve uses $x=-1$ and returns exact avoidance counts and sensitivities.
+
+\newpage
+\section{The rectangular query algorithm}
+Let $w(\rho)=\omega_{\F}(1,1,\rho)$, the arithmetic exponent of multiplying $d\times d$ by $d\times\lceil d^\rho\rceil$. By cyclic symmetry of the matrix multiplication tensor this is also $\omega_{\F}(1,\rho,1)$. An exponent $w+o(1)$ denotes an available $O_\varepsilon(d^{w+\varepsilon})$ bound for every fixed $\varepsilon>0$. This convention leaves the constants and crossover sizes unspecified.
+
+\begin{theorem}\label{thm:upper}
+For $0\le\rho\le1$ fixed and $h=O(k^\rho)$, the index returns $F$ and all $U_i,D_i,T_i$ in $k^{w(\rho)+o(1)}$ arithmetic operations. For $k=0$ one lookup suffices.
+\end{theorem}
+\begin{proof}
+Represent each polynomial by a row of $h$ coefficients. To solve $R=b+xKR$ initialize the right-hand sides to $b$ and recurse on an interval of rows. Solve its later half first. Multiply the numeric off-diagonal block $K_{12}$ by the coefficient rows of the solved half. Add the result times $x$ to the right-hand sides of the earlier half and solve that half. Multiplication by $x$ is a shift minus the unchanged row. At singleton intervals the accumulated right-hand side is the answer. The invariant is that all contributions from later intervals outside the current interval have already been added. Reverse the order and transpose to solve for $L$.
+
+Pad to a power of two. At a level with subblocks of side $u$ there are $O(k/u)$ products. Split coefficient columns into $O(1+h/u^\rho)$ panels of width at most $\lceil u^\rho\rceil$. With exponent slack $\varepsilon$, that level costs
+\[
+ O_\varepsilon\!\left(k u^{w(\rho)-1+\varepsilon}
+            +k h u^{w(\rho)-1-\rho+\varepsilon}\right).
+\]
+Since $w(\rho)\ge2$ and $\rho\le1$, each term is bounded by $O_\varepsilon(k^{w(\rho)+\varepsilon})$. Shifts and additions take $O(kh)$ per level. The $O(\log k)$ levels and the quasi-linear polynomial multiplications \cite{ck} for the $k$ products $L_iR_i$ fit the claimed exponent.
+\end{proof}
+
+\term{Numerical specialization.} Entry A04 as imported by the ProveIt rectangular-exponents package \cite{catalog} gives
+\[
+ w(\rho)=
+ \begin{cases}
+ 2 & 0\le\rho\le\tfrac12,\\
+ 1+\rho+1/(4\rho) & \tfrac12\le\rho\le1.
+ \end{cases}
+\]
+The sharp values in the first table use this premise. The separate web catalog gives $\omega_{\mathbb C}\le9/4$ in family 107.1 and rectangular upper bounds in 107.2 \cite{web}. With published rectangular bounds alone, $\rho=0.32$ already permits exponent two \cite{vxxz}. Strassen multiplication gives an elementary implementable bound $\soft(k^2 h^{\log_2 7-2})$ by square tiling. When $u<h$, tile in $u$ columns at a time. When $u\ge h$, tile into squares of side $\Theta(h)$. Summing over a level and then levels yields the bound. Karatsuba convolution costs $O(kh^{\log_2 3})$ and fits it for $h\le k+1$.
+
+\newpage
+\section{The reverse reduction}
+\begin{theorem}[Complexity of the terminal path sums]\label{thm:lower}
+Given $K,a,b,c$, computing $F$ and all $U_i$ for the first $h=\Theta(k^\rho)$ bins has arithmetic exponent $w(\rho)$, for every fixed $0\le\rho\le1$. This holds with the promise that all entries are path sums of a DAG over the field. Binary matrix products reduce to exact counts on simple unweighted DAGs with $O(d^2)$ overhead.
+\end{theorem}
+\begin{proof}
+Let $A$ be $d\times d$, $B$ be $d\times q$, $1\le q\le d$, and $C=AB$. Build a source $s$, $d$ marked row vertices $r_i$, and $d$ middle pairs $(p_j,p'_j)$ with only $p_j$ marked. A chain of exits $e_1\to\cdots\to e_q=t$ has its first $q-1$ vertices marked. Its arc weights are one, as are all $s\to r_i$ weights. Both arcs from $r_i$ to the $j$th pair have weight $A_{ij}$. From $p_j$ and $p'_j$ to $e_\ell$ use respective weights $B_{j\ell}$ and $1-B_{j\ell}$. Binary inputs make every arc zero or one. Removing zero arcs gives a simple unweighted graph.
+
+Put $a_i^*=\sum_j A_{ij}$ and $a^*=\sum_i a_i^*$. The two middle alternatives together send $a_i^*$ to \emph{each} exit before the chain is followed. Thus all terminal data are available without computing $C$:
+\begin{center}\small
+\begin{tabular}{@{}ll@{\qquad}ll@{}}
+\toprule
+Pair & Transfer mass & Pair & Transfer mass\\
+\midrule
+$s,r_i$ & $1$ & $r_i,p_j$ & $A_{ij}$\\
+$s,p_j$ & $\sum_i A_{ij}$ & $r_i,e_b$ & $b a_i^*$\\
+$s,e_b$ & $b a^*$ & $p_j,e_b$ & $\sum_{\ell\le b} B_{j\ell}$\\
+$e_a,e_b$ ($a<b$) & $1$ & $s,t$ & $q a^*$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The exit formulas include $b=q$, so they give all suffix boundaries. All unlisted strict forward transfers among these terminals are zero. Row sums, column sums, and row prefix sums assemble the instance in $O(d^2)$ operations. It has $k=2d+q-1$ marks.
+
+Ignoring the row checkpoint on paths through $r_i$ gives
+\[
+ T_i=\sum_{\ell=1}^q z^{q-\ell}
+          \bigl(a_i^*+(z-1)C_{i\ell}\bigr).
+\]
+The two choices of middle vertex have combined mass $a_i^*$, and exactly the $C_{i\ell}$ part gains a factor $z$. From $F$ and $U_i$, divide $F-U_i$ by $z-1$ to recover $T_i$. Subtract $a_i^*\sum_{v=0}^{q-1}z^v$, then divide by $z-1$ again. Both divisions are valid modulo $z^q$, since the constant coefficient is $-1$. A prefix-sum recurrence does each in $O(q)$ operations. The output is row $i$ of $AB$ in reverse order. Padding or ignoring extra bins absorbs constant factors in $h=\Theta(k^\rho)$.
+
+This gives the reverse exponent inequality whenever $w(\rho)>2$. For the exponent-two floor, take a simple graph with $k$ routes $s\to v_i\to t$. Then $K=0$, $a=b=\mathbf1$, $c=k$, and $F(0)=0$. For any $i<j$, replace the two routes via $i,j$ by $s\to v_i\to v_j\to t$ and the direct arc $s\to t$. All terminal inputs agree except $K_{ij}$, which becomes one. Now $F(0)=1$. Thus all $\binom{k}{2}$ entries must influence this single output, giving a quadratic bound for bounded-fan-in arithmetic circuits and deterministic explicit-input probes. Theorem~\ref{thm:upper} completes the equality.
+\end{proof}
+
+\newpage
+\section{Branching scenarios with sparse edge edits}
+An analyst may want to run a checkpoint query on several versions of the same network. Retain the base index and a null edit list. A call $\mathrm{add}(u,v,\delta)$ returns a child version with a new immutable record pointing to its parent list. It adds $\delta$ to the total weight of the forward arc $u\to v$; the original weight may be zero. Each branch or update uses $O(1)$ worst-case time and new cells. Across $E$ edits the total retained size is $O(n^2+E)$, apart from externally retained handles. The model requires the original topological order to remain valid.
+
+\begin{corollary}[Queries on edited versions]\label{cor:patch}
+Let a version have $e$ edit records since the base and let $N=k+e$. For $N\ge1$ and $h=O(N^\rho)$ the exact query on that version takes $N^{w(\rho)+o(1)}$ operations. Repeated edits on the same edge, cancellation, and insertion of a new forward edge are allowed.
+\end{corollary}
+\begin{proof}
+Use one event $(u_i,v_i,\lambda_i)$ per edit and per mark. An edit is $(u,v,\delta)$, and a mark at $v$ is $(v,v,z-1)$. Order by start in the topological order, with the mark at a given start preceding all its outgoing edits. Set
+\[
+ a_i=\ip(s,u_i),\quad b_i=\ip(v_i,t),\quad
+ K_{ij}=\begin{cases}\ip(v_i,u_j)&i<j,\\0&i\ge j.\end{cases}
+\]
+Here $\ip$ always refers to the base. In particular, an empty intervening segment has weight one. Expanding a patched edge weight as its base value plus one term for each edit offers mutually exclusive alternatives for that traversal. Expanding a mark factor supplies the choice $1+(z-1)$. Each term now consists of base segments separated by a strictly ordered sequence of selected events. Conversely every nonzero such concatenation is a valid term. Two edits with the same source cannot both be used because the first ends strictly later.
+
+With $\Lambda=\operatorname{diag}(\lambda_i)$, compute
+\[
+ R=b+K\Lambda R,\qquad L=a+K^{\mathsf T}\Lambda L,\qquad
+ F=\ip(s,t)+a^{\mathsf T}\Lambda R.
+\]
+For each mark the formulas for $T_i,U_i,D_i$ in Lemma~\ref{lem:solve} apply. Before a cross-block matrix multiplication, tag the solved rows by their own $\lambda_i$. Each tag costs $O(h)$ and the remaining product is numeric times a coefficient panel. Traversing and sorting the event list costs $O(N\log(2+N))$. The proof of Theorem~\ref{thm:upper} applies.
+\end{proof}
+If an implementation first combines equal-edge edits and drops zero sums, it can charge $O(e\log(2+e))$ to gathering and replace $e$ in the solve by the number of distinct nonzero edge deltas. Deep versions with many distinct edits may justify rebuilding a fresh base. The $O(1)$ update buys deferred query work explicitly. Durable7's persistent collections \cite{durable} supplied the branching use case; the index needs only immutable list nodes for its basic update.
+
+\newpage
+\section{Routing, other path oracles, and competing bounds}
+\term{Shortest routes with arbitrary query endpoints.} Let an arbitrary directed graph have positive arc lengths and separate arc masses. Store all distances $d(u,v)$ and the summed masses $\sigma(u,v)$ of shortest paths. Dijkstra from each vertex, propagating masses along tight edges in increasing distance, builds the tables in $O(n(m+n)\log(2+n))$ time with a vertex-indexed binary heap. The space is $O(n^2)$ after preprocessing. Report zero arrays for an unreachable pair. For reachable $s,t$, a mark is active when $d(s,i)+d(i,t)=d(s,t)$ with finite distances. Sort active marks by $d(s,i)$ and set
+\[
+ K_{ij}=\sigma(i,j)\quad\text{if } d(s,i)<d(s,j)
+       \text{ and }d(s,i)+d(i,j)=d(s,j),
+\]
+and zero otherwise. Use $a_i=\sigma(s,i)$ and $b_i=\sigma(i,t)$ for active marks, $c=\sigma(s,t)$, and zero rows, columns and boundaries for inactive marks. Every concatenation of tight segments along a selected chain has total length $d(s,t)$. Positive lengths force strict progress along every nonempty segment. Conversely a shortest path decomposes at any selected marks into such segments. Thus the same query bound holds, including all individual sensitivities. $D_i$ measures surviving mass among the original shortest routes. Recomputing distances on a damaged network is a different operation. The persistent extension on page~\pageref{cor:patch} applies directly to arc masses in a fixed acyclic route graph.
+
+\term{Space alternatives.} The query needs $O(k^2)$ pair path sums. Any exact backend with per-pair lookup time $Q(n)$ gives an additive $O(k^2Q(n))$ query term. For example, the unweighted planar DAG oracle of Bezáková and Searns \cite{planar} uses $O(n^{3/2})$ build time and space and $O(\sqrt n)$ lookup time. If endpoints and possible marks are restricted to a pool of $p$ terminals, $p$ graph scans suffice to store just $p^2$ transfers in $O(p(n+m))$ build time.
+
+\term{When preprocessing pays.} A forward and backward scan on the original DAG propagates $h$ coefficients per arc and forms $k$ through-products. It costs $O((n+m)h+k\mm(h))$ per query, where $\mm(h)$ is polynomial multiplication cost. It is attractive on small sparse graphs or for a single query. On the indexed kernel, ordinary coefficient propagation costs $O(k^2h+k\mm(h))$. For full histograms there is also a competitive algebraic baseline: compute $[b,Kb,\ldots,K^{k-1}b]$ and the analogous left matrix, use these as coefficients in $x=z-1$, shift each polynomial and convolve. Doubling and fast polynomial shifts give exponent $\omega$; general Krylov iteration is studied in \cite{krylov}. Divide-and-conquer Taylor shift by the identity $p(x)=p_0(x)+x^j p_1(x)$ works in any characteristic. The rectangular algorithm saves a polynomial factor over both dense baselines, for example at $h=\Theta(\sqrt k)$ under the catalog law. A highly sparse kernel can favor ordinary propagation.
+
+\term{An executable comparison.} On a 256-layer, four-lane DAG (1,024 vertices, 2,040 arcs), we issued 80 seeded queries of 12 marks and four bins with common endpoints. Each lane continues to itself and its cyclic successor in the next layer. On one run the Python index took 0.131 s to build. The schoolbook indexed query averaged 0.311 ms, versus 1.611 ms for a two-pass graph scan producing the same four profiles. These per-query figures use the median of three batch times. At these rates the build pays back after about 101 queries. This example measures the benefit of reusing stored path sums. It gives no timing estimate for the asymptotic rectangular algorithms.
+
+\term{Scope of optimality.} The reduction charges for evaluating supplied terminal sums. It also applies to a graph-input algorithm's combined build-and-one-query cost because the gadget edges can be written directly in quadratic time. An index with richer preprocessing may have cached an answer for a particular set of marks. The reduction gives no general online query lower bound for that model. Binary instances give counting products in a word model with small outputs; the exact exponent equivalence is in field arithmetic.
+
+\newpage
+\section{Relation to earlier work and reproducibility}
+Occupancy of sets has a substantial history. Roth and Caswell give distributions of time spent in sets in absorbing Markov chains \cite{occ}. Borodin represents loop-free Markov chains as determinantal point processes \cite{borodin}. The ProveIt group-betweenness design \cite{group} sums shortest-route mass under checkpoint multipliers and obtains all individual resets for a scalar score, including traffic across many demanded endpoint pairs. The collection also contains \rep{docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/four_cycle_research/paper.tex}{marked-edge distributions on four-cycles}, where the number of visits is at most four. The group index's expansion over selected subsequences is the starting point of Lemma~\ref{lem:solve}. Here the endpoints are a query parameter, the outputs are histogram coefficients, and the number of coefficients sets the shape of the matrix multiplication. Our proposed contribution is the matching reduction in both directions for this query, together with the shared index for sparse branching edits. The literature comparisons establish the stated improvements over specific algorithms; priority for all formulations of this problem remains open.
+
+\term{Reproducing the checks.} The archive includes exact Python code for the static DAG, the shortest-route variant, persistent edits, and matrix-product recovery. The checks compare individual bins with enumerated paths, including endpoint marks, the empty path, unreachable pairs, signed cancellations and low cutoffs. The hardness check constructs terminal sums by the displayed row and prefix formulas, compares them with actual DAG transfers, and decodes products without supplying the product to the query. The README gives commands and the validation transcript records the counts. The experiments establish correctness on these instances. The exponent results follow from the proofs.
+
+\term{Further research questions.} Can a subquadratic-space index for bounded-treewidth or planar graphs preserve a near-quadratic-in-$k$ low-bin query without paying for $k^2$ separate lookups? For many queries at the same $s,t$, can common marked subsets be cached under a provable space--time tradeoff? For persistent edge edits, can an index with subquadratic space per checkpoint bound query cost by the number of changed edges near the queried paths?
+
+\small
+\begin{thebibliography}{10}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{catalog} ProveIt. \rep{docs/theorems/packages/theoretical-computer-science/fast-matrix-algorithms/exact_rectangular_matrix_exponents/exact_rectangular_matrix_exponents.tex}{Exact Closed-Form Exponents for Dynamic Matrix Inversion, Sparse and Dominance Products, and Shortest Paths}. Imported A04 and the unified balanced rectangular law. Catalog premise.
+\bibitem{web} OpenAI. \rep{docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/README.md}{Matrix multiplication, web catalog family 107}. See manuscripts 107.1 and 107.2.
+\bibitem{group} ProveIt. \rep{docs/design/distance-indexes/geodesic_group_index/geodesic_group_index.tex}{Subcubic queries for exact group betweenness}. Design collection, 2026.
+\bibitem{durable} V. Reshetnikov. \href{https://github.com/VladimirReshetnikov/Durable7}{Durable7: persistent data structures and authenticated collections}.
+\bibitem{vxxz} V. Vassilevska Williams, Y. Xu, Z. Xu and R. Zhou. \href{https://doi.org/10.1137/1.9781611977912.134}{New bounds for matrix multiplication: from alpha to omega}. SODA, 2024.
+\bibitem{ck} D. G. Cantor and E. Kaltofen. \href{https://doi.org/10.1007/BF01178683}{On fast multiplication of polynomials over arbitrary algebras}. Acta Informatica 28, 1991.
+\bibitem{krylov} V. Neiger, C. Pernet and G. Villard. \href{https://arxiv.org/abs/2402.07345}{Computing Krylov iterates in the time of matrix multiplication}. ISSAC, 2024.
+\bibitem{planar} I. Bezáková and A. Searns. \href{https://doi.org/10.4230/LIPIcs.ISAAC.2018.56}{On counting oracles for path problems}. ISAAC, 2018.
+\bibitem{occ} G. Roth and H. Caswell. \href{https://doi.org/10.1016/j.tpb.2017.12.007}{Occupancy time in sets of states for demographic models}. Theoretical Population Biology 120, 2018.
+\bibitem{borodin} A. Borodin. \href{https://doi.org/10.1214/07-AIHP115}{Loop-free Markov chains as determinantal point processes}. Annales de l'IHP, Probabilités et Statistiques 44, 2008.
+\end{thebibliography}
+\end{document}

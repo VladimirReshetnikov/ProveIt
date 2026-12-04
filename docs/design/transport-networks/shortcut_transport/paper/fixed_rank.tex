@@ -1,0 +1,68 @@
+\section{Arbitrary overlaps at fixed cycle rank}
+\label{sec:fixed-rank}
+
+\begin{theorem}
+For fixed $h$, the same index returns the exact minimum cost and a vector of optimal
+flows for $h$ symmetric, uncapacitated links and $k$ changed balance sites in
+$O_h((k+1)L^{h+1})$ arithmetic operations and comparisons, where
+$L=\lceil\log_2(n+2)\rceil$. The operation count is independent of the numerical magnitudes.
+\end{theorem}
+
+\begin{proof}\fontsize{10.55}{12.95}\selectfont
+The virtual tree gives $O(k+h+1)$ chains $P$. On each chain the upward
+flow is $F_e+d_P+a_P\cdot x$, where $a_P\in\{-1,0,1\}^h$.
+Group chains with the same nonzero row $a$. Their combined cost as a function
+of $t=a\cdot x$ is $f_a(t)=\sum_{P:a_P=a}g_P(d_P+t)$.
+Include each link price $p_i|x_i|$ in its coordinate group, creating that group
+if necessary. Zero rows contribute a constant. This gives at most $3^h+h$
+univariate convex piecewise-linear functions. The row $a_P$ has component $+1$ if only the link's head is below $P$, $-1$ if only its tail is below, and zero otherwise. The constant $d_P$ is the net edit below $P$. Across all groups, values and both
+one-sided slopes at specified arguments take $O_h((k+1)L)$ time by histogram
+prefix queries. The breakpoints for chain $P$ belong to the sorted list
+$-d_P- F_e$ obtained by taking the \emph{global} baseline flow keys in reverse
+order and translating them. It suffices to use this superset, even when few of
+its sites lie on $P$. Each link adds a singleton list containing zero.
+
+Consider a $j$-dimensional affine restriction, written in coordinates
+$y\in\mathbb R^j$. Each group argument has the form $b_i\cdot y+c_i$.
+Constant arguments can be dropped. Every restricted objective attains its
+minimum. Indeed it is nonnegative and its epigraph is a nonempty polyhedron,
+whose projection onto the value axis is again a polyhedron. This argument
+establishes existence without constructing the full epigraph.
+
+For a group $i$ and candidate site $t$, solve the problem recursively on the
+hyperplane $b_i\cdot y+c_i=t$. At the returned minimizer $u$, the subdifferential
+is the set
+\[
+ Z=\left\{\sum_\ell q_\ell b_\ell:
+ f'_{\ell,-}(b_\ell\cdot u+c_\ell)\le q_\ell
+ \le f'_{\ell,+}(b_\ell\cdot u+c_\ell)\right\}.
+\]
+Constrained optimality gives $\lambda b_i\in Z$ for some $\lambda$.
+If $0\in Z$, return $u$. Otherwise, find any such $\lambda$. For every
+unrestricted minimizer $v$ in the current coordinates, the subgradient
+inequality yields $\lambda b_i\cdot(v-u)\le f(v)-f(u)<0$, where $f$ is the
+restricted objective. Its sign thus places \emph{all} minimizers strictly on one
+side. The membership and witness computations are linear feasibility problems
+with $O_h(1)$ variables and inequalities. Exact elimination and back-substitution,
+for example by Fourier--Motzkin elimination, require $O_h(1)$ operations.
+
+Search each group's lists together. In every nonempty rank window take a
+middle key, then pivot at a weighted median of these keys with window lengths
+as weights. Unless the hyperplane test returns a minimizer, discard every
+key on the excluded side, including ties at the pivot. At least one quarter
+of the remaining entries disappear since at least half the window weight
+has its middle key on the discarded side or at the pivot. Binary searches
+update all windows in $O_h((k+1)L)$ time per round, including pivot selection.
+Each list has $O(n)$ entries and $k\le n$ after combining repeated sites,
+so each group takes $O_h(L)$ rounds.
+
+Retain the greatest discarded lower bound and the least discarded upper bound,
+allowing infinite endpoints. Upon exhaustion these slabs contain a minimizer.
+Each group function is affine throughout its closed slab by continuity.
+All minimizers lie strictly within every finite bound by the side tests. Their intersection therefore contains an interior minimum of the affine form, which must be constant throughout the intersection. A feasible point suffices. The same elimination method finds one from $O_h(1)$ constraints, including for unbounded slabs.
+
+A zero-dimensional call simply returns its point. In higher dimension a call
+uses $O_h(L)$ recursive tests, each with $O_h((k+1)L)$ additional operations.
+Induction gives $O_h((k+1)L^{j+1})$. Substitution into the original coordinates
+returns the link flows. The histogram sums give their exact cost.
+\end{proof}

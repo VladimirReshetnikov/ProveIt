@@ -1,0 +1,92 @@
+\section{PatchFold: the direct path specialization}\label{sec:path}
+
+On a path, a specialized representation avoids the structural logarithm introduced by the general memory compiler. It also provides useful bulk operations. The construction is an ordered sparse patch map augmented by a baseline product oracle.
+
+\subsection{Baseline oracle and decorated summaries}
+
+Let $(\mathcal M,\circ,e)$ be an arbitrary monoid and let $b_0,\ldots,b_{n-1}$ be an immutable baseline. No commutativity or invertibility is assumed. A version assigns values $a_i$, storing only positions at which $a_i\ne b_i$. The baseline oracle returns
+\[
+ \prodint{\ell}{r}=b_\ell\circ b_{\ell+1}\circ\cdots\circ b_{r-1},
+ \qquad\prodint{\ell}{\ell}=e.
+\]
+Let $Q_B$ be its worst-case cost and $Q_\circ$ the cost of one multiplication, including the cost of its output representation. Let $Q_= $ be the cost of testing a supplied value for equality with its baseline value.
+
+Each nonempty ordered patch fragment has a summary $(f,\ell,P)$, where $f$ and $\ell$ are its first and last patched positions, and $P$ is the product on the \emph{entire} span $[f,\ell]$: use patched values at positions stored by the fragment and baseline values in its gaps. A single patch $(i,a)$ has summary $(i,i,a)$. If fragments $X$ and $Y$ have separated, increasing key ranges, combine them by
+\begin{equation}
+ (f_X,\ell_X,P_X)\star(f_Y,\ell_Y,P_Y)
+   =\left(f_X,\ell_Y,
+        P_X\circ\prodint{\ell_X+1}{f_Y}\circ P_Y\right).
+ \label{eq:gap-monoid}
+\end{equation}
+The empty fragment is the identity for this ordered combination. A persistent AVL node stores its own key/value, children, height, size, and the summary of left subtree, own patch, then right subtree. Hence there are $\Theta(k)$ tree nodes for a version with $k$ deviations.
+
+\begin{lemma}[Associative baseline filling]\label{lem:gap}
+For any ordered sequence of separated patch fragments, every parenthesization of Equation~\eqref{eq:gap-monoid} produces the same summary: the ordered product of their patches and all intervening baseline positions.
+\end{lemma}
+
+\begin{proof}
+For three fragments the two parenthesizations both expand to
+\[
+ P_X\circ\prodint{\ell_X+1}{f_Y}\circ P_Y
+       \circ\prodint{\ell_Y+1}{f_Z}\circ P_Z.
+\]
+Only associativity of $\circ$ is used; no factor is reordered. Induction gives the statement for any number of fragments. Empty fragments do not introduce an interval or an additional factor.
+\end{proof}
+
+If the root summary is $(f,\ell,P)$, the full version fold is
+\begin{equation}
+ \prodint{0}{f}\circ P\circ\prodint{\ell+1}{n}.
+ \label{eq:full-fold}
+\end{equation}
+Cache this value in the handle. If no patch exists, cache $\prodint{0}{n}$. AVL rotations are valid because they change parenthesization without changing patch order, and Lemma~\ref{lem:gap} preserves the summary.
+
+\subsection{Point and range operations}
+
+\code{set(v,i,a)} compares $a$ to $b_i$. If equal, erase key $i$ if present; otherwise insert or replace its patch. Ordinary immutable AVL updates rebuild $O(\log(k+2))$ nodes. Each rebuilt node uses a constant number of baseline queries and monoid multiplications. Recaching Equation~\eqref{eq:full-fold} adds constant work.
+
+For \code{rangeFold(v,l,r)}, gather the summaries of the patches in $[l,r)$ in increasing order. A full subtree contained in the range contributes its cached summary. Only the two boundary search paths are traversed partially. The range therefore has $O(\log(k+2))$ canonical pieces. Combine them by $\star$ and fill the two outer gaps from $l$ and to $r$. If no patch lies in the interval, return its baseline product. This query allocates no persistent AVL nodes; temporary summaries or returned monoid values may still require storage.
+
+\subsection{Bulk restoration and interval transplantation}
+
+Use standard height-aware AVL split/join \cite{join}. A split at key $t$ returns patches with keys $<t$ and $\ge t$. It follows one search path and reconstructs with joins whose height-difference costs telescope, giving $O(\log(k+2))$ total rebuilt nodes. A naive implementation that performs an independent full-cost merge at every level would not establish this bound.
+
+For \code{restoreInterval(v,l,r)}, split twice, discard the middle patch tree, and concatenate the two remaining trees. All restored positions automatically read their baseline values. The cost depends on the sparse tree height, not the number of discarded patches or the coordinate length of the interval.
+
+For \code{copyInterval(destination,source,l,r)}, both versions must share the \emph{same baseline object and coordinate system}. Split the destination into $D_<,D_{[l,r)},D_\ge$ and extract the corresponding source middle $S_{[l,r)}$. Join
+\[
+              D_<\ ;\ S_{[l,r)}\ ;\ D_\ge.
+\]
+The output now agrees with the source at every coordinate of $[l,r)$, including coordinates where the source has \emph{no patch}. Thus a baseline-valued source position erases an old destination deviation. Internal source subtrees can be shared because their summaries use the same fixed baseline. The output handle may have two version ancestors; this is a restricted form of confluent persistence. It is not an arbitrary offset copy or a rebase onto a different baseline.
+
+\begin{theorem}[Persistent sparse monoid overlays]\label{thm:path}
+Given the baseline product oracle, \PG\ supports arbitrary retained versions. At unit element cost, fork and cached full fold take $O(1)$ time. A point assignment/restoration, interval fold, or interval restoration on input support $k$ takes
+\[
+ O\bigl((Q_B+Q_\circ+1)\log(k+2)+Q_=\bigr)
+\]
+time, with $Q_=$ needed only for assignment. Edits create $O(\log(k+2))$ new AVL nodes and that many cached summary values. A same-position interval copy takes
+\[
+ O\!\left((Q_B+Q_\circ+1)
+       \bigl(\log(k_{\rm dest}+2)+\log(k_{\rm source}+2)\bigr)\right)
+\]
+time and the corresponding logarithmic new nodes. The bound uses the \emph{input} supports, even if the resulting support is zero. All bounds are deterministic worst-case, excluding separate reclamation of unreachable old versions.
+\end{theorem}
+
+\begin{proof}
+Maintain the invariant that the patch keys are exactly the deviations from the baseline and each node stores the summary in Lemma~\ref{lem:gap}. Point insert/erase and AVL rotations preserve it. The range-cover argument yields the query bound. Split partitions this exact patch set; join combines ordered disjoint sets and recomputes correct summaries. Interval restore discards exactly the middle deviations. Interval copy replaces them by exactly the source deviations in the same coordinates. Baseline equality need not be tested again during a copy, because each source patch is already canonical and outside and inside intervals are disjoint.
+
+Standard height-aware AVL operations change only logarithmically many nodes. Every new summary makes a constant number of baseline queries and monoid multiplications, proving the time and allocation bounds. Copy uses a constant number of splits and joins on the two inputs, so both input heights appear. All nodes and values are immutable, hence sharing internal source fragments does not change either input version. Cached full fold and fork return stored values or handles. This proves every operation, including those producing a version DAG rather than a version tree.
+\end{proof}
+
+\subsection{Obtaining the baseline oracle}
+
+For completeness, the artifact uses a disjoint sparse table. At each dyadic block, store the ordered suffix products of its left half and prefix products of its right half. There are $O(n\log(n+1))$ monoid values and multiplications. For $\ell<r-1$, the most significant differing bit of $\ell$ and $r-1$ identifies the unique relevant split. One stored suffix followed by one stored prefix answers the query; empty and singleton ranges are immediate. This uses one multiplication and constant navigation. The word-RAM formulation includes constant-time most-significant-bit navigation; standard word lookup techniques can supply it. The concrete code uses Python's exact integer \code{bit\_length} on coordinate words.
+
+Consequently a unit-cost monoid has $O(n\log(n+1))$ shared preprocessing and $O(\log(k+2))$ online operations. This space/time price must be included when comparing with an ordinary $O(n)$-build segment tree. A different baseline oracle can be substituted. For example, a group with suitable prefix products and inverses has a linear-size baseline index, while static semigroup tradeoffs give other choices \cite{alon}.
+
+For $d\times d$ matrices over a field, the implemented oracle and node summary need $O(\cost(d))$ multiplication time and $O(d^2)$ cells. Therefore point edits, interval folds, resets and copies cost $O(\cost(d)\log(k+2))$, taking $k$ to be the maximum of the two input supports for a copy. An ordinary edit uses $O(d^2\log(k+2))$ new cells. The shared disjoint sparse table occupies $O(nd^2\log(n+1))$ cells and takes $O(n\cost(d)\log(n+1))$ construction time. Singular and zero matrices are allowed. This concrete instantiation uses no inverse and is independent of the general tree's rank-reduction index.
+
+\subsection{A broadly useful path interface}
+
+The monoid can be a matrix product, function composition, a finite-state transition summary, a fixed-size affine transformation, or a scalar aggregation. The sparse overlay keeps both the base and every retained experiment available. Same-position interval transplantation is useful when moving one experiment's observations or configuration choices into another, and its cost is independent of how many stored deviations fall in the interval.
+
+For a hidden Markov chain, encode transition and emission factors as ordered matrices. An edited factor changes one or a constant number of array entries. Prefix, between-site and suffix products give a singleton or pair marginal through a constant number of \PG\ range queries and ordinary matrix/vector operations. Thus at fixed state count these marginals take $O(\log(k+2))$ time, as in the path column of the introduction. Exact probability normalization is still conditional on a nonzero partition.

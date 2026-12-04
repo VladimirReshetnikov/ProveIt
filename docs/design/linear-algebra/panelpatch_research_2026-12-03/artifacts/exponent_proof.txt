@@ -1,0 +1,83 @@
+Exact exponent verification
+===========================
+
+All fractions in exponent_checks.json are exact. The script checks 1,001
+square-panel parameter values and 1,681 rectangular-panel parameter pairs,
+in addition to the identities and inequalities used at the breakpoints.
+
+Model and input
+---------------
+The numerical claims use the accepted rectangular matrix multiplication law
+rho(x,y,z) = x+y + max(0,(x+y)z-xy)^2/(4xyz)
+for sorted positive x>=y>=z, extended by x+y when z=0. They are arithmetic
+exponents, with arbitrary positive exponent slack. For rank certificates,
+the ambient matrix dimension may be replaced by rank cap R up to suppressed
+polylogarithmic factors, exactly as in the inherited RankLens projection.
+
+General panel cost
+------------------
+Let mu=25/31 and nu=161/320. For n^r rows and n^c columns the exponent is
+
+ max{rho(r,mu,c), rho(r,mu,nu), rho(nu,mu,c), (9/4)nu}.
+
+The first three terms form the requested base panel and its left and right
+Woodbury side panels. The fourth term materializes and inverts the stored
+small LDU factorization. It does not read the small matrix from n-dimensional
+base entries. All local matrix products are dominated by these terms because
+nu<=mu. The asymmetric expression rho(r,mu,max(c,nu)) alone is not enough:
+it omits the potentially more expensive right side panel.
+
+Square panel profile
+--------------------
+Put q=mu+nu and kappa0=mu*nu/q=4025/12991. The small inverse term is below q.
+By monotonicity of matrix multiplication dimensions, for square panels
+
+ g(kappa)=rho(kappa,mu,max(kappa,nu)).
+
+For 0<=kappa<=nu the sorted dimensions are mu,nu,kappa. Thus g=q until
+kappa0, followed by q+(q*kappa-mu*nu)^2/(4*mu*nu*kappa). For nu<=kappa<=1,
+the expression simplifies to mu+kappa+kappa^2/(4mu). This simplification
+also holds for kappa>=mu because 1<2mu. The two expressions agree at nu.
+
+Certificate profile
+-------------------
+Computing the rank of the O(s)-dimensional certificate contributes s^(9/4),
+so f(kappa)=max(g(kappa),9*kappa/4). On kappa<=nu, 9*kappa/4<=9*nu/4<q.
+For nu<=kappa<=1,
+
+ g(kappa)-9*kappa/4
+   = (kappa-mu)*(kappa-4mu)/(4mu).
+
+It is nonnegative exactly until kappa=mu in this interval. Thus f=g through
+mu and f=9*kappa/4 afterward. Omitting this rank-work term would be wrong.
+
+Strict improvement over the specified scalar baseline
+------------------------------------------------------
+The baseline exponent is h(kappa)=min(q+2*kappa,9/4). For every 0<kappa<1:
+
+1. g(kappa)<=g(1)=6561/3100<9/4 by monotonicity of the rectangular law;
+   also 9*kappa/4<9/4. Therefore f(kappa)<9/4.
+
+2. 9*kappa/4<q+2*kappa, since kappa/4<=1/4<q.
+
+3. If 0<kappa<=kappa0, g=q<q+2*kappa.
+   If kappa0<=kappa<=nu, then
+     0<=q-mu*nu/kappa<=nu,
+   so g-q <= kappa*nu/(4mu) < 2*kappa.
+   If nu<=kappa<=1, then
+     q+2*kappa-g = nu+kappa-kappa^2/(4mu)>0,
+   since kappa<=1<4mu.
+
+Together these prove f(kappa)<h(kappa) on the entire open interval, without
+relying on a sampled numerical curve. At kappa=0 and kappa=1 the relevant
+baseline comparisons tie. This is a comparison to the cited scalar-probe
+architecture, not a lower bound against unrestricted data structures.
+
+Reading the plots
+-----------------
+The grey dashed line is the uncapped scalar loop q+2*kappa. The dotted
+horizontal line is dense recomputation 9/4. Their minimum is the operational
+baseline. The new certificate curve f includes its local rank computation.
+The panel-only curve g does not. The second panel shows the difference
+h-f in the exponent; a difference delta means a factor n^delta in the
+asymptotic arithmetic bound, up to slack and logarithmic factors.

@@ -1,0 +1,57 @@
+\section{The problem and the precise improvement}
+
+Consider a hidden Markov model with millions of positions, a phylogenetic model with a large fixed tree, or a tree of finite-domain constraints. A user changes a few observations, forks the resulting scenario, changes a few more factors, and later returns to an earlier branch. The same factor may have been edited a million times yet differ from the base at only one position. We want operations to depend on the number of \emph{current deviations}, while every retained version remains both readable and editable.
+
+Three useful properties must hold together: unchanged regions are contracted once and shared; updates can start at arbitrary old versions; and the worst-case cost of the next operation depends on that version's current support. These requirements distinguish the problem from maintaining one mutable scenario or recording a linear undo log.
+
+\subsection{Results at a fixed number of states}
+
+Let $n$ be the size of a fixed base tree and $k_v$ the number of factors in version $v$ unequal to their base values. For an edit $v\to w$, write
+\[
+ K=2+\max\{k_v,k_w\},\qquad L=\log_2 K.
+\]
+For a query at $v$, use $K=k_v+2$. Replacing one factor changes the support by at most one; these conventions make the empty case explicit.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}Xlll@{}}
+\toprule
+\textbf{Operation} & \textbf{Full-tree persistence} & \textbf{\PF} & \textbf{\PG\ on paths}\\
+\midrule
+Fork a retained version & $O(1)$ & $O(1)$ & $O(1)$\\
+Replace or restore one factor & $O(\log(n+2))$ & $O(L^2)$ & $O(L)$\\
+One-/two-site marginal & $O(\log(n+2))$ & $O(L^2)$ & $O(L)$\\
+Partition function / full fold & $O(1)$ & $O(1)$ & $O(1)$\\
+Additional cells per edit & $O(\log(n+2))$ & $O(L^2)$ & $O(L)$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The path column specializes constant-dimensional matrix products; the more general monoid statement is given in Section~\ref{sec:path}. Table entries describe operations after preprocessing, with constant-size factors and the arithmetic model of Section~\ref{sec:model}. The full-tree comparator is a fixed balanced contraction hierarchy maintained by path copying. Logarithmic adaptive inference is classical \cite{delcher,sumer}; the comparator supports the stated common operations, rather than the full range of applications of those papers.
+
+For any fixed $c>0$, $k\le(\log n)^c$ gives a strict asymptotic improvement:
+\[
+ \PF:\quad O((\log\log n)^2),\qquad
+ \PG:\quad O(\log\log n),
+ \qquad\text{versus }O(\log n).
+\]
+More generally, the general-tree bound is $o(\log n)$ whenever $\log(k+2)=o(\sqrt{\log(n+2)})$. It does not dominate the full-tree bound in dense regimes. For example, if $k=n^{1/3}$, its structural overhead is $O(\log^2 n)$. The path specialization has no extra square.
+
+An alternative comparator is to copy an existing sparse mutable scenario whenever it branches. Such a copy visits $\Theta(k+1)$ live records at fixed dimension, even if the child changes only one factor. \PF\ instead forks by sharing one root and subsequently creates only $O(L^2)$ cells. Thus the improvement also concerns branching storage and creation cost, independently of the comparison with a full-tree hierarchy.
+
+\subsection{What is new, and what is inherited}
+
+The closest repository design is \emph{Sparse changes in exact inference on trees} \cite{sparse}. It gives independent \emph{mutable} scenarios with $O(\log(k+2))$ worst-case operations, singular-safe path compression, and a constant-time partition query. Its final section explicitly asks whether scenarios can share edited portions across versions while preserving worst-case dependence on live support. \PF\ supplies a positive answer with one extra structural logarithm. We credit the sparse reduction, rather than claiming it again as a new result.
+
+The new construction is the complete persistent interface and its accounting: explicit removal of dead records, immutable algebraic payloads, exact support restoration, branching updates, and temporary exposure queries. The live-record compiler is an elementary application of persistent balanced maps; persistence itself is classical \cite{dsst}. The contribution is its carefully separated application to sparse inference and the resulting bounds. We also develop and test a direct path construction supporting interval resets and transplantation. Its ingredients---augmented search trees, static product queries and persistent split/join---are classical \cite{alon,join}. We do not claim a new invention of those ingredients or a global optimality theorem.
+
+The source review covered the main CS catalog, its \code{web} catalog, the 45-design index, the adjacent tree-inference and persistent-collection designs, and Durable7's relevant contracts. The source manifest records exact revisions and paths. The reviewed persistent separator and tree-overlay designs charge for a full base hierarchy or different overlay-query parameters; they do not provide the shared live-support interface above. Durable7's delta structures motivate exact cancellation and restoration semantics, while its persistence audits emphasize the need to handle branching replay explicitly \cite{durable}. We found no identical contract among the reviewed designs. This is a scoped novelty claim, not a claim to have exhausted every possible formulation in the literature.
+
+\subsection{Model, values, and version ownership}\label{sec:model}
+
+We count exact field operations, field equality tests and address-word operations. Field elements occupy arithmetic cells. The dimension $d$ is not silently treated as constant in the main theorem. For a rational field, coefficient growth affects bit complexity and is outside the unit-cost arithmetic bound. Prime-field tests in the artifact use exact modular arithmetic.
+
+Addresses, base vertex identifiers, and counters fit in machine words. If $A$ is the total number of logical addresses ever issued, the address-word model requires $w=\Omega(\log(n+A+2))$. The number of comparisons in an online operation depends on current live support, while this word-size convention still accounts for identifying a long history. We make no claim of bit cost independent of the number of allocated identifiers.
+
+Each version handle owns immutable roots and a cached aggregate. Keeping a handle retains its version; a query never changes it. Internal allocation and instrumentation may use mutable counters, but these counters cannot change any version's mathematical value. All matrix tables reachable from a published version are immutable. Unreachable-storage reclamation is separated from update allocation: an implementation may defer reclamation, and destroying many retained versions can cost time proportional to the number of cells actually reclaimed. This distinction matters particularly for bulk interval reset.
+
+For a prescribed equality test, assigning a factor exactly equal to its base table removes its deviation record. Reading and comparing an edge table costs $O(d^2)$, which is included in our bounds. Over a general monoid without effective equality, the path construction instead counts explicitly stored overrides and provides an explicit restore operation. The true-deviation bound requires effective baseline equality.

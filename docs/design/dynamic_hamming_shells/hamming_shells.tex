@@ -1,0 +1,241 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.96in,top=0.84in,bottom=0.84in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,xcolor}
+\definecolor{ink}{RGB}{24,60,88}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={Dynamic Hamming shells with sub-square-root updates and queries},pdfauthor={ChatGPT}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\soft}{\widetilde O}
+\setlength{\emergencystretch}{1.2em}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\NN}{\mathcal{X}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\field}{\mathbb Q}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\alg}[1]{\textsc{#1}}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1em}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink} Dynamic Hamming shells with sub-square-root\\[3pt] updates and queries}\par
+\vspace{8pt}
+{\large Exact radial profiles on a weighted Boolean cube}\\[7pt]
+ChatGPT \enspace$\cdot$\enspace Research note \enspace$\cdot$\enspace December 3, 2026
+\end{center}
+\begin{abstract}
+A table on the $d$-dimensional Boolean cube has $N=2^d$ weights. An update supplies a center and $d+1$ numbers, specifying how much weight to add at each Hamming distance from that center. A query supplies another center and returns the total weight at every distance. We give an explicit deterministic index for both operations in $\soft(N^\alpha)$ worst-case time and $\soft(N)$ space over the rationals, where $\alpha=\log_2(1+\sqrt{29})/6=0.4457873\ldots$. A balanced coordinate split costs $\soft(\sqrt N)$ for the same interface. The construction turns a six-bit rank-one approximation into enumerable update and query lists, combines them using the intersection numbers of Hamming shells, and rebuilds dense shell totals while operations continue. It also maintains the global distribution of pairwise distances. A companion result repairs missing rows and columns of a linear transform invariant under a group action using logarithmically many translated, diagonally rescaled copies. We give a matching copy lower bound in this representation.
+\end{abstract}
+
+\section{The operations and the improvement}
+Let $w:\NN=\{0,1\}^d\to\field$ start at zero. Write $|x-y|$ for the number of differing coordinates. The interface consists of
+\begin{align*}
+ \alg{Add}(c,a):\quad &w(x)\gets w(x)+a_{|x-c|}\quad(x\in\NN),\\
+ \alg{Shells}(y):\quad & H_r(y)=\sum_{x:\,|x-y|=r}w(x),\qquad 0\le r\le d .
+\end{align*}
+Both the center and the profile may change at every operation. A point addition uses $a=(v,0,\ldots,0)$. A sphere or ball addition takes $a$ to be its radial indicator times $v$. Reading $H_0$ gives point access. A dot product with the output evaluates an arbitrary radial scoring rule chosen at query time. Prefix sums give ball totals and, for nonnegative weights, distance quantiles.
+
+For example, on three bits add weight two on the radius-one sphere about $000$, then add weight three at $111$. Querying $011$ gives $(0,7,0,2)$. In particular, a radius-one ball about $011$ sees seven units even though neither update was centered there.
+
+\begin{theorem}\label{main}
+There is a deterministic exact data structure for $\alg{Add}$ and $\alg{Shells}$ with worst-case time $\soft(N^\alpha)$ per operation, initialization time and space $\soft(N)$, and
+\[
+ \alpha=\tfrac16\log_2(1+\sqrt{29})<0.446 .
+\]
+\end{theorem}
+Here and below $\widetilde O$ suppresses powers of $1+\log N$. Time counts exact field operations and word operations on $O(\log(N+2))$-bit addresses. A field element occupies one arithmetic cell. The guarantee is in the size of the universe. A direct scan of a short list of update centers can be cheaper. Section~\ref{sec:resources} specifies coefficient growth and how to cap memory independently of the length of the stream.
+
+\section{Reducing profiles to point increments}
+Let $A_r[y,x]=[|y-x|=r]$ and let $v_s(c)$ accumulate the $s$th profile entry of updates centered at $c$. Then $w=\sum_s A_s v_s$. For two centers $c,y$ at distance $h$, let $p_{rs}^{h}$ count the vertices $x$ simultaneously at distance $r$ from $y$ and $s$ from $c$. On the $h$ differing coordinates, let $i$ be the number of positions where $x$ differs from $y$. The $d-h$ equal coordinates contribute $r-i$ differences to each distance. Consequently
+\begin{equation}\label{eq:intersection}
+ p_{rs}^{h}=\binom{h}{(h+r-s)/2}\binom{d-h}{(r+s-h)/2}.
+\end{equation}
+A binomial coefficient with a nonintegral or out-of-range lower argument is zero. Grouping the centers by their distance to $y$ gives the query identity
+\begin{equation}\label{eq:hist}
+ H_r(y)=\sum_{s,h=0}^d p_{rs}^{h}\,(A_h v_s)(y).
+\end{equation}
+These are the classical intersection numbers of the binary Hamming association scheme. The identity permits an update with dense support in $w$ to be recorded as $d+1$ point increments across the $v_s$.
+
+For $z\in\field$ introduce $K(z)[y,c]=z^{|y-c|}$, with $0^0=1$. For one vector $v$, $(K(z)v)(y)$ is a polynomial of degree at most $d$ whose coefficient of $z^h$ is $(A_h v)(y)$. Maintain a transform at each integer $z=0,1,\ldots,d$, for each $s$. Polynomial interpolation at a queried center, followed by~\eqref{eq:hist}, recovers all the shell totals. The inverse Vandermonde matrix and the intersection numbers are computed once. A straightforward dense evaluation of these two steps takes $O((d+1)^3)$ operations per query beyond the transform calls. Each operation on the radial index makes at most $(d+1)^2$ scalar transform calls.
+
+\paragraph{A same-interface comparison.}
+Split $d$ into $k$ low bits and $d-k$ high bits. In each scalar channel store the intermediate array obtained by applying $K(z)$ on the low bits alone. A point increment touches $2^k$ entries with one fixed high part. A query combines $2^{d-k}$ entries with one fixed low part. This gives worst-case update $\soft(2^k)$, query $\soft(2^{d-k})$, and $\soft(N)$ space for the full interface. Their enumeration lengths have product $N$ for every split. Choosing $k$ nearest $d/2$ gives the square-root comparator in Theorem~\ref{main}. This is the circuit-cut approach familiar from dynamic transforms \cite{reiftate}. It establishes a comparison with a particular algorithm. An optimality claim for unrestricted data structures would require a different lower bound.
+
+\section{An explicit six-bit implementation}
+A depth-two factorization $K=UV$ supplies precisely the lists an online transform needs. Its mutable state is $m=Vv$. For an increment at $x$, visit each nonzero of column $V[:,x]$ and add its coefficient times the increment to the indicated cell. For a read at $y$, take the dot product of row $U[y,:]$ with those cells. Bounding the longest lists yields worst-case costs for an arbitrary operation sequence. This standard circuit interpretation appears, for example, in Brody and Larsen \cite{brody}.
+
+Alman, Guan and Padaki obtained the six-bit rigidity parameter and the corresponding wire exponent for powers of $2\times2$ matrices \cite[Theorems 5.1 and 5.4]{agp}. We use their parameter. The following direct realization for $z^{|x-y|}$ explains every coefficient and bounds the cost for each individual endpoint.
+
+\begin{lemma}\label{seed}
+On six bits set $u_x=z^{1+(\wt(x)\bmod 2)}$. The matrix $R=K(z)-uu^{\mathsf T}$ has at most $29$ nonzeros in every row and column, simultaneously for every rational $z$.
+\end{lemma}
+\begin{proof}
+For an even-weight row $y$, the two terms agree at all even-weight columns at distance two and odd-weight columns at distance three. There are $\binom62+\binom63=35$ such positions. For an odd-weight row the agreeing distances are three and four, again covering $35$ positions. The matrix is symmetric. Specialization can only add agreements to these identities.
+\end{proof}
+
+Put $t=\lceil d/6\rceil$ and pad all words with common zero bits. Distances stay the same. Expand the tensor product across its $t$ six-bit blocks:
+\[
+ K(z)^{[6t]}=(uu^{\mathsf T}+R)^{\otimes t}
+  =\sum_{S\subseteq[t]}\ \bigotimes_{i=1}^t
+  \begin{cases} R & i\in S,\\ uu^{\mathsf T}& i\notin S.\end{cases}
+\]
+The superscript $[6t]$ denotes the dimension of the padded cube. Treat the middle cells of different summands as disjoint. In the summand for $S$, pass each rank-one factor through one scalar gate. For $s=|S|$, assign $k$ of its blocks to the input side via $R=I\,R$ and the remaining $s-k$ to the output side via $R=R\,I$. Ordinarily $k=\lfloor s/2\rfloor$. To balance odd $s$, enumerate its subsets in lexicographic order starting at zero and take $k=\lceil s/2\rceil$ at odd indices. The first $k$ positions of $S$ in coordinate order go to the input side. A column update enumerates at most $29^k$ cells, and a row query enumerates at most $29^{s-k}$. On the identity side an endpoint fixes the block digit. On the residual side it visits the neighbors in Lemma~\ref{seed} and multiplies by their residual coefficients. On a rank-one block its coefficient is $u_x$ or $u_y$. By the mixed-product identity for tensor products, multiplying the two factors and summing the middle cells reconstructs every entry of $K(z)^{[6t]}$.
+
+Let $k(S)$ denote the assigned input count. The update and read list lengths are bounded by $D_U=\sum_S29^{k(S)}$ and $D_Q=\sum_S29^{|S|-k(S)}$. Since both exponents are at most $|S|/2+1/2$,
+\begin{equation}\label{deg}
+ \max(D_U,D_Q)\le\sqrt{29}\sum_{s=0}^t\binom ts(\sqrt{29})^s
+ =\sqrt{29}\,(1+\sqrt{29})^t .
+\end{equation}
+Enumerating subsets and Cartesian products, even with $O(1+d)$ work per tuple, meets $\soft(N^\alpha)$. There are $2^t$ subset plans, already covered by the bound. Every gate address has $t$ base-65 digits, one inactive symbol or one of 64 residual symbols per block. Its encoding fits in $O(\log(N+2))$ bits. Enumeration uses fixed small seed tables for each $z$. No optimized circuit needs to be supplied as advice.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Bits $d$ & Blocks $t$ & Update cells $D_U$ & Read cells $D_Q$ & Balanced split\\
+\midrule
+6 & 1 & 2 & 30 & 8 \\
+12 & 2 & 60 & 60 & 64 \\
+24 & 4 & 2,816 & 2,816 & 4,096 \\
+48 & 8 & 5,107,456 & 5,107,456 & 16,777,216 \\
+72 & 12 & 8,647,479,296 & 8,647,479,296 & 68,719,476,736 \\
+\bottomrule
+\end{tabular}
+\end{center}
+These are scalar-channel counts at $z=2$ on complete blocks, where all 29 residual neighbors occur. They exclude dictionary operations and profile reconstruction. For even $t$, every odd-cardinality class has even size, since $(1+x)^t$ has only even powers modulo two. Alternation then equalizes the counts. For $d=24$, both lists have 2,816 cells against 4,096 for the split. These counts alone do not predict elapsed time.
+
+\paragraph{Read/write trade-off.}
+For a workload with unequal operation costs, choose $k(S)=\lfloor\rho|S|\rfloor$ at every subset, for a fixed $0\le\rho\le1$. Up to polylogarithmic factors, update and query cost $N^{u}$ and $N^{v}$ with $u=\log_{64}(1+29^\rho)$ and $v=\log_{64}(1+29^{1-\rho})$. The product of the two bases is $30+29^\rho+29^{1-\rho}\le60<64$, by convexity on $[0,1]$. Hence $u+v<1$ across this entire trade-off, improving on the coordinate-split query exponent $1-u$ at the same update exponent. The rebuilding argument below uses the chosen update list length and extends to every fixed $\rho$.
+
+\section{Near-linear space with worst-case updates}\label{sec:resources}
+Keeping every possible cell uses $\soft(65^t)=\soft(N^{\log_{64}65})$ space. This already gives a simple direct-address variant. To reach $\soft(N)$ we store a dense table for completed updates and sparse circuit cells for recent updates. The following dense computation supplies the rebuilding step.
+
+Let $\chi_k(x)=(-1)^{\langle k,x\rangle}$ for $k,x\in\NN$, with the inner product taken modulo two. The eigenvalue of $A_r$ at $\chi_k$ is
+\[
+ P_r(j)=\sum_i(-1)^i\binom ji\binom{d-j}{r-i},\qquad j=\wt(k).
+\]
+Indeed, a radius-$r$ displacement intersects the support of $k$ in $i$ positions, producing sign $(-1)^i$. For a batch of $B$ updates, collect the center arrays $v_s$. Apply the fast Walsh transform to each and form
+\[
+ \widehat{\Delta w}(k)=\sum_{s=0}^d P_s(\wt(k))\,\widehat v_s(k).
+\]
+For each $r$, apply the inverse Walsh transform to $P_r(\wt(k))\widehat{\Delta w}(k)$. This gives the batch contribution to $H_r(y)$ at every $y$. One transform uses $O(N(1+d))$ operations by the usual sum/difference butterflies. A complete batch costs $O((1+d)^2 N+(1+d)B)$, including the addition to the existing dense table. The same method initializes an explicitly supplied $w$ within $\soft(N)$ time.
+
+\paragraph{Schedule.}
+Use epochs of $B=\max(1,\lceil N/D_U(t)\rceil)$ updates. Maintain a completed dense table, the frozen sparse index for the previous epoch, and the live sparse index for the current one. The three represent disjoint sets of updates. A read adds their answers. During each update, execute a fixed $\lceil W/B\rceil+O(1)$ units of a rebuild with a known work bound $W=O((1+d)^2 N+(1+d)B)$. It consumes only the frozen log and the completed table and writes a separate buffer. At the boundary, the buffer becomes the completed table, the live index freezes, and a fresh empty index becomes live. The first epoch starts with zero completed mass and an empty frozen epoch. A run that stops during a rebuild can still answer arbitrarily many queries.
+ 
+A live or frozen index needs at most $B(d+1)^2 D_U(t)=\soft(N)$ touched cells, since $D_U(t)=O(N^\alpha)$ and padding introduces a constant. Store the touched cells in a binary trie of their fixed-width gate addresses. Lookup, insertion and pruning take $O(1+\log N)$ steps each. A trie has at most $O(1+\log N)$ nodes per occupied cell and starts empty in constant space. At most one retired generation needs to be reclaimed. Release its cells incrementally over the following epoch at $\soft(N/B)$ per update, or recycle a constant number of preallocated arenas and reset their allocation pointers. The two dense buffers, scratch vectors, logs, and lookup tables fit in $\soft(N)$ cells. Since $N/B\le D_U(t)$, the per-update rebuilding budget is $\soft(N^\alpha)$. Together with~\eqref{deg} this proves Theorem~\ref{main}.
+
+\paragraph{Arithmetic precision.}
+For signed integer profile entries of at most $b$ bits and a stream of $L$ updates, exact integer gate values at the interpolation nodes have $O(b+\log(L+2)+(d+1)\log(d+2))$ bits. Each six-bit factor contributes at most $2\max(1,d)^6$ in absolute value. A gate sums at most one contribution per update per channel. Dense Walsh butterflies contribute only $O(d+\log(d+2))$ further bits per transform stage sequence. Lagrange coefficients at $0,\ldots,d$ have a common denominator dividing $d!$, and their numerators have $O((1+d)\log(d+2))$ bits. These estimates permit bit-cost accounting by charging the corresponding integer arithmetic. General rational inputs are covered by the field-operation model. Exact rational denominators can depend on the input history.
+
+\section{Two extensions of the index}
+\subsection{Global pair distances under dense updates}
+Define $D_r=w^{\mathsf T}A_r w$ for $0\le r\le d$. This gives an ordered, weighted pair distribution. When $w$ is the indicator of a binary code, $D_0$ is its size and $D_r/2$ for $r>0$ counts its unordered pairs at distance $r$. Code smoothing and decoding calculations are examples where the distance distribution matters \cite{barg}.
+
+\begin{cor}
+Maintain all $D_r$ in the time and space of Theorem~\ref{main}. One $D_r$ can be read in constant time and the vector in $O(d+1)$ time.
+\end{cor}
+\begin{proof}
+Before applying $(c,a)$, query $H_h(c)$ for the old field and put $u(x)=a_{|x-c|}$. For every $x$ at distance $h$ from $c$, $(A_r u)(x)=\sum_s p_{rs}^h a_s$. Since $A_r$ is symmetric,
+\[
+ D'_r-D_r=2w^{\mathsf T}A_r u+u^{\mathsf T}A_r u
+ =\sum_{h,s}\left(2H_h(c)+\binom dh a_h\right)p_{rs}^h a_s .
+\]
+A dense $O((d+1)^3)$ loop suffices after the one pre-update query. This includes the self-interaction of a dense update and holds for signed weights. In particular $D_0=\sum_x w(x)^2$ and $\sum_rD_r=(\sum_x w(x))^2$ supply independent consistency checks.
+\end{proof}
+
+\subsection{Words over a fixed larger alphabet}
+For alphabet size $q\ge 2$, set $N=q^d$. The two-center generating polynomial for shell intersections at center distance $h$ is
+\[
+ \sum_{r,s}p_{rs}^h X^rY^s
+  =(1+(q-1)XY)^{d-h}(X+Y+(q-2)XY)^h .
+\]
+The factors count choices of one symbol where the two centers agree or differ. Thus the channel reduction still works. In a block of $b$ symbols write $K(z)=z^j J+R$, where $J$ is all ones and $j$ maximizes $M_j=\binom bj(q-1)^j$. Each row and column of $R$ has degree at most $\Delta=q^b-M_j$. The tensor expansion above now gives the operation exponent
+\[
+ \alpha_{q,b}=\frac{\log(1+\sqrt\Delta)}{b\log q}.
+\]
+Since $M_j\ge q^b/(b+1)$, every fixed $q$ admits a fixed $b$ with $M_j>2q^{b/2}-1$ and hence $\alpha_{q,b}<1/2$. For $q\ge5$, even $b=1$ gives $\Delta=1$ and $\alpha_{q,1}=\log_q 2$. For byte strings this is $1/8$ in the full universe size $256^d$. The update and read enumerate a subset of coordinates for each of $2^d$ terms. The exponent is relative to an especially large universe in this example.
+
+Near-linear-space rebuilding extends over $\field$ without requiring nonrational roots of unity. For each frozen $v_s$ use $d+1$ tensor transforms $K(z)$, each computable by successive coordinate multiplications in $O(q dN)$ operations. Interpolate at every word to recover $(A_h v_s)(y)$ and use~\eqref{eq:hist}. This takes $\soft(N)$ time and space for fixed $q$, as required by the same epoch schedule.
+
+\section{Finite repair of a sparse transform}\label{sec:repair}
+The binary algorithm uses a regular residual, so its proof needs no averaging over endpoints. For other transforms one may only have a sparse factorization after deleting troublesome rows and columns. We give a separate general method to turn such a partial computation into an online data structure.
+
+Suppose $M$ has $n$ rows and $m$ columns. A \emph{broken copy} agrees with $M$ outside specified sets of row and column holes. Its other entries may be arbitrary. Suppose a finite group fixes $M$ by paired row and column permutations, possibly with nonzero coordinate scalings. Form a translated copy by applying the same paired action to the broken matrix, including the scalings. Every surviving entry then agrees with $M$ in the new coordinates. The action may couple the row and column permutations. For example a circulant admits simultaneous cyclic translations. We require that a uniformly chosen action sends any specified endpoint to a hole with probability at most $1/4$. A hole fraction at most $1/4$ in each endpoint orbit suffices.
+
+\begin{theorem}[Finite repair]\label{repair}
+Write $P=n+m$, $L=10\lceil\log_2(2P)\rceil$. Over a field with at least $L+1$ elements, $M$ is a sum of $L$ translated and diagonally rescaled broken copies. A supplied depth-two factorization for the broken matrix with maximum input and output degrees $u,v$ and $s$ wires yields a factorization for $M$ with degrees at most $Lu,Lv$ and at most $Ls$ wires. Once compiled, coordinate updates and queries cost $O(1+Lu)$ and $O(1+Lv)$ respectively with explicit adjacency lists.
+\end{theorem}
+\begin{proof}
+Choose copies one at a time. If $F_e$ is the number of times endpoint $e$ has been a hole, give it weight $2^{F_e}$. A new copy doubles a summand precisely when its endpoint is a hole. Thus some action increases the total weight by at most one quarter of the current total. Greedy minimization can find it by enumerating the supplied actions. After $L$ choices,
+\[
+ \sum_e 2^{F_e}\le P(5/4)^L < 2^{L/2}.
+\]
+The strict inequality follows from $\log_2(5/4)<0.322$ and the choice of $L$. In particular every endpoint is a hole fewer than $L/2$ times. Repeated choices are allowed.
+
+Choose distinct nonzero field elements $t_1,\ldots,t_L$. If endpoint $e$ is missing in copies indexed by $B_e$, put
+\[
+ f_e(T)=\prod_{\ell\in B_e}(1-T/t_\ell).
+\]
+Then $f_e(0)=1$. Let $\lambda_\ell$ be the Lagrange coefficients for evaluation at zero on these $L$ nodes. Let $C_\ell$ denote the translated broken matrices. Form diagonal matrices $F_R(T),F_C(T)$ from the row and column polynomials. The repair identity is
+\begin{equation}\label{eq:repair}
+ M=\sum_{\ell=1}^L\lambda_\ell F_R(t_\ell) C_\ell F_C(t_\ell).
+\end{equation}
+For entry $(i,j)$ put $h(T)=f_i(T)f_j(T)$, using separate row and column labels. If either endpoint is missing, $h(t_\ell)=0$. Otherwise the translated matrix agrees with $M$ there. In both cases the contribution is $\lambda_\ell M_{ij}h(t_\ell)$. Since $\deg h=F_i+F_j<L$, the sum equals $M_{ij}h(0)=M_{ij}$. Concatenate the middle gates of the copies and absorb all scalar and diagonal multipliers into their incident coefficients. The degrees and sizes add.
+\end{proof}
+
+\paragraph{What improves.}
+Alman and Li \cite[Theorem 6.1]{al} repair an $\eta$-fraction of row and column holes in a bitransitive matrix with a finite overhead of $(nm)^{O(1/\log(1/\eta))}$. Their Theorem 6.3 already identifies the asymptotic degree and wire exponents for bitransitive powers. Equation~\eqref{eq:repair} gives a logarithmic finite copy bound for fixed $\eta\le1/4$ over a sufficiently large field. It permits cancellation among copies. The same identity converts an arbitrary full factorization into one with logarithmic times its average endpoint degrees when the action is transitive on each side: declare endpoints exceeding four times their respective average to be holes and zero out those endpoints before repair. The two bounds can be asymmetric. For a general supplied group there is a preprocessing cost to find the copies: given $g$ explicit actions, the greedy selection uses $O(LgP)$ elementary endpoint and potential operations; interpolation and building the explicit wiring can be performed in $O(PL^2+Ls)$ additional field or list operations.
+
+\paragraph{Small fields.}
+Over a finite field $F$ of order $q<L+1$, take an extension $E/F$ of degree $k=\lceil\log_q(L+1)\rceil$. Perform the repair over $E$. To descend a factorization, expand the right coefficient at each middle gate in an $F$-basis $e_1,\ldots,e_k$ of $E$. Replace that gate by $k$ gates and use left coefficients $\pi(ae_j)$ for its old left coefficient $a$, where $\pi:E\to F$ is linear and $\pi(1)=1$. The product is the entrywise projection of $M$, hence $M$ itself. This multiplies the degree and wire bounds by at most $k$.
+
+\begin{prop}[Copy lower bound]
+For arbitrarily large $n$ there is a cyclically invariant all-nonzero $n\times n$ matrix with a broken copy missing at most $n/4$ rows for which $\Omega(\log n)$ common cyclic translates are necessary for repair by diagonal rescalings and addition.
+\end{prop}
+\begin{proof}
+Choose a random row-hole set $H\subset\mathbb Z/n$ by independent inclusion with probability $1/8$. Fix a set $S$ of $k=\lfloor\tfrac12\log_8 n\rfloor$ shifts. Greedily pack at least $\lfloor n/k^2\rfloor$ disjoint translates of $-S$: each choice excludes at most $|S-S|\le k^2$ anchors. The events that these translates lie in $H$ are independent, each with probability $8^{-k}$. The probability that no translate is contained in $H$ is at most $\exp(-\lfloor n/k^2\rfloor 8^{-k})$. A union bound over at most $n^k$ choices of $S$ tends to zero. Also $|H|\le n/4$ with probability tending to one by the binomial tail bound. Fix an $H$ with both properties. Zero these rows in any all-nonzero circulant. For every $S$ of size $k$ some $x-S\subset H$, so row $x$ is zero in every selected translate and remains zero under all allowed diagonal operations. Fewer shifts can be extended to $k$. This proves the obstruction for the specified cyclic action and representation.
+\end{proof}
+
+\subsection{Three-sided repair and the staggered extraction lemma}
+The same polynomial identity applies to tensors. This gives a finite strengthening of a second result in the source collection. The exact repair lemma of the OpenAI staggered extraction paper \cite[Lemma 4.2]{stagger} assumes at most $e^{bn}$ nonzero monomials and a fraction at most $C/n$ of variables missing in each orbit on each of three sides. Under those hypotheses it recovers the tensor with $\exp(O(n/\log n))$ restricted copies, supplying each coefficient exactly once. If weighted summation is permitted, we obtain the following smaller bound for ordinary linear restriction.
+
+\begin{cor}\label{three}
+Under the same hypotheses, $O(n/\log n)$ copies suffice over any field with sufficiently many elements (at least the copy count plus one). Over every field $O(n\log n)$ copies suffice. Constants may depend on $b,C$.
+\end{cor}
+\begin{proof}
+Discard unused variables, an invariant set. There are at most $3e^{bn}$ remaining. For $L=\lceil K n/\log n\rceil$, independently translate the broken copy $L$ times. The chance that a specified variable is missing at least $L/3$ times is at most $2^L(C/n)^{L/3}$ by a union bound over subsets of the trials (for $n>C$). Choosing a fixed $K>3b$ makes the product of this probability and $3e^{bn}$ less than one for large $n$. Thus there is a choice with $F_e<L/3$ for all variables. The three endpoint polynomials attached to any monomial have total degree less than $L$. As in~\eqref{eq:repair}, interpolation at zero reconstructs its coefficient, with missing variables annihilated by their factors. The sum of the scaled translates is a restriction of their direct sum by identifying corresponding variables and absorbing each interpolation weight in one leg.
+
+Over a small finite field, use an extension of degree $k=\lceil\log_q(L+1)\rceil$. Expand the diagonal multipliers on the first two legs in a basis $e_1,\ldots,e_k$. For indices $i,j$, replace the third multiplier $c$ (including the interpolation weight) by $\pi(e_i e_j c)$. By trilinearity these $k^2$ base-field terms compute the projection of the original contribution. After summation the target coefficients lie in the base field and are fixed by $\pi$. Thus $L k^2=O(n\log n)$ base-field copies suffice.
+\end{proof}
+This corollary improves the replication cost of the repair step. Both the old and new costs are subexponential, so the corollary by itself gives no change in the matrix multiplication exponent. The exactly-once property in the original lemma remains useful when cancellation is unavailable.
+
+\section{Lower bounds, provenance, and open problems}
+The coordinate-update subproblem also gives a model-specific barrier for the Hamming interface. Suppose the maintained cells are a fixed linear map $Vw$. Every point increment touches at most $u$ cells, and a center query recovers its histogram by fixed linear combinations of at most $v$ cells in total. Specialize the profile update to a point and take $\sum_r 2^r H_r(y)$ as scalar query. The resulting matrix is $K(2)=\bigl(\begin{smallmatrix}1&2\\2&1\end{smallmatrix}\bigr)^{\otimes d}$ and has a depth-two circuit with at most $N(u+v)$ wires. The seed is invertible over $\field$ and all entries are nonzero. Tomar's bound in the ProveIt web catalog, under its stated spectral hypothesis \cite{tomar,proveit}, gives
+\[
+ u+v\ \ge\ N^{(\sqrt2-1)/2}.
+\]
+This conditional bound concerns fixed linear cells and fixed probe lists. The epoch schedule has changing state representations. Optimality for general dynamic algorithms remains open. The upper bounds in this paper follow from the explicit constructions above independently of the spectral hypothesis.
+
+The ProveIt theorem index and its web complexity catalog motivated the circuit-model comparison. Its design catalog includes exact substring Hamming oracles and indexes comparing distances between persistent vectors \cite{proveit}. Here the query aggregates a changing weight field over the entire cube, and updates can themselves be entire balls. Alman and Williams \cite{aw} give algorithms for offline Hamming nearest neighbors across two lists. Their input size and batch guarantee describe a different use case. The results here establish a power improvement over the same-interface coordinate split. We have not established a universal priority or best-possible exponent for this interface.
+
+\paragraph{Further research questions.}
+Can three or more low-rank terms per block reduce the maximal endpoint degrees below~\eqref{deg} after their own enumeration cost is included? Is a comparable bound possible in space proportional to the number of distinct update centers when the universe is enormous? Can the linear-cell lower exponent be raised toward $0.4458$, or does a different factorization substantially improve the upper bound? For the finite repair theorem, how few copies suffice with small-field coefficients and no passage to an extension?
+
+\paragraph{Reproducibility.}
+The archive includes both the six-bit and balanced-split transforms, the radial index, a stepwise Walsh rebuilder, the ordered pair distribution wrapper, and executable checks of two- and three-sided interpolation repair. The tests compare exact outputs with direct cube and pair enumeration, verify the six-bit table and gate counts, and check operations during partially completed rebuilds. The faster Python backend uses a deterministic binary trie over the gate addresses and exact integer or rational arithmetic. Its epoch logs support insertion and incremental retirement at their ends. The time model charges arithmetic operations independently of the Python runtime and allocator. The accompanying checks validate identities and implementations; the performance bounds are proved analytically.
+
+\begin{thebibliography}{9}\small
+\bibitem{agp} J. Alman, Y. Guan and A. Padaki. Smaller low-depth circuits for Kronecker powers. SODA, 2023, pp. 4159--4187. \href{https://arxiv.org/abs/2211.05217}{arXiv:2211.05217}.
+\bibitem{al} J. Alman and B. Li. Kronecker powers, orthogonal vectors, and the asymptotic spectrum. 2025. \href{https://arxiv.org/abs/2509.14489}{arXiv:2509.14489}.
+\bibitem{reiftate} J. H. Reif and S. R. Tate. On dynamic algorithms for algebraic problems. \emph{Journal of Algorithms} 22 (1997), 347--371. \href{https://users.cs.duke.edu/~reif/paper/tate/pub.dynalg.pdf}{Author manuscript}.
+\bibitem{brody} J. Brody and K. G. Larsen. Adapt or die: polynomial lower bounds for non-adaptive dynamic data structures. \emph{Theory of Computing} 11 (2015), 471--489. \href{https://theoryofcomputing.org/articles/v011a019/}{Article}.
+\bibitem{barg} M. Pathegama and A. Barg. Smoothing of binary codes, uniform distributions, and applications. \emph{Entropy} 25 (2023). \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC10670042/}{Article}.
+\bibitem{aw} J. Alman and R. Williams. Probabilistic polynomials and Hamming nearest neighbors. FOCS, 2015. \href{https://arxiv.org/abs/1507.05106}{arXiv:1507.05106}.
+\bibitem{tomar} T. S. Tomar. Lower bounds for inner product and Kronecker powers: composite moduli, threshold gates, and linear circuits of every depth. 2026. \href{https://arxiv.org/abs/2612.00720}{arXiv:2612.00720}, Theorem A.
+\bibitem{stagger} OpenAI. Staggered extraction for exact matrix multiplication over every field. September 2026. \href{https://github.com/openai/math/blob/main/preprints/Staggered-extraction-for-exact-matrix-multiplication-over-every-field-September-24-2026/build/sections/recovery.tex}{Source of the exact repair lemma}.
+\bibitem{proveit} V. Reshetnikov, ProveIt repository, December 3, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/c7367eeba309df2709cb786ba0426ada7eeb7019/docs/theorems}{Theorem packages}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/c7367eeba309df2709cb786ba0426ada7eeb7019/docs/theorems/web/hexagon_complexity_catalog.tex}{web complexity catalog, C06}, and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/c7367eeba309df2709cb786ba0426ada7eeb7019/docs/design}{design catalog}.
+\end{thebibliography}
+\end{document}

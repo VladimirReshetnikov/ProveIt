@@ -1,0 +1,79 @@
+\section{Executable artifacts and verification}\label{sec:verification}
+
+The archive separates three kinds of evidence. \code{patchfold.py} is a complete implementation of the path specialization with its stated AVL and static-product representation. \code{persistent\_memory.py} implements the generic live-record compiler. \code{verify\_tree\_identity.py} is an independent semantic checker for the arbitrary-tree virtual contraction. The last program deliberately rebuilds its small virtual tree and does not implement the worst-case top-tree backend. Thus the general-tree theorem is proved using a published backend interface; its complete high-performance adapter is not claimed as a delivered implementation.
+
+All three verification programs use exact values. The path tests use noncommutative $2\times2$ matrices modulo 1009, including zero and rank-one matrices. Their numerical oracle materializes the entire array and multiplies strictly left to right. It is independent of the sparse table, patch summaries and AVL rotations.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+\textbf{Recorded check} & \textbf{Count}\\
+\midrule
+Exact matrix equalities in the path suite & 311,292\\
+AVL structure and summary audits in the path suite & 4,025\\
+Branching path edits / retained path versions & 3,500 / 3,501\\
+Small exhaustive sparse patterns / interval operations & 729 / 1,120\\
+Retained pointer-rich list versions in the memory suite & 3,501\\
+Small tree scenarios checked by assignment enumeration & 840\\
+Larger tree scenarios checked by full-tree elimination & 300\\
+Tree partition and marginal tables compared & 3,420\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Checking the persistence mechanism}
+
+The memory suite tests 4,096 AVL insertions followed by 4,096 randomized deletions and rechecks 17 retained checkpoints. A separate branching doubly linked-list client tests cycles and backward references against independent ordinary lists. Deleting one version's record does not invalidate another version's copy of the same address.
+
+To distinguish live support from allocator history, 512 sibling states each retain exactly 128 records while the arena has issued 32,896 addresses. Their maximum AVL height is eight. A high-in-degree test creates 4,096 incoming records pointing to one hub. Replacing that hub in one child version allocates 12 dictionary nodes and rewrites zero incoming records; 8,192 branch-specific address resolutions verify both old and new meanings. This tests the benefit of logical-address resolution directly.
+
+The immutable-payload test updates a deep key and allocates seven AVL nodes, while all unchanged 256-entry matrix payloads remain shared by object identity. Temporary query simulation, discard, and 800 pure reads are checked for preservation of the parent state. The final memory suite has six passing tests.
+
+\subsection{Base length versus live support}
+
+The operation-count experiment replays the same ordered 208-operation transcript at peak support 16 on baselines of four lengths. It preserves the logical patch order while transporting positions into larger coordinate gaps. Preprocessing and independent validation are excluded from online counters.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\textbf{Base length} & \textbf{Peak $k$} & \textbf{Base queries} & \textbf{Multiplications} & \textbf{New AVL nodes}\\
+\midrule
+256 & 16 & 989 & 2,724 & 515\\
+1,024 & 16 & 989 & 2,724 & 515\\
+4,096 & 16 & 989 & 2,724 & 515\\
+16,384 & 16 & 989 & 2,724 & 515\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The measured online counts are identical, and maximum AVL height is five. This is a structural experiment about dependence on sparse state, not a timing comparison between two libraries. It does not include the increasing static preprocessing cost or prove an asymptotic theorem by itself.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/operation_counts.pdf}
+\caption{Exact path-implementation counters. Left: increasing baseline size with a fixed sparse transcript leaves online work unchanged. Right: fresh nodes grow slowly with input support. At the largest support, the selected interval contains 1,365 patches, while interval restoration allocates 31 nodes and interval copy allocates 63. Preprocessing and reclamation are excluded. The plotted values are recorded counts, not fitted asymptotic curves or wall-clock benchmarks.}
+\label{fig:counts}
+\end{figure}
+
+The support-scaling experiment fixes $n=16{,}384$ and varies $k$ through powers of two up to 4,096. At the largest support, restoring an interval removes 1,365 patches with 31 new AVL nodes. A same-position copy from a source with different patch coordinates uses 63 new nodes. No full patch enumeration occurs in either fast operation. Both input versions remain retained. The complete per-operation CSV records and logical transcript are included, so these claims can be reproduced exactly.
+
+\subsection{Testing the tree reduction independently}
+
+The arbitrary-tree checker generates binary trees with zero, singular and invertible factors. For 840 branching scenario states on small trees, it compares the contracted partition and one-/two-site tables with exhaustive sums over every original assignment. Another 300 states on trees of 63, 127 and 511 sites are compared with ordinary full-tree message elimination. Of the small states, 560 have zero partition, so tests do not rely on probabilistic normalization. Full restoration is tested explicitly and the support returns to zero.
+
+The checker stores immutable tuples of overrides for clarity and performs a direct virtual-tree reconstruction. Its purpose is to validate the algebraic identity and branch semantics independently. Its running time is not evidence for the top-tree complexity theorem. Finite tests also do not replace the proofs of persistence, worst-case AVL balance, or the static matrix-path index.
+
+\subsection{Reproduction}
+
+Python 3.10 or newer and the standard library suffice for the three exact suites. From the archive root run:
+\begin{lstlisting}
+python3 code/test_persistent_memory.py
+python3 code/test_patchfold.py
+python3 code/verify_tree_identity.py
+\end{lstlisting}
+The included driver \code{python3 reproduce.py} runs all three and records a compact summary. Matplotlib is needed only to regenerate the already included vector figure. Build the paper with
+\begin{lstlisting}
+pdflatex -halt-on-error paper.tex
+pdflatex -halt-on-error paper.tex
+\end{lstlisting}
+The README specifies APIs, output files and scope. \code{sources.json} pins the reviewed repository revisions; \code{CLAIMS.md} maps each main assertion to its proof, imported premise and executable evidence.

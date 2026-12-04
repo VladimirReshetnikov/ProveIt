@@ -1,0 +1,139 @@
+{
+  "field": 101,
+  "initial_matrix": [
+    [
+      5,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      5,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      5,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      5
+    ]
+  ],
+  "semantics": "All intervals are half-open; results are residues modulo p.",
+  "backend": "Dense immutable Sherman-Morrison, O(n^2) per entry update.",
+  "versions": [
+    {
+      "name": "base",
+      "parent": null,
+      "determinant": 7,
+      "inverse_entry_0_0": 16,
+      "whole_inverse_sum": 51
+    },
+    {
+      "name": "left",
+      "parent": "base",
+      "update": {
+        "rows": [
+          0,
+          3
+        ],
+        "columns": [
+          1,
+          4
+        ],
+        "delta": 2
+      },
+      "determinant": 29,
+      "inverse_entry_0_0": 20,
+      "whole_inverse_sum": 53,
+      "route": {
+        "parameter": 0,
+        "changes": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            3,
+            1,
+            99
+          ]
+        ],
+        "candidates_tested": 1,
+        "determinant_tests": 5,
+        "inverse_panel_reads": 2,
+        "backend_updates": 2
+      }
+    },
+    {
+      "name": "right",
+      "parent": "base",
+      "update": {
+        "rows": [
+          0,
+          4
+        ],
+        "columns": [
+          0,
+          4
+        ],
+        "delta": 1
+      },
+      "determinant": 61,
+      "inverse_entry_0_0": 97,
+      "whole_inverse_sum": 34,
+      "route": {
+        "parameter": 0,
+        "changes": [
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "candidates_tested": 1,
+        "determinant_tests": 3,
+        "inverse_panel_reads": 1,
+        "backend_updates": 1
+      }
+    }
+  ],
+  "base_determinant_after_both_forks": 7,
+  "simultaneous_what_if": {
+    "nonsingular": true,
+    "determinant": 80,
+    "determinant_ratio": 55,
+    "response": 33,
+    "active_rectangles": 2
+  },
+  "backend_counters": {
+    "initializations": 1,
+    "inverse_reads": 34,
+    "determinant_reads": 5,
+    "entry_update_calls": 3,
+    "entry_updates": 3,
+    "singular_entry_rejections": 0,
+    "inverse_cells_recomputed": 48
+  },
+  "adapter_counters": {
+    "rectangle_update_calls": 2,
+    "nontrivial_rectangle_updates": 2,
+    "no_op_updates": 0,
+    "singular_endpoint_rejections": 0,
+    "response_queries": 15,
+    "update_panel_reads": 3,
+    "response_panel_reads": 31,
+    "candidate_values_tested": 2,
+    "small_determinants_tested": 8,
+    "safe_backend_updates": 3,
+    "hypothetical_queries": 1
+  }
+}

@@ -1,0 +1,25 @@
+$ python3 verify.py
+Exhaustive forward unit-weight DAG queries: 3251
+Random signed multigraph queries: 500
+Rectangular products recovered by both reductions: 144
+Fast backend: 125 rectangular products, 33 convolutions, 197 graph queries checked against enumeration and schoolbook
+Observed scalar multiplications for one dense square block (threshold=1):
+  n= 2  schoolbook=   8  Strassen=   7
+  n= 4  schoolbook=  64  Strassen=  49
+  n= 8  schoolbook= 512  Strassen= 343
+  n=16  schoolbook=4096  Strassen=2401
+All checks passed.
+
+$ python3 hardness_demo.py
+Passed 100 complete transfer-kernel checks and 840 product decodings.
+
+$ python3 patches.py
+Patch verification passed: 4867 exact comparisons across 22 versions.
+
+$ python3 shortest_paths.py
+600 shortest-route comparisons passed (arbitrary endpoints, signed masses).
+
+$ python3 benchmark.py
+1024 vertices, 2040 arcs, 80 queries, 12 marks, 4 bins; all answers agree.
+Build 0.1311 s, indexed 0.311 ms/query, scan 1.611 ms/query.
+Estimated build payback on this workload: 100.8 queries.

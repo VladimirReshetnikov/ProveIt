@@ -1,0 +1,73 @@
+\section{Persistence at the scale of live records}\label{sec:compiler}
+
+The main obstacle is not storing an old answer. A contraction structure may contain parent links, child links, auxiliary search trees, and pointers between several kinds of records. Copying a modified node and recursively repairing all incoming pointers is not justified by an ordinary search-tree path-copying argument. Further, repeatedly branching from an old state can invalidate an amortized argument proved only for one mutable execution.
+
+We use a deterministic simulation with a transparent worst-case bound. It supports cycles and arbitrary incoming references, because persistent records contain logical addresses rather than direct mutable pointers.
+
+\begin{definition}[Record program]
+A record program has a fixed number of registers and a finite dictionary of live records. Every record has $O(1)$ address or scalar fields and $O(1)$ pointers to immutable payload objects. It may read, replace, allocate or delete records. A payload computation reads immutable inputs and publishes a new immutable object. Read-only base tables can be accessed directly. Temporary local computation need not be persisted.
+Logical addresses are opaque identities: the client's mathematical results are invariant under a consistent renaming of freshly allocated addresses. The simulator may order their integer representations internally. The tree and search structures used here satisfy this condition.
+\end{definition}
+
+Deleting a record means removing its address from the \emph{current} dictionary. Old versions can continue to contain the same address. A fresh address is chosen from a global monotone allocator; no version carries a history-sized free list. The program is responsible for ordinary memory safety within its own current state.
+
+\begin{lemma}[Live-record persistence compiler]\label{lem:compiler}
+Suppose an operation of a deterministic record program performs at most $p$ structural record accesses, creates $b$ payload cells, and performs $a$ arithmetic/local operations, including the allocation, initialization and writing of all those payload cells. Let $s$ be the maximum number of live records during that operation. It has a fully persistent simulation with worst-case time
+\[
+ O\bigl(1+a+p\log(s+2)\bigr)
+\]
+and at most
+\[
+ O\bigl(1+b+p\log(s+2)\bigr)
+\]
+new retained cells. Forking a handle takes $O(1)$ time and space. A version with $s_v$ live records reaches $O(s_v)$ dictionary nodes and its referenced payloads, excluding shared read-only base tables.
+\end{lemma}
+
+\begin{proof}
+Store the map from logical addresses to immutable records in a path-copied AVL tree. Its search height is $O(\log(s+2))$. A lookup follows a search path. A replacement, insertion or deletion creates copies of that path and the constant number of nodes needed by each local rotation. This uses $O(\log(s+2))$ time and fresh nodes in the worst case. The nodes contain pointers to record values and immutable payloads; copying a dictionary node does not copy a payload.
+
+Simulate the program one step at a time. Its registers begin with the values in the chosen version handle. Read operations resolve addresses through the current AVL root. Writes produce a new root. Allocation obtains a fresh address and inserts its record. Deletion removes an address from this root only. Immutable payload calculations are ordinary local computations, charged to $a$, and publish at most $b$ cells. At the end store the new root and register values in a new handle.
+
+An induction over the simulated steps proves that every live address has the same value as in the mutable program. The induction applies starting at \emph{any} retained version, since its dictionary is unchanged by previous simulations. Old handles never acquire a new root or a modified record. The induction also permits pointer cycles, because a reference is resolved by address each time rather than repaired when a dictionary node is copied.
+
+There are at most $p$ dictionary operations, giving the stated time and allocation bounds. A handle is a constant-size tuple, so a fork is a root share. Each current AVL tree has exactly one node per live binding. Removed bindings are absent from that tree even if they remain reachable from another version. Thus current height depends on live state, not on the allocator high-water mark or the number of retained versions. All guarantees are per operation; no potential is borrowed from an ancestor's future operations.
+\end{proof}
+
+\subsection{Why payloads must be separate}
+
+For a matrix contraction, the ephemeral program uses $O(\log(k+2))$ structural record accesses and cluster recomputations. Each cluster table has at most $d^2$ entries. If every dictionary copy also copied the matrix, one would incorrectly spend $\Theta(d^2)$ per copied search-tree node. Our records instead hold immutable table pointers.
+
+Set $L=\log(k+2)$. If the underlying operation needs
+\[
+ p=O(L),\quad a=O(\pcost(d)+\cost(d)L),\quad b=O(d^2L),
+\]
+the compiler gives
+\begin{align}
+ T&=O\bigl(\pcost(d)+\cost(d)L+L^2\bigr),\label{eq:compiled-time}\\
+ \Delta S&=O(d^2L+L^2).\label{eq:compiled-space}
+\end{align}
+The algebraic term is multiplied by one logarithm, not two. Static path computations may use temporary working arrays; Equation~\eqref{eq:compiled-space} counts newly retained cells, not all temporary arithmetic workspace.
+
+\subsection{Queries through temporary versions}
+
+Some dynamic-tree queries reorganize the auxiliary structure by exposing the requested vertices. They are nevertheless observational queries of the model. Given a published handle $v$, start a temporary simulation from $v$, retain and expose the requested sites, read the answer, and discard the temporary root. No undo log and no mutation of $v$ is needed. The temporary computation has the same worst-case bound as an update. Only the returned answer must survive; all other new cells are temporary.
+
+\begin{lstlisting}[caption={The generic simulation interface; records and payloads are immutable.}]
+begin(version):
+    working_root = version.memory_root
+    registers = version.registers
+read(address):
+    return avl_find(working_root, address)
+write(address, immutable_record):
+    working_root = avl_replace(working_root, address, immutable_record)
+allocate(immutable_record):
+    address = arena.fresh_address()
+    working_root = avl_insert(working_root, address, immutable_record)
+    return address
+free(address):
+    working_root = avl_delete(working_root, address)
+finish(cached_answer):
+    return Snapshot(working_root, registers, cached_answer)
+\end{lstlisting}
+
+Classical general persistence methods can have other tradeoffs, including amortized bounds under suitable representation assumptions \cite{dsst}. Lemma~\ref{lem:compiler} claims neither optimal overhead nor a new generic persistence principle. Its value here is that the proof needs no bounded in-degree condition, no version-ancestry searches, and no amortized top-tree behavior.

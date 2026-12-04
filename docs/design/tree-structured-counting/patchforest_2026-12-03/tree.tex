@@ -1,0 +1,130 @@
+\section{PatchForest for exact inference on a fixed tree}\label{sec:tree}
+
+\subsection{Factors and operations}
+
+Let $T$ be a rooted tree on $n\ge1$ vertices. A vertex state $s_v$ belongs to $[d]$. The base contains unary tables $h_v\in\F^d$ and edge tables $K_{uv}\in\F^{d\times d}$, with $u$ the parent of $v$. Version $\nu$ replaces some tables by $h_v^{\nu}$ or $K_{uv}^{\nu}$. Define
+\[
+ W_\nu(s)=\prod_v h_v^{\nu}(s_v)
+          \prod_{u\to v}K_{uv}^{\nu}(s_u,s_v),\quad
+ Z_\nu=\sum_{s\in[d]^{V(T)}}W_\nu(s),
+\]
+and for $Q\subseteq V(T)$,
+\[
+ M_{\nu,Q}(a)=\sum_{s:\ s|_Q=a}W_\nu(s).
+\]
+The query returns an \emph{unnormalized} marginal table, so it is defined even when $Z_\nu=0$. A probability marginal is obtained by division only when the weights are probabilistic and $Z_\nu\ne0$.
+
+The public operations are \code{fork}, \code{setUnary}, \code{setEdge}, their explicit restores, \code{partition}, \code{marginal}, and \code{joint}. An update takes a version argument and returns a version. Both sites of a joint query are chosen online. A repeated site returns the diagonal embedding of its singleton marginal. Tree topology and the common base factors stay fixed. No merge of arbitrary tree scenarios is part of this interface; same-position path interval transplantation is a separate operation of \PG.
+
+\begin{theorem}[Fully persistent sparse tree inference]\label{thm:tree}
+Let $\cost(r)\ge r^2$ bound multiplication, inversion and rank factorization of matrices of order at most $r$ over $\F$, and let $\pcost(d)=\sum_{r=1}^d\cost(r)$. There is a deterministic \PF\ index with shared preprocessing
+\[
+ O(n\pcost(d))\quad\text{and shared storage }O(nd^3)
+\]
+in arithmetic cells and navigation words. It has the following guarantees.
+\begin{enumerate}
+\item Forking any retained version and reading its partition function each take $O(1)$ time.
+\item An arbitrary single-factor edit or restore $\nu\to\mu$ takes worst-case
+\[
+ O\!\left(\pcost(d)+\cost(d)L+L^2\right),\qquad
+ L=\log_2\!\left(2+\max(k_\nu,k_\mu)\right),
+\]
+and creates $O(d^2L+L^2)$ additional retained cells.
+\item A one- or two-site marginal at $\nu$ takes the same time with $L=\log_2(k_\nu+2)$ and uses the same order of temporary persistent cells, in addition to static-oracle workspace and the returned table. It leaves $\nu$ unchanged.
+\item The nonbase state reachable from any one version uses $O((k_\nu+1)d^2)$ cells. If $V$ handles are retained, and $i$ ranges over all edits performed to date (including ancestor edits whose own handles were dropped), total storage is bounded by
+\[
+ O\!\left(nd^3+V+\sum_i(d^2L_i+L_i^2)\right).
+\]
+\end{enumerate}
+The bounds permit arbitrary branching, exact returns to base factors, singular edge matrices, and zero factors. Online time and per-edit allocation do not contain the version-tree depth or the number of other retained scenarios.
+\end{theorem}
+
+The proof is constructive. We first explain the sparse mutable state and then apply Lemma~\ref{lem:compiler}. The sparse reduction and singular-path lemma are inherited from the reviewed sparse-inference paper \cite{sparse}; we give the identities needed to verify the composition and recall the path construction in Appendix~\ref{app:rank}.
+
+\subsection{Shared preprocessing and singular paths}
+
+A high-degree vertex can be replaced by a binary tree of state copies connected by identity edge matrices. Place its unary on one designated representative and route original incident edges to designated ports. Every nonzero assignment has all copies in the same state. Thus partition functions and queried marginals are preserved. The resulting tree has $O(n)$ vertices, every original factor has a fixed representative, and each original edit still affects only one table. We henceforth use a binary rooted tree.
+
+Compute the base messages in postorder:
+\[
+ m_{c\to v}(a)=\sum_{b=1}^d K_{vc}(a,b)h_c(b)
+                    \prod_{z\in\operatorname{ch}(c)}m_{z\to c}(b).
+\]
+For a base edge $v\to c$, form the directed transfer
+\begin{equation}
+ B_{vc}=\diag\!\left(h_v
+      \prod_{z\in\operatorname{ch}(v),\ z\ne c}m_{z\to v}\right)K_{vc}.
+ \label{eq:base-transfer}
+\end{equation}
+Products inside the diagonal are coordinatewise. For an ancestor $x$ of $y$, let $B(x,y)$ be the ordered product of these matrices on the downward path, with $B(x,x)=I$.
+
+The static matrix-path index returns $B(x,y)$ in $O(\pcost(d))$ time after $O(n\pcost(d))$ preprocessing and $O(nd^3)$ storage. It never requires inversion of a potentially singular path product or division by a message. It recursively separates invertible components and factors singular edges to reduce the matrix dimension. Therefore zero entries, rank-deficient edge matrices, and zero messages cause no exception. DFS entry/exit times, constant-time lowest-common-ancestor queries, and constant-time level-ancestor navigation are also shared.
+
+\subsection{The virtual tree of current changes}
+
+For one version, mark the root, all sites with overridden unaries, and both endpoints of every overridden edge. Query sites can be marked temporarily. Close the marked set under lowest common ancestors. Connect each retained vertex to its nearest proper retained ancestor; this is the virtual tree.
+
+With $k$ changed factors there are at most $2k+1$ marked vertices. Every unmarked retained vertex separates two nonempty marked descendant sets, so there are at most one fewer such branch vertices than marked vertices. In particular the virtual tree has at most $4k+1$ vertices. Temporarily retaining two query sites increases this bound to $4k+5$. These estimates are independent of the lengths of the compressed paths.
+
+For a retained vertex $v$, call a base child direction occupied if it contains a virtual child. Assign the retained unary
+\begin{equation}
+ H_v=h_v^{\nu}\prod_{c\text{ in unoccupied directions}}m_{c\to v}.
+ \label{eq:virtual-unary}
+\end{equation}
+For a virtual edge $v\to w$, let $c$ be the first base child on the path from $v$ to $w$ and assign
+\begin{equation}
+ D_{vw}=K_{vc}^{\nu}B(c,w).
+ \label{eq:virtual-edge}
+\end{equation}
+An overridden original edge cannot occur in the interior of a virtual edge: both of its endpoints were marked. In particular, if $K_{vc}$ is overridden, then $c=w$.
+
+\begin{lemma}[Contraction identity]\label{lem:contraction}
+The $H,D$ factors on the virtual tree give exactly the same partition function as the original version and the same marginal on every set of retained sites.
+\end{lemma}
+
+\begin{proof}
+Fix all retained states. Each hanging unchanged subtree has no overridden factor and sums to its base message. At a retained vertex these messages produce Equation~\eqref{eq:virtual-unary}. Inside a virtual edge, a path vertex contributes its base unary, its unchanged off-path messages, and its next edge matrix, in precisely the order of Equation~\eqref{eq:base-transfer}. Summing its state is matrix multiplication. The first edge is separated in Equation~\eqref{eq:virtual-edge}, so the upper retained unary is counted once. The eliminated subtrees and path interiors are disjoint. Their product is therefore the exact summed weight conditional on the retained states. Summing some or all of those states proves the assertion. The reasoning uses distributivity and permits zero factors.
+\end{proof}
+
+\subsection{Only constantly many virtual edges change}
+
+Maintain the entry and exit events of retained vertices in a balanced dictionary ordered by fixed base DFS times. To insert an absent site $x$, examine the event preceding its entry. An entry event identifies the deepest retained ancestor directly; an exit event identifies it through the exited vertex's virtual parent. Call the ancestor $z$. The permanent root ensures that it exists.
+
+At most one virtual child $w$ of $z$ lies in the base child direction toward $x$. If no such child exists, attach $x$. If $x$ is an ancestor of $w$, subdivide $z\to w$. Otherwise insert $y=\lca(x,w)$ into that edge and attach $x$ under $y$. All cases change only constantly many vertices and edges. Reference counts distinguish actual marks from LCA vertices and account for multiple marked reasons at one site.
+
+When a mark disappears, retain its vertex if another mark needs it or it still branches to two virtual children. Otherwise suppress a vertex with one child, or remove a leaf. Only removing a leaf can reduce its parent's child count; suppressing that now-unnecessary parent leaves the grandparent's child count unchanged. Consequently removal also has constant local structural size. A unary edit changes at most one mark, and an edge edit changes at most two. New virtual edges require only a constant number of static path queries. Exact equality to a base table removes the corresponding override and its mark references.
+
+\subsection{Contracting the live tree}
+
+Add a permanent dummy parent of the root, with one state, and fold each $H_w$ into its incoming edge. The dummy edge stores $H_r$. This gives a nonempty edge tree even for an empty scenario and assigns every factor to exactly one edge.
+
+Use the deterministic worst-case top-tree interface \cite{top}. Its linear-size structure identifies $O(\log(k+2))$ local cluster changes for a link, cut, table replacement, or exposure of at most two vertices. A cluster has at most two boundary vertices. Store its weight, summed over internal states, as a scalar, vector or $d\times d$ table on those boundaries. Joining two clusters multiplies their factors and sums over a shared state precisely when it ceases to be a boundary. The expensive case is one matrix multiplication; the remaining cases require matrix--vector or entrywise products. A join therefore costs $O(\cost(d))$ and retains at most $d^2$ entries. Splits reveal already stored child tables.
+
+This is the only dynamic-tree theorem we require. We use its worst-case implementation; the source package's splay-based executable is not a substitute for this guarantee. For a marginal, temporarily retain and expose its sites. The full cluster table is the requested answer. For ordinary updates, expose no real site and cache the resulting scalar in the version handle.
+
+\subsection{Proof of Theorem~\ref{thm:tree}}
+
+The event dictionary, sparse factor dictionaries, virtual topology, and worst-case top tree together have $O(k+1)$ constant-field structural records and $O((k+1)d^2)$ payload cells. The preceding local-edit argument bounds a public operation by $O(\log(k+2))$ structural steps and cluster recomputations, plus a constant number of static path queries. The number of live records during the operation is $O(K)$, including temporary query sites. Its direct arithmetic cost is
+\[
+ O\bigl(\pcost(d)+\cost(d)\log K\bigr),
+\]
+and its new retained algebraic tables occupy $O(d^2\log K)$ cells. Tables constructed transiently by a static query can be discarded after its $d\times d$ output is published.
+
+Apply Lemma~\ref{lem:compiler} to the structural records only. All immutable base tables remain directly accessible and shared. Equations~\eqref{eq:compiled-time} and \eqref{eq:compiled-space} give the claimed edit and query bounds. The compiler's stepwise invariant and Lemma~\ref{lem:contraction} prove exactness for every branch. An empty scenario has constant structural size, and fork shares its existing state at every dimension. The cached partition field gives one-read queries. Finally, sum the new cells over all performed edits and add retained version handles and shared preprocessing. Temporary marginal states need not be retained. This proves all parts of the theorem. \qed
+
+\begin{corollary}[Dimension exponents]
+Classical matrix algorithms give per-operation time
+\[
+ O\bigl(d^4+d^3L+L^2\bigr).
+\]
+Under the accepted catalog premise $\omega_\F=9/4$ from web entry 379.6 \cite{web379}, for each fixed $\varepsilon>0$ an arithmetic instantiation gives
+\[
+ O_\varepsilon\bigl(d^{13/4+\varepsilon}
+             +d^{9/4+\varepsilon}L+L^2\bigr).
+\]
+Shared construction takes $O_\varepsilon(nd^{13/4+\varepsilon})$ time. The live-support and persistence gains already hold with classical arithmetic; the catalog premise refines only the dimension dependence.
+\end{corollary}
+
+\subsection{Semiring variant}
+
+The virtual-tree identities also hold over a commutative coefficient semiring. If one can answer a base directed matrix-path product in $P(n,d)$ time after preprocessing, the same proof replaces $\pcost(d)$ by $P(n,d)$. A generic semigroup path index gives inverse-Ackermann query overhead at fixed $d$ with linear preprocessing, or constant query overhead with larger preprocessing \cite{alon}. In particular, the centroid product tables described in the sparse-inference source use $O(n\log(n+1))$ preprocessing at fixed $d$ and permit constant-time static directed path queries. Then the same $O(\log^2(k+2))$ persistent bound applies to Boolean feasibility and tropical optimization as well as ordinary sum-product inference. Fast field multiplication is not substituted for tropical multiplication.

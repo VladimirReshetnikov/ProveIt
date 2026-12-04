@@ -1,0 +1,2557 @@
+{
+  "implementation": "PatchFold path specialization with persistent AVL and disjoint sparse table",
+  "arithmetic": "noncommutative 2x2 matrices modulo 1009, including zero and singular matrices",
+  "seed": 20261203,
+  "baseline_intervals": 13244,
+  "small_exhaustive": {
+    "terminal_patterns": 729,
+    "interval_operations": 1120
+  },
+  "branching": {
+    "operations": 3500,
+    "retained_versions": 3501,
+    "operation_mix": {
+      "set": 1273,
+      "restore": 498,
+      "restore_interval": 604,
+      "copy_interval": 855,
+      "fork": 270
+    }
+  },
+  "rotation_and_deletion_states": 1542,
+  "invalid_requests_rejected": 8,
+  "support_scaling": [
+    {
+      "n": 16384,
+      "support": 0,
+      "height": 0,
+      "patches_in_interval": 0,
+      "source_patches_in_interval": 0,
+      "counts": {
+        "point_set": {
+          "node_allocations": 1,
+          "node_visits": 1,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 2,
+          "monoid_operations": 3,
+          "value_tests": 1,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "point_restore": {
+          "node_allocations": 0,
+          "node_visits": 1,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "range_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 1,
+          "monoid_operations": 1,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "interval_restore": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "interval_copy": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 4,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "fork": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 1
+        },
+        "full_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        }
+      }
+    },
+    {
+      "n": 16384,
+      "support": 1,
+      "height": 1,
+      "patches_in_interval": 1,
+      "source_patches_in_interval": 1,
+      "counts": {
+        "point_set": {
+          "node_allocations": 2,
+          "node_visits": 2,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 3,
+          "monoid_operations": 6,
+          "value_tests": 1,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "point_restore": {
+          "node_allocations": 1,
+          "node_visits": 2,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 2,
+          "monoid_operations": 4,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "range_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 2,
+          "monoid_operations": 4,
+          "value_tests": 0,
+          "range_visits": 1,
+          "forks": 0
+        },
+        "interval_restore": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 2,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "interval_copy": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 4,
+          "rotations": 0,
+          "base_queries": 2,
+          "monoid_operations": 4,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "fork": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 1
+        },
+        "full_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        }
+      }
+    },
+    {
+      "n": 16384,
+      "support": 2,
+      "height": 2,
+      "patches_in_interval": 0,
+      "source_patches_in_interval": 1,
+      "counts": {
+        "point_set": {
+          "node_allocations": 4,
+          "node_visits": 3,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 1,
+          "base_queries": 5,
+          "monoid_operations": 12,
+          "value_tests": 1,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "point_restore": {
+          "node_allocations": 1,
+          "node_visits": 2,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 3,
+          "monoid_operations": 7,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "range_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 1,
+          "monoid_operations": 1,
+          "value_tests": 0,
+          "range_visits": 2,
+          "forks": 0
+        },
+        "interval_restore": {
+          "node_allocations": 2,
+          "node_visits": 2,
+          "joins": 2,
+          "splits": 3,
+          "rotations": 0,
+          "base_queries": 3,
+          "monoid_operations": 7,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "interval_copy": {
+          "node_allocations": 5,
+          "node_visits": 5,
+          "joins": 4,
+          "splits": 6,
+          "rotations": 0,
+          "base_queries": 5,
+          "monoid_operations": 11,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "fork": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 1
+        },
+        "full_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        }
+      }
+    },
+    {
+      "n": 16384,
+      "support": 4,
+      "height": 3,
+      "patches_in_interval": 2,
+      "source_patches_in_interval": 2,
+      "counts": {
+        "point_set": {
+          "node_allocations": 5,
+          "node_visits": 4,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 1,
+          "base_queries": 7,
+          "monoid_operations": 18,
+          "value_tests": 1,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "point_restore": {
+          "node_allocations": 2,
+          "node_visits": 3,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 5,
+          "monoid_operations": 13,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "range_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 3,
+          "monoid_operations": 7,
+          "value_tests": 0,
+          "range_visits": 4,
+          "forks": 0
+        },
+        "interval_restore": {
+          "node_allocations": 4,
+          "node_visits": 3,
+          "joins": 4,
+          "splits": 4,
+          "rotations": 0,
+          "base_queries": 6,
+          "monoid_operations": 16,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "interval_copy": {
+          "node_allocations": 10,
+          "node_visits": 8,
+          "joins": 8,
+          "splits": 8,
+          "rotations": 0,
+          "base_queries": 13,
+          "monoid_operations": 37,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "fork": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 1
+        },
+        "full_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        }
+      }
+    },
+    {
+      "n": 16384,
+      "support": 8,
+      "height": 4,
+      "patches_in_interval": 2,
+      "source_patches_in_interval": 3,
+      "counts": {
+        "point_set": {
+          "node_allocations": 6,
+          "node_visits": 5,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 1,
+          "base_queries": 9,
+          "monoid_operations": 24,
+          "value_tests": 1,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "point_restore": {
+          "node_allocations": 3,
+          "node_visits": 4,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 7,
+          "monoid_operations": 19,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "range_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 3,
+          "monoid_operations": 7,
+          "value_tests": 0,
+          "range_visits": 5,
+          "forks": 0
+        },
+        "interval_restore": {
+          "node_allocations": 6,
+          "node_visits": 4,
+          "joins": 5,
+          "splits": 4,
+          "rotations": 0,
+          "base_queries": 10,
+          "monoid_operations": 28,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "interval_copy": {
+          "node_allocations": 14,
+          "node_visits": 10,
+          "joins": 11,
+          "splits": 9,
+          "rotations": 0,
+          "base_queries": 22,
+          "monoid_operations": 62,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "fork": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 1
+        },
+        "full_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        }
+      }
+    },
+    {
+      "n": 16384,
+      "support": 16,
+      "height": 5,
+      "patches_in_interval": 6,
+      "source_patches_in_interval": 6,
+      "counts": {
+        "point_set": {
+          "node_allocations": 7,
+          "node_visits": 6,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 1,
+          "base_queries": 11,
+          "monoid_operations": 30,
+          "value_tests": 1,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "point_restore": {
+          "node_allocations": 4,
+          "node_visits": 5,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 9,
+          "monoid_operations": 25,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "range_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 5,
+          "monoid_operations": 13,
+          "value_tests": 0,
+          "range_visits": 9,
+          "forks": 0
+        },
+        "interval_restore": {
+          "node_allocations": 9,
+          "node_visits": 6,
+          "joins": 7,
+          "splits": 6,
+          "rotations": 1,
+          "base_queries": 17,
+          "monoid_operations": 49,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "interval_copy": {
+          "node_allocations": 19,
+          "node_visits": 14,
+          "joins": 14,
+          "splits": 12,
+          "rotations": 1,
+          "base_queries": 34,
+          "monoid_operations": 100,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "fork": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 1
+        },
+        "full_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        }
+      }
+    },
+    {
+      "n": 16384,
+      "support": 32,
+      "height": 6,
+      "patches_in_interval": 10,
+      "source_patches_in_interval": 11,
+      "counts": {
+        "point_set": {
+          "node_allocations": 8,
+          "node_visits": 7,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 1,
+          "base_queries": 13,
+          "monoid_operations": 36,
+          "value_tests": 1,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "point_restore": {
+          "node_allocations": 5,
+          "node_visits": 6,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 11,
+          "monoid_operations": 31,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "range_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 7,
+          "monoid_operations": 19,
+          "value_tests": 0,
+          "range_visits": 13,
+          "forks": 0
+        },
+        "interval_restore": {
+          "node_allocations": 13,
+          "node_visits": 10,
+          "joins": 11,
+          "splits": 9,
+          "rotations": 0,
+          "base_queries": 25,
+          "monoid_operations": 73,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "interval_copy": {
+          "node_allocations": 28,
+          "node_visits": 22,
+          "joins": 22,
+          "splits": 19,
+          "rotations": 1,
+          "base_queries": 52,
+          "monoid_operations": 152,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "fork": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 1
+        },
+        "full_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        }
+      }
+    },
+    {
+      "n": 16384,
+      "support": 64,
+      "height": 7,
+      "patches_in_interval": 22,
+      "source_patches_in_interval": 22,
+      "counts": {
+        "point_set": {
+          "node_allocations": 9,
+          "node_visits": 8,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 1,
+          "base_queries": 15,
+          "monoid_operations": 42,
+          "value_tests": 1,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "point_restore": {
+          "node_allocations": 6,
+          "node_visits": 7,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 13,
+          "monoid_operations": 37,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "range_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 9,
+          "monoid_operations": 25,
+          "value_tests": 0,
+          "range_visits": 17,
+          "forks": 0
+        },
+        "interval_restore": {
+          "node_allocations": 16,
+          "node_visits": 12,
+          "joins": 13,
+          "splits": 11,
+          "rotations": 1,
+          "base_queries": 31,
+          "monoid_operations": 91,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "interval_copy": {
+          "node_allocations": 33,
+          "node_visits": 26,
+          "joins": 26,
+          "splits": 22,
+          "rotations": 1,
+          "base_queries": 62,
+          "monoid_operations": 184,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "fork": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 1
+        },
+        "full_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        }
+      }
+    },
+    {
+      "n": 16384,
+      "support": 128,
+      "height": 8,
+      "patches_in_interval": 42,
+      "source_patches_in_interval": 43,
+      "counts": {
+        "point_set": {
+          "node_allocations": 10,
+          "node_visits": 9,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 1,
+          "base_queries": 17,
+          "monoid_operations": 48,
+          "value_tests": 1,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "point_restore": {
+          "node_allocations": 7,
+          "node_visits": 8,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 15,
+          "monoid_operations": 43,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "range_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 11,
+          "monoid_operations": 31,
+          "value_tests": 0,
+          "range_visits": 21,
+          "forks": 0
+        },
+        "interval_restore": {
+          "node_allocations": 18,
+          "node_visits": 15,
+          "joins": 15,
+          "splits": 13,
+          "rotations": 0,
+          "base_queries": 35,
+          "monoid_operations": 103,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "interval_copy": {
+          "node_allocations": 38,
+          "node_visits": 32,
+          "joins": 30,
+          "splits": 27,
+          "rotations": 1,
+          "base_queries": 72,
+          "monoid_operations": 212,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "fork": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 1
+        },
+        "full_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        }
+      }
+    },
+    {
+      "n": 16384,
+      "support": 256,
+      "height": 9,
+      "patches_in_interval": 86,
+      "source_patches_in_interval": 86,
+      "counts": {
+        "point_set": {
+          "node_allocations": 11,
+          "node_visits": 10,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 1,
+          "base_queries": 19,
+          "monoid_operations": 54,
+          "value_tests": 1,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "point_restore": {
+          "node_allocations": 8,
+          "node_visits": 9,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 17,
+          "monoid_operations": 49,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "range_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 13,
+          "monoid_operations": 37,
+          "value_tests": 0,
+          "range_visits": 25,
+          "forks": 0
+        },
+        "interval_restore": {
+          "node_allocations": 21,
+          "node_visits": 17,
+          "joins": 17,
+          "splits": 15,
+          "rotations": 1,
+          "base_queries": 41,
+          "monoid_operations": 121,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "interval_copy": {
+          "node_allocations": 43,
+          "node_visits": 36,
+          "joins": 34,
+          "splits": 30,
+          "rotations": 1,
+          "base_queries": 82,
+          "monoid_operations": 244,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "fork": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 1
+        },
+        "full_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        }
+      }
+    },
+    {
+      "n": 16384,
+      "support": 512,
+      "height": 10,
+      "patches_in_interval": 170,
+      "source_patches_in_interval": 171,
+      "counts": {
+        "point_set": {
+          "node_allocations": 12,
+          "node_visits": 11,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 1,
+          "base_queries": 21,
+          "monoid_operations": 60,
+          "value_tests": 1,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "point_restore": {
+          "node_allocations": 9,
+          "node_visits": 10,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 19,
+          "monoid_operations": 55,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "range_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 15,
+          "monoid_operations": 43,
+          "value_tests": 0,
+          "range_visits": 29,
+          "forks": 0
+        },
+        "interval_restore": {
+          "node_allocations": 23,
+          "node_visits": 20,
+          "joins": 19,
+          "splits": 17,
+          "rotations": 0,
+          "base_queries": 45,
+          "monoid_operations": 133,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "interval_copy": {
+          "node_allocations": 48,
+          "node_visits": 42,
+          "joins": 38,
+          "splits": 35,
+          "rotations": 1,
+          "base_queries": 92,
+          "monoid_operations": 272,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "fork": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 1
+        },
+        "full_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        }
+      }
+    },
+    {
+      "n": 16384,
+      "support": 1024,
+      "height": 11,
+      "patches_in_interval": 342,
+      "source_patches_in_interval": 342,
+      "counts": {
+        "point_set": {
+          "node_allocations": 13,
+          "node_visits": 12,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 1,
+          "base_queries": 23,
+          "monoid_operations": 66,
+          "value_tests": 1,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "point_restore": {
+          "node_allocations": 10,
+          "node_visits": 11,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 21,
+          "monoid_operations": 61,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "range_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 17,
+          "monoid_operations": 49,
+          "value_tests": 0,
+          "range_visits": 33,
+          "forks": 0
+        },
+        "interval_restore": {
+          "node_allocations": 26,
+          "node_visits": 22,
+          "joins": 21,
+          "splits": 19,
+          "rotations": 1,
+          "base_queries": 51,
+          "monoid_operations": 151,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "interval_copy": {
+          "node_allocations": 53,
+          "node_visits": 46,
+          "joins": 42,
+          "splits": 38,
+          "rotations": 1,
+          "base_queries": 102,
+          "monoid_operations": 304,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "fork": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 1
+        },
+        "full_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        }
+      }
+    },
+    {
+      "n": 16384,
+      "support": 2048,
+      "height": 12,
+      "patches_in_interval": 682,
+      "source_patches_in_interval": 683,
+      "counts": {
+        "point_set": {
+          "node_allocations": 14,
+          "node_visits": 13,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 1,
+          "base_queries": 25,
+          "monoid_operations": 72,
+          "value_tests": 1,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "point_restore": {
+          "node_allocations": 11,
+          "node_visits": 12,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 23,
+          "monoid_operations": 67,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "range_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 19,
+          "monoid_operations": 55,
+          "value_tests": 0,
+          "range_visits": 37,
+          "forks": 0
+        },
+        "interval_restore": {
+          "node_allocations": 28,
+          "node_visits": 25,
+          "joins": 23,
+          "splits": 21,
+          "rotations": 0,
+          "base_queries": 55,
+          "monoid_operations": 163,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "interval_copy": {
+          "node_allocations": 58,
+          "node_visits": 52,
+          "joins": 46,
+          "splits": 43,
+          "rotations": 1,
+          "base_queries": 112,
+          "monoid_operations": 332,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "fork": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 1
+        },
+        "full_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        }
+      }
+    },
+    {
+      "n": 16384,
+      "support": 4096,
+      "height": 13,
+      "patches_in_interval": 1365,
+      "source_patches_in_interval": 1365,
+      "counts": {
+        "point_set": {
+          "node_allocations": 15,
+          "node_visits": 14,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 1,
+          "base_queries": 27,
+          "monoid_operations": 78,
+          "value_tests": 1,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "point_restore": {
+          "node_allocations": 12,
+          "node_visits": 13,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 25,
+          "monoid_operations": 73,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "range_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 22,
+          "monoid_operations": 63,
+          "value_tests": 0,
+          "range_visits": 43,
+          "forks": 0
+        },
+        "interval_restore": {
+          "node_allocations": 31,
+          "node_visits": 28,
+          "joins": 25,
+          "splits": 24,
+          "rotations": 1,
+          "base_queries": 61,
+          "monoid_operations": 181,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "interval_copy": {
+          "node_allocations": 63,
+          "node_visits": 57,
+          "joins": 50,
+          "splits": 48,
+          "rotations": 2,
+          "base_queries": 123,
+          "monoid_operations": 367,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        },
+        "fork": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 1
+        },
+        "full_fold": {
+          "node_allocations": 0,
+          "node_visits": 0,
+          "joins": 0,
+          "splits": 0,
+          "rotations": 0,
+          "base_queries": 0,
+          "monoid_operations": 0,
+          "value_tests": 0,
+          "range_visits": 0,
+          "forks": 0
+        }
+      }
+    }
+  ],
+  "transported_transcript": {
+    "logical_transcript": [
+      {
+        "op": "set",
+        "parent": 0,
+        "position": 7,
+        "value": 0
+      },
+      {
+        "op": "set",
+        "parent": 1,
+        "position": 3,
+        "value": 1
+      },
+      {
+        "op": "set",
+        "parent": 2,
+        "position": 11,
+        "value": 0
+      },
+      {
+        "op": "set",
+        "parent": 3,
+        "position": 1,
+        "value": 1
+      },
+      {
+        "op": "set",
+        "parent": 4,
+        "position": 5,
+        "value": 0
+      },
+      {
+        "op": "set",
+        "parent": 5,
+        "position": 9,
+        "value": 1
+      },
+      {
+        "op": "set",
+        "parent": 6,
+        "position": 13,
+        "value": 0
+      },
+      {
+        "op": "set",
+        "parent": 7,
+        "position": 0,
+        "value": 1
+      },
+      {
+        "op": "set",
+        "parent": 8,
+        "position": 2,
+        "value": 0
+      },
+      {
+        "op": "set",
+        "parent": 9,
+        "position": 4,
+        "value": 1
+      },
+      {
+        "op": "set",
+        "parent": 10,
+        "position": 6,
+        "value": 0
+      },
+      {
+        "op": "set",
+        "parent": 11,
+        "position": 8,
+        "value": 1
+      },
+      {
+        "op": "set",
+        "parent": 12,
+        "position": 10,
+        "value": 0
+      },
+      {
+        "op": "set",
+        "parent": 13,
+        "position": 12,
+        "value": 1
+      },
+      {
+        "op": "set",
+        "parent": 14,
+        "position": 14,
+        "value": 0
+      },
+      {
+        "op": "set",
+        "parent": 15,
+        "position": 15,
+        "value": 1
+      },
+      {
+        "op": "restore",
+        "parent": 6,
+        "position": 2
+      },
+      {
+        "op": "set",
+        "parent": 2,
+        "position": 4,
+        "value": 0
+      },
+      {
+        "op": "set",
+        "parent": 7,
+        "position": 3,
+        "value": 2
+      },
+      {
+        "op": "copy_interval",
+        "parent": 15,
+        "left": 6,
+        "right": 16,
+        "source": 7
+      },
+      {
+        "op": "copy_interval",
+        "parent": 7,
+        "left": 8,
+        "right": 12,
+        "source": 18
+      },
+      {
+        "op": "copy_interval",
+        "parent": 5,
+        "left": 6,
+        "right": 13,
+        "source": 8
+      },
+      {
+        "op": "fork",
+        "parent": 5
+      },
+      {
+        "op": "range_fold",
+        "parent": 21,
+        "left": 12,
+        "right": 13
+      },
+      {
+        "op": "range_fold",
+        "parent": 12,
+        "left": 7,
+        "right": 8
+      },
+      {
+        "op": "set",
+        "parent": 3,
+        "position": 13,
+        "value": 2
+      },
+      {
+        "op": "restore",
+        "parent": 1,
+        "position": 6
+      },
+      {
+        "op": "set",
+        "parent": 16,
+        "position": 1,
+        "value": 3
+      },
+      {
+        "op": "copy_interval",
+        "parent": 15,
+        "left": 0,
+        "right": 4,
+        "source": 8
+      },
+      {
+        "op": "range_fold",
+        "parent": 20,
+        "left": 13,
+        "right": 13
+      },
+      {
+        "op": "range_fold",
+        "parent": 1,
+        "left": 9,
+        "right": 9
+      },
+      {
+        "op": "copy_interval",
+        "parent": 17,
+        "left": 9,
+        "right": 10,
+        "source": 31
+      },
+      {
+        "op": "restore_interval",
+        "parent": 10,
+        "left": 4,
+        "right": 13
+      },
+      {
+        "op": "full_fold",
+        "parent": 1
+      },
+      {
+        "op": "full_fold",
+        "parent": 16
+      },
+      {
+        "op": "set",
+        "parent": 30,
+        "position": 1,
+        "value": 0
+      },
+      {
+        "op": "copy_interval",
+        "parent": 7,
+        "left": 9,
+        "right": 16,
+        "source": 8
+      },
+      {
+        "op": "set",
+        "parent": 29,
+        "position": 5,
+        "value": 0
+      },
+      {
+        "op": "copy_interval",
+        "parent": 22,
+        "left": 15,
+        "right": 15,
+        "source": 35
+      },
+      {
+        "op": "fork",
+        "parent": 35
+      },
+      {
+        "op": "set",
+        "parent": 29,
+        "position": 0,
+        "value": 2
+      },
+      {
+        "op": "copy_interval",
+        "parent": 39,
+        "left": 10,
+        "right": 11,
+        "source": 5
+      },
+      {
+        "op": "fork",
+        "parent": 24
+      },
+      {
+        "op": "restore",
+        "parent": 26,
+        "position": 15
+      },
+      {
+        "op": "set",
+        "parent": 38,
+        "position": 1,
+        "value": 1
+      },
+      {
+        "op": "copy_interval",
+        "parent": 21,
+        "left": 3,
+        "right": 5,
+        "source": 20
+      },
+      {
+        "op": "full_fold",
+        "parent": 34
+      },
+      {
+        "op": "fork",
+        "parent": 45
+      },
+      {
+        "op": "set",
+        "parent": 13,
+        "position": 13,
+        "value": 2
+      },
+      {
+        "op": "fork",
+        "parent": 15
+      },
+      {
+        "op": "fork",
+        "parent": 34
+      },
+      {
+        "op": "restore_interval",
+        "parent": 39,
+        "left": 12,
+        "right": 12
+      },
+      {
+        "op": "restore_interval",
+        "parent": 48,
+        "left": 14,
+        "right": 14
+      },
+      {
+        "op": "set",
+        "parent": 43,
+        "position": 7,
+        "value": 1
+      },
+      {
+        "op": "fork",
+        "parent": 17
+      },
+      {
+        "op": "restore",
+        "parent": 48,
+        "position": 9
+      },
+      {
+        "op": "fork",
+        "parent": 9
+      },
+      {
+        "op": "range_fold",
+        "parent": 45,
+        "left": 12,
+        "right": 14
+      },
+      {
+        "op": "range_fold",
+        "parent": 10,
+        "left": 0,
+        "right": 1
+      },
+      {
+        "op": "fork",
+        "parent": 20
+      },
+      {
+        "op": "range_fold",
+        "parent": 42,
+        "left": 10,
+        "right": 11
+      },
+      {
+        "op": "fork",
+        "parent": 28
+      },
+      {
+        "op": "range_fold",
+        "parent": 9,
+        "left": 8,
+        "right": 16
+      },
+      {
+        "op": "fork",
+        "parent": 52
+      },
+      {
+        "op": "range_fold",
+        "parent": 33,
+        "left": 11,
+        "right": 16
+      },
+      {
+        "op": "range_fold",
+        "parent": 15,
+        "left": 11,
+        "right": 11
+      },
+      {
+        "op": "full_fold",
+        "parent": 33
+      },
+      {
+        "op": "copy_interval",
+        "parent": 58,
+        "left": 7,
+        "right": 15,
+        "source": 4
+      },
+      {
+        "op": "fork",
+        "parent": 49
+      },
+      {
+        "op": "restore",
+        "parent": 25,
+        "position": 13
+      },
+      {
+        "op": "restore_interval",
+        "parent": 6,
+        "left": 6,
+        "right": 10
+      },
+      {
+        "op": "copy_interval",
+        "parent": 13,
+        "left": 12,
+        "right": 14,
+        "source": 51
+      },
+      {
+        "op": "fork",
+        "parent": 46
+      },
+      {
+        "op": "range_fold",
+        "parent": 25,
+        "left": 11,
+        "right": 12
+      },
+      {
+        "op": "full_fold",
+        "parent": 15
+      },
+      {
+        "op": "copy_interval",
+        "parent": 40,
+        "left": 15,
+        "right": 16,
+        "source": 71
+      },
+      {
+        "op": "fork",
+        "parent": 7
+      },
+      {
+        "op": "copy_interval",
+        "parent": 46,
+        "left": 4,
+        "right": 6,
+        "source": 44
+      },
+      {
+        "op": "restore",
+        "parent": 74,
+        "position": 14
+      },
+      {
+        "op": "restore",
+        "parent": 42,
+        "position": 14
+      },
+      {
+        "op": "restore",
+        "parent": 73,
+        "position": 4
+      },
+      {
+        "op": "copy_interval",
+        "parent": 35,
+        "left": 12,
+        "right": 14,
+        "source": 46
+      },
+      {
+        "op": "set",
+        "parent": 34,
+        "position": 0,
+        "value": 1
+      },
+      {
+        "op": "restore",
+        "parent": 60,
+        "position": 9
+      },
+      {
+        "op": "set",
+        "parent": 57,
+        "position": 7,
+        "value": 1
+      },
+      {
+        "op": "restore",
+        "parent": 9,
+        "position": 3
+      },
+      {
+        "op": "range_fold",
+        "parent": 86,
+        "left": 14,
+        "right": 16
+      },
+      {
+        "op": "set",
+        "parent": 66,
+        "position": 5,
+        "value": 1
+      },
+      {
+        "op": "restore",
+        "parent": 56,
+        "position": 9
+      },
+      {
+        "op": "full_fold",
+        "parent": 24
+      },
+      {
+        "op": "copy_interval",
+        "parent": 41,
+        "left": 11,
+        "right": 15,
+        "source": 54
+      },
+      {
+        "op": "set",
+        "parent": 44,
+        "position": 11,
+        "value": 3
+      },
+      {
+        "op": "restore_interval",
+        "parent": 61,
+        "left": 1,
+        "right": 16
+      },
+      {
+        "op": "restore",
+        "parent": 30,
+        "position": 5
+      },
+      {
+        "op": "set",
+        "parent": 61,
+        "position": 3,
+        "value": 3
+      },
+      {
+        "op": "copy_interval",
+        "parent": 5,
+        "left": 3,
+        "right": 6,
+        "source": 7
+      },
+      {
+        "op": "fork",
+        "parent": 1
+      },
+      {
+        "op": "full_fold",
+        "parent": 39
+      },
+      {
+        "op": "full_fold",
+        "parent": 27
+      },
+      {
+        "op": "set",
+        "parent": 97,
+        "position": 10,
+        "value": 0
+      },
+      {
+        "op": "set",
+        "parent": 52,
+        "position": 14,
+        "value": 0
+      },
+      {
+        "op": "fork",
+        "parent": 69
+      },
+      {
+        "op": "set",
+        "parent": 98,
+        "position": 14,
+        "value": 2
+      },
+      {
+        "op": "full_fold",
+        "parent": 1
+      },
+      {
+        "op": "range_fold",
+        "parent": 24,
+        "left": 8,
+        "right": 15
+      },
+      {
+        "op": "restore_interval",
+        "parent": 82,
+        "left": 13,
+        "right": 16
+      },
+      {
+        "op": "full_fold",
+        "parent": 56
+      },
+      {
+        "op": "set",
+        "parent": 102,
+        "position": 5,
+        "value": 1
+      },
+      {
+        "op": "copy_interval",
+        "parent": 80,
+        "left": 14,
+        "right": 15,
+        "source": 56
+      },
+      {
+        "op": "copy_interval",
+        "parent": 57,
+        "left": 12,
+        "right": 16,
+        "source": 11
+      },
+      {
+        "op": "range_fold",
+        "parent": 64,
+        "left": 13,
+        "right": 14
+      },
+      {
+        "op": "restore",
+        "parent": 4,
+        "position": 2
+      },
+      {
+        "op": "fork",
+        "parent": 10
+      },
+      {
+        "op": "copy_interval",
+        "parent": 28,
+        "left": 7,
+        "right": 11,
+        "source": 55
+      },
+      {
+        "op": "fork",
+        "parent": 28
+      },
+      {
+        "op": "fork",
+        "parent": 5
+      },
+      {
+        "op": "restore_interval",
+        "parent": 33,
+        "left": 1,
+        "right": 9
+      },
+      {
+        "op": "fork",
+        "parent": 83
+      },
+      {
+        "op": "fork",
+        "parent": 40
+      },
+      {
+        "op": "full_fold",
+        "parent": 20
+      },
+      {
+        "op": "restore",
+        "parent": 67,
+        "position": 9
+      },
+      {
+        "op": "restore",
+        "parent": 2,
+        "position": 0
+      },
+      {
+        "op": "copy_interval",
+        "parent": 35,
+        "left": 0,
+        "right": 16,
+        "source": 89
+      },
+      {
+        "op": "restore",
+        "parent": 91,
+        "position": 10
+      },
+      {
+        "op": "fork",
+        "parent": 65
+      },
+      {
+        "op": "fork",
+        "parent": 43
+      },
+      {
+        "op": "copy_interval",
+        "parent": 83,
+        "left": 11,
+        "right": 16,
+        "source": 22
+      },
+      {
+        "op": "set",
+        "parent": 55,
+        "position": 10,
+        "value": 0
+      },
+      {
+        "op": "set",
+        "parent": 60,
+        "position": 11,
+        "value": 0
+      },
+      {
+        "op": "restore",
+        "parent": 63,
+        "position": 9
+      },
+      {
+        "op": "full_fold",
+        "parent": 15
+      },
+      {
+        "op": "restore",
+        "parent": 111,
+        "position": 2
+      },
+      {
+        "op": "copy_interval",
+        "parent": 45,
+        "left": 9,
+        "right": 10,
+        "source": 132
+      },
+      {
+        "op": "copy_interval",
+        "parent": 29,
+        "left": 10,
+        "right": 12,
+        "source": 25
+      },
+      {
+        "op": "restore_interval",
+        "parent": 67,
+        "left": 11,
+        "right": 16
+      },
+      {
+        "op": "full_fold",
+        "parent": 23
+      },
+      {
+        "op": "copy_interval",
+        "parent": 87,
+        "left": 15,
+        "right": 15,
+        "source": 1
+      },
+      {
+        "op": "range_fold",
+        "parent": 136,
+        "left": 13,
+        "right": 14
+      },
+      {
+        "op": "restore",
+        "parent": 54,
+        "position": 2
+      },
+      {
+        "op": "set",
+        "parent": 4,
+        "position": 15,
+        "value": 1
+      },
+      {
+        "op": "range_fold",
+        "parent": 19,
+        "left": 8,
+        "right": 15
+      },
+      {
+        "op": "range_fold",
+        "parent": 60,
+        "left": 6,
+        "right": 13
+      },
+      {
+        "op": "copy_interval",
+        "parent": 97,
+        "left": 11,
+        "right": 16,
+        "source": 41
+      },
+      {
+        "op": "range_fold",
+        "parent": 54,
+        "left": 13,
+        "right": 16
+      },
+      {
+        "op": "set",
+        "parent": 6,
+        "position": 4,
+        "value": 3
+      },
+      {
+        "op": "range_fold",
+        "parent": 112,
+        "left": 0,
+        "right": 1
+      },
+      {
+        "op": "copy_interval",
+        "parent": 121,
+        "left": 6,
+        "right": 6,
+        "source": 66
+      },
+      {
+        "op": "restore",
+        "parent": 34,
+        "position": 14
+      },
+      {
+        "op": "fork",
+        "parent": 95
+      },
+      {
+        "op": "set",
+        "parent": 82,
+        "position": 13,
+        "value": 0
+      },
+      {
+        "op": "copy_interval",
+        "parent": 130,
+        "left": 8,
+        "right": 9,
+        "source": 8
+      },
+      {
+        "op": "fork",
+        "parent": 149
+      },
+      {
+        "op": "full_fold",
+        "parent": 29
+      },
+      {
+        "op": "full_fold",
+        "parent": 53
+      },
+      {
+        "op": "set",
+        "parent": 152,
+        "position": 9,
+        "value": 2
+      },
+      {
+        "op": "full_fold",
+        "parent": 109
+      },
+      {
+        "op": "full_fold",
+        "parent": 33
+      },
+      {
+        "op": "range_fold",
+        "parent": 54,
+        "left": 6,
+        "right": 10
+      },
+      {
+        "op": "set",
+        "parent": 146,
+        "position": 1,
+        "value": 1
+      },
+      {
+        "op": "full_fold",
+        "parent": 157
+      },
+      {
+        "op": "full_fold",
+        "parent": 140
+      },
+      {
+        "op": "set",
+        "parent": 65,
+        "position": 9,
+        "value": 3
+      },
+      {
+        "op": "set",
+        "parent": 21,
+        "position": 8,
+        "value": 3
+      },
+      {
+        "op": "restore_interval",
+        "parent": 79,
+        "left": 5,
+        "right": 10
+      },
+      {
+        "op": "restore_interval",
+        "parent": 119,
+        "left": 4,
+        "right": 8
+      },
+      {
+        "op": "restore_interval",
+        "parent": 9,
+        "left": 11,
+        "right": 15
+      },
+      {
+        "op": "restore",
+        "parent": 14,
+        "position": 13
+      },
+      {
+        "op": "copy_interval",
+        "parent": 54,
+        "left": 6,
+        "right": 16,
+        "source": 62
+      },
+      {
+        "op": "set",
+        "parent": 62,
+        "position": 14,
+        "value": 0
+      },
+      {
+        "op": "fork",
+        "parent": 113
+      },
+      {
+        "op": "restore",
+        "parent": 118,
+        "position": 10
+      },
+      {
+        "op": "range_fold",
+        "parent": 79,
+        "left": 12,
+        "right": 14
+      },
+      {
+        "op": "restore",
+        "parent": 150,
+        "position": 14
+      },
+      {
+        "op": "copy_interval",
+        "parent": 94,
+        "left": 1,
+        "right": 5,
+        "source": 2
+      },
+      {
+        "op": "restore",
+        "parent": 141,
+        "position": 14
+      },
+      {
+        "op": "fork",
+        "parent": 126
+      },
+      {
+        "op": "restore_interval",
+        "parent": 3,
+        "left": 12,
+        "right": 15
+      },
+      {
+        "op": "set",
+        "parent": 2,
+        "position": 4,
+        "value": 3
+      },
+      {
+        "op": "set",
+        "parent": 114,
+        "position": 11,
+        "value": 2
+      },
+      {
+        "op": "set",
+        "parent": 102,
+        "position": 2,
+        "value": 1
+      },
+      {
+        "op": "fork",
+        "parent": 45
+      },
+      {
+        "op": "range_fold",
+        "parent": 54,
+        "left": 13,
+        "right": 16
+      },
+      {
+        "op": "restore_interval",
+        "parent": 60,
+        "left": 10,
+        "right": 10
+      },
+      {
+        "op": "restore_interval",
+        "parent": 91,
+        "left": 10,
+        "right": 11
+      },
+      {
+        "op": "restore_interval",
+        "parent": 78,
+        "left": 13,
+        "right": 14
+      },
+      {
+        "op": "fork",
+        "parent": 178
+      },
+      {
+        "op": "full_fold",
+        "parent": 2
+      },
+      {
+        "op": "copy_interval",
+        "parent": 28,
+        "left": 8,
+        "right": 14,
+        "source": 164
+      },
+      {
+        "op": "full_fold",
+        "parent": 179
+      },
+      {
+        "op": "set",
+        "parent": 166,
+        "position": 7,
+        "value": 1
+      },
+      {
+        "op": "fork",
+        "parent": 11
+      },
+      {
+        "op": "full_fold",
+        "parent": 102
+      },
+      {
+        "op": "fork",
+        "parent": 2
+      },
+      {
+        "op": "copy_interval",
+        "parent": 57,
+        "left": 3,
+        "right": 5,
+        "source": 88
+      },
+      {
+        "op": "restore_interval",
+        "parent": 6,
+        "left": 0,
+        "right": 1
+      },
+      {
+        "op": "set",
+        "parent": 130,
+        "position": 14,
+        "value": 0
+      },
+      {
+        "op": "range_fold",
+        "parent": 188,
+        "left": 9,
+        "right": 9
+      },
+      {
+        "op": "copy_interval",
+        "parent": 46,
+        "left": 2,
+        "right": 16,
+        "source": 19
+      },
+      {
+        "op": "full_fold",
+        "parent": 77
+      },
+      {
+        "op": "set",
+        "parent": 135,
+        "position": 15,
+        "value": 3
+      },
+      {
+        "op": "range_fold",
+        "parent": 136,
+        "left": 12,
+        "right": 15
+      },
+      {
+        "op": "copy_interval",
+        "parent": 97,
+        "left": 4,
+        "right": 11,
+        "source": 183
+      },
+      {
+        "op": "restore_interval",
+        "parent": 188,
+        "left": 2,
+        "right": 13
+      },
+      {
+        "op": "fork",
+        "parent": 61
+      },
+      {
+        "op": "copy_interval",
+        "parent": 78,
+        "left": 9,
+        "right": 12,
+        "source": 21
+      },
+      {
+        "op": "restore_interval",
+        "parent": 80,
+        "left": 2,
+        "right": 7
+      },
+      {
+        "op": "copy_interval",
+        "parent": 47,
+        "left": 16,
+        "right": 16,
+        "source": 105
+      },
+      {
+        "op": "full_fold",
+        "parent": 66
+      }
+    ],
+    "rows": [
+      {
+        "n": 256,
+        "operations": 208,
+        "peak_support": 16,
+        "peak_height": 5,
+        "counts": {
+          "node_allocations": 515,
+          "node_visits": 483,
+          "joins": 268,
+          "splits": 301,
+          "rotations": 40,
+          "base_queries": 989,
+          "monoid_operations": 2724,
+          "value_tests": 72,
+          "range_visits": 66,
+          "forks": 33
+        }
+      },
+      {
+        "n": 1024,
+        "operations": 208,
+        "peak_support": 16,
+        "peak_height": 5,
+        "counts": {
+          "node_allocations": 515,
+          "node_visits": 483,
+          "joins": 268,
+          "splits": 301,
+          "rotations": 40,
+          "base_queries": 989,
+          "monoid_operations": 2724,
+          "value_tests": 72,
+          "range_visits": 66,
+          "forks": 33
+        }
+      },
+      {
+        "n": 4096,
+        "operations": 208,
+        "peak_support": 16,
+        "peak_height": 5,
+        "counts": {
+          "node_allocations": 515,
+          "node_visits": 483,
+          "joins": 268,
+          "splits": 301,
+          "rotations": 40,
+          "base_queries": 989,
+          "monoid_operations": 2724,
+          "value_tests": 72,
+          "range_visits": 66,
+          "forks": 33
+        }
+      },
+      {
+        "n": 16384,
+        "operations": 208,
+        "peak_support": 16,
+        "peak_height": 5,
+        "counts": {
+          "node_allocations": 515,
+          "node_visits": 483,
+          "joins": 268,
+          "splits": 301,
+          "rotations": 40,
+          "base_queries": 989,
+          "monoid_operations": 2724,
+          "value_tests": 72,
+          "range_visits": 66,
+          "forks": 33
+        }
+      }
+    ]
+  },
+  "matrix_equalities_checked": 311292,
+  "structural_checks": 4025,
+  "status": "PASS",
+  "elapsed_seconds": 5.244062,
+  "scope": "Finite exact correctness checks and structural counts for the path executable only. Not a formal proof, not a full-tree PatchForest implementation, and not a benchmark of an imported fast algebraic algorithm."
+}

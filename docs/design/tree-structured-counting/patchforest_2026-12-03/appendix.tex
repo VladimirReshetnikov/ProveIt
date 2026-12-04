@@ -1,0 +1,72 @@
+\section{The inherited singular-safe path index}\label{app:rank}
+
+This appendix recalls the constructive lemma used by the sparse-inference source \cite{sparse}. It is included to make the field instantiation of \PF\ auditable; the lemma is not claimed as new in this paper.
+
+Consider directed edge matrices of order $r$ on a rooted tree. Remove its singular edges, leaving connected components of invertible edges. For each vertex $v$ store its component $c(v)$ and the product $P_v$ from that component's root to $v$, together with $P_v^{-1}$. A query within a component is $P_x^{-1}P_y$.
+
+For $r>1$, factor each singular edge $f$ as
+\[
+ M_f=L_fR_f,\qquad L_f\in\F^{r\times(r-1)},\quad
+ R_f\in\F^{(r-1)\times r}.
+\]
+A rank factorization padded by zeros has these dimensions even when the actual rank is smaller. Contract invertible components to a rooted quotient tree. Name a nonroot component by its unique incoming singular edge. If $t_f$ is the tail of $f$, store $H_f=P_{t_f}L_f$. The quotient edge from component $e$ to child component $f$ receives label
+\[
+ R_eH_f\quad(e\ne0),
+\]
+of order $r-1$. Edges leaving the root component receive an identity; they never serve as an intermediate bridge following a previous singular edge. Recurse on this quotient at width $r-1$.
+
+For a downward query crossing singular edges, let $e$ and $f$ be the first and last such edges. The quotient ancestor depth identifies $e$. Then
+\begin{equation}
+ M(x,y)=P_x^{-1}H_e\,M_Q(e,f)\,R_fP_y.
+ \label{eq:rank-reduction}
+\end{equation}
+To verify the formula, expand consecutive singular-edge factors. The invertible path from the head of one singular edge to the tail of the next contributes the next tail's $P$ matrix, because the former head is its component root. The intermediate factors become exactly the quotient labels $R_gP_{t_{g'}}L_{g'}$. The initial and final invertible segments are supplied by the two end factors in Equation~\eqref{eq:rank-reduction}. If there is only one singular edge, the middle product is an identity. At width one, leaving an invertible component crosses a zero scalar and the query returns zero.
+
+Each width has at most the original number of vertices. Rank-profile elimination, products and inverses cost $O(\cost(r))$ per vertex with standard fast linear-algebra reductions \cite{fastla}. Preprocessing therefore costs $O(n\sum_{r\le d}\cost(r))$. Stored matrices occupy $O(n\sum_{r\le d}r^2)=O(nd^3)$ cells. Constant-time level-ancestor indices give constant navigation at each width \cite{level}. A full-matrix query makes one recursive call and constantly many products per width, costing $O(\pcost(d))$. No assumption of an invertible full path is used.
+
+\section{A concrete noncommutative path example}
+
+Let
+\[
+ A=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad
+ B=\begin{pmatrix}1&0\\1&1\end{pmatrix},\qquad
+ O=\begin{pmatrix}0&0\\0&0\end{pmatrix},
+\]
+and take baseline $(A,O,B,I)$. Its fold is zero. Replacing position 1 by $I$ gives a version with one deviation and fold
+\[
+ AB=\begin{pmatrix}2&1\\1&1\end{pmatrix}.
+\]
+Fork it and replace position 0 by $I$. The child has two deviations and fold $B$; the parent still has fold $AB$. Copying interval $[0,2)$ from the baseline version into that child restores both positions, removes both patch keys, and returns the zero fold. No inverse of $O$ is required. Notice that $BA$ would have diagonal $(1,2)$ rather than $(2,1)$, so order cannot be ignored.
+
+The example uses integers only to display small values; the same equalities hold in the prime-field executable. A source interval with no patch at a coordinate still specifies the baseline value there. This is why transplanting an empty source patch subtree can remove many destination deviations.
+
+\section{Marginals on a matrix-product chain}\label{app:chain}
+
+Suppose a chain model has initial row $\lambda$ and matrices $A_1,\ldots,A_m$, where $A_i(a,b)$ includes the transition to site $i$ and that site's unary factor. Then
+\[
+ Z=\lambda A_1\cdots A_m\mathbf1.
+\]
+For $0\le i<j\le m$, let
+\[
+ u_i=\lambda A_1\cdots A_i,\quad
+ P_{ij}=A_{i+1}\cdots A_j,\quad
+ v_j=A_{j+1}\cdots A_m\mathbf1.
+\]
+The unnormalized pair marginal is
+\[
+             M_{ij}(a,b)=u_i(a)P_{ij}(a,b)v_j(b).
+\]
+A singleton is $M_i(a)=u_i(a)v_i(a)$. A constant number of range products supplies these quantities. Products may be singular or zero. Retain the separate current unary/edge factors in a sparse persistent map when the API edits them independently, so replacing a factor can recompute its matrix leaf without losing the other factor. The extra map costs $O(\log(k+2))$ per lookup or change. The number of changed matrix leaves is at most the number of changed factors, though algebraic cancellation may make it smaller.
+
+\section{An explicit implementation checklist}
+
+To instantiate the general tree theorem, the following are invariants of the algorithm, not additional hypotheses about an input:
+\begin{enumerate}
+\item Every mutable virtual-tree record, event-tree record and top-tree record is addressed through the version's live-memory dictionary. No raw mutable pointer or mutable table is shared across versions.
+\item Base arrays, matrix-path tables and newly published cluster matrices are immutable. A local numeric routine obtains its input payload references once, then accesses their scalar entries directly.
+\item Freeing a cluster or virtual vertex removes its binding from the current dictionary. Historical roots keep their own bindings. Auxiliary arenas are not indexed by every address ever issued.
+\item The factor map canonicalizes returns to base, and mark reference counts include edited-edge endpoints and temporary exposed sites.
+\item The contraction backend has the deterministic worst-case interface of Theorem 2.1 of Alstrup et al. \cite{top}. A splay-only backend does not prove our per-branch bound.
+\item Query exposures run in a temporary state. A retained version's root and cached partition are never overwritten.
+\end{enumerate}
+These conditions make the asymptotic adapter reviewable without confusing the complete path executable with an already implemented full-tree engine.

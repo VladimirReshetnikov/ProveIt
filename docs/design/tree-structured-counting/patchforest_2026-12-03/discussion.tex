@@ -1,0 +1,33 @@
+\section{Applications, boundaries, and further improvements}
+
+\subsection{Where the structure is useful}
+
+The most direct application is repeated exact inference around a shared fixed model. A retained version can represent a proposed observation set, a branch of a search, or a previous analysis. The user may fork that edited state cheaply, replace or restore a factor, and query a different part of the model. \PF\ charges for the current differences and preserves all branches, while sharing the expensive unchanged-tree computation.
+
+Examples include finite-state phylogenetic models, tree-structured reliability or constraint models, hidden Markov chains, and scenario exploration in discrete graphical models. The field formulation supports exact weighted sums and zero normalization constants; the semiring variant supports feasibility and optimal-value summaries where the same factorization is applicable. These are applications of the mathematical interface, not claims of measured speedups in particular production systems.
+
+The path companion has a broader monoid interface. A fixed sequence of transition matrices, composable transformations, or finite-state actions can be modified sparsely and folded over arbitrary ranges. Intervals of experimental settings can be transplanted between versions without visiting all their patches. With a suitable algebraic summary this also applies to incremental configuration pipelines and fixed-position scans. A summary must have a bounded representation or its own operation/storage cost must be included; concatenating literal long strings is not a constant-size monoid implementation.
+
+\subsection{Relationship to other reviewed data structures}
+
+The large thin-product family in \code{docs/theorems/web} gives powerful pairwise-query tradeoffs, and the design collection applies it to persistent inner products, joins and distances. Those are different interfaces: an exact local marginal in a changed tree model is a contraction through its current factors, not a pairwise dot product from a fixed stored-vector dictionary. We therefore use the sparse tree reduction, while drawing the optional arithmetic dimension exponent from web entry 379.6.
+
+The reviewed persistent separator-contraction and tree-overlay indexes use other model parameters, including base hierarchy size, bag width and temporary interaction structure. They can solve problems outside our fixed-tree local-factor contract. \PF\ instead targets current-support-sensitive branching around one immutable base. It is not a replacement for arbitrary graph inference or for changing tree topology.
+
+Durable7's persistent collections emphasize exact restoration and sharing semantics. A plausible integration would expose an immutable baseline object, lightweight version handles, explicit factor restoration, and immutable algebraic policy objects. The generic live-memory adapter would be an internal component for the general tree backend; the path version can be offered directly as a collection. The artifact is a standalone prototype, not a modification or tested port of Durable7.
+
+\subsection{Limits that matter to a user}
+
+Preprocessing is an investment in a fixed base. Changing the base globally or rebasing all versions is a separate operation and is not constant-time. The path prototype pays $O(n\log(n+1))$ baseline storage, while the field-based general tree index has linear dependence on $n$ at fixed $d$ with a more elaborate static path algorithm.
+
+The general tree has an extra structural logarithm. If many factors are changed, a full-tree persistent contraction can be preferable. We do not assert an automatic worst-case $\min\{\log n,\log^2(k+2)\}$ hybrid: maintaining or switching both representations would require its own algorithm and cost accounting. The path specialization avoids that extra logarithm and has an explicit tested implementation.
+
+The arithmetic theorem does not imply numerical stability of rank decisions near singular real matrices. It is exact over the chosen field. The prototype's modular tests avoid floating-point conditioning. Likewise, the accepted $9/4$ catalog premise is an arithmetic-complexity instantiation; the prototype uses ordinary small-matrix multiplication and does not measure that asymptotic algebraic routine.
+
+The supplied code does not implement the entire deterministic worst-case top-tree backend. What is delivered is a proved adapter construction, tested persistence machinery, a complete useful path specialization, and an independent exact tree-semantic checker. A production arbitrary-tree implementation would need to instantiate the stated top-tree interface, route every mutable structural field through the adapter, and enforce explicit record deletion. These are concrete implementation tasks rather than unproved mathematical steps, but they remain outside the delivered executable.
+
+\subsection{Open improvements}
+
+The natural next target is removing the extra structural logarithm for arbitrary trees while keeping deterministic worst-case support dependence and full sharing. General persistence techniques can achieve different overheads with additional representation conditions or amortized guarantees; proving an appropriate bounded-degree adapter or a specialized functional contraction would be a substantive strengthening. No lower bound established here rules it out.
+
+Other worthwhile extensions are support-sensitive rebasing, larger exposed-site sets without unnecessary full tables, and bulk transplantation of an arbitrary connected tree region. The path transplantation proof relies on a shared baseline and one-dimensional ordered separation; it does not by itself solve the tree version. These questions preserve the central accounting rule: a repeated operation at an old version must be charged to work performed for that operation, while unchanged payloads and completed base computations remain shared.
