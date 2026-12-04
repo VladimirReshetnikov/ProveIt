@@ -15,7 +15,7 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis
 open TerminalRowWeightedGram (weightedGram)
 open TerminalRowGramChange (weighted_gram_change_determinant)
-open GaussianRationalRightMapRank (rightMap)
+open GaussianRationalRightMapRank (rightMap right_map_cell)
 open GaussianRationalHorner (qzero qmul)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
 open GaussianRationalMetric (qnegative subst_qnegative)
@@ -152,5 +152,93 @@ theorem original_pivot_gram_determinant (w : PTm 2) (A b k x : PTm n) :
   have h := pivot_change_determinant (Γ := Γ) G k
   exact (weighted_gram_change_determinant w A T b N x).eqTrans
     (qmul_congr (qmul_congr (point_congr h) h) (.eqRefl _))
+
+open GaussianRationalHorner (qadd subst_qmul qmul_canonical)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_zero_right)
+open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalMatrixFiniteSums (scalarData subst_scalarData scalarBody scalar_body_at zeroTerms sum_zero_of_terms)
+open GaussianRationalFiniteSum (sum_shift_first)
+open GaussianRationalMonicReconstruction (spikeBody spikeData subst_spikeData spike_body_at spike_sum active_on)
+
+private theorem tail_pivot_term (G A r k l t : PTm n) (hl : Γ ⊢[PRAAx] lt l k)
+    (ht : Γ ⊢[PRAAx] lt t k) :
+    Γ ⊢[PRAAx] qmul (cell A r (succ t)) (cell (pivotChange G (succ k)) (succ t) (succ l)) ≐
+      spike l (qmul (cell A r (succ l)) (cell G zero zero)) t := by
+  have read := pivot_positive_row G (succ k) (succ t) (succ l)
+    (Order.lt_succ_of_le (zero_le t)) (Order.lt_succ_of_le ht) (Order.lt_succ_of_le hl)
+  refine (qmul_congr (.eqRefl _) read).eqTrans (.orE (eq_or_ne t l) ?_ ?_)
+  · have e : (t ≐ l) :: Γ ⊢[PRAAx] cell A r (succ t) ≐ cell A r (succ l) := by
+      ipra_congr (cell (var 0) (var 1) (var 2) : PTm 3)
+        with [.eqRefl A, .eqRefl r, congrSucc Prf.hyp0] using [subst_cell]
+    exact (qmul_congr e (spike_hit _ _ _ (congrSucc Prf.hyp0))).eqTrans
+      (spike_hit _ _ _ Prf.hyp0).eqSymm
+  · have ne : neg (t ≐ l) :: Γ ⊢[PRAAx] neg (succ t ≐ succ l) :=
+      .impI (.impE Prf.hyp1 (succ_inj Prf.hyp0))
+    exact (qmul_congr (.eqRefl _) (spike_miss _ _ _ ne)).eqTrans
+      ((qmul_zero_right _).eqTrans (spike_miss _ _ _ Prf.hyp0).eqSymm)
+
+/-- The actual right map produces the cleared residual at every positive original column. -/
+theorem pivot_right_map_tail_at (G A b k r l : PTm n) (hr : Γ ⊢[PRAAx] lt r b)
+    (hl : Γ ⊢[PRAAx] lt l k) :
+    Γ ⊢[PRAAx] cell (rightMap A (pivotChange G (succ k)) b (succ k) (succ k)) r (succ l) ≐
+      qadd (qmul (cell G zero zero) (cell A r (succ l))) (qmul (qnegative (cell G zero (succ l))) (cell A r zero)) := by
+  let T := pivotChange G (succ k)
+  let head := qmul (cell A r zero) (qnegative (cell G zero (succ l)))
+  let tail := qmul (cell A r (succ l)) (cell G zero zero)
+  let data := scalarData A T r (succ l)
+  have first : Γ ⊢[PRAAx] inst2 scalarBody zero data ≐ head :=
+    (scalar_body_at A T r (succ l) zero).eqTrans (qmul_congr (.eqRefl _)
+      (pivot_first_row G (succ k) (succ l) (Order.lt_succ_of_le (zero_le l)) (Order.lt_succ_of_le hl)))
+  have rest : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (shiftBody scalarBody) k data ≐ tail := by
+    refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ k data (spikeData l tail)
+      (.allI (.impI ?_))).eqTrans
+      ((spike_sum l tail k (qmul_canonical _ _)).eqTrans (active_on _ _ _ hl))
+    let Δ := lt (var 0) (Syn.shift k) :: Γ.map Fm.shift
+    let G' := Syn.shift G
+    let A' := Syn.shift A
+    let k' := Syn.shift k
+    let r' := Syn.shift r
+    let l' := Syn.shift l
+    let T' := pivotChange G' (succ k')
+    have read := (scalar_body_at (Γ := Δ) A' T' r' (succ l') (succ (var 0))).eqTrans
+      ((tail_pivot_term G' A' r' k' l' (var 0) (Order.shift_lt hl).wk Prf.hyp0).eqTrans
+        (spike_body_at l' (qmul (cell A' r' (succ l')) (cell G' zero zero)) (var 0)).eqSymm)
+    simpa only [Δ, G', A', k', r', l', T', T, data, tail, Syn.shift, subst_scalarData, subst_spikeData,
+      subst_cell, subst_qmul, subst_pivotChange, PTm.subst_succ, PTm.subst_zero, inst2_shiftBody] using read
+  refine (right_map_cell A T b (succ k) (succ k) r (succ l) hr (Order.lt_succ_of_le hl)).eqTrans
+    ((sum_shift_first scalarBody k data).eqTrans ((qadd_congr first rest).eqTrans ?_))
+  exact (GaussianReciprocalHorner.qadd_commutative head tail).eqTrans
+    (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _))
+
+/-- The actual right map leaves the first column fixed up to canonical recoding. -/
+theorem pivot_right_map_first_at (G A b k r : PTm n) (hr : Γ ⊢[PRAAx] lt r b) :
+    Γ ⊢[PRAAx] cell (rightMap A (pivotChange G (succ k)) b (succ k) (succ k)) r zero ≐
+      recode (cell A r zero) := by
+  let T := pivotChange G (succ k)
+  let data := scalarData A T r zero
+  have first : Γ ⊢[PRAAx] inst2 scalarBody zero data ≐ recode (cell A r zero) :=
+    (scalar_body_at A T r zero zero).eqTrans
+      ((qmul_congr (.eqRefl _) (pivot_first_cell G (succ k) (Order.lt_succ_of_le (zero_le k)))).eqTrans
+        ((qmul_commutative _ _).eqTrans (GaussianRationalFiniteProduct.raw_one_left _)))
+  have zeroTail : Γ ⊢[PRAAx] zeroTerms (shiftBody scalarBody) k data := by
+    refine .allI (.impI ?_)
+    let Δ := lt (var 0) (Syn.shift k) :: Γ.map Fm.shift
+    let G' := Syn.shift G
+    let A' := Syn.shift A
+    let k' := Syn.shift k
+    let r' := Syn.shift r
+    let T' := pivotChange G' (succ k')
+    let j : PTm (n + 1) := var 0
+    have hj : Δ ⊢[PRAAx] lt zero (succ j) := Order.lt_succ_of_le (zero_le _)
+    have entry := (pivot_positive_row G' (succ k') (succ j) zero hj (Order.lt_succ_of_le Prf.hyp0)
+      (Order.lt_succ_of_le (zero_le k'))).eqTrans (spike_miss _ _ _ (different_of_gt hj))
+    have e := (scalar_body_at (Γ := Δ) A' T' r' zero (succ j)).eqTrans
+      ((qmul_congr (.eqRefl _) entry).eqTrans (qmul_zero_right _))
+    simpa only [Δ, G', A', k', r', T', j, T, data, Syn.shift, subst_scalarData, subst_pivotChange,
+      PTm.subst_succ, PTm.subst_zero, inst2_shiftBody] using e
+  exact (right_map_cell A T b (succ k) (succ k) r zero hr (Order.lt_succ_of_le (zero_le k))).eqTrans
+    ((sum_shift_first scalarBody k data).eqTrans ((qadd_congr first (sum_zero_of_terms _ _ _ zeroTail)).eqTrans
+      (GaussianReciprocalHorner.qadd_zero_right _ (GaussianTranslatedNonconstant.recode_canonical _))))
+
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGramPivot
