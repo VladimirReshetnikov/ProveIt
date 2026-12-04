@@ -23,8 +23,8 @@ open GaussianInverseBinomialRows (negative_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalFiberRightInverse (multiply_negative_right)
 open GaussianRationalFiniteSum (multiplyBody multiply_body_at sum sum_multiply)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product qmul)
-open GaussianRationalMetric (bounded bounded_of_same_denominator distanceBounded qnegative qsub)
+open GaussianRationalHorner (ofGaussian positive_product qmul)
+open GaussianRationalMetric (distanceBounded qnegative qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr qone)
@@ -37,7 +37,7 @@ open RetainedPhaseIncrementRetiming (linear_sample_retime)
 open RetainedPhaseIncrementSamples (errorDenominator errorNumerator)
 open RetainedRawPrefixOrdinateIncrement (amplitude amplitude_bound linearBody linearData linearRow linear_body_at
   prefix_increment subst_linearData)
-open RetainedRightOrdinateDifference (inverseOrdinateStep ordinateStep ordinate_step_inverse)
+open RetainedRightOrdinateDifference (inverseOrdinateStep inverse_ordinate_step_bound ordinateStep ordinate_step_inverse)
 open RawCharacterPrunedSampling (shortPrefix)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -119,14 +119,6 @@ theorem linear_prefix_retime (q o c K s p l v b tpos tneg D r B : PTm n)
   exact distance_congr (.eqRefl _) (sum_multiply derivativeBody k (succ r) y)
     (by dsimp only [C]; ipra_ring) (.eqRefl _) (prefix_distance linearBody f r C E x (pairT k y) hE rows)
 
-private theorem inverse_step_bound (D : PTm n) : Γ ⊢[PRAAx] bounded (inverseOrdinateStep D) D one := by
-  have size : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq (ComplexPhase.numerator zero D) ≐ D*D := by
-    apply deriveNat
-    rw [ComplexPhase.numerator,ComplexLogarithmRemainder.normSq_code (Γ := Γ)]
-    simp [ZT.toZ,ZT.ofNat,Q.mk_mul,pow_two]
-  exact bounded_of_same_denominator (le_refl one) (ofGaussian_represents _ _ (le_refl one))
-    (le_congr size.eqSymm (.eqRefl _) (le_refl _))
-
 private theorem inverse_step_cancels (D d : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hd : Γ ⊢[PRAAx] GaussianRationalHorner.canonical d) :
     Γ ⊢[PRAAx] qmul (inverseOrdinateStep D) (qmul (coefficient one zero D) d) ≐ qnegative d := by
@@ -156,7 +148,7 @@ theorem raw_prefix_derivative (q o c K p s l v b tpos tneg D r B : PTm n)
   let C := num 4*errorNumerator B D p s
   let M := num 4*(B+num 6)
   let V := cutoffDerivative q o c l K p tpos tneg D (succ r)
-  have hSize := inverse_step_bound (Γ := Γ) D
+  have hSize := inverse_ordinate_step_bound (Γ := Γ) D
   have hv := unit_positive (Γ := Γ) v
   have hE : Γ ⊢[PRAAx] le one E :=
     positive_product _ _ (positive_product _ _ hD (unit_positive p)) (unit_positive s)

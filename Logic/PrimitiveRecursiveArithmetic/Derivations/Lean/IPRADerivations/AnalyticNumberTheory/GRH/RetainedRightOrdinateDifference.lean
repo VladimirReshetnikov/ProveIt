@@ -19,7 +19,7 @@ open GaussianNameEquivalence (crossEquivalent cross_refl)
 open GaussianNamedDifferenceQuotientProperness (difference_proper)
 open GaussianRationalHorner (canonical_pair ofGaussian ofGaussian_represents canonical_unique represents_congr
   qadd qadd_canonical qadd_represents qmul qmul_canonical qmul_represents)
-open GaussianRationalMetric (bounded)
+open GaussianRationalMetric (bounded bounded_of_same_denominator)
 open GaussianRationalReciprocal (qone_represents_scaled)
 open GaussianRationalSyntheticDivision (qone qone_canonical)
 open ComplexLogarithmRemainder (add mul scale eval_re_code eval_im_code oneCode)
@@ -81,6 +81,15 @@ private theorem right_names (q o J S H j : PTm n)
 /-- The exact reciprocal of the forward imaginary mesh step. -/
 def inverseOrdinateStep (S : PTm n) : PTm n :=
   ofGaussian (ComplexPhase.numerator zero S) one
+
+/-- The exact reciprocal mesh step has Euclidean norm at most the mesh denominator. -/
+theorem inverse_ordinate_step_bound (D : PTm n) : Γ ⊢[PRAAx] bounded (inverseOrdinateStep D) D one := by
+  have size : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq (ComplexPhase.numerator zero D) ≐ D*D := by
+    apply deriveNat
+    rw [ComplexPhase.numerator,ComplexLogarithmRemainder.normSq_code (Γ := Γ)]
+    simp [ZT.toZ,ZT.ofNat,Q.mk_mul,pow_two]
+  exact bounded_of_same_denominator (le_refl one) (ofGaussian_represents _ _ (le_refl one))
+    (le_congr size.eqSymm (.eqRefl _) (le_refl _))
 
 /-- One forward ordinate on the original common mesh, in centered coordinates. -/
 def ordinateStep (S : PTm n) : PTm n :=
