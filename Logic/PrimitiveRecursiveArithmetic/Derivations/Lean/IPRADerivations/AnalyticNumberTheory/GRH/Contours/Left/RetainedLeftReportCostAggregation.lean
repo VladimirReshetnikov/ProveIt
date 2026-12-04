@@ -56,6 +56,8 @@ and the mask of the assigned signed bin. -/
 def maskedRowCost (mask : PTm 2) (R p z : PTm n) : PTm n :=
   ap2 (sumF (rowBody mask)) (length R) (rowData R p z)
 
+ipra_subst maskedRowCost [subst_length, subst_rowData]
+
 private theorem row_at (mask : PTm 2) (R p z k : PTm n) :
     Γ ⊢[PRAAx] inst2 (rowBody mask) k (rowData R p z) ≐
       inst2 mask k p*roundedNumerator (valueRounding R) (safetyDenominator R) (qsub z (entry R k)) := by
