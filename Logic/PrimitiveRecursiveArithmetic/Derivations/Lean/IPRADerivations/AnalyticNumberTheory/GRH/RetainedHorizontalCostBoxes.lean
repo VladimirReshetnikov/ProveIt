@@ -79,12 +79,9 @@ private theorem affine_gap_span (b c d C Z M T : PTm n)
       (le_lt_absurd _ (add_le_add_left (T*C) Prf.hyp0) canceled.wk)
   exact Order.lt_of_mul_lt_mul_left smaller
 
-/-- The large samples of one root and one sign span a short interval
-of height marks, even when their quadrature indices differ. -/
-theorem pole_large_height_span (J R b c i j r T : PTm n) (top : Bool)
-    (hT : Γ ⊢[PRAAx] le one T)
-    (hb : Γ ⊢[PRAAx] lt (valueRounding R*T) (poleAt J R b i r top))
-    (hc : Γ ⊢[PRAAx] lt (valueRounding R*T) (poleAt J R c j r top)) :
+theorem height_gap_span (J R b c r T : PTm n) (top : Bool)
+    (hb : Γ ⊢[PRAAx] lt (T*signedGap J R b r top) (one*rootGapDenominator (reportHeightDivisions R) r))
+    (hc : Γ ⊢[PRAAx] lt (T*signedGap J R c r top) (one*rootGapDenominator (reportHeightDivisions R) r)) :
     Γ ⊢[PRAAx] lt (T*c) (T*b+two*reportHeightDivisions R) := by
   let M := reportHeightDivisions R
   let d := rawDen r
@@ -95,18 +92,15 @@ theorem pole_large_height_span (J R b c i j r T : PTm n) (top : Bool)
     cases top <;> simp only [signedGap, rootGapNumerator, C, Z, v, d, M, Bool.false_eq_true, if_false, if_true]
     · exact (add_comm _ _).eqTrans (ad_congr (by ipra_ring) (by ipra_ring))
     · exact ad_congr (by ipra_ring) (by ipra_ring)
-  have changeGap (p k : PTm n) (h : Γ ⊢[PRAAx] lt (valueRounding R*T) (poleAt J R p k r top)) :
-      Γ ⊢[PRAAx] lt (T*ad (d*p+C) Z) (M*d) :=
-    lt_congr (congrMul (.eqRefl T) (affine p)) (one_mul _)
-      (pole_large_gaps J R p k r T top hT h).andE₁
-  exact affine_gap_span b c d C Z M T (changeGap b i hb) (changeGap c j hc)
+  exact affine_gap_span b c d C Z M T
+    (lt_congr (congrMul (.eqRefl T) (affine b)) (one_mul _) hb)
+    (lt_congr (congrMul (.eqRefl T) (affine c)) (one_mul _) hc)
 
-/-- The same large samples span a short interval in the real direction.
-The coefficients are the exact native grid numerator and denominator. -/
-theorem pole_large_real_span (J R b c i j r T : PTm n) (top : Bool)
-    (hT : Γ ⊢[PRAAx] le one T)
-    (hi : Γ ⊢[PRAAx] lt (valueRounding R*T) (poleAt J R b i r top))
-    (hj : Γ ⊢[PRAAx] lt (valueRounding R*T) (poleAt J R c j r top)) :
+theorem real_gap_span (J R i j r T : PTm n)
+    (hi : Γ ⊢[PRAAx] lt (T*realGapNumerator J (quadratureCount R+num 7*i) (num 4*quadratureCount R) r)
+      (one*rootGapDenominator (num 4*quadratureCount R) r))
+    (hj : Γ ⊢[PRAAx] lt (T*realGapNumerator J (quadratureCount R+num 7*j) (num 4*quadratureCount R) r)
+      (one*rootGapDenominator (num 4*quadratureCount R) r)) :
     Γ ⊢[PRAAx] lt (T*(num 7*j)) (T*(num 7*i)+two*(num 4*quadratureCount R)) := by
   let Q := quadratureCount R
   let S := num 4*Q
@@ -116,10 +110,28 @@ theorem pole_large_real_span (J R b c i j r T : PTm n) (top : Bool)
   let Z := d*(S*anchor J)+S*v.pos
   have affine (k : PTm n) : Γ ⊢[PRAAx] realGapNumerator J (Q+num 7*k) S r ≐ ad (d*(num 7*k)+C) Z :=
     ad_congr (by unfold C d; ipra_ring) (.eqRefl _)
-  have changeGap (p k : PTm n) (h : Γ ⊢[PRAAx] lt (valueRounding R*T) (poleAt J R p k r top)) :
-      Γ ⊢[PRAAx] lt (T*ad (d*(num 7*k)+C) Z) (S*d) :=
-    lt_congr (congrMul (.eqRefl T) (affine k)) (one_mul _)
-      (pole_large_gaps J R p k r T top hT h).andE₂
-  exact affine_gap_span (num 7*i) (num 7*j) d C Z S T (changeGap b i hi) (changeGap c j hj)
+  exact affine_gap_span (num 7*i) (num 7*j) d C Z S T
+    (lt_congr (congrMul (.eqRefl T) (affine i)) (one_mul _) hi)
+    (lt_congr (congrMul (.eqRefl T) (affine j)) (one_mul _) hj)
+
+/-- The large samples of one root and one sign span a short interval
+of height marks, even when their quadrature indices differ. -/
+theorem pole_large_height_span (J R b c i j r T : PTm n) (top : Bool)
+    (hT : Γ ⊢[PRAAx] le one T)
+    (hb : Γ ⊢[PRAAx] lt (valueRounding R*T) (poleAt J R b i r top))
+    (hc : Γ ⊢[PRAAx] lt (valueRounding R*T) (poleAt J R c j r top)) :
+    Γ ⊢[PRAAx] lt (T*c) (T*b+two*reportHeightDivisions R) :=
+  height_gap_span J R b c r T top
+    (pole_large_gaps J R b i r T top hT hb).andE₁ (pole_large_gaps J R c j r T top hT hc).andE₁
+
+/-- The same large samples span a short interval in the real direction.
+The coefficients are the exact native grid numerator and denominator. -/
+theorem pole_large_real_span (J R b c i j r T : PTm n) (top : Bool)
+    (hT : Γ ⊢[PRAAx] le one T)
+    (hi : Γ ⊢[PRAAx] lt (valueRounding R*T) (poleAt J R b i r top))
+    (hj : Γ ⊢[PRAAx] lt (valueRounding R*T) (poleAt J R c j r top)) :
+    Γ ⊢[PRAAx] lt (T*(num 7*j)) (T*(num 7*i)+two*(num 4*quadratureCount R)) :=
+  real_gap_span J R i j r T
+    (pole_large_gaps J R b i r T top hT hi).andE₂ (pole_large_gaps J R c j r T top hT hj).andE₂
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalCostBoxes
