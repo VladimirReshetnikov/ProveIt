@@ -96,23 +96,27 @@ theorem height_gap_span (J R b c r T : PTm n) (top : Bool)
     (lt_congr (congrMul (.eqRefl T) (affine b)) (one_mul _) hb)
     (lt_congr (congrMul (.eqRefl T) (affine c)) (one_mul _) hc)
 
+theorem real_affine_gap_span (J A S i j r T : PTm n)
+    (hi : Γ ⊢[PRAAx] lt (T*realGapNumerator J (A+i) S r) (one*rootGapDenominator S r))
+    (hj : Γ ⊢[PRAAx] lt (T*realGapNumerator J (A+j) S r) (one*rootGapDenominator S r)) :
+    Γ ⊢[PRAAx] lt (T*j) (T*i+two*S) := by
+  let d := rawDen r
+  let v := re (rawGaussian r)
+  let C := d*A+S*v.neg
+  let Z := d*(S*anchor J)+S*v.pos
+  have affine (k : PTm n) : Γ ⊢[PRAAx] realGapNumerator J (A+k) S r ≐ ad (d*k+C) Z :=
+    ad_congr (by unfold C d; ipra_ring) (.eqRefl _)
+  exact affine_gap_span i j d C Z S T
+    (lt_congr (congrMul (.eqRefl T) (affine i)) (one_mul _) hi)
+    (lt_congr (congrMul (.eqRefl T) (affine j)) (one_mul _) hj)
+
 theorem real_gap_span (J R i j r T : PTm n)
     (hi : Γ ⊢[PRAAx] lt (T*realGapNumerator J (quadratureCount R+num 7*i) (num 4*quadratureCount R) r)
       (one*rootGapDenominator (num 4*quadratureCount R) r))
     (hj : Γ ⊢[PRAAx] lt (T*realGapNumerator J (quadratureCount R+num 7*j) (num 4*quadratureCount R) r)
       (one*rootGapDenominator (num 4*quadratureCount R) r)) :
-    Γ ⊢[PRAAx] lt (T*(num 7*j)) (T*(num 7*i)+two*(num 4*quadratureCount R)) := by
-  let Q := quadratureCount R
-  let S := num 4*Q
-  let d := rawDen r
-  let v := re (rawGaussian r)
-  let C := d*Q+S*v.neg
-  let Z := d*(S*anchor J)+S*v.pos
-  have affine (k : PTm n) : Γ ⊢[PRAAx] realGapNumerator J (Q+num 7*k) S r ≐ ad (d*(num 7*k)+C) Z :=
-    ad_congr (by unfold C d; ipra_ring) (.eqRefl _)
-  exact affine_gap_span (num 7*i) (num 7*j) d C Z S T
-    (lt_congr (congrMul (.eqRefl T) (affine i)) (one_mul _) hi)
-    (lt_congr (congrMul (.eqRefl T) (affine j)) (one_mul _) hj)
+    Γ ⊢[PRAAx] lt (T*(num 7*j)) (T*(num 7*i)+two*(num 4*quadratureCount R)) :=
+  real_affine_gap_span J (quadratureCount R) (num 4*quadratureCount R) (num 7*i) (num 7*j) r T hi hj
 
 /-- The large samples of one root and one sign span a short interval
 of height marks, even when their quadrature indices differ. -/
