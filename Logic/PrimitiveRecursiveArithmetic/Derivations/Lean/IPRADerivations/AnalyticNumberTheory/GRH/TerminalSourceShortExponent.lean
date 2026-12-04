@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalSourceShortCovolume
+import IPRADerivations.Analysis.Names.Order.GaussianNamedRealOrderEnvelope
 
 /-!
 # The signed loss comparison for the original shortness exponent
@@ -111,5 +112,53 @@ theorem source_covolume_of_cleared_loss (F X c b N k D : PTm n) (main remainder 
   exact source_covolume_of_intermediate_exponent constantF constantF F X c b N k _ u _ v hb hc
     (get_input u) (constant_name_real _) (get_input v) (constant_name_real _)
     (constant_name_order _ _ (exponent_order main remainder gain err bNum projection loss D hD h)) caps
+
+/-- The source loss comparison with the error `allowance / B` left in the observations. -/
+def lossEnvelope (err b projection loss : ZT n) (allowance B D : PTm n) : Fm PTm n :=
+  zle (lossCost err b projection*ZT.ofNat B) (loss*ZT.ofNat B+ZT.ofNat (allowance*D))
+
+/-- A finite source loss error transfers to the exponents with the same allowance. -/
+theorem exponent_upper (main remainder gain err b projection loss : ZT n) (allowance B D : PTm n)
+    (hD : Γ ⊢[PRAAx] le one D) (h : Γ ⊢[PRAAx] lossEnvelope err b projection loss allowance B D) :
+    Γ ⊢[PRAAx] RationalValueBounds.upper (normalize (intermediate main remainder gain err projection) D)
+      (normalize (final main remainder gain err b loss) D) allowance B := by
+  let before := intermediate main remainder gain err projection
+  let after := final main remainder gain err b loss
+  let lhs := lossCost err b projection*ZT.ofNat B
+  let rhs := loss*ZT.ofNat B+ZT.ofNat (allowance*D)
+  have e := zle_toZ (show Γ ⊢[PRAAx] zle lhs rhs from h)
+  apply RationalRepresentedUpper.from_signed _ _ before after D D allowance B hD hD
+    (normalize_preserves_value _ D hD) (normalize_preserves_value _ D hD)
+  apply zle_of_toZ (D*PolynomialBisection.slack lhs rhs)
+  simp only [before, after, lhs, rhs, intermediate, final, gainBudget, lossCost, PolynomialBisection.slack,
+    RationalRepresentedUpper.left, RationalRepresentedUpper.right, ZT.toZ_mul, ZT.toZ_add, ZT.toZ_sub, ZT.toZ_ofNat,
+    Q.mk_mul, map_mul] at e ⊢
+  linear_combination Groth.ι (Q.mk Γ D) * e
+
+private theorem normalized_real_observation (a : ZT n) (D : PTm n)
+    (hD : Γ ⊢[PRAAx] le one D) : Γ ⊢[PRAAx] fstT (embed (normalize a D)) ≐ normalize a D :=
+  (fst_pair _ _).eqTrans (RationalNormalForm.normalize_fixed_point _ (RationalNormalForm.normalize_well_formed _ _ hD))
+
+/-- Read the original exponents from arbitrarily refined source observations. The common
+positive denominator can vary with precision. The source loss estimate need only hold
+within a fixed budget times the unit error at that same precision. -/
+theorem observed_exponent_order (f g : PR 2) (x y allowance : PTm n)
+    (main remainder gain err b projection loss : ZT (n+1)) (D : PTm (n+1))
+    (hf : Γ ⊢[PRAAx] GaussianEuclideanDistanceName.pointCN f x)
+    (hg : Γ ⊢[PRAAx] GaussianEuclideanDistanceName.pointCN g y)
+    (den : Γ.map Fm.shift ⊢[PRAAx] le one D)
+    (before : Γ.map Fm.shift ⊢[PRAAx]
+      ap2 f (var 0) (Syn.shift x) ≐ embed (normalize (intermediate main remainder gain err projection) D))
+    (after : Γ.map Fm.shift ⊢[PRAAx]
+      ap2 g (var 0) (Syn.shift y) ≐ embed (normalize (final main remainder gain err b loss) D))
+    (h : Γ.map Fm.shift ⊢[PRAAx] lossEnvelope err b projection loss (Syn.shift allowance)
+      (GaussianCoefficientNameBounds.unit (var 0)) D) :
+    Γ ⊢[PRAAx] realOrder f g x y := by
+  apply GaussianNamedRealOrderEnvelope.order_from_envelope f g x y allowance hf hg
+  refine .allI ?_
+  have b := (congrFst before).eqTrans (normalized_real_observation _ D den)
+  have a := (congrFst after).eqTrans (normalized_real_observation _ D den)
+  exact RationalValueBounds.upper_congr b.eqSymm a.eqSymm (.eqRefl _) (.eqRefl _)
+    (exponent_upper main remainder gain err _ projection loss (Syn.shift allowance) _ D den h)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceShortExponent
