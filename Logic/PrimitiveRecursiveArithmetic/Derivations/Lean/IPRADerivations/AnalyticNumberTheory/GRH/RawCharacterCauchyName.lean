@@ -73,11 +73,7 @@ theorem later_sample (s v q ordinal K a b tpos tneg den R : PTm n)
   have cap : Γ ⊢[PRAAx] le (cofinalCost q R) (unit r) :=
     le_trans (binary_length_correct (cofinalCost q R)).andE₁
       (GaussianExponentialReference.unit_monotone (le_add_left (binaryLength (cofinalCost q R)) R))
-  have scale : Γ ⊢[PRAAx] unit t ≐ unit s*unit r := pw_add two s r
-  have pay : Γ ⊢[PRAAx] le (cofinalCost q R*unit s) (one*unit t) :=
-    le_congr (.eqRefl _) ((mul_comm _ _).eqTrans (scale.eqSymm.eqTrans (one_mul _).eqSymm))
-      (mul_le_mul_right (unit s) cap)
-  exact distance_radius_mono _ _ _ _ _ _ (unit_positive t) (unit_positive s) pay ref
+  exact GaussianExponentialReference.dyadic_rescale cap (le_refl t) ref
 
 def data (q ordinal K a b tpos tneg den R : PTm n) : PTm n :=
   pack ![q,ordinal,K,a,b,tpos,tneg,den,R]

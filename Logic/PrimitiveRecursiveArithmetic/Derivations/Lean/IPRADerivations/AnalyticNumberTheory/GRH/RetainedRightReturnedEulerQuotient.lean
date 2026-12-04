@@ -11,7 +11,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianCoefficientNameBounds (bounded_radius_mono_one unit unit_positive)
-open GaussianExponentialReference (unit_monotone)
+open GaussianExponentialReference (dyadic_rescale unit_monotone)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalLowerBounds (lower lower_congr)
@@ -84,11 +84,8 @@ theorem returned_quotient_euler_dyadic (r q o J k S H j : PTm n)
   have near := scheduled_quotient_error_uniform q o J k z (num 32) (num 16) hq ho hs hz h32 h16 lowC lowS
   have bCap := (binary_length_correct (Γ := Γ) (splitCost q J)).andE₁
   have later : Γ ⊢[PRAAx] le (succ r+b) p := le_trans (le_add_right _ (num 5)) hCost
-  have costPaid : Γ ⊢[PRAAx] le (splitCost q J*unit (succ r)) (one*unit p) :=
-    le_congr (.eqRefl _) (one_mul _).eqSymm (le_trans (mul_le_mul_right (unit (succ r)) bCap)
-      (le_congr ((pw_add two (succ r) b).eqTrans (mul_comm _ _)) (.eqRefl _) (unit_monotone later)))
   have joined := distance_triangle_same _ _ _ _ _ _ hr
-    (distance_radius_mono _ _ _ _ one (unit (succ r)) hp hr costPaid near) first.andE₂
+    (dyadic_rescale bCap later near) first.andE₂
   have twice : Γ ⊢[PRAAx] unit (succ r) ≐ unit r*two := pw_succ two r
   exact .andI lowC (distance_radius_mono _ _ _ _ one (unit r) hr (unit_positive r)
     (le_of_eq_add (d := zero) (by

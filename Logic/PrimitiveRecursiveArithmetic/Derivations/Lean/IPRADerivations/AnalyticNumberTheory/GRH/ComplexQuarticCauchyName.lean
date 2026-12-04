@@ -199,11 +199,7 @@ theorem later_sample (s v m a b tpos tneg den R : PTm k) (h : Γ ⊢[PRAAx] sour
   have bound := distance_congr (stage_congr m a b tpos tneg den tEq.eqSymm) (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (stage_later t j m a b tpos tneg den R hp hb hab hd hR hRs)
   have hC : Γ ⊢[PRAAx] le C (unit r) := le_trans (le_add_left C R) ample
-  have scale : Γ ⊢[PRAAx] unit t ≐ unit s*unit r := pw_add two s r
-  have pay : Γ ⊢[PRAAx] le (C*unit s) (one*unit t) :=
-    le_congr (.eqRefl _) ((mul_comm _ _).eqTrans (scale.eqSymm.eqTrans (one_mul _).eqSymm))
-      (mul_le_mul_right (unit s) hC)
-  exact distance_radius_mono _ _ _ _ _ _ (unit_positive t) (unit_positive s) pay bound
+  exact GaussianExponentialReference.dyadic_rescale hC (le_refl t) bound
 
 /-- Numerical parameters of the primitive-recursive name. -/
 def data (m a b tpos tneg den R : PTm k) : PTm k :=

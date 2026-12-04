@@ -46,6 +46,16 @@ theorem dyadic_weaken (a b A s t : PTm n) (hst : Γ ⊢[PRAAx] le s t)
     (h : Γ ⊢[PRAAx] distanceBounded a b A (unit t)) : Γ ⊢[PRAAx] distanceBounded a b A (unit s) :=
   distance_radius_mono_den (unit_positive s) (unit_monotone hst) h
 
+/-- Use a dyadic reserve for the numerator to recover one unit of the requested precision. -/
+theorem dyadic_rescale {a b A r reserve s : PTm n}
+    (hA : Γ ⊢[PRAAx] le A (unit reserve)) (hs : Γ ⊢[PRAAx] le (r+reserve) s)
+    (h : Γ ⊢[PRAAx] distanceBounded a b A (unit s)) :
+    Γ ⊢[PRAAx] distanceBounded a b one (unit r) := by
+  have scale := (pw_add two r reserve : Γ ⊢[PRAAx] unit (r+reserve) ≐ unit r*unit reserve)
+  have cap := le_congr (scale.eqTrans (mul_comm _ _)) (one_mul _).eqSymm (unit_monotone hs)
+  exact distance_radius_mono _ _ _ _ _ _ (unit_positive s) (unit_positive r)
+    (le_trans (mul_le_mul_right (unit r) hA) cap) h
+
 theorem later_query (f : PR 2) (R x p j : PTm n) (h : Γ ⊢[PRAAx] input f R x)
     (hj : Γ ⊢[PRAAx] le (inputPrecision R p) j) : Γ ⊢[PRAAx]
     distanceBounded (scalarSum (ap2 f j x) (index R p)) (value f R p x) one (commonDenominator p) := by

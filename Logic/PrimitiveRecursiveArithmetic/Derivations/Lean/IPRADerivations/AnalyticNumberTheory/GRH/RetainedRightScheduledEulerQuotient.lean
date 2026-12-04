@@ -11,13 +11,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightScheduledEulerQu
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianExponentialReference (unit_monotone)
+open GaussianExponentialReference (dyadic_rescale)
 open GaussianFastValueCut (exponent)
 open GaussianNameArithmetic (product_distance)
 open GaussianNameEquivalence (cross_to_diagonal diagonal_at)
 open GaussianNameRingLaws (negativeData negativeF negative_sample_error)
 open GaussianNamedSmallPerturbationTransport (productClock product_at recode_fixed)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
 open GaussianRationalHorner (qmul qzero)
 open GaussianRationalLowerBounds (lower name_lower)
 open GaussianRationalMetric (distanceBounded qnegative qnegative_canonical)
@@ -150,11 +150,6 @@ theorem scheduled_quotient_euler_dyadic (r q o J k S H j : PTm n)
   have boundB := (binary_length_correct (Γ := Γ) (comparisonCost q J)).andE₁
   have enough : Γ ⊢[PRAAx] le (r+b) s :=
     le_of_eq_add (d := num 6) (by dsimp only [s,observationPrecision]; ipra_ring)
-  have pay : Γ ⊢[PRAAx] le (comparisonCost q J*unit r) (one*unit s) :=
-    le_congr (.eqRefl _) (one_mul _).eqSymm (le_trans (mul_le_mul_right (unit r) boundB)
-      (le_congr ((pw_add two r b).eqTrans (mul_comm _ _)) (.eqRefl _)
-        (unit_monotone enough)))
-  exact .andI near.andE₁
-    (distance_radius_mono _ _ _ _ one (unit r) (unit_positive s) (unit_positive r) pay near.andE₂)
+  exact .andI near.andE₁ (dyadic_rescale boundB enough near.andE₂)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightScheduledEulerQuotient
