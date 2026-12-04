@@ -16,13 +16,14 @@ cd "$repo"
 
 # Select the current declaration and proof modules together. Retain the
 # checked machine providers and their order for the rest of the replay.
-python3 -I - "$out/providers" "$model" "$coverage" "$current" "$(lake env printenv LEAN_PATH)" <<'PY'
+workspace_path=$(lake env printenv LEAN_PATH)
+python3 -I - "$out/providers" "$model" "$coverage" "$current" "${4:-}" "$workspace_path" <<'PY'
 from hashlib import sha256
 from pathlib import Path
 from shutil import copy2
 import sys
 
-out, model, coverage, current, workspace_path = sys.argv[1:]
+out, model, coverage, current, override, workspace_path = sys.argv[1:]
 out = Path(out)
 namespace = "DiophantineConsistency"
 current = Path(current)
@@ -36,7 +37,9 @@ latest = (
 )
 legacy = [p for stage in (coverage, model) for p in
           (Path(stage) / "leanpath.txt").read_text().strip().split(":") if p]
-paths = dict.fromkeys([out, *map(Path, legacy), current, *map(Path, workspace_path.split(":"))])
+workspace = [Path(p) for p in workspace_path.split(":") if p]
+providers = ([current] if override else []) + workspace
+paths = dict.fromkeys([out, *map(Path, legacy), current, *workspace])
 
 def place(source, target, snapshot=False):
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -50,13 +53,22 @@ def place(source, target, snapshot=False):
                 dest.symlink_to(artifact.resolve())
 
 with (out / "sha256.txt").open("w") as receipt:
-    selected = [current / namespace / f"{module}.olean" for module in latest]
+    selected = [(current, Path(namespace) / f"{module}.olean") for module in latest]
     for package in ("IPRABridge", "IPRADerivations", "ConciseIPRA"):
-        provider = current / package
-        selected.extend(sorted(source for source in provider.rglob("*.olean")
-                               if source.relative_to(provider).parts[0] != "Checks"))
-    for source in selected:
-        target = out / source.relative_to(current)
+        # Lean resolves a namespace from the first matching search root.
+        top = Path(f"{package}.olean")
+        root = next((p for p in providers if (p / package).is_dir() or (p / top).is_file()), None)
+        if root is None:
+            sys.exit(f"Missing compiled {package} on the current Lean search path")
+        objects = [p.relative_to(root) for p in sorted((root / package).rglob("*.olean"))
+                   if p.relative_to(root / package).parts[0] != "Checks"]
+        if (root / top).is_file():
+            objects.append(top)
+        if not objects:
+            sys.exit(f"No compiled {package} modules found under {root}")
+        selected.extend((root, relative) for relative in objects)
+    for root, relative in selected:
+        source, target = root / relative, out / relative
         place(source, target, snapshot=True)
         digest = sha256(target.read_bytes()).hexdigest()
         receipt.write(f"{digest}  {target}\n")

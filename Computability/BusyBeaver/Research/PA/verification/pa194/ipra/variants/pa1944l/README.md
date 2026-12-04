@@ -69,11 +69,13 @@ lake build +DiophantineConsistency.IPRADifferenceStepClosure +DiophantineConsist
 bash "$variants/pa1944l/check-shared-arithmetic.sh" "$four_l" "$four_l_coverage" /path/to/fresh-shared-arithmetic-replay
 ```
 
-This replay snapshots the selected arithmetic and bridge objects and records
-their hashes. It checks the unconditional Foundation theorem and its arithmetic
-dependency and exports the same literal sentence to ConciseIPRA.
-An optional fourth argument selects a compiled current arithmetic and bridge
-provider instead of the workspace's `.lake/build/lib/lean`. The mixed replay
+This replay snapshots the selected ProveIt arithmetic objects, the bridge, and
+the iPRA libraries from the pinned RH dependency, and records their hashes.
+It checks the unconditional Foundation theorem and its arithmetic dependency
+and exports the same literal sentence to ConciseIPRA.
+An optional fourth argument selects the directory of compiled arithmetic objects.
+For each iPRA library present in that directory, the replay uses its compiled
+objects. It finds the other libraries on Lake's search path. The mixed replay
 with the pinned model and coverage stages checked the source-current syntax
 split in this way.
 

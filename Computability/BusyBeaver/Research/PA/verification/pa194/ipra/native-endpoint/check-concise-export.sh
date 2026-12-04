@@ -20,6 +20,20 @@ mkdir -p "$out"
 out=$(cd -- "$out" && pwd)
 cd "$repo"
 bridge_leanpath=$(lake env printenv LEAN_PATH)
+bridge_srcpath=$(lake env printenv LEAN_SRC_PATH)
+IFS=: read -r -a bridge_source_dirs <<< "$bridge_srcpath"
+bridge_source=
+for dir in "${bridge_source_dirs[@]}"; do
+  if [[ -n "$dir" && -f "$dir/IPRABridge/Syntax.lean" &&
+        -f "$dir/IPRABridge/ReferenceAxiomImages.lean" && -f "$dir/IPRABridge/Standard.lean" ]]; then
+    bridge_source=$dir
+    break
+  fi
+done
+if [[ -z "$bridge_source" ]]; then
+  printf 'IPRABridge sources (Syntax, ReferenceAxiomImages, Standard) not found on the Lake source path for %s.\n' "$repo" >&2
+  exit 1
+fi
 
 # Keep the literal replay's provider order when supplying the additional
 # bridge dependencies. Rebuild the syntax and standard bridge in that order.
@@ -53,7 +67,6 @@ PY
 )"
 export LEAN_PATH
 
-bridge_source="$repo/Logic/PrimitiveRecursiveArithmetic/Bridge/Lean"
 mkdir -p "$out/IPRABridge"
 bash "$here/prepare-bridge-syntax.sh" "$out"
 for bridge_module in Syntax ReferenceAxiomImages Standard; do

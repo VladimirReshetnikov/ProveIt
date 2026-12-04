@@ -1,6 +1,6 @@
 # The classical PRA presentation used as an intermediate
 
-See the [iPRA unification plan](../../Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+See the [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
 for the boundary between this classical theory and the shared intuitionistic
 arithmetic library.
 
