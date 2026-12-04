@@ -1,3 +1,5 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.RetainedPerronTurnNormalization
+import IPRADerivations.AnalyticNumberTheory.GRH.RetainedPerronCommonCutoffClocks
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedPerronReturnedClock
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedPerronScheduledAverage
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedRightReturnedEulerFold
@@ -14,11 +16,14 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_triangle_same)
-open GaussianRationalHorner (qmul)
+open GaussianRationalHorner (qmul canonical qadd_canonical)
 open GaussianRationalMetric (distanceBounded qnegative)
 open GaussianRationalSumSegments (segment)
 open GeneratedExponentTables (block count)
 open NonprincipalExponentTaylorSplit (roots status)
+open ComplexQuarticDyadicTail (dyadic)
+open RetainedPerronCommonCutoffClocks (commonTurnPrecision)
+open RetainedPerronTurnNormalization (normalizeContour normalize_contour_distance)
 open RetainedPerronComputedCutoffRows (refined_window_geometry refinement turnSample)
 open RetainedPerronMixedGeometry (closingPrecision)
 open RetainedPerronMixedPayments (closingHeight closingWindingIndex)
@@ -88,5 +93,44 @@ theorem scheduled_returned_root_average (v y h q o S₀ k z : PTm n)
   exact distance_radius_mono _ _ _ _ one (unit v) extra (unit_positive v)
     (le_of_eq_add (d := zero)
       ((congrMul (.eqRefl one) twice).eqTrans (by ipra_ring))) joined
+
+/-- Divide the actual returned-root fold by its signed Machin turn
+without changing the dyadic tolerance or the sampled average. -/
+theorem scheduled_normalized_returned_root_average (v y h q o S₀ k z : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h) (hS₀ : Γ ⊢[PRAAx] le one S₀)
+    (successful : let b := pw (y+h) (num 3)+pw y (num 3)
+      let S := entry (block q) o
+      let s := returnedObservation b y h (succ v)
+      let H := closingHeight b s (succ v)
+      Γ ⊢[PRAAx] status (sndT S) q (fstT S) H k ≐ one)
+    (ready : let b := pw (y+h) (num 3)+pw y (num 3)
+      let s := returnedObservation b y h (succ v)
+      let H := closingHeight b s (succ v)
+      Γ ⊢[PRAAx] le (comparisonStage (succ (succ (valueClock (succ v) y h H))) q H) (succ k)) :
+    let v' := succ v
+    let b := pw (y+h) (num 3)+pw y (num 3)
+    let C := entry (block q) o
+    let s := returnedObservation b y h v'
+    let H := closingHeight b s v'
+    let T := closingWindingIndex s v'
+    let p := closingPrecision b s v' H
+    let G := two*shell s
+    let A := refinement s p y h G H H S₀ H T
+    let S := A*S₀
+    let U := A*(S₀*H)
+    let a := monus (S*H) U
+    let M := two*U
+    let t := commonTurnPrecision p y h G H H S₀ H T (dyadic (shell s))
+    let R := perRootFold (roots (sndT C) q (fstT C) H k) (segment (queryRows H S H) a M)
+      (segment (weightRows p y h S H) a M) M
+    Γ ⊢[PRAAx] distanceBounded (normalizeContour t z R) (sampledAverage s y h q o) one (unit v) := by
+  let b := pw (y+h) (num 3)+pw y (num 3)
+  let s := returnedObservation b y h (succ v)
+  have canon : Γ ⊢[PRAAx] canonical (sampledAverage s y h q o) := by
+    unfold sampledAverage RetainedPrimeAverageUnsmoothing.smoothed
+    exact qadd_canonical _ _
+  have near := scheduled_returned_root_average v y h q o S₀ k z hq ho hy hh hS₀ successful ready
+  exact normalize_contour_distance _ z _ _ one (unit v) (unit_positive v) canon near
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronReturnedAverage
