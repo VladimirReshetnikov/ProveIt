@@ -19,12 +19,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftCommonCharge
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open RetainedHorizontalReportCharge
   (denominator lowerNumerator upperNumerator subst_denominator subst_upperNumerator
    denominator_positive lower_charge_at_least_one charge_enclosure)
 open RetainedLeftWeightedScore (binCaps)
-open StandardArithmetic (holds_le holds_lt eval_mul eval_succ)
+open StandardArithmetic (holds_le holds_lt eval_mul eval_add)
 open StandardGaussianFiniteFolds (eval_numeral)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -59,6 +59,14 @@ private theorem native_upper_ge_denominator (q j : PTm n) (hq : Γ ⊢[PRAAx] le
 private theorem round_strict (q j : PTm n) :
     Γ ⊢[PRAAx] lt (chargeDenominator*nativeUpper q j) (nativeDenominator q j*chargeNumerator q j) :=
   Division.lt_mul_succ_quo (Common.pos_of_one_le (native_positive q j))
+
+private theorem round_le_add (q j : PTm n) :
+    Γ ⊢[PRAAx] le (nativeDenominator q j*chargeNumerator q j)
+      (chargeDenominator*nativeUpper q j+nativeDenominator q j) := by
+  let B := nativeDenominator q j
+  let U := chargeDenominator*nativeUpper q j
+  have floor := Division.mul_quo_le (Γ := Γ) (x := U) (Common.pos_of_one_le (native_positive q j))
+  exact le_congr (mul_succ B (quo U B)).eqSymm (.eqRefl _) (add_le_add_right B floor)
 
 theorem charge_pays_one (q j : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le chargeDenominator (chargeNumerator q j) := by
@@ -106,22 +114,24 @@ theorem bin_caps_of_native_count (mask : PTm 2) (q J R p : PTm n) (hq : Γ ⊢[P
     (count_le_common_charge (s q) j (ap2 (sumF mask) (length (s R)) (entry (s p) j)) hbin)
   simpa only [s, j, Δ, Syn.shift, chargeDenominator, PTm.subst_num] using Prf.andI pay count
 
-private theorem round_real (B U V F : ℝ) (hB : 0 < B)
-    (down : B*F ≤ 16*U) (up : 16*U < B*V) (next : V = F+1) :
+private theorem read_round_bounds (q j : PTm n) (e : Fin n → ℕ) :
+    let B : ℝ := termValue (nativeDenominator q j) e
+    let U : ℝ := termValue (nativeUpper q j) e
+    let V : ℝ := termValue (chargeNumerator q j) e
+    16*U < B*V ∧ B*V ≤ 16*U+B := by
+  have cast (B U V : ℕ) (h : 16*U < B*V ∧ B*V ≤ 16*U+B) :
+      16*(U : ℝ) < (B : ℝ)*V ∧ (B : ℝ)*V ≤ 16*(U : ℝ)+B := by exact_mod_cast h
+  have h := naturalTerms_sound (.andI (round_strict (Γ := []) q j) (round_le_add q j)) e (by simp)
+  change naturalTerms.Holds (lt _ _) e ∧ naturalTerms.Holds (le _ _) e at h
+  apply cast
+  simpa only [holds_lt, holds_le, eval_add, eval_mul, chargeDenominator, eval_numeral] using h
+
+private theorem round_real (B U V : ℝ) (hB : 0 < B)
+    (up : 16*U < B*V) (down : B*V ≤ 16*U+B) :
     U/B ≤ V/16 ∧ V/16 ≤ U/B+1/16 := by
-  constructor
-  · apply (div_le_div_iff₀ hB (by norm_num)).2
-    nlinarith
-  · have bound : F/16 ≤ U/B := by
-      apply (div_le_div_iff₀ (by norm_num) hB).2
-      nlinarith
-    linarith
-
-private theorem cast_mul_le (a b c d : ℕ) (h : a*b ≤ c*d) : (a : ℝ)*b ≤ (c : ℝ)*d := by
-  exact_mod_cast h
-
-private theorem cast_mul_lt (a b c d : ℕ) (h : a*b < c*d) : (a : ℝ)*b < (c : ℝ)*d := by
-  exact_mod_cast h
+  refine ⟨(div_le_div_iff₀ hB (by norm_num)).2 (by nlinarith), ?_⟩
+  rw [show U/B+1/16 = (16*U+B)/(16*B) by field_simp [hB.ne']]
+  exact (div_le_div_iff₀ (by norm_num) (mul_pos (by norm_num) hB)).2 (by nlinarith)
 
 /-- The literal logarithm is below the rounded charge, and the combined
 enclosure and rounding error is at most one eighth. -/
@@ -132,32 +142,16 @@ theorem read_common_charge (q j : PTm n) (e : Fin n → ℕ) (hq : 0 < termValue
   intro d u
   let B := nativeDenominator q j
   let U := nativeUpper q j
-  let F := quo (chargeDenominator*U) B
   let b : ℝ := termValue B e
   let v : ℝ := termValue (chargeNumerator q j) e
   let a : ℝ := termValue U e
-  let f : ℝ := termValue F e
   have D := (charge_enclosure q j (num 16) e hq (by rw [eval_numeral]; decide))
   have enc : 0 < b ∧
       (termValue (lowerNumerator q j (num 16)) e : ℝ)/b ≤ d ∧
       d ≤ a/b ∧ a/b-(termValue (lowerNumerator q j (num 16)) e : ℝ)/b = 1/16 := by
     simpa only [d, B, U, b, a, nativeDenominator, nativeUpper, chargeDenominator, eval_numeral, Nat.cast_ofNat] using D
-  have down : b*f ≤ 16*a := by
-    have exact := (holds_le (B*F) (chargeDenominator*U) e).1
-      (naturalTerms_sound (Division.mul_quo_le
-        (Γ := []) (x := chargeDenominator*U) (Common.pos_of_one_le (native_positive q j))) e (by simp))
-    have ev : termValue B e*termValue F e ≤ 16*termValue U e := by
-      simpa only [eval_mul, chargeDenominator, eval_numeral] using exact
-    exact cast_mul_le _ _ 16 _ ev
-  have up : 16*a < b*v := by
-    have exact := (holds_lt (chargeDenominator*U) (B*chargeNumerator q j) e).1
-      (naturalTerms_sound (round_strict (Γ := []) q j) e (by simp))
-    have ev : 16*termValue U e < termValue B e*termValue (chargeNumerator q j) e := by
-      simpa only [eval_mul, chargeDenominator, eval_numeral] using exact
-    exact cast_mul_lt 16 _ _ _ ev
-  have next : v = f+1 := by
-    simp only [v, f, chargeNumerator, F, U, B, eval_succ, Nat.cast_add, Nat.cast_one]
-  have cap := round_real b a v f enc.1 down up next
+  have bounds := read_round_bounds q j e
+  have cap := round_real b a v enc.1 bounds.1 bounds.2
   have atLeast : (1 : ℝ) ≤ d := by
     have paid := (holds_le B (lowerNumerator q j (num 16)) e).1
       (naturalTerms_sound (lower_charge_at_least_one (Γ := [le one q]) q j Prf.hyp0) e (by
