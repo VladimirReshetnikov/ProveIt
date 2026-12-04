@@ -84,12 +84,11 @@ private theorem conjugate_norm (q : PTm n) : Γ ⊢[PRAAx] qnormSq (point q) ≐
   simp only [ZT.toZ_mul, ZT.toZ_ofNat]
   rw [natEq (GaussianRationalReciprocal.norm_conjugate (Γ := Γ) x)]
 
-/-- On the exact normalized circle the actual rational factor has
-squared norm one. -/
-theorem factor_boundary (a z : PTm n) (hca : Γ ⊢[PRAAx] canonical a) (hcz : Γ ⊢[PRAAx] canonical z)
-    (ha : Γ ⊢[PRAAx] bounded a (num 14) (num 15))
-    (hz : Γ ⊢[PRAAx] qnormSq z ≐ fraction one one) :
-    Γ ⊢[PRAAx] qnormSq (factor a z) ≐ fraction one one := by
+/-- Reflection preserves the linear factor norm on the exact unit
+circle for every canonical root, independently of its radius. -/
+theorem unit_boundary_norm (a z : PTm n) (hca : Γ ⊢[PRAAx] canonical a)
+    (hcz : Γ ⊢[PRAAx] canonical z) (hz : Γ ⊢[PRAAx] qnormSq z ≐ fraction one one) :
+    Γ ⊢[PRAAx] qnormSq (qsub z a) ≐ qnormSq (denominator a z) := by
   let d := denominator a z
   have circle : Γ ⊢[PRAAx] qmul z (point z) ≐ qone :=
     (GaussianRationalNormSquareTransport.actual_squared_norm z).eqTrans ((embed_congr hz).eqTrans embed_one)
@@ -105,12 +104,20 @@ theorem factor_boundary (a z : PTm n) (hca : Γ ⊢[PRAAx] canonical a) (hcz : �
     (qmul_congr (.eqRefl _) conjD).eqTrans
       ((GaussianRationalRoundedPower.multiplication_difference _ _ _).eqSymm.eqTrans
         (qsub_congr (qmul_one_right z hcz) rotate))
-  have numNorm : Γ ⊢[PRAAx] qnormSq (qsub z a) ≐ qnormSq d :=
-    (qnormSq_congr numerator.eqSymm).eqTrans
-      ((norm_multiply z (point d)).eqTrans
-        ((RationalAlgebra.multiply_congr hz (conjugate_norm d)).eqTrans
-          ((RationalAlgebra.multiply_commutative _ _).eqTrans
-            (RationalSumConstants.multiply_one_right _ (qnormSq_canonical _)))))
+  exact (qnormSq_congr numerator.eqSymm).eqTrans
+    ((norm_multiply z (point d)).eqTrans
+      ((RationalAlgebra.multiply_congr hz (conjugate_norm d)).eqTrans
+        ((RationalAlgebra.multiply_commutative _ _).eqTrans
+          (RationalSumConstants.multiply_one_right _ (qnormSq_canonical _)))))
+
+/-- On the exact normalized circle the actual rational factor has
+squared norm one. -/
+theorem factor_boundary (a z : PTm n) (hca : Γ ⊢[PRAAx] canonical a) (hcz : Γ ⊢[PRAAx] canonical z)
+    (ha : Γ ⊢[PRAAx] bounded a (num 14) (num 15))
+    (hz : Γ ⊢[PRAAx] qnormSq z ≐ fraction one one) :
+    Γ ⊢[PRAAx] qnormSq (factor a z) ≐ fraction one one := by
+  let d := denominator a z
+  have numNorm := unit_boundary_norm a z hca hcz hz
   have inverse := reciprocal_identity d
     (norm_positive d one (num 15) (le_refl one) (Common.one_le_succ (num 14))
       (denominator_lower a z ha (unit_bounded z hz)))
