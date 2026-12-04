@@ -1,6 +1,6 @@
 # PA consistency machines
 
-The [iPRA unification plan](../../../../Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
 describes shared arithmetic reuse and replay checks at
 the exact published PA machine endpoints.
 

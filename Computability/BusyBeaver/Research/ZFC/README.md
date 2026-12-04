@@ -1,6 +1,6 @@
 # Smaller machines for Con(ZFC)
 
-The [iPRA unification plan](../../../../Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
 describes arithmetic reuse for candidate machines and
 preserves the exact Lean and Rocq verification boundaries.
 
@@ -9,7 +9,7 @@ the shared guarded-witness derivation for its positive code row. The
 [model interpretation](../../Lean/BusyBeaver/ZFC/ArithmeticPredecessorWitness.lean)
 uses the existing IOpen predecessor laws to replace a witness `raw ≤ code`
 with `code − 1` whenever `code = raw + 1`. The same rule derives the
-[ordinary iPRA normalization](../../../../Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Core/Order.lean).
+[ordinary iPRA normalization](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Core/Order.lean).
 C222 retains the original `stepDef` graph and its totality theorem in IΣ₁.
 The [C254 row](../../Lean/BusyBeaver/ZFC/ArithmeticRow254.lean) now forwards
 `pred_add_one`, `pred_le` and `predecessor_witness` with their original

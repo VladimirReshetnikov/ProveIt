@@ -14,6 +14,11 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.32.0"
 
+[[require]]
+name = "RH"
+git = "https://github.com/VladimirReshetnikov/RH.git"
+rev = "99cc32d1fd479e787f44bf9f680a5f205bc89968"
+
 [[lean_lib]]
 name = "JacobianConjecture"
 srcDir = "Algebra/JacobianConjecture/Lean"
@@ -229,10 +234,6 @@ name = "RiemannHypothesis"
 srcDir = "NumberTheory/RiemannHypothesis/PAStatement/Lean"
 
 [[lean_lib]]
-name = "GRHArticle"
-srcDir = "Analysis/GeneralizedRiemannHypothesis/Lean"
-
-[[lean_lib]]
 name = "ZF"
 srcDir = "SetTheory/ZF/Lean"
 
@@ -245,17 +246,8 @@ name = "ZFCinPA"
 srcDir = "Logic/Interpretability/ZFCinPA/Lean"
 
 [[lean_lib]]
-name = "ConciseIPRA"
-srcDir = "Logic/PrimitiveRecursiveArithmetic/ConciseIPRA/Lean"
-
-[[lean_lib]]
-# Derivations in ConciseIPRA's `Prf PRAAx` of theorems outlined in docs/proofs.
-name = "IPRADerivations"
-srcDir = "Logic/PrimitiveRecursiveArithmetic/Derivations/Lean"
-
-[[lean_lib]]
 name = "IPRABridge"
-srcDir = "Logic/PrimitiveRecursiveArithmetic/Bridge/Lean"
+srcDir = ".lake/packages/RH/Logic/PrimitiveRecursiveArithmetic/Bridge/Lean"
 
 [[lean_lib]]
 name = "ClosureAxiomatization"

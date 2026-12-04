@@ -31,7 +31,7 @@ bash "$variants/check-controller-final.sh" PA1944L "$four_l" "$four_l_coverage" 
 
 ## ConciseIPRA export
 
-The [iPRA unification plan](../../../../../../../../../Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
 uses this literal endpoint as a pilot for proof transport and shared arithmetic.
 
 [`PA1944LConcise.consistency_iff_literal_nonhalt`](PA1944LConcise.lean)

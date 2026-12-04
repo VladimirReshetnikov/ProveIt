@@ -1,6 +1,6 @@
 # PA194 halting and consistency in iPRA
 
-The [iPRA unification plan](../../../../../../../Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
 uses the primary literal PA194 equivalence as the
 baseline for adopting shared arithmetic and checking exports.
 

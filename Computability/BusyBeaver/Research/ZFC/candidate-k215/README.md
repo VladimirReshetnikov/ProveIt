@@ -1,6 +1,6 @@
 # K215: 215 working states for ZFC consistency
 
-See the [iPRA unification plan](../../../../../Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+See the [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
 for how this literal-machine verification is used alongside internal
 arithmetic results.
 

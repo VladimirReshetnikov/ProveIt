@@ -1,6 +1,6 @@
 # Turing machines inside models of IΣ₁
 
-The [iPRA unification plan](../../../../../../../Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
 specifies how these machine and halting interfaces are
 preserved when related iPRA arithmetic proofs are shared.
 

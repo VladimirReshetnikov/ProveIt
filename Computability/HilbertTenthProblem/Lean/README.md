@@ -1,6 +1,6 @@
 # Lean 4 formalization of the six articles
 
-The [iPRA unification plan](../../../Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
 keeps the `Diophantine` import boundary and places iPRA
 derivations of selected reductions in downstream clients.
 

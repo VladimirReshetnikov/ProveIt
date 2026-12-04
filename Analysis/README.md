@@ -47,8 +47,8 @@ and Coq proofs; the Fabius project is currently a Lean statement formalization.
   no further write is planned. The report adapts an external
   openai/math construction under a nested Apache-2.0 licence, keeps its
   delivered layout, and is not formalized.
-- [`GeneralizedRiemannHypothesis/`](GeneralizedRiemannHypothesis/), opened on 26 November
-  2026, holds [`Article/article.pdf`](GeneralizedRiemannHypothesis/Article/article.pdf),
+- [`GeneralizedRiemannHypothesis/`](https://github.com/VladimirReshetnikov/RH/tree/main/Analysis/GeneralizedRiemannHypothesis), opened on 26 November
+  2026, holds [`Article/article.pdf`](https://github.com/VladimirReshetnikov/RH/blob/main/Analysis/GeneralizedRiemannHypothesis/Article/article.pdf),
   an article that merges 242 delivered research reports on results beyond GRH for
   Dirichlet L-functions, each result stated once in its strongest form. By their own
   account the reports start from the external Lean development `lsernau/grh-lean`.

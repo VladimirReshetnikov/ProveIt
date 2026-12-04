@@ -1,6 +1,6 @@
 # Logic
 
-The [iPRA unification plan](PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
 describes the canonical iPRA interface, shared proofs,
 and the Foundation and ConciseIPRA backend boundaries.
 
@@ -50,17 +50,17 @@ and the Foundation and ConciseIPRA backend boundaries.
   lexicographic order, one-based nth primes, natural powers and prime
   factorizations, canonical base digits and divisor lists, and the exact
   canonical list of distinct permutations.
-- [`PrimitiveRecursiveArithmetic/`](PrimitiveRecursiveArithmetic/README.md) gathers the
+- [`PrimitiveRecursiveArithmetic/`](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/README.md) gathers the
   intuitionistic primitive recursive arithmetic work: the checked ConciseIPRA
   development, the checked derivations, and the unchecked proof packets below.
-- [`PrimitiveRecursiveArithmetic/ConciseIPRA/`](PrimitiveRecursiveArithmetic/ConciseIPRA/)
+- [`PrimitiveRecursiveArithmetic/ConciseIPRA/`](https://github.com/VladimirReshetnikov/RH/tree/main/Logic/PrimitiveRecursiveArithmetic/ConciseIPRA)
   collects the research packages on very small complete presentations of a
   theory bi-interpretable with intuitionistic primitive recursive arithmetic
   (one iterator, two binders, six rules), with their Lean formalization.
-- [`PrimitiveRecursiveArithmetic/Derivations/`](PrimitiveRecursiveArithmetic/Derivations/README.md)
+- [`PrimitiveRecursiveArithmetic/Derivations/`](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/Derivations/README.md)
   derives in Lean, as kernel-checked iPRA derivations in `ConciseIPRA`'s `Prf PRAAx`,
   theorems outlined in the proof packets, on top of a reusable iPRA arithmetic library.
-- [`PrimitiveRecursiveArithmetic/docs/proofs/`](PrimitiveRecursiveArithmetic/docs/proofs/README.md)
+- [`PrimitiveRecursiveArithmetic/docs/proofs/`](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/docs/proofs/README.md)
   files, as delivered and unchecked, 115 packets of finitary proofs of classical
   theorems (the fundamental theorem of algebra, the prime number theorem, the
   Jordan curve theorem, transcendence of e and π, …) intended for intuitionistic

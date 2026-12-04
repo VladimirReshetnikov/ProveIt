@@ -1,6 +1,6 @@
 # PA195 bounded halting and conditional PA consistency endpoint
 
-See the [iPRA unification plan](../../../../../../../../Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+See the [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
 for how the PA195 command-level result and a future literal-table proof are
 recorded and transported.
 

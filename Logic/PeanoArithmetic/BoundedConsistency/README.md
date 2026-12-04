@@ -1,6 +1,6 @@
 # Bounded-complexity consistency for Peano arithmetic
 
-The [iPRA unification plan](../../PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
 records the boundary between shared iPRA arithmetic and
 this project’s exact PA proof predicates and strength claims.
 
