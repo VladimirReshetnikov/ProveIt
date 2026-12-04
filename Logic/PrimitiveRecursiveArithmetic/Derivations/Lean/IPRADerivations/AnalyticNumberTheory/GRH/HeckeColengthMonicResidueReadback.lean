@@ -23,6 +23,8 @@ open HeckeColengthMonicUnitReading (power_digit)
 open HeckeColengthMonicWordMultiplication (reducedWordProduct monic_tensor_reduced_word_at reduced_word_product_lt reduced_word_product_assoc)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
+open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
 open HeckeColengthResidueAlgebra
   (productVector subst_productVector product_vector_at packed_vectors_eq_of_entries)
 open HeckeColengthSelectedDeterminant (residueWordVector residue_word_vector_at)
@@ -563,5 +565,49 @@ theorem monic_residue_product_assoc (P N F A B C : PTm k)
   have same := decoded_word_congr q D (reduced_word_product_assoc q N D F A B C hq hF hN hA hB hC)
   exact left.eqTrans ((monic_residue_word_product P N F AB C hq hD hF hDD hAB hC).eqTrans
     (same.eqTrans ((monic_residue_word_product P N F A BC hq hD hF hDD hA hBC).eqSymm.eqTrans right.eqSymm)))
+
+/-- Associativity of the exact generated raw packet's residue product,
+on three decoded words in its own monic basis. -/
+theorem monic_raw_residue_product_assoc (q D F S A B C : PTm k)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D))
+    (hA : Γ ⊢[PRAAx] lt A (pw q D)) (hB : Γ ⊢[PRAAx] lt B (pw q D)) (hC : Γ ⊢[PRAAx] lt C (pw q D)) :
+    let tensor := monicProductWord q D F
+    let P := rawPacketFromTensor q D tensor S
+    let q' := modulus P
+    let D' := width P
+    let T := productTable P tensor
+    let V := residueWordVector q' D'
+    Γ ⊢[PRAAx] productVector q' T D' (productVector q' T D' (V A) (V B)) (V C) ≐
+      productVector q' T D' (V A) (productVector q' T D' (V B) (V C)) := by
+  let tensor := monicProductWord q D F
+  let P := rawPacketFromTensor q D tensor S
+  let q' := modulus P
+  let D' := width P
+  let N := D'+D'+D'
+  let T := productTable P tensor
+  let T₀ := productTable P (monicProductWord q' D' F)
+  let V := residueWordVector q' D'
+  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q D tensor S
+  have qEq : Γ ⊢[PRAAx] q' ≐ q := fields.andE₁
+  have dEq : Γ ⊢[PRAAx] D' ≐ D := fields.andE₂.andE₁
+  have widthEq : Γ ⊢[PRAAx] pw q D ≐ pw q' D' := congrAp2 powF dEq.eqSymm qEq.eqSymm
+  have hTensor : Γ ⊢[PRAAx] monicProductWord q' D' F ≐ tensor := by
+    ipra_congr (monicProductWord (var 0) (var 1) (var 2) : PTm 3) with [qEq, dEq, .eqRefl F]
+  have hTable : Γ ⊢[PRAAx] T₀ ≐ T := by
+    ipra_congr (productTable (var 0) (var 1) : PTm 2) with [.eqRefl P, hTensor]
+  have source := monic_residue_product_assoc P N F A B C (le_congr (.eqRefl two) qEq.eqSymm hq)
+    (le_congr (.eqRefl one) dEq.eqSymm hD) (lt_congr (.eqRefl F) widthEq hF) (le_refl _)
+    (lt_congr (.eqRefl A) widthEq hA) (lt_congr (.eqRefl B) widthEq hB) (lt_congr (.eqRefl C) widthEq hC)
+  have left : Γ ⊢[PRAAx] productVector q' T₀ D' (productVector q' T₀ D' (V A) (V B)) (V C) ≐
+      productVector q' T D' (productVector q' T D' (V A) (V B)) (V C) := by
+    ipra_congr (productVector (var 0) (var 1) (var 2)
+      (productVector (var 0) (var 1) (var 2) (var 3) (var 4)) (var 5) : PTm 6)
+      with [.eqRefl q', hTable, .eqRefl D', .eqRefl (V A), .eqRefl (V B), .eqRefl (V C)]
+  have right : Γ ⊢[PRAAx] productVector q' T₀ D' (V A) (productVector q' T₀ D' (V B) (V C)) ≐
+      productVector q' T D' (V A) (productVector q' T D' (V B) (V C)) := by
+    ipra_congr (productVector (var 0) (var 1) (var 2) (var 3)
+      (productVector (var 0) (var 1) (var 2) (var 4) (var 5)) : PTm 6)
+      with [.eqRefl q', hTable, .eqRefl D', .eqRefl (V A), .eqRefl (V B), .eqRefl (V C)]
+  exact left.eqSymm.eqTrans (source.eqTrans right)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthMonicResidueReadback
