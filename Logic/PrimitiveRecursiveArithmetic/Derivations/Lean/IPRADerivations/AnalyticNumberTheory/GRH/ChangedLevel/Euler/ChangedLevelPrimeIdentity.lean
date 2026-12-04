@@ -39,7 +39,7 @@ open GaussianRationalFiniteSum (sum_index_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem root_at_zero (p h : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
+theorem root_at_zero (p h : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
     Γ ⊢[PRAAx] rootSample p h zero ≐ qone := by
   have numerator : Γ ⊢[PRAAx] code (ZT.ofNat zero) (ZT.ofNat (two*zero)) ≐ (zeroCode : PTm n) := by
     change Γ ⊢[PRAAx] code (ZT.ofNat zero) (ZT.ofNat (two*zero)) ≐ code (ZT.ofNat zero) (ZT.ofNat zero)

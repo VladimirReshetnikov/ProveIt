@@ -35,7 +35,7 @@ open StandardGaussianFiniteFolds (naturalPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem sample_unit_root (q o p u : PTm n)
+theorem sample_unit_root (q o p u : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hu : Γ ⊢[PRAAx] gcd u q ≐ one)
     (ho : Γ ⊢[PRAAx] lt o (count q)) :
     let e := monus (entry (sndT (entry (block q) o)) (rem u q)) one
