@@ -107,33 +107,37 @@ private theorem sample_source (q ordinal s D : PTm n) (h : Γ ⊢[PRAAx] source 
   exact .andI h.andE₁ (.andI h.andE₂.andE₁
     (.andI (le_add_left (num 552) _) (.andI prec h.andE₂.andE₂)))
 
-/-- The actual later Euler observation is within the requested single
-dyadic unit of the earlier observation. -/
-theorem sample_later (s t q ordinal tpos tneg D : PTm n)
-    (hs : Γ ⊢[PRAAx] source q ordinal D) (hst : Γ ⊢[PRAAx] le s t) :
-    Γ ⊢[PRAAx] distanceBounded (sample t q ordinal tpos tneg D)
+/-- At any later permitted cutoff and observation clocks, the
+finite Euler prefix agrees with the original canonical sample to
+its single requested dyadic error. -/
+theorem prefix_against_sample (s X q ordinal c l K p tpos tneg D : PTm n)
+    (hs : Γ ⊢[PRAAx] source q ordinal D) (hX : Γ ⊢[PRAAx] le (dyadic (shell s)) X)
+    (hc : Γ ⊢[PRAAx] le (charClock s) c) (hl : Γ ⊢[PRAAx] le (clock s) l)
+    (hK : Γ ⊢[PRAAx] le (clock s) K) (hp : Γ ⊢[PRAAx] le (clock s) p) :
+    Γ ⊢[PRAAx] distanceBounded (prefixSample X q ordinal c l K p tpos tneg D)
       (sample s q ordinal tpos tneg D) one (unit s) := by
   let j := shell s
-  let k := shell t
   let v := clock s
-  let a := clock t
-  have timing := clock_mono s t hst
   have floor : Γ ⊢[PRAAx] le (phasePrecisionFloor v) (charClock s) := by
     have cap : Γ ⊢[PRAAx] le (num 526) (num 552) := le_of_eq_add (d := num 26) (by ipra_ring)
     exact add_le_add_left v cap
-  have hr : Γ ⊢[PRAAx] retimes v (charClock s) (charClock t) v a v a v a :=
-    .andI (.andI floor (add_le_add_right (num 552) timing))
-      (.andI (.andI (le_refl _) timing) (.andI (.andI (le_refl _) timing) (.andI (le_refl _) timing)))
+  have hr : Γ ⊢[PRAAx] retimes v (charClock s) c v l v K v p :=
+    .andI (.andI floor hc)
+      (.andI (.andI (le_refl _) hl) (.andI (.andI (le_refl _) hK) (.andI (le_refl _) hp)))
+  have canonical := sample_source q ordinal s D hs
+  have later : Γ ⊢[PRAAx] RetainedPrimePowerEulerLine.source q ordinal c p D :=
+    .andI canonical.andE₁ (.andI canonical.andE₂.andE₁
+      (.andI (le_trans canonical.andE₂.andE₂.andE₁ hc)
+        (.andI (le_trans canonical.andE₂.andE₂.andE₂.andE₁ hp) canonical.andE₂.andE₂.andE₂.andE₂)))
   have twoLe : Γ ⊢[PRAAx] le two (unit (two*j)) := by
     have jOne : Γ ⊢[PRAAx] le one j :=
       le_trans (le_of_eq_add (d := num 4) (by ipra_ring)) (le_add_left (num 5) s)
     have expOne : Γ ⊢[PRAAx] le one (two*j) :=
       le_trans jOne (le_congr (one_mul j) (.eqRefl _) (mul_le_mul_right j Common.one_le_two))
     exact le_congr (pw_one two) (.eqRefl _) (unit_monotone expOne)
-  have same := same_cutoff (dyadic j) q ordinal (charClock s) (charClock t) v a v a v a tpos tneg D
-    (two*j) v (sample_source q ordinal s D hs) hr twoLe (le_refl _)
-  have tail := finite_tail (dyadic k) j q ordinal (charClock t) a a a tpos tneg D
-    (sample_source q ordinal t D hs) (dyadic_monotone (add_le_add_right (num 5) hst))
+  have same := same_cutoff (dyadic j) q ordinal (charClock s) c v l v K v p tpos tneg D
+    (two*j) v canonical hr twoLe (le_refl _)
+  have tail := finite_tail X j q ordinal c l K p tpos tneg D later hX
   have hnext := unit_positive (Γ := Γ) (succ s)
   have tailPaid := distance_radius_mono _ _ _ _ one (unit (succ s)) (unit_positive j) hnext
     (le_congr (.eqRefl _) (one_mul _).eqSymm (tail_paid s)) tail
@@ -144,6 +148,17 @@ theorem sample_later (s t q ordinal tpos tneg D : PTm n)
     (le_of_eq_add (d := zero) (by
       have twice : Γ ⊢[PRAAx] unit (succ s) ≐ unit s*two := pw_succ two s
       exact (congrMul (.eqRefl _) twice).eqTrans (by ipra_ring))) both
+
+/-- The actual later Euler observation is within the requested single
+dyadic unit of the earlier observation. -/
+theorem sample_later (s t q ordinal tpos tneg D : PTm n)
+    (hs : Γ ⊢[PRAAx] source q ordinal D) (hst : Γ ⊢[PRAAx] le s t) :
+    Γ ⊢[PRAAx] distanceBounded (sample t q ordinal tpos tneg D)
+      (sample s q ordinal tpos tneg D) one (unit s) :=
+  let timing := clock_mono s t hst
+  prefix_against_sample s (dyadic (shell t)) q ordinal (charClock t) (clock t) (clock t)
+    (clock t) tpos tneg D hs (dyadic_monotone (add_le_add_right (num 5) hst))
+    (add_le_add_right (num 552) timing) timing timing timing
 
 def data (q ordinal tpos tneg D : PTm n) : PTm n := pack ![q,ordinal,tpos,tneg,D]
 
@@ -174,6 +189,17 @@ theorem sample_at (s q ordinal tpos tneg D : PTm n) :
     ipra_congr (sample (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
       with [.eqRefl _,get 0,get 1,get 2,get 3,get 4]
   simpa [xs] using read
+
+/-- Comparison to the original named observation with
+a later cutoff and any eligible finite input clocks. -/
+theorem prefix_against_name (s X q ordinal c l K p tpos tneg D : PTm n)
+    (hs : Γ ⊢[PRAAx] source q ordinal D) (hX : Γ ⊢[PRAAx] le (dyadic (shell s)) X)
+    (hc : Γ ⊢[PRAAx] le (charClock s) c) (hl : Γ ⊢[PRAAx] le (clock s) l)
+    (hK : Γ ⊢[PRAAx] le (clock s) K) (hp : Γ ⊢[PRAAx] le (clock s) p) :
+    Γ ⊢[PRAAx] distanceBounded (prefixSample X q ordinal c l K p tpos tneg D)
+      (ap2 nameF s (data q ordinal tpos tneg D)) one (unit s) :=
+  distance_congr (.eqRefl _) (sample_at s q ordinal tpos tneg D).eqSymm (.eqRefl _) (.eqRefl _)
+    (prefix_against_sample s X q ordinal c l K p tpos tneg D hs hX hc hl hK hp)
 
 /-- The retained Euler series has a regular Gaussian name in the
 object arithmetic, for the literal generated character packet. -/
