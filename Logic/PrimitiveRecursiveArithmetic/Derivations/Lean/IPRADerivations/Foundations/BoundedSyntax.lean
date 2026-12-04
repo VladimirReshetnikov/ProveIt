@@ -270,6 +270,31 @@ theorem bit_zero_iff (A : BFm n) (xs : Fin n → PTm m) :
     (iff_imp (compile_correct A (projections n) (pack xs) xs (projections_pack xs))
       (Prf.iffRefl Fm.bot))
 
+/-- The Boolean compiler's bit for the literal strict comparison. -/
+def ltBit (a b : PTm m) : PTm m := bit (BFm.lt (var 0) (var 1)) ![a,b]
+
+@[simp] theorem subst_ltBit (σ : Fin m → PTm k) (a b : PTm m) :
+    Syn.subst σ (ltBit a b) = ltBit (Syn.subst σ a) (Syn.subst σ b) := by
+  simp only [ltBit, bit_subst]
+  congr 1
+  funext i
+  fin_cases i <;> rfl
+
+theorem lt_bit_cases (a b : PTm m) :
+    Γ ⊢[PRAAx] (ltBit a b ≐ zero) ⋎ (ltBit a b ≐ one) :=
+  bit_cases (BFm.lt (var 0) (var 1)) ![a,b]
+
+theorem lt_bit_one_iff (a b : PTm m) :
+    Γ ⊢[PRAAx] Fm.iff (ltBit a b ≐ one) (lt a b) := by
+  have h := bounded_reflection (Γ := Γ) (BFm.lt (var 0) (var 1)) ![a,b]
+  rw [← formula_subst] at h
+  simpa only [ltBit, BFm.lt, BFm.le, BFm.subst, formula, PTm.subst_monus, PTm.subst_succ,
+    PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, lt, le] using h
+
+theorem lt_of_lt_bit_ne_zero {a b : PTm m} (h : Γ ⊢[PRAAx] neg (ltBit a b ≐ zero)) :
+    Γ ⊢[PRAAx] lt a b :=
+  .orE (lt_bit_cases a b) (.botE _ (.impE h.wk Prf.hyp0)) ((lt_bit_one_iff a b).wk.iffMp Prf.hyp0)
+
 theorem bounded_decidable (A : BFm n) (xs : Fin n → PTm m) :
     Γ ⊢[PRAAx] ((formula A).subst xs) ⋎ neg ((formula A).subst xs) :=
   .orE (bit_cases A xs) (.orI₂ (.iffMp (bit_zero_iff A xs) Prf.hyp0))

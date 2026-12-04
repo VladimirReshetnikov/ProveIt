@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bounded_reflection formula_subst)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff)
 open GaussianRationalL1 (rawDen raw_den_positive rawGaussian)
 open GaussianRationalMetric (qsub)
 open ComplexLogarithmRemainder (normSq)
@@ -97,48 +97,34 @@ def clearedRadiusSquare (J R a r : PTm n) (top : Bool) : PTm n :=
   simp only [clearedRadiusSquare, PTm.subst_mul, subst_radiusNumerator, subst_center,
     GaussianRationalL1.subst_rawDen, GaussianRationalMetric.subst_qsub]
 
-private def strictTest : BFm 2 := BFm.lt (var 0) (var 1)
-
 /-- An occurrence is selected when its squared distance is below the squared radius. -/
 def diskBit (J R a r : PTm n) (top : Bool) : PTm n :=
-  bit strictTest ![clearedDistanceSquare J R r top, clearedRadiusSquare J R a r top]
+  ltBit (clearedDistanceSquare J R r top) (clearedRadiusSquare J R a r top)
 
 @[simp] theorem subst_diskBit {m : ℕ} (σ : Fin n → PTm m) (J R a r : PTm n) (top : Bool) :
     Syn.subst σ (diskBit J R a r top) =
       diskBit (Syn.subst σ J) (Syn.subst σ R) (Syn.subst σ a) (Syn.subst σ r) top := by
-  simp only [diskBit, bit_subst]
-  congr 1
-  funext i
-  fin_cases i
-  · exact subst_clearedDistanceSquare σ J R r top
-  · exact subst_clearedRadiusSquare σ J R a r top
+  simp only [diskBit, subst_ltBit, subst_clearedDistanceSquare, subst_clearedRadiusSquare]
 
 theorem disk_bit_cases (J R a r : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] (diskBit J R a r top ≐ zero) ⋎ (diskBit J R a r top ≐ one) :=
-  LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases strictTest _
-
-private theorem strict_reflection (a b : PTm n) :
-    Γ ⊢[PRAAx] Fm.iff (bit strictTest ![a,b] ≐ one) (lt a b) := by
-  have h := bounded_reflection (Γ := Γ) strictTest ![a,b]
-  rw [← formula_subst] at h
-  simpa only [strictTest,BFm.lt,BFm.le,BFm.subst,formula,PTm.subst_monus,
-    PTm.subst_succ,PTm.subst_zero,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,lt,le] using h
+  lt_bit_cases _ _
 
 /-- The literal membership bit reflects the strict squared comparison in iPRA. -/
 theorem disk_bit_lt_iff (J R a r : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] Fm.iff (diskBit J R a r top ≐ one)
       (lt (clearedDistanceSquare J R r top) (clearedRadiusSquare J R a r top)) :=
-  strict_reflection _ _
+  lt_bit_one_iff _ _
 
 private theorem strict_read (a b : PTm n) (e : Fin n → ℕ) :
-    termValue (bit strictTest ![a,b]) e = 1 ↔ naturalTerms.Holds (lt a b) e := by
-  have object := strict_reflection (Γ := []) a b
+    termValue (ltBit a b) e = 1 ↔ naturalTerms.Holds (lt a b) e := by
+  have object := lt_bit_one_iff (Γ := []) a b
   have left := naturalTerms_sound object.andE₁ e (by intro f hf; cases hf)
   have right := naturalTerms_sound object.andE₂ e (by intro f hf; cases hf)
-  change (termValue (bit strictTest ![a,b]) e = termValue one e) →
+  change (termValue (ltBit a b) e = termValue one e) →
     naturalTerms.Holds (lt a b) e at left
   change naturalTerms.Holds (lt a b) e →
-    (termValue (bit strictTest ![a,b]) e = termValue one e) at right
+    (termValue (ltBit a b) e = termValue one e) at right
   rw [eval_one] at left right
   exact ⟨left,right⟩
 

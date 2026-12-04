@@ -18,7 +18,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.Probability.MedianWeighted (le_add_ad)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm bit bit_subst formula_subst bounded_reflection)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff lt_of_lt_bit_ne_zero)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank rank_lt_of_kept sel sel_spec)
 open LeanProofs.IPRA.Foundations.BoundedReflection (sgB inst2_sgB)
 open GaussianRationalL1 (rawDen rawGaussian)
@@ -124,37 +124,25 @@ ipra_subst reportHeightDivisions [PTm.subst_num]
   cases top <;> simp only [signedGap,Bool.false_eq_true,if_false,if_true,PTm.subst_zero,
     PTm.subst_add,PTm.subst_mul,subst_reportHeightDivisions,RetainedHorizontalContourClearance.subst_rootGapNumerator]
 
-private def strictTest : BFm 2 := BFm.lt (var 0) (var 1)
-
 /-- A bit of one means strict failure of the actual original signed guard. -/
 def forbiddenBit (J R b r : PTm n) (top : Bool) : PTm n :=
-  bit strictTest ![safetyDenominator R*signedGap J R b r top,
-    one*rootGapDenominator (reportHeightDivisions R) r]
+  ltBit (safetyDenominator R*signedGap J R b r top)
+    (one*rootGapDenominator (reportHeightDivisions R) r)
 
 @[simp] theorem subst_forbiddenBit {m : ℕ} (σ : Fin n → PTm m) (J R b r : PTm n) (top : Bool) :
     Syn.subst σ (forbiddenBit J R b r top) =
       forbiddenBit (Syn.subst σ J) (Syn.subst σ R) (Syn.subst σ b) (Syn.subst σ r) top := by
-  simp only [forbiddenBit,bit_subst]
-  congr 1
-  funext i
-  fin_cases i <;> change Syn.subst σ (_*_) = _*_ <;>
-    simp only [PTm.subst_mul,subst_signedGap,subst_safetyDenominator,subst_reportHeightDivisions,
-      RetainedHorizontalContourClearance.subst_rootGapDenominator,one,PTm.subst_succ,PTm.subst_zero]
-
-private theorem strict_reflection (a b : PTm n) :
-    Γ ⊢[PRAAx] Fm.iff (bit strictTest ![a,b] ≐ one) (lt a b) := by
-  have h := bounded_reflection (Γ := Γ) strictTest ![a,b]
-  rw [← formula_subst] at h
-  simpa only [strictTest,BFm.lt,BFm.le,BFm.subst,LeanProofs.IPRA.Foundations.BoundedSyntax.formula,
-    PTm.subst_monus,PTm.subst_succ,PTm.subst_zero,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,lt,le] using h
+  simp only [forbiddenBit, subst_ltBit, PTm.subst_mul, subst_signedGap, subst_safetyDenominator,
+    subst_reportHeightDivisions, RetainedHorizontalContourClearance.subst_rootGapDenominator,
+    one, PTm.subst_succ, PTm.subst_zero]
 
 theorem forbidden_bit_one_iff (J R b r : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] Fm.iff (forbiddenBit J R b r top ≐ one) (forbidden J R b r top) :=
-  strict_reflection _ _
+  lt_bit_one_iff _ _
 
 theorem forbidden_bit_cases (J R b r : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] (forbiddenBit J R b r top ≐ zero) ⋎ (forbiddenBit J R b r top ≐ one) :=
-  LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases strictTest _
+  lt_bit_cases _ _
 
 def countData (J R r : PTm n) : PTm n := pairT (pairT J R) r
 
@@ -178,9 +166,7 @@ theorem count_body_at (J R b r : PTm n) (top : Bool) :
 private theorem forbidden_of_kept (J R b r : PTm n) (top : Bool)
     (kept : Γ ⊢[PRAAx] neg (inst2 (countBody top) b (countData J R r) ≐ zero)) :
     Γ ⊢[PRAAx] forbidden J R b r top := by
-  refine .orE (forbidden_bit_cases J R b r top) ?_
-    ((forbidden_bit_one_iff J R b r top).wk.iffMp Prf.hyp0)
-  exact .botE _ (.impE kept.wk ((count_body_at J R b r top).eqTrans Prf.hyp0))
+  exact lt_of_lt_bit_ne_zero (Order.ne_zero_congr (count_body_at J R b r top) kept)
 
 private theorem rank_span_bound (K : PTm 2) (x A B : PTm n) :
     Γ ⊢[PRAAx] le (rank K (A+B) x) (rank K A x+B) := by

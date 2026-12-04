@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalCostBoxCoun
 open_ipra
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open LeanProofs.IPRA.Foundations.BoundedSyntax
-  (BFm bit bit_subst formula_subst bounded_reflection)
+  (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff lt_of_lt_bit_ne_zero)
 open LeanProofs.IPRA.Foundations.AffineBandCount (span scaled_count_le)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank)
 open LeanProofs.IPRA.Foundations.BoundedReflection (sgB inst2_sgB)
@@ -28,39 +28,22 @@ open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def strictTest : BFm 2 := BFm.lt (var 0) (var 1)
-
-private def strictBit (a b : PTm n) : PTm n := bit strictTest ![a,b]
-
-ipra_subst strictBit [bit_subst]
-
-private theorem strict_bit_reflect (a b : PTm n) :
-    Γ ⊢[PRAAx] Fm.iff (strictBit a b ≐ one) (lt a b) := by
-  have h := bounded_reflection (Γ := Γ) strictTest ![a,b]
-  rw [← formula_subst] at h
-  simpa only [strictBit,strictTest,BFm.lt,BFm.le,BFm.subst,LeanProofs.IPRA.Foundations.BoundedSyntax.formula,
-    PTm.subst_monus,PTm.subst_succ,PTm.subst_zero,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,lt,le] using h
-
-private theorem strict_of_bit_ne {a b : PTm n} (h : Γ ⊢[PRAAx] neg (strictBit a b ≐ zero)) :
-    Γ ⊢[PRAAx] lt a b :=
-  .orE (LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases strictTest ![a,b]) (.botE _ (.impE h.wk Prf.hyp0)) ((strict_bit_reflect a b).wk.iffMp Prf.hyp0)
-
 ipra_subst valueRounding [subst_length, PTm.subst_succ]
 ipra_subst quadratureCount [subst_valueRounding, subst_safetyDenominator]
 
 /-- A strict inverse-threshold test on the raw original mark numerator. -/
 def heightBit (J R r T b : PTm n) (top : Bool) : PTm n :=
-  strictBit (T*signedGap J R b r top) (one*rootGapDenominator (reportHeightDivisions R) r)
+  ltBit (T*signedGap J R b r top) (one*rootGapDenominator (reportHeightDivisions R) r)
 
 /-- The corresponding strict test on the real quadrature numerator. -/
 def realBit (J R r T i : PTm n) : PTm n :=
   let Q := quadratureCount R
   let S := num 4*Q
-  strictBit (T*realGapNumerator J (Q+num 7*i) S r) (one*rootGapDenominator S r)
+  ltBit (T*realGapNumerator J (Q+num 7*i) S r) (one*rootGapDenominator S r)
 
-ipra_subst heightBit [subst_strictBit, subst_signedGap, subst_rootGapDenominator,
+ipra_subst heightBit [subst_ltBit, subst_signedGap, subst_rootGapDenominator,
   subst_reportHeightDivisions, one]
-ipra_subst realBit [subst_strictBit, subst_realGapNumerator, subst_rootGapDenominator,
+ipra_subst realBit [subst_ltBit, subst_realGapNumerator, subst_rootGapDenominator,
   subst_quadratureCount, PTm.subst_num, one]
 
 /-- Every large rounded pole sample satisfies the two exact coordinate tests. -/
@@ -69,7 +52,7 @@ theorem pole_large_bits (J R b i r T : PTm n) (top : Bool)
     (h : Γ ⊢[PRAAx] lt (valueRounding R*T) (poleAt J R b i r top)) :
     Γ ⊢[PRAAx] (heightBit J R r T b top ≐ one) ⋏ (realBit J R r T i ≐ one) :=
   let gaps := pole_large_gaps J R b i r T top hT h
-  .andI ((strict_bit_reflect _ _).iffMpr gaps.andE₁) ((strict_bit_reflect _ _).iffMpr gaps.andE₂)
+  .andI ((lt_bit_one_iff _ _).iffMpr gaps.andE₁) ((lt_bit_one_iff _ _).iffMpr gaps.andE₂)
 
 def boxData (J R r T : PTm n) : PTm n := pairT (pairT J R) (pairT r T)
 
@@ -122,7 +105,7 @@ theorem height_count_bound (J R r T : PTm n) (top : Bool) :
   have close (b : PTm (n+2)) (h : Δ ⊢[PRAAx] kept b) :
       Δ ⊢[PRAAx] lt (s T*signedGap (s J) (s R) b (s r) top)
         (one*rootGapDenominator (reportHeightDivisions (s R)) (s r)) :=
-    strict_of_bit_ne (Order.ne_zero_congr (height_body_at (s J) (s R) (s r) (s T) b top) h.andE₂)
+    lt_of_lt_bit_ne_zero (Order.ne_zero_congr (height_body_at (s J) (s R) (s r) (s T) b top) h.andE₂)
   have result := height_gap_span (s J) (s R) (var 1) (var 0) (s r) (s T) top
     (close (var 1) Prf.hyp1) (close (var 0) Prf.hyp0)
   simpa only [span,s,Δ,kept,N,d,Syn.shift,subst_boxData,subst_reportHeightDivisions,
@@ -140,7 +123,7 @@ theorem real_count_bound (J R r T : PTm n) :
   have close (i : PTm (n+2)) (h : Δ ⊢[PRAAx] kept i) :
       Δ ⊢[PRAAx] lt (s T*realGapNumerator (s J) (Q+num 7*i) S (s r))
         (one*rootGapDenominator S (s r)) :=
-    strict_of_bit_ne (Order.ne_zero_congr (real_body_at (s J) (s R) (s r) (s T) i) h.andE₂)
+    lt_of_lt_bit_ne_zero (Order.ne_zero_congr (real_body_at (s J) (s R) (s r) (s T) i) h.andE₂)
   have result := real_gap_span (s J) (s R) (var 1) (var 0) (s r) (s T)
     (close (var 1) Prf.hyp1) (close (var 0) Prf.hyp0)
   have bounds : Δ ⊢[PRAAx] lt ((num 7*s T)*var 0) ((num 7*s T)*var 1+two*S) :=
@@ -155,13 +138,13 @@ ipra_subst poleAt [subst_valueRounding, subst_safetyDenominator, subst_quadratur
 
 /-- The exact test that the report's rounded numerator exceeds the threshold. -/
 def largeBit (J R b i r T : PTm n) (top : Bool) : PTm n :=
-  strictBit (valueRounding R*T) (poleAt J R b i r top)
+  ltBit (valueRounding R*T) (poleAt J R b i r top)
 
-ipra_subst largeBit [subst_strictBit, subst_valueRounding, subst_poleAt]
+ipra_subst largeBit [subst_ltBit, subst_valueRounding, subst_poleAt]
 
 theorem large_bit_one_iff (J R b i r T : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] Fm.iff (largeBit J R b i r T top ≐ one) (lt (valueRounding R*T) (poleAt J R b i r top)) :=
-  strict_bit_reflect _ _
+  lt_bit_one_iff _ _
 
 def largeMatrix (top : Bool) : PTm 3 :=
   let p := fstT (var 2)
@@ -191,7 +174,7 @@ private theorem large_bit_le_box (J R b i r T : PTm n) (top : Bool) (hT : Γ ⊢
   let A := largeBit J R b i r T top
   let H := heightBit J R r T b top
   let X := realBit J R r T i
-  refine .orE (LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases strictTest ![valueRounding R*T,poleAt J R b i r top]) ?_ ?_
+  refine .orE (lt_bit_cases (valueRounding R*T) (poleAt J R b i r top)) ?_ ?_
   · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le _)
   · let Δ := (A ≐ one) :: Γ
     have high := (large_bit_one_iff (Γ := Γ) J R b i r T top).wk.iffMp Prf.hyp0
@@ -322,8 +305,7 @@ theorem large_count_inverse_square (J R r T : PTm n) (top : Bool)
 theorem large_bit_zero_of_cap (J R b i r T : PTm n) (top : Bool)
     (hGT : Γ ⊢[PRAAx] le (safetyDenominator R) T) :
     Γ ⊢[PRAAx] largeBit J R b i r T top ≐ zero := by
-  refine .orE (LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases strictTest
-    ![valueRounding R*T,poleAt J R b i r top]) Prf.hyp0 ?_
+  refine .orE (lt_bit_cases (valueRounding R*T) (poleAt J R b i r top)) Prf.hyp0 ?_
   have high := (large_bit_one_iff (Γ := Γ) J R b i r T top).wk.iffMp Prf.hyp0
   have cap : Γ ⊢[PRAAx] le (poleAt J R b i r top) (valueRounding R*safetyDenominator R) :=
     (RetainedHorizontalCostSample.rounded_numerator_spec _ _ _).andE₂

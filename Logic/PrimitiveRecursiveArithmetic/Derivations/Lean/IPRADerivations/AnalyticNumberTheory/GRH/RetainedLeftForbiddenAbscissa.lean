@@ -20,7 +20,7 @@ open_ipra
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.BoundedSyntax
-  (BFm bit bit_subst formula_subst bounded_reflection)
+  (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff lt_of_lt_bit_ne_zero)
 open LeanProofs.IPRA.Foundations.AffineBandCount (span scaled_count_le)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank)
 open RetainedHorizontalContourClearance (rootGapDenominator subst_rootGapDenominator)
@@ -31,38 +31,25 @@ open RetainedHorizontalCostBoxes (real_affine_gap_span)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def strictTest : BFm 2 := BFm.lt (var 0) (var 1)
-
 def bandBit (J N r T b : PTm n) : PTm n :=
   let S := num 8*N
-  bit strictTest ![T*realGapNumerator J (two*N+b) S r, one*rootGapDenominator S r]
+  ltBit (T*realGapNumerator J (two*N+b) S r) (one*rootGapDenominator S r)
 
 @[simp] theorem subst_bandBit {m : ℕ} (σ : Fin n → PTm m) (J N r T b : PTm n) :
     Syn.subst σ (bandBit J N r T b) =
       bandBit (Syn.subst σ J) (Syn.subst σ N) (Syn.subst σ r) (Syn.subst σ T) (Syn.subst σ b) := by
-  simp only [bandBit, bit_subst]
-  congr 1
-  funext i
-  fin_cases i <;> change Syn.subst σ (_*_) = _*_ <;>
-    simp only [PTm.subst_mul, PTm.subst_add, subst_realGapNumerator, subst_rootGapDenominator,
-      PTm.subst_num, PTm.subst_succ, PTm.subst_zero, two, one]
+  simp only [bandBit, subst_ltBit, PTm.subst_mul, PTm.subst_add, subst_realGapNumerator,
+    subst_rootGapDenominator, PTm.subst_num, PTm.subst_succ, PTm.subst_zero, two, one]
 
 theorem band_bit_cases (J N r T b : PTm n) :
     Γ ⊢[PRAAx] (bandBit J N r T b ≐ zero) ⋎ (bandBit J N r T b ≐ one) :=
-  LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases strictTest _
+  lt_bit_cases _ _
 
 theorem band_bit_one_iff (J N r T b : PTm n) :
     let S := num 8*N
     Γ ⊢[PRAAx] Fm.iff (bandBit J N r T b ≐ one)
-      (lt (T*realGapNumerator J (two*N+b) S r) (one*rootGapDenominator S r)) := by
-  intro S
-  have h := bounded_reflection (Γ := Γ) strictTest
-     ![T*realGapNumerator J (two*N+b) S r, one*rootGapDenominator S r]
-  rw [← formula_subst] at h
-  simpa only [bandBit, S, strictTest, BFm.lt, BFm.le, BFm.subst,
-    LeanProofs.IPRA.Foundations.BoundedSyntax.formula,
-    PTm.subst_monus, PTm.subst_succ, PTm.subst_zero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, lt, le] using h
+      (lt (T*realGapNumerator J (two*N+b) S r) (one*rootGapDenominator S r)) :=
+  lt_bit_one_iff _ _
 
 def bandData (J N r T : PTm n) : PTm n := pairT (pairT J N) (pairT r T)
 
@@ -96,9 +83,7 @@ theorem band_count_scaled (J N r T : PTm n) :
   have close (i : PTm (n+2)) (h : Δ ⊢[PRAAx] kept i) :
       Δ ⊢[PRAAx] lt (s T*realGapNumerator (s J) (two*s N+i) (num 8*s N) (s r))
         (one*rootGapDenominator (num 8*s N) (s r)) := by
-    have nz := Order.ne_zero_congr (band_body_at (s J) (s N) (s r) (s T) i) h.andE₂
-    exact .orE (band_bit_cases (s J) (s N) (s r) (s T) i)
-      (.botE _ (.impE nz.wk Prf.hyp0)) ((band_bit_one_iff (s J) (s N) (s r) (s T) i).wk.iffMp Prf.hyp0)
+    exact lt_of_lt_bit_ne_zero (Order.ne_zero_congr (band_body_at (s J) (s N) (s r) (s T) i) h.andE₂)
   have result := real_affine_gap_span (s J) (two*s N) (num 8*s N) (var 1) (var 0) (s r) (s T)
     (close (var 1) Prf.hyp1) (close (var 0) Prf.hyp0)
   simpa only [span, s, Δ, kept, d, Syn.shift, subst_bandData, PTm.subst_mul,
