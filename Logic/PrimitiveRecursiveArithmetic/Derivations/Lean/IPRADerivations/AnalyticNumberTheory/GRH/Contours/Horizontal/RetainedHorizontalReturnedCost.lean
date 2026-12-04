@@ -149,7 +149,8 @@ def returnedColumnCost (R V i M W G : PTm n) : PTm n :=
 
 ipra_subst returnedColumnCost
 
-private theorem column_cost_at (V r W G j : PTm n) :
+/-- Read the actual rounded pole numerator in a returned root column. -/
+theorem column_cost_at (V r W G j : PTm n) :
     Γ ⊢[PRAAx] inst2 columnCostBody j (columnCostData V r W G) ≐
       roundedNumerator W G (qsub (entry V j) r) := by
   simp only [inst2,columnCostBody,subst_roundedNumerator,subst_qsub,subst_entry,
@@ -478,7 +479,8 @@ private theorem outside_at (f : PTm 2) (J R a x i : PTm n) (top : Bool) :
 private def insideCostBody (top : Bool) : PTm 2 :=
   diskBody top * underlyingBody totalCostBody
 
-private theorem inside_cost_at (J R a V M W G i : PTm n) (top : Bool) :
+/-- Read the report disk bit times the actual rounded cost of one root column. -/
+theorem inside_cost_at (J R a V M W G i : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] inst2 (insideCostBody top) i (maskData J R a (totalCostData R V M W G)) ≐
       diskBit J R a (entry R i) top * returnedColumnCost R V i M W G := by
   simp only [inst2,insideCostBody,PTm.subst_mul]

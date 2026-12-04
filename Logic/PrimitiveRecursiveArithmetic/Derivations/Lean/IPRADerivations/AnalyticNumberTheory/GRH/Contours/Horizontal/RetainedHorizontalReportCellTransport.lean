@@ -220,6 +220,9 @@ def coarseIndex (N M a A j : PTm n) : PTm n :=
 /-- The row offset within the exact auxiliary node's block. -/
 def fineIndex (N M a A j : PTm n) : PTm n :=
   rem (cellOffset M a A j) (num 7*(A*two*N))
+ipra_subst cellOffset
+ipra_subst coarseIndex [PTm.subst_num,two,PTm.subst_succ,PTm.subst_zero]
+ipra_subst fineIndex [PTm.subst_num,two,PTm.subst_succ,PTm.subst_zero]
 
 /-- Every literal original horizontal row belongs to the report cell
 selected by its quotient, and the remainder recovers the exact code. -/
