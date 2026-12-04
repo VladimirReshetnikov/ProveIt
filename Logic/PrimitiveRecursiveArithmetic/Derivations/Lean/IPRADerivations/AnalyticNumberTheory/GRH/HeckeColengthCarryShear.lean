@@ -28,7 +28,7 @@ open HeckeColengthResidueDeterminant
   (factorAddition rowAddition residueDeterminant residue_determinant_row_add_at residue_determinant_coordinate_reduced)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
-open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
+open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthProportionalRows (proportionalRows monic_determinant_zero_of_proportional_rows)
 
 set_option autoImplicit false
@@ -215,8 +215,7 @@ theorem monic_carry_shear_preserves_determinant (q D F S U A K n r p l : PTm k)
     (Γ ⊢[PRAAx] lt l D₀) →
     (Γ ⊢[PRAAx] entry (det (shearedRow q₀ T D₀ A K n r p)) l ≐ entry (det A) l) := by
   intro C P q₀ T D₀ det hl
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q D C S
-  have hq₀ : Γ ⊢[PRAAx] le one q₀ := le_congr (.eqRefl one) fields.andE₁.eqSymm (le_trans le_one_two hq)
+  have hq₀ : Γ ⊢[PRAAx] le one q₀ := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
   have vanishes := monic_determinant_zero_of_proportional_rows q D F S U K
     (rowCorrection q₀ T D₀ A K n r p) n r p l hq hD hF hr hp hne hl
     (row_correction_proportional q₀ T D₀ A K n r p hr hp hne)

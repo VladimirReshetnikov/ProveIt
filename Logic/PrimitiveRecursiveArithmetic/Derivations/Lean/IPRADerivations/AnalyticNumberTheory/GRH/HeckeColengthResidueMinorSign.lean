@@ -26,7 +26,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_of_balanced_add)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
-open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
+open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable)
 open HeckeColengthResidueAlgebra (productVector)
@@ -138,8 +138,7 @@ theorem monic_residue_minor_signed_term (q D F S U A m p r l : PTm k)
   let b := parity m (wordCode m r)
   let t := unpackRank m (count m*p+r)
   let s := residueSignBit q₀ (parity (succ m) (wordCode (succ m) t))
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q D C S
-  have positive : Γ ⊢[PRAAx] le one q₀ := le_congr (.eqRefl one) fields.andE₁.eqSymm (le_trans le_one_two hq)
+  have positive : Γ ⊢[PRAAx] le one q₀ := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
   have parityEq := residue_grouped_word_parity m p r hp hr
   have signEq : Γ ⊢[PRAAx] rem s q₀ ≐ rem (residueSignBit q₀ b * residueSignBit q₀ h) q₀ :=
     (congrAp2 remF (sign_congr q₀ parityEq) (.eqRefl q₀)).eqTrans

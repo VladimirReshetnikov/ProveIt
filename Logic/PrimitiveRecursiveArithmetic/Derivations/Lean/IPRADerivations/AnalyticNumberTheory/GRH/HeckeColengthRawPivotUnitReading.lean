@@ -55,6 +55,10 @@ theorem raw_packet_tensor_unit_fields (q D C S : PTm k) :
     (.andI (fields.andE₂.andE₁.eqTrans base.andE₂.andE₁)
       (fields.andE₂.andE₂.andE₂.andE₂.eqTrans base.andE₂.andE₂))
 
+theorem raw_packet_modulus_positive (q D C S : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
+    Γ ⊢[PRAAx] le one (modulus (rawPacketFromTensor q D C S)) :=
+  le_congr (.eqRefl one) (raw_packet_tensor_unit_fields (Γ := Γ) q D C S).andE₁.eqSymm hq
+
 /-- The success of the original search certifies the actual generated
 packet's literal word against that same packed tensor. -/
 theorem raw_packet_tensor_unit_certified (q D C S : PTm k)

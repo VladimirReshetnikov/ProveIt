@@ -29,7 +29,7 @@ open HeckeColengthResidueMinorSign
 open HeckeColengthMonicWeightedProduct (monic_raw_product_weighted)
 open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
-open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
+open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthResidueAlgebra (productVector subst_productVector)
@@ -114,8 +114,7 @@ theorem monic_residue_one_column_laplace (q D F S U A m c l : PTm k)
   let x := termsData q₀ T D₀ U M m
   let y := pivotData q₀ T D₀ K x
   let f := coordinateBody pivotWeight pivotProduct
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q D C S
-  have positive : Γ ⊢[PRAAx] le one q₀ := le_congr (.eqRefl one) fields.andE₁.eqSymm (le_trans le_one_two hq)
+  have positive : Γ ⊢[PRAAx] le one q₀ := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
   have weighted := monic_minor_weighted_product q D F S U M K m (le_trans le_one_two hq) hD
   have value := (weighted_vector_at pivotWeight pivotProduct q₀ D₀ (count m) y l hl).eqSymm.eqTrans
     (entry_congr weighted.eqSymm (.eqRefl l))

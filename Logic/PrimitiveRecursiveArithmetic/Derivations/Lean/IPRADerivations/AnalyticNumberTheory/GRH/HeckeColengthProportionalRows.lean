@@ -26,7 +26,7 @@ open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
-open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
+open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthResidueAlgebra (productVector subst_productVector)
 open HeckeColengthMonicFoldScale (monic_raw_product_fold_one_factor_scale)
 open HeckeColengthResidueDeterminant
@@ -204,8 +204,7 @@ theorem monic_determinant_zero_of_adjacent_proportional_rows (q D F S U K A m r 
   intro tensor P q₀ T D₀ hl agree
   let B := copyResidueRow A m r p
   have equal := copied_adjacent_rows A m r p j hr hp hne adjacent
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q D tensor S
-  have hq₀ : Γ ⊢[PRAAx] le one q₀ := le_congr (.eqRefl one) fields.andE₁.eqSymm (le_trans le_one_two hq)
+  have hq₀ : Γ ⊢[PRAAx] le one q₀ := raw_packet_modulus_positive q D tensor S (le_trans le_one_two hq)
   refine residue_determinant_zero_of_adjacent_paired_products q₀ T D₀ U A m j l hq₀ hl hj (.allI (.impI ?_))
   let Δ := lt (var 0) (Syn.shift (count m)) :: Γ.map Fm.shift
   let q' := Syn.shift q
@@ -306,8 +305,7 @@ private theorem monic_determinant_zero_of_ordered_proportional_rows (q D F S U K
         hLower hUpper hUpper distinct (.orI₁ (.andI (.eqRefl _) (.eqRefl _))) hl moved
     · exact monic_determinant_zero_of_adjacent_proportional_rows q D F S U K B m (succ r) r r l hq hD hF
         hUpper hLower hUpper (Order.ne_symm distinct) (.orI₂ (.andI (.eqRefl _) (.eqRefl _))) hl moved
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q D tensor S
-  have hq₀ : Γ ⊢[PRAAx] le one q₀ := le_congr (.eqRefl one) fields.andE₁.eqSymm (le_trans le_one_two hq)
+  have hq₀ : Γ ⊢[PRAAx] le one q₀ := raw_packet_modulus_positive q D tensor S (le_trans le_one_two hq)
   exact (move_residue_row_zero_iff q₀ T D₀ U A m i N l hq₀ hl hLower).iffMpr vanishes
 
 /-- Any live row that is a fixed residue multiple of a distinct

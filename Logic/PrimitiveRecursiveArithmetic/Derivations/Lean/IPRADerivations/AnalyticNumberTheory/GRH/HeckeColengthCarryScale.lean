@@ -32,7 +32,7 @@ open HeckeColengthCarryPrefixCells (carry_shear_pivot_cell_at)
 open HeckeColengthCarryClearance (monic_carry_shear_source_column_zero)
 open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
-open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields raw_packet_tensor_unit_certified)
+open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_certified)
 open HeckeColengthMonicUnitReading (monic_tensor_unit_search_succeeds)
 open HeckeColengthPivotUnitReading (scaled_unit_times_vector_at)
 open HeckeColengthResidueAlgebra (productVector subst_productVector)
@@ -137,8 +137,7 @@ theorem monic_scaled_carry_pivot_at (q D F S A a m c j l : PTm k)
     refine (scaled_carry_factor_at P C A a m c p j hp hj hp (.eqRefl p)).eqTrans ?_
     ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
       with [.eqRefl (modulus P), .eqRefl (productTable P C), .eqRefl (width P), .eqRefl (scaledUnit P a), original]
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q D C S
-  have pos : Γ ⊢[PRAAx] le one (modulus P) := le_congr (.eqRefl one) fields.andE₁.eqSymm (le_trans le_one_two hq)
+  have pos : Γ ⊢[PRAAx] le one (modulus P) := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
   have certified := raw_packet_tensor_unit_certified q D C S (monic_tensor_unit_search_succeeds q D F hq hD hF)
   exact (entry_congr read (.eqRefl l)).eqTrans (scaled_unit_times_vector_at P C a (cell A p j) l pos certified hl)
 
@@ -156,8 +155,7 @@ theorem monic_scaled_carry_source_column_at (q D F S A a m c i l : PTm k)
     (Γ ⊢[PRAAx] entry (cell (scaledCarryTable P C A a m c) i c) l ≐ updatedCoordinate P C Z a p i l) := by
   intro C P Z p hp hl
   let M := scaledCarryTable P C A a m c
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q D C S
-  have pos : Γ ⊢[PRAAx] le one (modulus P) := le_congr (.eqRefl one) fields.andE₁.eqSymm (le_trans le_one_two hq)
+  have pos : Γ ⊢[PRAAx] le one (modulus P) := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
   refine .orE (eq_or_ne i p) ?_ ?_
   · have same : (i ≐ p) :: Γ ⊢[PRAAx] entry (cell M i c) l ≐ entry (cell M p c) l :=
       entry_congr (entry_congr (entry_congr (.eqRefl M) Prf.hyp0) (.eqRefl c)) (.eqRefl l)
@@ -242,8 +240,7 @@ private theorem monic_scaled_product_coordinate (q D F S U A a m c s l : PTm k)
         subst_wordCode, subst_sourceColumn, subst_choosePivot, subst_scaledCarryTable, subst_carryShearPrefix, subst_factorData,
         scaledUnit, modulus, width, subst_fstT, subst_sndT, HeckeColengthPackedMinor.subst_augmentedCell,
         subst_productTable, ConciseIPRA.PTm.subst_zero] using result)))
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q D C S
-  have pos : Γ ⊢[PRAAx] le one (modulus P) := le_congr (.eqRefl one) fields.andE₁.eqSymm (le_trans le_one_two hq)
+  have pos : Γ ⊢[PRAAx] le one (modulus P) := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
   have cert := raw_packet_tensor_unit_certified q D C S (monic_tensor_unit_search_succeeds q D F hq hD hF)
   exact (entry_congr scale (.eqRefl l)).eqTrans (scaled_unit_times_vector_at P C a (term B) l pos cert hl)
 
@@ -261,8 +258,7 @@ theorem monic_scaled_carry_determinant_at (q D F S U A a m c l : PTm k)
   intro C P p det hp hl
   let G := scaledCarryTable P C A a m c
   let B := carryShearPrefix P C A a m c m
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q D C S
-  have pos : Γ ⊢[PRAAx] le one (modulus P) := le_congr (.eqRefl one) fields.andE₁.eqSymm (le_trans le_one_two hq)
+  have pos : Γ ⊢[PRAAx] le one (modulus P) := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
   have preserved := monic_carry_prefix_preserves_determinant q D F S U A a m c m l hq hD hF (le_refl m) hp hl
   refine (residue_determinant_scale_terms_at (modulus P) (productTable P C) (width P) U G B m l a pos hl ?_).eqTrans
     (congrAp2 remF (congrMul (.eqRefl a) preserved) (.eqRefl (modulus P)))

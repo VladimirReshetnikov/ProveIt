@@ -30,7 +30,7 @@ open HeckeColengthCarryPrefixCells (carry_shear_nonpivot_cell_at)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicCommutative (monic_raw_product_vector_comm)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
-open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
+open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_at)
 open HeckeColengthResidueAdd (sumVector subst_sumVector sum_vector_at)
 open TerminalJetResidueProducts (scaledCoordinates product_coordinate_scale_left)
@@ -117,8 +117,7 @@ theorem monic_carry_shear_source_column_zero (q D F S A a m c i l : PTm k)
   let R := residueWordVector q₀ D₀ W
   let N := negativeWord P W
   let V := productVector q₀ T D₀ N X
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q D C S
-  have positive : Γ ⊢[PRAAx] le one q₀ := le_congr (.eqRefl one) fields.andE₁.eqSymm (le_trans le_one_two hq)
+  have positive : Γ ⊢[PRAAx] le one q₀ := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
   have found := eligible_quotient_at P C Z m p i (choose_pivot_eligible P C Z m hp) hi
   have multiply := quotient_coordinate_at P C X Y l found hl
   have neg := negative_word_is_scaled P W positive

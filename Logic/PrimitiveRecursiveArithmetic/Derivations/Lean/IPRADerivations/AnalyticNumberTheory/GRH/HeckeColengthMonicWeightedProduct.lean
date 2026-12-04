@@ -19,7 +19,7 @@ open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
 open HeckeColengthMonicCommutative (monic_raw_product_vector_comm)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
-open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
+open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthResidueAlgebra
   (productVector subst_productVector product_vector_at packed_vectors_eq_of_entries)
 open HeckeColengthResidueAdd (sumVector subst_sumVector product_vector_add_right)
@@ -87,8 +87,7 @@ theorem monic_raw_product_scalar_right (q D F S a A B : PTm k)
     Γ ⊢[PRAAx] productVector q₀ T D₀ A (scalarVector q₀ D₀ a B) ≐
       scalarVector q₀ D₀ a (productVector q₀ T D₀ A B) := by
   intro C P q₀ T D₀
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q D C S
-  have pos : Γ ⊢[PRAAx] le one q₀ := le_congr (.eqRefl one) fields.andE₁.eqSymm hq
+  have pos : Γ ⊢[PRAAx] le one q₀ := raw_packet_modulus_positive q D C S hq
   exact (monic_raw_product_vector_comm q D F S A (scalarVector q₀ D₀ a B) hq hD).eqTrans
     ((scalar_product_left q₀ T D₀ a B A pos).eqTrans
       (scalar_congr q₀ D₀ (.eqRefl a) (monic_raw_product_vector_comm q D F S B A hq hD)))
@@ -138,8 +137,7 @@ theorem monic_raw_product_weighted (w f v g : PTm 2) (q D F S A N x y : PTm k)
       let a := inst2 w i x'
       let V := inst2 f i x'
       let Y := inst2 g i y'
-      have fields := raw_packet_tensor_unit_fields (Γ := Γ) q D C S
-      have pos : Γ ⊢[PRAAx] le one q₀ := le_congr (.eqRefl one) fields.andE₁.eqSymm hq
+      have pos : Γ ⊢[PRAAx] le one q₀ := raw_packet_modulus_positive q D C S hq
       have pos' : Δ ⊢[PRAAx] le one q₀' := (Order.shift_one_le pos).wk.wk
       have known := values.allOpen.wk.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift N))
       have scale : Δ ⊢[PRAAx] productVector q₀' T' D₀' A' (scalarVector q₀' D₀' a V) ≐
