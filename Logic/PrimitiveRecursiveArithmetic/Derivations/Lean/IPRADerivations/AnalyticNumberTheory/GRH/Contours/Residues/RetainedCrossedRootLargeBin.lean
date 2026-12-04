@@ -22,19 +22,19 @@ open RetainedRectangleResidueSampling (rootKernel)
 open RetainedInteriorRootSquare (strictInterior imagPositive imagNegative)
 open RetainedInteriorKernelCoordinates (rootAbscissa root_kernel_at coordinate_bounds)
 open RetainedCrossedRootBin (binIndex realCut crossed_bin_kernel_geometry)
-open RetainedCrossedRootPowerCap (power_sample_at_cut)
+open RetainedCrossedRootPowerCap (power_sample_at_double_cut)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- At a positive bin index, the same kernel row as the residue fold has
 its `4H/j²` cap with an explicit endpoint square-root and phase allowance. -/
-theorem root_kernel_large_bin_bound (p y h J S X U L H B r : PTm n)
+theorem root_kernel_large_bin_bound_double (p y h J S X U L H B r : PTm n)
     (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
     (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le S (num 4*X))
     (hU : Γ ⊢[PRAAx] le U (S*succ J)) (hL : Γ ⊢[PRAAx] le one L)
     (hi : Γ ⊢[PRAAx] strictInterior J S X U r) (cut : Γ ⊢[PRAAx] realCut J L r)
     (hj : Γ ⊢[PRAAx] le one (binIndex r))
-    (hdyadic : Γ ⊢[PRAAx] le (y+h) (unit L)) (hsqrt : Γ ⊢[PRAAx] le (y+h) (B*B))
+    (hdyadic : Γ ⊢[PRAAx] le (y+h) (unit (two*L))) (hsqrt : Γ ⊢[PRAAx] le (y+h) (B*B))
     (hsmall : Γ ⊢[PRAAx] le h y) (hH : Γ ⊢[PRAAx] le y (h*H)) :
     let j := binIndex r
     Γ ⊢[PRAAx] bounded (rootKernel p y h J r) ((num 9*B*(unit p+two))*(num 4*H))
@@ -59,9 +59,9 @@ theorem root_kernel_large_bin_bound (p y h J S X U L H B r : PTm n)
   have geom := crossed_bin_kernel_geometry J S X U L h r hS hX hU hL hi cut
   have den := GaussianRationalLowerBounds.inverse_bound (kernelDenominator h x d a b) D one hD (le_refl one)
     geom.andE₂.andE₂.andE₂
-  have py := power_sample_at_cut p y x d a b L B hy hd hL hx cut
+  have py := power_sample_at_double_cut p y x d a b L B hy hd hL hx cut
     (le_trans (le_add_right y h) hdyadic) (le_trans (le_add_right y h) hsqrt)
-  have pY := power_sample_at_cut p Y x d a b L B hY hd hL hx cut hdyadic hsqrt
+  have pY := power_sample_at_double_cut p Y x d a b L B hY hd hL hx cut hdyadic hsqrt
   have sum : Γ ⊢[PRAAx] bounded z A E :=
     bounded_radius_mono _ _ _ _ _ (positive_product E E hE hE) hE
       (le_of_eq_add (d := zero) (by dsimp only [A]; ipra_ring))
@@ -81,13 +81,13 @@ theorem root_kernel_large_bin_bound (p y h J S X U L H B r : PTm n)
 
 /-- Transfer the high-bin estimate to the exact common denominator of the
 original three-branch harmonic bin weights. -/
-theorem root_kernel_at_original_upper_weight (p y h J S X U L H B r : PTm n)
+theorem root_kernel_at_original_upper_weight_double (p y h J S X U L H B r : PTm n)
     (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
     (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le S (num 4*X))
     (hU : Γ ⊢[PRAAx] le U (S*succ J)) (hL : Γ ⊢[PRAAx] le one L)
     (hi : Γ ⊢[PRAAx] strictInterior J S X U r) (cut : Γ ⊢[PRAAx] realCut J L r)
     (hpos : Γ ⊢[PRAAx] le one H) (hbin : Γ ⊢[PRAAx] le H (binIndex r))
-    (hdyadic : Γ ⊢[PRAAx] le (y+h) (unit L)) (hsqrt : Γ ⊢[PRAAx] le (y+h) (B*B))
+    (hdyadic : Γ ⊢[PRAAx] le (y+h) (unit (two*L))) (hsqrt : Γ ⊢[PRAAx] le (y+h) (B*B))
     (hsmall : Γ ⊢[PRAAx] le h y) (hH : Γ ⊢[PRAAx] le y (h*H)) :
     let j := binIndex r
     Γ ⊢[PRAAx] bounded (rootKernel p y h J r)
@@ -109,6 +109,39 @@ theorem root_kernel_at_original_upper_weight (p y h J S X U L H B r : PTm n)
       (A*E)*((j*j)*W)).eqTrans ((congrMul (.eqRefl _) weight).eqTrans (by ipra_ring)))
   exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ hE (positive_product _ _ hj hj))
     (positive_product _ _ hE hD) pay
-    (root_kernel_large_bin_bound p y h J S X U L H B r hy hh hS hX hU hL hi cut hj hdyadic hsqrt hsmall hH)
+    (root_kernel_large_bin_bound_double p y h J S X U L H B r hy hh hS hX hU hL hi cut hj hdyadic hsqrt hsmall hH)
+
+private theorem unit_le_double (L : PTm n) : Γ ⊢[PRAAx] le (unit L) (unit (two*L)) :=
+  pw_le_pw_exp (Common.one_le_succ one)
+    (le_congr (.eqRefl _) (by ipra_ring) (le_add_right L L))
+
+theorem root_kernel_large_bin_bound (p y h J S X U L H B r : PTm n)
+    (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
+    (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le S (num 4*X))
+    (hU : Γ ⊢[PRAAx] le U (S*succ J)) (hL : Γ ⊢[PRAAx] le one L)
+    (hi : Γ ⊢[PRAAx] strictInterior J S X U r) (cut : Γ ⊢[PRAAx] realCut J L r)
+    (hj : Γ ⊢[PRAAx] le one (binIndex r))
+    (hdyadic : Γ ⊢[PRAAx] le (y+h) (unit L)) (hsqrt : Γ ⊢[PRAAx] le (y+h) (B*B))
+    (hsmall : Γ ⊢[PRAAx] le h y) (hH : Γ ⊢[PRAAx] le y (h*H)) :
+    let j := binIndex r
+    Γ ⊢[PRAAx] bounded (rootKernel p y h J r) ((num 9*B*(unit p+two))*(num 4*H))
+      ((num 8*unit p)*(j*j)) :=
+  root_kernel_large_bin_bound_double p y h J S X U L H B r hy hh hS hX hU hL hi cut hj
+    (le_trans hdyadic (unit_le_double L)) hsqrt hsmall hH
+
+theorem root_kernel_at_original_upper_weight (p y h J S X U L H B r : PTm n)
+    (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
+    (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le S (num 4*X))
+    (hU : Γ ⊢[PRAAx] le U (S*succ J)) (hL : Γ ⊢[PRAAx] le one L)
+    (hi : Γ ⊢[PRAAx] strictInterior J S X U r) (cut : Γ ⊢[PRAAx] realCut J L r)
+    (hpos : Γ ⊢[PRAAx] le one H) (hbin : Γ ⊢[PRAAx] le H (binIndex r))
+    (hdyadic : Γ ⊢[PRAAx] le (y+h) (unit L)) (hsqrt : Γ ⊢[PRAAx] le (y+h) (B*B))
+    (hsmall : Γ ⊢[PRAAx] le h y) (hH : Γ ⊢[PRAAx] le y (h*H)) :
+    let j := binIndex r
+    Γ ⊢[PRAAx] bounded (rootKernel p y h J r)
+      ((num 9*B*(unit p+two))*RetainedLeftBinWeights.weightNumerator J H j)
+      ((num 8*unit p)*RetainedLeftBinWeights.weightDenominator J) :=
+  root_kernel_at_original_upper_weight_double p y h J S X U L H B r hy hh hS hX hU hL hi cut hpos hbin
+    (le_trans hdyadic (unit_le_double L)) hsqrt hsmall hH
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCrossedRootLargeBin

@@ -19,7 +19,7 @@ open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalL1 (rawDen raw_den_positive)
 open RetainedCrossedRootBin (binIndex absoluteOrdinate realCut crossed_bin_kernel_geometry crossed_bin_bounds)
 open RetainedCrossedRootFirstPower (kernel_first_power_bound)
-open RetainedCrossedRootLargeBin (root_kernel_at_original_upper_weight)
+open RetainedCrossedRootLargeBin (root_kernel_at_original_upper_weight_double)
 open RetainedHorizontalContourGeometry (point point_im_lower_of_le)
 open RetainedInteriorRootSquare (strictInterior imagPositive imagNegative)
 open RetainedInteriorKernelCoordinates (rootAbscissa root_kernel_at coordinate_bounds)
@@ -90,14 +90,15 @@ private theorem transfer_first_power (p y h J H j B Q A F : PTm n)
   exact le_congr (by ipra_ring) (by ipra_ring) (add_le_add₂ main error)
 
 /-- The three original bin branches now use one literal common denominator, retaining the explicit finite rounding. -/
-theorem crossed_root_weight_cap (p y h J S X U L H B r : PTm n)
+theorem crossed_root_weight_cap_at_original_clock (p y h J S X U L H B r : PTm n)
     (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h) (hL : Γ ⊢[PRAAx] le one L)
     (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le S (num 4*X))
     (hU : Γ ⊢[PRAAx] le U (S*succ J)) (hi : Γ ⊢[PRAAx] strictInterior J S X U r)
     (cut : Γ ⊢[PRAAx] realCut J L r)
     (hH : Γ ⊢[PRAAx] le one H) (Hbound : Γ ⊢[PRAAx] le H h) (scale : Γ ⊢[PRAAx] le y (h*H))
     (short : Γ ⊢[PRAAx] le (num 8*h) y)
-    (hdyadic : Γ ⊢[PRAAx] le (y+h) (unit L)) (hsquare : Γ ⊢[PRAAx] le (y+h) (B*B)) :
+    (hdy : Γ ⊢[PRAAx] le y (unit L)) (hdyadic : Γ ⊢[PRAAx] le (y+h) (unit (two*L)))
+    (hsquare : Γ ⊢[PRAAx] le (y+h) (B*B)) :
     Γ ⊢[PRAAx] bounded (rootKernel p y h J r)
       (weightedScale p h B*weightNumerator J H (binIndex r)+commonRounding p y h J B)
       (commonDenominator p h J) := by
@@ -116,7 +117,6 @@ theorem crossed_root_weight_cap (p y h J S X U L H B r : PTm n)
   have base := crossed_bin_bounds J S X U r hU hi
   have geom := crossed_bin_kernel_geometry J S X U L h r hS hX hU hL hi cut
   have ht := (coordinate_bounds J S X U (succ J) r hS hX hU hi).andE₂.andE₁
-  have hdy := le_trans (le_add_right y h) hdyadic
   have hs := le_trans (le_add_right y h) hsquare
   have hsmall : Γ ⊢[PRAAx] le h y := le_trans
     (le_congr (one_mul h) (.eqRefl _) (mul_le_mul_right h (Common.one_le_succ (num 7)))) short
@@ -155,12 +155,28 @@ theorem crossed_root_weight_cap (p y h J S X U L H B r : PTm n)
         (point_im_lower_of_le x d a b j one hd.wk.wk (le_refl one)
           (le_congr (mul_comm _ _) (one_mul _).eqSymm base.andE₂.andE₁.wk.wk))
   · let Δ := le H j :: Γ
-    have high := root_kernel_at_original_upper_weight (Γ := Δ) p y h J S X U L H B r hy.wk hh.wk
+    have high := root_kernel_at_original_upper_weight_double (Γ := Δ) p y h J S X U L H B r hy.wk hh.wk
       hS.wk hX.wk hU.wk hL.wk hi.wk cut.wk hH.wk Prf.hyp0 hdyadic.wk hsquare.wk hsmall.wk scale.wk
     have hD : Δ ⊢[PRAAx] le one D := positive_product _ _
       (positive_product _ _ (Common.one_le_succ (num 7)) (unit_positive p)) (weight_denominator_positive J)
     refine bounded_radius_mono _ _ D _ _ hD (common_denominator_positive p h J hh.wk) ?_ high
     change Δ ⊢[PRAAx] le ((A*W)*(D*F)) (((A*F)*W+E)*D)
     exact le_of_eq_add (d := E*D) (by ipra_ring)
+
+theorem crossed_root_weight_cap (p y h J S X U L H B r : PTm n)
+    (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h) (hL : Γ ⊢[PRAAx] le one L)
+    (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le S (num 4*X))
+    (hU : Γ ⊢[PRAAx] le U (S*succ J)) (hi : Γ ⊢[PRAAx] strictInterior J S X U r)
+    (cut : Γ ⊢[PRAAx] realCut J L r)
+    (hH : Γ ⊢[PRAAx] le one H) (Hbound : Γ ⊢[PRAAx] le H h) (scale : Γ ⊢[PRAAx] le y (h*H))
+    (short : Γ ⊢[PRAAx] le (num 8*h) y)
+    (hdyadic : Γ ⊢[PRAAx] le (y+h) (unit L)) (hsquare : Γ ⊢[PRAAx] le (y+h) (B*B)) :
+    Γ ⊢[PRAAx] bounded (rootKernel p y h J r)
+      (weightedScale p h B*weightNumerator J H (binIndex r)+commonRounding p y h J B)
+      (commonDenominator p h J) :=
+  crossed_root_weight_cap_at_original_clock p y h J S X U L H B r hy hh hL hS hX hU hi cut hH Hbound scale short
+    (le_trans (le_add_right y h) hdyadic)
+    (le_trans hdyadic (pw_le_pw_exp (Common.one_le_succ one)
+      (le_congr (.eqRefl _) (by ipra_ring) (le_add_right L L)))) hsquare
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCrossedRootWeightCap
