@@ -164,12 +164,12 @@ theorem actual_left_masked_pole_row_bound (mask : PTm 2) (p y h J R N a b A j da
     subst_valueRounding,subst_meshDenominator,subst_leftNumerator,subst_heightNumerator,subst_reportHeightDivisions,
     subst_entry] using cell
 
-private def contourData (R V T F U lowerBins upperBins : PTm n) : PTm n :=
+def contourData (R V T F U lowerBins upperBins : PTm n) : PTm n :=
   pairT (foldData R V T) (pairT (pairT F U) (pairT lowerBins upperBins))
 
 ipra_subst contourData [subst_foldData]
 
-private def contourBody (mask : PTm 2) : PTm 2 :=
+def contourBody (mask : PTm 2) : PTm 2 :=
   let x := fstT (var 1)
   let y := sndT (var 1)
   let f := fstT y
@@ -179,7 +179,7 @@ private def contourBody (mask : PTm 2) : PTm 2 :=
   let p := assignedBinData R (fstT f) (sndT f) (fstT bins) (sndT bins) j
   sum (maskedBody mask) (length R) (pairT p (pairT j x))
 
-private theorem contour_row_at (mask : PTm 2) (R V T F U lowerBins upperBins j : PTm n) :
+theorem contour_row_at (mask : PTm 2) (R V T F U lowerBins upperBins j : PTm n) :
     Γ ⊢[PRAAx] inst2 (contourBody mask) j (contourData R V T F U lowerBins upperBins) ≐
       maskedWeightedRow mask R V T j (assignedBinData R F U lowerBins upperBins j) := by
   let packed := contourData R V T F U lowerBins upperBins

@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftReportCellTransport
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinWeights
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftContourFold
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftPowerAmplitude
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedKernelDenominatorPolynomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.RetainedRightContourKernelError
 
@@ -91,6 +92,32 @@ private theorem first_recovers_kernel (p y h L S a b : PTm n)
   exact (qmul_associative f z q).eqTrans ((qmul_congr (.eqRefl _) zInv).eqTrans
     (qmul_one_right f (qmul_canonical _ _)))
 
+/-- The inverse-square weight uses the endpoint numerator bound alone. -/
+theorem kernel_le_high_bin_weight (p y h L S a b J H j C D : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hS : Γ ⊢[PRAAx] le one S) (hD : Γ ⊢[PRAAx] le one D)
+    (hJ : Γ ⊢[PRAAx] le j J) (height : Γ ⊢[PRAAx] le (S*j) (ad a b))
+    (pos : Γ ⊢[PRAAx] le one j) (high : Γ ⊢[PRAAx] le H j)
+    (tail : Γ ⊢[PRAAx] bounded (numerator p y h L S a b) (h*(num 4*H*C)) D) :
+    Γ ⊢[PRAAx] bounded (kernel p y h L S a b)
+      (C*weightNumerator J H j) (D*weightDenominator J) := by
+  let E := weightDenominator J
+  let w := weightNumerator J H j
+  let R := h*(j*j)
+  let N := h*(num 4*H*C)
+  let div := kernelDenominator h L S a b
+  have hE : Γ ⊢[PRAAx] le one (D*E) := positive_product _ _ hD (weight_denominator_positive J)
+  have rPos : Γ ⊢[PRAAx] le one R := positive_product _ _ hh (positive_product _ _ pos pos)
+  have wEq : Γ ⊢[PRAAx] (j*j)*w ≐ (num 4*H)*E := weight_numerator_above J H j pos high hJ
+  have inv := inverse_bound div R one rPos (le_refl one)
+    (kernel_denominator_bin_lower h L S a b j hS height)
+  have A₂ : Γ ⊢[PRAAx] bounded (kernel p y h L S a b) (N*one) (D*R) :=
+    bounded_product _ _ _ _ _ _ hD rPos tail inv
+  have cross : Γ ⊢[PRAAx] (N*one)*(D*E) ≐ (C*w)*(D*R) := by
+    refine (by dsimp only [N]; ipra_ring : Γ ⊢[PRAAx] (N*one)*(D*E) ≐ (h*C*D)*((num 4*H)*E)).eqTrans ?_
+    exact (congrMul (.eqRefl _) wEq.eqSymm).eqTrans (by dsimp only [R]; ipra_ring)
+  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ hD rPos) hE
+    (le_congr (.eqRefl _) cross (le_refl _)) A₂
+
 /-- Convert the two numerator estimates at a physical sample to the
 original three-branch weight, using the report's encoded factorial scale. -/
 theorem kernel_le_bin_weight (p y h L S a b J H j C D : PTm n)
@@ -138,22 +165,8 @@ theorem kernel_le_bin_weight (p y h L S a b J H j C D : PTm n)
         exact (congrMul (.eqRefl _) wEq.eqSymm).eqTrans (by ipra_ring)
       exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ hD.wk.wk pos.wk) hE.wk.wk
         (le_congr (.eqRefl _) cross (le_refl _)) A₁
-    · let D₂ := le H j :: Δ
-      let R := h*(j*j)
-      let N := h*(num 4*H*C)
-      let div := kernelDenominator h L S a b
-      have rPos : D₂ ⊢[PRAAx] le one R :=
-        positive_product _ _ hh.wk.wk (positive_product _ _ pos.wk pos.wk)
-      have wEq : D₂ ⊢[PRAAx] (j*j)*w ≐ (num 4*H)*E := weight_numerator_above J H j pos.wk .hyp0 hJ.wk.wk
-      have inv := inverse_bound div R one rPos (le_refl one)
-        (kernel_denominator_bin_lower h L S a b j hS.wk.wk height.wk.wk)
-      have A₂ : D₂ ⊢[PRAAx] bounded f (N*one) (D*R) :=
-        bounded_product _ _ _ _ _ _ hD.wk.wk rPos tail.wk.wk inv
-      have cross : D₂ ⊢[PRAAx] (N*one)*(D*E) ≐ (C*w)*(D*R) := by
-        refine (by dsimp only [N]; ipra_ring : D₂ ⊢[PRAAx] (N*one)*(D*E) ≐ (h*C*D)*((num 4*H)*E)).eqTrans ?_
-        exact (congrMul (.eqRefl _) wEq.eqSymm).eqTrans (by dsimp only [R]; ipra_ring)
-      exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ hD.wk.wk rPos) hE.wk.wk
-        (le_congr (.eqRefl _) cross (le_refl _)) A₂
+    · exact kernel_le_high_bin_weight p y h L S a b J H j C D
+        hh.wk.wk hS.wk.wk hD.wk.wk hJ.wk.wk height.wk.wk pos.wk Prf.hyp0 tail.wk.wk
 
 /-- Apply the weight conversion to the literal refined left query and its
 computed signed report index. The original mesh ensures the required real
@@ -195,6 +208,45 @@ theorem actual_left_kernel_le_bin_weight (p y h J H R N a b A j C D : PTm n) (to
   have bound := kernel_le_bin_weight p y h L S j U J H t C D hh hS hL hD hi height first tail
   have row : Γ ⊢[PRAAx] entry (weightRows p y h S L U) j ≐ qmul (contourStep S) (kernel p y h L S j U) :=
     weight_lookup p y h S L U j hj
+  exact .andI bound (bound_congr row.eqSymm (one_mul _) (.eqRefl _)
+    (bounded_product _ _ _ _ _ _ hS (positive_product _ _ hD (weight_denominator_positive J))
+      (contour_step_bound S hS) bound))
+
+/-- The original weighted high-bin row is paid at the computed
+three-eighths amplitude scale. -/
+theorem actual_left_high_bin_weight (p k y h J H R N a b A j : PTm n) (top : Bool)
+    (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
+    (hA : Γ ⊢[PRAAx] le one A) (hN : Γ ⊢[PRAAx] le one N)
+    (ha : Γ ⊢[PRAAx] le a N) (hb : Γ ⊢[PRAAx] le b (reportHeightDivisions R))
+    (hj : Γ ⊢[PRAAx] lt j (two*(A*heightNumerator J N (reportHeightDivisions R) b)))
+    (side : let U := A*heightNumerator J N (reportHeightDivisions R) b
+      Γ ⊢[PRAAx] if top then le U j else le j U)
+    (high : let Q := reportHeightDivisions R
+      let U := A*heightNumerator J N Q b
+      let t := quo (reportIndex (A*(num 8*N)) j U top) Q
+      Γ ⊢[PRAAx] le one t ⋏ le H t)
+    (hsmall : Γ ⊢[PRAAx] le (num 8*h) y) (hH : Γ ⊢[PRAAx] le y (h*H))
+    (hp : Γ ⊢[PRAAx] le (num 3) p) :
+    let Q := reportHeightDivisions R
+    let U := A*heightNumerator J N Q b
+    let S := A*meshDenominator N Q
+    let L := A*leftNumerator N Q a
+    let t := quo (reportIndex (A*(num 8*N)) j U top) Q
+    let C := RetainedLeftPowerAmplitude.ceilingNumerator k y
+    let D := GaussianCoefficientNameBounds.unit k
+    Γ ⊢[PRAAx] bounded (kernel p y h L S j U) (C*weightNumerator J H t) (D*weightDenominator J) ⋏
+      bounded (entry (weightRows p y h S L U) j) (C*weightNumerator J H t) (S*(D*weightDenominator J)) := by
+  intro Q U S L t C D
+  have hQ := height_mesh_positive (Γ := Γ) R
+  have hD := GaussianCoefficientNameBounds.unit_positive (Γ := Γ) k
+  have hS : Γ ⊢[PRAAx] le one S := positive_product _ _ hA
+    (positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) hN) hQ)
+  have hi := Common.le_of_lt_succ (actual_left_report_cell J R N a b A j top hA hN hb hj side).andE₁
+  have height := (actual_left_report_ordinate J R N b A j top hA hN side).andE₁
+  have tail := RetainedLeftPowerAmplitude.refined_numerator_bound_at_ceiling p k y h N Q A a j U H
+    hy hN hQ hA ha hsmall hH hp
+  have bound := kernel_le_high_bin_weight p y h L S j U J H t C D hh hS hD hi height high.andE₁ high.andE₂ tail
+  have row := weight_lookup (Γ := Γ) p y h S L U j hj
   exact .andI bound (bound_congr row.eqSymm (one_mul _) (.eqRefl _)
     (bounded_product _ _ _ _ _ _ hS (positive_product _ _ hD (weight_denominator_positive J))
       (contour_step_bound S hS) bound))

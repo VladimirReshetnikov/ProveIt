@@ -1063,6 +1063,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftReport
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftWeightedLocalRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftWeightedReportBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftKernelBinBounds
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftPowerAmplitude
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftMaskedPoleFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftAssignedBinChart
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinLogSlopes
@@ -1073,6 +1074,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinPol
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinAffineRowSplit
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinReflectedBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinExteriorBound
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftExteriorFoldBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftPoleBoxCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinDiskCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinDiskFactorization
