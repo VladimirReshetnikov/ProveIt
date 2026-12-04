@@ -28,14 +28,14 @@ ipra_subst factor
 private def poleBody : PTm 2 := factor (fstT (var 1)) (sndT (var 1)) (var 0)
 private def poleData (R V i : PTm n) : PTm n := pairT (entry R i) V
 
-private def regularBody : PTm 2 :=
+def regularBody : PTm 2 :=
   let d := var 1
   let w := fstT d
   let c := fstT (sndT d)
   let rV := sndT (sndT d)
   qmul (qsub (entry w (var 0)) c) (factor (fstT rV) (sndT rV) (var 0))
 
-private def splitData (R V W i c : PTm n) : PTm n := pairT W (pairT c (poleData R V i))
+def splitData (R V W i c : PTm n) : PTm n := pairT W (pairT c (poleData R V i))
 
 private def constantBody : PTm 2 :=
   let d := sndT (var 1)
@@ -68,7 +68,7 @@ private theorem constant_at (R V W i c j : PTm n) :
   ipra_congr (qmul (var 0) (factor (var 1) (var 2) (var 3)) : PTm 4)
     with [q.fstE,rv.fstE,rv.sndE,.eqRefl j] using [poleData,splitData]
 
-private theorem regular_at (R V W i c j : PTm n) :
+theorem regular_at (R V W i c j : PTm n) :
     Γ ⊢[PRAAx] inst2 regularBody j (splitData R V W i c) ≐
       qmul (qsub (entry W j) c) (factor (entry R i) V j) := by
   simp only [inst2,regularBody,GaussianRationalHorner.subst_qmul,GaussianRationalMetric.subst_qsub,
