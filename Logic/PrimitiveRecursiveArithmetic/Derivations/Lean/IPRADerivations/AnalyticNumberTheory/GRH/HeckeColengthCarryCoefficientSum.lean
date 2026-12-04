@@ -7,12 +7,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthCarryCoefficient
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (eqb_symmetric)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel)
 open HeckeColengthCarryCoefficientSupport (carryDotTerm subst_carryDotTerm carry_coefficient_dot_support)
 open HeckeColengthCarryPrefix (subst_carryColumn)
 open HeckeColengthPackedMinor (modulus width)
+open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthPivotMatrix (sourceColumn subst_sourceColumn)
 open HeckeColengthPivotSelection (choosePivot subst_choosePivot carryColumn)
+open HeckeColengthResidueAlgebra (productVector subst_productVector)
 
 set_option autoImplicit false
 set_option maxHeartbeats 650000
@@ -79,7 +82,8 @@ private theorem sum_two_delta (f : PTm 2) (x i j a b n : PTm k)
   exact split.eqTrans ((sum_add (deltaBody true) (deltaBody false) n data).eqTrans
     (congrAdd (sum_delta_body true data i a n fstEq hi) (sum_delta_body false data j b n sndEq hj)))
 
-private def dotData (P C M A i j l : PTm k) : PTm k := pairVector 6 ![P,C,M,A,i,j,l]
+/-- The fixed matrix entries and coordinate of a dot product. -/
+def dotData (P C M A i j l : PTm k) : PTm k := pairVector 6 ![P,C,M,A,i,j,l]
 ipra_subst dotData [pairVector, subst_pairT]
 
 private def field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
@@ -87,17 +91,38 @@ private def field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
 private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 7) :
     Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 6 x i
 
-private def dotBody : PTm 2 :=
+/-- The scalar coordinate term of the dot-product summand. -/
+def dotBody : PTm 2 :=
   let x := var 1
   carryDotTerm (field x 0) (field x 1) (field x 2) (field x 3) (field x 4) (field x 5) (var 0) (field x 6)
 
-private theorem dot_body_at (P C M A i j s l : PTm k) :
+/-- Read the scalar coordinate of the exact dot-product summand. -/
+theorem dot_body_at (P C M A i j s l : PTm k) :
     Γ ⊢[PRAAx] inst2 dotBody s (dotData P C M A i j l) ≐ carryDotTerm P C M A i j s l := by
   simp only [dotBody, inst2, subst_carryDotTerm, subst_field, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   let read (r : Fin 7) : Γ ⊢[PRAAx] field (dotData P C M A i j l) r ≐ ![P,C,M,A,i,j,l] r :=
     pairVectorField_eq 6 ![P,C,M,A,i,j,l] (.eqRefl _) r
   ipra_congr (carryDotTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
     with [read 0, read 1, read 2, read 3, read 4, read 5, .eqRefl s, read 6]
+
+/-- The same dot-product summand with all residue coordinates packed. -/
+def dotVectorBody : PTm 2 :=
+  let x := var 1
+  let P := field x 0
+  productVector (modulus P) (productTable P (field x 1)) (width P)
+    (cell (field x 2) (field x 4) (var 0)) (cell (field x 3) (var 0) (field x 5))
+
+/-- Read the original left and right tensor factors of the packed summand. -/
+theorem dot_vector_body_at (P C M A i j s l : PTm k) :
+    Γ ⊢[PRAAx] inst2 dotVectorBody s (dotData P C M A i j l) ≐
+      productVector (modulus P) (productTable P C) (width P) (cell M i s) (cell A s j) := by
+  simp only [dotVectorBody, inst2, subst_productVector, subst_productTable, modulus, width, subst_fstT,
+    subst_sndT, subst_cell, subst_field, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  let read (r : Fin 7) : Γ ⊢[PRAAx] field (dotData P C M A i j l) r ≐ ![P,C,M,A,i,j,l] r :=
+    pairVectorField_eq 6 ![P,C,M,A,i,j,l] (.eqRefl _) r
+  ipra_congr (productVector (modulus (var 0)) (productTable (var 0) (var 1)) (width (var 0))
+    (cell (var 2) (var 4) (var 6)) (cell (var 3) (var 6) (var 5)) : PTm 7)
+    with [read 0, read 1, read 2, read 3, read 4, read 5, .eqRefl s]
 
 /-- The unreduced integer sum of the individual residue coefficients. -/
 def carryDotSum (P C M A n i j l : PTm k) : PTm k := ap2 (sumF dotBody) n (dotData P C M A i j l)
