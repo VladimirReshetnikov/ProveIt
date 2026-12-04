@@ -647,6 +647,82 @@ theorem product_coordinate_comm (q T D A B l : PTm k)
     ((exchange_row_column T' D' A' B' i l' h' hi).eqTrans (pB_at body i D' (data T' B' A' l')).eqSymm)
   simpa only [Δ, T', D', A', B', l', i, Syn.shift, subst_pairT, subst_data] using result
 
+/-- Corresponding live entries have equal residues, at the same
+modulus and width. -/
+def equalResidues (q D A B : PTm k) : Fm PTm k :=
+  .all (lt (var 0) (Syn.shift D) ⟶
+    rem (entry (Syn.shift A) (var 0)) (Syn.shift q) ≐
+      rem (entry (Syn.shift B) (var 0)) (Syn.shift q))
+
+ipra_subst equalResidues [subst_entry, subst_ap2, Syn.subst_shift, Syn.shift_subst]
+
+private theorem equal_residues_at (q D A B i : PTm k)
+    (h : Γ ⊢[PRAAx] equalResidues q D A B) (hi : Γ ⊢[PRAAx] lt i D) :
+    Γ ⊢[PRAAx] rem (entry A i) q ≐ rem (entry B i) q := by
+  have hI : Γ ⊢[PRAAx] lt i D ⟶ rem (entry A i) q ≐ rem (entry B i) q := by
+    ipra_simpa_inst [equalResidues, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_entry, subst_ap2] using
+      Prf.allE i h
+  exact hI.impE hi
+
+private theorem equal_residue_row_sum (q T D A B A₀ B₀ i l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt i D)
+    (ha : Γ ⊢[PRAAx] equalResidues q D A A₀) (hb : Γ ⊢[PRAAx] equalResidues q D B B₀) :
+    Γ ⊢[PRAAx] rem (ap2 (sumF (rowB body)) D (pairT i (data T A B l))) q ≐
+      rem (ap2 (sumF (rowB body)) D (pairT i (data T A₀ B₀ l))) q := by
+  refine rem_sum_congr (rowB body) (rowB body) _ _ D (Common.pos_of_one_le hq) (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let T' := Syn.shift T
+  let D' := Syn.shift D
+  let A' := Syn.shift A
+  let B' := Syn.shift B
+  let A₀' := Syn.shift A₀
+  let B₀' := Syn.shift B₀
+  let i' := Syn.shift i
+  let l' := Syn.shift l
+  let j : PTm (k+1) := var 0
+  have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk
+  have eqA : Δ ⊢[PRAAx] rem (entry A' i') q' ≐ rem (entry A₀' i') q' := by
+    simpa only [Δ, q', A', A₀', i', Fm.shift, Fm.subst_eq, Syn.shift, subst_ap2, subst_entry] using
+      (equal_residues_at q D A A₀ i ha hi).shift.wk
+  have hb' : Δ ⊢[PRAAx] equalResidues q' D' B' B₀' := by
+    simpa only [Δ, q', D', B', B₀', Fm.shift, Syn.shift, subst_equalResidues] using hb.shift.wk
+  have eqB := equal_residues_at q' D' B' B₀' j hb' Prf.hyp0
+  have hM := Common.pos_of_one_le hq'
+  have eq : Δ ⊢[PRAAx] rem (summand T' A' B' i' j l') q' ≐
+      rem (summand T' A₀' B₀' i' j l') q' :=
+    rem_mul_congr hM (rem_mul_congr hM eqA eqB) (.eqRefl _)
+  have result := (congrAp2 remF (row_body_at (Γ := Δ) T' A' B' i' j l') (.eqRefl q')).eqTrans
+    (eq.eqTrans (congrAp2 remF (row_body_at T' A₀' B₀' i' j l').eqSymm (.eqRefl q')))
+  simpa only [Δ, q', T', A', B', A₀', B₀', i', j, l', Syn.shift, subst_data, subst_pairT] using result
+
+/-- The literal residue contraction depends only on the remainders
+of the live input entries. -/
+theorem product_coordinate_congr_residues (q T D A B A₀ B₀ l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q)
+    (ha : Γ ⊢[PRAAx] equalResidues q D A A₀) (hb : Γ ⊢[PRAAx] equalResidues q D B B₀) :
+    Γ ⊢[PRAAx] productCoordinate q T D A B l ≐ productCoordinate q T D A₀ B₀ l := by
+  refine rem_sum_congr (oB body) (oB body) _ _ D (Common.pos_of_one_le hq) (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let T' := Syn.shift T
+  let D' := Syn.shift D
+  let A' := Syn.shift A
+  let B' := Syn.shift B
+  let A₀' := Syn.shift A₀
+  let B₀' := Syn.shift B₀
+  let l' := Syn.shift l
+  let i : PTm (k+1) := var 0
+  have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk
+  have ha' : Δ ⊢[PRAAx] equalResidues q' D' A' A₀' := by
+    simpa only [Δ, q', D', A', A₀', Fm.shift, Syn.shift, subst_equalResidues] using ha.shift.wk
+  have hb' : Δ ⊢[PRAAx] equalResidues q' D' B' B₀' := by
+    simpa only [Δ, q', D', B', B₀', Fm.shift, Syn.shift, subst_equalResidues] using hb.shift.wk
+  have result := (congrAp2 remF (oB_at (Γ := Δ) body i D' (data T' A' B' l')) (.eqRefl q')).eqTrans
+    ((equal_residue_row_sum q' T' D' A' B' A₀' B₀' i l' hq' Prf.hyp0 ha' hb').eqTrans
+      (congrAp2 remF (oB_at body i D' (data T' A₀' B₀' l')).eqSymm (.eqRefl q')))
+  simpa only [Δ, q', T', D', A', B', A₀', B₀', i, l', Syn.shift, subst_data, subst_pairT] using result
+
 /-- The literal output lies in the canonical residue interval in iPRA. -/
 theorem product_coordinate_lt (q T D A B l : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] lt (productCoordinate q T D A B l) q :=
