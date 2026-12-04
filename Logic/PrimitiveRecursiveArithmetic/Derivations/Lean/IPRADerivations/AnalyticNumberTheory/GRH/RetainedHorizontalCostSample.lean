@@ -98,6 +98,14 @@ private theorem upper_of_body_zero (u G W q : PTm n)
 def roundedNumerator (W G q : PTm n) : PTm n :=
   mu searchBody (succ (W*G)) ![G,W,q]
 
+@[simp] theorem subst_roundedNumerator {m : ℕ} (σ : Fin n → PTm m) (W G q : PTm n) :
+    Syn.subst σ (roundedNumerator W G q) =
+      roundedNumerator (Syn.subst σ W) (Syn.subst σ G) (Syn.subst σ q) := by
+  simp only [roundedNumerator, LeanProofs.IPRA.Search.Finite.subst_mu, PTm.subst_mul, PTm.subst_succ]
+  congr 1
+  funext j
+  fin_cases j <;> rfl
+
 theorem rounded_numerator_spec (W G q : PTm n) :
     Γ ⊢[PRAAx] upper (roundedNumerator W G q) G W q ⋏ le (roundedNumerator W G q) (W*G) := by
   have cap : Γ ⊢[PRAAx] upper (W*G) G W q := .orI₁ (le_refl _)
@@ -217,6 +225,16 @@ def reportPoint (J R b Q i : PTm n) (top : Bool) : PTm n :=
   let S := num 4*Q*M
   let U := num 4*Q*(J*M+b)
   centered J ((Q+num 7*i)*M) S (if top then U else zero) (if top then zero else U)
+
+ipra_subst reportHeightDivisions [PTm.subst_num]
+ipra_subst safetyDenominator [PTm.subst_num]
+
+@[simp] theorem subst_reportPoint {m : ℕ} (σ : Fin n → PTm m) (J R b Q i : PTm n) (top : Bool) :
+    Syn.subst σ (reportPoint J R b Q i top) =
+      reportPoint (Syn.subst σ J) (Syn.subst σ R) (Syn.subst σ b) (Syn.subst σ Q) (Syn.subst σ i) top := by
+  cases top <;> simp only [reportPoint,Bool.false_eq_true,if_false,if_true,
+    RetainedHorizontalContourGeometry.subst_centered,subst_reportHeightDivisions,
+    PTm.subst_num,PTm.subst_add,PTm.subst_mul,PTm.subst_zero]
 
 private theorem report_divisions_positive (R : PTm n) (e : Fin n → ℕ) :
     0 < termValue (reportHeightDivisions R) e := by
