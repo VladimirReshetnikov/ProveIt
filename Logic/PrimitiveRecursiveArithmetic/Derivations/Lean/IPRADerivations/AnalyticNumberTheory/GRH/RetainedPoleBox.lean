@@ -82,7 +82,7 @@ private theorem vertex_image (o : Rotation) (H Q J S U r K x y W V a b : PTm n)
   image_guard_of_gap o H Q J S U r K a b hS hH hQ (le_trans hax hW) (le_trans hby hV)
     (vertex_gap o J S U r K x y W V a b h hxa hax hyb hby)
 
-private theorem horizontal_guard (o : Rotation) (H Q J S U r K x y W V b : PTm n)
+theorem horizontal_guard (o : Rotation) (H Q J S U r K x y W V b : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le (cap J S U r) H)
     (hQ : Γ ⊢[PRAAx] le (S*rawDen r) Q)
     (hW : Γ ⊢[PRAAx] le (x+W) (two*(K*(S*rawDen r))))
@@ -107,7 +107,7 @@ private theorem horizontal_guard (o : Rotation) (H Q J S U r K x y W V b : PTm n
     (by simpa [Δ,s,Fm.shift,Syn.shift] using hb.shift.wk)
   simpa [Δ,s,j,Fm.shift,Syn.shift] using p
 
-private theorem vertical_guard (o : Rotation) (H Q J S U r K x y W V a : PTm n)
+theorem vertical_guard (o : Rotation) (H Q J S U r K x y W V a : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le (cap J S U r) H)
     (hQ : Γ ⊢[PRAAx] le (S*rawDen r) Q)
     (hW : Γ ⊢[PRAAx] le (x+W) (two*(K*(S*rawDen r))))
