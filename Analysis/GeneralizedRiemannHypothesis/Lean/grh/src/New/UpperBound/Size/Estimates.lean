@@ -336,12 +336,9 @@ lemma exists_mul_sub_one_eq_or_mul_add_one_eq {p : ℕ} (hp : 2 ≤ p)
     (le_trans (by norm_num) D.ten_thousand_le_m)
   exact ⟨c, hc_pos, by omega, (Nat.le_div_iff_mul_le hc_pos).2 (by omega), by omega⟩
 
-/-- The admissible data `D` give a real number `x₁`, integers `x`, `b`, `a = x b`, `m`, a prime `N`
-and a field `D.E` with `f` infinite places that contains `K = ℚ(√-d)`, for the prime `d = P.d`. For
-every finite set `U` of natural numbers, the sum over `p ∈ U` of the allowed loss at `p` times
-`log p` is at most `D.errorUnit = f a (log b)³`. -/
-lemma sum_allowedLoss_mul_log_le (U : Finset ℕ) :
-    ∑ p ∈ U, D.allowedLoss p * Real.log p ≤ D.errorUnit := by
+/-- The scale inequalities pay for nine times the allowed logarithmic loss. -/
+lemma nine_mul_sum_allowedLoss_mul_log_le (U : Finset ℕ) :
+    9 * (∑ p ∈ U, D.allowedLoss p * Real.log p) ≤ D.errorUnit := by
   classical
   -- Each term is at most `T / c` for some `1 ≤ c ≤ x₁`, and each `c` serves at most the four
   -- numbers `N`, `m c - 1`, `c`, `m c + 1`. So the sum is at most `4 T` times a harmonic sum.
@@ -385,13 +382,23 @@ lemma sum_allowedLoss_mul_log_le (U : Finset ℕ) :
     · exact (zero_mul _).trans_le (by positivity)
   have h_harmonic : ∑ c ∈ Icc 1 ⌊D.x₁⌋₊, (c : ℝ)⁻¹ ≤ 1 + D.logX₁ := by
     simpa [harmonic_eq_sum_Icc] using harmonic_floor_le_one_add_log D.x₁ D.le_of_hasLogBound
-  calc ∑ p ∈ U, D.allowedLoss p * .log p
-    _ ≤ ∑ u ∈ J, T / u.1 := by grw [sum_le_sum fun p _ ↦ h_term p,
-      sum_fiberwise_eq_sum_filter, filter_subset]
-    _ = T * (4 * ∑ c ∈ Icc 1 ⌊D.x₁⌋₊, (c : ℝ)⁻¹) := by
+  calc 9 * (∑ p ∈ U, D.allowedLoss p * .log p)
+    _ ≤ 9 * (∑ u ∈ J, T / u.1) := by
+      apply mul_le_mul_of_nonneg_left _ (by norm_num)
+      grw [sum_le_sum fun p _ ↦ h_term p, sum_fiberwise_eq_sum_filter, filter_subset]
+    _ = 9 * (T * (4 * ∑ c ∈ Icc 1 ⌊D.x₁⌋₊, (c : ℝ)⁻¹)) := by
+      congr 1
       simp [J, sum_product, division_def, ← mul_sum]
-    _ ≤ T * (4 * (1 + D.logX₁)) := by gcongr
+    _ ≤ 9 * (T * (4 * (1 + D.logX₁))) := by gcongr
     _ ≤ D.errorUnit := D.le_of_hasLogBound
+
+/-- For every finite set of primes, the sum of the allowed losses
+weighted by the logarithms of the primes is at most the error unit. -/
+lemma sum_allowedLoss_mul_log_le (U : Finset ℕ) :
+    ∑ p ∈ U, D.allowedLoss p * Real.log p ≤ D.errorUnit := by
+  have h_nonneg : 0 ≤ ∑ p ∈ U, D.allowedLoss p * Real.log p :=
+    sum_nonneg fun p _ ↦ mul_nonneg (D.allowedLoss_nonneg p) (log_natCast_nonneg p)
+  linarith only [D.nine_mul_sum_allowedLoss_mul_log_le U, h_nonneg]
 
 end New.Data
 

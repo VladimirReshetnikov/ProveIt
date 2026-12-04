@@ -54,12 +54,12 @@ theorem projectedIndexExponent_at_level :
       (↑(D.m * D.f * D.natB * finrank ℂ D.SourceForm) : ℝ) := by push_cast; ring
   rw [hCast, Nat.floor_natCast]
 
-/-- Every selected off-level exponent is computed by natural division
-of one shared rounded logarithmic numerator by the actual prime. -/
-theorem projectedIndexExponent_at_exceptional {p : ℕ}
+/-- At a selected off-level prime the half-loss uses one logarithmic
+numerator divided by the actual prime. -/
+theorem halfLoss_at_exceptional {p : ℕ}
     (hN : p ≠ D.N) (hMem : p ∈ D.indexCertificatePrimes) :
-    D.projectedIndexExponent p =
-      ⌊(D.f : ℝ) * D.a * finrank ℂ D.SourceForm * log D.natB ^ 2⌋₊ / p := by
+    (D.allowedLoss p / 2) * finrank ℂ D.SourceForm =
+      (D.f : ℝ) * D.a * finrank ℂ D.SourceForm * log D.natB ^ 2 / p := by
   classical
   have hSmall : p ∈ D.smallNonsplitPrimes := by
     rcases mem_union.1 hMem with hExc | hLevel
@@ -69,10 +69,16 @@ theorem projectedIndexExponent_at_exceptional {p : ℕ}
     ((D.mem_indexCertificatePrimes_iff_bounded).1 hMem).resolve_left hN
   have hMod : ¬D.IsPlusMinusOneModLifts p := not_or.2 ⟨hMinus, hPlus⟩
   have hLog : D.logB = log D.natB := by rw [← D.exp_logB, Real.log_exp]
-  rw [← Nat.floor_div_natCast, projectedIndexExponent, allowedLoss, ite_eq_left hSmall,
-    loss, ite_eq_right hMod, hLog]
-  congr 1
+  rw [allowedLoss, ite_eq_left hSmall, loss, ite_eq_right hMod, hLog]
   ring
+
+/-- Every selected off-level exponent is computed by natural division
+of one shared rounded logarithmic numerator by the actual prime. -/
+theorem projectedIndexExponent_at_exceptional {p : ℕ}
+    (hN : p ≠ D.N) (hMem : p ∈ D.indexCertificatePrimes) :
+    D.projectedIndexExponent p =
+      ⌊(D.f : ℝ) * D.a * finrank ℂ D.SourceForm * log D.natB ^ 2⌋₊ / p := by
+  rw [← Nat.floor_div_natCast, projectedIndexExponent, D.halfLoss_at_exceptional hN hMem]
 
 /-- The bounded scan contains every prime that carries an index loss. -/
 theorem indexCertificatePrimes_subset_scan :
