@@ -9,6 +9,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageCandidate
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val val_dvd)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthAverageCandidateReading (average_orbit_candidate_det_reads)
@@ -139,16 +140,16 @@ private theorem candidate_residue_lt (p K d a r t c n w : PTm k) (e : Fin k → 
   rw [← equality]
   exact Nat.mod_lt _ positive
 
-/-- The literal zero test is exactly divisibility of the corresponding
-original padded integer minor at the common working modulus. -/
-theorem average_orbit_candidate_zero_iff_padded (p K d a r t c n w : PTm k) (e : Fin k → ℕ)
+/-- The determinant tested by the bounded search reduces the original
+signed integer determinant at the common scalar working precision. -/
+theorem average_orbit_candidate_matches_integer (p K d a r t c n w : PTm k) (e : Fin k → ℕ)
     (hp : 1 < termValue p e) (hK : 1 < termValue K e) :
     let R := orbitTraceScalarPacket p K d c
     let q := termValue (modulus R) e
-    termValue (orbitMinorCandidateDet R one K d a r t n w) e = 0 ↔
-      (q : ℤ) ∣ (decodedPaddedOrbitMinor K d a r t n w e hK).det := by
-  intro R q
-  let F := ZMod q
+    let F := ZMod q
+    (termValue (orbitMinorCandidateDet R one K d a r t n w) e : F) =
+      ((decodedPaddedOrbitMinor K d a r t n w e hK).det : F) := by
+  intro R q F
   let rows := orbitMinorRows K d n w
   let cols := orbitMinorColumns K d n w
   let G := orbitGeneratorMatrix K d a r t
@@ -167,6 +168,21 @@ theorem average_orbit_candidate_zero_iff_padded (p K d a r t c n w : PTm k) (e :
     simp only [A, decodedPaddedOrbitMinor, paddedOrbitMinorFromLabels, paddedOrbitCell, RingHom.mapMatrix_apply, Matrix.map_apply, Nat.cast_ite, Nat.cast_zero,
       Nat.cast_one, apply_ite (Int.castRingHom F), map_zero, map_one, rows, cols, rowRead, columnRead]
   rw [same, ← RingHom.map_det] at read
+  exact read
+
+/-- The literal zero test is exactly divisibility of the corresponding
+original padded integer minor at the common working modulus. -/
+theorem average_orbit_candidate_zero_iff_padded (p K d a r t c n w : PTm k) (e : Fin k → ℕ)
+    (hp : 1 < termValue p e) (hK : 1 < termValue K e) :
+    let R := orbitTraceScalarPacket p K d c
+    let q := termValue (modulus R) e
+    termValue (orbitMinorCandidateDet R one K d a r t n w) e = 0 ↔
+      (q : ℤ) ∣ (decodedPaddedOrbitMinor K d a r t n w e hK).det := by
+  intro R q
+  let F := ZMod q
+  let X := termValue (orbitMinorCandidateDet R one K d a r t n w) e
+  let A := decodedPaddedOrbitMinor K d a r t n w e hK
+  have read := average_orbit_candidate_matches_integer p K d a r t c n w e hp hK
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
   change X = 0 ↔ (A.det : F) = 0
   change (X : F) = (A.det : F) at read
@@ -510,5 +526,84 @@ theorem selected_average_trace_reads_integral_numerator (p K d a r t f c n w : P
   change (η : F) * ((A.map φ).updateCol j ((CI.map φ).col j)).det = (η : F) * ((A.updateCol j (CI.col j)).map φ).det
   rw [Matrix.map_updateCol]
   rfl
+
+private theorem padded_orbit_minor_abs_le (K d a r t n w : PTm k) (e : Fin k → ℕ) (hK : 1 < termValue K e) :
+    (decodedPaddedOrbitMinor K d a r t n w e hK).det.natAbs ≤ (termValue n e).factorial := by
+  let G := decodedPaddedOrbitMinor K d a r t n w e hK
+  let N := termValue n e
+  have hEntry (i j : Fin N) : G i j = 0 ∨ G i j = 1 := by
+    simp only [G, decodedPaddedOrbitMinor, paddedOrbitMinorFromLabels, paddedOrbitCell]
+    split <;> simp
+  have hAbs : |G.det| ≤ (N.factorial : ℤ) := by
+    rw [Matrix.det_apply']
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    calc
+      (∑ σ : Equiv.Perm (Fin N), |(Equiv.Perm.sign σ : ℤ) * ∏ i, G (σ i) i|) ≤
+          ∑ _ : Equiv.Perm (Fin N), (1 : ℤ) := by
+        apply Finset.sum_le_sum
+        intro σ _
+        rw [abs_mul, Equiv.Perm.sign_abs, _root_.one_mul, Finset.abs_prod]
+        by_cases all : ∀ i : Fin N, G (σ i) i = 1
+        · simp only [all, abs_one, Finset.prod_const_one, _root_.le_refl]
+        · obtain ⟨i, hi⟩ := not_forall.mp all
+          have z := (hEntry (σ i) i).resolve_right hi
+          rw [Finset.prod_eq_zero (f := fun i : Fin N => |G (σ i) i|) (Finset.mem_univ i) (by simp only [z, abs_zero])]
+          decide
+      _ = (N.factorial : ℤ) := by simp [Fintype.card_perm]
+  rw [Int.abs_eq_natAbs] at hAbs
+  exact_mod_cast hAbs
+
+/-- The actual selected determinant residue costs at most the factorial
+part of the working precision. The remaining prime digits are available
+for the quotient. -/
+theorem selected_average_determinant_valuation_budget (p K d a r t c n w : PTm k) (e : Fin k → ℕ)
+    (hp : Nat.Prime (termValue p e)) (hK : 1 < termValue K e) (hn : termValue n e ≤ termValue (pw K d) e) :
+    let R := orbitTraceScalarPacket p K d c
+    let D := orbitMinorCandidateDet R one K d a r t n w
+    0 < termValue D e →
+      termValue (val p D) e + termValue c e ≤ termValue (orbitTraceWorkingPrecision K d c) e := by
+  intro R D live
+  let G := (decodedPaddedOrbitMinor K d a r t n w e hK).det
+  let B := (termValue K e)^(termValue d e)
+  let H := termValue c e + (B.factorial+1)
+  let q := termValue (modulus R) e
+  let p' := termValue p e
+  let v := termValue (val p D) e
+  have qread : q = p'^H := by simpa only [q, H, p', B, Nat.add_assoc] using average_scalar_modulus_reads p K d c e
+  have hH : termValue (orbitTraceWorkingPrecision K d c) e = H := by
+    rw [orbitTraceWorkingPrecision, StandardArithmetic.eval_add, StandardArithmetic.eval_succ,
+      LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound.factorial, StandardArithmetic.eval_factF, eval_pw]
+  have nonzero : G ≠ 0 := by
+    intro hg
+    have wrong := (average_orbit_candidate_zero_iff_padded p K d a r t c n w e hp.one_lt hK).mpr
+      (show (q : ℤ) ∣ G from ⟨0, by simp [hg]⟩)
+    exact live.ne' wrong
+  have read := average_orbit_candidate_matches_integer p K d a r t c n w e hp.one_lt hK
+  have diff : (q : ℤ) ∣ (termValue D e : ℤ) - G := by
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sub, Int.cast_natCast]
+    rw [read, sub_self]
+  have vDvd : p'^v ∣ termValue D e := by
+    have formal := StandardArithmetic.eval_eq e (val_dvd (Γ := ([] : List (Fm PTm k))) (p := p) (m := D))
+    change termValue (rem D (pw p (val p D))) e = 0 at formal
+    have pos : 0 < termValue (pw p (val p D)) e := by rw [eval_pw]; exact Nat.pow_pos hp.pos
+    rw [eval_rem _ _ e pos, eval_pw] at formal
+    exact Nat.dvd_of_mod_eq_zero formal
+  have cap : v ≤ B.factorial := by
+    by_contra! tooLarge
+    have sDvd : p'^(B.factorial+1) ∣ termValue D e := (pow_dvd_pow _ tooLarge).trans vDvd
+    have sq : p'^(B.factorial+1) ∣ q := by rw [qread]; exact pow_dvd_pow _ (by dsimp [H]; omega)
+    have hsD : (p' : ℤ)^(B.factorial+1) ∣ (termValue D e : ℤ) := by exact_mod_cast sDvd
+    have hsq : (p' : ℤ)^(B.factorial+1) ∣ (q : ℤ) := by exact_mod_cast sq
+    have gDvd : (p' : ℤ)^(B.factorial+1) ∣ G := by
+      simpa only [sub_sub_cancel] using _root_.dvd_sub hsD (hsq.trans diff)
+    rw [← Int.natAbs_dvd_natAbs, Int.natAbs_pow, Int.natAbs_natCast] at gDvd
+    have abs := Nat.le_of_dvd (Int.natAbs_pos.mpr nonzero) gDvd
+    have hN : termValue n e ≤ B := by simpa only [eval_pw, B] using hn
+    have small := (padded_orbit_minor_abs_le K d a r t n w e hK).trans (Nat.factorial_le hN)
+    have bigger : B.factorial < p'^(B.factorial+1) := (Nat.lt_succ_self _).trans (Nat.lt_pow_self hp.one_lt)
+    exact bigger.not_ge (abs.trans small)
+  rw [hH]
+  dsimp [H]
+  omega
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageCandidateSource
