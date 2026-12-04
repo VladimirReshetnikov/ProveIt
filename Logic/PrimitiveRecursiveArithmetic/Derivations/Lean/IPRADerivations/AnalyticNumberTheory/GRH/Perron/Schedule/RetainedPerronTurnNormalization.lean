@@ -19,19 +19,23 @@ open CharacterMachinPhaseAlgebra (twiceImaginary full_turn_phase_literal)
 open CharacterMachinSampleReal (piNumerator piDenominator pi_sample_positive_readback)
 open CharacterPiObservation (piSample)
 open ComplexLogarithmRemainder (code normSq normSq_code)
-open GaussianInverseBinomialRows (negative_product)
+open GaussianInverseBinomialRows (negative_congr negative_product)
 open GaussianDeterminantSignTransport (negative_involution)
 open GaussianNamedDifference (negative_distance)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (qmul canonical qmul_canonical ofGaussian_represents)
+open GaussianRationalHorner (qadd qmul qzero canonical qmul_canonical ofGaussian_represents)
 open GaussianRationalInverseQuadraticAlgebra (cancel_nested_product)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower
   reciprocal_identity_of_lower inverse_bound)
-open GaussianRationalMetric (qnegative distanceBounded)
+open GaussianRationalCoefficientScaling (qmul_add)
+open GaussianRationalLinearProduct (qadd_commutative)
+open GaussianRationalMetric (qnegative qsub distanceBounded)
+open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (reciprocal)
+open GaussianRationalReciprocal (reciprocal bound_congr)
+open GaussianRationalReconstruction (qsub_zero_right)
 open GaussianRationalRoundedPower (multiply_distance_bound)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr qmul_zero_right qzero_canonical)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -92,5 +96,70 @@ theorem normalize_contour_distance (p z C A E D : PTm n)
   have ident := (qmul_commutative I Z).eqTrans (reciprocal_identity_of_lower Z one one (le_refl one) (le_refl one) lo)
   exact distance_congr (.eqRefl _) (cancel_nested_product I Z A hA ident) (.eqRefl _) (.eqRefl _)
     (multiply_distance_bound I (qnegative C) (qmul Z A) E D hD inv err)
+
+
+/-- Solve a signed contour sum for the normalized right edge.
+The other summand retains its original sign and is divided by the same
+full-turn sample. -/
+theorem normalize_contour_resolve_sum (p z right remainder E D : PTm n)
+    (hD : Γ ⊢[PRAAx] le one D)
+    (near : Γ ⊢[PRAAx] distanceBounded (qadd right remainder) qzero E D) :
+    Γ ⊢[PRAAx] distanceBounded (normalizeContour p z right)
+      (qmul (reciprocal (ap2 fullTurnName p z)) remainder) E D := by
+  let I := reciprocal (ap2 fullTurnName p z)
+  have moveSign (x : PTm n) : Γ ⊢[PRAAx] qmul I (qnegative x) ≐ qmul (qnegative I) x :=
+    (qmul_commutative _ _).eqTrans ((negative_product x I).eqSymm.eqTrans
+      ((negative_congr (qmul_commutative x I)).eqTrans (negative_product I x)))
+  have difference : Γ ⊢[PRAAx]
+      normalizeContour p z (qadd right remainder) ≐ qsub (normalizeContour p z right) (qmul I remainder) :=
+    (moveSign _).eqTrans ((qmul_add (qnegative I) right remainder).eqTrans
+      (qadd_congr (moveSign right).eqSymm (negative_product I remainder).eqSymm))
+  have scaled := normalize_contour_distance p z (qadd right remainder) qzero E D hD qzero_canonical
+    (distance_congr (.eqRefl _) (qmul_zero_right _).eqSymm (.eqRefl _) (.eqRefl _) near)
+  exact bound_congr ((qsub_zero_right _ (qmul_canonical _ _)).eqTrans difference) (.eqRefl _) (.eqRefl _) scaled
+
+
+private theorem swap_addends (a b c : PTm n) :
+    Γ ⊢[PRAAx] qadd (qadd a b) c ≐ qadd (qadd a c) b :=
+  (qadd_associative a b c).eqTrans
+    ((qadd_congr (.eqRefl _) (qadd_commutative b c)).eqTrans (qadd_associative a c b).eqSymm)
+
+/-- Solve the oriented four-edge residual for its normalized right edge.
+The remaining edges keep their signs and the actual residue sum has coefficient −1. -/
+theorem normalize_contour_residue_formula (t z bottom top right left R E D : PTm n)
+    (hD : Γ ⊢[PRAAx] le one D) (hR : Γ ⊢[PRAAx] canonical R)
+    (near : Γ ⊢[PRAAx] distanceBounded
+      (qsub (qsub (qadd (qsub bottom top) right) left) (qmul R (qmul twiceImaginary (piSample (t+num 3)))))
+      qzero E D) :
+    Γ ⊢[PRAAx] distanceBounded (normalizeContour t z right)
+      (qsub (qmul (reciprocal (ap2 fullTurnName t z)) (qsub (qsub bottom top) left)) R) E D := by
+  let Z := ap2 fullTurnName t z
+  let I := reciprocal Z
+  let W := qmul R Z
+  let T := qsub bottom top
+  let B := qsub T left
+  have phase : Γ ⊢[PRAAx] Z ≐ qmul twiceImaginary (piSample (t+num 3)) :=
+    (CharacterMachinFullTurnName.name_at t one z (le_refl one)).eqTrans (full_turn_phase_literal t)
+  have rearrange : Γ ⊢[PRAAx] qsub (qsub (qadd T right) left) W ≐ qadd right (qsub B W) :=
+    (qadd_congr (swap_addends T right (qnegative left)) (.eqRefl _)).eqTrans
+      ((swap_addends B right (qnegative W)).eqTrans (qadd_commutative _ _))
+  have exactResidual : Γ ⊢[PRAAx]
+      qsub (qsub (qadd T right) left) (qmul R (qmul twiceImaginary (piSample (t+num 3)))) ≐
+        qadd right (qsub B W) :=
+    (qsub_congr (.eqRefl (qsub (qadd T right) left)) (qmul_congr (.eqRefl R) phase.eqSymm)).eqTrans rearrange
+  have corrected := normalize_contour_resolve_sum t z right (qsub B W) E D hD
+    (distance_congr exactResidual (.eqRefl _) (.eqRefl _) (.eqRefl _) near)
+  have inverse : Γ ⊢[PRAAx] qmul I Z ≐ qone :=
+    (qmul_commutative I Z).eqTrans (reciprocal_identity_of_lower Z one one (le_refl one) (le_refl one)
+      (full_turn_lower t z))
+  have scaled : Γ ⊢[PRAAx] qmul I W ≐ R :=
+    (qmul_congr (.eqRefl I) (qmul_commutative R Z)).eqTrans (cancel_nested_product I Z R hR inverse)
+  have negScaled : Γ ⊢[PRAAx] qmul I (qnegative W) ≐ qnegative R :=
+    (qmul_commutative I _).eqTrans ((negative_product W I).eqSymm.eqTrans
+      (negative_congr ((qmul_commutative W I).eqTrans scaled)))
+  have result : Γ ⊢[PRAAx] qmul I (qsub B W) ≐ qsub (qmul I B) R :=
+    (qmul_add I B (qnegative W)).eqTrans (qadd_congr (.eqRefl (qmul I B)) negScaled)
+  exact distance_congr (.eqRefl _) result (.eqRefl _) (.eqRefl _) corrected
+
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronTurnNormalization
