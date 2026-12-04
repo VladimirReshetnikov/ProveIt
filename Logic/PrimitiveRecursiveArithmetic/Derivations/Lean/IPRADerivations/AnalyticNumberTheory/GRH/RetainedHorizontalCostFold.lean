@@ -17,7 +17,8 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open RetainedHorizontalCostSample (roundedNumerator reportPoint subst_roundedNumerator subst_reportPoint
   subst_safetyDenominator)
 open RetainedHorizontalCostDiskMask (diskBit disk_bit_cases subst_diskBit read_disk_bit physicalCenter)
-open RetainedHorizontalCostBudget (costBudget read_cost_budget)
+open RetainedHorizontalCostBudget (costSyntax subst_costSyntax read_cost_budget)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open RetainedHorizontalCostQuadrature (report_side_cost_error)
 open RetainedSelectedMeshSchedule (safetyDenominator read_report_divisions)
 open RetainedRectangleRootSelection (physicalRoot)
@@ -84,6 +85,19 @@ private def sideBody (top : Bool) : PTm 2 :=
 auxiliary left-endpoint quadrature nodes. -/
 def sideTotal (J R a b Q W : PTm n) (top : Bool) : PTm n :=
   ap2 (sumF (sideBody top)) Q (sideData J R a b Q W)
+
+ipra_subst sideData
+
+@[simp] theorem subst_diskCount {m : ℕ} (σ : Fin n → PTm m) (J R a : PTm n) (top : Bool) :
+    Syn.subst σ (diskCount J R a top) =
+      diskCount (Syn.subst σ J) (Syn.subst σ R) (Syn.subst σ a) top := by
+  simp only [diskCount, subst_ap2, LeanProofs.IPRA.Foundations.SequenceComposition.subst_length, subst_diskData]
+
+@[simp] theorem subst_sideTotal {m : ℕ} (σ : Fin n → PTm m) (J R a b Q W : PTm n) (top : Bool) :
+    Syn.subst σ (sideTotal J R a b Q W top) =
+      sideTotal (Syn.subst σ J) (Syn.subst σ R) (Syn.subst σ a)
+        (Syn.subst σ b) (Syn.subst σ Q) (Syn.subst σ W) top := by
+  simp only [sideTotal, subst_ap2, subst_sideData]
 
 private theorem count_body_at (J R a i : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] inst2 (countBody top) i (diskData J R a) ≐ diskBit J R a (entry R i) top := by
@@ -182,11 +196,21 @@ theorem read_side_total (J R a b Q W : PTm n) (top : Bool) (e : Fin n → ℕ) :
     by simp only [eval_inst2,eval_numeral],
     StandardArithmetic.eval_eq e (side_body_at (Γ := []) J R a b Q W (num i) top), read_row_total]
 
-/-- The object budget checks the two exact masked sums at the same mark. -/
-def signedCostBudget (J R a c b Q W B dlo dhi : PTm n) : Fm PTm n :=
-  costBudget Q W (safetyDenominator R) B dlo dhi
+/-- The bounded test uses two exact masked sums at the same mark. -/
+def signedCostSyntax (J R a c b Q W B dlo dhi : PTm n) : BFm n :=
+  costSyntax Q W (safetyDenominator R) B dlo dhi
     (diskCount J R a true+diskCount J R c false)
     (sideTotal J R a b Q W true+sideTotal J R c b Q W false)
+
+def signedCostBudget (J R a c b Q W B dlo dhi : PTm n) : Fm PTm n :=
+  formula (signedCostSyntax J R a c b Q W B dlo dhi)
+
+theorem subst_signedCostSyntax {m : ℕ} (σ : Fin n → PTm m) (J R a c b Q W B dlo dhi : PTm n) :
+    (signedCostSyntax J R a c b Q W B dlo dhi).subst σ =
+      signedCostSyntax (Syn.subst σ J) (Syn.subst σ R) (Syn.subst σ a) (Syn.subst σ c)
+        (Syn.subst σ b) (Syn.subst σ Q) (Syn.subst σ W) (Syn.subst σ B)
+        (Syn.subst σ dlo) (Syn.subst σ dhi) := by
+  simp only [signedCostSyntax, subst_costSyntax, subst_safetyDenominator, subst_diskCount, subst_sideTotal, PTm.subst_add]
 
 /-- An accepted object budget proves the original paired horizontal cost
 bound for the two strict report disks, at the supplied original mark. -/
