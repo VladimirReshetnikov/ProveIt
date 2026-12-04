@@ -14,13 +14,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthCarryDivisibilit
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthCarryCoefficientAction (monic_scaled_carry_matrix_action_at
   monic_carry_dot_at_pivot monic_carry_dot_at_nonpivot)
 open HeckeColengthCarryCoefficientSum (carryDotSum)
 open HeckeColengthCarryScale (scaledCarryTable)
 open HeckeColengthMonicTensor (monicProductWord)
-open HeckeColengthNormalizedColumn (divisibleResidueRow)
+open HeckeColengthNormalizedColumn (divisibleResidueRow divisible_residue_row_at)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (sourceColumn)
@@ -39,14 +39,6 @@ set_option maxHeartbeats 510000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-private theorem divisible_residue_at (q D b A l : PTm k)
-    (h : Γ ⊢[PRAAx] divisibleResidueRow q D b A) (hl : Γ ⊢[PRAAx] lt l D) :
-    Γ ⊢[PRAAx] rem (entry A l) b ≐ zero := by
-  have atCoord : Γ ⊢[PRAAx] lt l D ⟶ lt (entry A l) q ⋏ rem (entry A l) b ≐ zero := by
-    ipra_simpa_inst [divisibleResidueRow, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subst_lt, subst_entry,
-      subst_ap2, ConciseIPRA.PTm.subst_zero] using Prf.allE l h
-  exact (atCoord.impE hl).andE₂
-
 private theorem equal_zero_of_divisible (q D b A : PTm k)
     (h : Γ ⊢[PRAAx] divisibleResidueRow q D b A) :
     Γ ⊢[PRAAx] equalResidues b D A (digitRows b D zero) := by
@@ -59,7 +51,7 @@ private theorem equal_zero_of_divisible (q D b A : PTm k)
   have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
   have row : Δ ⊢[PRAAx] divisibleResidueRow (Syn.shift q) D' b' A' := by
     simpa only [Δ, b', D', A', Fm.shift, Syn.shift, HeckeColengthNormalizedColumn.subst_divisibleResidueRow] using h.shift.wk
-  have left := divisible_residue_at (Syn.shift q) D' b' A' l row live
+  have left := (divisible_residue_row_at (Syn.shift q) D' b' A' l row live).andE₂
   have right := zero_coordinates_at (digitRows b' D' zero) D' l (packed_zero_coordinates b' D') live
   simpa only [Δ, b', D', A', l, Syn.shift, subst_digitRows, ConciseIPRA.PTm.subst_zero] using
     left.eqTrans (((congrAp2 remF right (.eqRefl b')).eqTrans (rem_zero b')).eqSymm)
@@ -101,8 +93,8 @@ theorem monic_carry_dot_preserves_divisibility_at (q D F S A R a n c i j l b t :
   let V := productVector Q T d K Y
   have hQ := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
   have pos := Common.pos_of_one_le hb
-  have divideRow := divisible_residue_at Q d b X l row hl
-  have dividePivot := divisible_residue_at Q d b Y l pivot hl
+  have divideRow := (divisible_residue_row_at Q d b X l row hl).andE₂
+  have dividePivot := (divisible_residue_row_at Q d b Y l pivot hl).andE₂
   refine .orE (eq_or_ne i p) ?_ ?_
   · have scale := monic_carry_dot_at_pivot q D F S A R a n c i j l hq.wk hD.wk hF.wk hi.wk hp.wk hl.wk Prf.hyp0
     have reduce := rem_of_multiple_precision Q b t (a*entry Y l) hQ hb precision

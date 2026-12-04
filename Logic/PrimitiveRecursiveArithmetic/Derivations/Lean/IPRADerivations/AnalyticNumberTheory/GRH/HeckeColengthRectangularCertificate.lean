@@ -9,13 +9,13 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthColumnDivisibility (divisible_source_column_cell_at)
-open HeckeColengthColumnPrefixDeterminant (columnExponentSum determinantDigit)
+open HeckeColengthColumnPrefixDeterminant (columnExponentSum column_exponent_le_sum determinantDigit)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicWordLift (prescribedMonicWord)
-open HeckeColengthNormalizedColumn (divisibleResidueRow)
+open HeckeColengthNormalizedColumn (divisible_residue_row_at)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPivotMatrix (unitVector)
 open HeckeColengthRectangularDeterminant (monic_rectangular_prefix_det_at)
@@ -28,12 +28,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 500000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
-
-private theorem column_exponent_le_sum (E j r : PTm k) (hj : Γ ⊢[PRAAx] lt j r) :
-    Γ ⊢[PRAAx] le (entry E j) (columnExponentSum E r) := by
-  change Γ ⊢[PRAAx] le (entry E j) (ap2 (sumF (entry (var 1) (var 0))) r E)
-  simpa only [inst2, subst_entry, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
-    LeanProofs.IPRA.term_le_sum (entry (var 1) (var 0) : PTm 2) (x := E) hj
 
 /-- The same computed coefficient matrix realizes the scalar
 determinant and every prescribed restriction on the original
@@ -59,10 +53,6 @@ theorem monic_rectangular_coefficient_certificate_at (p D S A E n r H i j l : PT
   have det := monic_rectangular_prefix_det_at p D S A E n r H r l hpc hD found hn (le_refl r) hl
   have col := monic_rectangular_prefix_restriction p D S A E n r H j r hpc hD found he hj (le_refl r)
   have row := divisible_source_column_cell_at (modulus P) (width P) b Y n j i hi col
-  have atDigit : Γ ⊢[PRAAx] lt l (width P) ⟶
-      lt (entry (cell Y i j) l) (modulus P) ⋏ rem (entry (cell Y i j) l) b ≐ zero := by
-    ipra_simpa_inst [divisibleResidueRow, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subst_lt, subst_entry,
-      subst_ap2, ConciseIPRA.PTm.subst_zero] using Prf.allE l row
-  exact .andI det (atDigit.impE hl).andE₂
+  exact .andI det (divisible_residue_row_at (modulus P) (width P) b (cell Y i j) l row hl).andE₂
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthRectangularCertificate

@@ -51,6 +51,12 @@ theorem column_exponent_sum_succ (E N : PTm k) :
   simpa only [columnExponentSum, exponentBody, inst2, subst_entry, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
     (sum_succ (Γ := Γ) exponentBody N E)
 
+/-- A live restriction exponent is at most the sum of its prefix. -/
+theorem column_exponent_le_sum (E j N : PTm k) (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] le (entry E j) (columnExponentSum E N) := by
+  simpa only [columnExponentSum, exponentBody, inst2, subst_entry, Syn.subst_var, Matrix.cons_val_zero,
+    Matrix.cons_val_one] using LeanProofs.IPRA.term_le_sum exponentBody (x := E) hj
+
 /-- A live coordinate of the residue determinant in the packet basis. -/
 def determinantDigit (P C A m l : PTm k) : PTm k :=
   entry (residueDeterminant (modulus P) (productTable P C) (width P) (unitVector P) A m) l

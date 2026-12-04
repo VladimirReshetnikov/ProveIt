@@ -8,12 +8,12 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open HeckeColengthCoefficientPrefix (carryCoefficientPrefix)
 open HeckeColengthCoefficientValuation
   (monic_coefficient_prefix_det_digits_below_precision monic_coefficient_prefix_det_valuation)
-open HeckeColengthColumnPrefixDeterminant (columnExponentSum determinantDigit subst_columnExponentSum)
+open HeckeColengthColumnPrefixDeterminant (columnExponentSum column_exponent_le_sum determinantDigit subst_columnExponentSum)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
 open HeckeColengthMixedRadixRawMatrix (rawMatrixOrder)
 open HeckeColengthMixedRadixRawMinor (mixed_radix_raw_packet_fields)
@@ -38,12 +38,6 @@ theorem raw_packet_tensor_order (q D C S : PTm k) :
     Γ ⊢[PRAAx] order (rawPacketFromTensor q D C S) ≐ rawMatrixOrder S :=
   (mixed_radix_raw_packet_fields
     (residuePacket q D zero zero (residueUnitWord (residueDimensions q D) C)) C S).andE₂.andE₂.andE₁
-
-private theorem column_exponent_le_sum (E J m : PTm k) (hJ : Γ ⊢[PRAAx] lt J m) :
-    Γ ⊢[PRAAx] le (entry E J) (columnExponentSum E m) := by
-  change Γ ⊢[PRAAx] le (entry E J) (ap2 (sumF (entry (var 1) (var 0))) m E)
-  have ht := LeanProofs.IPRA.term_le_sum (entry (var 1) (var 0) : PTm 2) (x := E) hJ
-  simpa only [inst2, subst_entry, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using ht
 
 /-- A cap on the source restriction sum gives one extra digit of
 precision for the actual coefficient determinant and suffices for

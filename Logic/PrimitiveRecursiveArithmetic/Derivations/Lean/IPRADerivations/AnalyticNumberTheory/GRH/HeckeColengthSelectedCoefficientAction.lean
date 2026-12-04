@@ -18,7 +18,7 @@ open HeckeColengthColumnPrefixRestriction (monic_prescribed_selected_column_pref
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicWordLift (prescribedMonicWord)
-open HeckeColengthNormalizedColumn (divisibleResidueRow)
+open HeckeColengthNormalizedColumn (divisible_residue_row_at)
 open HeckeColengthPackedMinor (modulus width order selectedMinor)
 open HeckeColengthPrimePrecision (rem_of_multiple_precision)
 open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
@@ -70,13 +70,11 @@ theorem monic_prescribed_selected_coefficient_action_divisible_at (p D S v W E H
     ipra_simpa_inst [equalResidues, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_entry, subst_ap2, x, y] using Prf.allE l reside
   have restr := monic_prescribed_selected_column_prefix_restriction p D S v W E H J N hpc hD found he hJ hN
   have cellRestr := divisible_source_column_cell_at Q d b X m J i hi restr
-  have outcome : Γ ⊢[PRAAx] lt l d ⟶ lt x Q ⋏ rem x b ≐ zero := by
-    ipra_simpa_inst [divisibleResidueRow, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subst_lt, subst_entry,
-      subst_ap2, ConciseIPRA.PTm.subst_zero, x] using Prf.allE l cellRestr
+  have outcome := divisible_residue_row_at Q d b (cell X i J) l cellRestr hl
   have precision : Γ ⊢[PRAAx] Q ≐ b*t :=
     fields.andE₁.eqTrans ((congrAp2 powF (eq_add_of_le he) (.eqRefl p)).eqTrans (pw_add _ _ _))
   exact (rem_of_multiple_precision Q b t y QPos bPos precision).eqSymm.eqTrans
     ((congrAp2 remF (compare.impE hl) (.eqRefl b)).eqTrans
-      ((rem_of_multiple_precision Q b t x QPos bPos precision).eqTrans (outcome.impE hl).andE₂))
+      ((rem_of_multiple_precision Q b t x QPos bPos precision).eqTrans outcome.andE₂))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSelectedCoefficientAction

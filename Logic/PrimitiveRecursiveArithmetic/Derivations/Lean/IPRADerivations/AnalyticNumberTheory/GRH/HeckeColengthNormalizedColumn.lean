@@ -75,6 +75,15 @@ def divisibleResidueRow (q D a X : PTm k) : Fm PTm k :=
 
 ipra_subst divisibleResidueRow [subst_entry, subst_ap2, Syn.subst_shift, Syn.shift_subst]
 
+/-- A live digit of a divisible residue row is reduced and divisible by the prescribed factor. -/
+theorem divisible_residue_row_at (q D a X l : PTm k)
+    (h : Γ ⊢[PRAAx] divisibleResidueRow q D a X) (hl : Γ ⊢[PRAAx] lt l D) :
+    Γ ⊢[PRAAx] lt (entry X l) q ⋏ rem (entry X l) a ≐ zero := by
+  have read : Γ ⊢[PRAAx] lt l D ⟶ lt (entry X l) q ⋏ rem (entry X l) a ≐ zero := by
+    ipra_simpa_inst [divisibleResidueRow, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subst_lt, subst_entry,
+      subst_ap2, ConciseIPRA.PTm.subst_zero] using Prf.allE l h
+  exact read.impE hl
+
 /-- Every live source row admits the same positive factor. -/
 def divisibleSourceColumn (q D a Z n : PTm k) : Fm PTm k :=
   .all (lt (var 0) (Syn.shift n) ⟶
@@ -107,13 +116,9 @@ private theorem normalized_source_factor_row (q D a Z n i : PTm k)
   let V := entry (normalizedSourceColumn a' D' Z' n') i'
   let x := entry X l
   have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
-  have column : Δ ⊢[PRAAx] lt x q' ⋏ rem x a' ≐ zero := by
-    have shifted : Δ ⊢[PRAAx] divisibleResidueRow q' D' a' X := by
-      simpa only [q', D', a', X, Z', i', Fm.shift, Syn.shift, subst_divisibleResidueRow, subst_entry] using h.shift.wk
-    have read : Δ ⊢[PRAAx] lt l D' ⟶ lt x q' ⋏ rem x a' ≐ zero := by
-      ipra_simpa_inst [divisibleResidueRow, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subst_lt, subst_entry, subst_ap2,
-        ConciseIPRA.PTm.subst_zero, x] using Prf.allE l shifted
-    exact read.impE live
+  have shifted : Δ ⊢[PRAAx] divisibleResidueRow q' D' a' X := by
+    simpa only [q', D', a', X, Z', i', Fm.shift, Syn.shift, subst_divisibleResidueRow, subst_entry] using h.shift.wk
+  have column := divisible_residue_row_at q' D' a' X l shifted live
   have row := normalized_source_column_row (Γ := Δ) a' D' Z' n' i' (Order.shift_lt hi).wk
   have coefficient : Δ ⊢[PRAAx] entry V l ≐ quo x a' :=
     (entry_congr row (.eqRefl l)).eqTrans (normalized_residue_row_at a' D' X l live)
