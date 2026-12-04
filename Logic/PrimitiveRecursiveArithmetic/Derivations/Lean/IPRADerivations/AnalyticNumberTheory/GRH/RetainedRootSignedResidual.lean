@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedRootSignedAssembly
 import IPRADerivations.AnalyticNumberTheory.GRH.CharacterMachinPhaseAlgebra
+import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicResidualRadius
 
 /-! # Sum occurrence tolerances into the actual stored contour residual -/
 
@@ -13,8 +14,10 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalHorner (qmul qzero)
-open GaussianRationalMetric (qsub distanceBounded qsub_canonical)
-open GaussianRationalReciprocal (bound_congr)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
+open GaussianMonicResidualRadius (bounded_difference_same_den)
+open GaussianRationalMetric (qsub bounded distanceBounded qsub_canonical)
+open GaussianRationalReciprocal (bound_congr bounded_product_one_left)
 open GaussianRationalReconstruction (qsub_zero_right)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
@@ -72,6 +75,62 @@ private theorem sum_against_residues (K y h J S L U F Hg R φ C D : PTm n)
   have e := signed_body_at (Γ := Δ) (s K) (s y) (s h) (s J) (s F*s S) (s F*s L) (s F*s U) (s Hg) (s R) i
   simpa [s,i,Δ,W,X,Syn.shift] using distance_congr e.eqSymm ex.eqSymm (.eqRefl _) (.eqRefl _) d
 
+/-- The signed residual of the exact four root-column folds with the
+literal residue fold and the existing Machin normalization. -/
+def tableValue (r K y h J S L U H R : PTm n) : PTm n :=
+  qsub (sum signedBody (length R) (signedData K y h J S L U H R))
+    (qmul (residueFold K y h J S L U R) (qmul twiceImaginary (piSample r)))
+
+/-- Sum the occurrence estimates before reading a particular splitter.
+Refinement does not change the literal crossed-root residue sum. -/
+theorem table_residual_of_occurrences (v z K y h J S L U F H R C D : PTm n)
+    (hF : Γ ⊢[PRAAx] le one F) (hD : Γ ⊢[PRAAx] le one D)
+    (g : Γ ⊢[PRAAx] occurrenceTolerance K y h J S L U F H R (ap2 fullTurnName v z) C D) :
+    Γ ⊢[PRAAx] distanceBounded (tableValue (v+num 3) K y h J (F*S) (F*L) (F*U) H R) qzero (length R*C) D := by
+  let T := tableValue (v+num 3) K y h J (F*S) (F*L) (F*U) H R
+  have phase : Γ ⊢[PRAAx] ap2 fullTurnName v z ≐ qmul twiceImaginary (piSample (v+num 3)) :=
+    (CharacterMachinFullTurnName.name_at v one z (le_refl one)).eqTrans (full_turn_phase_literal v)
+  have e := qsub_congr (.eqRefl (sum signedBody (length R) (signedData K y h J (F*S) (F*L) (F*U) H R)))
+    (qmul_congr (residue_fold_scale K y h J S L U R F hF) phase.eqSymm)
+  exact bound_congr (e.eqSymm.eqTrans (qsub_zero_right T (qsub_canonical _ _)).eqSymm) (.eqRefl _) (.eqRefl _)
+    (sum_against_residues K y h J S L U F H R (ap2 fullTurnName v z) C D hD g)
+
+/-- The contribution of one distinguished occurrence, at the same edge
+mesh and with its residue selected on the coarse rectangle. -/
+def pointValue (r K y h J S L U F H R i : PTm n) : PTm n :=
+  qsub (weightedColumn K y h J (F*S) (F*L) (F*U) H R i)
+    (qmul (residueRow K y h J S L U (entry R i)) (qmul twiceImaginary (piSample r)))
+
+/-- Reverse the sign of one actual occurrence in the full contour
+residual, using the same exact mesh and the same normalization clock. -/
+def correctedTableValue (r K y h J S L U F H R i : PTm n) : PTm n :=
+  qsub (tableValue r K y h J (F*S) (F*L) (F*U) H R)
+    (qmul (radiusPoint two one) (pointValue r K y h J S L U F H R i))
+
+theorem corrected_table_residual_of_occurrences (v z K y h J S L U F H R i C D : PTm n)
+    (hF : Γ ⊢[PRAAx] le one F) (hD : Γ ⊢[PRAAx] le one D) (hi : Γ ⊢[PRAAx] lt i (length R))
+    (g : Γ ⊢[PRAAx] occurrenceTolerance K y h J S L U F H R (ap2 fullTurnName v z) C D) :
+    Γ ⊢[PRAAx] distanceBounded (correctedTableValue (v+num 3) K y h J S L U F H R i)
+      qzero ((length R+two)*C) D := by
+  let φ := ap2 fullTurnName v z
+  let T := tableValue (v+num 3) K y h J (F*S) (F*L) (F*U) H R
+  let w := pointValue (v+num 3) K y h J S L U F H R i
+  let corrected := correctedTableValue (v+num 3) K y h J S L U F H R i
+  have phase : Γ ⊢[PRAAx] φ ≐ qmul twiceImaginary (piSample (v+num 3)) :=
+    (CharacterMachinFullTurnName.name_at v one z (le_refl one)).eqTrans (full_turn_phase_literal v)
+  have rule : Γ ⊢[PRAAx] lt i (length R) ⟶ distanceBounded
+      (weightedColumn K y h J (F*S) (F*L) (F*U) H R i)
+      (qmul (residueRow K y h J S L U (entry R i)) φ) C D := by
+    simpa [occurrenceTolerance,φ,Syn.inst_zero,Syn.subst_inst_shift] using g.allE i
+  have hw : Γ ⊢[PRAAx] bounded w C D :=
+    bound_congr (qsub_congr (.eqRefl _) (qmul_congr (.eqRefl _) phase)) (.eqRefl _) (.eqRefl _) (rule.impE hi)
+  have hm := bounded_product_one_left hD (radius_bounded two one (le_refl one)) hw
+  have ht : Γ ⊢[PRAAx] bounded T (length R*C) D :=
+    bound_congr (qsub_zero_right T (qsub_canonical _ _)) (.eqRefl _) (.eqRefl _)
+      (table_residual_of_occurrences v z K y h J S L U F H R C D hF hD g)
+  exact bound_congr (qsub_zero_right corrected (qsub_canonical _ _)).eqSymm (by ipra_ring) (.eqRefl _)
+    (bounded_difference_same_den T _ (length R*C) (two*C) D hD ht hm)
+
 /-- Lift aligned occurrence estimates to the exact Gaussian residual
 with the same signed quotient folds, masked sum and Machin phase. -/
 theorem original_residual_of_occurrences (v z K y h q ordinal J k Hg S L U F G E C D : PTm n)
@@ -90,16 +149,11 @@ theorem original_residual_of_occurrences (v z K y h q ordinal J k Hg S L U F G E
     (Γ ⊢[PRAAx] occurrenceTolerance K y h J S L U F Hg R (ap2 fullTurnName v z) C D) →
     (Γ ⊢[PRAAx] distanceBounded (value (v+num 3) K y h q ordinal J k Hg (F*S) (F*L) (F*U)) qzero (length R*C) D) := by
   intro A R hb ht hl g
-  let φ := ap2 fullTurnName v z
-  let res := value (v+num 3) K y h q ordinal J k Hg (F*S) (F*L) (F*U)
-  let Fd := sum signedBody (length R) (signedData K y h J (F*S) (F*L) (F*U) Hg R)
-  let Rd := qmul (residueFold K y h J S L U R) φ
   have e := original_edge_sum K y h q ordinal J k Hg (F*S) (F*L) (F*U) G E hq ho hS hJ hk hU hG hE hs hb ht hl
-  have phase : Γ ⊢[PRAAx] φ ≐ qmul twiceImaginary (piSample (v+num 3)) :=
-    (CharacterMachinFullTurnName.name_at v one z (le_refl one)).eqTrans (full_turn_phase_literal v)
-  have er : Γ ⊢[PRAAx] res ≐ qsub Fd Rd :=
-    qsub_congr e (qmul_congr (residue_fold_scale K y h J S L U R F hF) phase.eqSymm)
-  exact bound_congr (er.eqSymm.eqTrans (qsub_zero_right res (qsub_canonical _ _)).eqSymm) (.eqRefl _) (.eqRefl _)
-    (sum_against_residues K y h J S L U F Hg R φ C D hD g)
+  have er : Γ ⊢[PRAAx] value (v+num 3) K y h q ordinal J k Hg (F*S) (F*L) (F*U) ≐
+      tableValue (v+num 3) K y h J (F*S) (F*L) (F*U) Hg R :=
+    qsub_congr e (.eqRefl _)
+  exact distance_congr er.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (table_residual_of_occurrences v z K y h J S L U F Hg R C D hF hD g)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRootSignedResidual
