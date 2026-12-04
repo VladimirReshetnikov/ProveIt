@@ -1,7 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingValueRows
-import IPRADerivations.AnalyticNumberTheory.GRH.TerminalRowWeightedGram
+import IPRADerivations.AnalyticNumberTheory.GRH.TerminalRowGramChange
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalRowSubspaceSupport
-import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalConjugationFiniteOperations
 
 /-!
 # Pull the filling Gram matrix back to the marked coordinates
@@ -17,31 +16,24 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell right_map_row_at)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapComposition (right_map_assoc_at)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Analysis.GaussianScalarColumnSelection (cell_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table subst_table table_lookup)
-open LeanProofs.IPRA.Analysis.GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr)
-open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qmul_associative)
-open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
-open LeanProofs.IPRA.Analysis.GaussianRationalConjugation (point point_congr point_mul subst_point)
-open LeanProofs.IPRA.Analysis.GaussianRationalConjugationFiniteOperations (pointBody point_body_at point_sum)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (multiplyBody multiply_body_at sum_multiply)
+open LeanProofs.IPRA.Analysis.GaussianRationalConjugation (point subst_point)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums
-  (scalarDot scalarBody scalarData subst_scalarData scalar_body_at)
+  (scalarDot subst_scalarData scalar_body_at)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowSpan (rowCombination subst_rowCombination)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open TerminalRowSubspaceSupport (sameColumnPrefix subst_sameColumnPrefix same_column_prefix_at generated_sequence_eq)
-open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet scalarCellsEqual scalar_det_congr subst_scalarDet)
+open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet scalar_det_congr subst_scalarDet)
 open LeanProofs.IPRA.Analysis.GaussianRationalValueEquality (value_equal_of_code)
-open TerminalRowWeightedGram (weightedAdjoint subst_weightedAdjoint weighted_adjoint_at weightedGram subst_weightedGram)
+open TerminalRowWeightedGram (weightedGram subst_weightedGram)
+open TerminalRowGramChange (weighted_gram_right_map_at)
 open TerminalFillingValueRows (valueRows subst_valueRows)
 
 set_option autoImplicit false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "gsum" => LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum
 
 private def adjointBody : PTm 3 := point (cell (var 2) (var 1) (var 0))
 
@@ -55,53 +47,6 @@ private theorem adjoint_at (X N k i j : PTm n) (hi : Γ ⊢[PRAAx] lt i k) (hj :
   simpa only [adjoint, adjointBody, subst_point, subst_cell, Syn.subst_var, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using
     table_lookup adjointBody k N X i j hi hj
-
-private theorem adjoint_dot (w : PTm 2) (F X b N k x i r : PTm n)
-    (hi : Γ ⊢[PRAAx] lt i k) (hr : Γ ⊢[PRAAx] lt r b) :
-    Γ ⊢[PRAAx] scalarDot (adjoint X N k) (weightedAdjoint w F b N x) N i r ≐
-      qmul (naturalPoint (inst2 w r x)) (point (scalarDot F X N r i)) := by
-  let a := naturalPoint (inst2 w r x)
-  let data := scalarData F X r i
-  have distributed : Γ ⊢[PRAAx] scalarDot (adjoint X N k) (weightedAdjoint w F b N x) N i r ≐
-      gsum (multiplyBody (pointBody scalarBody)) N (pairT a data) := by
-    refine LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    let F' := Syn.shift F
-    let X' := Syn.shift X
-    let b' := Syn.shift b
-    let N' := Syn.shift N
-    let k' := Syn.shift k
-    let x' := Syn.shift x
-    let i' := Syn.shift i
-    let r' := Syn.shift r
-    let a' := naturalPoint (inst2 w r' x')
-    let z := cell X' (var 0) i'
-    let y := cell F' r' (var 0)
-    have lhs := scalar_body_at (Γ := Δ) (adjoint X' N' k') (weightedAdjoint w F' b' N' x') i' r' (var 0)
-    have first := adjoint_at X' N' k' i' (var 0) (Order.shift_lt hi).wk (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) N')
-    have second := weighted_adjoint_at (Γ := Δ) w F' b' N' x' Prf.hyp0 (Order.shift_lt hr).wk
-    have move : Δ ⊢[PRAAx] qmul (point z) (qmul a' (point y)) ≐ qmul a' (point (qmul y z)) :=
-      (qmul_commutative _ _).eqTrans ((qmul_associative _ _ _).eqTrans
-        (qmul_congr (.eqRefl _) (point_mul _ _).eqSymm))
-    have base := scalar_body_at (Γ := Δ) F' X' r' i' (var 0)
-    have rhs := multiply_body_at (Γ := Δ) (pointBody scalarBody) a' (var 0) (scalarData F' X' r' i')
-    rw [point_body_at] at rhs
-    simpa only [Δ, a, data, a', F', X', b', N', k', x', i', r', Syn.shift, subst_naturalPoint,
-      subst_inst2, subst_scalarData, subst_pairT, subst_adjoint, subst_weightedAdjoint] using
-      lhs.eqTrans ((qmul_congr first second).eqTrans
-        (move.eqTrans ((qmul_congr (.eqRefl _) (point_congr base.eqSymm)).eqTrans rhs.eqSymm)))
-  exact distributed.eqTrans ((sum_multiply _ a N data).eqTrans
-    (qmul_congr (.eqRefl _) (point_sum scalarBody N data).eqSymm))
-
-private theorem adjoint_product_at (w : PTm 2) (F X b N k x i r : PTm n)
-    (hi : Γ ⊢[PRAAx] lt i k) (hr : Γ ⊢[PRAAx] lt r b) :
-    Γ ⊢[PRAAx] cell (weightedAdjoint w (valueRows F X b N k) b k x) i r ≐
-      cell (rightMap (adjoint X N k) (weightedAdjoint w F b N x) k N b) i r := by
-  have a := weighted_adjoint_at w (valueRows F X b N k) b k x hi hr
-  have bDot := right_map_cell F X b N k r i hr hi
-  have c := right_map_cell (adjoint X N k) (weightedAdjoint w F b N x) k N b i r hi hr
-  exact a.eqTrans ((qmul_congr (.eqRefl _) (point_congr bDot)).eqTrans
-    (c.eqTrans (adjoint_dot w F X b N k x i r hi hr)).eqSymm)
 
 private theorem map_left_congr_at (A B T M N K i j : PTm n)
     (h : Γ ⊢[PRAAx] sameColumnPrefix A B M N) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j K) :
@@ -118,35 +63,20 @@ private theorem map_left_congr_at (A B T M N K i j : PTm n)
     (scalar_body_at (Γ := Δ) (Syn.shift A) (Syn.shift T) (Syn.shift i) (Syn.shift j) (var 0)).eqTrans
       ((qmul_congr e (.eqRefl _)).eqTrans (scalar_body_at (Syn.shift B) (Syn.shift T) (Syn.shift i) (Syn.shift j) (var 0)).eqSymm)
 
-private theorem weighted_adjoint_composition (w : PTm 2) (F X b N k x : PTm n) :
-    Γ ⊢[PRAAx] sameColumnPrefix (weightedAdjoint w (valueRows F X b N k) b k x)
-      (rightMap (adjoint X N k) (weightedAdjoint w F b N x) k N b) k b := by
+private theorem adjoint_cells (X N k : PTm n) :
+    Γ ⊢[PRAAx] sameColumnPrefix (TerminalRowGramChange.adjoint X N k) (adjoint X N k) k N := by
   refine .allI (.impI (.allI (.impI ?_)))
+  let X' := Syn.shift (Syn.shift X)
+  let N' := Syn.shift (Syn.shift N)
   let k' := Syn.shift (Syn.shift k)
-  let b' := Syn.shift (Syn.shift b)
-  let Δ := lt (var 0) b' :: List.map Fm.shift (lt (var 0) (Syn.shift k) :: Γ.map Fm.shift)
+  let Δ := lt (var 0) N' :: List.map Fm.shift (lt (var 0) (Syn.shift k) :: Γ.map Fm.shift)
   have hi : Δ ⊢[PRAAx] lt (var 1) k' :=
     (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift k) Prf.hyp0).wk
-  have hr : Δ ⊢[PRAAx] lt (var 0) b' := Prf.hyp0
-  have e := adjoint_product_at (Γ := Δ) w (Syn.shift (Syn.shift F)) (Syn.shift (Syn.shift X))
-    b' (Syn.shift (Syn.shift N)) k' (Syn.shift (Syn.shift x)) (var 1) (var 0) hi hr
-  simpa only [Δ, b', k', Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one, subst_valueRows,
-    subst_adjoint, subst_weightedAdjoint, subst_rightMap] using e
-
-private theorem compose_prefix (A B C M N K L : PTm n) :
-    Γ ⊢[PRAAx] sameColumnPrefix (rightMap (rightMap A B M N K) C M K L)
-      (rightMap A (rightMap B C N K L) M N L) M L := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let M' := Syn.shift (Syn.shift M)
-  let L' := Syn.shift (Syn.shift L)
-  let Δ := lt (var 0) L' :: List.map Fm.shift (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt (var 1) M' :=
-    (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift M) Prf.hyp0).wk
-  have hj : Δ ⊢[PRAAx] lt (var 0) L' := Prf.hyp0
-  simpa only [Δ, M', L', Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one, subst_rightMap] using
-    (right_map_assoc_at (Γ := Δ) (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift B))
-      (Syn.shift (Syn.shift C)) M' (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift K)) L'
-      (var 1) (var 0) hi hj)
+  have hr : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
+  have read := (TerminalRowGramChange.adjoint_at X' N' k' (var 1) (var 0) hi hr).eqTrans
+    (adjoint_at X' N' k' (var 1) (var 0) hi hr).eqSymm
+  simpa only [Δ, X', N', k', Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one,
+    TerminalRowGramChange.subst_adjoint, subst_adjoint] using read
 
 /-- Pull back the Gram of the filling map along the original marked coordinate table. -/
 def coordinateGram (w : PTm 2) (F X b N k x : PTm n) : PTm n :=
@@ -159,16 +89,12 @@ theorem value_gram_at (w : PTm 2) (F X b N k x i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i k) (hj : Γ ⊢[PRAAx] lt j k) :
     Γ ⊢[PRAAx] cell (weightedGram w (valueRows F X b N k) b k x) i j ≐
       cell (coordinateGram w F X b N k x) i j := by
-  let Y := valueRows F X b N k
-  let U := weightedAdjoint w F b N x
-  let V := adjoint X N k
-  let W := rightMap V U k N b
-  have lhs := map_left_congr_at (weightedAdjoint w Y b k x) W Y k b k i j
-    (weighted_adjoint_composition w F X b N k x) hi hj
-  have reorder := right_map_assoc_at W F X k b N k i j hi hj
-  have tail := map_left_congr_at (rightMap W F k b N) (rightMap V (weightedGram w F b N x) k N N) X k N k i j
-    (compose_prefix V U F k N b N) hi hj
-  exact lhs.eqTrans (reorder.eqSymm.eqTrans tail)
+  let G := weightedGram w F b N x
+  let R := rightMap G X N N k
+  exact (weighted_gram_right_map_at w F X b N k x i j hi hj).eqTrans
+    ((map_left_congr_at (TerminalRowGramChange.adjoint X N k) (adjoint X N k) R k N k i j
+      (adjoint_cells X N k) hi hj).eqTrans
+      (right_map_assoc_at (adjoint X N k) G X k N N k i j hi hj).eqSymm)
 
 /-- The pullback and the original value-row Gram determinant are the same literal Gaussian value. -/
 theorem value_gram_det (w : PTm 2) (F X b N k x : PTm n) :
