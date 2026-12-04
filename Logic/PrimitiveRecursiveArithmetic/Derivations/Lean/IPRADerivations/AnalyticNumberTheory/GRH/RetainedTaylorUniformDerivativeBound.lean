@@ -43,7 +43,7 @@ ipra_subst derivativeCap
 private theorem one_le_base : Γ ⊢[PRAAx] le one (num 128 : PTm n) :=
   Common.one_le_succ (num 127)
 
-private theorem base_le_outer (J : PTm n) : Γ ⊢[PRAAx] le (num 128) (outerNumerator J) := by
+theorem base_le_outer (J : PTm n) : Γ ⊢[PRAAx] le (num 128) (outerNumerator J) := by
   let V : PTm n := num 128
   have a : Γ ⊢[PRAAx] le two (anchor J) :=
     le_congr (Common.mul_one_right two) (.eqRefl _)

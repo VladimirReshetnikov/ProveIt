@@ -1,0 +1,140 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.RetainedRightOrdinateDifference
+import IPRADerivations.AnalyticNumberTheory.GRH.RetainedTaylorUniformDerivativeBound
+import IPRADerivations.Analysis.Polynomials.Horner.GaussianRationalContractiveDifference
+
+/-! A uniform derivative estimate for the actual scheduled Taylor buffer on the retained right mesh. -/
+
+set_option autoImplicit false
+set_option maxHeartbeats 650000
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedTaylorRightDividedDifference
+
+open_ipra
+open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianEuclideanResidualRadius (coefficientBounds)
+open GaussianRationalContractiveDifference (dividedValue value_increment divided_derivative_bound)
+open GaussianRationalHorner (canonical canonical_pair evaluate ofGaussian_represents qmul)
+open GaussianRationalHornerDerivativeDilation (derivative_unscaled)
+open GaussianRationalInvertibleNorm (qmul_roundtrip)
+open GaussianRationalMetric (bounded bounded_of_same_denominator distanceBounded qsub)
+open GaussianRationalPolynomialDilation (dilated dilation_evaluation)
+open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalReciprocal (bound_congr bounded_product)
+open GaussianRationalRoundedPower (multiplication_difference)
+open GaussianRationalSyntheticDivision (qadd_sub_cancel qmul_congr qone qsub_congr)
+open GaussianRationalTranslation (evaluate_congr)
+open GaussianRationalTravelScaling (inverse inverse_radius inverse_unit radius ratio)
+open GaussianReciprocalHorner (qmul_associative)
+open GeneratedExponentTables (count)
+open NonprincipalExponentTaylorSplit (source_length)
+open QuadraticRightBoxGrid (centeredVertex)
+open QuadraticTaylorSplit (horizon)
+open QuarticTaylorBudgets (coefficientPrecisionFor)
+open RationalNormalForm (normalize_well_formed)
+open RetainedReportVertexAgreement (equivalent_inner_radius)
+open RetainedRightOrdinateDifference (centered_vertex_succ inverseOrdinateStep ordinate_step_inverse ordinateStep)
+open RetainedTaylorDegreeBudget (innerNumerator outerNumerator magnitude radius_numerators)
+open RetainedTaylorDegreeRefinement (normalized_query)
+open RetainedTaylorHornerRefinement (tableAt)
+open RetainedTaylorOuterBudget (corrected_outer_cap_le_magnitude cycle_floor_le_coefficient_precision)
+open RetainedTaylorUniformDerivativeBound (base_le_outer)
+open RightGridVertexTranslation (centered_vertex_inner_disk)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+private theorem step_bound (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
+    Γ ⊢[PRAAx] bounded (ordinateStep S) one S := by
+  have norm : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq (ComplexPhase.numerator one zero : PTm n) ≐ one := by
+    apply deriveNat
+    rw [ComplexPhase.numerator,ComplexLogarithmRemainder.normSq_code (Γ := Γ)]
+    simp [ZT.toZ,ZT.ofNat]
+  exact bounded_of_same_denominator hS (ofGaussian_represents _ _ hS)
+    (le_congr norm.eqSymm (by ipra_ring) (le_refl one))
+
+private theorem query_admitted (J S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
+    let z := centeredVertex J S H (two*S) j
+    Γ ⊢[PRAAx] canonical z ⋏ bounded z (innerNumerator J) (num 128) := by
+  intro z
+  have lo : Γ ⊢[PRAAx] le S (num 32*(two*S)) :=
+    le_of_eq_add (d := num 63*S) (by ipra_ring)
+  have hi : Γ ⊢[PRAAx] le (two*S) (num 4*S) :=
+    le_of_eq_add (d := two*S) (by ipra_ring)
+  have ht : Γ ⊢[PRAAx] le j (two*(H*S)) :=
+    le_congr (.eqRefl _) (congrMul (.eqRefl _) (mul_comm S H)) hj
+  exact .andI (canonical_pair _ _ (normalize_well_formed _ _ hS) (normalize_well_formed _ _ hS))
+    (equivalent_inner_radius J z (centered_vertex_inner_disk J S H (two*S) j hS lo hi ht hH))
+
+private theorem quotient_unscale (u h ir d : PTm n) (unitRule : Γ ⊢[PRAAx] qmul u h ≐ qone) :
+    Γ ⊢[PRAAx] qmul u (qmul (qmul ir h) d) ≐ qmul ir d := by
+  have reorder : Γ ⊢[PRAAx] qmul (qmul ir h) d ≐ qmul h (qmul ir d) :=
+    (qmul_congr (qmul_commutative ir h) (.eqRefl _)).eqTrans (qmul_associative h ir d)
+  exact (qmul_congr (.eqRefl _) reorder).eqTrans
+    (qmul_roundtrip u h (qmul ir d) unitRule (GaussianRationalHorner.qmul_canonical _ _))
+
+/-- On every pair of adjacent original right-edge vertices, the actual
+scheduled Horner quotient differs from its derivative by at most the
+fixed outer-coefficient and disk-gap allowance divided by the mesh. -/
+theorem scheduled_right_derivative_error (q o J k S H j : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hS : Γ ⊢[PRAAx] le one S) (hj : Γ ⊢[PRAAx] lt j (two*(S*H)))
+    (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
+    let C := tableAt q o J k (coefficientPrecisionFor q J k)
+    let z := centeredVertex J S H (two*S) j
+    let w := centeredVertex J S H (two*S) (succ j)
+    let R := outerNumerator J
+    Γ ⊢[PRAAx] distanceBounded (qmul (inverseOrdinateStep S) (qsub (evaluate C w) (evaluate C z)))
+      (GaussianRationalHornerDerivative.evaluate C z) (magnitude q J*R*R*R) S := by
+  intro C z w R
+  let B : PTm n := num 128
+  let N := horizon q J k
+  let ir := inverse R B
+  let E := dilated C N (radius R B)
+  let a := ratio R B z
+  let b := ratio R B w
+  let t := ordinateStep S
+  let u := inverseOrdinateStep S
+  have hR := (radius_numerators (Γ := Γ) J).andE₁
+  have hB : Γ ⊢[PRAAx] le one B := Common.one_le_succ (num 127)
+  have invCap := inverse_unit R B hB (base_le_outer J)
+  have orig : Γ ⊢[PRAAx] length C ≐ succ N := by
+    let row := LeanProofs.IPRA.Foundations.MasterCertificate.entry (GeneratedExponentTables.block q) o
+    exact source_length (sndT row) q (fstT row) J k
+  have hC : Γ ⊢[PRAAx] coefficientBounds E (magnitude q J) :=
+    RetainedTaylorOuterBound.bounded_table q o J k (coefficientPrecisionFor q J k) hq ho
+      (cycle_floor_le_coefficient_precision q J k) (corrected_outer_cap_le_magnitude q J)
+  have zOK := query_admitted J S H j hS (le_trans (le_succ_self j) hj) hH
+  have wOK := query_admitted J S H (succ j) hS hj hH
+  have hz := normalized_query J z zOK.andE₂
+  have hw := normalized_query J w wOK.andE₂
+  have stepCan := GaussianRationalHorner.ofGaussian_canonical (ComplexPhase.numerator one zero) S hS
+  have eqStep : Γ ⊢[PRAAx] qsub w z ≐ t :=
+    (qsub_congr (centered_vertex_succ J S H (two*S) j hS).eqSymm (.eqRefl _)).eqTrans
+      (qadd_sub_cancel z t stepCan)
+  have eqNorm : Γ ⊢[PRAAx] qsub b a ≐ qmul ir t :=
+    (multiplication_difference ir w z).eqTrans (qmul_congr (.eqRefl _) eqStep)
+  have dNorm : Γ ⊢[PRAAx] distanceBounded b a one S :=
+    bound_congr eqNorm.eqSymm (by ipra_ring) (by ipra_ring)
+      (bounded_product ir t one one one S (le_refl one) hS invCap (step_bound S hS))
+  have slope := divided_derivative_bound E a b (innerNumerator J) (magnitude q J) one S hC hz hw hS dNorm
+  have invPair := (qmul_commutative (radius R B) ir).eqTrans (inverse_radius R B hR hB)
+  have old (v : PTm n) (can : Γ ⊢[PRAAx] canonical v) :
+      Γ ⊢[PRAAx] evaluate E (ratio R B v) ≐ evaluate C v :=
+    (dilation_evaluation C N (radius R B) (ratio R B v) orig).eqTrans
+      (evaluate_congr (.eqRefl _) (qmul_roundtrip (radius R B) ir v invPair can))
+  let D := dividedValue E a b
+  let P := GaussianRationalHornerDerivative.evaluate E a
+  have diff : Γ ⊢[PRAAx] qsub (evaluate C w) (evaluate C z) ≐ qmul (qmul ir t) D :=
+    (qsub_congr (old w wOK.andE₁).eqSymm (old z zOK.andE₁).eqSymm).eqTrans
+      ((value_increment E a b).eqTrans (qmul_congr eqNorm (.eqRefl _)))
+  have quotient : Γ ⊢[PRAAx] qmul u (qsub (evaluate C w) (evaluate C z)) ≐ qmul ir D :=
+    (qmul_congr (.eqRefl _) diff).eqTrans (quotient_unscale u t ir D (ordinate_step_inverse S hS))
+  have derivative : Γ ⊢[PRAAx] qmul ir P ≐ GaussianRationalHornerDerivative.evaluate C z :=
+    derivative_unscaled C N R B z orig hR hB
+  have error := bounded_product ir (qsub D P) one one
+    (magnitude q J*R*R*one*R) S (le_refl one) hS invCap slope
+  exact bound_congr ((qsub_congr quotient derivative.eqSymm).eqTrans (multiplication_difference ir D P)).eqSymm
+    (by ipra_ring) (by ipra_ring) error
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedTaylorRightDividedDifference
