@@ -34,7 +34,7 @@ open QuadraticRightBoxGrid (centeredVertex)
 open QuarticTaylorCoefficientProgram (anchor)
 open RetainedHorizontalContourGeometry (centered top_centered bottom_centered)
 open RetainedHorizontalCostDiskMask (center)
-open RetainedHorizontalWideChart (center_radius)
+open RetainedHorizontalWideChart (binCenter bin_center_radius)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -48,20 +48,20 @@ private theorem denominator_twice_half (q L H D : PTm n) :
   ipra_ring
 
 
-private theorem center_scaled (J S B : PTm n) (top : Bool) (hS : Γ ⊢[PRAAx] le one S)
+private theorem center_scaled (J j S B : PTm n) (top : Bool) (hS : Γ ⊢[PRAAx] le one S)
     (h : Γ ⊢[PRAAx] S ≐ two*B) :
-    let Y := B*(two*J+one)
-    Γ ⊢[PRAAx] center J top ≐
+    let Y := B*(two*j+one)
+    Γ ⊢[PRAAx] binCenter J j top ≐
       centered J (two*S) S (if top then Y else zero) (if top then zero else Y) := by
   intro Y
   let A := anchor J
-  let V := two*J+one
+  let V := two*j+one
   let c := centered J (two*S) S (if top then Y else zero) (if top then zero else Y)
   let X := code (⟨num 4,two*A⟩ : ZT n)
     (⟨if top then V else zero, if top then zero else V⟩ : ZT n)
   let Z := code (⟨two*S,S*A⟩ : ZT n)
     (⟨if top then Y else zero, if top then zero else Y⟩ : ZT n)
-  have rescaled := rescale_to (Γ := Γ) (center J top) X two B S
+  have rescaled := rescale_to (Γ := Γ) (binCenter J j top) X two B S
     (ofGaussian_represents X two Common.one_le_two) h.eqSymm
   have sameCoordinates : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (scale B X) Z := by
     have e := natEq h
@@ -74,25 +74,28 @@ private theorem center_scaled (J S B : PTm n) (top : Bool) (hS : Γ ⊢[PRAAx] l
       ring
     · cases top <;> dsimp only [X,Z,V,Y] <;> rw [im_scale,eval_im_code,eval_im_code] <;>
         simp only [ZT.toZ,Bool.false_eq_true,if_false,if_true] <;> ipra_simps <;> ring
-  exact canonical_unique (center J top) c Z S (ofGaussian_canonical X two Common.one_le_two)
+  exact canonical_unique (binCenter J j top) c Z S (ofGaussian_canonical X two Common.one_le_two)
     (ofGaussian_canonical Z S hS) hS
     (represents_congr (.eqRefl _) sameCoordinates (.eqRefl _) rescaled) (ofGaussian_represents Z S hS)
 
-private def centerRow (J S B : PTm n) (top : Bool) : PTm n :=
-  let U := B*(two*J+one)
+private def centerRow (J j S B : PTm n) (top : Bool) : PTm n :=
+  let U := B*(two*j+one)
   let H := J+num 8
   if top then S*H+U else monus (S*H) U
 
-private theorem center_row_geometry (J S B : PTm n) (top : Bool) (hS : Γ ⊢[PRAAx] le one S)
+private theorem center_row_geometry (J j S B : PTm n) (top : Bool)
+    (hj : Γ ⊢[PRAAx] le j J) (hS : Γ ⊢[PRAAx] le one S)
     (h : Γ ⊢[PRAAx] S ≐ two*B) :
     let H := J+num 8
-    let j := centerRow J S B top
-    Γ ⊢[PRAAx] le j (two*H*S) ⋏ (center J top ≐ centeredVertex J S H (two*S) j) := by
-  intro H j
-  let U := B*(two*J+one)
-  have upper : Γ ⊢[PRAAx] le U (S*H) := le_of_eq_add (d := num 15*B)
-    ((congrMul h (.eqRefl H)).eqTrans (by dsimp only [H,U]; ipra_ring))
-  have eq := center_scaled J S B top hS h
+    let row := centerRow J j S B top
+    Γ ⊢[PRAAx] le row (two*H*S) ⋏ (binCenter J j top ≐ centeredVertex J S H (two*S) row) := by
+  intro H row
+  let U := B*(two*j+one)
+  have upper : Γ ⊢[PRAAx] le U (S*H) :=
+    le_trans (mul_le_mul_left B (add_le_add_right one (mul_le_mul_left two hj)))
+      (le_of_eq_add (d := num 15*B)
+        ((congrMul h (.eqRefl H)).eqTrans (by dsimp only [H]; ipra_ring)))
+  have eq := center_scaled J j S B top hS h
   have htop : Γ ⊢[PRAAx] le (S*H+U) (two*H*S) :=
     le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left (S*H) upper)
   have hbot : Γ ⊢[PRAAx] le (monus (S*H) U) (two*H*S) :=
@@ -102,8 +105,8 @@ private theorem center_row_geometry (J S B : PTm n) (top : Bool) (hS : Γ ⊢[PR
   · exact .andI hbot (eq.eqTrans (bottom_centered J (two*S) S H U hS upper))
   · exact .andI htop (eq.eqTrans (top_centered J (two*S) S H U hS))
 
-private theorem center_in_split_disk (J : PTm n) (top : Bool) :
-    Γ ⊢[PRAAx] bounded (center J top) (succ (anchor J)) one := by
+private theorem center_in_split_disk (J j : PTm n) (top : Bool) (hj : Γ ⊢[PRAAx] le j J) :
+    Γ ⊢[PRAAx] bounded (binCenter J j top) (succ (anchor J)) one := by
   let A := anchor J
   let X := monus A two
   have h128 : Γ ⊢[PRAAx] le one (num 128) := Common.one_le_succ (num 127)
@@ -111,7 +114,7 @@ private theorem center_in_split_disk (J : PTm n) (top : Bool) :
   have sum := add_le_add₂ (mul_le_mul_left (num 128) (Common.monus_le_self A two)) one'
   have cross : Γ ⊢[PRAAx] le ((num 128*X+num 2)*one) (succ A*num 128) :=
     le_congr (Common.mul_one_right _).eqSymm (by ipra_ring) sum
-  exact bounded_radius_mono _ _ _ _ _ h128 (le_refl one) cross (center_radius J top)
+  exact bounded_radius_mono _ _ _ _ _ h128 (le_refl one) cross (bin_center_radius J j top hj)
 
 private theorem transfer_margin (r f D : PTm n)
     (hD : Γ ⊢[PRAAx] le (num 12) D)
@@ -135,18 +138,19 @@ private theorem transfer_margin (r f D : PTm n)
       (le_of_eq_add (d := zero) (by ipra_ring))
   exact RationalArgmin.transitive order floor
 
-/-- The original principal returned polynomial has the required
-one-eighth margin at each exact signed disk center. -/
-theorem split_center_lower (q J L : PTm n) (top : Bool)
+/-- The original principal returned polynomial has a one-eighth
+margin at every signed bin center of the prescribed report. -/
+theorem bin_split_center_lower (q J j L : PTm n) (top : Bool)
+    (hj : Γ ⊢[PRAAx] le j J)
     (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L) :
-    Γ ⊢[PRAAx] lower (evaluate (splitBuffer q J (reportSplitStage q J L)) (center J top)) one (num 8) := by
+    Γ ⊢[PRAAx] lower (evaluate (splitBuffer q J (reportSplitStage q J L)) (binCenter J j top)) one (num 8) := by
   let H := J+num 8
   let D := resolutionT q L H
   let S := denominatorT q L H D
   let B := halfDenominator q L H D
   let i := two*S
-  let j := centerRow J S B top
-  let z := centeredVertex J S H i j
+  let row := centerRow J j S B top
+  let z := centeredVertex J S H i row
   let t := reportSplitStage q J L
   let k := prescribedStage q J L
   let stored := principalValue q J k z
@@ -154,16 +158,16 @@ theorem split_center_lower (q J L : PTm n) (top : Bool)
   have Dpos : Γ ⊢[PRAAx] le one D := unit_positive _
   have Lpos := le_trans (Common.one_le_succ (num 7)) hL
   have Spos := denominator_positive q L H D hq Lpos Dpos
-  have g := center_row_geometry J S B top Spos (denominator_twice_half q L H D)
+  have g := center_row_geometry J j S B top hj Spos (denominator_twice_half q L H D)
   have hmesh : Γ ⊢[PRAAx] le (num 8*L+one) (num 16*L) := by
     ipra_le 8*sl Lpos + 7*sl (zero_le one)
   have first : Γ ⊢[PRAAx] le (firstT q L H D) S := mul_le_mul_left _ hmesh
   have left : Γ ⊢[PRAAx] le (firstT q L H D) i :=
     le_congr (.eqRefl _) (by unfold i; ipra_ring) (le_trans first (le_add_left S S))
   have right : Γ ⊢[PRAAx] le i (num 4*S) := le_of_eq_add (d := two*S) (by unfold i; ipra_ring)
-  have source := scorer_vertex q J L i j hq hL left right g.andE₁
-  have margin := scorer_uniform_lower_sharp q J L i j hq hL (le_refl i)
-  have hz := bound_congr g.andE₂ (.eqRefl _) (.eqRefl _) (center_in_split_disk J top)
+  have source := scorer_vertex q J L i row hq hL left right g.andE₁
+  have margin := scorer_uniform_lower_sharp q J L i row hq hL (le_refl i)
+  have hz := bound_congr g.andE₂ (.eqRefl _) (.eqRefl _) (center_in_split_disk J j top hj)
   have native := PrincipalTaylorSplitValueError.scheduled_error q J t z (report_split_success q J L hq hL) hz
   have native' := distance_congr (source_value q J L z) (.eqRefl _) (.eqRefl _) (.eqRefl _) native
   have stage : Γ ⊢[PRAAx] succ t ≐ k :=
@@ -178,5 +182,12 @@ theorem split_center_lower (q J L : PTm n) (top : Bool)
   have combined := distance_triangle_same _ _ _ (num 7) two (num 16*D) hT source split
   exact lower_congr (evaluate_congr (.eqRefl _) g.andE₂.eqSymm) (.eqRefl _) (.eqRefl _)
     (transfer_margin _ _ D D12 margin combined)
+
+/-- The original principal returned polynomial has the required
+one-eighth margin at each exact signed disk center. -/
+theorem split_center_lower (q J L : PTm n) (top : Bool)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L) :
+    Γ ⊢[PRAAx] lower (evaluate (splitBuffer q J (reportSplitStage q J L)) (center J top)) one (num 8) :=
+  bin_split_center_lower q J J L top (le_refl J) hq hL
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalPrincipalCenter

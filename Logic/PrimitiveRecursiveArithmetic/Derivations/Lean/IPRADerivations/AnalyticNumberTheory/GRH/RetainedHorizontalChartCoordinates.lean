@@ -27,29 +27,33 @@ open GaussianRootAlgebra (equal_of_values equal_refl im_add im_scale re_add re_s
 open QuarticTaylorCoefficientProgram (anchor)
 open RetainedHorizontalContourGeometry (centered point)
 open RetainedHorizontalCostDiskMask (center)
-open RetainedHorizontalWideChart (atPoint diskRadius)
+open RetainedHorizontalWideChart (atPoint binAtPoint binCenter diskRadius)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem at_center (J : PTm n) (top : Bool) :
-    Γ ⊢[PRAAx] atPoint J qzero top ≐ center J top :=
+theorem bin_at_center (J j : PTm n) (top : Bool) :
+    Γ ⊢[PRAAx] binAtPoint J j qzero top ≐ binCenter J j top :=
   (qadd_congr (.eqRefl _) (qmul_zero_right _)).eqTrans
     (qadd_zero_right _ (ofGaussian_canonical _ _ Common.one_le_two))
+
+theorem at_center (J : PTm n) (top : Bool) :
+    Γ ⊢[PRAAx] atPoint J qzero top ≐ center J top :=
+  bin_at_center J J top
 
 /-- The coordinates of the chart query are exactly those obtained by
 adding its radius-scaled offset to the signed physical center. The
 original right-half-plane margin is 1/32, before applying any raw
 Dirichlet estimates. -/
-theorem chart_readback (J w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w one one) :
+theorem bin_chart_readback (J j w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w one one) :
     let U := qmul diskRadius w
     let E := rawDen U
     let G := rawGaussian U
     let a := realNumerator two U
-    let Y := two*J+one
+    let Y := two*j+one
     let p := E*(if top then Y else zero)+two*(im G).pos
     let r := E*(if top then zero else Y)+two*(im G).neg
     Γ ⊢[PRAAx] le one E ⋏ le E (num 32*a) ⋏
-      (atPoint J w top ≐ centered J (two*a) (two*E) p r) := by
+      (binAtPoint J j w top ≐ centered J (two*a) (two*E) p r) := by
   intro U E G a Y p r
   let C := code (⟨num 4,two*anchor J⟩ : ZT n)
     (⟨if top then Y else zero,if top then zero else Y⟩ : ZT n)
@@ -65,10 +69,10 @@ theorem chart_readback (J w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w 
     (bound_congr (.eqRefl _) numerator (.eqRefl _) u)
   have hE := read.andE₁
   have hD := Common.one_le_mul two E Common.one_le_two hE
-  have hC := represents_rescale (Γ := Γ) (center J top) C two E (ofGaussian_represents C two Common.one_le_two)
+  have hC := represents_rescale (Γ := Γ) (binCenter J j top) C two E (ofGaussian_represents C two Common.one_le_two)
   have hU := represents_congr (Γ := Γ) (.eqRefl _) (equal_refl _) (mul_comm E two)
     (represents_rescale U G E two (raw_represents U))
-  have hsum := qadd_represents (center J top) U (scale E C) (scale two G) (two*E) hD hC hU
+  have hsum := qadd_represents (binCenter J j top) U (scale E C) (scale two G) (two*E) hD hC hU
   have he : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (add (scale E C) (scale two G)) V := by
     apply equal_of_values
     · rw [re_add,re_scale,re_scale]
@@ -90,20 +94,32 @@ theorem chart_readback (J w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w 
     (canonical_unique _ _ _ _ (qadd_canonical _ _) (ofGaussian_canonical _ _ hD) hD
       (represents_congr (.eqRefl _) he (.eqRefl _) hsum) (ofGaussian_represents V _ hD)))
 
+theorem chart_readback (J w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w one one) :
+    let U := qmul diskRadius w
+    let E := rawDen U
+    let G := rawGaussian U
+    let a := realNumerator two U
+    let Y := two*J+one
+    let p := E*(if top then Y else zero)+two*(im G).pos
+    let r := E*(if top then zero else Y)+two*(im G).neg
+    Γ ⊢[PRAAx] le one E ⋏ le E (num 32*a) ⋏
+      (atPoint J w top ≐ centered J (two*a) (two*E) p r) :=
+  bin_chart_readback J J w top hw
+
 private def physicalCenter (J : PTm n) (top : Bool) : PTm n :=
   point (num 4) two (if top then two*J+one else zero) (if top then zero else two*J+one)
 
-private theorem restore_center (J : PTm n) (top : Bool) :
-    Γ ⊢[PRAAx] qadd (radiusPoint (anchor J) one) (center J top) ≐ physicalCenter J top := by
+private theorem restore_center (J j : PTm n) (top : Bool) :
+    Γ ⊢[PRAAx] qadd (radiusPoint (anchor J) one) (binCenter J j top) ≐ physicalCenter j top := by
   let A := anchor J
-  let p := if top then two*J+one else zero
-  let r := if top then zero else two*J+one
+  let p := if top then two*j+one else zero
+  let r := if top then zero else two*j+one
   let U := code (⟨num 4,two*A⟩ : ZT n) (⟨p,r⟩ : ZT n)
   let V := code (ZT.ofNat (num 4)) (⟨p,r⟩ : ZT n)
   let W := scale two (radiusNumerator A)
   let c := radiusPoint A one
   have hr := represents_rescale (Γ := Γ) c (radiusNumerator A) one two (radius_represents A one (le_refl one))
-  have h := qadd_represents c (center J top) W U two Common.one_le_two
+  have h := qadd_represents c (binCenter J j top) W U two Common.one_le_two
     (represents_congr (.eqRefl _) (equal_refl _) (one_mul _) hr)
     (ofGaussian_represents U two Common.one_le_two)
   have he : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (add W U) V := by
@@ -145,10 +161,9 @@ private theorem physical_center_bound (J : PTm n) (top : Bool) :
     try ipra_simps
     ring
 
-/-- The physical query on either actual outer chart has norm at most
-J+5, leaving room in the original J+8 argument bound. -/
-theorem physical_query_bound (J w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w one one) :
-    Γ ⊢[PRAAx] bounded (qadd (radiusPoint (anchor J) one) (atPoint J w top)) (J+num 5) one := by
+/-- A physical query on either signed bin chart has norm at most `j+5`. -/
+theorem bin_physical_query_bound (J j w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w one one) :
+    Γ ⊢[PRAAx] bounded (qadd (radiusPoint (anchor J) one) (binAtPoint J j w top)) (j+num 5) one := by
   let U := qmul diskRadius w
   let c := radiusPoint (anchor J) one
   have hd : Γ ⊢[PRAAx] le one (num 32 : PTm n) := Common.one_le_succ (num 31)
@@ -157,9 +172,13 @@ theorem physical_query_bound (J w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] boun
       (bounded_product diskRadius w _ _ _ _ hd (le_refl one) (radius_bounded _ _ hd) hw)
   have cap := bounded_radius_mono U (num 63) (num 32) two one hd (le_refl one)
     (le_of_eq_add (d := one) (by ipra_ring)) u
-  have e := (qadd_associative (Γ := Γ) c (center J top) U).eqSymm.eqTrans
-    (qadd_congr (restore_center J top) (.eqRefl U))
+  have e := (qadd_associative (Γ := Γ) c (binCenter J j top) U).eqSymm.eqTrans
+    (qadd_congr (restore_center J j top) (.eqRefl U))
   exact bound_congr e.eqSymm (by ipra_ring) (.eqRefl _)
-    (bounded_sum_one (physical_center_bound J top) cap)
+    (bounded_sum_one (physical_center_bound j top) cap)
+
+theorem physical_query_bound (J w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w one one) :
+    Γ ⊢[PRAAx] bounded (qadd (radiusPoint (anchor J) one) (atPoint J w top)) (J+num 5) one :=
+  bin_physical_query_bound J J w top hw
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalChartCoordinates

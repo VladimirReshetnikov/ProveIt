@@ -50,6 +50,19 @@ def binAtPoint (J j w : PTm n) (top : Bool) : PTm n :=
 def binChart (C N J j : PTm n) (top : Bool) : PTm n :=
   dilated (translated C N (binCenter J j top)) N diskRadius
 
+@[simp] theorem subst_binCenter {m : ℕ} (σ : Fin n → PTm m) (J j : PTm n) (top : Bool) :
+    Syn.subst σ (binCenter J j top) = binCenter (Syn.subst σ J) (Syn.subst σ j) top := by
+  cases top <;> simp [binCenter,two,one]
+
+@[simp] private theorem subst_bin_radius {m : ℕ} (σ : Fin n → PTm m) :
+    Syn.subst σ (diskRadius : PTm n) = diskRadius := by
+  simp [diskRadius, GaussianRationalTravelScaling.radius, GaussianDominantPairAlgebra.radiusPoint,
+    GaussianDominantPairAlgebra.radiusNumerator]
+
+ipra_subst binAtPoint [subst_binCenter, subst_bin_radius]
+ipra_subst binChart [subst_binCenter, subst_bin_radius, GaussianRationalPolynomialDilation.subst_dilated,
+  GaussianRationalTranslation.subst_translated]
+
 theorem bin_chart_value (C N J j w : PTm n) (top : Bool) (hC : Γ ⊢[PRAAx] length C ≐ succ N) :
     Γ ⊢[PRAAx] evaluate (binChart C N J j top) w ≐ evaluate C (binAtPoint J j w top) :=
   (dilation_evaluation _ N diskRadius w (translated_length C N (binCenter J j top))).eqTrans

@@ -35,7 +35,8 @@ open RetainedHorizontalCostDiskMask (center)
 open RetainedHorizontalDiskCountFromFullProduct (fullProductLaw)
 open RetainedHorizontalDiskFactorPartition (factorBody factorData factor_body_at fullLinearProduct)
 open RetainedHorizontalDiskSelectedRoots (normalizedRoot)
-open RetainedHorizontalWideChart (diskRadius atPoint chart chart_value)
+open RetainedHorizontalWideChart
+  (diskRadius atPoint chart binAtPoint binChart bin_chart_value subst_binChart)
 open GaussianTaylorSplitCore
   (status degree returnedRoots returnedLead returnedMonic returnedPolynomial
    returned_monic_length returned_product_evaluation returned_roots_canonical root_count)
@@ -129,14 +130,27 @@ def chartLeading (S B T : PTm n) : PTm n :=
 def splitChart (S B T J : PTm n) (top : Bool) : PTm n :=
   chart (returnedPolynomial S B T) (degree S B) J top
 
+/-- The original returned split on a signed bin at the same report anchor. -/
+def binSplitChart (S B T J j : PTm n) (top : Bool) : PTm n :=
+  binChart (returnedPolynomial S B T) (degree S B) J j top
+
+ipra_subst binSplitChart [subst_binChart, GaussianTaylorSplitCore.subst_returnedPolynomial,
+  GaussianTaylorSplitCore.subst_degree]
+
 /-- Evaluation of the exact returned split at any affine chart point. -/
+theorem bin_split_chart_value (S B T J j z : PTm n) (top : Bool)
+    (hs : Γ ⊢[PRAAx] status S B ≐ one) :
+    Γ ⊢[PRAAx] evaluate (binSplitChart S B T J j top) z ≐
+      evaluate (returnedPolynomial S B T) (binAtPoint J j z top) := by
+  have hlen : Γ ⊢[PRAAx] length (returnedPolynomial S B T) ≐ succ (degree S B) :=
+    (scaled_length (returnedMonic S B T) (returnedLead S B T)).eqTrans (returned_monic_length S B T hs)
+  exact bin_chart_value _ _ J j z top hlen
+
 theorem split_chart_value (S B T J z : PTm n) (top : Bool)
     (hs : Γ ⊢[PRAAx] status S B ≐ one) :
     Γ ⊢[PRAAx] evaluate (splitChart S B T J top) z ≐
-      evaluate (returnedPolynomial S B T) (atPoint J z top) := by
-  have hlen : Γ ⊢[PRAAx] length (returnedPolynomial S B T) ≐ succ (degree S B) :=
-    (scaled_length (returnedMonic S B T) (returnedLead S B T)).eqTrans (returned_monic_length S B T hs)
-  exact chart_value _ _ J z top hlen
+      evaluate (returnedPolynomial S B T) (atPoint J z top) :=
+  bin_split_chart_value S B T J J z top hs
 
 theorem split_chart_product_at (S B T J z : PTm n) (top : Bool)
     (hs : Γ ⊢[PRAAx] status S B ≐ one) :

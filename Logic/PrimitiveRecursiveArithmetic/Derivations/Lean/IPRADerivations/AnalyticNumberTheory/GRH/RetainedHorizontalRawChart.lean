@@ -29,9 +29,9 @@ open PrincipalRawWeightDefect (chart_coordinate)
 open QuarticTaylorBudgets (anchor_positive)
 open QuarticTaylorCoefficientProgram (anchor)
 open RawCharacterWeightedPhaseAgreement (coordinate displacement ordinate)
-open RetainedHorizontalChartCoordinates (chart_readback physical_query_bound)
+open RetainedHorizontalChartCoordinates (bin_chart_readback bin_physical_query_bound)
 open RetainedHorizontalContourGeometry (centered)
-open RetainedHorizontalWideChart (atPoint diskRadius)
+open RetainedHorizontalWideChart (atPoint binAtPoint diskRadius)
 open RetainedLocalEvaluatorAgreement (centeredQuery)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -77,8 +77,37 @@ def queryPos (J w : PTm n) (top : Bool) : PTm n :=
 def queryNeg (J w : PTm n) (top : Bool) : PTm n :=
   rawDen (offset w)*(if top then zero else two*J+one)+two*(im (rawGaussian (offset w))).neg
 
-/-- Uniform bounds for the original raw arguments on either horizontal
-circle before the finite Dirichlet estimates are applied. -/
+/-- Read a signed bin query in the original raw arguments, keeping the
+Taylor anchor fixed at the full report height. -/
+theorem bin_query_guards (J j w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w one one) :
+    let D := queryDen w
+    let x := queryRe w
+    let p := queryPos j w top
+    let r := queryNeg j w top
+    let z := centeredQuery J x D p r D
+    Γ ⊢[PRAAx] le one D ⋏ le D (num 32*x) ⋏ (z ≐ binAtPoint J j w top) ⋏
+      bounded (coordinate x D p r D) (j+num 5) one ⋏
+      bounded (regularizingFactor (anchor J) z) (j+num 6) one := by
+  intro D x p r z
+  let A := anchor J
+  let c := coordinate x D p r D
+  let F := regularizingFactor A z
+  have read := bin_chart_readback J j w top hw
+  have hD : Γ ⊢[PRAAx] le one D := Common.one_le_mul _ _ Common.one_le_two read.andE₁
+  have hr : Γ ⊢[PRAAx] le D (num 32*x) := le_congr (.eqRefl _) (by unfold x queryRe offset; ipra_ring)
+    (mul_le_mul_left two read.andE₂.andE₁)
+  have eq : Γ ⊢[PRAAx] z ≐ binAtPoint J j w top :=
+    (raw_query_eq_centered J x D p r hD).eqTrans read.andE₂.andE₂.eqSymm
+  have physical : Γ ⊢[PRAAx] qadd (radiusPoint A one) (binAtPoint J j w top) ≐ c :=
+    (qadd_congr (natural_radius A).eqSymm eq.eqSymm).eqTrans (add_sub_right _ _ (qadd_canonical _ _))
+  have cap := bound_congr physical (.eqRefl _) (.eqRefl _) (bin_physical_query_bound J j w top hw)
+  have pole : Γ ⊢[PRAAx] F ≐ GaussianRationalMetric.qsub c qone := (qsub_add_cancel F qone (qadd_canonical _ _)).eqSymm.eqTrans
+    (qsub_congr (chart_coordinate A x D p r D z (anchor_positive J) (.eqRefl _)) (.eqRefl _))
+  have capF : Γ ⊢[PRAAx] bounded F (j+num 6) one :=
+    bound_congr pole.eqSymm (by ipra_ring) (.eqRefl _)
+    (bounded_difference_one cap qone_bounded)
+  exact .andI hD (.andI hr (.andI eq (.andI cap capF)))
+
 theorem query_guards (J w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w one one) :
     let D := queryDen w
     let x := queryRe w
@@ -87,25 +116,7 @@ theorem query_guards (J w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w on
     let z := centeredQuery J x D p r D
     Γ ⊢[PRAAx] le one D ⋏ le D (num 32*x) ⋏ (z ≐ atPoint J w top) ⋏
       bounded (coordinate x D p r D) (J+num 5) one ⋏
-      bounded (regularizingFactor (anchor J) z) (J+num 6) one := by
-  intro D x p r z
-  let A := anchor J
-  let c := coordinate x D p r D
-  let F := regularizingFactor A z
-  have read := chart_readback J w top hw
-  have hD : Γ ⊢[PRAAx] le one D := Common.one_le_mul _ _ Common.one_le_two read.andE₁
-  have hr : Γ ⊢[PRAAx] le D (num 32*x) := le_congr (.eqRefl _) (by unfold x queryRe offset; ipra_ring)
-    (mul_le_mul_left two read.andE₂.andE₁)
-  have eq : Γ ⊢[PRAAx] z ≐ atPoint J w top :=
-    (raw_query_eq_centered J x D p r hD).eqTrans read.andE₂.andE₂.eqSymm
-  have physical : Γ ⊢[PRAAx] qadd (radiusPoint A one) (atPoint J w top) ≐ c :=
-    (qadd_congr (natural_radius A).eqSymm eq.eqSymm).eqTrans (add_sub_right _ _ (qadd_canonical _ _))
-  have cap := bound_congr physical (.eqRefl _) (.eqRefl _) (physical_query_bound J w top hw)
-  have pole : Γ ⊢[PRAAx] F ≐ GaussianRationalMetric.qsub c qone := (qsub_add_cancel F qone (qadd_canonical _ _)).eqSymm.eqTrans
-    (qsub_congr (chart_coordinate A x D p r D z (anchor_positive J) (.eqRefl _)) (.eqRefl _))
-  have capF : Γ ⊢[PRAAx] bounded F (J+num 6) one :=
-    bound_congr pole.eqSymm (by ipra_ring) (.eqRefl _)
-    (bounded_difference_one cap qone_bounded)
-  exact .andI hD (.andI hr (.andI eq (.andI cap capF)))
+      bounded (regularizingFactor (anchor J) z) (J+num 6) one :=
+  bin_query_guards J J w top hw
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalRawChart
