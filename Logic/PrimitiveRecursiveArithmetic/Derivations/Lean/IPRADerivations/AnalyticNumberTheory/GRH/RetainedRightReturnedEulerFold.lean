@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedRightReturnedEulerQuotient
-import IPRADerivations.AnalyticNumberTheory.GRH.RetainedRightContourEulerRows
+import IPRADerivations.AnalyticNumberTheory.GRH.RetainedRightPerronSeparation
 
 /-! The successful nonprincipal Taylor split supplies the original right contour comparison. -/
 
@@ -21,6 +21,7 @@ open RetainedRightContourEulerRows (signedEulerValue signedEulerWindow splitEule
 open RetainedRightContourIntegration (quotientSample)
 open RetainedRightContourRootSum (perRootFold queryRows retained_right_height rowCount weightRows)
 open RetainedRightContourValueTransfer (valueClock)
+open RetainedRightPerronSeparation (euler_window_prime_power_fold primePowerPerronFold)
 open RetainedRightReturnedEulerQuotient (comparisonStage subst_comparisonStage returned_quotient_euler_dyadic)
 open RetainedRightScheduledEulerQuotient (observationPrecision subst_observationPrecision)
 open RetainedRightTaylorDerivativeName (source)
@@ -113,5 +114,28 @@ theorem returned_root_window_euler_error (v p y h q o J k S H U : PTm n)
   have root := retained_right_height p y h q o J k S H U hq ho hS hH hready hU hs
   exact distance_congr root (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (returned_euler_window_error v p y h q o J k S H U hy hh hq ho hS hH hU hs hk)
+
+/-- The literal sum over returned roots compares to the finite Perron
+fold with the coefficients and scalar weights in their original order. -/
+theorem returned_root_window_perron_error (v p y h q o J k S H U : PTm n)
+    (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le H (J+num 8))
+    (hU : Γ ⊢[PRAAx] le U (S*H))
+    (hs : let T := entry (block q) o
+      Γ ⊢[PRAAx] status (sndT T) q (fstT T) J k ≐ one)
+    (hk : Γ ⊢[PRAAx] le (comparisonStage (valueClock v y h H) q J S H) (succ k)) :
+    let s := observationPrecision (succ (valueClock v y h H)) q J
+    let T := entry (block q) o
+    let a := monus (S*H) U
+    let M := two*U
+    let V := segment (queryRows J S H) a M
+    let W := segment (weightRows p y h S H) a M
+    Γ ⊢[PRAAx] distanceBounded (perRootFold (roots (sndT T) q (fstT T) J k) V W M)
+      (primePowerPerronFold p s y h q o S H U) one (unit v) := by
+  intro s T a M V W
+  exact distance_congr (.eqRefl _) (euler_window_prime_power_fold p s y h q o S H U hU)
+    (.eqRefl _) (.eqRefl _)
+    (returned_root_window_euler_error v p y h q o J k S H U hy hh hq ho hS hH hU hs hk)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightReturnedEulerFold

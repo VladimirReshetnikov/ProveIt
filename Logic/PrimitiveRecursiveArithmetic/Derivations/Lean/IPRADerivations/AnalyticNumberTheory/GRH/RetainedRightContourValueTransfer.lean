@@ -87,10 +87,10 @@ theorem weight_bound (p y h S H j : PTm n)
   exact bound_congr (.eqRefl _) (one_mul N) (.eqRefl _)
     (bounded_product _ _ _ _ _ _ hS h6h (contour_step_bound S hS) k)
 
-private def productBody : PTm 2 :=
+def productBody : PTm 2 :=
   qmul (entry (fstT (var 1)) (var 0)) (entry (sndT (var 1)) (var 0))
 
-private theorem product_at (W A i : PTm n) :
+theorem product_at (W A i : PTm n) :
     Γ ⊢[PRAAx] inst2 productBody i (pairT W A) ≐ qmul (entry W i) (entry A i) := by
   simp only [inst2,productBody,GaussianRationalHorner.subst_qmul,subst_entry,subst_fstT,subst_sndT,
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
