@@ -36,12 +36,11 @@ open PrincipalRightScheduledQuotient (scheduledPrincipalRow)
 open PrincipalRightStripSplitMargin (strip_evaluator_data)
 open PrincipalRightUniformDerivative (derivativeCap innerNumerator outerNumerator scheduled_adjacent_derivative_error
   scheduled_derivative_bounded)
-open PrincipalTaylorActiveRadius (centered_vertex_three_eighths_gap)
+open PrincipalTaylorActiveRadius (centered_vertex_three_eighths_gap three_le_eight_anchor)
 open PrincipalTaylorScheduledTable (scheduled_table_at)
 open PrincipalTaylorSplit (source)
 open PrincipalTaylorStageAgreement (later_at_query queryStage)
 open QuadraticRightBoxGrid (centeredVertex)
-open QuarticTaylorBudgets (anchor_positive)
 open QuarticTaylorCoefficientProgram (anchor)
 open RationalNormalForm (normalize_well_formed)
 open RetainedLocalEvaluatorAgreement (centeredQuery)
@@ -69,10 +68,7 @@ private theorem report_radius (J z : PTm n) (hz : Γ ⊢[PRAAx] bounded z (inner
   let A := anchor J
   let P := RetainedTaylorDegreeBudget.innerNumerator J
   let I := innerNumerator J
-  have floor : Γ ⊢[PRAAx] le (num 3) (num 8*A) :=
-    le_trans (le_of_eq_add (d := num 5) (by ipra_ring))
-      (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num 8) (anchor_positive J)))
-  have ei := natEq (eq_add_of_le floor)
+  have ei := natEq (eq_add_of_le (three_le_eight_anchor (Γ := Γ) J))
   have ep : Γ ⊢[PRAAx] num 128*A ≐ two+P :=
     (congrMul (pw_numeral 2 7).eqSymm (.eqRefl A)).eqTrans
       ((RetainedTaylorDegreeBudget.radius_numerators J).andE₂.andE₂.eqTrans
@@ -81,7 +77,7 @@ private theorem report_radius (J z : PTm n) (hz : Γ ⊢[PRAAx] bounded z (inner
   have cross : Γ ⊢[PRAAx] le (I*num 128) (P*num 8) := by
     apply le_of_eq_add (d := num 368)
     apply deriveNat
-    dsimp only [A] at ei ep'
+    dsimp only [A] at ep'
     dsimp only [I,innerNumerator]
     ipra_simps
     linear_combination 128*ei-8*ep'

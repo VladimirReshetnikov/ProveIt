@@ -31,7 +31,7 @@ open GaussianRationalTranslation (evaluate_congr)
 open GaussianRationalTravelScaling (inverse inverse_radius inverse_unit radius ratio)
 open GaussianReciprocalHorner (qmul_associative)
 open PrincipalRightRawDifference (adjacentQuotient adjacent_increment)
-open PrincipalTaylorActiveRadius (centered_vertex_three_eighths_gap)
+open PrincipalTaylorActiveRadius (three_le_eight_anchor)
 open PrincipalTaylorActiveWeight (quarterScale radius_read)
 open PrincipalTaylorSplit (source source_length)
 open PrincipalTaylorUniformCoefficientBound (quarterTable sourceCoefficientCap source_coefficients_bounded)
@@ -53,9 +53,7 @@ private theorem eight_le_outer (J : PTm n) : Γ ⊢[PRAAx] le (num 8) (outerNume
   have hA := QuarticTaylorBudgets.anchor_at_least_1024 (Γ := Γ) J
   have h2 : Γ ⊢[PRAAx] le two (anchor J) :=
     le_trans (le_of_eq_add (d := num 1022) (by ipra_ring)) hA
-  have paid : Γ ⊢[PRAAx] le (num 3) (num 8*anchor J) :=
-    le_trans (le_of_eq_add (d := num 13) (by ipra_ring)) (mul_le_mul_left (num 8) h2)
-  have e := natEq (eq_add_of_le paid)
+  have e := natEq (eq_add_of_le (three_le_eight_anchor (Γ := Γ) J))
   unfold outerNumerator innerNumerator
   ipra_le 8*sl h2+sl (zero_le (num 6 : PTm n)) using linear_combination -e
 
@@ -67,11 +65,8 @@ theorem outer_radius_is_quarter (J : PTm n) :
   have b₁ : Γ ⊢[PRAAx] le one (num 4*A) :=
     le_trans (Common.one_le_succ (num 3))
       (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num 4) hA))
-  have b₂ : Γ ⊢[PRAAx] le (num 3) (num 8*A) :=
-    le_trans (le_of_eq_add (d := num 5) (by ipra_ring))
-      (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num 8) hA))
   have e₁ := natEq (eq_add_of_le b₁)
-  have e₂ := natEq (eq_add_of_le b₂)
+  have e₂ := natEq (eq_add_of_le (three_le_eight_anchor (Γ := Γ) J))
   have e : Γ ⊢[PRAAx] outerNumerator J ≐ R*two := by
     apply deriveNat
     dsimp only [outerNumerator,innerNumerator,R,A]

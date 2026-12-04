@@ -22,6 +22,12 @@ open RightGridVertexTranslation (vertexNumerator centered_vertex_represents)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
+theorem three_le_eight_anchor (J : PTm n) :
+    Γ ⊢[PRAAx] le (num 3) (num 8*anchor J) :=
+  le_trans (le_of_eq_add (d := num 5) (by ipra_ring))
+    (le_congr (Common.mul_one_right _) (.eqRefl _)
+      (mul_le_mul_left (num 8) (QuarticTaylorBudgets.anchor_positive J)))
+
 /-- The actual vertex with real part in `[1/2, 4]` has centered
 rational radius at most `A - 1/4` over the full report height. -/
 theorem centered_vertex_three_eighths_gap (J S H i j : PTm n)
@@ -43,11 +49,9 @@ theorem centered_vertex_three_eighths_gap (J S H i j : PTm n)
   have h64 : Γ ⊢[PRAAx] le (num 8*num 8) (num 8*A) := mul_le_mul_left (num 8) hq
   have hG : Γ ⊢[PRAAx] le (num 4) (num 8*A) :=
     le_trans (le_of_eq_add (d := num 60) (by ipra_ring)) h64
-  have hR : Γ ⊢[PRAAx] le (num 3) (num 8*A) :=
-    le_trans (le_of_eq_add (d := one) (by ipra_ring)) hG
   have ex := natEq (eq_add_of_le hA)
   have eg := natEq (eq_add_of_le hG)
-  have er := natEq (eq_add_of_le hR)
+  have er := natEq (eq_add_of_le (three_le_eight_anchor (Γ := Γ) J))
   ipra_simps
   have hX : Γ ⊢[PRAAx] le (num 8*X) (G*S) := by
     ipra_le 4*sl hl using
@@ -110,11 +114,8 @@ theorem centered_vertex_quarter_gap (J S H i j : PTm n)
   have h4 : Γ ⊢[PRAAx] le one (num 4*A) :=
     le_trans (Common.one_le_succ (num 3))
       (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num 4) hA))
-  have h8 : Γ ⊢[PRAAx] le (num 3) (num 8*A) :=
-    le_trans (le_of_eq_add (d := num 5) (by ipra_ring))
-      (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num 8) hA))
   have e₄ := natEq (eq_add_of_le h4)
-  have e₈ := natEq (eq_add_of_le h8)
+  have e₈ := natEq (eq_add_of_le (three_le_eight_anchor (Γ := Γ) J))
   have pay : Γ ⊢[PRAAx] le (monus (num 8*A) (num 3)*num 4) (monus (num 4*A) one*num 8) := by
     ipra_le 4 using
       linear_combination 4*e₈ - 8*e₄
