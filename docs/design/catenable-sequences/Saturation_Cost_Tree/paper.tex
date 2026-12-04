@@ -1,0 +1,1032 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,graphicx,xcolor,microtype}
+\usepackage{enumitem,listings,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{url}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\clip}{clip}
+\DeclareMathOperator{\cost}{cost}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\pos}[1]{\left(#1\right)_{+}}
+\newcommand{\LL}{\log(n+2)}
+\newcommand{\op}[1]{\textnormal{\textsc{#1}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlist{itemsep=3pt,topsep=5pt}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  breaklines=true,frame=single,rulecolor=\color{black!15},
+  backgroundcolor=\color{black!2},xleftmargin=0.4em,xrightmargin=0.4em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small The Saturation Cost Tree}
+\fancyhead[R]{\small Research draft}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\title{The Saturation Cost Tree\\[5pt]
+\large Persistent cost profiles for clipped affine processes}
+\author{Research draft prepared for Vladimir Reshetnikov\\
+\small OpenAI ChatGPT}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+We give a fully persistent sequence index for scalar processes of the form
+$x_i=\clip(a_i x_{i-1}+b_i,\ell_i,u_i)$, with $a_i>0$, together with
+independently weighted holding, shortage, and overflow costs at every event.
+The index answers the accumulated cost of an entire history for an arbitrary
+real initial state in $O(\log(n+2))$ time. Point replacement, insertion,
+deletion, split, concatenation, and replacement or reversal of a contiguous
+event block take $O(\log^2(n+2))$ worst-case time. Whole-history reversal and
+forking take $O(1)$. A balanced initial construction takes $O(n)$ time and
+shared space; each edit allocates $O(\log^2(n+2))$ new cells.
+
+The main observation concerns the accumulated-cost function, not the familiar
+constant-size terminal-state map. A block's accumulated cost is affine on the
+single interval where its terminal state still depends on its input.
+Consequently, two complete cost profiles can be composed by splicing a
+transformed interval of one profile between the two tails of the other.
+Persistent balanced trees perform this splice in logarithmic time even when
+the result has linearly many breakpoints. We prove that linear profile
+complexity is sometimes necessary despite an identically constant terminal
+state. We also derive budget-crossing queries and a fixed-degree polynomial
+cost extension.
+
+All bounds count exact arithmetic operations and comparisons; they are not
+unit-cost claims for arbitrarily large rational numbers. The contribution is
+a proposed cost-profile representation and operation contract, with explicit
+comparisons to replay, tabulated finite-state summaries, and materialized
+profiles. State-only saturation monoids, affine composition trees, and
+persistence are established ingredients. A standard-library Python prototype,
+exact differential tests, structural operation counts, and reproducible
+figures accompany the paper. Historical priority has not been established.
+\end{abstract}
+
+\section{Problem and result}
+\label{sec:intro}
+
+A long event history often describes a bounded quantity: inventory after
+deliveries and demand, charge after consumption and regeneration, or the
+occupancy of a finite fluid buffer. An analyst edits an event, retains both
+scenarios, and asks how much holding, shortage, or overflow cost each scenario
+incurs. The answer depends on the initial quantity. A simulation for one
+initial condition does not answer a new initial-condition query, and an early
+edit can change every later contribution.
+
+An ordinary persistent sequence stores the events economically but still
+needs a full replay to obtain this accumulated cost. A state-transition tree
+can summarize the \emph{terminal quantity} in constant space per block, but
+terminal quantity alone loses information about earlier costs. A table over
+all states works for a small finite machine; it is unsuitable for an exact
+continuum of input states and brings a capacity factor into a discretized
+model. The Saturation Cost Tree addresses this gap.
+
+\subsection{Event contract}
+
+Write $\clip(z,\ell,u)=\min\{u,\max\{\ell,z\}\}$ and $t_+=\max\{t,0\}$.
+An event $e_i$ has finite real parameters
+\[
+  a_i>0,\quad b_i,\quad \ell_i\le u_i,\quad
+  h_i,\ p_i^-,\ p_i^+,\ r_i.
+\]
+Its state transition and cost are
+\begin{align}
+ z_i&=a_i x_{i-1}+b_i,&
+ x_i&=\clip(z_i,\ell_i,u_i),\label{eq:state}\\
+ c_i&=h_i x_i+p_i^-\pos{\ell_i-z_i}
+              +p_i^+\pos{z_i-u_i}+r_i.\label{eq:cost}
+\end{align}
+The coefficients may vary independently between events. Signed coefficients
+are permitted by the algebra. Nonnegative holding and loss prices are the
+usual physical interpretation. Equal lower and upper bounds are permitted.
+
+For an ordered history $A=e_1\cdots e_n$, define
+\[
+ f_A(x)=x_n,\qquad F_A(x)=\sum_{i=1}^n c_i,
+ \qquad x_0=x.
+\]
+The input $x$ is supplied at query time. All versions remain available, and
+edits may start from any retained version. A concatenation may use two
+arbitrary retained versions, including the same version twice.
+
+\subsection{Main operation guarantees}
+
+\begin{theorem}[Persistent saturation cost index]
+\label{thm:main}
+There is a deterministic, fully persistent data structure for histories
+satisfying \eqref{eq:state}--\eqref{eq:cost} with the bounds in
+Table~\ref{tab:operations}. The bounds are worst-case arithmetic-operation
+and comparison bounds. A balanced initial construction uses $O(n)$ time and
+space. Across retained updates whose input and output lengths are at most
+$N$, $T$ operations using the logarithmic-squared edit bound allocate
+$O(n+T\log^2(N+2))$ cells, in addition to constant-size version handles.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}P{0.59\linewidth}ll@{}}
+\toprule
+Operation & Time & New persistent cells\\
+\midrule
+Build a history of $n$ supplied events & $O(n)$ & $O(n)$\\
+Fork a retained version & $O(1)$ & $O(1)$\\
+Terminal state $f_A(x)$ & $O(1)$ & $0$\\
+Whole-history cost $F_A(x)$, or a one-sided slope & $O(\LL)$ & $0$\\
+Replace, insert, or delete one event & $O(\log^2(n+2))$ & $O(\log^2(n+2))$\\
+Split, concatenate, or splice a retained block & $O(\log^2(n+2))$ & $O(\log^2(n+2))$\\
+Reverse the entire event order & $O(1)$ & $O(1)$\\
+Reverse an event subrange & $O(\log^2(n+2))$ & $O(\log^2(n+2))$\\
+Simulate an arbitrary event subrange from a supplied state & $O(\log^2(n+2))$ & $0$\\
+First cumulative-cost budget excess, for nonnegative costs & $O(\log^2(n+2))$ & $0$\\
+Report all $k$ cost breakpoints & $O(k+1)$ & output size\\
+\bottomrule
+\end{tabular}
+\caption{For operations involving several histories, $n$ denotes their total
+logical input/output size up to constant factors. Splicing assumes the
+replacement block is already indexed; reading a new block of $m$ events also
+costs $O(m)$. Arithmetic and storage reclamation are discussed in
+Section~\ref{sec:model}.}
+\label{tab:operations}
+\end{table}
+
+The useful separation is a repeated-query one. After an early event edit,
+the index restores the full cost function for \emph{every} initial state in
+polylogarithmic work. A subsequent query requires only a search in that
+function. It neither replays the history nor builds a fresh table for the
+queried input.
+
+\section{Context and prior-art boundary}
+\label{sec:prior}
+
+\paragraph{The supplied repositories.}
+Durable7 includes persistent sequences, measured finger trees, range actions,
+checkpoint differences, and a contextual rank sequence. Its contextual
+sequence tabulates a deterministic transition and an additive event count for
+every state of a finite machine~\cite{durable,contextual}. The same semantic
+composition used below is already explicit there. For $s$ tabulated states,
+its proposal gives $O(s\log n)$ amortized positional edits and $O(1)$
+whole-sequence evaluation, with $O(sn)$ summary storage. If $s$ is a fixed
+small constant, this is an attractive alternative with cheaper edits than
+our general continuum-state index. Our result removes the dependence on
+enumerating states for the particular clipped-affine process class.
+
+The ProveIt design catalog contains acted finger trees, affine merges,
+distribution comparisons, and the Fenchel, Minorant, and Taut trees, among
+other structures~\cite{proveit}. We reviewed the catalog and the Fenchel-tree
+paper in particular~\cite{fenchel}. The latter already uses persistent
+piecewise-function representations with lazy transformations. Its functions
+are convex and its main operations concern conjugation, sums, and infimal
+convolution. Here the cost profiles need not be convex, and our special
+operation is prescribed-trajectory composition by an active-interval splice.
+We do not claim the balanced-tree or lazy-action machinery as new.
+
+\paragraph{Saturated-state composition.}
+Papadantonakis, Kapre, Chan, and DeHon give an associative reformulation of
+saturated accumulation for parallel prefix computation~\cite{sataccum}.
+Electric-vehicle route-planning work also composes battery-dependent resource
+profiles~\cite{baum}. In the latter setting, path energy consumption telescopes
+to initial charge minus terminal charge, and fixed-path profiles have limited
+descriptive complexity. These are relevant predecessors for the state part
+of our summary; constant-size state closure is not our contribution.
+
+\paragraph{Accumulated costs and route summaries.}
+Vidal et al. derive constant-size duration and time-warp summaries with
+constant-time subsequence concatenation~\cite{vidal2011}. They already handle
+special accumulated clipping penalties. General timing-cost profiles and
+logarithmic scalar concatenation evaluation in convex cases are discussed
+in~\cite{vidal2013}. Those results optimize timing choices and exploit
+different cost restrictions. The present problem evaluates a prescribed
+clipped process, permits independent per-event weights, and constructs a
+complete persistent function of the starting state. We make no claim to
+improve every route-cost or queueing data structure.
+
+\paragraph{Representation ingredients.}
+Affine composition trees of Agarwal, Phillips, and Sadri support logarithmic
+operations on deformable piecewise-linear graphs~\cite{act}. Standard
+join-based balanced trees provide split and concatenation~\cite{join}, while
+path copying provides persistence~\cite{dsst}. Measured functional sequences
+are familiar from finger trees~\cite{finger}. Our implementation uses a
+strict AVL rope and a smaller affine-tag family sufficient for cost splices.
+Its proof does not depend on a novel balancing algorithm.
+
+\paragraph{Precise proposed contribution.}
+The new candidate is the combination of the active-cost invariant in
+Lemma~\ref{lem:active}, the logarithmic \emph{complete-profile} composition in
+Theorem~\ref{thm:splice}, and the persistent sequence operation contract of
+Theorem~\ref{thm:main}. Targeted searches found no exact match for that
+contract. This is a bounded prior-art assessment, not a certificate of
+publication priority or a lower bound for all possible data structures.
+
+\section{The state--cost algebra}
+\label{sec:algebra}
+
+For histories $A$ and $B$, let $AB$ mean execute $A$ first and $B$ second.
+Then
+\begin{equation}
+ (f_A,F_A)\star(f_B,F_B)
+   =\bigl(f_B\circ f_A,\ F_A+F_B\circ f_A\bigr).
+ \label{eq:cocycle}
+\end{equation}
+The identity is $(x\mapsto x,0)$, represented separately for an empty
+history. Associativity follows by substitution: either parenthesization of
+$ABC$ has cost
+\[
+ F_A(x)+F_B(f_A(x))+F_C(f_B(f_A(x))).
+\]
+Equation~\eqref{eq:cocycle} is the established additive-transducer law.
+Its mere associativity does not make composition efficient: storing an
+unevaluated expression can move all the work to query time.
+
+\begin{lemma}[State normal form]
+\label{lem:normal}
+Every nonempty history has
+\begin{equation}
+ f_A(x)=\clip(a_Ax+b_A,L_A,U_A),\qquad a_A>0,\quad L_A\le U_A.
+ \label{eq:normal}
+\end{equation}
+For adjacent histories $A,B$, a valid set of parameters is
+\begin{align}
+ a_{AB}&=a_Ba_A,& b_{AB}&=a_Bb_A+b_B,\notag\\
+ L_{AB}&=f_B(L_A),& U_{AB}&=f_B(U_A).
+ \label{eq:normalcompose}
+\end{align}
+If $L_{AB}=U_{AB}$, the irrelevant affine parameters may be normalized to
+$a_{AB}=1,b_{AB}=0$.
+\end{lemma}
+\begin{proof}
+A positive affine map preserves the order of the two clipping bounds.
+For any $v\le w$ and positive $a$,
+\[
+ \clip\bigl(a\clip(t,v,w)+b,L,U\bigr)
+ =\clip\bigl(at+b,\clip(av+b,L,U),\clip(aw+b,L,U)\bigr).
+\]
+This identity follows by considering $t<v$, $v\le t\le w$, and $t>w$.
+Apply it to the two normal forms. Induction begins with a single event.
+\end{proof}
+
+\begin{definition}[Active interval]
+If $L_A<U_A$, put
+\[
+ \alpha_A=\frac{L_A-b_A}{a_A},\qquad
+ \beta_A=\frac{U_A-b_A}{a_A},\qquad
+ I_A=(\alpha_A,\beta_A).
+\]
+This is the unique open interval on which $f_A$ has positive slope.
+A constant terminal map has no active interval.
+\end{definition}
+
+\begin{lemma}[Active-cost invariant]
+\label{lem:active}
+$F_A$ is continuous and piecewise affine. If $A$ has an active interval,
+there are scalars $s_A,t_A$ such that
+\begin{equation}
+ F_A(x)=s_Ax+t_A\quad\text{for all }x\in I_A.
+ \label{eq:activecost}
+\end{equation}
+The same formula holds at both finite endpoints by continuity.
+\end{lemma}
+\begin{proof}
+For a single event, $z=ax+b$ is strictly between the clipping bounds on its
+active interval. Both penalties vanish there, and the cost is $h(ax+b)+r$.
+All three pieces join continuously.
+
+For the induction step, assume $AB$ is nonconstant. An open input interval
+on which $f_A$ is constant remains constant after applying $f_B$. Thus
+$I_{AB}\subseteq I_A$. Similarly $f_A(I_{AB})\subseteq I_B$: reaching a
+constant tail of $f_B$ would make the composition locally constant. On this
+interval, substitution into \eqref{eq:cocycle} gives
+\[
+ F_{AB}(x)=s_Ax+t_A+s_B(a_Ax+b_A)+t_B,
+\]
+which is one affine formula. Composition and addition preserve continuity
+and piecewise affinity. If the terminal map is constant, only continuity
+and piecewise affinity are required.
+\end{proof}
+
+The interpretation is simple. Saturation destroys dependence on the initial
+state on the saturated part of the input domain. No later deterministic event
+can restore that dependence. Where the final state still varies, every
+preceding stage was unsaturated, so the entire accumulated cost there is
+affine. The tails may retain a complicated record of \emph{when} different
+initial states first saturated.
+
+\section{Composition by splicing}
+\label{sec:splice}
+
+\begin{theorem}[Cost-splice identity]
+\label{thm:splice}
+Let $A$ have a nonconstant terminal map. Write
+$\alpha=\alpha_A$, $\beta=\beta_A$, and use \eqref{eq:activecost}. Then
+\begin{equation}
+ F_{AB}(x)=
+ \begin{cases}
+  F_A(x)+F_B(L_A), &x\le\alpha,\\
+  s_Ax+t_A+F_B(a_Ax+b_A), &\alpha\le x\le\beta,\\
+  F_A(x)+F_B(U_A), &x\ge\beta.
+ \end{cases}
+ \label{eq:splice}
+\end{equation}
+If $A$ is constant with terminal state $q$, then instead
+\begin{equation}
+ f_{AB}(x)=f_B(q),\qquad F_{AB}(x)=F_A(x)+F_B(q).
+ \label{eq:constant}
+\end{equation}
+If $F_A,F_B$ have $k_A,k_B$ breakpoints in a persistent affine-tagged
+balanced tree, their complete summary product takes
+$O(\log(k_A+2)+\log(k_B+2))$ time and new nodes.
+\end{theorem}
+\begin{proof}
+On the left and right of $I_A$, $f_A$ is respectively $L_A$ and $U_A$.
+Inside $I_A$, use both affine formulas for $f_A,F_A$ in
+\eqref{eq:cocycle}. The pieces agree at $\alpha,\beta$ by continuity.
+For a constant $f_A$, substitution directly gives \eqref{eq:constant}.
+
+For a nonconstant $A$, split its cost profile at $\alpha,\beta$ and retain
+the two exterior pieces. Add $F_B(L_A)$ to the left and $F_B(U_A)$ to the
+right. Retain the part of $F_B$ with argument in $[L_A,U_A]$, pull it back
+by $x\mapsto a_Ax+b_A$, and add $s_Ax+t_A$. Join the resulting three
+pieces. There are constantly many evaluations, splits, lazy affine actions,
+and joins, each logarithmic in a relevant profile size. Discarding a
+subtree means omitting its pointer; it does not enumerate its breakpoints.
+The constant case is one evaluation and one lazy vertical translation.
+\end{proof}
+
+\paragraph{Why this is stronger than a generic function sum.}
+The expression $F_A+F_B\circ f_A$ superficially resembles an operation that
+must merge every breakpoint of two functions. That would be appropriate
+for arbitrary functions. Here one summand is constant on each exterior
+region and the other is affine throughout the interior region. Only cuts
+and boundary changes are necessary; unchanged interiors are shared.
+
+\subsection{A concrete profile backend}
+\label{sec:backend}
+
+The implementation stores each breakpoint $q$ together with the coefficients
+$(m,b)$ of the line immediately to its right. The far-left line is in the
+profile handle. A right-continuous choice of line at a breakpoint is
+convenient; continuity makes the value unambiguous. Each AVL node stores
+height and logical subtree size. Equal adjacent lines are removed.
+
+For a profile $F$, define the pending action
+\begin{equation}
+ T(\lambda,\mu,\gamma,\delta)F(x)
+   =F(\lambda x+\mu)+\gamma x+\delta,
+ \qquad\lambda>0.
+ \label{eq:tag}
+\end{equation}
+It transforms a breakpoint and line by
+\begin{equation}
+ q'=\frac{q-\mu}{\lambda},\qquad
+ m'=\lambda m+\gamma,\qquad
+ b'=\mu m+b+\delta.
+ \label{eq:record}
+\end{equation}
+Thus it preserves the search order and costs constant arithmetic work at a
+subtree root. If $T_1$ is applied first and $T_2$ afterward, the combined tag is
+\begin{equation}
+ \bigl(\lambda_1\lambda_2,\ \lambda_1\mu_2+\mu_1,\
+        \gamma_1\lambda_2+\gamma_2,\
+        \gamma_1\mu_2+\delta_1+\delta_2\bigr).
+ \label{eq:tagcompose}
+\end{equation}
+The order matters. Query searches carry pending transformations without
+allocating nodes. Structural operations expose only the nodes on their
+search and rebalancing paths, applying tags to copied child roots.
+
+A splice drops both old boundary records, retains strict interior records
+from the inserted piece, and inserts a boundary record only when its
+left and right lines differ. The prototype checks the two continuity
+equalities exactly. At most two new boundary knots arise. Height-based
+AVL split and join take logarithmic time, including the joins along a split
+path~\cite{join}. No general sum of piecewise-affine functions is exposed
+as an allegedly logarithmic primitive.
+
+The active line can be cached in a summary. The reference implementation
+instead recovers its exact coefficients with one predecessor search at
+$(\alpha_A+\beta_A)/2$. This is exact line lookup, not numerical fitting,
+and preserves the logarithmic composition bound.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/cost_profiles.pdf}
+\caption{A constant terminal state does not imply a simple accumulated-cost
+profile. The plotted example is the explicit family of
+Proposition~\ref{prop:large}. Its cost curve is not globally convex: upper
+saturation eventually makes it flat.}
+\label{fig:profile}
+\end{figure}
+
+\section{Linear profile complexity despite constant terminal state}
+\label{sec:size}
+
+\begin{lemma}[Linear knot bound]
+\label{lem:knots}
+For a history of $m$ events, the accumulated-cost profile has at most $2m$
+genuine breakpoints.
+\end{lemma}
+\begin{proof}
+Maintain the union $S_i$ of all breakpoint positions that have appeared in
+state or accumulated-cost functions through stage $i$. Before event $i$,
+its raw value $a_if_{i-1}(x)+b_i$ is constant on at most two tails and affine
+on one interval. The new clipping thresholds can introduce at most two new
+positions: their preimages in that affine interval. A threshold coinciding
+with a constant tail adds no new location. All other state and stage-cost
+breakpoints lie in $S_{i-1}$. Adding the stage cost introduces no other
+breakpoint. Hence $|S_i|\le |S_{i-1}|+2$, starting with $S_0=\varnothing$.
+The final cost breakpoints form a subset of $S_m$.
+\end{proof}
+
+The implementation canonicalizes only at cuts and joins; its existing
+pieces are already canonical. Lemma~\ref{lem:active} guarantees that no
+hidden interior breakpoint is left in the replaced active segment. Even a
+simpler implementation that retains redundant cut points has a sufficient
+linear bound: $k(AB)\le k(A)+k(B)+4$.
+
+\begin{proposition}[Complex cost with no terminal-state dependence]
+\label{prop:large}
+For every integer $N\ge1$, there is a history of $N+1$ events whose terminal
+map is identically zero and whose cost profile has $N+1$ genuine breakpoints.
+\end{proposition}
+\begin{proof}
+Take $N+1$ identical events
+\[
+ x_i=\clip(x_{i-1}-1,0,N),\qquad c_i=x_i.
+\]
+After the first event the state is in $[0,N]$, and the next $N$ events
+decrease it to zero. For $x\in[1,N+1]$,
+\[
+ F(x)=\sum_{i=1}^{N}(x-i)_+.
+\]
+For $x\le1$, $F(x)=0$; for $x\ge N+1$, $F(x)=N(N+1)/2$.
+The slopes on $(j,j+1)$ are $j$ for $j=0,\ldots,N$, and the slope above
+$N+1$ is zero. Therefore $1,2,\ldots,N+1$ are genuine breakpoints.
+\end{proof}
+
+This example explains why the cost cannot simply be discarded when the
+state normal form collapses. It also gives an explicit linear-work
+comparator: change the gain of the first event from $1$ to $3/2$, keeping
+all other parameters. The new cost is exactly $F(3x/2)$. Every breakpoint
+moves, although a lazy affine tag describes that movement compactly. A
+flat profile array that explicitly writes every resulting breakpoint
+requires $\Omega(N)$ writes. This is a lower bound for that materialized
+representation, not for every representation of the abstract problem.
+
+\section{The persistent event tree}
+\label{sec:tree}
+
+\subsection{Outer representation and operations}
+
+Use a leaf-oriented AVL rope. Leaves store events. Each internal node stores
+its event count, height, and the summary product of its two children.
+It also stores the summary for the reversed event order. If the children
+are $A,B$, these two products are
+\[
+ \Sigma_{AB}=\Sigma_A\star\Sigma_B,\qquad
+ \Sigma_{(AB)^{\mathrm{rev}}}
+    =\Sigma_{B^{\mathrm{rev}}}\star\Sigma_{A^{\mathrm{rev}}}.
+\]
+A reversal exchanges the children and the two summaries and leaves a
+pending reversal bit for the children. It allocates one outer node. It
+does not invert the dynamics of an event: it reverses their execution order.
+
+A point replacement copies its root-to-leaf path and recomputes both
+summary products at every copied node. Standard AVL joining descends the
+spine of the taller tree until compatible heights are found; rotations
+rebuild only a constant number of nodes at each affected level. A split
+uses these joins on its return path. Their height differences telescope,
+so the number of rebuilt outer nodes is $O(\log(n+2))$, rather than one
+independent logarithmic traversal per level~\cite{join}.
+
+By Lemma~\ref{lem:knots}, every affected summary has $O(n)$ breakpoints.
+Theorem~\ref{thm:splice} charges $O(\log(n+2))$ to each rebuilt outer node.
+This proves the logarithmic-squared time and allocation bounds for point
+replacement, split, and join. Insertion and deletion reduce to a constant
+number of splits and joins. So do a retained-block splice, range reversal,
+and cut-and-paste movement of an event block. All nodes are immutable, so
+the same bounds hold when every operation branches from an old version.
+There is no amortization credit that can be spent again on another branch.
+
+\subsection{Queries without building a temporary profile}
+
+A full-history terminal query reads four scalars and clips one affine
+expression. A full-history cost query searches the root's profile.
+The profile's left and right affine coefficients also give the two
+one-sided derivatives in logarithmic time. We call these derivatives,
+not convex subgradients: the function may be nonconvex.
+
+For an event interval $[l,r)$, obtain its $O(\log(n+2))$ canonical outer
+subtrees in chronological order. Start with state $x$ and total $0$.
+For each selected subtree $D$, add $F_D(x)$ to the total and replace $x$
+by $f_D(x)$. The result is the exact subrange simulation. Each profile
+lookup is logarithmic, giving $O(\log^2(n+2))$ total time. Read-only
+traversal carries reversal flags; it need not allocate temporary roots.
+A caller who wants many queries on that interval may instead create a
+persistent slice once and then use its root profile.
+
+\subsection{Build and space accounting}
+\label{sec:space}
+
+One must count physical nodes, not the sum of the logical lengths of all
+cached profiles. A parent cost profile reuses interiors of its children's
+profiles and allocates only $O(\log(m+2))$ nodes when its block contains $m$
+events. A balanced bottom-up build therefore has recurrence
+\[
+ B(m)\le B(\lfloor m/2\rfloor)+B(\lceil m/2\rceil)
+              +O(\log(m+2)).
+\]
+Summing by level gives
+\[
+ \sum_{j\ge0} O\!\left(\frac{n}{2^j}(j+1)\right)=O(n).
+\]
+This bounds both construction work and unique allocated cells. Maintaining
+forward and reverse summaries only doubles the constant.
+
+After arbitrary edits, the safe all-versions bound is the initial allocation
+plus the fresh cells charged to each operation. A single version also has
+linear reachable storage under this construction: every summary references
+its current children's profiles plus logarithmically many connecting nodes.
+In the unfolded logical AVL tree, subtrees of equal height are disjoint and have exponentially
+many leaves in their height. Thus the same charging sum converges. This
+argument assumes a summary retains only its final profile roots, rather
+than every discarded intermediate split result, as the implementation does.
+
+\subsection{Finding the first budget excess}
+\label{sec:budget}
+
+Suppose each individual stage cost $c_i(y)$ is nonnegative for every real
+input $y$ to that stage, independently of which inputs earlier events can
+reach. For the leaf contract \eqref{eq:cost}, this is equivalent to
+\begin{equation}
+ p_i^-\ge0,\quad p_i^+\ge0,\quad
+ \min(h_i\ell_i,h_i u_i)+r_i\ge0.
+ \label{eq:nonnegative}
+\end{equation}
+Necessity of the first two inequalities follows from the two unbounded
+input tails; the last checks the affine middle and its endpoints.
+They also suffice on each of the three pieces. The rope stores the
+conjunction of these leaf flags. It does not attempt to certify a weaker
+condition restricted to the reachable states of one particular history.
+
+Given $B\ge0$, seek the first event after which cumulative cost is strictly
+greater than $B$. If the root cost is at most $B$, there is no such event.
+Otherwise inspect the left child's cost from the current state. If it
+exceeds $B$, descend left. If not, subtract it from $B$, advance the state
+through the left child, and descend right. Nonnegativity justifies skipping
+the left block. There are $O(\log n)$ levels, each with one profile query,
+so the result takes $O(\log^2(n+2))$. Equality belongs to the skipped side:
+the operation is a \emph{strict} excess query.
+
+\section{What is improved, and what is traded away}
+\label{sec:comparison}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}P{0.31\linewidth}P{0.22\linewidth}P{0.18\linewidth}P{0.19\linewidth}@{}}
+\toprule
+Representation & Event edit & Whole cost at new $x$ & Key limitation\\
+\midrule
+Persistent event sequence with replay & $O(\log n)$ & $\Theta(n)$ & No reusable cost profile\\[3pt]
+State-only saturated-map tree & $O(\log n)$ & Not supplied & Terminal state loses cost history\\[3pt]
+Explicit finite-state summary tables & $O(s\log n)$ & $O(1)$ & Enumerates $s$ states\\[3pt]
+Flat complete profiles at tree nodes & $\Theta(n)$ on the profile-rich family & $O(\log n)$ & Rewrites moved breakpoints\\[3pt]
+Saturation Cost Tree & $O(\log^2 n)$ & $O(\log n)$ & Restricted transition/cost class\\
+\bottomrule
+\end{tabular}
+\caption{Shared-operation comparisons. Logarithms may be read as
+$\log(n+2)$. The finite-state row describes the standard tabulation strategy;
+Durable7's finger-tree instantiation reports amortized edit bounds. The
+flat-profile row is an explicit representation comparison, not a universal
+lower bound.}
+\label{tab:comparison}
+\end{table}
+
+Against replay, the improvement is from linear to logarithmic cost queries,
+while event edits acquire an extra logarithmic factor. Against a flat
+complete-profile representation, the improvement is in online edits that
+move or replace many breakpoints. Against finite-state tables, the gain is
+independence from the number or numerical resolution of states, at the
+price of logarithmic root evaluation. A small, fixed state machine should
+usually remain tabulated.
+
+No unconditional lower bound ruling out $O(\log n)$ edits for this process
+class is proved here. Nor is there a claim that this structure beats
+finger trees on their native endpoint operations. The comparison concerns
+the additional \emph{state-dependent accumulated-cost} operation.
+
+\section{Applications and modeling choices}
+\label{sec:applications}
+
+\paragraph{Inventory scenarios.}
+Set $a_i=1$, $\ell_i=0$, and let $u_i$ be warehouse capacity. A delivery is
+an event with positive $b_i$; demand is an event with negative $b_i$.
+The lower-clipping term is unmet demand, the upper term is discarded
+overflow, and $h_i x_i$ is an assigned holding charge. If receiving before
+demand differs from demand before receiving, use two events. Combining
+them prematurely into one net increment changes the model. Edits, block
+replacement, and retained branches support alternative replenishment
+histories; the index evaluates these histories, without choosing a
+replenishment policy on its own.
+
+\paragraph{Storage and battery histories.}
+For $0<a_i\le1$, $a_i$ can encode per-period retention or leakage, $b_i$
+an exogenous net input, and $[0,u_i]$ the permitted stored amount. The two
+clipping terms can price curtailed excess and unmet load. Different periods
+may have different capacities and prices. A change in the initial charge
+is a new query. A change in one forecast interval is an edit. Arbitrary
+nonlinear charging curves or an optimization over charging decisions are
+outside the theorem.
+
+\paragraph{Finite fluid buffers.}
+Arrivals, service, and capacity changes can be encoded as separate clipped
+events, with occupancy and loss charges. The state is divisible fluid;
+atomic packet admission and packet-size rules require their own model.
+Budget search locates the first prefix exceeding an accumulated holding
+or loss-cost budget. It does not identify the largest instantaneous queue
+unless that quantity is separately summarized.
+
+\paragraph{Numerical saturation experiments.}
+A sequence of positive-gain affine stages followed by clipping has the
+same mathematical form. The linear-cost index can accumulate signed output
+or clipping magnitudes. The polynomial extension below also handles
+squared clipping error. The model uses exact real or rational arithmetic;
+rounding after each machine operation is an additional nonlinearity and
+is not silently included.
+
+\subsection{A small executable example}
+
+\begin{lstlisting}[language=Python]
+from saturation_tree import Event, SaturationTree
+
+history = SaturationTree.from_events([
+    Event(b= 7, high=10, holding=1, over=2),
+    Event(b=-9, high=10, holding=1, under=5),
+    Event(b= 4, high=10, holding=1, over=2),
+])
+state, cost = history.run(3)       # (5, 16)
+branch = history.replace(1, Event(b=-12, high=10,
+                                  holding=1, under=5))
+state2, cost2 = branch.run(3)      # (4, 24)
+assert history.run(3) == (5, 16)  # the original remains valid
+first = branch.first_budget_excess(3, 15)  # event index 1
+\end{lstlisting}
+
+An event's parameter values are exact rationals in the prototype. Decimal
+inputs intended to be exact should be supplied as strings or rational
+fractions, rather than first rounded to binary floating point.
+
+\section{Two extensions of the composition theorem}
+\label{sec:extensions}
+
+These are mathematical consequences of the construction. The delivered
+event-tree implementation provides the affine-cost contract, not a
+general polynomial-cost backend.
+
+\subsection{Fixed-degree polynomial costs}
+
+\begin{theorem}[Polynomial active costs]
+\label{thm:poly}
+Fix $d\ge1$. Keep the positive-gain clipped-affine transitions, but allow
+each stage cost to be a continuous polynomial of degree at most $d$ on
+each of its same three saturation regions. There is a corresponding
+persistent index with $O(d^2\log^2(n+2))$ edit arithmetic,
+$O(d\log(n+2))$ whole-cost evaluation, $O(d^2n)$ balanced build arithmetic,
+$O(dn)$ initial cells, and $O(d\log^2(n+2))$ fresh cells per edit.
+For a fixed degree, the asymptotic dependence on $n$ is unchanged.
+\end{theorem}
+\begin{proof}
+On the active interval of a block, all intermediate states are affine in
+the initial state. Therefore every stage contributes a polynomial of
+degree at most $d$ there, and their sum is one polynomial $P_A$ of that
+degree. Replace $s_Ax+t_A$ by $P_A(x)$ in \eqref{eq:splice}.
+
+Store piecewise-polynomial interval records in a persistent AVL tree.
+The required lazy operations are substitution $x\mapsto ax+b$ and addition
+of a degree-$d$ polynomial. Their composition is closed and costs
+$O(d^2)$ coefficient arithmetic by the binomial formula. Split and join
+still visit logarithmically many nodes. Each record and lazy tag contains
+$O(d)$ coefficients. During evaluation, carry the scalar transformed query
+coordinate and evaluate pending added polynomials along the search path,
+using Horner's rule in $O(d)$ per node. This avoids composing full
+coefficient vectors during a read-only query. The outer-tree and build
+arguments then give the stated factors.
+\end{proof}
+
+Quadratic holding, squared shortage, squared overflow, and squared deviation
+from an exogenous target fit this extension. It does not permit an arbitrary
+number of extra running-cost breakpoints inside the unsaturated region:
+those would destroy the single-polynomial active invariant.
+
+\subsection{Repeated prescribed blocks}
+
+Let a block of $m$ events be repeated $q\ge1$ times. A query-only profile
+for the repeated history can be constructed without materializing $mq$
+events. Binary exponentiation in \eqref{eq:cocycle} uses $O(\log(q+1))$
+summary products. Every intermediate logical history has at most $mq$
+events and therefore at most $2mq$ genuine cost knots. Consequently the
+construction uses
+\[
+ O\bigl(\log(q+1)\log(mq+2)\bigr)
+\]
+arithmetic operations and additional shared profile nodes after the block
+is indexed. A resulting cost query takes $O(\log(mq+2))$.
+This corollary concerns a shared \emph{summary}, not an assertion that the
+full outer rope of repeated events has been materialized or that arbitrary
+internal edits to a grammar-compressed history are free. Rational bit
+growth can also depend on $mq$, as discussed next.
+
+\section{Computation model and limitations}
+\label{sec:model}
+
+\paragraph{Arithmetic versus bit cost.}
+Theorems count ordered-field arithmetic, comparisons, and pointer actions.
+With exact rational inputs, products of gains and transformed breakpoints
+can have large numerators and denominators. For example, repeated gains
+can create a very narrow active interval even when every state is capped.
+The reference implementation uses Python's arbitrary-precision
+\code{Fraction}; its wall-clock time includes that cost. We do not assert
+an $O(\log^2 n)$ bit bound for arbitrary rational histories. A bounded-word
+instantiation must separately ensure exact representability or account for
+its chosen numerical approximation.
+
+\paragraph{Memory management.}
+The allocation theorem charges nodes built or visited by an operation.
+Reclaiming a large unreachable version may cost time proportional to the
+reclaimed graph. Retaining versions, tracing collection, or deferred
+reclamation separates that cost from the stated edit bound. Dropping a
+pointer does not by itself establish a worst-case constant-time
+reference-counting cascade. The large-splice experiment reports visits and
+allocations, and does not disguise reclamation as a structural operation.
+
+\paragraph{Specific restrictions.}
+Positive gains, one scalar state, finite clipping bounds, and the specified
+stage-cost regions are part of the contract. The implementation does not
+handle arbitrary multidimensional state, arbitrary piecewise-affine
+transitions, or arbitrary extra cost kinks. It does not solve a stochastic
+control problem, optimize a policy, or minimize $F_A(x)$ over $x$ in
+logarithmic time. A cost curve's cached minimum cannot simply be updated
+under an arbitrary affine tilt. Reporting all events or all breakpoints
+remains output-linear.
+
+\paragraph{Persistence and evidence.}
+Immutability and worst-case path bounds establish the persistence theorem;
+tests provide evidence about the supplied implementation. Neither testing
+nor an independent code review is a machine-checked formal proof. The
+package contains no Lean or Rocq formalization and claims none.
+
+\section{Implementation and reproducible validation}
+\label{sec:validation}
+
+The package has two independent implementation layers:
+\code{profile\_tree.py} implements continuous piecewise-affine profiles;
+\code{saturation\_tree.py} implements events, summaries, and the outer
+persistent AVL rope. Both use frozen records. Their ordinary update and
+query paths never enumerate the profile's breakpoint list. Enumeration
+and exhaustive invariant checks are explicitly diagnostic operations.
+
+\paragraph{Semantic verification.}
+\code{verify.py} compares the index with a direct, event-by-event rational
+simulation. It also builds an independent flat affine-cell oracle by
+splitting the real input line at each stage's threshold preimages. On the
+union of all resulting intervals, it compares complete affine cost
+coefficients, and checks state values and endpoints. This checks entire
+affine pieces rather than only a random floating-point grid. Tests include
+zero-width clips, signed prices, rational gains, constant terminal maps,
+associativity, branching edits, old-version reuse, nested reversals,
+subrange execution, and exact budget boundaries.
+
+The saved counts are generated by the tests, not hard-coded claims:
+\input{results/verification_table.tex}
+
+\paragraph{Profile backend verification.}
+The separate profile suite checks 1,000 branching transformations and
+splices against an independent flat-array oracle, with 56,876 exact
+value/line comparisons and structural checks. A large test starts with
+99,999 genuine knots and replaces almost its entire interior. It needs
+35 new AVL nodes and 66 visited nodes, leaving two knots. This directly
+tests the risk that an allegedly logarithmic splice might secretly scan
+its discarded interior. The old profile remains valid.
+
+\paragraph{Structural scaling experiment.}
+\code{benchmark.py} uses the profile-rich family of
+Proposition~\ref{prop:large}. It repeatedly replaces the first gain by
+$3/2$ from the same retained base, so each edit moves the entire cost curve
+and branching cannot reuse an amortized credit. It records profile-node
+visits, allocations, outer-node work, and exact agreement with replay.
+Query and update timings are reported separately as measurements of the
+Python prototype. The structural counts support implementation consistency
+with the proof; finite measurements do not prove asymptotic bounds.
+
+\input{results/benchmark_table.tex}
+
+\input{results/timing_summary.tex}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/complexity.pdf}
+\caption{Measured structural work on histories with a linear-size cost
+profile. The replay curve counts events processed by direct simulation.
+Tree counters measure actual visited or allocated immutable nodes, not
+estimated wall-clock speedups. Raw data and figure-generation code are
+included.}
+\label{fig:complexity}
+\end{figure}
+
+\paragraph{Reproduction.}
+From the archive's top-level directory, run
+\begin{lstlisting}[language=bash]
+python3 code/test_profile_tree.py
+python3 code/verify.py
+python3 code/benchmark.py --min-power 5 --max-power 13 --repeats 5
+python3 code/make_figures.py
+python3 code/make_tables.py
+pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+\end{lstlisting}
+The implementation and semantic tests use only the Python standard library.
+Figure generation needs Matplotlib; the document needs a standard LaTeX
+installation. The delivered CSV, JSON, figures, tables, and PDF allow review
+without rerunning the experiments.
+The supplied PDF was compiled with Tectonic 0.17.0; alternatively,
+\code{tectonic paper.tex} performs the necessary LaTeX passes automatically.
+
+\section{Further research questions}
+\label{sec:future}
+
+\begin{enumerate}
+\item \textbf{Can the extra logarithm in edits be removed?}
+The present proof pays for a separate profile splice at every outer
+ancestor. A representation that shares searches or rebases several
+ancestors together might reduce this cost. No such improvement is proved.
+\item \textbf{Which larger classes retain an efficient product?}
+The decisive property is a simple cost on the part of the domain where
+state dependence survives. Characterize processes with several active
+intervals and quantify the additional splice complexity.
+\item \textbf{What are useful bit-complexity guarantees?}
+Translation-only integer events, bounded denominators, and certified
+approximate profiles may permit stronger machine-cost statements than
+the general ordered-field model. An approximation must control the
+location of saturation boundaries, not just pointwise roundoff.
+\item \textbf{Can one optimize the starting state efficiently?}
+The cost profile supports evaluation and slopes, but an affine-shear
+compatible lower-envelope index is needed for fast minimization. It is
+unclear whether that can be added while retaining the same update bound.
+\item \textbf{How should a production persistent API expose costs?}
+Multiple accumulated metrics can be stored as a fixed-dimensional vector
+of profiles. One should compare that option with polynomial costs,
+application-specific units, garbage-collection behavior, and specialized
+small-state tables.
+\item \textbf{Can the entire construction be formally verified?}
+A promising decomposition is the clipped-state normal form, the
+active-cost invariant, the splice semantics, then an existing verified
+AVL split/join library with persistent affine tags. This would validate
+both the theorem contract and the subtle constant-map and reversal cases.
+\end{enumerate}
+
+\appendix
+\section{Leaf profiles and executable specification}
+\label{app:leaf}
+
+For one event, let $p=(\ell-b)/a$ and $q=(u-b)/a$. Its cost lines are
+\begin{equation}
+ F(x)=
+ \begin{cases}
+  -p^-a\,x+h\ell+p^-(\ell-b)+r,&x\le p,\\
+  ha\,x+hb+r,&p\le x\le q,\\
+  p^+a\,x+hu+p^+(b-u)+r,&x\ge q.
+ \end{cases}
+\end{equation}
+When $\ell=u$, the middle interval has zero width. The left and right
+lines meet at the same breakpoint, and the terminal state is constant.
+The cost may still have a nonzero slope on either tail.
+
+The summary product can be written as follows. An empty summary is a
+separate identity; the nonempty branch below assumes finite bounds.
+\begin{lstlisting}
+compose(A, B):                 # execute A, then B
+    if A.L == A.U:
+        q = A.L
+        return constant_state(B.state(q)), A.cost + B.cost(q)
+
+    lo = (A.L - A.b) / A.a
+    hi = (A.U - A.b) / A.a
+    (s,t) = A.cost.line_at((lo + hi) / 2)
+    middle = B.cost.transform(A.a, A.b, s, t)
+    cost = A.cost.splice(lo, hi, middle,
+                        left_add=B.cost(A.L),
+                        right_add=B.cost(A.U))
+    L, U = B.state(A.L), B.state(A.U)
+    if L == U:
+        return constant_state(L), cost
+    return clip(B.a*A.a*x + B.a*A.b + B.b, L, U), cost
+\end{lstlisting}
+Every occurrence of a cost evaluation or splice here is a balanced-tree
+operation. There is no loop over profile pieces in this product.
+
+\section{Repository snapshot and research scope}
+
+Durable7 was inspected at commit
+\nolinkurl{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}.
+The ProveIt design catalog read during this work had blob
+\nolinkurl{c20483f5482ed46d5b13567a32c853e5e90758b4};
+the observed main-branch commit was
+\nolinkurl{ee3521721a93ea71262701c27cd68c9d843c6c65}.
+The bibliography and \code{SOURCES.md} identify the primary sources used
+for the comparisons. Repository contents and preprints are treated as
+documented proposals; this paper imports no unproved asymptotic theorem
+from their recent research catalog. The construction and its claimed
+bounds are proved above using elementary balanced-tree machinery.
+
+\begingroup
+\small
+\raggedright
+\begin{thebibliography}{20}
+\bibitem{durable}
+V. Reshetnikov, \emph{Durable7: Persistent collections in nine languages}.
+Repository, inspected December 3, 2026.
+\url{https://github.com/VladimirReshetnikov/Durable7}.
+
+\bibitem{contextual}
+Durable7, \emph{Contextual Rank Sequence: Persistent Rank/Select Over Finite
+Left Context}, proposal dated July 25, 2026.
+\url{https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/docs/proposals/contextual-rank-sequence-2026-07-25.md}.
+
+\bibitem{proveit}
+V. Reshetnikov, \emph{ProveIt, data structure design catalog}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}.
+
+\bibitem{fenchel}
+Claude, \emph{The Fenchel Tree: A Persistent Representation of Convex
+Piecewise Linear-Quadratic Functions of One Variable under the Symmetries
+of the Slope Plane}, research draft, December 3, 2026.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/convex-regression/fenchel-tree/paper/fenchel-tree.tex}.
+
+\bibitem{sataccum}
+K. Papadantonakis, N. Kapre, S. Chan, and A. DeHon,
+\emph{Pipelining Saturated Accumulation}, IEEE International Conference on
+Field-Programmable Technology, 2005.
+\url{https://nachiket.github.io/publications/sat-accum_fpt-2005.pdf}.
+
+\bibitem{baum}
+M. Baum, J. Dibbelt, T. Pajor, and D. Wagner,
+\emph{Energy-Optimal Routes for Electric Vehicles}, Karlsruhe Reports in
+Informatics 2013,6, 2013.
+\url{https://publikationen.bibliothek.kit.edu/1000035824/2686831}.
+
+\bibitem{vidal2011}
+T. Vidal, T. G. Crainic, M. Gendreau, and C. Prins,
+\emph{A Hybrid Genetic Algorithm with Adaptive Diversity Management for a
+Large Class of Vehicle Routing Problems with Time Windows},
+CIRRELT-2011-61, 2011; journal version in Computers \& Operations Research
+40 (2013), 475--489. See Appendix A.
+\url{https://www.cirrelt.ca/documentstravail/cirrelt-2011-61.pdf}.
+
+\bibitem{vidal2013}
+T. Vidal, T. G. Crainic, M. Gendreau, and C. Prins,
+\emph{A Unified Solution Framework for Multi-Attribute Vehicle Routing
+Problems}, CIRRELT-2013-22, 2013; journal version in European Journal of
+Operational Research 234 (2014), 658--673. See the discussion of soft and
+general time windows.
+\url{https://www.cirrelt.ca/documentstravail/cirrelt-2013-22.pdf}.
+
+\bibitem{act}
+P. K. Agarwal, J. M. Phillips, and B. Sadri,
+\emph{Lipschitz Unimodal and Isotonic Regression on Paths and Trees},
+author manuscript, January 2, 2010. See Section 3, Affine Composition Trees.
+\url{https://www.cs.toronto.edu/~sadri/publications/regression.pdf}.
+
+\bibitem{join}
+G. E. Blelloch, D. Ferizovic, and Y. Sun,
+\emph{Just Join for Parallel Ordered Sets}, Proceedings of SPAA, 2016,
+253--264. DOI: \href{https://doi.org/10.1145/2935764.2935768}{10.1145/2935764.2935768}.
+\url{https://www.cs.cmu.edu/~blelloch/papers/BFS16.pdf}.
+
+\bibitem{dsst}
+J. R. Driscoll, N. Sarnak, D. D. Sleator, and R. E. Tarjan,
+\emph{Making Data Structures Persistent}, Journal of Computer and System
+Sciences 38 (1989), 86--124.
+\url{https://www.cs.cmu.edu/~sleator/papers/making-data-structures-persistent.pdf}.
+
+\bibitem{finger}
+R. Hinze and R. Paterson,
+\emph{Finger Trees: A Simple General-Purpose Data Structure},
+Journal of Functional Programming 16 (2006), 197--217.
+\url{https://www.staff.city.ac.uk/~ross/papers/FingerTree.html}.
+\end{thebibliography}
+\endgroup
+\end{document}

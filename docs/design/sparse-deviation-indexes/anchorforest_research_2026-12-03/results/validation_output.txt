@@ -1,0 +1,275 @@
+## unit_tests
+test_baseline_lca_all_pairs (test_anchorforest.AnchorForestTests.test_baseline_lca_all_pairs) ... ok
+test_dense_support_and_random_restores (test_anchorforest.AnchorForestTests.test_dense_support_and_random_restores) ... ok
+test_exhaustive_depth_two_branching (test_anchorforest.AnchorForestTests.test_exhaustive_depth_two_branching) ... ok
+test_random_branching_and_reversions (test_anchorforest.AnchorForestTests.test_random_branching_and_reversions) ... ok
+test_repeated_branch_from_ancestor_and_nonbase_relabel (test_anchorforest.AnchorForestTests.test_repeated_branch_from_ancestor_and_nonbase_relabel) ... ok
+test_single_site_and_invalid_inputs (test_anchorforest.AnchorForestTests.test_single_site_and_invalid_inputs) ... ok
+test_chain (test_monoid_oracle.MonoidOracleTests.test_chain) ... ok
+test_counter_reset (test_monoid_oracle.MonoidOracleTests.test_counter_reset) ... ok
+test_empty_and_singleton (test_monoid_oracle.MonoidOracleTests.test_empty_and_singleton) ... ok
+test_invalid_graphs_and_vertices (test_monoid_oracle.MonoidOracleTests.test_invalid_graphs_and_vertices) ... ok
+test_long_chain_avoids_recursion (test_monoid_oracle.MonoidOracleTests.test_long_chain_avoids_recursion) ... ok
+test_order_and_direction_are_essential (test_monoid_oracle.MonoidOracleTests.test_order_and_direction_are_essential) ... ok
+test_random_trees (test_monoid_oracle.MonoidOracleTests.test_random_trees) ... ok
+test_star (test_monoid_oracle.MonoidOracleTests.test_star) ... ok
+test_branch_local_addresses_and_indirection (test_persistent_memory.PersistentMemoryTests.test_branch_local_addresses_and_indirection) ... ok
+test_invalid_records_and_absent_addresses (test_persistent_memory.PersistentMemoryTests.test_invalid_records_and_absent_addresses) ... ok
+test_long_history_fixed_live_support (test_persistent_memory.PersistentMemoryTests.test_long_history_fixed_live_support) ... ok
+test_random_branching_against_dict (test_persistent_memory.PersistentMemoryTests.test_random_branching_against_dict) ... ok
+test_repeated_forks_from_same_ancestor (test_persistent_memory.PersistentMemoryTests.test_repeated_forks_from_same_ancestor) ... ok
+test_retirement_reduces_height (test_persistent_memory.PersistentMemoryTests.test_retirement_reduces_height) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 13.517s
+
+OK
+
+
+## virtual_locality
+{
+  "status": "passed",
+  "max_n": 6,
+  "totals": {
+    "trees": 1442,
+    "terminal_sets": 43615,
+    "insertions": 107885,
+    "deletions": 107885
+  },
+  "observed_maxima": {
+    "insertion_added_vertices": 2,
+    "insertion_removed_edges": 1,
+    "insertion_added_edges": 3,
+    "deletion_removed_vertices": 2,
+    "deletion_removed_edges": 3,
+    "deletion_added_edges": 1
+  },
+  "by_n": [
+    {
+      "n": 1,
+      "trees": 1,
+      "terminal_sets": 1,
+      "insertions": 0,
+      "deletions": 0
+    },
+    {
+      "n": 2,
+      "trees": 1,
+      "terminal_sets": 2,
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "n": 3,
+      "trees": 3,
+      "terminal_sets": 12,
+      "insertions": 12,
+      "deletions": 12
+    },
+    {
+      "n": 4,
+      "trees": 16,
+      "terminal_sets": 128,
+      "insertions": 192,
+      "deletions": 192
+    },
+    {
+      "n": 5,
+      "trees": 125,
+      "terminal_sets": 2000,
+      "insertions": 4000,
+      "deletions": 4000
+    },
+    {
+      "n": 6,
+      "trees": 1296,
+      "terminal_sets": 41472,
+      "insertions": 103680,
+      "deletions": 103680
+    }
+  ],
+  "scope": "Exhaustive finite audit; not a proof for all n.",
+  "checks": [
+    "cyclic-predecessor/successor projection",
+    "all-pairs-LCA closure oracle",
+    "local split-and-attach insertion",
+    "at-most-two-suppression reverse deletion",
+    "constant vertex and edge rewrite bounds"
+  ]
+}
+
+
+## centroid_independent
+{
+  "status": "passed",
+  "seed": 20261203,
+  "max_n": 40,
+  "repetitions_per_n": 5,
+  "trees": 200,
+  "ordered_vertex_pairs": 110700,
+  "modulus": 101,
+  "algebra": "all 2-by-2 matrices; independent directed edge labels",
+  "scope": "Finite randomized audit; not a proof for all monoids."
+}
+
+
+## memory_history
+{
+  "scope": "Generic persistent live-record memory adapter; no top-tree integration or measured top-tree latency.",
+  "max_record_words": 8,
+  "tests": {
+    "run": 6,
+    "failures": 0,
+    "errors": 0,
+    "successful": true
+  },
+  "retirement_after_peak": {
+    "historical_allocations": 2048,
+    "peak_live_records": 2048,
+    "peak_map_height": 12,
+    "final_live_records": 1,
+    "final_map_height": 1,
+    "final_lookup_probes": 1,
+    "old_snapshot_live_records": 2048
+  },
+  "fixed_live_support": {
+    "allocate_retire_cycles": 4096,
+    "final_next_address": 4097,
+    "final_live_records": 1,
+    "final_map_height": 1,
+    "maximum_transient_map_height": 2,
+    "maximum_allocate_avl_nodes": 2,
+    "maximum_retire_avl_nodes": 1
+  },
+  "repeated_branch": {
+    "branches": 250,
+    "ancestor_live_records": 128,
+    "ancestor_map_height": 8,
+    "numeric_addresses_allocated": [
+      128
+    ],
+    "maximum_allocate_avl_nodes": 11,
+    "all_branch_records_distinct_and_correct": true
+  }
+}
+
+
+## subdivision_counts
+[
+  {
+    "base_vertices": 33,
+    "subdivision": 4,
+    "updates": 11,
+    "queries": 55,
+    "peak_live_deviations": 5,
+    "peak_stored_virtual_vertices": 8,
+    "peak_query_virtual_vertices": 10,
+    "static_rmq_cells": 335,
+    "preprocessing_seconds": 7.4e-05,
+    "avl_nodes": 1410,
+    "rotations": 137,
+    "terminal_activations": 71,
+    "terminal_deactivations": 7,
+    "virtual_vertices_added": 71,
+    "virtual_vertices_removed": 7,
+    "virtual_edges_added": 74,
+    "virtual_edges_removed": 10,
+    "backend_vertices_scanned": 383,
+    "backend_overrides_scanned": 114,
+    "search_vertices": 200,
+    "expanded_edges": 0
+  },
+  {
+    "base_vertices": 257,
+    "subdivision": 32,
+    "updates": 11,
+    "queries": 55,
+    "peak_live_deviations": 5,
+    "peak_stored_virtual_vertices": 8,
+    "peak_query_virtual_vertices": 10,
+    "static_rmq_cells": 4117,
+    "preprocessing_seconds": 0.000517,
+    "avl_nodes": 1410,
+    "rotations": 137,
+    "terminal_activations": 71,
+    "terminal_deactivations": 7,
+    "virtual_vertices_added": 71,
+    "virtual_vertices_removed": 7,
+    "virtual_edges_added": 74,
+    "virtual_edges_removed": 10,
+    "backend_vertices_scanned": 383,
+    "backend_overrides_scanned": 114,
+    "search_vertices": 200,
+    "expanded_edges": 0
+  },
+  {
+    "base_vertices": 2049,
+    "subdivision": 256,
+    "updates": 11,
+    "queries": 55,
+    "peak_live_deviations": 5,
+    "peak_stored_virtual_vertices": 8,
+    "peak_query_virtual_vertices": 10,
+    "static_rmq_cells": 45083,
+    "preprocessing_seconds": 0.005723,
+    "avl_nodes": 1410,
+    "rotations": 137,
+    "terminal_activations": 71,
+    "terminal_deactivations": 7,
+    "virtual_vertices_added": 71,
+    "virtual_vertices_removed": 7,
+    "virtual_edges_added": 74,
+    "virtual_edges_removed": 10,
+    "backend_vertices_scanned": 383,
+    "backend_overrides_scanned": 114,
+    "search_vertices": 200,
+    "expanded_edges": 0
+  },
+  {
+    "base_vertices": 16385,
+    "subdivision": 2048,
+    "updates": 11,
+    "queries": 55,
+    "peak_live_deviations": 5,
+    "peak_stored_virtual_vertices": 8,
+    "peak_query_virtual_vertices": 10,
+    "static_rmq_cells": 458785,
+    "preprocessing_seconds": 0.060974,
+    "avl_nodes": 1410,
+    "rotations": 137,
+    "terminal_activations": 71,
+    "terminal_deactivations": 7,
+    "virtual_vertices_added": 71,
+    "virtual_vertices_removed": 7,
+    "virtual_edges_added": 74,
+    "virtual_edges_removed": 10,
+    "backend_vertices_scanned": 383,
+    "backend_overrides_scanned": 114,
+    "search_vertices": 200,
+    "expanded_edges": 0
+  },
+  {
+    "base_vertices": 65537,
+    "subdivision": 8192,
+    "updates": 11,
+    "queries": 55,
+    "peak_live_deviations": 5,
+    "peak_stored_virtual_vertices": 8,
+    "peak_query_virtual_vertices": 10,
+    "static_rmq_cells": 2097189,
+    "preprocessing_seconds": 0.305771,
+    "avl_nodes": 1410,
+    "rotations": 137,
+    "terminal_activations": 71,
+    "terminal_deactivations": 7,
+    "virtual_vertices_added": 71,
+    "virtual_vertices_removed": 7,
+    "virtual_edges_added": 74,
+    "virtual_edges_removed": 10,
+    "backend_vertices_scanned": 383,
+    "backend_overrides_scanned": 114,
+    "search_vertices": 200,
+    "expanded_edges": 0
+  }
+]
+

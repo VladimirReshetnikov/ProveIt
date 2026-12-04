@@ -1,0 +1,33 @@
+\paragraph{Observed results.}
+All 14 semantic test groups passed. The independent positional-algebra
+checker passed 30{,}000 finite checks, and the finite-frame checker passed
+9{,}600. The recorded semantic suite ran in 98.146 seconds in the preparation
+environment; this is a reproduction log, not a performance comparison.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{operation_counts.pdf}
+\caption{Measured structural events in the scalar reference with
+$d=k=2$ modulo $1{,}000{,}003$. Left: construction and complete front drain,
+including all $2n$ updates. ``Structural steps'' counts calls to the catenable
+and ordinary deque primitives. Right: 128 joins of a retained deep operand
+with itself, after one explicitly excluded warmup. These finite probes
+supplement the proof; they do not establish asymptotic bounds.}
+\label{fig:counts}
+\end{figure}
+
+Across $n=64,128,256,512,1024,2048$, the complete-history structural-step
+counts per public update were respectively
+$3.18750$, $3.39844$, $3.53906$, $3.62695$, $3.67969$, and $3.71045$.
+In the retained-operand scenario, each measured join used three structural
+steps, two new structural suspensions, and six raw record allocations at
+every tested size. Separately, 256 global-action/reversal pairs at each size
+preserved the root shape-cell identity and caused zero raw allocations,
+zero structural suspension creations, and zero structural forces.
+
+An additional probe performed 80 self-catenations from eight initial
+elements, reaching logical length $8\cdot2^{80}$. It checked every stage's
+length, three moments, and endpoint values without enumerating the sequence.
+The exact counters, implementation hash, parameters, and interpretation
+notes are recorded in \texttt{results/operation\_counts.json} and the
+companion CSV.

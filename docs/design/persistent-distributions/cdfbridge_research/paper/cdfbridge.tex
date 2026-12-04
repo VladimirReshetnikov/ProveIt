@@ -1,0 +1,1018 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,graphicx,xcolor,enumitem}
+\usepackage{hyperref,fancyhdr,listings}
+\definecolor{ink}{HTML}{183D4E}
+\definecolor{teal}{HTML}{087F8C}
+\definecolor{rust}{HTML}{B45D35}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=teal,
+ pdftitle={CDFBridge: Exact Transport and Stochastic Order Between Persistent Distributions},
+ pdfauthor={Research draft prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small CDFBridge: exact geometry of persistent distributions}
+\fancyhead[R]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Wone}{W_1}
+\newcommand{\KS}{\operatorname{KS}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\cx}{\preceq_{\rm cx}}
+\newcommand{\st}{\preceq_{\rm st}}
+\newcommand{\icx}{\preceq_{\rm icx}}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+ frame=single,rulecolor=\color{black!15},breaklines=true,showstringspaces=false}
+\title{\vspace{-1.1em}\textbf{\color{ink}CDFBridge}\\[0.3em]
+ \Large Exact Transport, Stochastic Order, and Compact Certificates\\
+ Between Persistent Distributions}
+\author{Research draft prepared for Vladimir Reshetnikov}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We design a fully persistent data structure for exact geometric comparisons of
+discrete distributions on a fixed ordered support. A version is a vector of
+nonnegative weights; point assignment and interval multiplication cost
+$\OO(\log(n+1))$ time and new space, while a fork or global multiplication
+costs $\OO(1)$. For two positive-total versions separated by a total of $k$
+such edits through a common ancestor, one comparison costs
+$\OO(1+k\log(1+n/k))$ exact arithmetic operations, with cost $\OO(1)$ at
+$k=0$. It returns their exact one-dimensional Wasserstein distance, their
+Kolmogorov distance, their integrated squared CDF difference, both directions
+of first-order and convex-order comparison, and a piecewise-affine optimal
+Kantorovich potential with $\OO(\min(n,k+1))$ pieces. The index uses structural
+sharing directly and requires neither the ancestor nor an edit log.
+
+The representation extends the proportional-core certificate of the recent
+RatioBridge proposal. The new step is a spatial prefix-moment summary and a
+zero-crossing refinement: on a proportional region, the cumulative difference
+is monotone and crosses zero at most once. Charging refinements to these
+crossings preserves the sharp edit-boundary traversal bound. A compact
+potential can subsequently be integrated against any version, including an
+unrelated one, in $\OO(1+s\log(1+n/s))$ work for $s$ affine pieces, providing
+reusable exact transport lower bounds. A single proper interval scaling can
+alter all normalized probabilities while comparison still costs $\OO(\log n)$,
+improving on the $\Theta(n)$ dense sweep for this operation and representation.
+We give complete proofs, explicit prior-art boundaries, exact-rational code,
+branching differential tests, and reproducible structural operation counts.
+\end{abstract}
+
+\section{The problem and the result}
+
+A distribution stored in a large table is often changed by a short instruction:
+reweight a score interval, suppress a band of histogram bins, change one
+scenario weight, or fork a calibration experiment. The update can be compact
+even when almost every normalized probability changes. A persistent tree
+already makes the update cheap. Comparing two retained versions should also
+be able to exploit that compact history.
+
+For $n\geq1$, this paper addresses distributions on fixed rational coordinates
+$x_0<x_1<\cdots<x_{n-1}$. Their locations have meaning: shifting probability
+from one bin to the next should cost less than shifting it across the support.
+For raw weights $w,v\in\Q_{\geq0}^n$ with positive totals $W,V$, put
+\[
+ p_i=w_i/W,\qquad q_i=v_i/V,\qquad
+ D_i=\sum_{j=0}^{i}(p_j-q_j).
+\]
+The step function $D=F_P-F_Q$ is constant at $D_i$ on
+$[x_i,x_{i+1})$. Its absolute integral is the classical one-dimensional
+Wasserstein distance~\cite{vallender,peyre}. Its extrema give the Kolmogorov
+distance and first stochastic order. The extrema of its integral give
+convex-order and increasing-convex-order tests. These quantities are all
+available from the same traversal.
+
+\subsection{An explicit operation contract}
+
+An arena fixes the coordinate array and its balanced binary interval skeleton.
+Any version in an arena can be edited, and any two versions in that arena
+can be compared. All earlier versions remain valid. Zero-total versions are
+permitted as weight containers, but are rejected as probability distributions.
+
+Define
+\[
+ G(n,0)=1,\qquad G(n,k)=1+k\log_2(1+n/k)\quad(k>0).
+\]
+This expression is $\Theta(n)$ when $k\geq n$ and
+$\Theta(k\log(1+n/k))$ when $1\leq k<n$. It automatically caps the bound at
+linear work. We also use $L_n=\log_2(n+1)$.
+
+\begin{theorem}[CDFBridge]\label{thm:main}
+After $\OO(n)$ initialization time and space, CDFBridge supports the operations
+in Table~\ref{tab:api}. All structural bounds are deterministic and worst case,
+including over arbitrary branching histories.
+
+For a pair descending from any common ancestor through $k$ point assignments
+or interval multiplications in total, pair construction costs $\OO(G(n,k))$.
+The returned statistics and an optimal dual potential require
+$\OO(\min(n,k+1))$ additional retained records. The original roots may also be
+retained for later queries. No common-ancestor pointer or operation history is
+an input to the algorithm.
+
+For arbitrary roots, construction remains correct and costs $\OO(n)$.
+If the returned potential has $s$ affine pieces, its expectation under any
+positive-total version in the arena can be computed in $\OO(G(n,s))$ work.
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\caption{Exact arithmetic and tree-operation costs. A cached read has no
+dependency on $n$. Potential expectation includes a batched boundary traversal.}
+\label{tab:api}
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Operation & Time & New retained space\\
+\midrule
+Build weights on the arena & $\OO(n)$ & $\OO(n)$\\
+Fork; multiply all weights & $\OO(1)$ & $\OO(1)$\\
+Assign one weight; multiply an interval & $\OO(L_n)$ & $\OO(L_n)$\\
+Read a weight, prefix mass, or prefix first moment & $\OO(L_n)$ & $\OO(1)$\\
+Construct a comparison of related versions & $\OO(G(n,k))$ & $\OO(\min(n,k+1))$\\
+Read $\Wone$, $\KS$, squared CDF integral, or order decision & $\OO(1)$ & $\OO(1)$\\
+Evaluate the stored dual potential at a coordinate & $\OO(\log(s+2))$ & $\OO(1)$\\
+Integrate that potential against any arena version & $\OO(G(n,s))$ & $\OO(1)$\\
+Compute a new-pair lower bound from that potential & $\OO(G(n,s))$ & $\OO(1)$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Recursive routines use $\OO(L_n)$ temporary stack space. In the last two rows,
+the space column excludes this stack and the already stored potential. The
+base tree can additionally support prefix queries and weighted selection by
+standard descent; these operations are not needed for the main theorem.
+
+\subsection{Where the asymptotic improvement occurs}
+
+Take positive weights and multiply a proper interval of positive mass by a
+factor other than one. The normalizing constant changes, so every probability
+outside that interval changes as well. A dense CDF sweep examines $n$ weights.
+CDFBridge constructs all its pair statistics in $\OO(\log(n+1))$ work and
+retains only a constant number of certificate pieces. For $k=n^\alpha$ with
+$0<\alpha<1$, the comparison bound is $\OO(n^\alpha\log n)$.
+
+This is a parameterized improvement for an explicit persistent operation set.
+It is not a lower bound against every possible specialized dynamic transport
+structure. In particular, maintaining one selected pair under point edits is
+a different task from comparing arbitrary historical roots after interval
+scalings that change the normalizer.
+
+\subsection{Relation to the repositories}
+
+Durable7 provides immutable collections, path copying, range actions, and
+change-oriented interfaces~\cite{durable}. The ProveIt design catalog includes
+ScaleSampleTree for range-scaled sampling and RatioBridge for proportional
+comparison of two versions~\cite{catalog,ratio}. RatioBridge supplies the
+crucial separation of a scalar handle from an immutable core and a bound on
+the traversal through edit boundaries.
+
+CDFBridge explicitly builds on that design. Its additional operations concern
+\emph{cumulative spatial geometry}. A likelihood-ratio quotient alone does
+not determine the transport cost: the coordinates and the imbalance inherited
+from earlier coordinates matter. We add spatial prefix moments, a sign-aware
+refinement, a proof that refinement preserves the same asymptotic traversal
+bound, integrated-gap extrema, and a short reusable dual certificate. All
+claims used here are proved independently in this paper; no unverified
+matrix-multiplication or other recent theorem is imported.
+
+\section{Classical results and the novelty boundary}\label{sec:prior}
+
+The formula $\Wone(P,Q)=\int|F_P-F_Q|$ is classical, going back at least to
+Vallender~\cite{vallender}; the quantile and dual formulations are also
+standard~\cite{peyre}. The stochastic-order characterizations used below are
+classical consequences of hinge functions and integrated CDFs~\cite{gushchin}.
+Their efficient evaluation from related persistent roots is the design issue.
+
+Persistence by structural sharing is classical~\cite{driscoll}. The source
+of the bound in this paper is not a new persistence transformation. Every
+base operation creates a bounded number of immutable nodes, and comparisons
+do not mutate either input. There is no amortized potential that can be spent
+repeatedly by revisiting an old version.
+
+Exact dynamic Kolmogorov comparisons also predate this work. Kifer,
+Ben-David, and Gehrke~\cite{kifer} maintain signed cumulative extrema for one
+pair of fixed-size stream windows using logarithmic tree updates. Their
+interface does not provide arbitrary persistent-pair queries with
+multiplicative interval reweighting. Persistent optimal-transport structures
+also exist: Agarwal, Raghvendra, and Yao~\cite{ary} use path copying to retain
+versions of an approximate one-dimensional transport routine within a
+continuous planar transport algorithm. CDFBridge makes neither a first
+dynamic-KS claim nor a first persistent-transport claim.
+
+\begin{table}[ht]
+\centering\small
+\caption{Named comparators and the relevant distinction. The rows describe
+their stated interfaces, not universal lower bounds.}
+\label{tab:prior}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}*{2}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+Method & Existing strength & Relation to this task\\
+\midrule
+Dense ordered CDF sweep & Exact $\Wone$, CDF extrema, and order tests in
+$\Theta(n)$ time & Works for arbitrary weights without structural sharing.\\
+Dynamic KS~\cite{kifer} & Logarithmic updates of one chosen fixed-size
+window pair & Different edit and version-query contract; no claimed
+transport or convex-order interface.\\
+Persistent approximate transport~\cite{ary} & Retains updated approximate
+transport states by path copying & Establishes that persistence in transport
+is prior art; does not give this exact cross-version operation set.\\
+RatioBridge~\cite{ratio} & $\OO(G(n,k))$ preparation for TV, separable
+statistics, and maximal coupling & Reused proportional-core mechanism;
+cumulative spatial quantities require the additional refinement.\\
+CDFBridge & Exact spatial pair statistics and a compact dual witness in
+$\OO(G(n,k))$ & Benefits from a small number of edit boundaries;
+unrelated roots can require $\Theta(n)$ work.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The repository review and targeted primary-source search did not locate
+the complete operation bundle and boundary-plus-crossing theorem presented
+here. This is a scoped proposed data-structure contribution, not a
+certification of worldwide priority. The source ledger records the inspected
+commits, sources, and competing models.
+
+\section{Representation and exact arithmetic}\label{sec:repr}
+
+\subsection{A fixed support with a spatial gap after every leaf}
+
+Set $x_n=x_{n-1}$ for indexing purposes only. Thus
+\[
+ g_i=x_{i+1}-x_i\quad(0\leq i<n),\qquad g_{n-1}=0.
+\]
+Every actual adjacent-coordinate gap is strictly positive. The last leaf has
+zero gap because there is no transport cost beyond the maximum support point.
+This convention also makes $n=1$ a valid instance.
+
+A tree node covers a contiguous index interval $I=[\ell,r)$. Its spatial
+length is $L_I=\sum_{i=\ell}^{r-1}g_i=x_r-x_\ell$. Splitting an interval at
+its middle index produces a tree of height $\lceil\log_2 n\rceil$ without
+padding. Versions share the arena and the skeleton; compatibility is checked
+by arena identity in constant time.
+
+\subsection{Core identity survives multiplication}
+
+A handle is a pair $(a,u)$: a nonnegative rational scalar and an immutable
+core. It represents $a$ times the vector represented by $u$. An internal
+core stores its two child handles and cached summaries. Each coordinate has
+one immutable unit-weight leaf core, reused by every version at that
+coordinate. Assigning weight $z$ there produces $(z,u_i)$.
+
+Scaling $(a,u)$ by $c$ returns $(ca,u)$. There is one scalar, never a chain
+of wrappers. In particular, scaling preserves the core pointer. When
+descending, multiply the parent scalar into each child handle; no descendant
+core needs modification. A partially covered interval update copies its
+ancestors and recomputes their summaries. Fully covered nodes only receive
+new scalars. A point assignment copies a single ancestor path.
+
+\begin{lemma}[Base operations]\label{lem:base}
+Build takes $\OO(n)$ work and nodes. A global scale and fork take $\OO(1)$.
+A point assignment or an interval multiplication takes $\OO(L_n)$ work and
+new records. Prefix mass and first-moment queries take $\OO(L_n)$ work.
+These bounds hold on every retained version. A fork is simply a second
+reference to the same immutable root; it needs no separate tree operation.
+\end{lemma}
+\begin{proof}
+The skeleton has logarithmic height. At each depth an interval has at most
+two partially covered nodes; its fully covered frontier has total size
+$\OO(L_n)$. The operation modifies only those handles and partial ancestors.
+All other cores are reused. Each local combination costs constant arithmetic.
+Read-only traversals carry scalars and create no cores. The proof counts the
+work of the individual call and has no assumption on which version was
+accessed previously.
+\end{proof}
+
+\subsection{The spatial prefix-moment algebra}\label{sec:moments}
+
+For a local nonnegative vector $a_i$, $i\in I$, write
+\[
+ S_i=\sum_{j=\ell}^{i}a_j,\quad
+ M=\sum_{i\in I}a_i,\quad X=\sum_{i\in I}x_i a_i,
+ \quad A=\sum_{i\in I}g_i S_i,\quad B=\sum_{i\in I}g_i S_i^2.
+\]
+The core stores $M,X,B$; $L$ comes from the arena and
+\begin{equation}\label{eq:A}
+ A=x_r M-X.
+\end{equation}
+Indeed, the coefficient of $a_j$ in $A$ is
+$\sum_{i=j}^{r-1}g_i=x_r-x_j$. Storing $A$ explicitly is also possible.
+
+For adjacent left and right intervals, with corresponding local summaries,
+\begin{align}
+ M_{LR}&=M_L+M_R,&X_{LR}&=X_L+X_R,\label{eq:combine1}\\
+ A_{LR}&=A_L+A_R+M_L L_R,\label{eq:combineA}\\
+ B_{LR}&=B_L+B_R+2M_L A_R+M_L^2 L_R.\label{eq:combineB}
+\end{align}
+These identities follow because a right-side local prefix receives the
+additional mass $M_L$. Scaling by $c$ multiplies $M,X,A$ by $c$ and $B$ by
+$c^2$. Thus every summary is available in constant arithmetic from a handle.
+The $B$ summary is only needed for the squared-CDF statistic; omitting it
+does not change the transport or order algorithms.
+
+\subsection{What the complexity model counts}
+
+Time bounds count exact rational arithmetic, comparisons, pointer tests, and
+node visits. Space bounds count rational and pointer records. No assertion
+is made that arbitrary rational payloads fit in a machine word. Repeated
+multiplications can increase bit lengths, so a bit-complexity analysis must
+multiply these counts by the cost of the relevant exact arithmetic at the
+bit lengths reached by that execution. The implementation uses Python
+\code{Fraction}; floating-point values are not used in correctness decisions.
+Coordinate sorting is outside the build bound: the supplied arena coordinates
+must already be strictly increasing, and validation is linear.
+
+\section{A traversal through cumulative imbalance}\label{sec:algorithm}
+
+The comparison walks the two aligned roots from left to right. At entry to
+an interval $I=[\ell,r)$ it carries
+\[
+ \delta=D_{\ell-1},\quad D_{-1}=0,
+ \qquad H(x_\ell)=\int_{-\infty}^{x_\ell}D(t)\,dt.
+\]
+If the effective handles have masses $m_P,m_Q$, the exit imbalance is
+\begin{equation}\label{eq:exit}
+ \delta'=\delta+m_P/W-m_Q/V.
+\end{equation}
+The exit imbalance is known without visiting children.
+
+\subsection{The proportionality certificate}
+
+An aligned interval is \emph{certified} if its two core pointers are equal,
+or if either effective mass is zero. Nonnegativity makes zero mass a
+certificate that all the corresponding weights are zero. On a certified
+interval there are a nonnegative template $a_i$ and a scalar $\gamma$ such that
+\begin{equation}\label{eq:monotone}
+ D_i=\delta+\gamma S_i\qquad(i\in I).
+\end{equation}
+For a common core with handle scalars $a,b$, use its raw vector and
+$\gamma=a/W-b/V$. For a one-sided interval, use the nonzero side's effective
+raw vector and $\gamma=1/W$ or $-1/V$. When both masses vanish, $D_i=\delta$.
+
+\begin{lemma}[Monotone interval]\label{lem:monotone}
+On a certified interval, $D_i$ is monotone in index. Every value lies between
+$\delta$ and $\delta'$. If these endpoints are weakly of one sign, the
+entire spatial contribution of the interval has that sign. If they have
+strictly opposite signs, there is at most one transition between negative
+and positive values, possibly separated by a zero plateau.
+\end{lemma}
+\begin{proof}
+The prefixes $S_i$ are nondecreasing. Multiplication by the fixed scalar
+$\gamma$ either preserves or reverses order, or makes the sequence constant.
+Its initial and final bounding values are $\delta$ and
+$\delta+\gamma M=\delta'$. This proves every assertion.
+\end{proof}
+
+\subsection{A block can be evaluated in constant time}
+
+For a certified block, its signed CDF area and squared CDF area are
+\begin{align}
+ T_I&=\int_{x_\ell}^{x_r}D(t)\,dt=\delta L+\gamma A,\label{eq:area}\\
+ Q_I&=\int_{x_\ell}^{x_r}D(t)^2\,dt
+       =\delta^2L+2\delta\gamma A+\gamma^2B.\label{eq:square}
+\end{align}
+The signed area also has the useful representation
+\[
+ T_I=\delta L+A_P/W-A_Q/V,
+\]
+where $A_P,A_Q$ are the two effective-handle summaries. For both-zero blocks,
+these formulas reduce to $T_I=\delta L$, $Q_I=\delta^2L$.
+
+If $\delta,\delta'$ are both nonnegative, choose $s=+1$; otherwise, if both
+are nonpositive, choose $s=-1$. Then the Wasserstein contribution is $sT_I$.
+The nonnegative test is made first to fix zero ties deterministically.
+An accepted leaf is handled directly: its entire gap has value $\delta'$,
+so it contributes $g_\ell|\delta'|$, even if its incoming and outgoing
+imbalances have opposite signs. The potential slope on that gap is chosen
+as $-\sgn(\delta')$, with either unit-slope choice when $\delta'=0$.
+
+\begin{lstlisting}
+visit(P_handle, Q_handle, [l,r), incoming_delta):
+    outgoing_delta = incoming_delta + mass(P)/W - mass(Q)/V
+    if r == l+1:
+        emit the leaf's actual outgoing-gap sign and summaries
+    elif proportional_certificate(P,Q) and
+         incoming_delta and outgoing_delta have one weak sign:
+        emit that sign and the constant-time block summaries
+    else:
+        m = midpoint(l,r)
+        visit(left(P), left(Q), [l,m), incoming_delta)
+        visit(right(P), right(Q), [m,r), delta after the left child)
+
+emit(sign, block):
+    add its absolute area and squared area
+    update CDF extrema and integrated-CDF extrema
+    append its spatial interval, merging an equal preceding sign
+    advance the incoming integral and potential value
+\end{lstlisting}
+
+Uncertified internal nodes are always split; a failed pointer test never
+implies that the vectors differ, and never licenses an approximate answer.
+All corresponding leaf cores agree, so recursion terminates.
+
+\begin{remark}[Empty mass is not empty transport]\label{rem:empty}
+An interval whose two weight restrictions vanish can still carry imbalance
+from earlier coordinates. Its contribution is $|\delta|L$, and must not be
+skipped. For example, transport between point masses at the two ends of a
+long empty interval has its entire cost inside that interval. This differs
+from pointwise distribution comparisons where a both-zero region contributes
+nothing.
+\end{remark}
+
+\section{Correctness and compact certificates}\label{sec:correctness}
+
+\subsection{All requested statistics from accepted blocks}
+
+\begin{theorem}[Exact comparison]\label{thm:exact}
+The traversal returns exactly
+\[
+ \Wone(P,Q)=\sum_{i=0}^{n-2}g_i|D_i|,\qquad
+ \KS(P,Q)=\max_{-1\leq i<n}|D_i|,\qquad
+ C_2(P,Q)=\sum_{i=0}^{n-2}g_iD_i^2.
+\]
+It also returns the global minimum and maximum of $D$ and of
+$H(t)=\int_{-\infty}^{t}D(z)\,dz$, with witnesses whenever a strict
+order violation occurs.
+\end{theorem}
+\begin{proof}
+Induction over the left-to-right traversal proves that each incoming
+$\delta$ is the actual prefix imbalance and each incoming $H$ is the actual
+signed area before the block. Equation~\eqref{eq:exit} and the signed-area
+formula preserve those invariants. Accepted internal blocks have a certified
+sign by Lemma~\ref{lem:monotone}; accepted leaves use the actual gap value.
+Their disjoint gaps partition $[x_0,x_{n-1})$, so summing their areas gives
+the displayed formulas.
+
+On every certified block, extrema of the prefix imbalance are bounded by
+its incoming and outgoing values. The incoming value is a genuine CDF value
+immediately before the block; it is already a valid global candidate.
+The outgoing value is $D_{r-1}$. Including the outside-tail value zero is
+correct. Hence no CDF extremum is missed. A strictly negative or positive
+extremum has a genuine support-coordinate witness, rather than an artificial
+tail witness.
+
+Within an accepted block the function $H$ is monotone, since its derivative
+$D$ has one weak sign almost everywhere. Its extrema occur at the block's
+spatial endpoints. Carrying the signed areas therefore gives its exact
+global extrema. The last spatial endpoint is $x_{n-1}$; beyond it $D=0$ and
+$H$ is constant. There is no missing tail contribution.
+\end{proof}
+
+$C_2$ is the integrated squared CDF difference. It is not $W_2^2$, and it is
+not the usual empirical
+Cram\'er--von Mises statistic, which uses a different integration measure.
+
+\subsection{An optimal transport potential}
+
+For each accepted spatial interval with sign $s$, define the derivative of
+$\phi$ to be $-s$. Choose $\phi(x_0)=0$, integrate these slopes continuously,
+and extend constantly outside the support span. Adjacent equal slopes are
+coalesced as the traversal runs. Zero-length final intervals are not stored.
+
+\begin{theorem}[Exact dual witness]\label{thm:dual}
+The returned piecewise-affine function $\phi$ is 1-Lipschitz and satisfies
+\begin{equation}\label{eq:dual}
+ \E_P\phi-\E_Q\phi=\Wone(P,Q).
+\end{equation}
+Consequently it certifies optimality of the returned transport cost. The
+signed flow across the edge $(x_i,x_{i+1})$ is $D_i$ and is an implicit
+primal certificate, accessible from prefix masses.
+\end{theorem}
+\begin{proof}
+The absolute slope of $\phi$ is at most one, so it is 1-Lipschitz. Put
+$d_i=p_i-q_i$ and recall $D_{n-1}=0$. Discrete summation by parts gives
+\[
+ \sum_i d_i\phi(x_i)
+   =\sum_{i=0}^{n-2}D_i\bigl(\phi(x_i)-\phi(x_{i+1})\bigr)
+   =\sum_{i=0}^{n-2}g_i|D_i|.
+\]
+The equality remains valid on zero-imbalance gaps for either chosen sign.
+Every transport plan has cost at least this dual value: for each transported
+unit, $\phi(x)-\phi(y)\leq|x-y|$, and summing respects the marginals.
+
+For completeness, scan the coordinates from left to right, matching available
+source mass with available target demand in their sorted order. Equivalently,
+transport by common quantile intervals. This plan never sends mass in both
+directions across one cut. Conservation forces its net flow across cut $i$
+to be $D_i$, so its cost is exactly $\sum_i g_i|D_i|$. This proves primal
+attainment and the claimed optimality without invoking an unimplemented
+general linear-programming solver.
+\end{proof}
+
+The output is a compressed dual witness and an implicit path flow. It does
+not enumerate a full source-target coupling table, whose output can have
+linear size even when the potential is short.
+
+\subsection{Certificate reuse on unrelated versions}\label{sec:reuse}
+
+The useful part of a dual certificate is not limited to the pair that
+generated it. Suppose its $s$ pieces have affine formulas $a_j+b_jx$.
+For a version $R$ with raw weights $z_i$ and total $Z$, a subtree entirely
+inside piece $j$ contributes
+\begin{equation}\label{eq:expect}
+ \frac{a_j M_R+b_j X_R}{Z}
+\end{equation}
+to $\E_R\phi$. Walk $R$ from left to right with a cursor in the sorted
+piece boundaries. Accept a subtree as soon as all its support coordinates
+lie in the current affine piece. Only subtrees straddling a piece boundary
+need splitting. Continuity makes either assignment of an atom exactly on
+a piece boundary valid. The final atom is included even though its outgoing
+gap has length zero.
+
+\begin{theorem}[Reusable exact lower bounds]\label{thm:reuse}
+Potential expectation costs $\OO(G(n,s))$ exact arithmetic operations and
+$\OO(L_n)$ temporary stack space; one affine piece needs only the root
+summary and constant time. For any two probability versions $R,T$ in
+the arena,
+\begin{equation}\label{eq:bound}
+ \Wone(R,T)\ \geq\ \left|\E_R\phi-\E_T\phi\right|.
+\end{equation}
+The bound can be evaluated in the same complexity, regardless of whether
+$R,T$ share structure with the pair that produced $\phi$.
+\end{theorem}
+\begin{proof}
+For singleton support the potential is identically zero and expectation is
+returned in constant time, including when its piece list is empty. Otherwise
+$s\geq1$. At depth $d$, at most $\min(2^d,s-1)$ nodes strictly straddle an affine-piece
+boundary. Every expanded node is of this type. Summing these counts over the
+height yields $\OO(G(n,s))$ nodes. The boundary cursor advances at most $s$
+times in total; there is no binary search at each visited node. Formula
+\eqref{eq:expect} evaluates every accepted subtree in constant time.
+The lower bound follows by applying the 1-Lipschitz inequality to any
+coupling, for both $\phi$ and $-\phi$.
+\end{proof}
+
+For example, a search over many scenario versions can reject a candidate
+whose certified lower bound already exceeds the best known cost. This is
+an exact pruning rule. It need not be a tight lower bound for a new pair,
+and no bound on the number of candidates rejected is claimed.
+
+\section{Why the comparison stays small}\label{sec:complexity}
+
+\subsection{Edit cells and their proportionality}
+
+Fix any common ancestor for the two roots. Let $b$ be the number of distinct
+edit endpoints strictly inside $(0,n)$. A point assignment at $i$ contributes
+the endpoints of $[i,i+1)$; interval multiplication contributes its two
+endpoints. Global multiplications have no interior endpoints. Thus $b\leq2k$.
+These boundaries partition the coordinate indices into at most $r=b+1$ cells.
+
+\begin{lemma}[Cell invariant]\label{lem:cells}
+On each cell, the two final weight vectors are nonnegative scalar multiples
+of one common nonnegative vector. The CDF difference is therefore monotone
+within that cell. Every subtree strictly containing no edit endpoint has
+identical core pointers on the two branches, unless a zero-mass test stops
+the comparison even earlier.
+\end{lemma}
+\begin{proof}
+An update that meets a cell either covers it completely or is absent from
+its interior. Nonsingleton cells experience only complete multiplications,
+so each final restriction is a multiple of the same ancestral restriction.
+If an ancestral restriction is zero, it remains zero under these updates.
+Point assignments isolate singleton cells, where two nonnegative weights
+are automatically multiples of the unit vector.
+
+For a subtree with no interior edit boundary, every relevant multiplication
+covers it completely and preserves its core. The only completely covered
+assignment is at a leaf, whose unit core is fixed by the arena. Hence the
+two final handles share the same core. Monotonicity follows from
+Lemma~\ref{lem:monotone}.
+\end{proof}
+
+\subsection{A second set of paths accounts for zero crossings}
+
+Mark each tree node whose interval strictly contains an edit endpoint.
+There are at most $\min(2^d,b)$ such nodes at depth $d$. An expanded
+uncertified node must be marked by Lemma~\ref{lem:cells}.
+
+A certified node can also be expanded because its incoming and outgoing
+CDF imbalances have strictly opposite signs. If that node is unmarked,
+it lies in one edit cell. In a monotone increasing cell, select the first
+leaf whose outgoing imbalance is nonnegative when a crossing is needed;
+in a monotone decreasing cell use the first nonpositive leaf. All strict
+crossing intervals in that cell contain this same leaf. A zero plateau
+causes no difficulty: every strict straddle includes the selected entrance
+to the plateau. Charge these expansions to the ancestor path of that leaf.
+There is at most one such marked crossing leaf per cell.
+
+\begin{theorem}[Boundary-plus-crossing bound]\label{thm:work}
+The total number of visited tree nodes is $\OO(G(n,k))$ for related versions.
+More precisely, for $b>0$ it is
+$\OO(1+b\log(1+n/b))$. If $b=0$, the normalized distributions agree and
+the traversal accepts the root in constant time.
+\end{theorem}
+\begin{proof}
+For $b>0$, every expanded node lies on an endpoint path or on one of at most
+$b+1$ crossing-leaf paths. At depth $d$ there are at most
+$\min(2^d,2b+1)$ such nodes. With $h=\lceil\log_2n\rceil$,
+\[
+ \sum_{d=0}^{h-1}\min(2^d,2b+1)
+  =\OO\bigl(1+b\log(1+n/b)\bigr).
+\]
+Every visited nonroot node is a child of an expanded node. The same bound
+therefore holds for all visits and for constant-time block emission.
+Using $b\leq2k$ and the complete-tree bound $\OO(n)$ gives $\OO(G(n,k))$.
+
+If $b=0$, both roots are scalar multiples of the same ancestral core.
+Positive total mass makes their normalized laws identical. Their incoming
+and outgoing imbalance is zero, so the root is accepted. The singleton
+case also has constant cost.
+\end{proof}
+
+This proof does not assume a balanced version tree, a recent query, or any
+amortization. It is valid when an adversary repeatedly forks an old version.
+It also explains why separately searching for a zero crossing in every
+frontier block would be an unnecessarily loose analysis: the extra searches
+share a small union of skeleton paths.
+
+\subsection{Retained space and zero ties}
+
+\begin{lemma}[A short potential]\label{lem:pieces}
+After adjacent equal slopes are merged, the potential has
+$s=\OO(\min(n,k+1))$ spatial pieces. It can be emitted online with
+$\OO(s+L_n)$ working records and $\OO(s)$ retained records.
+\end{lemma}
+\begin{proof}
+Within an edit cell, the actual CDF gap is monotone, so its true sign has
+at most three runs: negative, zero, positive, or the reverse. Across all
+$r\leq b+1$ cells, the true sign therefore has $\OO(r)$ runs.
+On a nonzero sign run every accepted block has the forced sign. On any
+maximal zero run, only the first and last accepted blocks can inherit their
+sign from nonzero values outside the run. Every other accepted block wholly
+inside the zero run uses the fixed nonnegative tie choice. Thus zero ties
+increase the number of assigned-sign pieces by only a constant factor.
+This gives $s=\OO(r)=\OO(k+1)$. A conservative explicit bound from this
+argument is $9r$; the main result requires only its order of growth.
+
+There are at most $n-1$ positive-length elementary gaps, giving the linear
+cap when $n>1$. When $n=1$, store a constant zero potential. Traversal uses
+a depth-first stack and appends or extends the last output piece, so its
+retained space is proportional to the coalesced output rather than to the
+number of visited skeleton nodes.
+\end{proof}
+
+Combining Lemma~\ref{lem:base}, Theorems~\ref{thm:exact},
+\ref{thm:dual}, \ref{thm:reuse}, \ref{thm:work}, and
+Lemma~\ref{lem:pieces} proves Theorem~\ref{thm:main}, together with the
+order criteria established next.
+
+\begin{remark}[Structural and semantic similarity]
+Independently built equal arrays may have different internal cores. Comparing
+them can take $\Theta(n)$ visits even though the answer is zero. Similarly,
+edits that later cancel need not restore the old pointers. The bound is in
+edit boundaries and certified structural sharing, not solely the number of
+unequal final entries. No probabilistic fingerprints or collision assumptions
+are involved.
+\end{remark}
+
+\section{Stochastic orders and explicit counterexamples}\label{sec:orders}
+
+These operations make the structure useful beyond a scalar distance. We
+state their conventions because the direction of a stochastic-order
+inequality is easy to reverse.
+
+\subsection{First stochastic order}
+
+Write $P\st Q$ when $\E_Pf\leq\E_Qf$ for every increasing function $f$
+on the finite support. Equivalently, $F_P(t)\geq F_Q(t)$ for all $t$.
+Therefore
+\begin{equation}\label{eq:st}
+ P\st Q\quad\Longleftrightarrow\quad\min D\geq0.
+\end{equation}
+To see the expectation equivalence directly, decompose the support values
+of an increasing function into a constant and nonnegative increments of
+indicators of upper tails. A negative CDF-gap witness immediately supplies
+an upper-tail indicator whose expectation inequality fails. The opposite
+order uses $\max D\leq0$.
+
+\subsection{Convex order}
+
+Write $P\cx Q$ when $\E_Pf\leq\E_Qf$ for every convex real function $f$.
+The support is finite, so all expectations exist. Necessarily the means
+agree, because both $f(x)=x$ and $f(x)=-x$ are convex. Moreover
+\begin{align}
+ H(t)&=\E_P(t-X)_+-\E_Q(t-X)_+,\label{eq:put}\\
+ H(x_{n-1})&=\E_QX-\E_PX.\label{eq:mean}
+\end{align}
+These identities follow by summing the contribution of each atom to the
+integrated CDF.
+
+\begin{theorem}[Convex and increasing-convex tests]\label{thm:order}
+The comparison index decides both directions of convex order using
+\begin{equation}\label{eq:cx}
+ P\cx Q\quad\Longleftrightarrow\quad
+ \E_PX=\E_QX\ \hbox{ and }\ \max_t H(t)\leq0.
+\end{equation}
+It also decides increasing-convex order using
+\begin{equation}\label{eq:icx}
+ P\icx Q\quad\Longleftrightarrow\quad
+ \max_t H(t)\leq H(x_{n-1}).
+\end{equation}
+Here $P\icx Q$ means the expectation inequality for every increasing convex
+function. All these decisions are constant-time reads of cached exact values.
+When an order fails, a linear function or one hinge function gives an explicit
+counterexample.
+\end{theorem}
+\begin{proof}
+For convex order, necessity follows from equal means and
+\eqref{eq:put}. Conversely, linearly interpolate any convex function through
+the support coordinates. The resulting values are an affine function plus
+a nonnegative combination of hinge functions. Equal means cancel the affine
+part, and the inequalities for every hinge establish the conclusion.
+
+For increasing-convex order, use call hinges:
+\[
+ \E_P(X-t)_+-\E_Q(X-t)_+
+    =H(t)-H(x_{n-1}).
+\]
+Their nonpositivity is necessary. It also implies the correct mean inequality
+by taking $t=x_0$. On the finite support, an increasing convex function is
+a constant plus a nonnegative linear slope and nonnegative call hinges.
+This proves sufficiency. A maximizing coordinate of $H$ supplies a violated
+hinge whenever the corresponding inequality fails. If the convex-order
+means differ, choose $x$ or $-x$ according to the direction of the difference.
+\end{proof}
+
+These are comparisons of fully specified discrete laws. Computing an exact
+Kolmogorov distance does not on its own produce a statistical $p$-value,
+confidence statement, or change-detection guarantee for sampled data.
+
+\subsection{A worked transport example}
+
+Let $x_i=i$ and take raw weights $(1,2,3,4,5,6,7,8)$. Double the weights
+at indices $2,3,4,5$. Compare the original law $P$ with the modified law $Q$.
+The totals are $36$ and $54$, and the CDF gaps are
+\[
+ (D_0,\ldots,D_7)=\frac1{108}(1,3,0,-4,-9,-15,-8,0).
+\]
+Thus
+\[
+ \Wone(P,Q)=\frac{10}{27},\qquad
+ \KS(P,Q)=\frac5{36},\qquad C_2(P,Q)=\frac{11}{324}.
+\]
+Every normalized probability changes. One valid optimal potential is
+$\phi(x)=|x-3|-3$ on the support span. The calculation requires only one
+interval edit; its logarithmic complexity persists for an arbitrarily
+large positive input table.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../figures/worked_example.pdf}
+\caption{One interval scaling changes all normalized masses. The CDF gap
+is monotone in each of the three proportional regions. Its sign determines
+the slope of a compact optimal transport potential. The geometry shown is
+exact; the plot uses decimal rendering of rational values.}
+\label{fig:example}
+\end{figure}
+
+\subsection{A worked convex-order example}
+
+Put unit raw weights at $x=-4,-3,\ldots,4$. Let $Q$ be the uniform law and
+let $P$ be obtained by doubling the three weights at $-1,0,1$ and normalizing.
+Both means are zero. At the support coordinates the integrated gap is
+\[
+ H=\frac1{36}(0,-1,-3,-6,-7,-6,-3,-1,0).
+\]
+Consequently $P\cx Q$: this particular reweighting decreases the expectation
+of every convex function. The exact distance is $7/18$. The CDF gap changes
+sign, so neither first stochastic order holds. The example illustrates why
+convex order requires the integrated gap rather than the CDF extrema alone.
+
+\section{Extensions justified by the same mechanism}\label{sec:extensions}
+
+\subsection{Fixed-degree integrated CDF powers}
+
+For fixed integer $d\geq1$, store local prefix moments
+$K_j=\sum_i g_iS_i^j$, $0\leq j\leq d$, with $K_0=L$. Their combination is
+\[
+ K_j(LR)=K_j(L)+\sum_{a=0}^{j}\binom ja M_L^{j-a}K_a(R).
+\]
+Scaling multiplies $K_j$ by $c^j$. On a certified block,
+\[
+ \int D^d=\sum_{j=0}^d\binom dj\delta^{d-j}\gamma^j K_j.
+\]
+For even $d$ this is already $\int|D|^d$; for odd $d$, multiply by the
+accepted sign. Thus the same traversal maintains any fixed finite list of
+these statistics, with $\OO(d^2)$ local arithmetic and $\OO(d)$ summary
+records. The prototype implements $d=1,2$. For $d>1$ this is an $L^d$
+distance between CDFs, not the $d$-Wasserstein distance.
+
+\subsection{Mixture families without another comparison}
+
+For $P_t=(1-t)P+tQ$, $t\in[0,1]$, the CDF difference satisfies
+$F_{P_s}-F_{P_t}=(t-s)(F_P-F_Q)$. Hence
+\begin{align*}
+ \Wone(P_s,P_t)&=|t-s|\Wone(P,Q),\\
+ \KS(P_s,P_t)&=|t-s|\KS(P,Q),\\
+ C_2(P_s,P_t)&=(t-s)^2C_2(P,Q).
+\end{align*}
+The same potential, with its sign reversed when necessary, remains optimal.
+These are exact algebraic consequences available from the cached results;
+the base tree need not materialize the mixtures.
+
+\subsection{Sensitivity in probability coordinates}
+
+An optimal $\phi$ is also a supporting linear functional for the convex
+function $P\mapsto\Wone(P,Q)$ on the probability simplex:
+\[
+ \Wone(R,Q)\geq\Wone(P,Q)+\sum_i\phi(x_i)(r_i-p_i).
+\]
+This follows by reusing its dual lower bound and equality at $P$. It is
+useful for exact screening and for checking proposed probability-space
+steps. It does not assert that $\phi$ is a subgradient in raw, unnormalized
+weights: normalization is nonlinear. For arbitrary new raw weights $z$
+with total $Z$, the valid bound is obtained by explicitly dividing their
+potential expectation by $Z$, as in~\eqref{eq:expect}.
+
+\section{Use cases, tradeoffs, and unsupported operations}\label{sec:limits}
+
+\paragraph{Versioned histogram auditing.}
+An application storing score, latency, duration, or intensity histograms can
+reweight a contiguous band, retain alternatives, and compare any two related
+versions. Wasserstein distance uses physical separation between bins;
+Kolmogorov distance measures the largest cumulative discrepancy; an optimal
+potential identifies a 1-Lipschitz observable realizing the transport
+difference. The data structure makes these exact finite-law calculations
+cheap when the changes are structured.
+
+\paragraph{Scenario and calibration searches.}
+Bulk changes to ranges of weights model compact what-if edits. The retained
+certificate supports cheap transport lower bounds against additional
+scenarios even when those scenarios are unrelated. Convex-order comparison
+can certify a uniform inequality for all convex observables on the stated
+finite support, or return an explicit violating hinge.
+
+\paragraph{Integration with a persistent collection library.}
+A plausible Durable7 integration is a dedicated fixed-coordinate weight
+arena with immutable version roots and an optional comparison object.
+Using an ordinary rotating ordered tree without an alignment mechanism
+would invalidate the lockstep proof. Exact rational arithmetic can be a
+reference semantics, with bounded integer or checked numeric policies in
+production. The supplied Python implementation is standalone; no
+nine-language port or repository merge is claimed.
+
+\paragraph{Limits.}
+Coordinates are fixed, sorted, and shared by the arena. Inserting,
+deleting, moving, or permuting support points requires another alignment
+argument. Setting a weight to zero is supported. Multipliers and weights
+must be nonnegative; otherwise a local prefix is not monotone. Range
+addition is not covered by the small-crossing theorem: adding a constant
+to an irregular vector need not preserve proportionality. A separately
+built equal array can require a full traversal. Long sequences of changes
+that cancel are not promised a bound in the final number of disagreements.
+
+Updating an already constructed pair index after changing one endpoint is
+not claimed to take logarithmic time in general; the operation is to compare
+the new pair again. All-pairs precomputation, high-dimensional exact
+transport, general $W_p$ for $p>1$, and explicit full transport plans are
+outside the interface. Small structural operation counts do not guarantee
+smaller wall time on small arrays; exact fractions and Python objects have
+substantial constant and bit-complexity costs.
+
+\section{Implementation and reproducible validation}\label{sec:validation}
+
+The archive contains immutable Python cores, exact-rational comparison and
+certificate routines, a dense independent oracle, randomized branching
+histories, adversarial corner cases, structural counters, and generated
+figures. The implementation does not need access to GitHub or any external
+service. The tests exercise the mathematical contract; they are not a
+machine-checked proof of the complexity theorem.
+
+\input{validation.tex}
+
+The dense oracle explicitly forms normalized weights, CDF differences,
+signed integrated gaps, and potential expectations. This deliberately uses
+a different algorithm from the block summaries. Tests also check that
+earlier roots still materialize to their saved weights after edits from
+other branches. Structural counts record actual calls, not an extrapolated
+asymptotic model. Wall-clock comparisons are not used as evidence for the
+theorem.
+
+\section{Further research questions}
+
+\begin{enumerate}
+\item Can a content-aligned ordered tree support coordinate insertion and
+deletion while retaining an edit-boundary-plus-crossing bound? A rotating
+tree needs a genuine alignment layer, not just the same node summaries.
+\item Can the certificate be updated incrementally after one endpoint
+changes, with a bound in the changed sign geometry rather than a fresh
+pair traversal? Global normalization is the central obstacle.
+\item Which other actions admit a bounded number of sign changes per edit
+cell? Affine weight actions could work with additional shape restrictions;
+unrestricted range addition does not satisfy the current proof.
+\item Can exact $W_2$ between these versions be evaluated in similarly
+small work? Quantile matching introduces interactions between different
+coordinate regions, so the CDF square stored here does not solve that task.
+\item Can one prove a matching lower bound for exact comparison in a
+precisely specified persistent-cell or pointer model? The present paper
+proves an upper bound and a separation from named dense interfaces.
+\item A Lean or Rocq development could formalize the prefix-moment monoid,
+the soundness of accepted blocks, and the path-counting proof separately.
+The current artifact provides executable tests and conventional proofs,
+with no formal-verification claim.
+\end{enumerate}
+
+\appendix
+\section{A second form of the squared-prefix summary}
+
+The $B$ summary can equivalently be represented by
+\[
+ T=\sum_{\ell\leq i<j<r}a_i a_j(x_j-x_i).
+\]
+For adjacent intervals,
+\[
+ T_{LR}=T_L+T_R+M_LX_R-X_LM_R,
+\qquad T(ca)=c^2T(a).
+\]
+Moreover $B=MA-T$. To verify this identity, expand $MA-B$ as
+$\sum_i g_i S_i(M-S_i)$ and interchange the sums: each pair
+$(j,h)$ with $j<h$ contributes
+$a_ja_h\sum_{i=j}^{h-1}g_i=a_ja_h(x_h-x_j)$.
+This gives an independent way to audit the second-moment algebra.
+
+\section{Repository provenance and reproduction}
+
+The review was pinned to these commits:
+\begin{quote}\small
+Durable7: \code{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}\\
+ProveIt: \code{0e684a2eb31dc5b1a17d55cbdcc00ba60ce1cbcf}.
+\end{quote}
+Reviewed material includes the Durable7 README and structure/proposal
+catalogs; the full ProveIt design index; and the RatioBridge paper in
+\path{docs/design/persistent-collections/RatioBridge_2026-12-03/}.
+The source ledger records relevant transport and persistent-collection
+comparators. These references identify the source material used for this
+design, rather than endorsing all other claims in either repository.
+
+Run \code{python3 reproduce.py} from the archive root to execute the
+validation suite, regenerate measurements and figures, and compile the
+paper with Tectonic or a working \code{pdflatex} installation. The data structure and tests use
+the Python standard library. Figure regeneration uses Matplotlib; the
+archive includes the generated PDF figures so that LaTeX compilation alone
+does not require it. Exact environment and measured results are retained
+in the artifact reports.
+
+\begin{thebibliography}{99}
+\bibitem{durable}
+V.~Reshetnikov. \emph{Durable7: Persistent collections in nine languages}.
+Repository, inspected at commit \code{6ca5902dba08}.
+\url{https://github.com/VladimirReshetnikov/Durable7}.
+
+\bibitem{catalog}
+V.~Reshetnikov. \emph{ProveIt, data-structure design collection}.
+Inspected at commit \code{0e684a2eb31d}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}.
+
+\bibitem{ratio}
+\emph{RatioBridge: Edit-Sensitive Comparison and Maximal Coupling of
+Persistent Discrete Distributions}. Research proposal in ProveIt,
+December 3, 2026. Pinned path:
+\path{docs/design/persistent-collections/RatioBridge_2026-12-03/}\\
+\path{paper/ratio_bridge.tex}, commit \code{0e684a2eb31d}.
+
+\bibitem{vallender}
+S.~S. Vallender. Calculation of the Wasserstein distance between probability
+distributions on the line. \emph{Theory of Probability and Its Applications},
+18(4):784--786, 1974.
+\url{https://doi.org/10.1137/1118101}.
+
+\bibitem{peyre}
+G.~Peyr\'e and M.~Cuturi. Computational optimal transport.
+\emph{Foundations and Trends in Machine Learning}, 11(5--6):355--607, 2019.
+Sections 2.6 and 6.1. \url{https://arxiv.org/abs/1803.00567}.
+
+\bibitem{driscoll}
+J.~R. Driscoll, N.~Sarnak, D.~D. Sleator, and R.~E. Tarjan.
+Making data structures persistent. \emph{Journal of Computer and System
+Sciences}, 38(1):86--124, 1989.
+\url{https://doi.org/10.1016/0022-0000(89)90034-2}.
+
+\bibitem{kifer}
+D.~Kifer, S.~Ben-David, and J.~Gehrke. Detecting change in data streams.
+\emph{Proceedings of the 30th VLDB Conference}, 180--191, 2004.
+Section 5. \url{https://www.cs.cornell.edu/johannes/papers/2004/vldb2004-change.pdf}.
+
+\bibitem{ary}
+P.~K. Agarwal, S.~Raghvendra, and K.~Yao. Fast algorithms for continuous
+optimal transport between histograms. \emph{34th European Symposium on
+Algorithms (ESA 2026)}, LIPIcs 388, Article 123, 2026. Section 4.
+\url{https://doi.org/10.4230/LIPIcs.ESA.2026.123}.
+
+\bibitem{gushchin}
+A.~A. Gushchin and D.~A. Borzykh. Integrated quantile functions: properties
+and applications. \emph{Modern Stochastics: Theory and Applications},
+4(4):285--314, 2017.
+\url{https://doi.org/10.15559/17-VMSTA88}.
+\end{thebibliography}
+\end{document}

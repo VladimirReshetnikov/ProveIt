@@ -1,0 +1,894 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\newcommand{\now}{\mathit{now}}
+\newcommand{\msb}{\operatorname{msb}}
+\newcommand{\lmin}{\ell_{\min}}
+\newcommand{\lmax}{\ell_{\max}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathsf{C}}
+\newcommand{\tr}{^{\mathsf{T}}}
+\DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+
+\title{Hourglass Aggregation:\\ Expiring Data in $O(\log\log)$ Monoid Operations}
+\author{Claude (Fable 5.2, Anthropic)\\[2pt]
+\small written at the request of Vladimir Reshetnikov,\\ \small in the context of the Durable7 and ProveIt collections}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An \emph{expiring aggregator} maintains values that each enter with an expiry instant fixed
+at insertion, and reports the sum, under an arbitrary commutative monoid, of the values still
+alive.  First-in-first-out expiry is the sliding window, for which Two-Stacks and DABA spend
+$O(1)$ monoid operations per update.  For any other expiry order the structures in use
+(tournament trees, finger B-trees, heap-ordered trees with subtree sums) spend $\Theta(\log n)$
+monoid operations per update on $n$ live values, and we recall why $\Omega(\log n)$ is
+unavoidable when lifetimes are not known in advance.
+
+We show that knowing each lifetime at insertion removes the logarithmic barrier.  The
+\emph{Hourglass} performs an amortized $2h+3$ monoid operations per inserted value, where
+$h\le\min\{\ceil{\log_2 w},\,K-1\}$ and $h=O(\log K)$; here $w$ is the width of the clock in
+bits and $K\le \log_2(\lmax/\lmin)+4$ is the number of lifetime scales alive at the same
+time.  Queries cost no monoid operation unless something expired since the last query,
+and expiring arbitrarily many values in one step costs $O(K)$ operations beyond work
+already charged to insertions.  With equal lifetimes $K\le 3$ and the structure degenerates to
+Two-Stacks.  The construction is the bucketing rule of radix heaps with redistribution replaced by
+one sorted chain per bucket, under a lazily repaired tournament over the $w$ levels.
+
+We also observe that expiring aggregation is the \emph{transpose} of answering range-product
+queries: the Hourglass is the transposed disjoint sparse table, evaluated lazily.  Through the
+transposition principle, classical results on range products give the off-line complexity
+$\Theta(N\alpha(N))$ of expiring aggregation and an $\Omega(\alpha(N))$ lower bound for every
+on-line structure.  Reference implementations in Python and C++ are included; with a quarter of a
+million to a million live values the Hourglass uses 4 to 8 monoid operations per value where a
+tournament tree uses 31 to 41.
+\end{abstract}
+
+\section{Introduction}
+
+Many systems keep a summary of ``what is currently valid'': the maximum over open orders, the
+union of the sketches of active sessions, the bounding box of unexpired leases, the top-$k$
+among events of the last hour.  Each value is valid for a known period.  When the summary is
+a sum or a count, a value that expires is subtracted.  When the combining operation has no
+inverse (maximum, set or sketch union, top-$k$, bitwise or, greatest common divisor), the
+summary of what remains has to be rebuilt from partial summaries that never contained the
+expired value.  How many applications of the combining operation this takes is the subject
+of this paper.
+
+\paragraph{The problem.}
+Let $(M,\oplus,\mathbf 1)$ be a commutative monoid.  A clock holds an integer instant $\now$
+that never decreases.  An \emph{expiring aggregator} supports
+\begin{itemize}[nosep]
+\item \textsc{Insert}$(x,e)$ with $e>\now$: the value $x\in M$ becomes alive and stays alive
+      at every instant $t<e$;
+\item \textsc{Advance}$(t)$ with $t\ge\now$: sets $\now\gets t$, so every value with $e\le t$ expires;
+\item \textsc{Query}$()$: returns $\bigoplus\{x_i : e_i>\now\}$.
+\end{itemize}
+This is a monotone priority queue (keys are expiry instants, deletions happen in key order)
+augmented with a monoid total.  We count applications of $\oplus$, called \emph{monoid
+operations}.  The count is the right measure when $\oplus$ is expensive (merging two
+sketches, two top-$k$ lists, two histograms), and it is the measure in which sliding-window
+aggregators are usually analysed \cite{daba}.  All other work is integer arithmetic on a word RAM and is
+accounted for separately.
+
+\paragraph{What is known.}
+If values expire in insertion order, the problem is sliding-window aggregation: Two-Stacks
+spends amortized $O(1)$ operations and DABA worst-case $O(1)$ \cite{daba}.  For other expiry
+orders, the general-purpose aggregators are balanced trees with partial aggregates in the
+nodes: the Reactive Aggregator and its FlatFAT layout at $\Theta(\log n)$ per update
+\cite{reactive}, and the finger B-tree aggregator FiBA at amortized $O(\log d)$, where $d$
+is the distance of the update from the nearer end of the window \cite{fiba,fibabulk}.  In
+priority-queue form, a heap-ordered or search tree keyed by expiry with subtree sums gives
+$\Theta(\log n)$; Durable7's measured \texttt{PriorityQueue} is of this kind, and its
+\texttt{DabaLite} covers the FIFO case \cite{durable7}.  The fully dynamic
+stabbing-semigroup problem, in which intervals are inserted and deleted at will and a query
+may ask about any point, is solved in $O(\log n)$ time per operation \cite{stabbing}.
+
+\paragraph{Results.}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{A barrier that depends on knowledge} (\cref{prop:online}).  If values are deleted
+by handle at times chosen on-line, any aggregator needs $\log_2(n!)$ monoid operations on some
+sequence of $n$ insertions and $n$ deletions.  This is the folklore sorting argument;
+we state it because the next result shows that it uses the adversary's freedom in an
+essential way.
+\item \textbf{The Hourglass} (\cref{thm:main}).  When each expiry is given at insertion, an
+amortized $2h+3$ monoid operations per inserted value suffice, with
+$h\le\min\{\ceil{\log_2 w},K-1\}$ and $h\le 2\floor{\log_2(D+1)}+6$, where $K\le D+2$ levels are
+occupied and $D\le\log_2(\lmax/\lmin)+2$ (\cref{lem:occupancy,lem:path}).  For a 64-bit clock this is
+at most 15 operations per value whatever the number of live values; for lifetimes within a factor
+two of one another it is at most 9, and for equal lifetimes at most 7.  Queries are free between expirations, and a clock jump that expires any number
+of values costs at most $K-1$ operations at the next query beyond flips already paid for.
+\item \textbf{Duality with range products} (\cref{sec:duality}).  Expiring aggregation over $T$
+instants is the transpose of answering $N$ range-product queries over an array of length
+$T$.  The transposition principle turns the bounds of Yao, Alon--Schieber and
+Chazelle--Rosenberg into the off-line complexity $\Theta(N\alpha(N))$ of expiring
+aggregation (\cref{thm:offline}) and into an $\Omega(\alpha(N))$ amortized lower bound for
+on-line structures (\cref{cor:lower}).  The Hourglass is the transposed disjoint sparse table.
+\item \textbf{Implementations and measurements} (\cref{sec:experiments}).  A Python reference
+with baselines and randomized differential tests, and a single-header C++17 port.
+\end{enumerate}
+
+\paragraph{What is and is not claimed.}
+The bucketing rule is that of radix heaps \cite{radixheap}; the fill-then-drain discipline of
+one bucket is Two-Stacks; the decomposition of an interval at a dyadic point is the interval
+tree and the disjoint sparse table \cite{yao,alonschieber}; the transposition principle is
+classical \cite{bcs}.  The claim is the combination and its analysis: a semi-on-line structure
+whose monoid-operation count is independent of the number of live values, the occupancy bound
+in terms of the lifetime ratio, and the identification of the problem as a transposed range-product
+problem with the bounds that follow.  We searched the sliding-window aggregation, temporal
+aggregation and semigroup range-searching literature and did not find this structure or bound;
+that is a statement about a search, not a proof of priority.  The structure is amortized, is
+restricted to commutative monoids, and does not support deleting a value before its declared
+expiry; \cref{sec:limits} explains why each restriction is there.  A gap remains between
+$O(\log\log)$ and $\Omega(\alpha)$.
+
+\section{Model}\label{sec:model}
+
+Instants are integers in $[0,2^w)$.  A value inserted at instant $s$ with expiry $e>s$ is
+\emph{alive} at the instants $s\le t<e$ and has \emph{lifetime} $\ell=e-s$.  An algorithm
+is \emph{generic}: it stores elements of $M$, applies $\oplus$ to stored elements, and
+never inspects them, so it is correct for every commutative monoid.  The identity is not
+stored; an empty sum is represented by a null reference and is never an operand, so the
+operation counts below are counts of genuine combinations.
+
+Throughout, $n$ is the number of live values, $N$ the number of insertions, and for an
+instant $t$ and a level $j\ge 0$,
+\[
+  c_j(t)=2^j\bigl(2\floor{t/2^{j+1}}+1\bigr)
+\]
+is the odd multiple of $2^j$ in the aligned block of $2^{j+1}$ instants that contains $t$.
+We have $t<c_j(t)$ exactly when bit $j$ of $t$ is $0$.
+
+\section{Lifetimes unknown: the logarithmic barrier}\label{sec:online}
+
+Consider the variant in which \textsc{Insert}$(x)$ returns a handle and
+\textsc{Delete}$(\mathit{handle})$ may be called at any time.
+
+\begin{proposition}[folklore]\label{prop:online}
+For every generic aggregator with deletion by handle and every $n$ there is a sequence of $n$
+insertions followed by $n$ rounds of \textsc{Query} and \textsc{Delete} on which it performs
+at least $\log_2(n!)$ monoid operations.
+\end{proposition}
+
+\begin{proof}
+Instantiate $M=(\mathbb R\cup\{-\infty\},\max)$ and insert $n$ distinct reals.  In each round
+the driver queries, receives the maximum of the remaining values, and deletes the handle of
+the value it received.  The handles are deleted in decreasing order of value, so the sequence
+of deleted handles determines the input permutation.  The aggregator never inspects a value;
+its behaviour depends on the input only through the driver's choices, which depend only on
+the outcomes of the evaluations of $\max$.  Each evaluation has two outcomes (which
+operand it returns).  A computation with $k$ evaluations therefore produces at most $2^k$
+distinct deletion sequences, and $n!$ are needed.
+\end{proof}
+
+The same argument is behind the $\Omega(\log d)$ bound for out-of-order windows in
+\cite{fiba}.  It needs a driver that decides \emph{after} seeing a query answer which value
+dies next.  If the expiry is committed at insertion, the driver cannot do this, and the
+bound disappears.
+
+\section{The Hourglass}\label{sec:structure}
+
+\subsection{The roundest instant of a lifetime}
+
+\begin{lemma}[anchor]\label{lem:anchor}
+Let $s<e$ be instants, let $j=\msb(s\oplus_2 e)$ be the highest bit position in which their
+binary expansions differ, and let $m=2^j\floor{e/2^j}$.  Then
+\begin{enumerate}[nosep,label=(\roman*)]
+\item $m$ is an odd multiple of $2^j$, $m-2^j\le s<m\le e<m+2^j$, and $c_j(t)=m$ for all $t\in[s,e]$;
+\item $m$ is the only multiple of $2^j$ in $(s,e]$, and $(s,e]$ contains no multiple of $2^{j+1}$;
+\item bit $j$ of $t$ is $0$ for $t\in[s,m)$ and $1$ for $t\in[m,e]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The two instants agree above bit $j$, and at bit $j$ the larger one has a $1$.  Write
+$s=2^{j+1}a+s'$ and $e=2^{j+1}a+2^j+e'$ with $0\le s',e'<2^j$.  Then $m=2^{j+1}a+2^j$, and
+all three statements can be read off.
+\end{proof}
+
+We call $(j,m)$ the \emph{anchor} of the value: $m$ is the instant with the most trailing zero
+bits in $(s,e]$, the roundest instant the value lives to see.  The rule ``level
+$=\msb(\now\oplus_2 e)$'' is the bucket rule of a radix heap \cite{radixheap}.  A radix heap
+moves a key to lower buckets as the clock approaches it.  Moving a value costs a monoid
+operation in every bucket it visits, up to $w$ of them.  The Hourglass never moves a value.
+
+\subsection{Filling, flipping, draining}
+
+At any instant $t$, level $j$ is associated with the single \emph{hourglass} centred at
+$c_j(t)$, which spans the instants $[c_j(t)-2^j,\,c_j(t)+2^j)$.  The level is \emph{filling}
+while $t<c_j(t)$ and \emph{draining} afterwards.  By \cref{lem:anchor}(i), a value inserted at
+$s$ with anchor $(j,m)$ belongs to the hourglass of level $j$ during its entire life, enters it
+while it fills, and dies while it drains or at the flip itself.  \Cref{fig:schematic} shows the
+layout.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.80cm,y=0.80cm,>=stealth,font=\small]
+  \definecolor{fillc}{RGB}{226,236,246}
+  \definecolor{drainc}{RGB}{166,196,226}
+  \definecolor{itemc}{RGB}{160,50,40}
+  % level 0 at y=0, level 1 at y=1.15, level 2 at y=2.3, level 3 at y=3.45; boxes 0.8 high
+  \foreach \m in {1,3,5,7,9,11,13,15} {
+    \fill[fillc] (\m-1,0) rectangle (\m,0.8); \fill[drainc] (\m,0) rectangle (\m+1,0.8);
+    \draw[gray!70] (\m-1,0) rectangle (\m+1,0.8); }
+  \foreach \m in {2,6,10,14} {
+    \fill[fillc] (\m-2,1.15) rectangle (\m,1.95); \fill[drainc] (\m,1.15) rectangle (\m+2,1.95);
+    \draw[gray!70] (\m-2,1.15) rectangle (\m+2,1.95); }
+  \foreach \m in {4,12} {
+    \fill[fillc] (\m-4,2.3) rectangle (\m,3.1); \fill[drainc] (\m,2.3) rectangle (\m+4,3.1);
+    \draw[gray!70] (\m-4,2.3) rectangle (\m+4,3.1); }
+  \fill[fillc] (0,3.45) rectangle (8,4.25); \fill[drainc] (8,3.45) rectangle (16,4.25);
+  \draw[gray!70] (0,3.45) rectangle (16,4.25);
+  \node[anchor=east] at (-0.15,0.4) {level 0};
+  \node[anchor=east] at (-0.15,1.55) {level 1};
+  \node[anchor=east] at (-0.15,2.7) {level 2};
+  \node[anchor=east] at (-0.15,3.85) {level 3};
+  \foreach \t in {0,2,...,16} \node[anchor=north] at (\t,-0.05) {\t};
+  \node[anchor=north] at (8,-0.6) {instant};
+  % now: the cell [9,10)
+  \draw[densely dashed,thick] (9.5,-0.02)--(9.5,4.6) node[anchor=south] {$\now=9$};
+  % values: a bar from s to e on the level of the anchor, a dot at the centre
+  \draw[itemc,line width=1.6pt] (3,3.85)--(13,3.85);   \fill[itemc] (8,3.85) circle (2.6pt);
+  \node[itemc,anchor=west,font=\small\bfseries] at (13.1,3.85) {A};
+  \draw[itemc,line width=1.6pt] (9,2.7)--(14,2.7);     \fill[itemc] (12,2.7) circle (2.6pt);
+  \node[itemc,anchor=west,font=\small\bfseries] at (14.1,2.7) {E};
+  \draw[itemc,line width=1.6pt] (9,1.55)--(11,1.55);   \fill[itemc] (10,1.55) circle (2.6pt);
+  \node[itemc,anchor=west,font=\small\bfseries] at (11.1,1.55) {B};
+  \draw[itemc,line width=1.6pt] (5,1.55)--(6,1.55);    \fill[itemc] (6,1.55) circle (2.6pt);
+  \node[itemc,anchor=east,font=\small\bfseries] at (4.9,1.55) {C};
+  \draw[itemc,line width=1.6pt] (12,0.4)--(13,0.4);    \fill[itemc] (13,0.4) circle (2.6pt);
+  \node[itemc,anchor=west,font=\small\bfseries] at (13.15,0.4) {D};
+  % legend
+  \fill[fillc] (0.0,4.75) rectangle (0.7,5.15); \draw[gray!70] (0.0,4.75) rectangle (0.7,5.15);
+  \node[anchor=west] at (0.75,4.95) {filling half};
+  \fill[drainc] (3.4,4.75) rectangle (4.1,5.15); \draw[gray!70] (3.4,4.75) rectangle (4.1,5.15);
+  \node[anchor=west] at (4.15,4.95) {draining half};
+\end{tikzpicture}
+\caption{Hourglasses on a 4-bit clock; instant $t$ is the cell $[t,t+1)$ of the axis.  Level
+$j$ is tiled by hourglasses of $2^{j+1}$ instants, each of which fills during its first half
+and drains during its second.  A value $(s,e)$, alive at the instants $s\le t<e$, is drawn as a
+bar on the level of its anchor, with a dot at the roundest instant of $(s,e]$:
+$A=(3,13)$, $B=(9,11)$, $C=(5,6)$, $D=(12,13)$, $E=(9,14)$.  At $\now=9=1001_2$ levels 0 and 3
+are draining and levels 1 and 2 are filling, as the bits of $\now$ say.  $A$ entered its
+hourglass while it filled and now sits in a chain; $B$ and $E$, inserted at instant 9, are in
+running sums; $C$ has expired and $D$ has not been inserted yet.}
+\label{fig:schematic}
+\end{figure}
+
+Each level stores the following.
+\begin{itemize}[nosep]
+\item While filling: the list of its values with their expiries, and their running sum
+$\mathit{acc}$.  No value of a filling hourglass expires before the centre, so the running
+sum is never invalidated.
+\item At the centre the hourglass \emph{flips}: the values that are still alive are sorted by
+non-increasing expiry, $x_1,\dots,x_g$ with $e_1\ge\dots\ge e_g$, and the \emph{chain}
+$C_k=x_1\oplus\dots\oplus x_k$ is stored for $1\le k\le g$.  No value is inserted into a
+draining hourglass (\cref{lem:anchor}(iii)), so the chain is never invalidated either.
+\item While draining: if $r$ values are still alive, they are $x_1,\dots,x_r$ and their sum is
+$C_r$.  Expiry truncates the two arrays.
+\end{itemize}
+The level's \emph{value} $v_j$ is $\mathit{acc}$, or $C_r$, or empty.  A complete binary
+\emph{tournament} tree with one leaf per level holds $v_j$ in leaf $j$ and the sum of its
+children in every internal node.  It is repaired lazily: a change to a leaf marks the nodes on
+its root path dirty, stopping at the first node that is already dirty, and a query that finds
+the root dirty recomputes exactly the dirty nodes.  The total $\mathit{tot}$ is cached.  An
+insertion adds its value to the cache directly, because growth is additive; only an expiry
+invalidates the cache.  \Cref{alg:hourglass} gives the operations.
+
+\begin{algorithm}[t]
+\caption{Hourglass operations.  $\mathit{due}_j$ is the centre of a filling level and the
+smallest live expiry of a draining one.}\label{alg:hourglass}
+\begin{algorithmic}[1]
+\Procedure{Insert}{$x,e$}\Comment{$e>\now$}
+  \State $j\gets\msb(\now\oplus_2 e)$\Comment{the level is filling; its centre is $2^j\floor{e/2^j}$}
+  \State append $(e,x)$ to $\mathit{list}_j$;\quad $\mathit{acc}_j\gets\mathit{acc}_j\oplus x$;\quad
+         set leaf $j$ to $\mathit{acc}_j$
+  \State \textbf{if} the cached total is valid \textbf{then} $\mathit{tot}\gets\mathit{tot}\oplus x$
+\EndProcedure
+\Procedure{Advance}{$t$}\Comment{$t\ge\now$}
+  \State $\now\gets t$
+  \ForAll{occupied levels $j$ with $\mathit{due}_j\le t$}
+    \If{level $j$ is filling}\Comment{flip}
+      \State $x_1,\dots,x_g\gets$ the values of $\mathit{list}_j$ with $e>t$, by non-increasing expiry
+      \State $C_1\gets x_1$;\quad $C_k\gets x_k\oplus C_{k-1}$ for $k=2,\dots,g$
+             \Comment{$C_g=\mathit{acc}_j$ if nothing was dropped}
+    \Else\Comment{drain}
+      \State truncate the arrays to the $r$ values with $e>t$ (binary search)
+    \EndIf
+    \State \textbf{if} the level's value changed \textbf{then} set leaf $j$ to it and invalidate
+           the cached total
+  \EndFor
+\EndProcedure
+\Procedure{Query}{}
+  \State \textbf{if} the cached total is invalid \textbf{then} repair the dirty tournament nodes;
+         $\mathit{tot}\gets$ root
+  \State \Return $\mathit{tot}$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Correctness}
+
+\begin{theorem}\label{thm:correct}
+After every operation, for every level $j$, the values stored on level $j$ are exactly the
+live values whose anchor is $(j,c_j(\now))$, and $v_j$ is their sum.  Consequently
+\textsc{Query} returns the sum of all live values.
+\end{theorem}
+
+\begin{proof}
+Every live value has $s\le\now<e$, so by \cref{lem:anchor}(i) its anchor $(j,m)$ satisfies
+$m=c_j(\now)$: the live values are partitioned by level, and the theorem follows from the
+per-level statement, which we prove by induction on the operations.
+
+\textsc{Insert} at $\now=s$: by \cref{lem:anchor}(iii) bit $j$ of $s$ is $0$, so level $j$ is
+filling and its hourglass is centred at $m$; the value joins the list and the running sum.
+
+\textsc{Advance} from $t$ to $t'$, level $j$ with centre $m=c_j(t)$.  If $t'\ge m+2^j$, the
+hourglass is over; all its values have $e<m+2^j\le t'$ by \cref{lem:anchor}(i), so the level
+must become empty, and it does: a filling level has $\mathit{due}=m\le t'$ and flips with no
+survivor, a draining level truncates to nothing.  Otherwise $c_j(t')=m$.  If $t'<m$, no value
+of the level has expired, since $e\ge m$, and the algorithm does nothing.  If $t<m\le t'$, the
+level flips and keeps precisely the values with $e>t'$.  If $m\le t$, the level was draining
+and the truncation keeps precisely the values with $e>t'$.  In the last two cases the level's
+value is $C_r$ for the $r$ survivors.  A level is skipped only if $\mathit{due}_j>t'$,
+and then none of the cases with an effect applies.
+\end{proof}
+
+\section{Analysis}\label{sec:analysis}
+
+\subsection{Monoid operations}
+
+Call an internal tournament node \emph{binary} at some moment if both of its subtrees
+contain a non-empty leaf.  Repairing a dirty node costs one monoid operation if it is
+binary and none otherwise.  Let $h$ be the largest number of binary nodes on any root path at
+any moment of the execution.
+
+\begin{theorem}\label{thm:main}
+Starting from the empty structure, any sequence of operations with $N$ insertions performs at
+most $(2h+3)N$ monoid operations, whatever the numbers of \textsc{Advance} and \textsc{Query}
+calls.  A \textsc{Query} performs none unless a value expired since the previous
+\textsc{Query}, and then at most $K-1$, where $K$ is the number of occupied levels.
+An \textsc{Advance} performs none outside flips.
+\end{theorem}
+
+\begin{proof}
+\emph{Insertions} perform at most two operations each: one for the running sum, one for the
+cached total.
+
+\emph{Flips.}  A flip with $g$ survivors performs at most $g-1$ operations.  A value belongs
+to one hourglass and survives at most one flip, so all flips together perform fewer than $N$.
+
+\emph{Tournament repairs.}  The dirty nodes are closed under taking parents, and a repair of
+the root repairs all of them.  Charge the operation spent on a binary dirty node to one leaf
+assignment below it since its previous repair.  A leaf assignment is charged only by
+ancestors of its leaf, each at most once, and all of them are repaired in the same call, hence
+under the same occupancy; so it is charged at most $h$ times.  Leaf assignments are made by
+insertions ($N$ of them) and by changes of a level's value in \textsc{Advance}.  Each such
+change removes at least one value that was alive before: a truncation does, and a flip assigns
+the leaf only if it dropped a value.  A value is removed once, so there are at most $N$ changes.
+
+The total is at most $2N+N+2Nh$.  For the query bound, a binary tree with $K$ non-empty
+leaves has at most $K-1$ binary nodes.
+\end{proof}
+
+Since the tournament has $2^{\ceil{\log_2 w}}$ leaves, $h\le\ceil{\log_2 w}$: at most
+$2\ceil{\log_2 w}+3$ operations per value, that is 15 for a 64-bit clock, independently of
+$n$.  Also $h\le K-1$ when at most $K$ levels are ever occupied together: the subtrees hanging
+off the binary nodes of one root path are disjoint and non-empty, and so is the subtree below
+the lowest of these nodes on the side of the path.  The next two lemmas bound $K$ and $h$ by
+the spread of the lifetimes.
+
+\begin{lemma}[occupancy]\label{lem:occupancy}
+At any moment let $\lmin\le\lmax$ be the smallest and largest lifetimes of the live values, and
+$a=\ceil{\log_2\lmax}$.  Every occupied level lies in the window
+$[\floor{\log_2\lmin},\,a)$, except for at most two levels that are $\ge a$.  Hence
+$K\le D+2$ with $D=a-\floor{\log_2\lmin}\le\log_2(\lmax/\lmin)+2$.
+\end{lemma}
+
+\begin{proof}
+Let a live value have lifetime $\ell$ and anchor $(j,m)$.  The interval $(s,e]$ contains $\ell$
+consecutive integers, hence a multiple of $2^{\floor{\log_2\ell}}$, and $m$ has the most
+trailing zeros in it: $j\ge\floor{\log_2\ell}\ge\floor{\log_2\lmin}$.
+For the levels $j\ge a$, the anchor is a multiple of $2^a$ with $s<m\le e$.  As the value is
+alive, $s>\now-\ell\ge\now-2^a$ and $e\le s+\ell\le\now+2^a$, so
+$m\in(\now-2^a,\now+2^a]$.  This interval contains two multiples of $2^a$.  Occupied levels
+have distinct centres, because the level of an anchor is the number of trailing zeros of its
+centre.  So at most two levels $\ge a$ are occupied.
+\end{proof}
+
+\begin{lemma}[path cost]\label{lem:path}
+Let the non-empty leaves of a complete binary tree lie in a set of $D$ consecutive leaves plus
+at most two further leaves.  Then every root path contains at most
+$2\floor{\log_2(D+1)}+6$ binary nodes.
+\end{lemma}
+
+\begin{proof}
+Fix a leaf $u$.  The subtrees hanging off its root path on the right are, from the bottom up,
+consecutive adjacent intervals of leaves whose sizes are distinct, increasing powers of two.
+If a set $W$ of $D$ consecutive leaves meets $r$ of them, it contains the $r-2$ middle ones,
+whose sizes sum to at least $2^{r-2}-1$; so $r\le\floor{\log_2(D+1)}+2$.  The same holds on
+the left.  A node on the path is binary only if the subtree hanging off it is non-empty, and
+the two further leaves account for at most two more hanging subtrees.
+\end{proof}
+
+Together: $h\le\min\{\ceil{\log_2 w},\;K-1,\;2\floor{\log_2(D+1)}+6\}$, so the amortized cost
+per value is $O(\log\min\{w,\,\log(\lmax/\lmin)\})$, where the lifetime ratio is taken over
+values alive at the same time.
+
+\begin{corollary}[uniform lifetimes]\label{cor:fifo}
+If at all times the live values have lifetimes within a factor $2^{q}$ of one another, then
+$K\le q+3$ and the Hourglass performs at most $2q+7$ amortized operations per value.  For
+equal lifetimes ($q=0$, the FIFO window) $K\le 3$ and the bound is $7$.
+\end{corollary}
+
+\begin{proof}
+$\lmax\le 2^q\lmin$ gives $a\le\floor{\log_2\lmin}+q+1$, so $D\le q+1$, $K\le q+3$ and
+$h\le K-1\le q+2$.
+\end{proof}
+
+In the FIFO case the structure is Two-Stacks with the flips scheduled by the clock: the
+filling hourglass is the back stack, the chain is the front stack, and a flip happens when
+the clock passes a sufficiently round instant, not when the front stack runs empty.  Measured,
+the two perform the same number of operations (\cref{sec:experiments}).
+
+\subsection{Bulk expiry, time and space}
+
+\paragraph{Bulk expiry.}
+\textsc{Advance}$(t)$ visits each occupied level once.  A draining level is truncated by one
+binary search, however many of its values expire.  A filling level whose centre was passed
+flips, at one operation per survivor, which the proof of \cref{thm:main} charged to the
+insertions.  The next query repairs at most $K-1$ nodes.
+
+\paragraph{Time.}
+Apart from monoid operations, \textsc{Insert} does $O(\log w)$ word operations (the dirty
+marking) and \textsc{Query} at most $O(w)$ (it visits the dirty nodes).  \textsc{Advance} returns in $O(1)$ if $t$ is before the
+earliest due instant; otherwise it scans the occupied levels, $O(K)$ word operations plus one
+binary search per draining level that loses a value.  Such a call removes a value or flips a
+non-empty hourglass, so there are at most $2N$ of them.  A flip sorts its hourglass by
+expiry.  With comparison sorting the total time is $O(N\log n)$ comparisons of instants and no
+additional monoid operation; on a word RAM integer sorting brings it to $O(N\log\log N)$
+\cite{han}.  This is consistent with the $\Omega(\log d)$ time bound of \cite{fiba}: the
+Hourglass still sorts, but it sorts instants, not partial aggregates.
+
+\paragraph{Space.}
+A filling hourglass holds one copy of each of its values and one running sum.  A draining
+hourglass holds one chain entry and one expiry per live value.  The tournament has fewer than
+$2w$ nodes.  Hence at most one stored element of $M$ per live value, plus $O(w)$.
+
+\paragraph{Worst case.}
+The bounds are amortized.  A flip performs $g-1$ operations at once, like the flip of
+Two-Stacks.  \Cref{sec:limits} returns to this.
+
+\section{Duality: expiring aggregation is transposed range search}\label{sec:duality}
+
+This section places the problem among the classical results on range products.  It explains
+where the Hourglass comes from and what cannot be improved.
+
+\subsection{Programs and the transposition principle}
+
+A \emph{$\oplus$-program} on inputs $y_1,\dots,y_n$ is a sequence of instructions
+$g\gets u\oplus v$ whose operands are inputs or earlier results, with $m$ designated
+outputs.  It \emph{computes} a matrix $A\in\{0,1\}^{m\times n}$ without zero rows if, for every
+commutative monoid and all inputs, output $i$ equals $\bigoplus_{j:A_{ij}=1}y_j$.  Let
+$\C(A)$ be the least number of instructions of a program computing $A$.  The program is a
+directed acyclic multigraph with an edge from each operand to its result.
+
+\begin{lemma}\label{lem:paths}
+A program computes $A$ if and only if, for all $i,j$, the number of directed paths from input
+$j$ to output $i$ is $A_{ij}$.
+\end{lemma}
+
+\begin{proof}
+In the free commutative monoid $\N^n$ with $y_j$ the $j$th unit vector, the value of a node is
+the vector of path counts from the inputs, by induction.  So a program that is correct in
+$\N^n$ has path counts $A$, and a program with path counts $A$ computes
+$\bigoplus_j y_j^{A_{ij}}$ in every commutative monoid.
+\end{proof}
+
+\begin{proposition}[transposition]\label{prop:transpose}
+For $A\in\{0,1\}^{m\times n}$ without zero rows or columns, $\C(A\tr)=\C(A)+m-n$.
+\end{proposition}
+
+\begin{proof}
+Take an optimal program for $A$.  Every instruction lies on a path to an output (otherwise
+delete it) and every input is used.  Add one terminal node per output, with an edge from the
+node that holds the output.  The graph has $n$ inputs, $\C(A)$ instruction nodes of in-degree
+two, $m$ terminals and $2\C(A)+m$ edges, and every non-terminal node has out-degree at least
+one.  Reverse all edges.  The terminals become inputs.  Every other node sums the values on
+its incoming edges, at a cost of its in-degree minus one, and the former inputs are the
+outputs.  Reversal preserves path counts, so by \cref{lem:paths} this program computes
+$A\tr$, with $(2\C(A)+m)-(n+\C(A))$ instructions.  Thus $\C(A\tr)\le\C(A)+m-n$; applying
+this to $A\tr$ gives the reverse inequality.
+\end{proof}
+
+This is the transposition principle of algebraic complexity \cite{bcs}, in the form it takes
+for commutative monoids; see \cite{kulikov} for a recent study of such operators.  Commutativity
+is essential: reversal does not preserve the order of operands.
+
+\subsection{The two problems}
+
+Fix instants $t_1<\dots<t_T$ and values $i=1,\dots,N$ with lifetimes $[s_i,e_i)$.  The
+\emph{off-line expiring aggregation} problem is to compute, for every $k$, the sum of the
+values alive at $t_k$.  It is the problem of computing the matrix
+$A\in\{0,1\}^{T\times N}$ with $A_{ki}=1$ iff $s_i\le t_k<e_i$.  Each column of $A$ has
+consecutive ones.  Its transpose has consecutive ones in each row: it is an instance of
+\emph{off-line partial sums}, with an array of $T$ elements and $N$ range queries.
+
+For off-line partial sums over an array of $n$ elements with $m$ queries, Chazelle and
+Rosenberg showed that $\Omega(n+m\,\alpha(m,n))$ operations are necessary for some instances,
+where $\alpha$ is the functional inverse of Ackermann's function, and that the bound is
+attained \cite{chazelle,yao}.
+
+\begin{theorem}[off-line complexity]\label{thm:offline}
+Off-line expiring aggregation of $N$ values at $T$ instants, each with at least one live value,
+takes $O\bigl((N+T)\,\alpha(N+T)\bigr)$ monoid operations, and for every $N$ there are
+instances with $T\le N$ that take $\Omega(N\alpha(N))$, where $\alpha(n)=\alpha(n,n)$.  In
+particular the worst case over instances with $T=O(N)$ is $\Theta(N\alpha(N))$.  Every
+instance can be brought to $T\le 2N$ by keeping one instant between any two consecutive
+changes of the set of live values.
+\end{theorem}
+
+\begin{proof}
+By \cref{prop:transpose} with $m=T$ and $n=N$, $\C(A)=\C(A\tr)+N-T$, and $A\tr$ is a
+partial-sums instance with $N$ queries on $T$ elements, each of them queried.  Such an
+instance is also an instance with $N+T$ queries on $N+T$ elements, so
+$\C(A\tr)=O((N+T)\alpha(N+T))$, and the upper bound follows.  For the lower bound take an
+instance of \cite{chazelle} with $N$ queries on $N$ elements that needs $\Omega(N\alpha(N))$
+operations, and drop the elements that no query covers; this leaves $T\le N$ elements and does
+not change the cost.  Programs in our sense, correct for all commutative monoids, are in
+particular correct for $(\N,+)$, to which the bound of \cite{chazelle} applies.  Then
+$\C(A)=\C(A\tr)+N-T\ge\C(A\tr)$.
+\end{proof}
+
+\begin{corollary}[on-line lower bound]\label{cor:lower}
+Every generic expiring aggregator performs $\Omega(N\alpha(N))$ monoid operations on some
+sequence of $N$ insertions, $N$ clock advances and $N$ queries, even though every expiry is
+known at insertion.
+\end{corollary}
+
+\begin{proof}
+Run the aggregator on a hard instance of \cref{thm:offline} with $T\le N$ instants, inserting
+each value when the clock reaches its start and querying at every instant.  A generic
+aggregator performs the same operations whatever the monoid, and over $\N^N$ its trace is a
+program that computes $A$.
+\end{proof}
+
+\subsection{The Hourglass is a transposed sparse table}
+
+The \emph{disjoint sparse table}, the two-step scheme of \cite{alonschieber}, answers
+range-product queries with two stored products.  For every level $j$ and every odd multiple $c$ of $2^j$ it stores the
+products $L_j[i]=a_i\cdots a_{c-1}$ for $c-2^j\le i<c$ and $R_j[i]=a_c\cdots a_i$ for
+$c\le i<c+2^j$, computed by $L_j[i]=a_i\cdot L_j[i+1]$ and $R_j[i]=R_j[i-1]\cdot a_i$.  A
+query $[l,r]$ with $l<r$ is answered by $L_j[l]\cdot R_j[r]$ at the level
+$j=\msb(l\oplus_2 r)$.
+
+Transpose this program as in \cref{prop:transpose}, with array positions as instants and
+queries as values.  A value whose query is $[l,r]$ enters at the two nodes $L_j[l]$ and
+$R_j[r]$.  The reversed recurrence for $L_j$ pushes what entered at $L_j[i]$ on to
+$L_j[i+1]$: a running sum over the values that have started, the filling half of an
+hourglass.  The reversed recurrence for $R_j$ pushes what entered at $R_j[i]$ back to
+$R_j[i-1]$: at position $i$ it holds the sum of the values that end at or after $i$, the
+chain of the draining half.  The output at an instant is the sum over the levels of the one
+table entry at that instant.  The anchor rule of \cref{lem:anchor} is the query rule of the
+table, up to the shift between the closed range $[l,r]$ and the lifetime $[s,e)$.
+
+The transposed table, evaluated as it stands, performs one operation per level and instant,
+$\Theta(T\log T)$ in total, however few values there are.  The Hourglass evaluates the same
+program lazily.  A table entry differs from its predecessor only at an instant where a value
+starts or ends, and the sum over the levels is recomputed only along the root paths of the
+levels that changed.  That is what makes the cost a function of $N$ alone, and of
+$\log w$ instead of $w$.
+
+\begin{remark}[dense clocks]\label{rem:dense}
+Range-product schemes with fewer stored products exist: $O(n\log^* n)$ products for four-step
+answers and $O(n)$ products for $O(\alpha(n))$-step answers \cite{yao,alonschieber}.  Their
+stored intervals are fixed in advance, and a node for a stored interval $I$ receives, after
+transposition, only values whose lifetime contains $I$, all of which have been inserted by
+the first instant of $I$.  We therefore expect their transposes to be on-line expiring
+aggregators that spend $k$ operations per value plus $P(T)/T$ per instant, where $k$ is the
+number of steps of the scheme and $P(T)$ its number of stored products; this would match
+\cref{cor:lower} when the clock is dense, that is, when the number of instants is of the order
+of the number of values.  We have neither worked out the details nor implemented these
+variants.  On a sparse clock, such as nanosecond timestamps, per-instant work is not
+affordable, and the Hourglass bound, which has no per-instant term, is the best we know.
+\end{remark}
+
+\paragraph{Open problem.}
+Is there a generic expiring aggregator with $o(\log\log U)$ amortized monoid operations on a
+clock with $U$ instants of which only $O(N)$ carry an event?  The lower bound is
+$\Omega(\alpha(N))$.
+
+\section{Using the structure}\label{sec:applications}
+
+\paragraph{Out-of-order sliding windows.}
+A window of length $W$ over a stream with timestamps $\tau$ keeps a value while the eviction
+frontier $\theta$ satisfies $\theta<\tau+W$.  Take $\theta$ as the clock and $\tau+W$ as the
+expiry.  A value that arrives late by $\delta=\theta-\tau$ has lifetime $W-\delta$.  If every
+value arrives at most $W/2$ late, lifetimes are within a factor two, and by \cref{cor:fifo}
+the cost is at most 9 operations per value, whatever the out-of-order distance $d$.  FiBA
+spends $O(\log d)$ and also handles non-commutative monoids, which the Hourglass does not.
+
+\paragraph{Leases, sessions and caches with a time to live.}
+The aggregate over live entries (the union of their sketches, their maximum, their bounding
+box) is an expiring aggregation with arbitrary lifetimes.  For an idempotent monoid a renewal
+needs no deletion: inserting the same value again with a later expiry leaves the sum unchanged
+while both copies are alive, and correct afterwards.
+
+\paragraph{Temporal aggregation and sweeps.}
+The instantaneous aggregate of a set of validity intervals, for all instants, is computed by
+sweeping the intervals in start order through an Hourglass: $(2h+3)N$ operations after
+sorting, where a segment tree or aggregation tree \cite{yangwidom} spends $\Theta(N\log N)$.
+
+\paragraph{Choosing the clock.}
+Only the bit patterns of the instants matter, and the clock need not be dense: nothing in the
+structure is proportional to the number of instants.  Timestamps that are not integers can be
+scaled; with unbounded precision the bound in terms of $K$ still holds, with $K\le n$.
+
+\section{Experiments}\label{sec:experiments}
+
+All counts below are counts of evaluations of $\oplus$.  The monoid is integer addition, so
+every run also checks, at every step, that the structure reports the exact number of live
+values.  Each point is one deterministic run (seed 1); the scripts and the CSV files are in the
+archive.
+
+\paragraph{Structures.}
+\emph{Hourglass} is \texttt{src/hourglass.py}.  The \emph{slot tournament tree} keeps one leaf
+per live value in a complete binary tree with the total at the root (the FlatFAT layout
+\cite{reactive}), finds expired slots with a binary heap of expiries, whose comparisons are
+not counted, and repairs lazily with the same code as the Hourglass tournament; it stands for
+the $\Theta(\log n)$ tree aggregators.  The \emph{radix heap, redistributing} is the Hourglass
+with chains switched off: at a flip the survivors are re-inserted into lower levels, as in a
+radix heap.  \emph{Two-Stacks} applies to FIFO expiry only.
+
+\paragraph{Steady state.}
+One value arrives per clock tick, and the total is queried after every insertion and after
+every tick.  With a size parameter $s$ between $2^4$ and $2^{18}$, lifetimes are equal to $s$
+(FIFO); uniform on $(\tfrac34 s,s]$, which models bounded disorder; uniform on $[1,2s]$; or
+log-uniform on $[1,4s]$, so that every scale is equally likely.  The clock starts at a random
+40-bit instant.  After $4s$ arrivals of warm-up, operations are counted over $2s$ arrivals.
+\Cref{fig:scaling} and \cref{tab:steady} show the result.  The Hourglass needs 4.00 operations
+per value on the FIFO stream, as many as Two-Stacks, 4.26 under bounded disorder, 6.10
+with uniform and 7.27 with log-uniform lifetimes at the largest size, where up to 21 levels are
+occupied.  None of these grows with the number of live values beyond the first few hundred.
+The slot tree needs about $2\log_2 n-1$: between 31 and 36 at the largest size.  Redistribution
+costs 10 to 15 operations per value at the largest size and grows with the logarithm of the
+lifetimes, which is what the chains avoid.  The worst-case bound of \cref{thm:main} is 15.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_scaling.png}
+\caption{Monoid operations per value in steady state against the mean number of live values,
+for four lifetime distributions (one arrival per tick, a query after every insertion and
+every tick; one run per point).  The Hourglass stays between 4 and 8 while the slot
+tournament tree grows as $2\log_2 n$.  On the FIFO stream the Hourglass and Two-Stacks
+coincide.  The redistributing radix heap is the Hourglass without chains.}
+\label{fig:scaling}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{llrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{operations per value at $s=$} & live values & levels \\
+\cmidrule(lr){3-5}
+lifetimes & structure & $2^{10}$ & $2^{14}$ & $2^{18}$ & at $2^{18}$ & at $2^{18}$ \\
+\midrule
+\tabinput{tab_steady.tex}
+\bottomrule
+\end{tabular}
+\caption{Steady-state monoid operations per value.  ``Levels'' is the largest number of
+simultaneously occupied Hourglass levels during the measured window.}
+\label{tab:steady}
+\end{table}
+
+\paragraph{Spread of lifetimes.}
+\Cref{fig:ratio}(a) varies the ratio between the longest and the shortest lifetime from $1$
+to $2^{40}$, with lifetimes log-uniform in between, on a sparse clock (up to
+$7.9\cdot10^{10}$ ticks between consecutive arrivals) and with about 4{,}100 live values.
+The Hourglass needs between 3.7 and 7.3 operations per value.  The mean number of occupied
+levels rises from 2 to 12.7 and stays there: with a few thousand live values the short scales
+are rarely populated, so the occupancy is limited by the population before it is limited by
+\cref{lem:occupancy}.  The slot tree stays at 23 to 24, as its cost depends on $n$ alone.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_ratio_time.png}
+\caption{(a) Monoid operations per value against the ratio of the longest to the shortest
+lifetime (log-uniform lifetimes, sparse clock).  (b, c) Wall-clock time per value of the C++
+port and of a slot tournament tree, log-uniform lifetimes, for a monoid whose operation
+dominates (merging two top-32 lists) and for one whose values are large (4\,kB sketches).
+One run per point.}
+\label{fig:ratio}
+\end{figure}
+
+\paragraph{Bulk expiry.}
+From the steady state at $s=2^{16}$ the clock is advanced by $\Delta$ ticks in one call,
+followed by one query (\cref{tab:bulk}).  The Hourglass spends operations only on the flips
+that the jump passes, one per surviving value of a flipped hourglass, and on at most $K-1$
+tournament nodes; the tree repairs a root path per expired value until it has touched
+every node.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{operations for the jump and one query} \\
+\cmidrule(lr){4-5}
+lifetimes & $\Delta$ & values expired & Hourglass & slot tournament tree \\
+\midrule
+\tabinput{tab_bulk.tex}
+\bottomrule
+\end{tabular}
+\caption{Monoid operations for one clock jump of $\Delta$ ticks from steady state.}
+\label{tab:bulk}
+\end{table}
+
+\paragraph{Wall-clock time.}
+The C++ port and a slot tournament tree written in the same style (an array-based tree
+repaired eagerly, and \texttt{std::priority\_queue} for the expiries) run the steady-state
+loop, compiled with g++~13.3 at \texttt{-O2} on a 2.1\,GHz Xeon virtual machine.
+\Cref{tab:cpp} gives the largest size of each series and \cref{fig:ratio}(b, c) two of the
+series.  When the operation dominates, as for the top-32 merge, time follows the operation
+count: the Hourglass is 6 to 8 times faster at the largest sizes, and 2.7 to 7.7 times over
+all sizes measured.  When the values are large, as for 4\,kB sketches, both structures are
+bound by memory traffic (at $s=2^{16}$ the live values alone occupy up to 270\,MB), and the
+advantage is a factor of 1.4 to 2.4.  With a one-instruction monoid the Hourglass is 1.3 to 2.2
+times faster at the largest sizes and 1.7 to 2.2 times on FIFO streams of every size; with
+other lifetimes and fewer than about $10^4$ live values the two are close, the tree being up
+to 16 per cent faster at a few hundred live values, where the sorting and bookkeeping of the
+Hourglass cost more than the tree's extra operations.  These are single runs on a shared
+machine.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{operations per value} & \multicolumn{2}{c}{time per value ($\mu$s)} & \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+monoid & lifetimes & live values & Hourglass & tree & Hourglass & tree & speed-up \\
+\midrule
+\tabinput{tab_cpp.tex}
+\bottomrule
+\end{tabular}
+\caption{C++ port against a slot tournament tree at the largest size of each series
+($s=2^{20}$; $2^{16}$ for the sketch).  One run per entry.}
+\label{tab:cpp}
+\end{table}
+
+
+\section{Limitations and extensions}\label{sec:limits}
+
+\paragraph{Amortization.}
+A flip performs $g-1$ operations and one sort at once, where $g$ can be as large as $n$ (in a
+FIFO stream every value alive at a round instant is in one hourglass).  DABA removes the
+analogous spike from Two-Stacks by interleaving the flip with later operations \cite{daba}.
+That works because under FIFO expiry the values needed first after a flip are known.  Here the
+first value to expire can be any of the $g$, and the chain entry that excludes it depends on
+all the others.  We do not know a worst-case variant with $o(\log n)$ operations.
+
+\paragraph{Commutativity.}
+The sum is taken in an order that the structure chooses.  For a non-commutative monoid the
+natural order is by timestamp, that is, by expiry.  The chain of a draining hourglass is in
+that order, but its values interleave by expiry with the values of all lower levels, so
+the product over the levels is not the ordered product.  FiBA, or any search tree, is the right tool there.
+
+\paragraph{Deletion before expiry.}
+A value cannot be withdrawn early, nor its expiry shortened.  By \cref{prop:online} unrestricted
+deletion costs $\Omega(\log n)$.  Extending an expiry is possible for idempotent monoids, as
+noted above.
+
+\paragraph{Queries about the future.}
+The sum of the live values that will still be alive at a later instant $t'$ is available from
+the chains by binary search, except on one level: at most one filling hourglass has $t'$ inside
+its draining half, and its values are not yet sorted.  Supporting such queries at the same
+cost would need another idea.
+
+\paragraph{Persistence.}
+The structure is ephemeral.  A flip is paid for by the insertions into its hourglass, and the
+argument does not survive branching: many versions that share a filling hourglass each pay for
+their own flip.  A persistent variant with the same bound would need the chain of an
+hourglass to be shared between versions.
+
+\paragraph{Biased tournaments.}
+The tournament charges $O(\log K)$ per change whichever level changes.  If changes are
+concentrated on few levels, a tree biased towards them costs $O(1)$ there.  A self-adjusting
+tournament might achieve the entropy of the level distribution; we have not analysed one.
+
+\section{Artifacts}
+
+The archive accompanying this paper contains:
+\begin{itemize}[nosep]
+\item \texttt{src/hourglass.py}: the reference implementation (about 280 lines), with the
+ablation switch \texttt{chains=False} that turns it into an aggregating radix heap;
+\item \texttt{src/baselines.py}: brute-force oracle, slot tournament tree, Two-Stacks;
+\item \texttt{tests/test\_hourglass.py}: randomized differential tests over five monoids, five
+lifetime distributions and clock origins up to $2^{62}$, and checks of \cref{thm:main},
+\cref{lem:occupancy} and \cref{cor:fifo} on every step of random runs;
+\item \texttt{cpp/hourglass.hpp}, \texttt{cpp/bench.cpp}: the C++17 port, its differential test
+(clean under AddressSanitizer and UndefinedBehaviorSanitizer) and the wall-clock benchmark;
+\item \texttt{experiments/}: the workload generators, the scripts that produced every number and
+figure in \cref{sec:experiments}, and the resulting CSV files.
+\end{itemize}
+
+\begin{thebibliography}{99}\small
+
+\bibitem{radixheap} R. K. Ahuja, K. Mehlhorn, J. B. Orlin and R. E. Tarjan.
+Faster algorithms for the shortest path problem. \emph{J. ACM} 37(2):213--223, 1990.
+
+\bibitem{stabbing} P. K. Agarwal, L. Arge, H. Kaplan, E. Molad, R. E. Tarjan and K. Yi.
+An optimal dynamic data structure for stabbing-semigroup queries.
+\emph{SIAM J. Comput.} 41(1):104--127, 2012.
+
+\bibitem{alonschieber} N. Alon and B. Schieber.
+Optimal preprocessing for answering on-line product queries.
+Technical Report 71/87, Tel Aviv University, 1987. arXiv:2406.06321.
+
+\bibitem{bcs} P. B\"urgisser, M. Clausen and M. A. Shokrollahi.
+\emph{Algebraic Complexity Theory}. Springer, 1997.
+
+\bibitem{chazelle} B. Chazelle and B. Rosenberg.
+Computing partial sums in multidimensional arrays.
+In \emph{Proc. 5th Symposium on Computational Geometry}, pages 131--139, 1989.
+
+\bibitem{durable7} V. Reshetnikov. Durable7: persistent data structures and authenticated
+collections. \url{https://github.com/VladimirReshetnikov/Durable7}; design studies at
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}. Accessed December 2026.
+
+\bibitem{han} Y. Han. Deterministic sorting in $O(n\log\log n)$ time and linear space.
+In \emph{Proc. 34th ACM Symposium on Theory of Computing}, pages 602--608, 2002.
+
+\bibitem{kulikov} A. S. Kulikov, I. Mikhailin, A. Mokhov and V. Podolskii.
+Complexity of linear operators.
+\emph{Theory of Computing} 21(9):1--32, 2025. arXiv:1812.11772.
+
+\bibitem{reactive} K. Tangwongsan, M. Hirzel, S. Schneider and K.-L. Wu.
+General incremental sliding-window aggregation.
+\emph{Proc. VLDB Endow.} 8(7):702--713, 2015.
+
+\bibitem{fiba} K. Tangwongsan, M. Hirzel and S. Schneider.
+Optimal and general out-of-order sliding-window aggregation.
+\emph{Proc. VLDB Endow.} 12(10):1167--1180, 2019.
+
+\bibitem{daba} K. Tangwongsan, M. Hirzel and S. Schneider.
+In-order sliding-window aggregation in worst-case constant time.
+\emph{VLDB J.} 30(6):933--957, 2021.
+
+\bibitem{fibabulk} K. Tangwongsan, M. Hirzel and S. Schneider.
+Out-of-order sliding-window aggregation with efficient bulk evictions and insertions.
+\emph{Proc. VLDB Endow.} 16(11):3227--3239, 2023.
+
+\bibitem{yangwidom} J. Yang and J. Widom.
+Incremental computation and maintenance of temporal aggregates.
+\emph{VLDB J.} 12(3):262--283, 2003.
+
+\bibitem{yao} A. C. Yao. Space-time tradeoff for answering range queries.
+In \emph{Proc. 14th ACM Symposium on Theory of Computing}, pages 128--136, 1982.
+
+\end{thebibliography}
+
+\end{document}

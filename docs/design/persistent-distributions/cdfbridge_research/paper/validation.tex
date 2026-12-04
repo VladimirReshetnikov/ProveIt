@@ -1,0 +1,71 @@
+
+\subsection{Correctness checks}
+All 9 test methods passed, with no failures or errors. They
+include exhaustive comparisons of all nonzero binary-weight laws for support
+sizes one through five, and random rational branching histories with seed
+\code{20261203}. The recorded suite checked
+$2{,}497$ complete exact pair comparisons,
+$21{,}224$ individual spatial gaps,
+$800$ branching updates, and
+$1{,}608$ historical-version
+materializations. An additional 100 certificate-reuse cases compare exact
+potential expectations and verify their lower bounds on independently built
+versions.
+
+Dedicated cases cover long both-zero gaps carrying nonzero flow, internal
+zero crossings and plateaus, irregular rational coordinates, non-power-of-two
+universes, singleton support, zero-total containers and later revival,
+global rescaling, invalid inputs, the direction of each stochastic-order
+test, and potential continuity. Every checked pair also satisfies exact
+primal--dual equality and every adjacent potential difference obeys the
+Lipschitz constraint. Independently built equal roots exercise the expected
+linear traversal, avoiding an incorrect semantic-equality complexity claim.
+
+\subsection{Structural measurements}
+The operation-count script produces 95 workload rows on support
+sizes from 256 to $65{,}536$. Base weights are the deterministic positive
+pattern $w_i=1+(i\bmod17)$, with $x_i=i$. The single-interval workload doubles
+$[\lfloor n/3\rfloor,\lfloor2n/3\rfloor)$ and compares the result with its
+ancestor. All of its normalized coordinates change.
+
+\begin{table}[ht]
+\centering\small
+\caption{Measured comparison visits after one interval multiplication.
+The dense sweep reads $n$ bins; the CDFBridge column counts visited tree
+nodes. These are different primitives, so the table is a growth comparison,
+not a measured runtime speedup.}
+\label{tab:measurements}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Support size $n$ & CDFBridge visits & Retained potential pieces\\
+\midrule
+$256$ & $39$ & $2$ \\
+$512$ & $45$ & $2$ \\
+$1{,}024$ & $51$ & $2$ \\
+$2{,}048$ & $57$ & $2$ \\
+$4{,}096$ & $63$ & $2$ \\
+$8{,}192$ & $69$ & $2$ \\
+$16{,}384$ & $75$ & $2$ \\
+$32{,}768$ & $81$ & $2$ \\
+$65{,}536$ & $87$ & $2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $n=65{,}536$, 64 global rescalings still compare in one node visit,
+and one point assignment requires 33 visits. For two branches with 4, 16,
+and 64 dispersed point edits in total, the counts are 119, 427, and 1,407;
+the corresponding clustered workloads use 51, 139, and 495 visits. Their
+different path overlap is visible without changing the asymptotic theorem.
+The largest single-interval case allocates 30 update cores, visits 87 nodes
+for comparison, and retains two potential pieces. Integrating that potential
+against the base version uses 31 node visits.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{../figures/operation_counts.pdf}
+\caption{Reproducible structural measurements. Left: logarithmic comparison
+growth after one interval edit, alongside the linear dense-sweep input count.
+Right: shared paths reduce work for clustered edits. No wall-clock speedup is
+inferred from these plots.}
+\label{fig:operations}
+\end{figure}

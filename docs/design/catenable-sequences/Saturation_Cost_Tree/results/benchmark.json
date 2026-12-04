@@ -1,0 +1,702 @@
+{
+  "metadata": {
+    "experiment": "Persistent saturated-cost index: rich-profile first-event replacement",
+    "created_utc": "2026-12-04T02:48:53.178228+00:00",
+    "python_version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "python_implementation": "CPython",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "processor": "",
+    "seed": 20261203,
+    "seed_purpose": "Additional exact-rational oracle probes; main workload is deterministic.",
+    "powers": [
+      5,
+      13
+    ],
+    "timing_repeats": 5,
+    "arithmetic": "fractions.Fraction, exact rational arithmetic",
+    "workload": "N+1 copies of clip(x-1,0,N), holding coefficient 1; replace first gain by 3/2.",
+    "persistence": "Every measured replacement branches from the same retained base; old and new versions are verified.",
+    "counter_definitions": {
+      "profile_nodes": "All profile-tree node constructions, including temporary nodes; not retained-memory size.",
+      "profile_visits": "Instrumented profile node exposes, searches, and traversals inside the isolated operation.",
+      "sequence_visits": "Instrumented sequence recursion calls; not a CPU-instruction count.",
+      "direct_event_steps": "Actual iterations counted by an independent direct-simulation loop.",
+      "update_scope": "Includes both forward and backward summaries maintained by the prototype."
+    },
+    "timing_method": "perf_counter_ns; one warmup; medians of batches; GC disabled during each batch; returned outputs retained until timer stops; temporary-node destruction inside each call remains included.",
+    "limitations": [
+      "Instrumented Python reference implementation, not a production benchmark or a Durable7 runtime comparison.",
+      "Node visits and direct event steps are different work units; plotted together as structural-work diagnostics only.",
+      "Timings include exact-rational costs and Python overhead; the theorem counts arithmetic operations, not bit complexity.",
+      "This deterministic family tests a rich profile and an edit shifting every knot, not every worst-case AVL shape.",
+      "No elapsed-time measurement can establish an asymptotic theorem."
+    ],
+    "source_sha256": {
+      "profile_tree.py": "3d5a572693b817eeabe06ccc6689df46d7f277fcdab31035ed99eb231b790c79",
+      "saturation_tree.py": "210233f940535ce70844bc4f53e642acdabe1f9ed256cc9844c8303103bb0577",
+      "benchmark.py": "e327ade52e36fc0eebd0e2c51899bea7a88a8fd3f8725cf2ba11e0b09e7ce149"
+    }
+  },
+  "rows": [
+    {
+      "capacity_n": 32,
+      "event_count": 33,
+      "profile_knots": 33,
+      "changed_profile_knots": 33,
+      "build_profile_nodes": 1130,
+      "build_profile_visits": 1710,
+      "build_sequence_nodes": 65,
+      "build_summary_compositions": 64,
+      "build_seconds": 0.007773364999593468,
+      "update_profile_nodes": 236,
+      "update_profile_visits": 358,
+      "update_sequence_nodes": 6,
+      "update_sequence_visits": 6,
+      "update_summary_compositions": 10,
+      "update_total_visits": 364,
+      "query_profile_nodes": 0,
+      "query_profile_visits": 5,
+      "query_sequence_nodes": 0,
+      "query_sequence_visits": 1,
+      "query_total_visits": 6,
+      "direct_event_steps": 33,
+      "update_median_seconds": 0.001386528,
+      "query_median_seconds": 1.556724e-05,
+      "replay_median_seconds": 0.00022933866666666666
+    },
+    {
+      "capacity_n": 64,
+      "event_count": 65,
+      "profile_knots": 65,
+      "changed_profile_knots": 65,
+      "build_profile_nodes": 2312,
+      "build_profile_visits": 3495,
+      "build_sequence_nodes": 129,
+      "build_summary_compositions": 128,
+      "build_seconds": 0.015724197999588796,
+      "update_profile_nodes": 322,
+      "update_profile_visits": 487,
+      "update_sequence_nodes": 7,
+      "update_sequence_visits": 7,
+      "update_summary_compositions": 12,
+      "update_total_visits": 494,
+      "query_profile_nodes": 0,
+      "query_profile_visits": 6,
+      "query_sequence_nodes": 0,
+      "query_sequence_visits": 1,
+      "query_total_visits": 7,
+      "direct_event_steps": 65,
+      "update_median_seconds": 0.0020459243333333333,
+      "query_median_seconds": 2.0516200000000002e-05,
+      "replay_median_seconds": 0.0004548316666666667
+    },
+    {
+      "capacity_n": 128,
+      "event_count": 129,
+      "profile_knots": 129,
+      "changed_profile_knots": 129,
+      "build_profile_nodes": 4694,
+      "build_profile_visits": 7088,
+      "build_sequence_nodes": 257,
+      "build_summary_compositions": 256,
+      "build_seconds": 0.031095246000404586,
+      "update_profile_nodes": 424,
+      "update_profile_visits": 638,
+      "update_sequence_nodes": 8,
+      "update_sequence_visits": 8,
+      "update_summary_compositions": 14,
+      "update_total_visits": 646,
+      "query_profile_nodes": 0,
+      "query_profile_visits": 7,
+      "query_sequence_nodes": 0,
+      "query_sequence_visits": 1,
+      "query_total_visits": 8,
+      "direct_event_steps": 129,
+      "update_median_seconds": 0.0026170443333333334,
+      "query_median_seconds": 2.5834299999999998e-05,
+      "replay_median_seconds": 0.000885617
+    },
+    {
+      "capacity_n": 256,
+      "event_count": 257,
+      "profile_knots": 257,
+      "changed_profile_knots": 257,
+      "build_profile_nodes": 9476,
+      "build_profile_visits": 14297,
+      "build_sequence_nodes": 513,
+      "build_summary_compositions": 512,
+      "build_seconds": 0.06251835500006564,
+      "update_profile_nodes": 542,
+      "update_profile_visits": 811,
+      "update_sequence_nodes": 9,
+      "update_sequence_visits": 9,
+      "update_summary_compositions": 16,
+      "update_total_visits": 820,
+      "query_profile_nodes": 0,
+      "query_profile_visits": 8,
+      "query_sequence_nodes": 0,
+      "query_sequence_visits": 1,
+      "query_total_visits": 9,
+      "direct_event_steps": 257,
+      "update_median_seconds": 0.0034089966666666664,
+      "query_median_seconds": 3.195903e-05,
+      "replay_median_seconds": 0.0017753433333333333
+    },
+    {
+      "capacity_n": 512,
+      "event_count": 513,
+      "profile_knots": 513,
+      "changed_profile_knots": 513,
+      "build_profile_nodes": 19058,
+      "build_profile_visits": 28738,
+      "build_sequence_nodes": 1025,
+      "build_summary_compositions": 1024,
+      "build_seconds": 0.13209751399972447,
+      "update_profile_nodes": 676,
+      "update_profile_visits": 1006,
+      "update_sequence_nodes": 10,
+      "update_sequence_visits": 10,
+      "update_summary_compositions": 18,
+      "update_total_visits": 1016,
+      "query_profile_nodes": 0,
+      "query_profile_visits": 9,
+      "query_sequence_nodes": 0,
+      "query_sequence_visits": 1,
+      "query_total_visits": 10,
+      "direct_event_steps": 513,
+      "update_median_seconds": 0.004295324666666667,
+      "query_median_seconds": 3.49942e-05,
+      "replay_median_seconds": 0.0036693923333333336
+    },
+    {
+      "capacity_n": 1024,
+      "event_count": 1025,
+      "profile_knots": 1025,
+      "changed_profile_knots": 1025,
+      "build_profile_nodes": 38240,
+      "build_profile_visits": 57643,
+      "build_sequence_nodes": 2049,
+      "build_summary_compositions": 2048,
+      "build_seconds": 0.2608849429998372,
+      "update_profile_nodes": 826,
+      "update_profile_visits": 1223,
+      "update_sequence_nodes": 11,
+      "update_sequence_visits": 11,
+      "update_summary_compositions": 20,
+      "update_total_visits": 1234,
+      "query_profile_nodes": 0,
+      "query_profile_visits": 10,
+      "query_sequence_nodes": 0,
+      "query_sequence_visits": 1,
+      "query_total_visits": 11,
+      "direct_event_steps": 1025,
+      "update_median_seconds": 0.005158778666666667,
+      "query_median_seconds": 3.854645e-05,
+      "replay_median_seconds": 0.007273659666666667
+    },
+    {
+      "capacity_n": 2048,
+      "event_count": 2049,
+      "profile_knots": 2049,
+      "changed_profile_knots": 2049,
+      "build_profile_nodes": 76622,
+      "build_profile_visits": 115476,
+      "build_sequence_nodes": 4097,
+      "build_summary_compositions": 4096,
+      "build_seconds": 0.5522646679992249,
+      "update_profile_nodes": 992,
+      "update_profile_visits": 1462,
+      "update_sequence_nodes": 12,
+      "update_sequence_visits": 12,
+      "update_summary_compositions": 22,
+      "update_total_visits": 1474,
+      "query_profile_nodes": 0,
+      "query_profile_visits": 11,
+      "query_sequence_nodes": 0,
+      "query_sequence_visits": 1,
+      "query_total_visits": 12,
+      "direct_event_steps": 2049,
+      "update_median_seconds": 0.006647223333333333,
+      "query_median_seconds": 4.475019e-05,
+      "replay_median_seconds": 0.015289173666666666
+    },
+    {
+      "capacity_n": 4096,
+      "event_count": 4097,
+      "profile_knots": 4097,
+      "changed_profile_knots": 4097,
+      "build_profile_nodes": 153404,
+      "build_profile_visits": 231165,
+      "build_sequence_nodes": 8193,
+      "build_summary_compositions": 8192,
+      "build_seconds": 1.2370354060003592,
+      "update_profile_nodes": 1174,
+      "update_profile_visits": 1723,
+      "update_sequence_nodes": 13,
+      "update_sequence_visits": 13,
+      "update_summary_compositions": 24,
+      "update_total_visits": 1736,
+      "query_profile_nodes": 0,
+      "query_profile_visits": 12,
+      "query_sequence_nodes": 0,
+      "query_sequence_visits": 1,
+      "query_total_visits": 13,
+      "direct_event_steps": 4097,
+      "update_median_seconds": 0.007490603333333333,
+      "query_median_seconds": 5.0837050000000005e-05,
+      "replay_median_seconds": 0.02844567933333333
+    },
+    {
+      "capacity_n": 8192,
+      "event_count": 8193,
+      "profile_knots": 8193,
+      "changed_profile_knots": 8193,
+      "build_profile_nodes": 306986,
+      "build_profile_visits": 462566,
+      "build_sequence_nodes": 16385,
+      "build_summary_compositions": 16384,
+      "build_seconds": 2.56790556299984,
+      "update_profile_nodes": 1372,
+      "update_profile_visits": 2006,
+      "update_sequence_nodes": 14,
+      "update_sequence_visits": 14,
+      "update_summary_compositions": 26,
+      "update_total_visits": 2020,
+      "query_profile_nodes": 0,
+      "query_profile_visits": 13,
+      "query_sequence_nodes": 0,
+      "query_sequence_visits": 1,
+      "query_total_visits": 14,
+      "direct_event_steps": 8193,
+      "update_median_seconds": 0.008469170666666666,
+      "query_median_seconds": 5.225139e-05,
+      "replay_median_seconds": 0.05801395733333334
+    }
+  ],
+  "raw_timings": [
+    {
+      "capacity_n": 32,
+      "query_initial_state": "467/35",
+      "query_terminal_state": "0",
+      "query_total_cost": "1332/7",
+      "oracle_probe_count": 10,
+      "first_gain": "3/2",
+      "update": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.001386528,
+          0.0013799346666666667,
+          0.001439117,
+          0.0014201586666666667,
+          0.0013815236666666667
+        ],
+        "median_seconds": 0.001386528,
+        "minimum_seconds": 0.0013799346666666667,
+        "maximum_seconds": 0.001439117
+      },
+      "query": {
+        "batch_size": 100,
+        "samples_seconds_per_operation": [
+          1.576033e-05,
+          1.556724e-05,
+          1.5212200000000001e-05,
+          1.558857e-05,
+          1.546959e-05
+        ],
+        "median_seconds": 1.556724e-05,
+        "minimum_seconds": 1.5212200000000001e-05,
+        "maximum_seconds": 1.576033e-05
+      },
+      "direct_replay": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.000224081,
+          0.00022933866666666666,
+          0.000238045,
+          0.00023119166666666664,
+          0.00022797666666666666
+        ],
+        "median_seconds": 0.00022933866666666666,
+        "minimum_seconds": 0.000224081,
+        "maximum_seconds": 0.000238045
+      }
+    },
+    {
+      "capacity_n": 64,
+      "query_initial_state": "183/7",
+      "query_terminal_state": "0",
+      "query_total_cost": "10491/14",
+      "oracle_probe_count": 10,
+      "first_gain": "3/2",
+      "update": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.002020446,
+          0.0019231726666666667,
+          0.002053726,
+          0.0020459243333333333,
+          0.0021177556666666666
+        ],
+        "median_seconds": 0.0020459243333333333,
+        "minimum_seconds": 0.0019231726666666667,
+        "maximum_seconds": 0.0021177556666666666
+      },
+      "query": {
+        "batch_size": 100,
+        "samples_seconds_per_operation": [
+          2.111259e-05,
+          2.060502e-05,
+          2.033543e-05,
+          2.0516200000000002e-05,
+          2.012871e-05
+        ],
+        "median_seconds": 2.0516200000000002e-05,
+        "minimum_seconds": 2.012871e-05,
+        "maximum_seconds": 2.111259e-05
+      },
+      "direct_replay": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.000550292,
+          0.0004548316666666667,
+          0.00046190566666666667,
+          0.00045480133333333333,
+          0.0004422826666666667
+        ],
+        "median_seconds": 0.0004548316666666667,
+        "minimum_seconds": 0.0004422826666666667,
+        "maximum_seconds": 0.000550292
+      }
+    },
+    {
+      "capacity_n": 128,
+      "query_initial_state": "1811/35",
+      "query_terminal_state": "0",
+      "query_total_cost": "29733/10",
+      "oracle_probe_count": 10,
+      "first_gain": "3/2",
+      "update": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.002524211,
+          0.0026170443333333334,
+          0.0027680783333333334,
+          0.0027212313333333333,
+          0.002511068
+        ],
+        "median_seconds": 0.0026170443333333334,
+        "minimum_seconds": 0.002511068,
+        "maximum_seconds": 0.0027680783333333334
+      },
+      "query": {
+        "batch_size": 100,
+        "samples_seconds_per_operation": [
+          2.647407e-05,
+          2.68972e-05,
+          2.5608259999999997e-05,
+          2.559043e-05,
+          2.5834299999999998e-05
+        ],
+        "median_seconds": 2.5834299999999998e-05,
+        "minimum_seconds": 2.559043e-05,
+        "maximum_seconds": 2.68972e-05
+      },
+      "direct_replay": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.0008840413333333334,
+          0.0008856036666666666,
+          0.0008921366666666666,
+          0.000885617,
+          0.0009879576666666666
+        ],
+        "median_seconds": 0.000885617,
+        "minimum_seconds": 0.0008840413333333334,
+        "maximum_seconds": 0.0009879576666666666
+      }
+    },
+    {
+      "capacity_n": 256,
+      "query_initial_state": "3603/35",
+      "query_terminal_state": "0",
+      "query_total_cost": "59224/5",
+      "oracle_probe_count": 10,
+      "first_gain": "3/2",
+      "update": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.0033722913333333335,
+          0.0034089966666666664,
+          0.003337406,
+          0.0035415266666666665,
+          0.0035180243333333334
+        ],
+        "median_seconds": 0.0034089966666666664,
+        "minimum_seconds": 0.003337406,
+        "maximum_seconds": 0.0035415266666666665
+      },
+      "query": {
+        "batch_size": 100,
+        "samples_seconds_per_operation": [
+          3.229433e-05,
+          3.1319869999999996e-05,
+          3.139238e-05,
+          3.195903e-05,
+          3.236634e-05
+        ],
+        "median_seconds": 3.195903e-05,
+        "minimum_seconds": 3.1319869999999996e-05,
+        "maximum_seconds": 3.236634e-05
+      },
+      "direct_replay": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.0017753433333333333,
+          0.0017611286666666668,
+          0.0017655656666666667,
+          0.001939454,
+          0.0019827023333333334
+        ],
+        "median_seconds": 0.0017753433333333333,
+        "minimum_seconds": 0.0017611286666666668,
+        "maximum_seconds": 0.0019827023333333334
+      }
+    },
+    {
+      "capacity_n": 512,
+      "query_initial_state": "7187/35",
+      "query_terminal_state": "0",
+      "query_total_cost": "236412/5",
+      "oracle_probe_count": 10,
+      "first_gain": "3/2",
+      "update": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.004295324666666667,
+          0.004310685,
+          0.004393265333333333,
+          0.004086200333333333,
+          0.004083392666666666
+        ],
+        "median_seconds": 0.004295324666666667,
+        "minimum_seconds": 0.004083392666666666,
+        "maximum_seconds": 0.004393265333333333
+      },
+      "query": {
+        "batch_size": 100,
+        "samples_seconds_per_operation": [
+          3.3114769999999995e-05,
+          3.482624e-05,
+          3.585038e-05,
+          3.723627e-05,
+          3.49942e-05
+        ],
+        "median_seconds": 3.49942e-05,
+        "minimum_seconds": 3.3114769999999995e-05,
+        "maximum_seconds": 3.723627e-05
+      },
+      "direct_replay": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.0036404853333333333,
+          0.003539193,
+          0.003692574,
+          0.0037325976666666666,
+          0.0036693923333333336
+        ],
+        "median_seconds": 0.0036693923333333336,
+        "minimum_seconds": 0.003539193,
+        "maximum_seconds": 0.0037325976666666666
+      }
+    },
+    {
+      "capacity_n": 1024,
+      "query_initial_state": "2871/7",
+      "query_terminal_state": "0",
+      "query_total_cost": "2645115/14",
+      "oracle_probe_count": 10,
+      "first_gain": "3/2",
+      "update": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.005164914333333333,
+          0.005026846666666667,
+          0.005197093,
+          0.005158778666666667,
+          0.004952755
+        ],
+        "median_seconds": 0.005158778666666667,
+        "minimum_seconds": 0.004952755,
+        "maximum_seconds": 0.005197093
+      },
+      "query": {
+        "batch_size": 100,
+        "samples_seconds_per_operation": [
+          3.854645e-05,
+          3.842957e-05,
+          3.853253e-05,
+          4.4111629999999995e-05,
+          3.927024e-05
+        ],
+        "median_seconds": 3.854645e-05,
+        "minimum_seconds": 3.842957e-05,
+        "maximum_seconds": 4.4111629999999995e-05
+      },
+      "direct_replay": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.007288502333333333,
+          0.007133045,
+          0.007193649666666667,
+          0.007273659666666667,
+          0.007401822666666667
+        ],
+        "median_seconds": 0.007273659666666667,
+        "minimum_seconds": 0.007133045,
+        "maximum_seconds": 0.007401822666666667
+      }
+    },
+    {
+      "capacity_n": 2048,
+      "query_initial_state": "28691/35",
+      "query_terminal_state": "0",
+      "query_total_cost": "52875267/70",
+      "oracle_probe_count": 10,
+      "first_gain": "3/2",
+      "update": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.006840918333333333,
+          0.006821512333333333,
+          0.006284847333333333,
+          0.006281419,
+          0.006647223333333333
+        ],
+        "median_seconds": 0.006647223333333333,
+        "minimum_seconds": 0.006281419,
+        "maximum_seconds": 0.006840918333333333
+      },
+      "query": {
+        "batch_size": 100,
+        "samples_seconds_per_operation": [
+          5.6159879999999996e-05,
+          4.56911e-05,
+          4.398954e-05,
+          4.475019e-05,
+          4.4068660000000004e-05
+        ],
+        "median_seconds": 4.475019e-05,
+        "minimum_seconds": 4.398954e-05,
+        "maximum_seconds": 5.6159879999999996e-05
+      },
+      "direct_replay": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.015658156,
+          0.015289173666666666,
+          0.014517869,
+          0.015415831333333335,
+          0.01515153
+        ],
+        "median_seconds": 0.015289173666666666,
+        "minimum_seconds": 0.014517869,
+        "maximum_seconds": 0.015658156
+      }
+    },
+    {
+      "capacity_n": 4096,
+      "query_initial_state": "57363/35",
+      "query_terminal_state": "0",
+      "query_total_cost": "105723496/35",
+      "oracle_probe_count": 10,
+      "first_gain": "3/2",
+      "update": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.010287521666666665,
+          0.008171281666666667,
+          0.007286746333333333,
+          0.007490603333333333,
+          0.007481693
+        ],
+        "median_seconds": 0.007490603333333333,
+        "minimum_seconds": 0.007286746333333333,
+        "maximum_seconds": 0.010287521666666665
+      },
+      "query": {
+        "batch_size": 100,
+        "samples_seconds_per_operation": [
+          5.237006e-05,
+          5.067822e-05,
+          5.049274e-05,
+          5.0837050000000005e-05,
+          5.1728690000000004e-05
+        ],
+        "median_seconds": 5.0837050000000005e-05,
+        "minimum_seconds": 5.049274e-05,
+        "maximum_seconds": 5.237006e-05
+      },
+      "direct_replay": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.029068624,
+          0.028377994,
+          0.028577074,
+          0.02842026766666667,
+          0.02844567933333333
+        ],
+        "median_seconds": 0.02844567933333333,
+        "minimum_seconds": 0.028377994,
+        "maximum_seconds": 0.029068624
+      }
+    },
+    {
+      "capacity_n": 8192,
+      "query_initial_state": "114707/35",
+      "query_terminal_state": "0",
+      "query_total_cost": "422839908/35",
+      "oracle_probe_count": 10,
+      "first_gain": "3/2",
+      "update": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.008653955333333335,
+          0.008469170666666666,
+          0.008430843,
+          0.008450816333333335,
+          0.008610526666666667
+        ],
+        "median_seconds": 0.008469170666666666,
+        "minimum_seconds": 0.008430843,
+        "maximum_seconds": 0.008653955333333335
+      },
+      "query": {
+        "batch_size": 100,
+        "samples_seconds_per_operation": [
+          5.225139e-05,
+          5.176054e-05,
+          5.174954e-05,
+          5.328545e-05,
+          5.6786309999999996e-05
+        ],
+        "median_seconds": 5.225139e-05,
+        "minimum_seconds": 5.174954e-05,
+        "maximum_seconds": 5.6786309999999996e-05
+      },
+      "direct_replay": {
+        "batch_size": 3,
+        "samples_seconds_per_operation": [
+          0.05932194066666666,
+          0.058196355666666665,
+          0.05801395733333334,
+          0.057146404666666664,
+          0.05769885633333333
+        ],
+        "median_seconds": 0.05801395733333334,
+        "minimum_seconds": 0.057146404666666664,
+        "maximum_seconds": 0.05932194066666666
+      }
+    }
+  ]
+}

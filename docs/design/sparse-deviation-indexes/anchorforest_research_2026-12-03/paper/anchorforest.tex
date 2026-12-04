@@ -1,0 +1,961 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=0.88in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,longtable,enumitem}
+\usepackage{graphicx,xcolor,fancyhdr,listings}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{183349}
+\definecolor{accent}{HTML}{007F78}
+\definecolor{muted}{HTML}{536777}
+\definecolor{pale}{HTML}{EDF5F4}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={AnchorForest: Fully Persistent Forests Measured by Their Current Changes},
+  pdfauthor={OpenAI ChatGPT; prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}AnchorForest}
+\fancyhead[R]{\small\sffamily\color{muted}Research draft, 3 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{3pt}
+\setlist{leftmargin=*,itemsep=2pt,topsep=4pt}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\AF}{\textnormal{\textsc{AnchorForest}}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\depth}{\operatorname{depth}}
+\newcommand{\tin}{\operatorname{in}}
+\newcommand{\Fold}{\operatorname{Fold}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\base}{\mathsf{base}}
+\newcommand{\gone}{\mathsf{deleted}}
+\newcommand{\Disconnected}{\mathsf{Disconnected}}
+\newcommand{\Lk}{\log_2(k+2)}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+  frame=single,rulecolor=\color{muted!30},backgroundcolor=\color{pale!50},
+  breaklines=true,showstringspaces=false,aboveskip=7pt,belowskip=7pt}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\sffamily\small\bfseries\color{accent}
+  PERSISTENT DATA STRUCTURES\hfill 3 DECEMBER 2026\par}
+\vspace{15pt}
+{\noindent\sffamily\bfseries\color{ink}\fontsize{27}{31}\selectfont
+  AnchorForest:\\Fully Persistent Forests\\Measured by Their Current Changes\par}
+\vspace{9pt}
+{\noindent\large\color{muted}
+  Exact links, cuts, restorations, and ordered path aggregates\\
+  around one shared immutable base tree\par}
+\vspace{12pt}
+\noindent Research prepared for Vladimir Reshetnikov by OpenAI ChatGPT.
+\vspace{12pt}
+
+\noindent\textbf{Abstract.}
+A large tree can be shared by many scenarios that each change only a few edges.
+Ordinary dynamic-tree bounds depend on the size of the entire tree, even when
+the current scenario has nearly returned to its base. We give \AF, an exact
+forest representation whose online cost is measured by the current net
+deviation support. Preprocess a fixed $n$-vertex tree in $O(n\log(n+1))$ time
+and space. A version may delete base edges, insert arbitrary nonbase edges,
+and replace edge labels, provided its graph remains a forest. If $k$ is the
+number of currently deleted, inserted, or relabeled edges, then any retained
+version supports a single-edge edit, a connectivity query, or an ordered
+path-product query in deterministic worst-case $O(\log^2(k+2))$ time.
+An edit allocates $O(\log^2(k+2))$ additional cells. Forks and component-count
+queries take $O(1)$ time. Restoration removes a deviation; neither version
+age nor other retained branches appears in the operation bound.
+
+The construction maintains the LCA closure of deviation endpoints, summarizes
+unchanged corridors using a static path oracle, and runs a worst-case dynamic
+forest on only $O(k+1)$ live vertices. A persistent map of live logical
+addresses supplies branching safety. The corresponding mutable index takes
+$O(\log(k+2))$ per operation. Labels may belong to any fixed-size monoid,
+with arbitrary forward and reverse labels and no invertibility assumption.
+We prove the reduction and its cancellation invariant, identify its known
+ingredients, and supply an executable reference plus independent exhaustive
+checks. The reference implements exact incremental compression and persistence
+with a linear-size graph-query backend; the logarithmic top-tree backend is
+specified and proved by composition with the cited theorem, not implemented
+in the reference. For $k=\polylog n$, the persistent bound is
+$O((\log\log n)^2)$, a strict improvement over an ordinary full-tree
+$O(\log n)$ operation guarantee in this sparse-scenario regime.
+
+\vspace{9pt}
+\noindent\textbf{Contribution boundary.}
+This is a new proposed composition and interface, extending the reviewed
+fixed-topology sparse-scenario designs to actual topology changes.
+Virtual-tree compression, online virtual-tree refinement, top trees,
+static path-product indexes, and persistent-memory simulation are existing
+techniques. We do not claim a first-in-literature result or an improvement
+for unrestricted dense dynamic forests.
+
+\newpage
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\newpage
+
+\section{Problem, contract, and principal result}\label{sec:contract}
+
+\subsection{A version is a graph, not an edit log}
+
+Fix a connected undirected simple tree $T=(V,E_0)$, $|V|=n\ge1$, with a
+permanent root $r$. Vertex names are fixed throughout the lifetime of the
+index. For every base edge, store a pair of directed labels
+$\lambda_0(u,v)$ and $\lambda_0(v,u)$ in a monoid
+$(\mathcal M,\circ,1)$. The two labels may be unrelated. The product of the
+unique path $u=v_0,v_1,\ldots,v_t=v$ is
+\[
+ \Fold(u,v)=
+ \lambda(v_0,v_1)\circ\lambda(v_1,v_2)\circ\cdots
+ \circ\lambda(v_{t-1},v_t).
+\]
+The empty path has product $1$. A disconnected query returns the separate
+sentinel $\Disconnected$.
+
+A version $\nu$ consists logically of two sparse dictionaries.
+\begin{itemize}
+\item $D_\nu$ is indexed by base edges. An entry is either $\gone$, or a
+  replacement directed label pair different from its base pair.
+\item $A_\nu$ contains present nonbase edges and their directed labels.
+\end{itemize}
+Write $d_\nu$ for the number of deleted base edges, $c_\nu$ for the number
+of relabeled base edges, and $a_\nu=|A_\nu|$. The support is
+\begin{equation}
+ k_\nu=|D_\nu|+|A_\nu|=d_\nu+c_\nu+a_\nu. \label{eq:support}
+\end{equation}
+The represented graph $F_\nu$ contains all base edges except the deleted
+ones, with the recorded label replacements, together with $A_\nu$.
+It is required to be a forest. Labels themselves do not determine whether
+an edge exists: a zero, identity, or negative label is still a present edge.
+
+The dictionaries are \emph{canonical with respect to the base}. Assigning a
+base edge its original pair removes its label override. Reinserting a
+deleted base edge with its original labels removes its deletion record.
+Cutting a nonbase edge removes its insertion record. Thus a million edits
+followed by exact restoration can leave $k_\nu=0$.
+
+\subsection{Operations and computational model}
+
+Every edit takes a retained version and returns a new version.
+The public interface contains the following operations.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Operation & Meaning \\
+\midrule
+$\code{fork}(\nu)$ & Return a handle sharing the entire immutable state.\\
+$\code{link}(\nu,u,v,\alpha,\beta)$ &
+Insert an absent edge with labels $\alpha$ from $u$ to $v$ and $\beta$
+in reverse. Reject a loop, duplicate edge, or cycle atomically.\\
+$\code{cut}(\nu,u,v)$ & Remove a present edge; reject an absent edge.\\
+$\code{setLabel}(\nu,u,v,\alpha,\beta)$ &
+Replace labels on a present edge; cancel an override when appropriate.\\
+$\code{restoreBaseEdge}(\nu,e)$ &
+Restore the existence and labels of $e\in E_0$; reject if reinsertion
+would create a cycle.\\
+$\code{connected}(\nu,u,v)$ & Test whether a path exists.\\
+$\code{pathFold}(\nu,u,v)$ & Return its directed ordered product or
+$\Disconnected$.\\
+$\code{componentCount}(\nu)$ & Return the number of forest components.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The base-edge test is constant time: $uv\in E_0$ exactly when either vertex
+is the other's base parent. Queries may name any original vertex, including
+one never previously mentioned by an edit.
+
+We use a word RAM with constant-size monoid elements, constant-time product,
+and constant-time equality of label pairs. Vertex identifiers, counters,
+and live or historical logical addresses fit in a constant number of words.
+In particular, word size must accommodate the actual memory used; it is
+not fixed to $\log k$ bits. Static arrays indexed by original vertex names
+remain directly addressable. For unbounded-precision arithmetic or
+variable-size payloads, arithmetic and copying costs must be charged
+separately. If equality is unavailable, explicit restore operations still
+work, but the support parameter must count stored overrides rather than
+unrecognized semantic coincidences.
+
+We count allocation of new persistent cells, not the time to eagerly destroy
+all cells reachable only from a discarded old version. Queries discard their
+temporary state. An implementation with reference-counted destruction needs
+a separate reclamation policy if it promises worst-case latency for dropping
+arbitrarily large histories.
+
+\begin{theorem}[Persistent current-support bound]\label{thm:main}
+Under the preceding model, \AF\ has shared preprocessing time and space
+$O(n\log(n+1))$. For a single-edge edit $\nu\to\mu$, put
+\[
+ K=2+\max\{k_\nu,k_\mu\}.
+\]
+For a rejected edit, use $K=k_\nu+2$.
+The edit, including validation or rejection, takes deterministic worst-case
+$O(\log^2 K)$ time and creates at most $O(\log^2 K)$ new cells.
+A connectivity or path-product query at $\nu$ takes worst-case
+$O(\log^2(k_\nu+2))$ time and the same order of temporary cells.
+Forking and component count take $O(1)$ time.
+
+The logical nonbase state reachable from a single version occupies
+$O(k_\nu+1)$ words. If $H$ version handles are retained and $i$ ranges over
+all published edits, total retained storage is at most
+\[
+ O\!\left(n\log(n+1)+H+\sum_i\log^2(2+\max\{k_i,k_i'\})\right).
+\]
+The bounds permit arbitrary branching and exact restoration, and contain
+neither version depth nor the number of other versions.
+\end{theorem}
+
+The theorem is a construction using the deterministic worst-case top-tree
+backend of Alstrup et al.~\cite{top}. Its correctness is established below.
+The executable reference has a deliberately simpler graph backend, whose
+distinct costs are stated in Section~\ref{sec:validation}.
+
+\begin{corollary}[Mutable form]\label{cor:ephemeral}
+With mutable records in place of persistent-memory simulation, the same
+representation supports each edit and path/connectivity query in
+deterministic worst-case $O(\log(k+2))$ time and uses $O(k+1)$ nonbase words.
+\end{corollary}
+
+\subsection{What improves asymptotically}
+
+The shared preprocessing is an investment in a base that will be reused.
+Classical full-tree top trees supply an $O(\log(n+2))$ per-operation
+guarantee~\cite{top}. Applying the same straightforward persistent-memory
+simulation to a full-tree backend gives $O(\log^2(n+2))$.
+In \AF\ these logarithms are taken on current support instead.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Current support & Mutable \AF & Persistent \AF & Full-tree top tree\\
+\midrule
+$k=O(1)$ & $O(1)$ & $O(1)$ & $O(\log n)$\\
+$k=(\log n)^{O(1)}$ & $O(\log\log n)$ &
+$O((\log\log n)^2)$ & $O(\log n)$\\
+$k=\exp((\log n)^\gamma)$, $0<\gamma<1$ & $O((\log n)^\gamma)$ &
+$O((\log n)^{2\gamma})$ & $O(\log n)$\\
+$k=n^\alpha$, $0<\alpha\le1$ & $O(\log n)$ &
+$O(\log^2 n)$ & $O(\log n)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The third row improves on $O(\log n)$ persistently when $0<\gamma<1/2$.
+The final row has no asymptotic advantage and can be worse.
+These compare established upper bounds for specified interfaces, not
+lower bounds against every possible data structure. There is no claimed
+automatic $\min\{\log n,\log^2(k+2)\}$ hybrid.
+
+\section{Relationship to the reviewed designs and prior work}\label{sec:related}
+
+Durable7 provides structurally shared collections, exact restoration
+interfaces, and an insertion-only persistent ancestral connection forest
+among many other structures~\cite{durable}. Its graph and collection
+components are useful building blocks, but the reviewed catalog does not
+give the present link/cut/path interface with current-support bounds.
+The proposed API adopts its snapshot semantics and explicit operation
+contracts. This artifact is standalone and is not a nine-language port.
+
+The closest repository ancestor is \emph{PatchForest}~\cite{patchforest}.
+It maintains sparse factor changes and exact inference on a fixed tree;
+it also uses a small virtual tree and a live-address persistence adapter.
+Its discussion explicitly excludes changing the tree topology.
+\AF\ keeps the geometric compression relative to an immutable base while
+allowing the \emph{active graph on that compression} to be a different
+forest. The additional invariant is the separation of fixed-base virtual
+geometry from an independently changing active forest, including deleted
+edges, nonbase links, and cycle-aware restoration. We reuse PatchForest's
+support accounting, live-address persistence, and temporary exposure strategy.
+
+Marked-tree compression is established prior art. Anderson, Blelloch, and
+Tangwongsan construct compressed path trees preserving heaviest-edge
+queries for batch-incremental spanning forests~\cite{compressed}.
+Tseng, Dhulipala, and Shun use compressed tree copies and snapshot
+difference buffers within dynamic minimum-spanning-forest algorithms
+\cite{batchmsf}. Their insertion/deletion buffers already record net
+differences from tree snapshots. These sources motivate treating the new contribution
+as a particular online, cancellation-sensitive persistent composition,
+not the invention of suppressed tree paths.
+
+Online activation and deactivation of terminals with constant local
+virtual-tree changes are also existing techniques: the public
+\code{cplib-cpp} auxiliary-tree implementation contains these operations,
+introduced in February 2024~\cite{virtualcode}. We give the lemma and
+proof needed for sparse dictionaries and persistent forest maintenance.
+The reference code is independently implemented.
+
+Static semigroup path products have a long history; Alon and Schieber
+give, in particular, constant-query indexes with $O(n\log n)$ preprocessing
+\cite{alon}. We use an elementary centroid construction so that the
+constant-query assumption is explicit even for noncommutative labels.
+Top trees and their worst-case realization are imported from
+\cite{top}; full persistence is classical~\cite{persistent}.
+None of those individual ingredients is claimed as new.
+
+Recent decremental component-aggregate algorithms have stronger bounds
+for their own restricted interfaces~\cite{decrementalsums,decrementalmin}.
+They are not arbitrary-link, directed-path-product, fully persistent
+comparators. In particular, an $O(\log n)$ bound must not be described as
+the best known bound for every problem on a dynamic forest.
+Our literature check did not locate the exact theorem of
+Section~\ref{sec:contract}; that is a scoped search result, not a priority
+certificate.
+
+\section{A shared constant-time directed path oracle}\label{sec:oracle}
+
+The geometric skeleton will change online. Each newly created corridor
+must obtain its base product without walking its potentially long path.
+Ordinary binary lifting would contribute a $\log n$ query factor and
+would not establish Theorem~\ref{thm:main}.
+
+\begin{lemma}[Static directed monoid paths]\label{lem:oracle}
+A fixed labeled tree has an $O(n\log(n+1))$-time and -space index returning
+$\Fold_T(u,v)$ in $O(1)$ time for any original vertices $u,v$.
+No inverse operation or commutativity is required.
+\end{lemma}
+
+\begin{proof}
+Build a centroid decomposition $C$ of $T$. Its vertices are the original
+vertices, and its depth is $O(\log(n+1))$. When a centroid $z$ is chosen
+for a component, store for every vertex $x$ of that component
+\[
+ U[x,\depth_C(z)]=\Fold_T(x,z),\qquad
+ W[x,\depth_C(z)]=\Fold_T(z,x).
+\]
+Both are identities at $x=z$. A traversal rooted at $z$ computes them
+in linear time in that component: for a traversal edge from $x$ to $y$,
+\[
+ W[y,j]=W[x,j]\circ\lambda_0(x,y),\qquad
+ U[y,j]=\lambda_0(y,x)\circ U[x,j].
+\]
+The order of multiplication in the second formula is essential.
+At each decomposition depth the components are disjoint, so total work
+and space are $O(n\log(n+1))$. The ancestors of any vertex in $C$ have
+consecutive depths; its entries are a packed array indexed directly by
+depth, not a searched dictionary.
+
+Preprocess $C$ for constant-time lowest-common-ancestor queries. An Euler
+tour, a range-minimum sparse table, and a table of integer floor-logarithms
+fit the stated budget. Given $u,v$, let $z=\lca_C(u,v)$. Either $z$ is
+one endpoint, or $u,v$ lie in different components after removing $z$
+at the first centroid separator that distinguishes them. In both cases
+their unique original-tree path passes through $z$. Therefore
+\begin{equation}
+ \Fold_T(u,v)=
+ U[u,\depth_C(z)]\circ W[v,\depth_C(z)]. \label{eq:centroid}
+\end{equation}
+This is one multiplication and constant many array accesses. Labels
+belong to edges, so the meeting vertex introduces no duplicated factor.
+\end{proof}
+
+We also preprocess the original rooted tree for its own Euler entry and
+exit times, parents, depths, and constant-time LCA. The two LCA structures
+serve different purposes. Their combined space remains
+$O(n\log(n+1))$. For ordinary scalar additive weights, root-distance
+prefixes and original-tree LCA give the simpler formula
+$s(u)+s(v)-2s(\lca_T(u,v))$; the reference forest uses that specialization.
+
+\section{Geometry determined by current deviations}\label{sec:virtual}
+
+\subsection{Terminal references and LCA closure}
+
+Give the root one permanent terminal reference. Each entry in
+$D_\nu\cup A_\nu$ contributes one reference to each endpoint. Temporary
+query endpoints contribute temporary references. A vertex is a terminal
+when its reference count is positive. Let $M_\nu$ be the permanent terminal
+set and $B_\nu$ its closure under base-tree LCA.
+
+The \emph{geometric virtual tree} $G_\nu$ has vertex set $B_\nu$. Its
+parent of $x\ne r$ is the nearest proper ancestor of $x$ in $B_\nu$.
+An edge $xy$ of $G_\nu$ represents the entire base-tree path from $x$ to
+$y$, which we call a corridor. The virtual tree is geometric: it retains
+a geometric edge even when the corresponding base edge is currently
+deleted from the active forest.
+
+\begin{lemma}[Size and visibility]\label{lem:size}
+There are at most $2k_\nu+1$ terminals and at most $4k_\nu+1$ virtual
+vertices. With $q$ additional query sites, the latter bound is
+$4k_\nu+2q+1$. Every overridden base edge is a single geometric virtual
+edge with adjacent original endpoints; no deviation can lie inside a
+longer corridor.
+\end{lemma}
+
+\begin{proof}
+The terminal bound counts endpoint references without using distinctness.
+Every nonterminal in the LCA closure has at least two virtual children.
+In a rooted tree, the number of such branching vertices is at most the
+number of terminals minus one. Hence $|B_\nu|\le2|M_\nu|-1$.
+An overridden original edge has both endpoints terminal. They are adjacent
+in $T$, so no vertex can be strictly between them, proving visibility.
+An inserted edge already has both endpoints in the vertex set.
+\end{proof}
+
+\subsection{Constant local refinement}
+
+Maintain balanced dictionaries of terminals and virtual vertices in
+base Euler order, terminal reference counts, virtual parents, and virtual
+child sets. Child sets use separate constant-size nodes rather than
+copying a high-degree adjacency array.
+
+\begin{lemma}[One-terminal refinement]\label{lem:refine}
+Adding one new terminal takes $O(\log(|B|+2))$ structural steps, adds at
+most two virtual vertices, removes at most one geometric edge, and adds
+at most three geometric edges. Removing one terminal reference, if that
+reference was its last, has the reverse constant-size topology bound.
+Each changed corridor needs $O(1)$ calls to the static oracle.
+\end{lemma}
+
+\begin{proof}
+If $x$ is already a virtual vertex, adding a reference does not change
+the topology. Otherwise find the cyclic predecessor $p$ and successor
+$s$ of $x$ in the terminal Euler order, using the root at wraparound.
+Let
+\begin{equation}
+ z=\text{the deeper of }\lca_T(x,p)\text{ and }\lca_T(x,s). \label{eq:projection}
+\end{equation}
+This is the deepest point of the root-to-$x$ path lying in the current
+union of root-to-terminal paths. To see this, for any terminal $t$ the
+subtree rooted at $\lca_T(x,t)$ contains $x$ and at least one terminal.
+Subtrees form contiguous Euler intervals. At least one of $p,s$ lies
+in that interval, so its LCA with $x$ is at least as deep. Maximizing
+over all $t$ establishes the assertion.
+
+If $z\notin B$, it lies in the interior of one corridor. The first
+virtual vertex in Euler order within $z$'s subtree is that corridor's
+lower endpoint $y$; otherwise two incomparable retained descendant
+directions would already make $z$ an LCA vertex. Split the edge from
+the virtual parent of $y$ to $y$ at $z$. If $x\ne z$, attach $x$ as a
+new leaf below $z$. In this case $x$ has no old terminal descendant,
+or the projection would have been $x$. The resulting vertices are
+exactly the new LCA closure. This removes at most one edge and adds
+at most three.
+
+On deleting the last reference at $x$, retain $x$ if it still has at
+least two virtual children. Suppress it if it has one child, or remove
+it if it is a leaf. Only leaf removal can make its parent redundant;
+if that unmarked parent now has one child, suppress it too. Suppression
+replaces one child by one child at the grandparent, so no further
+cascade is possible. The permanently marked root is never suppressed.
+These are precisely the reverse local cases.
+
+Each dictionary operation costs $O(\log(|B|+2))$, and only constantly
+many entries change. Static ancestry and LCA tests take constant time,
+as do new directed corridor products by Lemma~\ref{lem:oracle}.
+\end{proof}
+
+This lemma is an explicit version of known online virtual-tree refinement
+\cite{virtualcode,patchforest}. Its role here is to show that topology
+edits can be forwarded to a dynamic forest without scanning the
+base tree or all current terminals.
+
+\section{The active compressed forest}\label{sec:compression}
+
+Obtain the active graph $S_\nu$ on $B_\nu$ from the geometric virtual tree
+as follows:
+\begin{enumerate}
+\item Give each ordinary corridor its two directed base products.
+\item Omit the single geometric edge for each deleted base edge.
+\item Replace the two labels for each relabeled base edge.
+\item Insert every edge of $A_\nu$ with its own labels.
+\end{enumerate}
+The geometric parent relation remains a relation in the fixed base $T$.
+It is not the parent relation of the changing active forest.
+Keeping these two topologies separate is necessary after a rerouting link.
+During candidate validation, $S_\nu$ is regarded as a multigraph with
+distinct edge identities. A nonbase edge joining the endpoints of an
+intact long corridor is distinct from that corridor and creates a
+two-edge cycle. These records must never be coalesced by endpoint pair.
+Published valid states are forests and therefore have no such parallel
+edges.
+
+\begin{theorem}[Exact compression]\label{thm:compression}
+For retained vertices $u,v\in B_\nu$, connectivity in $S_\nu$ equals
+connectivity in $F_\nu$. When connected, expansion of the unique
+$S_\nu$ path is the unique $F_\nu$ path, and their directed products
+are equal. The graph $S_\nu$ is a forest exactly when $F_\nu$ is.
+\end{theorem}
+
+\begin{proof}
+Let $H$ be the union of all root-to-terminal paths in the base tree.
+Geometric corridors partition $H$ into internally disjoint paths.
+Any part of $T$ outside $H$ is attached to $H$ at a single vertex and
+has no deviation endpoint. Such an unchanged hanging subtree cannot
+be traversed by a simple path between vertices of $B_\nu$: entering
+and leaving it would repeat its attachment vertex.
+
+Every nonbase edge has retained endpoints. Split a simple $F_\nu$
+path between retained vertices at the nonbase edges it uses. Each
+remaining part is a base-tree path between retained vertices, hence
+lies in $H$. No deleted or relabeled edge is hidden in a corridor
+by Lemma~\ref{lem:size}. Compressing these path parts therefore
+produces a path in $S_\nu$ with the same ordered labels.
+
+Conversely, expand each corridor of an $S_\nu$ path and leave its
+nonbase edges explicit. Corridor interiors are disjoint and contain
+no endpoint of any nonbase edge. Expansion thus produces a simple
+path in $F_\nu$, with the same product by associativity.
+Connectivity and path equality follow.
+
+An $S_\nu$ cycle expands to an $F_\nu$ cycle by the same disjointness.
+Any $F_\nu$ cycle contains a nonbase edge, because a subgraph of
+$T$ has no cycle. Splitting at its nonbase edges and compressing the
+base parts yields an $S_\nu$ cycle. This proves the final statement,
+including during validation of a proposed insertion.
+\end{proof}
+
+\begin{corollary}[Component count]\label{cor:components}
+Every version has exactly
+\begin{equation}
+       1+d_\nu-a_\nu \label{eq:components}
+\end{equation}
+connected components. In particular, $a_\nu\le d_\nu$.
+The number is available in constant time from cached counters.
+\end{corollary}
+\begin{proof}
+$F_\nu$ has $n$ vertices and $n-1-d_\nu+a_\nu$ edges and is a forest.
+Subtract edges from vertices. Equivalently $S_\nu$ has
+$|B_\nu|-1-d_\nu+a_\nu$ edges and the same component count.
+\end{proof}
+The equality is also a useful implementation invariant. It does not
+authorize arbitrary whole-component aggregates: omitted hanging
+subtrees still contain weights and vertices relevant to, for example,
+component mass or diameter.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../figures/compression.pdf}
+\caption{A scenario with three current deviations: one deleted base edge
+(red dashed), one inserted link (green), and one changed edge label
+(amber). The left panel shows the original vertex universe; the right
+retains deviation endpoints, the root, and needed branch vertices.
+Grey corridors stand for complete unchanged base paths. Querying a
+previously omitted vertex temporarily refines this geometry.}
+\label{fig:compression}
+\end{figure}
+
+\section{Edits, restoration, and arbitrary query endpoints}\label{sec:algorithms}
+
+\subsection{Edit order and reference accounting}
+
+An edge changes at most one canonical support record. Before changing
+an edge whose endpoints are not already supported, add temporary endpoint
+references and refine the geometric tree. The relevant base edge is then
+explicit, or the proposed nonbase edge has explicit endpoints.
+Apply the active edge change, update $D,A$ and their counters, and
+remove endpoint references no longer justified by a final support record.
+Temporary references are converted to permanent ones or released without
+double-counting.
+
+All active edges to be replaced by a corridor refinement are cut before
+the replacement corridors are linked. A subdivision or suppression then
+preserves the represented graph. Crucially, a deleted base edge cannot
+be a long corridor needing subdivision: its endpoints are adjacent
+and permanently supported. A vertex being suppressed cannot be incident
+to an inserted edge or a label override, because either would still
+supply a terminal reference.
+
+The main cases are summarized below.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Edit & Canonical record change & Active forest change\\
+\midrule
+Cut an original-label base edge & Insert deletion in $D$ &
+Refine endpoints, cut its single active edge.\\
+Cut a relabeled base edge & Replace label record by deletion &
+Cut its single active edge; endpoint support stays.\\
+Cut a nonbase edge & Remove entry of $A$ &
+Cut first, then release its endpoint references.\\
+Link a deleted base edge at base labels & Remove entry of $D$ &
+Validate, link, then release obsolete support.\\
+Link a deleted base edge at new labels & Replace deletion by label record &
+Validate and link; endpoint support stays.\\
+Link an absent nonbase edge & Insert entry of $A$ &
+Refine endpoints, validate, and link.\\
+Restore a base label & Remove label entry of $D$ &
+Set base label first, then suppress unnecessary vertices.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A proposed link is legal exactly when its endpoints were disconnected
+immediately before linking. In particular, restoring a deleted base
+edge is \emph{not} automatically legal: a nonbase rerouting link may
+already connect its endpoints. All validation and temporary changes
+occur on private state. A rejected operation returns an error and
+leaves its argument version intact.
+
+\subsection{Queries at any named vertex}
+
+For $\code{pathFold}(\nu,u,v)$, take a temporary fork, add terminal
+references for $u$ and $v$, and perform the constant-size refinements
+of Lemma~\ref{lem:refine}. Query the active compressed forest and discard
+the temporary fork. Correctness follows from
+Theorem~\ref{thm:compression}, since both endpoints are now retained.
+Only two extra terminals are needed, irrespective of their distance
+from the old hull. Connectivity is handled in the same way.
+If $u=v$, return the monoid identity immediately.
+
+Temporary exposure is indispensable. For example, with no deviations
+the permanent skeleton contains only the root. Two arbitrary leaves
+still have a well-defined path; it is represented after their temporary
+insertion, without allocating their intervening original vertices.
+
+\subsection{An atomic tree exchange}
+
+A useful composite operation cuts one specified present edge and links
+a specified absent edge, publishing only if the result is a forest.
+This uses two edits on private state and costs $O(\log^2(k+2))$.
+For weighted tree scenarios, a path summary can contain both the maximum
+edge weight and its original edge identifier, with a fixed tie rule.
+A proposed extra edge then finds a heaviest edge on its cycle, removes
+that edge, and inserts the proposal with the same support-sensitive
+bound. This supports local spanning-tree exchanges; it does not
+maintain an MST of an arbitrary separately changing graph.
+
+\section{Dynamic aggregation on the small active forest}\label{sec:backend}
+
+Use the deterministic worst-case realization of the top-tree interface
+\cite[Theorem~2.1 and Section~6.2]{top}. On an $s$-vertex forest it uses
+linear space and takes $O(\log(s+2))$ time for each link, cut, or exposure
+of two vertices. Its internal degree reduction handles vertices of
+arbitrary degree. Adding or deleting an isolated virtual vertex is a
+constant-size change. We instantiate this backend only on $S_\nu$,
+so $s=O(k_\nu+1)$.
+
+For a cluster with two boundary vertices $a,b$, store both directed
+products along its boundary path. If two path portions are joined in
+order, use the pair rule
+\begin{equation}
+       (f_1,b_1)\star(f_2,b_2)
+       =(f_1\circ f_2,\ b_2\circ b_1). \label{eq:pair}
+\end{equation}
+A branch attached off the boundary path contributes no edge to this
+summary. An exposure of $u,v$ makes their path the root cluster's
+boundary path, yielding the requested product. Internal degree-reduction
+edges carry identities. A label assignment is implementable by a
+constant number of cut/link or expose-and-recompute operations.
+
+The complete mutable representation consists of terminal/reference
+dictionaries, virtual parent and child dictionaries, deviation
+dictionaries, and all dynamic-forest records. Its size is $O(k+1)$.
+Lemma~\ref{lem:refine} gives only constantly many active topology
+changes per edited endpoint. All ordered dictionaries take $O(\log(k+2))$
+time per access, and the dynamic forest takes the same bound per primitive.
+Each operation thus has $O(\log(k+2))$ total word-RAM work and
+$O(k+1)$ live words. This proves Corollary~\ref{cor:ephemeral}.
+
+The whole backend time guarantee matters, including its structural
+maintenance, rather than only the number of aggregate callbacks.
+An amortized splay implementation cannot be substituted in a proof
+that independently replays operations from old versions.
+
+\section{Full persistence with a logarithm of live state}\label{sec:persistence}
+
+\subsection{Logical addresses}
+
+Represent every mutable structural record by a fixed-size value indexed
+by a logical address. A version holds the root of a persistent AVL or
+other worst-case balanced search map
+\[
+          P_\nu:\text{logical addresses}\longrightarrow\text{records}.
+\]
+The map is an ordinary path-copying balanced tree; it is not recursively
+stored inside itself. Registers and a constant-size header reside in
+the version handle. Original-tree arrays and static path-oracle tables
+are shared immutable payloads and are accessed directly.
+
+A simulated read performs a map lookup. A write returns a map with a
+replacement record. Allocation inserts a fresh address, and retirement
+deletes an address. Every pointer field contains an address whose
+interpretation is through the \emph{current version's map}.
+This includes internal topology nodes, incidence records, auxiliary
+degree-reduction nodes, and all per-vertex handles.
+
+Fresh addresses may come from a monotone global allocator; their
+numerical magnitude is not the map size. Address allocation carries no
+semantic change to an old version. Crucially, retired records are
+removed from the \emph{current} map even when older versions still
+retain them. An append-only map of all previous allocations would
+give a logarithm of history length and would fail our theorem.
+
+\begin{lemma}[Live-state persistence simulation]\label{lem:simulation}
+Suppose an operation of a mutable algorithm uses $t$ constant-word
+steps and at most $s$ simultaneously live constant-size records.
+The preceding simulation executes that operation from any retained
+version in $O(t\log(s+2))$ worst-case time and allocates at most
+$O(t\log(s+2))$ new persistent cells. One version's map has $O(s)$
+reachable cells.
+\end{lemma}
+
+\begin{proof}
+Induct on the mutable execution. Initially each logical address has the
+same record value in the ephemeral state and its version map.
+A read returns that value. A replacement, insertion, or deletion makes
+the corresponding successor map and preserves every other key, maintaining
+the invariant. Arithmetic on registers is unchanged. Hence branching,
+tests, and returned results agree step by step.
+
+A worst-case balanced map on at most $s$ records takes $O(\log(s+2))$
+time per lookup or change. A change copies at most that many nodes,
+including its rotations. Multiplying by $t$ proves the time and
+allocation bounds. A map root represents only its current entries:
+historical copied paths are shared with other roots, not reachable
+as obsolete entries from this root. The represented map and its
+constant-size record payloads therefore use $O(s)$ cells.
+Path copying leaves all old roots valid, so the same proof applies
+to an operation starting from any retained branch.
+\end{proof}
+
+\subsection{Proof of the principal theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Build the two static navigation indexes and the directed path oracle
+of Lemma~\ref{lem:oracle}. The initial nonbase state consists of the
+root virtual vertex, empty deviation dictionaries, and constant headers.
+This meets the preprocessing bound.
+
+During one edit the number of permanent deviations changes by at most
+one. During a query only two temporary marks are added.
+Lemmas~\ref{lem:size} and \ref{lem:refine} bound all live structural
+state by $O(K)$, where $K$ is the theorem's support parameter.
+Section~\ref{sec:backend} bounds the complete mutable execution by
+$O(\log K)$ steps. Applying Lemma~\ref{lem:simulation} gives
+$O(\log^2 K)$ time and allocations.
+
+The simulation invariant, Theorem~\ref{thm:compression}, and the
+temporary-endpoint argument prove correctness. Deleting canonical
+support records releases their reference counts and suppresses
+redundant geometric vertices, so the state-size bound uses the
+current support rather than the set of ever-touched endpoints.
+Cycle rejection is an ordinary query and preserves the old map root.
+Identical-label no-ops may reuse the same handle.
+
+Fork is one handle copy. Cached deletion and insertion counts give
+Equation~\eqref{eq:components} in constant time. A single map's
+live state is $O(k_\nu+1)$; over retained histories, charge each
+new persistent cell to the edit that created it and add the shared
+preprocessing and retained handles. Query and rejected-edit scratch
+is discarded and need not be retained. This gives the total-storage
+bound and completes the proof.
+\end{proof}
+
+\section{Reference artifact and validation}\label{sec:validation}
+
+\subsection{What the executable implements}
+
+The accompanying Python reference implements immutable versions, canonical
+base-edge and nonbase-edge dictionaries, persistent balanced maps,
+terminal reference accounting, and incremental virtual-tree refinement.
+It obtains exact scalar path sums using a simple graph traversal on
+the compressed forest. It never scans the original vertex universe to
+answer a scenario path query.
+
+The reference's active graph is constructed from its sparse state for a
+query. It performs $O(k+\log(k+2))$ elementary work when temporary Python
+dictionary and set operations are counted at unit cost. This is not a
+deterministic worst-case hashing guarantee. Replacing those temporary
+containers by comparison maps gives a conservative
+$O((k+1)\log(k+2))$ bound. Neither is the top-tree theorem's latency.
+The reference is intended for semantic reproduction and compression
+experiments, not as a measured implementation of the
+$O(\log^2(k+2))$ bound.
+Its convenience operation \code{set\_edge} assigns or deletes an unordered
+integer-weighted edge and treats deleting an absent edge as a no-op;
+strict named \code{cut}/\code{link} contracts can be wrapped around it
+with membership checks. The theorem covers the directed monoid interface.
+
+An independent module implements the generic centroid path oracle with
+directed monoid labels. Its tests use noncommutative examples, so additive
+path-sum tests alone do not stand in for direction correctness.
+The standalone virtual-tree verifier reconstructs the exact all-pairs-LCA
+closure independently of the production reference.
+A small executable live-record memory adapter demonstrates branch-local
+address resolution, path copying, and retirement; it is separate from the
+reference forest's simpler backend.
+
+The remaining production implementation step is specific: instantiate the
+stated deterministic worst-case top-tree backend on the incremental active
+edge changes, and route every mutable backend record through the live
+persistent-address map. Neither a complete top-tree implementation nor
+Lean/Rocq formal verification is included.
+
+\subsection{Executed checks}
+
+\input{validation_summary}
+
+These finite checks are evidence for the implementation and the local
+combinatorial mechanism. The asymptotic claim follows from the proofs
+and the imported worst-case backend theorem, not from elapsed-time
+extrapolation. Operation-count figures separate the number of original
+vertices from the number of active compressed vertices and edges.
+They do not report speedups against a compiled top-tree library.
+
+\section{Applications and implementation choices}\label{sec:applications}
+
+\paragraph{Network scenarios.}
+A radial distribution network, tree-shaped routing plan, or distribution
+hierarchy can be the shared base. A scenario records a few failures,
+reconnections, or changed costs. Connectivity, unique-path cost, bottleneck
+capacity, and an offending edge witness are monoid summaries. Branches
+can share a large base and explore different repairs. Nonnegative edge
+lengths make path sums distances; with arbitrary signs the operation
+still returns the unique simple path's sum, without asserting a
+shortest-walk interpretation.
+
+\paragraph{Spanning-tree alternatives.}
+A candidate spanning tree may differ from a baseline by a small sequence
+of exchanges. If there are $a$ inserted edges and the result is connected,
+Equation~\eqref{eq:components} forces $d=a$. With no label changes,
+$k=2a$. A longest-history branch can therefore remain cheap if it uses
+only a few net exchanges. A cached additive total weight can also be
+updated in constant additional time per edit from the known old and new
+edge contributions.
+
+\paragraph{Ordered transformations.}
+Fixed-size affine transformations, finite-state transitions, modular
+matrices of fixed dimension, or other composable edge effects fit the
+directed monoid interface. Reverse labels can be different and need
+not be inverses. The centroid and cluster formulas preserve order
+explicitly. Exact bit costs still depend on the chosen algebra.
+
+\paragraph{Snapshot and undo systems.}
+Restoration reduces both the semantic support and the live search-map
+sizes. A version bound is not tied to how long its editing session has
+run or to how many experiments other users or branches have created.
+Version handles can be retained by readers without in-place changes to
+their maps. Concurrency of a global allocator and memory reclamation is
+an engineering concern separate from logical persistence.
+
+\paragraph{Integration with Durable7.}
+A natural integration exposes an immutable \code{BaseTree} policy object
+and lightweight \code{AnchorForest} values. Edge and vertex identities,
+label equality, and aggregate policy must remain stable across versions.
+Existing persistent sorted maps can provide the live-address directory.
+The costly new dependency is the dynamic-forest backend, whose exact
+worst-case contract should be tested under repeated operations from a
+single ancestor. This paper supplies an integration boundary rather
+than a change to the user's repositories.
+
+\section{Limitations and further research}\label{sec:limits}
+
+The base is one connected, fixed tree. A baseline forest with many
+components can be addressed by a component-aware extension, but treating
+all component roots as permanent terminals would destroy the stated
+$O(k+1)$ state bound; that extension is not silently assumed.
+New original vertices and global rebasing also need separate algorithms.
+
+The represented graph remains a forest. General dynamic connectivity,
+arbitrary cyclic graphs, arbitrary shortest paths, and graph-wide
+inference are different problems. Every attempted cycle is rejected.
+Path aggregates do not by themselves retain omitted-subtree masses,
+diameters, or nearest-marked answers.
+
+The arbitrary-monoid oracle spends $O(n\log(n+1))$ shared words.
+For a huge base and few queries, preprocessing may be a poor practical
+trade. The mutable variant avoids the second logarithm; the fully
+persistent variant favors many sparse snapshots. No empirical claim is
+made that either is uniformly faster at ordinary finite sizes.
+
+The generic persistence adapter is sufficient, not optimal.
+A specialized functional dynamic-forest representation might remove its
+extra logarithm. That would require a separate branching-safe proof.
+Likewise, merging arbitrary versions, copying a whole connected region
+from another scenario, bulk edits whose support is not explicitly
+enumerated, and support-sensitive rebasing remain open design targets.
+
+The contribution established here is narrow but reusable: current
+topology deviations, exact cancellation, and arbitrary query endpoints
+can be reduced online to a small dynamic forest, with deterministic
+worst-case costs independent of unchanged corridor lengths. It needs
+no fast-matrix-multiplication premise and no probabilistic fingerprint.
+
+\appendix
+\section{Algorithm specification}\label{app:alg}
+
+The following pseudocode isolates the interfaces needed by a fast
+implementation. All procedures receive a mutable logical state; applying
+Section~\ref{sec:persistence} makes them fully persistent.
+\begin{lstlisting}
+RETAIN(x):
+    increment the terminal reference count of x
+    if the previous count was positive: return
+    if x is already a virtual vertex: insert x in terminal set; return
+    p,s = cyclic terminal predecessor and successor of in[x]
+    z = deeper(LCA_T(x,p), LCA_T(x,s))
+    if z is not a virtual vertex:
+        y = first virtual vertex in Euler subtree(z)
+        b = virtual_parent[y]
+        replace corridor (b,y) by (b,z), (z,y), cutting first
+    if x != z:
+        add corridor (z,x)
+    insert x in terminal set
+
+RELEASE(x):
+    decrement the terminal reference count of x
+    if count is still positive: return
+    remove x from terminal set
+    if virtual_child_count[x] >= 2: return
+    if virtual_child_count[x] == 1:
+        suppress x, replacing its two incident corridors by one
+        return
+    p = virtual_parent[x]
+    remove leaf x and its corridor
+    if p is unmarked and has exactly one virtual child:
+        suppress p
+
+PATH_FOLD(version,u,v):
+    if u == v: return identity
+    work = private fork(version)
+    RETAIN(u); RETAIN(v)
+    if not backend.connected(u,v): return Disconnected
+    return backend.expose_path_product(u,v)
+\end{lstlisting}
+
+\noindent The permanent root reference prevents root removal.
+The \code{replace corridor} procedure updates the geometric tree and
+the active forest separately. Unchanged active corridors are labeled
+using the static oracle; a direct deleted base edge remains geometric
+but has no active counterpart. Deviating incident edges prevent
+suppression by their endpoint reference counts.
+
+\section{Invariants suitable for a library audit}\label{app:invariants}
+
+The following obligations are independent of a particular programming
+language or dynamic-tree implementation.
+\begin{enumerate}
+\item A base override is stored exactly when the edge is deleted or its
+  current label pair differs from the base pair. Nonbase entries are
+  exactly the present nonbase edges.
+\item Terminal counts equal the root reference plus supported endpoint
+  references plus any private query references.
+\item Virtual vertices equal the base-LCA closure of terminals.
+  Every unmarked nonroot virtual vertex has at least two virtual children.
+\item Every virtual edge has the nearest retained base ancestor as its
+  upper endpoint. New labels come from the static oracle in both directions.
+\item Every deleted or relabeled base edge is adjacent in the virtual
+  geometry. Every nonbase endpoint is retained.
+\item Active edges equal unchanged corridors minus deletions, with label
+  substitutions and nonbase additions. The active graph is acyclic.
+\item Active compressed edge count is $|B|-1-d+a$. Its component count
+  equals $1+d-a$, including isolated virtual vertices.
+\item All mutable backend pointers resolve through the current version
+  map. No retired address remains as a live entry solely because it was
+  once allocated.
+\item A rejected edit and a query leave all published roots unchanged.
+  Arbitrary replay at any ancestor obeys the same per-operation bound.
+\item Original-tree preprocessing is immutable and shared; online operations
+  do not walk long unchanged paths or scan original adjacency arrays.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

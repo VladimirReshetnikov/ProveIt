@@ -54,17 +54,17 @@ these designs.
 | [`polynomial-products/`](polynomial-products/) | coefficients of products of persistent polynomials, group-algebra elements and linear factors | 3 |
 | [`quantile-indexes/`](quantile-indexes/) | quantiles and range queries over all pairwise sums or two-edge paths | 2 |
 | [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions, modes and set intersections over ranges of persistent arrays | 8 |
-| [`catenable-sequences/`](catenable-sequences/) | finger trees, catenable deques and ropes: persistent sequences with fast concatenation and splitting | 5 |
+| [`catenable-sequences/`](catenable-sequences/) | finger trees, catenable deques and ropes: persistent sequences with fast concatenation and splitting, and the summaries they maintain | 8 |
 | [`persistent-collections/`](persistent-collections/) | interval sets, interval maps over an edited line, priority search queues and mergeable affine arrays, with richer operations than the classical structures they extend | 4 |
-| [`persistent-distributions/`](persistent-distributions/) | weighted distributions on a fixed ordered support: sampling, scaling, comparison and coupling between versions | 4 |
+| [`persistent-distributions/`](persistent-distributions/) | weighted distributions on a fixed ordered support: sampling, scaling, comparison, transport and coupling between versions | 6 |
 | [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability, partition counts and marginals over a tree under factor or clause edits | 4 |
 | [`subgraph-counting/`](subgraph-counting/) | four-clique and four-cycle counts of a graph under persistent edge edits | 2 |
 | [`string-indexes/`](string-indexes/) | comparisons between substrings, windows or point sequences, exactly or up to an affine map, a projective map or a renaming of symbols | 5 |
 | [`path-indexes/`](path-indexes/) | exact distances, betweenness, and checkpoint-coverage histograms of paths in graphs, DAGs and tree products | 4 |
 | [`transport-networks/`](transport-networks/) | exact transport cost after sparse supply changes or new links on cactus and tree networks | 2 |
 | [`convex-regression/`](convex-regression/) | persistent convex piecewise functions and exact dynamic isotonic regression and total-variation denoising | 3 |
-| [`sparse-deviation-indexes/`](sparse-deviation-indexes/) | dynamic forests and functional graphs whose costs depend only on the current changes from a preprocessed baseline | 2 |
-| *(no family)* | dynamic Hamming-shell histograms on the Boolean cube | 1 |
+| [`sparse-deviation-indexes/`](sparse-deviation-indexes/) | dynamic forests and functional graphs whose costs depend only on the current changes from a preprocessed baseline | 3 |
+| *(no family)* | dynamic Hamming-shell histograms on the Boolean cube; expiring-value aggregation | 2 |
 
 ## Linear algebra
 
@@ -389,9 +389,10 @@ exponent, by different rebuilding identities.
 ## Catenable sequences
 
 Persistent sequences whose distinguishing operations are concatenation
-and splitting: finger trees, catenable deques and ropes. All five are
-unconditional, extend structures of the Durable7 suite, and include
-tested reference implementations.
+and splitting: finger trees, catenable deques and ropes. ActedFusionSpineDeque
+is a synthesis of the first five. All eight are unconditional, build on
+structures of the Durable7 suite, and include tested reference
+implementations.
 
 - [`acted_persistent_finger_tree/`](catenable-sequences/acted_persistent_finger_tree/paper/apft_paper.tex):
   the **Acted Persistent Finger Tree** (APFT), a persistent sequence.
@@ -432,6 +433,35 @@ tested reference implementations.
   - Stable projections are maintained for a family of r label sets
     closed under inverse images. Bulk relabeling costs O(qr), split and
     edits O(qr·log(n+2)), and indexing O(log(n+2)).
+- [`acted_fusion_spine_deque/`](catenable-sequences/acted_fusion_spine_deque/acted_fusion_spine_deque.tex):
+  **ActedFusionSpineDeque**, a synthesis of the five designs above in one
+  word-RAM structure.
+  - Fusion nodes plus APFT's dualized summaries and involutive actions give
+    O(log n/log log n) worst-case indexing and range queries over
+    arbitrary noncommutative, non-invertible monoids.
+  - O(1) whole-sequence measure, reverse and action. With CDFR's
+    fingerprints, O(1) equality and O(log n/log log n) substring
+    equality.
+  - O(1) amortized push and pop, and O(log^(1/5) n) amortized concat. Also
+    speeds up Prism Sequences' endpoint updates.
+- [`FrameDeque_research/`](catenable-sequences/FrameDeque_research/paper/pcd_paper.tex):
+  **FrameDeque**, a confluently persistent catenable deque for numerical
+  sequences.
+  - Constant amortized push, pop and catenation, and constant worst-case
+    reversal.
+  - Positional transformations x_i ← A·x_i + p(i), with A possibly
+    singular, and exact cached moments Σ i^j·x_i.
+  - Built on Okasaki's implicit catenable deque with coordinate-aware
+    views.
+- [`Saturation_Cost_Tree/`](catenable-sequences/Saturation_Cost_Tree/paper.tex):
+  the **Saturation Cost Tree**, a persistent event sequence for clipped
+  processes x_i = clip(a_i·x_{i−1} + b_i, ℓ_i, u_i) with holding,
+  shortage and overflow costs.
+  - The accumulated cost for any initial state takes O(log(n+2)).
+  - Point edits, split, concatenation and block reversal take
+    O(log²(n+2)). Whole-history reversal and forks take O(1).
+  - The key observation: a block's accumulated cost is affine wherever
+    its terminal state still depends on its input.
 
 ## Persistent collections
 
@@ -484,7 +514,8 @@ All four keep persistent weights on a fixed ordered support, with
 O(log n) point assignments and interval multiplications. They compare,
 sample or couple versions in time proportional to the edits separating
 them, not to the support size. All are unconditional, and RefreshTree
-reuses RatioBridge's certificate code.
+reuses RatioBridge's certificate code. The two CDFBridge directories are
+independent write-ups of one design, which overlaps PrefixTransport.
 
 - [`scale_sample_tree/`](persistent-distributions/scale_sample_tree/paper/scale_sample_tree_paper.tex):
   **ScaleSampleTree**, persistent key-ordered weighted sampling.
@@ -519,6 +550,17 @@ reuses RatioBridge's certificate code.
     and K changed slots.
   - The output pool has law Q^⊗M, and K ~ Binomial(M, TV(P,Q)), the
     smallest possible expected number of changes.
+- [`cdfbridge_research/`](persistent-distributions/cdfbridge_research/paper/cdfbridge.tex)
+  and [`cdfbridge_research_2026-12-03/`](persistent-distributions/cdfbridge_research_2026-12-03/paper/cdfbridge.tex):
+  **CDFBridge**, exact transport and stochastic orders between persistent
+  distributions, building on RatioBridge's scalar handles.
+  - O(log(n+1)) persistent point and interval edits, and O(1) forks.
+  - Two versions k edits apart are compared in O(1 + k·log(1+n/k)).
+    Returned: Wasserstein-1, Kolmogorov–Smirnov, total variation, CDF L²
+    distance, first-order, increasing-convex and convex order, and an
+    optimal Kantorovich potential with O(min(n, k+1)) pieces.
+  - The 2026-12-03 version allows unequal support gaps. The other ships
+    more code and experiments.
 
 ## Tree-structured counting
 
@@ -711,10 +753,11 @@ are unconditional.
 
 ## Sparse-deviation indexes
 
-Both preprocess an immutable baseline once, then pay only for the k
-records that currently differ from it. Both pin the changed endpoints, keep
+All preprocess an immutable baseline once, then pay only for the k
+records that currently differ from it. They pin the changed endpoints, keep
 their LCA closure, and run a dynamic-tree backend on the compressed forest.
-Each has a fully persistent O(log²(k+2)) variant, and both are
+PatchOrbit and DeviationForest have fully persistent O(log²(k+2))
+variants. AnchorForest is persistent by design. All three are
 unconditional.
 
 - [`patchorbit_research_2026-12-03/`](sparse-deviation-indexes/patchorbit_research_2026-12-03/paper.tex):
@@ -734,6 +777,14 @@ unconditional.
     O(log(k+2)) worst case.
   - Restorations immediately lower k, and old edits do not accumulate.
     A static noncommutative path oracle needs no inverses.
+- [`anchorforest_research_2026-12-03/`](sparse-deviation-indexes/anchorforest_research_2026-12-03/paper/anchorforest.tex):
+  **AnchorForest**, fully persistent forests measured by their current
+  changes.
+  - After O(n·log(n+1)) preprocessing, a version with k deleted, inserted
+    or relabeled edges supports edge edits, connectivity and ordered
+    path-product queries in O(log²(k+2)) worst case.
+  - O(1) forks and component counts. Restorations remove deviations, and
+    neither version age nor other branches enter the bound.
 
 ## Designs without a family
 
@@ -745,3 +796,11 @@ unconditional.
     α = log₂(1+√29)/6 ≈ 0.4458, below the Õ(√N) of a balanced split.
   - Unconditional. A companion result repairs missing rows and columns of a
     group-invariant linear transform.
+- [`hourglass-aggregator/`](hourglass-aggregator/paper/hourglass.tex):
+  **Hourglass aggregation**: the commutative-monoid sum of values that
+  expire at instants fixed on insertion.
+  - Without known lifetimes, Ω(log n) monoid operations are unavoidable.
+    With them, the Hourglass uses an amortized 2h+3 operations per value,
+    where h = O(log K) is bounded by the clock width.
+  - First-in-first-out expiry (sliding windows: Two-Stacks, DABA) is the
+    O(1) special case. Unconditional.

@@ -1,0 +1,87 @@
+{
+  "status": "passed",
+  "python": "3.12.16",
+  "checks": [
+    {
+      "name": "unit_tests",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "returncode": 0,
+      "seconds": 13.603717,
+      "tests_run": 20
+    },
+    {
+      "name": "virtual_locality",
+      "command": [
+        "python3",
+        "tests/verify_virtual_locality.py",
+        "--max-n",
+        "6",
+        "--output",
+        "results/virtual_locality.json"
+      ],
+      "returncode": 0,
+      "seconds": 1.016268
+    },
+    {
+      "name": "centroid_independent",
+      "command": [
+        "python3",
+        "tests/verify_centroid_monoid.py",
+        "--output",
+        "results/centroid_monoid.json"
+      ],
+      "returncode": 0,
+      "seconds": 1.087734
+    },
+    {
+      "name": "memory_history",
+      "command": [
+        "python3",
+        "tests/record_memory_results.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.330769
+    },
+    {
+      "name": "subdivision_counts",
+      "command": [
+        "python3",
+        "experiments.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.500819
+    },
+    {
+      "name": "subdivision_counter_equality",
+      "status": "passed",
+      "compared_fields": [
+        "updates",
+        "queries",
+        "peak_live_deviations",
+        "peak_stored_virtual_vertices",
+        "peak_query_virtual_vertices",
+        "avl_nodes",
+        "rotations",
+        "terminal_activations",
+        "terminal_deactivations",
+        "virtual_vertices_added",
+        "virtual_vertices_removed",
+        "virtual_edges_added",
+        "virtual_edges_removed",
+        "backend_vertices_scanned",
+        "backend_overrides_scanned",
+        "search_vertices",
+        "expanded_edges"
+      ]
+    }
+  ],
+  "scope": "Finite semantic and operation-count validation; no top-tree latency benchmark."
+}
