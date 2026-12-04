@@ -1,0 +1,300 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageCandidateReading
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageOrbitLabelReading
+
+/-! The literal tested residue vanishes exactly when the corresponding
+padded source integer minor is divisible at the actual precision. -/
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageCandidateSource
+
+open_ipra exports
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open HeckeColengthAverageCandidateReading (average_orbit_candidate_det_reads)
+open HeckeColengthAverageComputedTrace (orbitTraceScalarPacket orbit_trace_scalar_packet_fields)
+open HeckeColengthAverageMomentWeight (momentProfile)
+open HeckeColengthAverageMonomialReading (MomentMonomials momentMonomialEquiv)
+open HeckeColengthAverageOrbitGenerators (orbitGeneratorMatrix)
+open HeckeColengthAverageOrbitLabelReading (orbitRowLabel orbitColumnLabel average_orbit_generator_matches_source)
+open HeckeColengthAverageOrbitMinorSearch (orbitMinorCandidateDet orbitMinorRows orbitMinorColumns orbitMinorSearchBound
+  orbitMinorSearch)
+open HeckeColengthAverageOrbitRankSearch (orbitRank orbitRankOffset orbit_rank_of_nonzero_candidate
+  orbit_rank_selected_nonzero)
+open HeckeColengthAverageScalarDetReading (average_scalar_modulus_reads)
+open HeckeColengthAverageSelectedTrace (packOrbitGenerators selectOrbitMinor)
+open HeckeColengthExponentWords (exponentCount)
+open HeckeColengthPackedMinor (modulus width)
+open HeckeColengthPackedProducts (productTable)
+open HeckeColengthPivotMatrix (unitVector)
+open HeckeColengthResidueDeterminant (residueDeterminant residue_determinant_coordinate_reduced)
+open HeckeColengthSelectedDeterminant (read_residue_word_vector_at)
+open RuntimeDeterminantPermutationReading (digits_of_list)
+open StandardArithmetic (eval_pw eval_mul eval_quo eval_rem holds_le holds_lt)
+open StandardGaussianFiniteFolds (eval_numeral)
+open scoped BigOperators
+
+set_option autoImplicit false
+set_option maxHeartbeats 620000
+
+variable {k : ℕ}
+
+private theorem rowCount_pos (K d : PTm k) (e : Fin k → ℕ) (hK : 1 < termValue K e) :
+    0 < termValue (pw K d) e := by
+  rw [eval_pw]
+  exact Nat.pow_pos (by omega)
+
+private theorem columnCount_pos (K d : PTm k) (e : Fin k → ℕ) (hK : 1 < termValue K e) :
+    0 < termValue (pw K d * exponentCount (momentProfile K d)) e := by
+  let z : Fin (termValue K e) × Fin (termValue K e) := (⟨0, by omega⟩, ⟨0, by omega⟩)
+  let γ : MomentMonomials (termValue K e) (termValue d e) :=
+    ⟨Finsupp.single z (termValue d e), by simp [Finset.mem_finsuppAntidiag, Finsupp.single_apply]⟩
+  let i := (momentMonomialEquiv K d e).symm γ
+  rw [eval_mul]
+  exact Nat.mul_pos (rowCount_pos K d e hK) (Nat.zero_lt_of_lt i.isLt)
+
+private def rowRead (K d n w : PTm k) (e : Fin k → ℕ) (hK : 1 < termValue K e)
+    (i : Fin (termValue n e)) : Fin (termValue (pw K d) e) :=
+  ⟨termValue (entry (orbitMinorRows K d n w) (num i.val)) e, by
+    let s := pw K d
+    have pos := rowCount_pos K d e hK
+    have read := read_residue_word_vector_at s n (rem w (pw s n)) e pos i
+    change termValue (entry (orbitMinorRows K d n w) (num i.val)) e = _ at read
+    rw [read]
+    exact Nat.mod_lt _ pos⟩
+
+private def columnRead (K d n w : PTm k) (e : Fin k → ℕ) (hK : 1 < termValue K e)
+    (j : Fin (termValue n e)) : Fin (termValue (pw K d * exponentCount (momentProfile K d)) e) :=
+  ⟨termValue (entry (orbitMinorColumns K d n w) (num j.val)) e, by
+    let s := pw K d
+    let u := s * exponentCount (momentProfile K d)
+    have pos := columnCount_pos K d e hK
+    have read := read_residue_word_vector_at u n (quo w (pw s n)) e pos j
+    change termValue (entry (orbitMinorColumns K d n w) (num j.val)) e = _ at read
+    rw [read]
+    exact Nat.mod_lt _ pos⟩
+
+/-- The original padded integer minor at specified source row and column labels. -/
+noncomputable def paddedOrbitMinorFromLabels (K d a r t n : PTm k) (e : Fin k → ℕ)
+    (rows : Fin (termValue n e) → Fin (termValue d e) → Fin (termValue K e))
+    (cols : Fin (termValue n e) → (Fin (termValue d e) → Fin (termValue K e)) ×
+      MomentMonomials (termValue K e) (termValue d e)) : Matrix (Fin (termValue n e)) (Fin (termValue n e)) ℤ := fun x y =>
+  let K' := termValue K e
+  let d' := termValue d e
+  let i := rows x
+  let col := cols y
+  let j := col.1
+  let γ := col.2.val
+  let τ (b : Fin K') : ℕ := if b.val < termValue r e then 0 else 1
+  let ρ (b : Fin K') : ℤ := (if b.val = termValue r e then 1 else 0) - (if b.val = termValue a e then 1 else 0)
+  if (termValue t e : ℤ) < ∑ l : Fin d', ρ (j l) ∧
+    (∀ z, (∑ l : Fin d', Finsupp.single (j l, i l) (1 : ℕ)) z = γ z) ∧
+    (∀ l : Fin d', τ (i l) = τ (j l)) then 1 else 0
+
+/-- The original integer padded minor on the actual tested row and
+column words, in their exact tensor and monomial labels. -/
+noncomputable def decodedPaddedOrbitMinor (K d a r t n w : PTm k) (e : Fin k → ℕ) (hK : 1 < termValue K e) :
+    Matrix (Fin (termValue n e)) (Fin (termValue n e)) ℤ :=
+  paddedOrbitMinorFromLabels K d a r t n e (fun i => orbitRowLabel K d e hK (rowRead K d n w e hK i))
+    (fun j => orbitColumnLabel K d e hK (columnRead K d n w e hK j))
+
+private theorem scalar_modulus_gt_one (p K d c : PTm k) (e : Fin k → ℕ) (hp : 1 < termValue p e) :
+    1 < termValue (modulus (orbitTraceScalarPacket p K d c)) e := by
+  rw [average_scalar_modulus_reads]
+  exact (Nat.succ_le_succ (Nat.zero_le _)).trans_lt (Nat.lt_pow_self hp)
+
+private theorem candidate_residue_lt (p K d a r t c n w : PTm k) (e : Fin k → ℕ) (hp : 1 < termValue p e) :
+    let R := orbitTraceScalarPacket p K d c
+    termValue (orbitMinorCandidateDet R one K d a r t n w) e < termValue (modulus R) e := by
+  intro R
+  let q := modulus R
+  let D := width R
+  let s := pw K d
+  let u := s * exponentCount (momentProfile K d)
+  let G := packOrbitGenerators R (orbitGeneratorMatrix K d a r t) s u
+  let A := selectOrbitMinor G (orbitMinorRows K d n w) (orbitMinorColumns K d n w) n
+  let X := entry (residueDeterminant q (productTable R one) D (unitVector R) A n) zero
+  have hq : 1 < termValue q e := scalar_modulus_gt_one p K d c e hp
+  have hD : termValue D e = 1 :=
+    (StandardArithmetic.eval_eq e (orbit_trace_scalar_packet_fields (Γ := []) p K d c).andE₂.andE₁).trans (eval_numeral 1 e)
+  have formal : ([] : List (Fm PTm k)) ⊢[PRAAx] le one q ⟶ lt zero D ⟶ rem X q ≐ X :=
+    .impI (.impI (residue_determinant_coordinate_reduced q (productTable R one) D (unitVector R) A n zero Prf.hyp1 Prf.hyp0))
+  have equality : termValue (rem X q) e = termValue X e :=
+    naturalTerms_sound formal e (by simp)
+      ((holds_le one q e).2 (by rw [show termValue (one : PTm k) e = 1 from eval_numeral 1 e]; omega))
+      ((holds_lt zero D e).2 (by rw [show termValue (zero : PTm k) e = 0 from rfl, hD]; decide))
+  have positive : 0 < termValue q e := by omega
+  rw [eval_rem _ _ e positive] at equality
+  change termValue X e < termValue q e
+  rw [← equality]
+  exact Nat.mod_lt _ positive
+
+/-- The literal zero test is exactly divisibility of the corresponding
+original padded integer minor at the common working modulus. -/
+theorem average_orbit_candidate_zero_iff_padded (p K d a r t c n w : PTm k) (e : Fin k → ℕ)
+    (hp : 1 < termValue p e) (hK : 1 < termValue K e) :
+    let R := orbitTraceScalarPacket p K d c
+    let q := termValue (modulus R) e
+    termValue (orbitMinorCandidateDet R one K d a r t n w) e = 0 ↔
+      (q : ℤ) ∣ (decodedPaddedOrbitMinor K d a r t n w e hK).det := by
+  intro R q
+  let F := ZMod q
+  let rows := orbitMinorRows K d n w
+  let cols := orbitMinorColumns K d n w
+  let G := orbitGeneratorMatrix K d a r t
+  let X := termValue (orbitMinorCandidateDet R one K d a r t n w) e
+  let A := decodedPaddedOrbitMinor K d a r t n w e hK
+  let M : Matrix (Fin (termValue n e)) (Fin (termValue n e)) F := fun i j =>
+    (termValue (cell G (entry rows (num i.val)) (entry cols (num j.val))) e : F)
+  have read := average_orbit_candidate_det_reads p K d a r t c n w e
+    (rowCount_pos K d e hK) (columnCount_pos K d e hK) (scalar_modulus_gt_one p K d c e hp)
+  change (X : F) = M.det at read
+  have same : M = (Int.castRingHom F).mapMatrix A := by
+    ext i j
+    have value := average_orbit_generator_matches_source K d a r t (entry rows (num i.val)) (entry cols (num j.val)) e hK
+      (rowRead K d n w e hK i).isLt (columnRead K d n w e hK j).isLt
+    rw [show M i j = (termValue (cell G (entry rows (num i.val)) (entry cols (num j.val))) e : F) from rfl, value]
+    simp only [A, decodedPaddedOrbitMinor, paddedOrbitMinorFromLabels, RingHom.mapMatrix_apply, Matrix.map_apply, Nat.cast_ite, Nat.cast_zero,
+      Nat.cast_one, apply_ite (Int.castRingHom F), map_zero, map_one, rows, cols, rowRead, columnRead]
+  rw [same, ← RingHom.map_det] at read
+  rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+  change X = 0 ↔ (A.det : F) = 0
+  change (X : F) = (A.det : F) at read
+  rw [← read]
+  refine ⟨fun h => by simp [h], fun h => ?_⟩
+  have bound : X < q := candidate_residue_lt p K d a r t c n w e hp
+  have model := congrArg ZMod.val h
+  simpa only [ZMod.val_cast_of_lt bound, ZMod.val_zero] using model
+
+private def radixWord {b N : ℕ} (f : Fin N → Fin b) : ℕ :=
+  if 1 < b then Nat.ofDigits b (List.ofFn fun i => (f i).val) else 0
+
+private theorem radix_word_reads {b N : ℕ} (hb : 0 < b) (f : Fin N → Fin b) :
+    radixWord f < b^N ∧ ∀ l : Fin N, ((radixWord f / b^l.val) % b) = (f l).val := by
+  by_cases large : 1 < b
+  · let L := List.ofFn fun l => (f l).val
+    have small (x : ℕ) (hx : x ∈ L) : x < b := by
+      obtain ⟨l, rfl⟩ := List.mem_ofFn.mp hx
+      exact (f l).isLt
+    have bw : Nat.ofDigits b L < b^N := by
+      simpa only [L, List.length_ofFn] using Nat.ofDigits_lt_base_pow_length large small
+    refine ⟨by simpa only [radixWord, if_pos large, L] using bw, fun l => ?_⟩
+    have same := digits_of_list b large L l.val (by simpa only [L, List.length_ofFn] using l.isLt) small
+    simpa only [radixWord, if_pos large, L, List.getElem_ofFn] using same
+  · have b1 : b = 1 := by omega
+    subst b
+    exact ⟨by simp [radixWord], fun _ => by simp [radixWord]⟩
+
+/-- Every selection of genuine source labels can be represented by an
+actual candidate strictly within the compiled search horizon. -/
+theorem exists_encoded_orbit_minor (K d a r t n : PTm k) (e : Fin k → ℕ) (hK : 1 < termValue K e)
+    (rows : Fin (termValue n e) → Fin (termValue d e) → Fin (termValue K e))
+    (cols : Fin (termValue n e) → (Fin (termValue d e) → Fin (termValue K e)) ×
+      MomentMonomials (termValue K e) (termValue d e)) :
+    ∃ w : ℕ, w < termValue (orbitMinorSearchBound K d n) e ∧
+      decodedPaddedOrbitMinor K d a r t n (num w) e hK = paddedOrbitMinorFromLabels K d a r t n e rows cols := by
+  let s := pw K d
+  let u := s * exponentCount (momentProfile K d)
+  let N := termValue n e
+  let L := (termValue s e)^N
+  let f (i : Fin N) := (orbitRowLabel K d e hK).symm (rows i)
+  let g (j : Fin N) := (orbitColumnLabel K d e hK).symm (cols j)
+  let W := radixWord f
+  let V := radixWord g
+  let w := W+L*V
+  have hr := radix_word_reads (rowCount_pos K d e hK) f
+  have hc := radix_word_reads (columnCount_pos K d e hK) g
+  have Lpos : 0 < L := Nat.pow_pos (rowCount_pos K d e hK)
+  have live : w < L*(termValue u e)^N := calc
+    _ < L+L*V := Nat.add_lt_add_right hr.1 _
+    _ = L*(V+1) := by ring
+    _ ≤ L*(termValue u e)^N := Nat.mul_le_mul_left L (Nat.succ_le_of_lt hc.1)
+  have Lread : termValue (pw s n) e = L := eval_pw s n e
+  have pos : 0 < termValue (pw s n) e := Lread.symm ▸ Lpos
+  have rowWord : termValue (rem (num w) (pw s n)) e = W := by
+    rw [eval_rem _ _ e pos, eval_numeral, Lread, show w = W+L*V from rfl,
+      Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr.1]
+  have colWord : termValue (quo (num w) (pw s n)) e = V := by
+    rw [eval_quo _ _ e pos, eval_numeral, Lread, show w = W+L*V from rfl,
+      Nat.add_mul_div_left _ _ Lpos, Nat.div_eq_of_lt hr.1, Nat.zero_add]
+  refine ⟨w, by simpa only [orbitMinorSearchBound, s, u, N, L, eval_mul, eval_pw] using live, ?_⟩
+  have rowOrd (i : Fin N) : rowRead K d n (num w) e hK i = f i := by
+    apply Fin.ext
+    have read := read_residue_word_vector_at s n (rem (num w) (pw s n)) e (rowCount_pos K d e hK) i
+    change (rowRead K d n (num w) e hK i).val = _ at read
+    rw [read, rowWord]
+    exact hr.2 i
+  have colOrd (j : Fin N) : columnRead K d n (num w) e hK j = g j := by
+    apply Fin.ext
+    have read := read_residue_word_vector_at u n (quo (num w) (pw s n)) e (columnCount_pos K d e hK) j
+    change (columnRead K d n (num w) e hK j).val = _ at read
+    rw [read, colWord]
+    exact hc.2 j
+  have sameRows : (fun i => orbitRowLabel K d e hK (rowRead K d n (num w) e hK i)) = rows := by
+    funext i
+    rw [rowOrd]
+    exact Equiv.apply_symm_apply _ _
+  have sameCols : (fun j => orbitColumnLabel K d e hK (columnRead K d n (num w) e hK j)) = cols := by
+    funext j
+    rw [colOrd]
+    exact Equiv.apply_symm_apply _ _
+  rw [decodedPaddedOrbitMinor, sameRows, sameCols]
+
+
+/-- At the common working precision, a surviving source minor and the
+vanishing of larger source minors determine the actual computed orbit rank. -/
+theorem average_orbit_rank_matches_source (p K d a r t c n : PTm k) (e : Fin k → ℕ)
+    (hp : 1 < termValue p e) (hK : 1 < termValue K e) :
+    let R := orbitTraceScalarPacket p K d c
+    let q := termValue (modulus R) e
+    (∃ (rows : Fin (termValue n e) → Fin (termValue d e) → Fin (termValue K e))
+      (cols : Fin (termValue n e) → (Fin (termValue d e) → Fin (termValue K e)) ×
+        MomentMonomials (termValue K e) (termValue d e)),
+      ¬ (q : ℤ) ∣ (paddedOrbitMinorFromLabels K d a r t n e rows cols).det) →
+    (∀ (m : PTm k), termValue n e < termValue m e →
+      ∀ (rows : Fin (termValue m e) → Fin (termValue d e) → Fin (termValue K e))
+        (cols : Fin (termValue m e) → (Fin (termValue d e) → Fin (termValue K e)) ×
+          MomentMonomials (termValue K e) (termValue d e)),
+        (q : ℤ) ∣ (paddedOrbitMinorFromLabels K d a r t m e rows cols).det) →
+    let m := orbitRank R one K d a r t (pw K d)
+    let s := orbitMinorSearch R one K d a r t m
+    termValue m e = termValue n e ∧ termValue s e < termValue (orbitMinorSearchBound K d m) e ∧
+      termValue (orbitMinorCandidateDet R one K d a r t m s) e ≠ 0 := by
+  intro R q existence ceiling m s
+  let B := pw K d
+  let o := orbitRankOffset R one K d a r t B
+  obtain ⟨rows, cols, nonzero⟩ := existence
+  have injective : Function.Injective rows := by
+    intro i j same
+    by_contra ne
+    apply nonzero
+    rw [Matrix.det_zero_of_row_eq ne (by funext l; simp only [paddedOrbitMinorFromLabels, same])]
+    exact ⟨0, by simp⟩
+  have hn : termValue n e ≤ termValue B e := by
+    rw [show termValue B e = termValue K e ^ termValue d e from eval_pw K d e]
+    simpa only [Fintype.card_fin, Fintype.card_fun] using Fintype.card_le_of_injective rows injective
+  obtain ⟨w, live, labelReads⟩ := exists_encoded_orbit_minor K d a r t n e hK rows cols
+  let W : PTm k := num w
+  have liveW : termValue W e < termValue (orbitMinorSearchBound K d n) e := by
+    simpa only [W, eval_numeral] using live
+  have nonzeroW : termValue (orbitMinorCandidateDet R one K d a r t n W) e ≠ 0 := by
+    intro hz
+    apply nonzero
+    rw [← labelReads]
+    exact (average_orbit_candidate_zero_iff_padded p K d a r t c n W e hp hK).mp hz
+  have reach : ([] : List (Fm PTm k)) ⊢[PRAAx] le n B ⟶ lt W (orbitMinorSearchBound K d n) ⟶
+      neg (orbitMinorCandidateDet R one K d a r t n W ≐ zero) ⟶ (lt o (succ B) ⋏ le n m) :=
+    .impI (.impI (.impI (orbit_rank_of_nonzero_candidate R one K d a r t B n W Prf.hyp1.wk Prf.hyp1 Prf.hyp0)))
+  have reached := naturalTerms_sound reach e (by simp) ((holds_le _ _ e).2 hn) ((holds_lt _ _ e).2 liveW) nonzeroW
+  have chosen : ([] : List (Fm PTm k)) ⊢[PRAAx] lt o (succ B) ⟶
+      (lt s (orbitMinorSearchBound K d m) ⋏ neg (orbitMinorCandidateDet R one K d a r t m s ≐ zero)) :=
+    .impI (orbit_rank_selected_nonzero R one K d a r t B Prf.hyp0)
+  have selected := naturalTerms_sound chosen e (by simp) reached.1
+  have selectedNonzero : termValue (orbitMinorCandidateDet R one K d a r t m s) e ≠ 0 := selected.2
+  refine ⟨Nat.le_antisymm (Nat.le_of_not_gt ?_) ((holds_le _ _ e).1 reached.2),
+    (holds_lt _ _ e).1 selected.1, selectedNonzero⟩
+  intro above
+  apply selectedNonzero
+  apply (average_orbit_candidate_zero_iff_padded p K d a r t c m s e hp hK).2
+  exact ceiling m above _ _
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageCandidateSource

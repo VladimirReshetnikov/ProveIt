@@ -65,4 +65,27 @@ theorem padded_orbit_maximal_size_at_precision {k d n p : ℕ} {O : Type}
     rw [hzero]
     exact dvd_zero _
 
+/-- At the literal ambient horizon `k^d` and its factorial working
+precision, the original source basis dimension is the largest order of
+a surviving minor. No supplied dimension bound is required. -/
+theorem padded_orbit_maximal_size_at_ambient_precision {k d n p : ℕ} {O : Type}
+    [CommRing O] [IsDomain O] [CharZero O] (hp : p.Prime) (τ : Fin k → ℕ) (ρ : Fin k → ℤ) (t : ℤ)
+    (b : Basis (Fin n) O (largeWeightSubmodule O τ ρ t d)) (c : ℕ) :
+    let H := c + ((k^d).factorial + 1)
+    (∃ (rows : Fin n → Fin d → Fin k) (cols : Fin n → (Fin d → Fin k) × Monomials (Fin k × Fin k) d),
+      ¬ (p : ℤ) ^ H ∣ (paddedOrbitMinor τ ρ t rows cols).det) ∧
+    ∀ (m : ℕ) (_ : n < m) (rows : Fin m → Fin d → Fin k)
+      (cols : Fin m → (Fin d → Fin k) × Monomials (Fin k × Fin k) d),
+      (p : ℤ) ^ H ∣ (paddedOrbitMinor τ ρ t rows cols).det := by
+  intro H
+  obtain ⟨rows, cols, nonzero⟩ := exists_full_source_orbit_minor τ ρ t b
+  have injective : Function.Injective rows := by
+    intro i j eq
+    by_contra ne
+    apply nonzero
+    exact Matrix.det_zero_of_row_eq ne (by funext l; simp only [tensorOrbitMinor, eq])
+  have bound : n ≤ k^d := by
+    simpa only [Fintype.card_fin, Fintype.card_fun] using Fintype.card_le_of_injective rows injective
+  exact padded_orbit_maximal_size_at_precision hp τ ρ t b (k^d) H bound (by dsimp [H]; omega)
+
 end New.Average
