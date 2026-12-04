@@ -1592,6 +1592,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.GeneratedChan
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CharacterCycleCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.RetainedCharacterCycle
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterColumn
+import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCyclicCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.UnitResiduePermutation
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.LocalEulerObservationTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.LocalEulerObservation
