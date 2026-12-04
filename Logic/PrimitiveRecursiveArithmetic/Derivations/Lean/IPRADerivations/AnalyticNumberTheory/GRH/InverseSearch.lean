@@ -269,10 +269,10 @@ theorem inv_step {n t : PTm k} (hinv : Γ ⊢[PRAAx] invAt p N e Dh g Dg n t) :
     show Δ ⊢[PRAAx] le (succ (degD p N e Dh g Dg (nextN p N e Dh g Dg n) + succ t)) e
     ipra_le sl hlt + sl hR
 
-/-- The invariant holds after every number `t ≤ e` of steps. -/
-theorem invariant (he1 : Γ ⊢[PRAAx] le (succ zero) e)
-    (hirrG : Γ ⊢[PRAAx] le (succ zero) (app PacketPolynomial.irred (three p g Dg)))
-    (hdist : Γ ⊢[PRAAx] neg ((e ≐ g) ⋏ (Dh ≐ Dg))) :
+/-- A nonzero initial residue suffices for the same bounded
+descent invariant. -/
+theorem invariant_of_initial_residue (he1 : Γ ⊢[PRAAx] le (succ zero) e)
+    (hne1 : Γ ⊢[PRAAx] neg (resA p N e Dh g Dg (succ zero) ≐ zero)) :
     Γ ⊢[PRAAx] invAt p N e Dh g Dg (idxAt p N e Dh g Dg e) e := by
   have hpr := prime_of_test hpc
   let P : Fm PTm (k + 1) :=
@@ -284,7 +284,6 @@ theorem invariant (he1 : Γ ⊢[PRAAx] le (succ zero) e)
   refine qfIndUpTo e (P := P) hP ?_ ?_
   · simp only [P, subst_invAt, subst_idxAt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
     have hi := idx_zero (Γ := Γ) p N e Dh g Dg
-    have hne1 := res_one_ne hp2 hDh hDg hN he1 hirrG hdist
     have h1 : Γ ⊢[PRAAx] lt (succ zero) (pw p e) := lt_of_lt_of_le (hp2 : Γ ⊢[PRAAx] lt (succ zero) p) (le_base_pw he1)
     have hs := (step_bounds hp2 hpr hDh hDg hN h1 hne1).2.2.2.2
     exact invAt_congr hi.eqSymm (.andI h1 (.andI hne1 (.orI₂
@@ -308,6 +307,13 @@ theorem invariant (he1 : Γ ⊢[PRAAx] le (succ zero) e)
       (var 0)
     exact invAt_congr hi.eqSymm hnext
 
+/-- The invariant for distinct accepted irreducible labels. -/
+theorem invariant (he1 : Γ ⊢[PRAAx] le (succ zero) e)
+    (hirrG : Γ ⊢[PRAAx] le (succ zero) (app PacketPolynomial.irred (three p g Dg)))
+    (hdist : Γ ⊢[PRAAx] neg ((e ≐ g) ⋏ (Dh ≐ Dg))) :
+    Γ ⊢[PRAAx] invAt p N e Dh g Dg (idxAt p N e Dh g Dg e) e :=
+  invariant_of_initial_residue hp2 hpc hDh hDg hN hirrH he1 (res_one_ne hp2 hDh hDg hN he1 hirrG hdist)
+
 end
 
 /-! ## The Bézout rows -/
@@ -317,6 +323,25 @@ abbrev bezU (p N e Dh g Dg : PTm k) : PTm k := mulM p N e Dh g Dg (idxAt p N e D
 /-- The second row `V = −((U · G) quo H)`. -/
 abbrev bezV (p N e Dh g Dg : PTm k) : PTm k :=
   pneg p N (qmod p N e Dh (pmul p N (bezU p N e Dh g Dg) (fullWord p g Dg)))
+
+/-- The computed first row inverts any monic word whose first
+residue is nonzero, with the same accepted irreducible divisor. -/
+theorem residue_inverse_of_initial_residue {p N e Dh g Dg : PTm k}
+    (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hpc : Γ ⊢[PRAAx] le (succ zero) (ap1 primeCode p))
+    (hDh : Γ ⊢[PRAAx] lt Dh (pw p e)) (hDg : Γ ⊢[PRAAx] lt Dg (pw p g))
+    (hN : Γ ⊢[PRAAx] le (e + succ e + succ g) N) (he1 : Γ ⊢[PRAAx] le (succ zero) e)
+    (hirrH : Γ ⊢[PRAAx] le (succ zero) (app PacketPolynomial.irred (three p e Dh)))
+    (initial : Γ ⊢[PRAAx] neg (resA p N e Dh g Dg (succ zero) ≐ zero)) :
+    Γ ⊢[PRAAx] lt (bezU p N e Dh g Dg) (pw p e) ⋏
+      (resA p N e Dh g Dg (bezU p N e Dh g Dg) ≐ succ zero) := by
+  have hpr := prime_of_test hpc
+  have last := invariant_of_initial_residue hp2 hpc hDh hDg hN hirrH he1 initial
+  have hn := last.andE₁
+  have hne := last.andE₂.andE₁
+  have hs0 : Γ ⊢[PRAAx] degD p N e Dh g Dg (idxAt p N e Dh g Dg e) ≐ zero := by
+    refine .orE last.andE₂.andE₂ Prf.hyp0 ?_
+    exact not_succ_le_self _ _ (le_trans Prf.hyp0 (le_add_left e _))
+  exact .andI (mulM_lt hp2 hpr hDh hDg hN hn hne) (res_unit hp2 hpr hDh hDg hN hn hne hs0)
 
 /-- `U · G + V · H = 1` for distinct accepted irreducible labels `H = (e, Dh)`, `G = (g, Dg)` at a
 prime `p`, and `U < p^e`. -/
@@ -330,23 +355,16 @@ theorem bezout_rows {p N e Dh g Dg : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
     (Γ ⊢[PRAAx] padd p N (pmul p N (bezU p N e Dh g Dg) (fullWord p g Dg))
         (pmul p N (bezV p N e Dh g Dg) (fullWord p e Dh)) ≐ succ zero) ∧
       (Γ ⊢[PRAAx] lt (bezU p N e Dh g Dg) (pw p e)) := by
-  have hpr := prime_of_test hpc
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have hinv := invariant hp2 hpc hDh hDg hN hirrH he1 hirrG hdist
-  have hn : Γ ⊢[PRAAx] lt (idxAt p N e Dh g Dg e) (pw p e) := Prf.andE₁ hinv
-  have hne := Prf.andE₁ (Prf.andE₂ hinv)
-  obtain ⟨heN, _, _, _, _⟩ := step_bounds hp2 hpr hDh hDg hN hn hne
-  -- After `e` steps the degree is `0`: the bound `s + e + 1 ≤ e` is impossible.
-  have hs0 : Γ ⊢[PRAAx] degD p N e Dh g Dg (idxAt p N e Dh g Dg e) ≐ zero := by
-    refine .orE (Prf.andE₂ (Prf.andE₂ hinv)) Prf.hyp0 ?_
-    exact not_succ_le_self _ _ (le_trans Prf.hyp0 (le_add_left e _))
-  have hU1 := res_unit hp2 hpr hDh hDg hN hn hne hs0
+  have inverse := residue_inverse_of_initial_residue hp2 hpc hDh hDg hN he1 hirrH
+    (res_one_ne hp2 hDh hDg hN he1 hirrG hdist)
+  have heN := le_trans (le_add_right e (succ e)) (inverse_width_bounds hN).1
   -- `U G = 1 + Q H`, so `U G + (−Q) H = 1`.
   have hA := pmul_lt p N (bezU p N e Dh g Dg) (fullWord p g Dg) hp
   have hUG := sub_of_add hp (rmod_ltN hp2 hDh heN _ hA)
     ((padd_comm _ _ hp _ _).eqTrans (msplit hp2 hDh heN _ hA))
-  refine ⟨?_, mulM_lt hp2 hpr hDh hDg hN hn hne⟩
+  refine ⟨?_, inverse.andE₁⟩
   exact (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (pmul_psmul_left _ _ hp _ _ _)).eqTrans
-    (hUG.eqSymm.eqTrans hU1)
+    (hUG.eqSymm.eqTrans inverse.andE₂)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH
