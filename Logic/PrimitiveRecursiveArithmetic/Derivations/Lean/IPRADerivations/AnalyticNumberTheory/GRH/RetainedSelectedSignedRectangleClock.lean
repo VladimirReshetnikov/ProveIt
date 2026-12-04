@@ -29,6 +29,22 @@ def phaseClock (v y h q ordinal J k H N M a b A B : PTm n) : PTm n :=
   clock v y h q ordinal J k H (meshDenominator N M)
     (leftNumerator N M a) (heightNumerator J N M b) A B
 
+/-- On the common report mesh, the marked height is between J and J+1. -/
+theorem selected_height_interval (J N M b : PTm n)
+    (hb : Γ ⊢[PRAAx] le b M) :
+    let S := meshDenominator N M
+    let U := heightNumerator J N M b
+    Γ ⊢[PRAAx] le (S*J) U ⋏ le U (S*succ J) := by
+  have lower : Γ ⊢[PRAAx] le (meshDenominator N M*J) (heightNumerator J N M b) :=
+    le_congr (by dsimp only [meshDenominator]; ipra_ring) (.eqRefl _)
+      (mul_le_mul_right (num 8*N) (le_add_right (J*M) b))
+  have hle := mul_le_mul_right (num 8*N) (add_le_add_left (J*M) hb)
+  have e : Γ ⊢[PRAAx] (J*M+M)*(num 8*N) ≐ meshDenominator N M*succ J := by
+    refine .eqTrans ?_ (congrMul (.eqRefl _) (succ_eq_add_one J).eqSymm)
+    dsimp only [meshDenominator]
+    ipra_ring
+  exact .andI lower (le_congr (.eqRefl _) e hle)
+
 /-- The original selected height lies on the right window of report
 height at least J+1 and has positive numerator. -/
 theorem selected_height_window (J H N M b : PTm n)
@@ -40,12 +56,8 @@ theorem selected_height_window (J H N M b : PTm n)
   have h8 : Γ ⊢[PRAAx] le one (num 8*N) := positive_product _ _ (Common.one_le_succ (num 7)) hN
   have hlo : Γ ⊢[PRAAx] le one (J*M+b) := le_trans (positive_product _ _ hJ hM) (le_add_right _ _)
   refine .andI (positive_product _ _ hlo h8) ?_
-  have hle := mul_le_mul_right (num 8*N) (add_le_add_left (J*M) hb)
-  have e : Γ ⊢[PRAAx] (J*M+M)*(num 8*N) ≐ meshDenominator N M*succ J := by
-    refine .eqTrans ?_ (congrMul (.eqRefl _) (succ_eq_add_one J).eqSymm)
-    dsimp only [meshDenominator]
-    ipra_ring
-  exact le_trans (le_congr (.eqRefl _) e hle) (mul_le_mul_left (meshDenominator N M) hWin)
+  exact le_trans (selected_height_interval J N M b hb).andE₂
+    (mul_le_mul_left (meshDenominator N M) hWin)
 
 /-- The exact selected-parameter clock gives the signed fixed-geometry
 iPRA precision estimate without a supplied right cap. -/
