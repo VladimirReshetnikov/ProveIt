@@ -42,7 +42,7 @@ open HeckeColengthResidueFoldLinearity (product_fold_one_factor_add)
 open HeckeColengthResidueAlgebra (product_fold_congr_bounded)
 open HeckeColengthResidueSums
   (weightedVector subst_weightedVector weighted_vector_at weighted_vector_reads_sum weightedCoordinate
-    weighted_coordinate_single weighted_coordinate_add weighted_coordinate_as_residue_sum)
+    weighted_coordinate_single weighted_coordinate_add weighted_coordinate_as_residue_sum weighted_coordinate_scale)
 
 open scoped BigOperators
 
@@ -320,6 +320,42 @@ theorem residue_determinant_as_signed_sum_at (f : PTm 2) (q T D U A m l x : PTm 
     (entry_congr (product_body_at q' T' D' U' A' m' s) (.eqRefl l'))
   have actual := (h.allOpen.wk.impE live).eqTrans value.eqSymm
   simpa only [Δ, y, q', T', D', U', A', m', l', s, Syn.shift, subst_termsData] using actual
+
+/-- A shared scalar on all retained product coordinates pulls out of
+the literal signed residue determinant coordinate. -/
+theorem residue_determinant_scale_terms_at (q T D U S A m l a : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] lt l D)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (count m)) ⟶
+      entry (productTerm (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U)
+        (Syn.shift S) (Syn.shift m) (var 0)) (Syn.shift l) ≐
+      rem (Syn.shift a * entry (productTerm (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U)
+        (Syn.shift A) (Syn.shift m) (var 0)) (Syn.shift l)) (Syn.shift q))) :
+    Γ ⊢[PRAAx] entry (residueDeterminant q T D U S m) l ≐
+      rem (a * entry (residueDeterminant q T D U A m) l) q := by
+  let X := termsData q T D U S m
+  let Y := termsData q T D U A m
+  refine (residue_determinant_at q T D U S m l hl).eqTrans
+    ((weighted_coordinate_scale signBody productBody q (count m) a X Y l hq ?_).eqTrans
+      (congrAp2 remF (congrMul (.eqRefl a) (residue_determinant_at q T D U A m l hl).eqSymm) (.eqRefl q)))
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift (count m)) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let T' := Syn.shift T
+  let D' := Syn.shift D
+  let U' := Syn.shift U
+  let S' := Syn.shift S
+  let A' := Syn.shift A
+  let m' := Syn.shift m
+  let l' := Syn.shift l
+  let s : PTm (k+1) := var 0
+  have se := sign_body_at (Γ := Δ) q' T' D' U' S' m' s
+  have sa := sign_body_at (Γ := Δ) q' T' D' U' A' m' s
+  have pe := entry_congr (product_body_at (Γ := Δ) q' T' D' U' S' m' s) (.eqRefl l')
+  have pa := entry_congr (product_body_at (Γ := Δ) q' T' D' U' A' m' s) (.eqRefl l')
+  have scalar := h.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt s (Syn.shift (count m)))
+  have terms := pe.eqTrans (scalar.eqTrans (congrAp2 remF (congrMul (.eqRefl (Syn.shift a)) pa.eqSymm) (.eqRefl q')))
+  simpa only [Δ, X, Y, q', T', D', U', S', A', m', l', s, Syn.shift, subst_termsData] using
+    Prf.andI (se.eqTrans sa.eqSymm) terms
 
 /-- If every retained determinant term splits, the original signed
 weighted sum splits at the same residue coordinate. -/

@@ -359,7 +359,7 @@ private theorem scale_body_at (f : PTm 2) (a i x : PTm k) :
     Matrix.cons_val_zero, Matrix.cons_val_one]
   exact congrMul (fst_pair a x) (congrInst2 f (.eqRefl i) (snd_pair a x))
 
-private theorem rem_sum_factor (f g : PTm 2) (D q a x y : PTm k)
+theorem rem_sum_factor (f g : PTm 2) (D q a x y : PTm k)
     (hq : Γ ⊢[PRAAx] le one q)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift D) ⟶
       rem (inst2 f (var 0) (Syn.shift x)) (Syn.shift q) ≐

@@ -18,6 +18,7 @@ open StandardArithmetic (eval_eq_single eval_sumF eval_inst2 eval_mul eval_rem h
 open StandardGaussianFiniteFolds (eval_numeral)
 open HeckeColengthResidueAlgebra (readResidueVector)
 open HeckeColengthResidueAdd (sumVector sum_vector_at)
+open TerminalJetResidueProducts (rem_sum_factor)
 
 open scoped BigOperators
 
@@ -82,6 +83,38 @@ theorem weighted_coordinate_as_residue_sum (w t f : PTm 2) (q N x y l : PTm k)
   have live : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
   have atTerm := coordinate_body_at (Γ := Δ) w t (Syn.shift x) (var 0) (Syn.shift l)
   simpa only [Δ, Syn.shift, subst_pairT] using atTerm.eqTrans (h.allOpen.wk.impE live).eqSymm
+
+/-- Pull a fixed scalar out of a weighted residue sum when each
+live vector coordinate has that scalar and the weights agree. -/
+theorem weighted_coordinate_scale (w t : PTm 2) (q N a x y l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      (inst2 w (var 0) (Syn.shift x) ≐ inst2 w (var 0) (Syn.shift y)) ⋏
+      (entry (inst2 t (var 0) (Syn.shift x)) (Syn.shift l) ≐
+        rem (Syn.shift a * entry (inst2 t (var 0) (Syn.shift y)) (Syn.shift l)) (Syn.shift q)))) :
+    Γ ⊢[PRAAx] weightedCoordinate w t q N x l ≐ rem (a * weightedCoordinate w t q N y l) q := by
+  let G := coordinateBody w t
+  let hp := Common.pos_of_one_le hq
+  refine (rem_sum_factor G G N q a (pairT x l) (pairT y l) hq ?_).eqTrans
+    (rem_mul_congr hp (.eqRefl (rem a q)) (rem_rem' _ hp).eqSymm)
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let a' := Syn.shift a
+  let x' := Syn.shift x
+  let y' := Syn.shift y
+  let l' := Syn.shift l
+  let j : PTm (k+1) := var 0
+  have here := h.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt j (Syn.shift N))
+  have positive := Common.pos_of_one_le ((Order.shift_one_le hq).wk : Δ ⊢[PRAAx] le one q')
+  have reduce : Δ ⊢[PRAAx] rem (weightedTerm w t x' j l') q' ≐ rem (a' * weightedTerm w t y' j l') q' := by
+    unfold weightedTerm
+    refine (rem_mul_congr positive (congrAp2 remF here.andE₁ (.eqRefl q'))
+      (rem_eq_of_eq_rem positive here.andE₂)).eqTrans ?_
+    exact congrAp2 remF (by ipra_ring) (.eqRefl q')
+  have result := (congrAp2 remF (coordinate_body_at (Γ := Δ) w t x' j l') (.eqRefl q')).eqTrans
+    (reduce.eqTrans (congrAp2 remF (congrMul (.eqRefl a') (coordinate_body_at w t y' j l').eqSymm) (.eqRefl q')))
+  simpa only [Δ, G, q', a', x', y', l', j, Syn.shift, subst_pairT] using result
 
 /-- The literal weighted coordinate is additive under pointwise
 addition of the input vectors with unchanged weights. -/
