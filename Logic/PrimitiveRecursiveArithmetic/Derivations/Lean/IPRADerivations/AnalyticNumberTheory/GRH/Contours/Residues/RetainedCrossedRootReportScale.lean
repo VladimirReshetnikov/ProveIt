@@ -15,11 +15,11 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open GaussianRationalMetric (bounded)
 open RetainedCrossedRootBin (realCut)
-open RetainedCrossedRootWeightCap (weightedScale commonRounding commonDenominator)
+open RetainedCrossedRootWeightCap (weightedScale weightedScaleAt commonRounding commonDenominator)
 open RetainedInteriorRootSquare (strictInterior)
 open RetainedLeftCommonCharge (chargeDenominator chargeBody)
 open RetainedLeftWeightedScore (weightedChargeMass)
-open RetainedPrincipalCrossedRootPayoff (principal_crossed_root_payoff_at_original_clock)
+open RetainedPrincipalCrossedRootPayoff (principal_crossed_root_payoff_at_original_clock principal_crossed_root_payoff_at_amplitude)
 open RetainedRectangleRootSelection (crossingBit)
 open RetainedRectangleResidueSampling (residueFold)
 open GaussianCoefficientNameBounds (unit)
@@ -113,5 +113,58 @@ theorem principal_payoff_at_report_scales (p n₀ y q J L S X U : PTm n)
     (le_trans (Common.one_le_succ (num 99)) hy) window.andE₁ clock.andE₁ window.andE₁ (le_refl h)
     window.andE₂.andE₁ window.andE₂.andE₂.andE₁ clock.andE₂.andE₁ clock.andE₂.andE₂
     window.andE₂.andE₂.andE₂ strict cut
+
+/-- The exact ceiling width is at most eleven tenths of the square root, in a cleared form. -/
+theorem report_width_squared (y : PTm n) (hy : Γ ⊢[PRAAx] le (num 100) y) :
+    let h := reportHT y
+    Γ ⊢[PRAAx] le (num 10) h ⋏ le (num 100*(h*h)) (num 121*y) := by
+  intro h
+  let s := isqrt y
+  let t := monus s (num 10)
+  have hs : Γ ⊢[PRAAx] le (num 10) s := Isqrt.le_of_sq_le (le_congr (by ipra_ring) (.eqRefl _) hy)
+  have atS : Γ ⊢[PRAAx] s ≐ num 10+t := eq_add_of_le hs
+  have larger : Γ ⊢[PRAAx] le (num 100*((s+one)*(s+one))) (num 121*(s*s)) := by
+    refine le_congr (congrMul (.eqRefl _) (congrMul (congrAdd atS.eqSymm (.eqRefl _))
+      (congrAdd atS.eqSymm (.eqRefl _)))) (congrMul (.eqRefl _) (congrMul atS.eqSymm atS.eqSymm)) ?_
+    exact le_of_eq_add (d := num 220*t+num 21*(t*t)) (by ipra_ring)
+  have enclosure := root_enclosure (Γ := Γ) y
+  exact .andI (le_trans hs enclosure.andE₁)
+    (le_trans (mul_le_mul_left (num 100) (sq_le_sq enclosure.andE₂.andE₁))
+      (le_trans larger (mul_le_mul_left (num 121) (isqrt_le y))))
+
+/-- The actual root amplitude can use the original smoothing width, with the sharper large-bin endpoint sum paying the later square root. -/
+theorem principal_payoff_at_report_width (p n₀ y q J L S X U : PTm n)
+    (hy : Γ ⊢[PRAAx] le (num 100) y) (hyn : Γ ⊢[PRAAx] le y (two*n₀))
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le S (num 4*X)) (hU : Γ ⊢[PRAAx] le U (S*succ J)) :
+    let h := reportHT y
+    let T := reportLT n₀
+    let R := PrincipalTaylorSplit.roots q J (reportSplitStage q J L)
+    let s (x : PTm n) := Syn.shift x
+    let i : PTm (n+1) := var 0
+    let r := entry (s R) i
+    let hit := crossingBit (s J) (s S) (s X) (s U) r ≐ one
+    (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ strictInterior (s J) (s S) (s X) (s U) r))) →
+    (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ realCut (s J) (s T) r))) →
+    (Γ ⊢[PRAAx] bounded (residueFold p y h J S X U R)
+      ((num 28*weightedScaleAt (num 8) p h h)*weightedChargeMass chargeBody J h q+
+        chargeDenominator*(length R*commonRounding p y h J h))
+      (chargeDenominator*commonDenominator p h J)) := by
+  intro h T R s i r hit strict cut
+  have window := report_smoothing_guards y hy
+  have clock := report_dyadic_guards n₀ y hy hyn
+  have h10 := (report_width_squared y hy).andE₁
+  have peak : Γ ⊢[PRAAx] le (num 27*(h+one)) (num 4*num 8*h) := by
+    have reserve : Γ ⊢[PRAAx] le (num 27) (num 5*h) :=
+      le_trans (le_of_eq_add (d := num 23) (by ipra_ring : Γ ⊢[PRAAx] num 5*num 10 ≐ num 27+num 23))
+        (mul_le_mul_left (num 5) h10)
+    exact le_congr (by ipra_ring) (by ipra_ring) (add_le_add_left (num 27*h) reserve)
+  have upper : Γ ⊢[PRAAx] le (y+h) ((h+one)*(h+one)) :=
+    le_trans (add_le_add_right h window.andE₂.andE₁)
+      (le_of_eq_add (d := h+one) (by ipra_ring))
+  exact principal_crossed_root_payoff_at_amplitude (num 8) p y h q J L h S X U T h (h+one)
+    (le_refl _) peak hq hL hS hX hU (le_trans (Common.one_le_succ (num 99)) hy) window.andE₁
+    clock.andE₁ window.andE₁ (le_refl h) window.andE₂.andE₁ window.andE₂.andE₂.andE₁
+    clock.andE₂.andE₁ clock.andE₂.andE₂ window.andE₂.andE₁ upper strict cut
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCrossedRootReportScale
