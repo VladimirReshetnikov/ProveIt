@@ -16,7 +16,7 @@ open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_le')
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_congr_both rem_mul_right_congr)
 open RawExponentTableProgram (totientT subst_totientT)
 open RetainedCyclicCharacter (unitPower subst_unitPower)
-open RetainedCharacterSubgroupReturn (member member_congr productClosed quotientClosed
+open RetainedCharacterSubgroupReturn (member subst_firstReturn member_congr productClosed quotientClosed
   product_at quotient_at power_add member_multiples firstReturn first_return_member
   first_return_divides_totient member_power_iff_first_return_dvd)
 
@@ -121,6 +121,7 @@ private def indexBody (f : PTm 2) : PTm 2 :=
 /-- Compute the coset index by testing only the bounded canonical indices. -/
 def index (f : PTm 2) (q u H x : PTm n) : PTm n :=
   Search.mu (indexBody f) (firstReturn f q u H) (indexData q u H x)
+ipra_subst index [Search.mu,subst_ap2,indexData,subst_firstReturn]
 
 theorem index_congr (f : PTm 2) (q u H : PTm n) {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) :
     Γ ⊢[PRAAx] index f q u H x ≐ index f q u H y :=

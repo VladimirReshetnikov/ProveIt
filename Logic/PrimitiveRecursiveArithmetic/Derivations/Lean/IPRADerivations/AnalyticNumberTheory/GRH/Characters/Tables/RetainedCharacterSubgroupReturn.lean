@@ -119,6 +119,7 @@ private def returnIndex (f : PTm 2) (q u H : PTm n) : PTm n :=
   Search.mu (returnBody f) (totientT q) (returnData q u H)
 
 def firstReturn (f : PTm 2) (q u H : PTm n) : PTm n := succ (returnIndex f q u H)
+ipra_subst firstReturn [returnIndex,Search.mu,subst_ap2,returnData,RawExponentTableProgram.subst_totientT]
 
 private theorem return_body_at (f : PTm 2) (q u H i : PTm n) :
     Γ ⊢[PRAAx] inst2 (returnBody f) i (returnData q u H) ≐
