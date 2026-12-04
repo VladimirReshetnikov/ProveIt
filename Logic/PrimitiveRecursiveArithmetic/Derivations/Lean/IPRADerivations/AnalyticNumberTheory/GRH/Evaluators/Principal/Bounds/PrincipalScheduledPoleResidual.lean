@@ -121,6 +121,70 @@ theorem scheduled_pole_residual (y h q J L H S X U E D z : PTm n)
     (le_congr (.eqRefl _) (one_mul V).eqSymm (le_succ_self _)) out)
     (mask.eqTrans (pole_crosses J S X U hXS))
 
+/-- The computed principal pole residual keeps the original left score
+weight breakpoint independent of the analytic chart height. -/
+theorem computed_principal_pole_residual_weight_height (y h q J L H Hleft D : PTm n)
+    (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hJ : Γ ⊢[PRAAx] le one J) (hWin : Γ ⊢[PRAAx] le (succ J) H)
+    (hH : Γ ⊢[PRAAx] le H (J+num 8)) (hD : Γ ⊢[PRAAx] le one D) :
+    let R := principalRoots q J L
+    let N := reportLeftDivisions R J y h
+    let M := reportHeightDivisions R
+    let leftScore := reportScoreBody mask chargeBody
+    let pTop := dataTable J R (radiusTable J R true) true
+    let pBot := dataTable J R (radiusTable J R false) false
+    let leftData := reportScoreData J Hleft R N chargeDenominator q pTop pBot
+    let leftBudget := reportBudget chargeBody J Hleft R q
+    let a := RetainedLeftMarkAggregate.findMark leftScore leftData J R N leftBudget
+    let aTop := RetainedRadiusMark.radiusMark J R true
+    let aBot := RetainedRadiusMark.radiusMark J R false
+    let b := RetainedHorizontalMarkSearch.findMark q J R aTop aBot
+    let S := meshDenominator N M
+    let X := leftNumerator N M a
+    let U := heightNumerator J N M b
+    let E := safetyDenominator R
+    let Q := appendPoint R (pole J)
+    let B := binaryLength (y+h)
+    let C := capOfRoots y h J S U Q
+    let V := succ ((length Q+two)*two*D)
+    let W := E+commonDenominator Q
+    let p := kernelPrecision C y h W H V
+    let A := scaleFactor C p B H J y h V Q
+    let K := sampleClock C p B H J y h V Q S
+    Γ ⊢[PRAAx] le a N ⋏ le b M ⋏ le (inst2 leftScore a leftData) leftBudget ⋏
+      RetainedHorizontalPassingMark.accepts q J R aTop aBot b ⋏
+      distanceBounded (correctedTableValue (clock C V+num 3) K y h J S X U A H Q (length R)) qzero one D ⋏
+      (crossingBit J S X U (entry Q (length R)) ≐ one) := by
+  intro R N M leftScore pTop pBot leftData leftBudget a aTop aBot b S X U E Q B C V W p A K
+  have left := computed_principal_left_mark q J Hleft L y h hq hL
+  have horizontal := actual_principal_mark q J L hq hL
+  have hN := left_mesh_positive (Γ := Γ) R J y h
+  have hM := height_mesh_positive (Γ := Γ) R
+  have hS : Γ ⊢[PRAAx] le one S :=
+    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) hN) hM
+  have hX : Γ ⊢[PRAAx] le (two*X) S := by
+    have first := mul_le_mul_left two (mul_le_mul_right M (add_le_add_left (two*N) left.andE₁))
+    apply le_trans first
+    apply le_of_eq_add (d := two*N*M)
+    dsimp only [S,meshDenominator]
+    ipra_ring
+  have hUlo : Γ ⊢[PRAAx] le S U := by
+    have jm : Γ ⊢[PRAAx] le M (J*M) :=
+      le_congr (one_mul M) (.eqRefl _) (mul_le_mul_right M hJ)
+    exact le_congr (by dsimp only [S,meshDenominator]; ipra_ring) (.eqRefl _)
+      (mul_le_mul_right (num 8*N) (le_trans jm (le_add_right (J*M) b)))
+  have large : Γ ⊢[PRAAx] le (num 1024) E :=
+    le_congr (by ipra_ring) (.eqRefl E) (mul_le_mul_left (num 1024) (Common.one_le_succ (length R)))
+  have hE : Γ ⊢[PRAAx] le two E :=
+    le_trans (le_of_eq_add (d := num 1022) (by ipra_ring)) large
+  have geometry := selected_height_window J H N M b hJ hN hM horizontal.andE₁ hWin
+  have guards := marked_height_guards q J R aTop aBot N horizontal.andE₁
+  have residual := scheduled_pole_residual y h q J L H S X U E D zero hy hh hq hL hH
+    hS hX (selected_left_at_least_quarter N M a) hUlo geometry.andE₂ hE hD
+    guards.andE₁ guards.andE₂ left.andE₂.andE₁
+  exact .andI left.andE₁ (.andI horizontal.andE₁ (.andI left.andE₂.andE₂ (.andI horizontal.andE₂.andE₂.andE₂ residual)))
+
 /-- Schedule the signed principal contour at both original computed cost marks. -/
 theorem computed_principal_pole_residual (y h q J L H D : PTm n)
     (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
@@ -154,34 +218,7 @@ theorem computed_principal_pole_residual (y h q J L H D : PTm n)
     Γ ⊢[PRAAx] le a N ⋏ le b M ⋏ le (inst2 leftScore a leftData) leftBudget ⋏
       RetainedHorizontalPassingMark.accepts q J R aTop aBot b ⋏
       distanceBounded (correctedTableValue (clock C V+num 3) K y h J S X U A H Q (length R)) qzero one D ⋏
-      (crossingBit J S X U (entry Q (length R)) ≐ one) := by
-  intro R N M leftScore pTop pBot leftData leftBudget a aTop aBot b S X U E Q B C V W p A K
-  have left := computed_principal_left_mark q J H L y h hq hL
-  have horizontal := actual_principal_mark q J L hq hL
-  have hN := left_mesh_positive (Γ := Γ) R J y h
-  have hM := height_mesh_positive (Γ := Γ) R
-  have hS : Γ ⊢[PRAAx] le one S :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) hN) hM
-  have hX : Γ ⊢[PRAAx] le (two*X) S := by
-    have first := mul_le_mul_left two (mul_le_mul_right M (add_le_add_left (two*N) left.andE₁))
-    apply le_trans first
-    apply le_of_eq_add (d := two*N*M)
-    dsimp only [S,meshDenominator]
-    ipra_ring
-  have hUlo : Γ ⊢[PRAAx] le S U := by
-    have jm : Γ ⊢[PRAAx] le M (J*M) :=
-      le_congr (one_mul M) (.eqRefl _) (mul_le_mul_right M hJ)
-    exact le_congr (by dsimp only [S,meshDenominator]; ipra_ring) (.eqRefl _)
-      (mul_le_mul_right (num 8*N) (le_trans jm (le_add_right (J*M) b)))
-  have large : Γ ⊢[PRAAx] le (num 1024) E :=
-    le_congr (by ipra_ring) (.eqRefl E) (mul_le_mul_left (num 1024) (Common.one_le_succ (length R)))
-  have hE : Γ ⊢[PRAAx] le two E :=
-    le_trans (le_of_eq_add (d := num 1022) (by ipra_ring)) large
-  have geometry := selected_height_window J H N M b hJ hN hM horizontal.andE₁ hWin
-  have guards := marked_height_guards q J R aTop aBot N horizontal.andE₁
-  have residual := scheduled_pole_residual y h q J L H S X U E D zero hy hh hq hL hH
-    hS hX (selected_left_at_least_quarter N M a) hUlo geometry.andE₂ hE hD
-    guards.andE₁ guards.andE₂ left.andE₂.andE₁
-  exact .andI left.andE₁ (.andI horizontal.andE₁ (.andI left.andE₂.andE₂ (.andI horizontal.andE₂.andE₂.andE₂ residual)))
+      (crossingBit J S X U (entry Q (length R)) ≐ one) :=
+  computed_principal_pole_residual_weight_height y h q J L H H D hy hh hq hL hJ hWin hH hD
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalScheduledPoleResidual

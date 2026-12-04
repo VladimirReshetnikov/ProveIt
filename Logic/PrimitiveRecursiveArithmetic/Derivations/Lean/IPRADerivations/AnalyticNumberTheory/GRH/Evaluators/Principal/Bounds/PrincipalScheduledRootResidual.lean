@@ -136,6 +136,59 @@ theorem scheduled_root_residual_of_three_guards (y h q J L H S X U E D z : PTm n
   exact distance_radius_mono _ qzero _ V one D hV hD
     (le_congr (.eqRefl _) (one_mul V).eqSymm (le_succ_self _)) out
 
+/-- The computed principal root residual keeps the original left score
+weight breakpoint independent of the analytic chart height. -/
+theorem computed_principal_root_residual_weight_height (y h q J L H Hleft D : PTm n)
+    (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hJ : Γ ⊢[PRAAx] le one J) (hWin : Γ ⊢[PRAAx] le (succ J) H)
+    (hH : Γ ⊢[PRAAx] le H (J+num 8)) (hD : Γ ⊢[PRAAx] le one D) :
+    let R := principalRoots q J L
+    let N := reportLeftDivisions R J y h
+    let M := reportHeightDivisions R
+    let leftScore := reportScoreBody mask chargeBody
+    let pTop := dataTable J R (radiusTable J R true) true
+    let pBot := dataTable J R (radiusTable J R false) false
+    let leftData := reportScoreData J Hleft R N chargeDenominator q pTop pBot
+    let leftBudget := reportBudget chargeBody J Hleft R q
+    let a := RetainedLeftMarkAggregate.findMark leftScore leftData J R N leftBudget
+    let aTop := RetainedRadiusMark.radiusMark J R true
+    let aBot := RetainedRadiusMark.radiusMark J R false
+    let b := RetainedHorizontalMarkSearch.findMark q J R aTop aBot
+    let S := meshDenominator N M
+    let X := leftNumerator N M a
+    let U := heightNumerator J N M b
+    let E := safetyDenominator R
+    let B := binaryLength (y+h)
+    let C := capOfRoots y h J S U R
+    let V := precisionDenominator R D
+    let W := E+commonDenominator R
+    let p := kernelPrecision C y h W H V
+    let A := scaleFactor C p B H J y h V R
+    let K := sampleClock C p B H J y h V R S
+    Γ ⊢[PRAAx] le a N ⋏ le b M ⋏ le (inst2 leftScore a leftData) leftBudget ⋏
+      RetainedHorizontalPassingMark.accepts q J R aTop aBot b ⋏
+      distanceBounded (tableValue (clock C V+num 3) K y h J (A*S) (A*X) (A*U) H R) qzero one D := by
+  intro R N M leftScore pTop pBot leftData leftBudget a aTop aBot b S X U E B C V W p A K
+  have left := computed_principal_left_mark q J Hleft L y h hq hL
+  have horizontal := actual_principal_mark q J L hq hL
+  have hN := left_mesh_positive (Γ := Γ) R J y h
+  have hM := height_mesh_positive (Γ := Γ) R
+  have hS : Γ ⊢[PRAAx] le one S :=
+    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) hN) hM
+  have hX : Γ ⊢[PRAAx] le X (two*S) := by
+    have first := mul_le_mul_right M (add_le_add_left (two*N) left.andE₁)
+    apply le_trans first
+    apply le_of_eq_add (d := num 13*N*M)
+    dsimp only [S,meshDenominator]
+    ipra_ring
+  have geometry := selected_height_window J H N M b hJ hN hM horizontal.andE₁ hWin
+  have guards := marked_height_guards q J R aTop aBot N horizontal.andE₁
+  have residual := scheduled_root_residual_of_three_guards y h q J L H S X U E D zero hy hh hq hL hH
+    hS hX (RetainedSignedRectangleClock.selected_left_at_least_quarter N M a) geometry.andE₂ (safety_positive R) hD
+    guards.andE₁ guards.andE₂ left.andE₂.andE₁
+  exact .andI left.andE₁ (.andI horizontal.andE₁ (.andI left.andE₂.andE₂ (.andI horizontal.andE₂.andE₂.andE₂ residual)))
+
 /-- At the two actual principal cost marks, the regularized split's root
 part of the signed contour is paid by the original sampling machinery. -/
 theorem computed_principal_root_residual (y h q J L H D : PTm n)
@@ -168,25 +221,7 @@ theorem computed_principal_root_residual (y h q J L H D : PTm n)
     let K := sampleClock C p B H J y h V R S
     Γ ⊢[PRAAx] le a N ⋏ le b M ⋏ le (inst2 leftScore a leftData) leftBudget ⋏
       RetainedHorizontalPassingMark.accepts q J R aTop aBot b ⋏
-      distanceBounded (tableValue (clock C V+num 3) K y h J (A*S) (A*X) (A*U) H R) qzero one D := by
-  intro R N M leftScore pTop pBot leftData leftBudget a aTop aBot b S X U E B C V W p A K
-  have left := computed_principal_left_mark q J H L y h hq hL
-  have horizontal := actual_principal_mark q J L hq hL
-  have hN := left_mesh_positive (Γ := Γ) R J y h
-  have hM := height_mesh_positive (Γ := Γ) R
-  have hS : Γ ⊢[PRAAx] le one S :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) hN) hM
-  have hX : Γ ⊢[PRAAx] le X (two*S) := by
-    have first := mul_le_mul_right M (add_le_add_left (two*N) left.andE₁)
-    apply le_trans first
-    apply le_of_eq_add (d := num 13*N*M)
-    dsimp only [S,meshDenominator]
-    ipra_ring
-  have geometry := selected_height_window J H N M b hJ hN hM horizontal.andE₁ hWin
-  have guards := marked_height_guards q J R aTop aBot N horizontal.andE₁
-  have residual := scheduled_root_residual_of_three_guards y h q J L H S X U E D zero hy hh hq hL hH
-    hS hX (RetainedSignedRectangleClock.selected_left_at_least_quarter N M a) geometry.andE₂ (safety_positive R) hD
-    guards.andE₁ guards.andE₂ left.andE₂.andE₁
-  exact .andI left.andE₁ (.andI horizontal.andE₁ (.andI left.andE₂.andE₂ (.andI horizontal.andE₂.andE₂.andE₂ residual)))
+      distanceBounded (tableValue (clock C V+num 3) K y h J (A*S) (A*X) (A*U) H R) qzero one D :=
+  computed_principal_root_residual_weight_height y h q J L H H D hy hh hq hL hJ hWin hH hD
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalScheduledRootResidual
