@@ -135,10 +135,10 @@ theorem residue_row_rejected (p y h J S L U r : PTm n)
     Γ ⊢[PRAAx] residueRow p y h J S L U r ≐ qzero :=
   RationalArithmetic.select_zero _ _ _ miss
 
-private def foldData (p y h J S L U R : PTm n) : PTm n :=
+def foldData (p y h J S L U R : PTm n) : PTm n :=
   pairT (pairT p y) (pairT (pairT h J) (pairT (pairT S L) (pairT U R)))
 
-private def foldBody : PTm 2 :=
+def foldBody : PTm 2 :=
   let d := var 1
   let py := fstT d
   let hj := fstT (sndT d)
@@ -151,7 +151,7 @@ private def foldBody : PTm 2 :=
 the exact crossing bit. -/
 def residueFold (p y h J S L U R : PTm n) : PTm n := sum foldBody (length R) (foldData p y h J S L U R)
 
-private theorem fold_body_at (p y h J S L U R i : PTm n) :
+theorem fold_body_at (p y h J S L U R i : PTm n) :
     Γ ⊢[PRAAx] inst2 foldBody i (foldData p y h J S L U R) ≐
       residueRow p y h J S L U (entry R i) := by
   simp only [foldBody,inst2,subst_residueRow,subst_fstT,subst_sndT,subst_entry,Syn.subst_var,

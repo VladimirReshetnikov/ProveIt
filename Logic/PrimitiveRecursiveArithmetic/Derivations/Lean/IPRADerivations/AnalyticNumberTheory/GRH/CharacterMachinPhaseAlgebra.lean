@@ -122,13 +122,10 @@ theorem quarter_machin (x y : PTm n) :
     ((qmul_congr scaled_negative (.eqRefl y)).eqTrans (negative_left twiceImaginary y))
   exact (qmul_add _ _ _).eqTrans (qadd_congr left right)
 
-/-- The original finite phase uses both arctangent prefixes at the same literal cutoff. -/
-theorem full_turn_phase (p : PTm n) : Γ ⊢[PRAAx] phaseInput p one one ≐
-    qmul (naturalPoint (num 4))
-      (quarterExpression (arctanSample (num 5) ((p+num 3)+num 5))
-        (arctanSample (num 239) ((p+num 3)+num 5))) := by
-  let x := arctanSample (num 5) ((p+num 3)+num 5)
-  let y := arctanSample (num 239) ((p+num 3)+num 5)
+/-- The literal full turn is twice the imaginary unit times the same
+Machin sample used by the signed contour normalizer. -/
+theorem full_turn_phase_literal (p : PTm n) : Γ ⊢[PRAAx] phaseInput p one one ≐
+    qmul twiceImaginary (piSample (p+num 3)) := by
   unfold phaseInput
   have hcoef : Γ ⊢[PRAAx] ofGaussian (code (ZT.ofNat zero) (ZT.ofNat (two*one))) one ≐ twiceImaginary := by
     apply ofGaussian_congr _ (.eqRefl _)
@@ -136,9 +133,18 @@ theorem full_turn_phase (p : PTm n) : Γ ⊢[PRAAx] phaseInput p one one ≐
     have hmul : Γ ⊢[PRAAx] two*one ≐ two := Common.mul_one_right two
     ipra_congr (code (ZT.ofNat zero) (ZT.ofNat (var 0)) : PTm 1) with [hmul] using
       [ComplexLogarithmRemainder.subst_code,ZT.subst,ZT.ofNat]
-  exact (qmul_congr hcoef (piSample_eq_machin (p+num 3))).eqTrans
+  exact qmul_congr hcoef (.eqRefl _)
+
+/-- The original finite phase uses both arctangent prefixes at the same literal cutoff. -/
+theorem full_turn_phase (p : PTm n) : Γ ⊢[PRAAx] phaseInput p one one ≐
+    qmul (naturalPoint (num 4))
+      (quarterExpression (arctanSample (num 5) ((p+num 3)+num 5))
+        (arctanSample (num 239) ((p+num 3)+num 5))) := by
+  let x := arctanSample (num 5) ((p+num 3)+num 5)
+  let y := arctanSample (num 239) ((p+num 3)+num 5)
+  exact (full_turn_phase_literal p).eqTrans ((qmul_congr (.eqRefl _) (piSample_eq_machin (p+num 3))).eqTrans
     ((qmul_congr four_half.eqSymm (.eqRefl (machin x y))).eqTrans
-      ((qmul_associative _ _ _).eqTrans (qmul_congr (.eqRefl _) (quarter_machin x y))))
+      ((qmul_associative _ _ _).eqTrans (qmul_congr (.eqRefl _) (quarter_machin x y)))))
 
 theorem full_turn_name_at (p z : PTm n) : Γ ⊢[PRAAx]
     ap2 CharacterMachinFullTurnName.fullTurnName p z ≐
