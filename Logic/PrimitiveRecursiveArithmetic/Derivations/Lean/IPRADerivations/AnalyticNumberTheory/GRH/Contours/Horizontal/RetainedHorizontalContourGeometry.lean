@@ -105,16 +105,27 @@ private theorem point_norm_sq (x tpos tneg : PTm n) :
   ipra_simps
   ring
 
+/-- Any fraction bounded by the absolute imaginary coordinate is a lower
+norm bound for the actual rational point. -/
+theorem point_im_lower_of_le (x S tpos tneg A B : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hB : Γ ⊢[PRAAx] le one B)
+    (height : Γ ⊢[PRAAx] le (A*S) (B*ad tpos tneg)) :
+    Γ ⊢[PRAAx] lower (point x S tpos tneg) A B := by
+  let G := code (ZT.ofNat x) (⟨tpos,tneg⟩ : ZT n)
+  have hs : Γ ⊢[PRAAx] le (ad tpos tneg*ad tpos tneg) (normSq G) :=
+    le_congr (.eqRefl _) (point_norm_sq x tpos tneg).eqSymm (le_add_left _ _)
+  have sq : Γ ⊢[PRAAx] le ((A*S)*(A*S)) ((B*ad tpos tneg)*(B*ad tpos tneg)) :=
+    Common.mul_le_mul height height
+  exact lower_from_representation (point x S tpos tneg) G S A B hS hB (ofGaussian_represents _ _ hS)
+    (le_congr (by ipra_ring) (.eqRefl _)
+      (le_trans sq (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (B*B) hs))))
+
 /-- The actual rational point is at least the absolute imaginary
 coordinate away from zero. This proof works for both signs. -/
 theorem point_im_lower (x S tpos tneg : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
-    Γ ⊢[PRAAx] lower (point x S tpos tneg) (ad tpos tneg) S := by
-  let A := code (ZT.ofNat x) (⟨tpos,tneg⟩ : ZT n)
-  have hs : Γ ⊢[PRAAx] le (ad tpos tneg*ad tpos tneg) (normSq A) :=
-    le_congr (.eqRefl _) (point_norm_sq x tpos tneg).eqSymm (le_add_left _ _)
-  exact lower_from_representation (point x S tpos tneg) A S (ad tpos tneg) S hS hS
-    (ofGaussian_represents _ _ hS)
-    (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (S*S) hs))
+    Γ ⊢[PRAAx] lower (point x S tpos tneg) (ad tpos tneg) S :=
+  point_im_lower_of_le x S tpos tneg (ad tpos tneg) S hS hS
+    (le_congr (.eqRefl _) (mul_comm _ _) (le_refl _))
 
 private theorem point_nat_lower (x : PTm n) : Γ ⊢[PRAAx] lower (point x one zero zero) x one := by
   let A := code (ZT.ofNat x) (⟨zero,zero⟩ : ZT n)
@@ -128,17 +139,34 @@ private theorem point_nat_lower (x : PTm n) : Γ ⊢[PRAAx] lower (point x one z
   exact lower_from_representation (point x one zero zero) A one x one (le_refl _) (le_refl _)
     (ofGaussian_represents _ _ (le_refl one)) (le_congr (by ipra_ring) (e.eqSymm.eqTrans (by ipra_ring)) (le_refl _))
 
+private theorem kernel_denominator_lower_of_height (h x S tpos tneg A B : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hB : Γ ⊢[PRAAx] le one B)
+    (height : Γ ⊢[PRAAx] le (A*S) (B*ad tpos tneg)) :
+    Γ ⊢[PRAAx] lower (kernelDenominator h x S tpos tneg) (h*(A*A)) (B*B) := by
+  have h₀ := point_nat_lower (Γ := Γ) h
+  have h₁ := point_im_lower_of_le x S tpos tneg A B hS hB height
+  have h₂ := point_im_lower_of_le (x+S) S tpos tneg A B hS hB height
+  have pair := product_lower _ _ _ _ _ _ (le_refl one) hB h₀ h₁
+  have full := product_lower _ _ _ _ _ _ (positive_product _ _ (le_refl one) hB) hB pair h₂
+  exact GaussianRationalLowerBounds.lower_congr (.eqRefl (kernelDenominator h x S tpos tneg))
+    (by ipra_ring) (by ipra_ring) full
+
 /-- The actual denominator has norm at least `h*(|tpos−tneg|/S)^2`. -/
 theorem kernel_denominator_lower (h x S tpos tneg : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] lower (kernelDenominator h x S tpos tneg)
-      (h*(ad tpos tneg*ad tpos tneg)) (S*S) := by
-  have h₀ := point_nat_lower (Γ := Γ) h
-  have h₁ := point_im_lower x S tpos tneg hS
-  have h₂ := point_im_lower (x+S) S tpos tneg hS
-  have pair := product_lower _ _ _ _ _ _ (le_refl one) hS h₀ h₁
-  have full := product_lower _ _ _ _ _ _ (positive_product _ _ (le_refl one) hS) hS pair h₂
-  exact GaussianRationalLowerBounds.lower_congr (.eqRefl (kernelDenominator h x S tpos tneg))
-    (by ipra_ring) (by ipra_ring) full
+      (h*(ad tpos tneg*ad tpos tneg)) (S*S) :=
+  kernel_denominator_lower_of_height h x S tpos tneg (ad tpos tneg) S hS hS
+    (le_congr (.eqRefl _) (mul_comm _ _) (le_refl _))
+
+/-- A lower bound on the absolute ordinate gives the corresponding
+quadratic lower bound on the smoothing denominator. -/
+theorem kernel_denominator_bin_lower (h x S tpos tneg j : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (height : Γ ⊢[PRAAx] le (S*j) (ad tpos tneg)) :
+    Γ ⊢[PRAAx] lower (kernelDenominator h x S tpos tneg) (h*(j*j)) one := by
+  have jHeight : Γ ⊢[PRAAx] le (j*S) (one*ad tpos tneg) :=
+    le_congr (mul_comm _ _) (one_mul _).eqSymm height
+  exact GaussianRationalLowerBounds.lower_congr (.eqRefl _) (.eqRefl _) (one_mul one)
+    (kernel_denominator_lower_of_height h x S tpos tneg j one hS (le_refl one) jHeight)
 
 /-- The genuine rational reciprocal is valid on the actual horizontal
 row whenever the height and averaging width are positive. -/

@@ -23,7 +23,8 @@ open GaussianRationalMetric (distanceBounded qsub qnegative)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open RetainedHorizontalContourGeometry (centered subst_centered)
+open RetainedHorizontalContourGeometry (centered subst_centered point point_im_lower_of_le
+  kernelDenominator kernel_denominator_bin_lower)
 open RetainedHorizontalCostGridBounds (quadrature_count_eq_height_divisions)
 open RetainedHorizontalCostSample (roundedNumerator)
 open RetainedHorizontalMarkedResidual (height_mesh_positive safety_positive)
@@ -110,6 +111,83 @@ private theorem closed_cell (x D B : PTm n)
       (add_le_add_left (D*i) div.andE₂)
   exact .andI (Division.quo_lt_of_lt_mul pos bounds.andE₁)
     (.andI (le_trans (Division.mul_quo_le pos) bounds.andE₂.andE₁) (le_trans bounds.andE₂.andE₂ next))
+
+/-- The magnitude of the literal ordinate lies in the closed unit bin used
+by its report-node quotient. Express both endpoints in the refined mesh
+denominator, including the row at zero and exact bin boundaries. -/
+theorem report_index_ordinate (F Q j U : PTm n) (top : Bool)
+    (hF : Γ ⊢[PRAAx] le one F) (hQ : Γ ⊢[PRAAx] le one Q) :
+    let m := rowMagnitude j U top
+    let x := reportIndex F j U top
+    let t := quo x Q
+    Γ ⊢[PRAAx] le ((F*Q)*t) m ⋏ le m ((F*Q)*succ t) := by
+  intro m x t
+  have wide : Γ ⊢[PRAAx] le m (F*succ m) :=
+    le_trans (le_succ_self m)
+      (le_congr (one_mul (succ m)) (.eqRefl _) (mul_le_mul_right (succ m) hF))
+  have cell := closed_cell m F (succ m) hF (Common.one_le_succ m) wide
+  have pos := Common.pos_of_one_le hQ
+  have low : Γ ⊢[PRAAx] le ((F*Q)*t) (F*x) := by
+    have mul : Γ ⊢[PRAAx] F*(Q*t) ≐ (F*Q)*t := by ipra_ring
+    exact le_congr mul (.eqRefl _) (mul_le_mul_left F (Division.mul_quo_le (x := x) pos))
+  let r := rem x Q
+  have div := div_mod_at (x := x) pos
+  have next : Γ ⊢[PRAAx] le (succ x) (Q*succ t) :=
+    le_congr ((congrSucc div.andE₁).eqTrans (add_succ (Q*t) r).eqSymm).eqSymm
+      (by ipra_ring : Γ ⊢[PRAAx] Q*t+Q ≐ Q*succ t) (add_le_add_left (Q*t) div.andE₂)
+  have high : Γ ⊢[PRAAx] le (F*x+F) ((F*Q)*succ t) := by
+    have start : Γ ⊢[PRAAx] F*succ x ≐ F*x+F := by ipra_ring
+    have stop : Γ ⊢[PRAAx] F*(Q*succ t) ≐ (F*Q)*succ t := by ipra_ring
+    exact le_congr start stop (mul_le_mul_left F next)
+  exact .andI (le_trans low cell.andE₂.andE₁) (le_trans cell.andE₂.andE₂ high)
+
+/-- Give the bin bounds in terms of the actual denominator and the absolute
+imaginary numerator read by the left smoothing kernel. -/
+theorem actual_left_report_ordinate (J R N b A j : PTm n) (top : Bool)
+    (hA : Γ ⊢[PRAAx] le one A) (hN : Γ ⊢[PRAAx] le one N)
+    (side : let U := A*heightNumerator J N (reportHeightDivisions R) b
+      Γ ⊢[PRAAx] if top then le U j else le j U) :
+    let Q := reportHeightDivisions R
+    let F := A*(num 8*N)
+    let U := A*heightNumerator J N Q b
+    let S := A*meshDenominator N Q
+    let t := quo (reportIndex F j U top) Q
+    Γ ⊢[PRAAx] le (S*t) (ad j U) ⋏ le (ad j U) (S*succ t) := by
+  intro Q F U S t
+  have hF : Γ ⊢[PRAAx] le one F :=
+    positive_product _ _ hA (positive_product _ _ (Common.one_le_succ (num 7)) hN)
+  have bounds := report_index_ordinate F Q j U top hF (height_mesh_positive R)
+  have magnitude : Γ ⊢[PRAAx] rowMagnitude j U top ≐ ad j U := by
+    cases top
+    · exact ((congrAdd side (.eqRefl _)).eqTrans (zero_add _)).eqSymm
+    · exact ((congrAdd (.eqRefl _) side).eqTrans (add_zero _)).eqSymm
+  have mesh : Γ ⊢[PRAAx] F*Q ≐ S := by dsimp only [F,S,meshDenominator]; ipra_ring
+  exact .andI (le_congr (congrMul mesh (.eqRefl _)) magnitude bounds.andE₁)
+    (le_congr magnitude (congrMul mesh (.eqRefl _)) bounds.andE₂)
+
+/-- The original smoothing point and denominator have lower norms given
+by the exact index of the assigned report bin. -/
+theorem actual_left_report_kernel_lower (h J R N a b A j : PTm n) (top : Bool)
+    (hA : Γ ⊢[PRAAx] le one A) (hN : Γ ⊢[PRAAx] le one N)
+    (side : let U := A*heightNumerator J N (reportHeightDivisions R) b
+      Γ ⊢[PRAAx] if top then le U j else le j U) :
+    let Q := reportHeightDivisions R
+    let F := A*(num 8*N)
+    let U := A*heightNumerator J N Q b
+    let S := A*meshDenominator N Q
+    let L := A*leftNumerator N Q a
+    let t := quo (reportIndex F j U top) Q
+    Γ ⊢[PRAAx] lower (point L S j U) t one ⋏
+      lower (kernelDenominator h L S j U) (h*(t*t)) one := by
+  intro Q F U S L t
+  have hS : Γ ⊢[PRAAx] le one S :=
+    positive_product _ _ hA (positive_product _ _
+      (positive_product _ _ (Common.one_le_succ (num 7)) hN) (height_mesh_positive R))
+  have ord := (actual_left_report_ordinate J R N b A j top hA hN side).andE₁
+  have jHeight : Γ ⊢[PRAAx] le (t*S) (one*ad j U) :=
+    le_congr (mul_comm _ _) (one_mul _).eqSymm ord
+  exact .andI (point_im_lower_of_le L S j U t one hS (le_refl one) jHeight)
+    (kernel_denominator_bin_lower h L S j U t hS ord)
 
 private theorem signed_gap (j U m W D : PTm n) (top : Bool)
     (side : Γ ⊢[PRAAx] if top then le U j else le j U)
