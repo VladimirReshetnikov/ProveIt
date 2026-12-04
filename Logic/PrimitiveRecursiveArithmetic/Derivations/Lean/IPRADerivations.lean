@@ -836,6 +836,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercato
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorPolynomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorDeficit
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorDerivative
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorFactor
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonPolynomialError
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonPositiveData
@@ -1061,6 +1062,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftKernelBinBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftMaskedPoleFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftAssignedBinChart
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinLogSlopes
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftPoleBoxCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinDiskCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinDiskFactorization

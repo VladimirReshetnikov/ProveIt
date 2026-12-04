@@ -41,7 +41,7 @@ def polynomial (S N d : PTm n) : PTm n := ap2 (rec2 tableBase tableStep) N (pair
 
 ipra_subst polynomial
 
-private theorem polynomial_zero (S d : PTm n) : Γ ⊢[PRAAx] polynomial S zero d ≐ zeros (succ d) := by
+theorem polynomial_zero (S d : PTm n) : Γ ⊢[PRAAx] polynomial S zero d ≐ zeros (succ d) := by
   have step : Γ ⊢[PRAAx] polynomial S zero d ≐ zeros (succ (sndT (pairT S d))) := by
     simpa only [polynomial, tableBase, subst_zeros, subst_sndT, ConciseIPRA.PTm.subst_succ,
       Syn.subst_var, Matrix.cons_val_zero]
@@ -49,7 +49,7 @@ private theorem polynomial_zero (S d : PTm n) : Γ ⊢[PRAAx] polynomial S zero 
   refine step.eqTrans ?_
   ipra_congr (zeros (succ (var 0)) : PTm 1) with [snd_pair S d]
 
-private theorem polynomial_succ (S N d : PTm n) : Γ ⊢[PRAAx]
+theorem polynomial_succ (S N d : PTm n) : Γ ⊢[PRAAx]
     polynomial S (succ N) d ≐ added (polynomial S N d) (table (entry S N) d) (succ d) := by
   have step : Γ ⊢[PRAAx] polynomial S (succ N) d ≐ added (polynomial S N d)
       (table (entry (fstT (pairT S d)) N) (sndT (pairT S d))) (succ (sndT (pairT S d))) := by

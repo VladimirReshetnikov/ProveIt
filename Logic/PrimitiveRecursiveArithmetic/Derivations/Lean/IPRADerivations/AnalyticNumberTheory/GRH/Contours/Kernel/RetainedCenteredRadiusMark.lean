@@ -42,12 +42,13 @@ ipra_subst radiusSquareAt [subst_radiusNumerator,subst_rawDen,subst_qsub]
 private def translatedBody : PTm 2 :=
   qsub (center zero true) (qsub (fstT (var 1)) (entry (sndT (var 1)) (var 0)))
 
-private def translatedRoots (c R : PTm n) : PTm n :=
+/-- The same root occurrences transferred to the fixed comparison center. -/
+def translatedRoots (c R : PTm n) : PTm n :=
   sequence translatedBody (length R) (pairT c R)
 
 ipra_subst translatedRoots [subst_sequence,subst_length,subst_pairT]
 
-private theorem translated_length (c R : PTm n) :
+theorem translated_length (c R : PTm n) :
     Γ ⊢[PRAAx] length (translatedRoots c R) ≐ length R := sequence_length _ _ _
 
 private theorem translated_entry (c R i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length R)) :
@@ -57,7 +58,7 @@ private theorem translated_entry (c R i : PTm n) (hi : Γ ⊢[PRAAx] lt i (lengt
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
   exact qsub_congr (.eqRefl _) (qsub_congr (fst_pair c R) (entry_congr (snd_pair c R) (.eqRefl i)))
 
-private theorem translated_difference (c R i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length R)) :
+theorem translated_difference (c R i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length R)) :
     Γ ⊢[PRAAx] qsub (center zero true) (entry (translatedRoots c R) i) ≐ qsub c (entry R i) := by
   let o : PTm n := center zero true
   let d := qsub c (entry R i)
@@ -69,7 +70,7 @@ private theorem translated_difference (c R i : PTm n) (hi : Γ ⊢[PRAAx] lt i (
       (qsub_add_cancel d (qsub o d) (qsub_canonical _ _))
   exact (qsub_congr (.eqRefl _) (translated_entry c R i hi)).eqTrans undo
 
-private theorem translated_squares (c R a i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length R)) :
+theorem translated_squares (c R a i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length R)) :
     let T := translatedRoots c R
     let r := entry R i
     let t := entry T i
