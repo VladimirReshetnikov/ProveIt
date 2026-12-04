@@ -1,0 +1,1186 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,longtable}
+\usepackage{graphicx,xcolor,enumitem,listings}
+\usepackage{fancyhdr}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Turnover: Persistent Top-k Selection under Bulk Score Changes},pdfauthor={Research note prepared for Vladimir Reshetnikov}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\keys}{\operatorname{keys}}
+\newcommand{\Top}{\operatorname{Bottom}_k}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\elln}{L_n}
+\newcommand{\dist}{\operatorname{d}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Turnover: persistent top-$k$ selection}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,frame=single,breaklines=true,showstringspaces=false}
+\title{\textbf{Turnover: Persistent Top-$k$ Selection\\under Bulk Score Changes}\\[0.5em]
+\large A transaction-sensitive index and an application to\\stable weighted sampling without replacement}
+\author{Research note prepared for Vladimir Reshetnikov\\\small AI-assisted design, proofs, and reference implementation}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We propose \emph{Turnover}, an index that retains an explicit, searchable
+set of the $k$ lowest-scoring records while scores change on intervals of
+an independent key order. A transaction contains $b$ interval actions or
+point assignments. If its final selected set replaces $d$ old members,
+the basic index uses $O(1+(b+d)\log(n+2))$ time and new tree nodes,
+regardless of how many records' scores changed. The bound is worst case
+per transaction and remains valid when any historical version is edited.
+Common positive-affine transformations and forks take $O(1)$.
+The construction uses two persistent AVL trees with lazy positive-affine
+actions and cached minimum and maximum priorities. Its normalization
+exchanges exactly the $d$ incorrectly selected members, so temporary
+selection changes inside a transaction cause no repair work.
+
+For sampling, fixed independent exponential clocks give the established
+successive probability-proportional-to-weight sample without replacement.
+An interval weight multiplier becomes one reciprocal score multiplier.
+We prove that reweighting one group by a common factor makes the
+common-clock coupling minimize expected membership changes, including
+arbitrary nonnegative item-specific change costs. Along a monotone sweep
+of the same group, each membership changes at most once. For arbitrary
+fixed positive reweighting with multiplier spread $\rho$, expected
+replacements are at most $\min\{k,n-k,k(1-1/\rho)\}$.
+
+The package includes an implementation, exact-arithmetic differential
+tests, counted-work experiments, and a random-bit implementation of
+exponential-score comparisons for rational weights. The contribution is
+the combined bulk-update, persistence, and final-turnover contract, with
+proved sampling consequences. Lazy trees, two-part selection maintenance,
+exponential sampling, and permanent-random-number coordination are
+established ingredients; this note does not claim a verified historical
+first or a universal improvement over dynamic sampling algorithms.
+\end{abstract}
+
+\section{The problem and the useful improvement}
+\label{sec:intro}
+
+A selected set is often an expensive object: a dashboard's displayed
+records, a cache's resident candidates, a training subsystem's retained
+sample, or a scheduler's currently eligible work. Changing a scoring rule
+can modify millions of scores without changing many selected identities.
+An implementation that updates every affected record individually pays
+for the former quantity. Recomputing the selected set pays for its size
+or the population size. This note studies an interface that pays for the
+edited intervals and the final membership changes.
+
+There are two independent orders. The \emph{key order} specifies bulk
+update intervals: for example, tenant then record ID, time then record
+ID, or a predetermined spatial order. The \emph{priority order} selects
+records by their current score, breaking ties by key. Keys do not move.
+A group can be a union of $g$ disjoint key intervals, in which case an action on
+that group contributes $g$ interval operations. An arbitrary predicate
+does not become constant-cost merely because it is called a group.
+
+The motivating example has $n$ records and a retained set of $k$ members.
+An interval containing $\Theta(n)$ unselected records receives a common
+score increase. The selected set stays the same. Turnover takes
+$O(\log(n+2))$ work. An eager representation that explicitly rewrites
+every affected priority takes $\Omega(n)$ writes; applying its individual
+balanced-tree updates takes $O(n\log(n+2))$. This is a strict asymptotic
+improvement over that specified method. A lazy priority-search tree
+already supports a bulk action efficiently, but does not by that fact
+maintain an independently searchable top-$k$ membership view and its
+exact final change list.
+
+\paragraph{What is proposed.}
+Turnover makes the selected membership itself a persistent indexed
+collection, maintains it through bulk actions, and returns exactly the
+entering and exiting IDs at transaction boundaries. It uses only
+classical balanced-tree machinery, not any unverified algebraic result
+from the repository's theorem catalog. The individual construction
+steps are elementary; the useful result is their combined contract and
+the sampling analysis it supports.
+
+\paragraph{What the improvement does not say.}
+There is no improvement over an $\Omega(d)$ cost to \emph{explicitly
+report} $d$ changed IDs. There is also no unconditional $\Omega(d)$ lower
+bound on merely returning a compressed persistent root: some bulk
+changes admit a short root-level description. We prove the stated upper
+bound for this design and compare named methods and workloads. We do
+not prove that every competing data structure must pay $\Omega(n)$,
+or that the factor $\log n$ is optimal.
+
+\section{Contract and computational model}
+\label{sec:model}
+
+Let $K$ be a fixed set of $n$ distinct totally ordered keys. A version
+stores a real score $s_i$ for every $i\in K$ and a fixed capacity
+$0\leq k\leq n$. The total priority of $i$ is
+\[
+                 p_i=(s_i,i)
+\]
+in lexicographic order. Let $S(s)$ be the first $k$ keys in this order.
+We call them the selected or top-$k$ records, with the convention that
+\emph{smaller scores are better}.
+
+A transaction is a finite ordered list of operations:
+\begin{align*}
+\operatorname{RangeAffine}(l,r,a,c):\quad
+ &s_i\leftarrow a s_i+c\quad(l\leq i<r),\qquad a>0,\\
+\operatorname{Assign}(i,z):\quad &s_i\leftarrow z.
+\end{align*}
+The assignment targets an existing key. Intervals may overlap; operations
+have exactly their sequential meaning. No intermediate selection is
+published. At commit, the index returns the new version and two lists
+\[
+          \operatorname{entered}=S(s')\setminus S(s),\qquad
+          \operatorname{exited}=S(s)\setminus S(s').
+\]
+Both lists have length
+\[
+ d=\dist(S(s),S(s')):=|S(s)\setminus S(s')|
+      =\tfrac12|S(s)\mathbin{\triangle}S(s')|.
+\]
+The lists need not be sorted. Sorting them is an additional operation.
+
+\paragraph{Cost model.}
+Set $L_n=\lceil\log_2(n+2)\rceil$. The main bounds count pointer operations,
+score comparisons, and constant-size tag arithmetic. Each is unit cost
+in the theorem's arithmetic model. A positive-affine tag has two scalar
+slots even if its rational numerators grow. The bounds therefore do not
+assert a constant bit cost for arbitrary rational arithmetic, or for
+exact comparison of random real priorities. Section~\ref{sec:exact}
+separates the random-bit implementation from this operation count.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Operation & Work & New tree nodes\\
+\midrule
+Build from arbitrary key--score pairs & $O(n\log(n+2))$ & $O(n)$\\
+Fork; return selected-set handle & $O(1)$ & $O(1)$\\
+Read selection size; read boundary priority & $O(1)$ & $0$\\
+Lookup a key's score & $O(L_n)$ & $0$\\
+Selected membership, key-rank, or key-select & $O(\log(k+2))$ & $0$\\
+Enumerate selected records in key order & $O(k+1)$ & $0$ tree nodes\\
+Common positive-affine action on all keys & $O(1)$ & $O(1)$\\
+Transaction with $b$ edits and $d$ replacements & $O(1+(b+d)L_n)$ & $O(1+(b+d)L_n)$\\
+\bottomrule
+\end{tabularx}
+\caption{The basic Turnover contract. Enumeration allocates its requested
+output. The selection boundary is undefined when $k=0$. Key-select does
+not mean priority-select within the selected tree.}
+\label{tab:contract}
+\end{table}
+
+\paragraph{Why strictly positive slopes matter.}
+The action must preserve the full priority order within any transformed
+subtree. If two scores collapse to a tie, the smallest key may change
+the cached winner. For example, scores $1,2$ attached to keys $9,1$
+become equal under a constant map, and the winning key changes from $9$
+to $1$. We consequently require $a>0$, use exact comparisons, and
+exclude clamps, zero slopes, negative slopes, NaNs, and rounding-induced
+order collapse from this theorem. More general action families work if
+they have constant-size compositions and preserve the full total
+priority order. The reference interface uses positive-affine maps.
+
+\section{Two trees and one partition certificate}
+\label{sec:construction}
+
+Maintain two persistent AVL trees, both ordered by key:
+\[
+        A=\{(i,s_i):i\in S(s)\},\qquad
+        B=\{(i,s_i):i\notin S(s)\}.
+\]
+They have disjoint keys, jointly contain every key exactly once, and
+$|A|=k$. Their additional certificate is
+\begin{equation}
+           \max_{i\in A}p_i < \min_{j\in B}p_j,
+\label{eq:certificate}
+\end{equation}
+whenever both trees are nonempty. Because priorities are total and
+distinct as pairs, this certificate is equivalent to $A$ containing
+the correct selected set.
+
+Each tree node stores a key, its effective score, two child pointers,
+height, subtree size, smallest and largest key, and the minimum and
+maximum priority pair in its subtree. It also carries a pending
+positive-affine action. The pending action has already been included
+in the node's score and extrema, and must still be applied to its
+children if they are exposed.
+
+For $f(x)=ax+c$ and an existing pending action $t(x)=ux+v$, composition is
+\[
+              (f\circ t)(x)=au x+(av+c).
+\]
+Applying $f$ to an entire subtree copies its root, transforms its score
+and two cached extreme scores, and replaces its tag by $f\circ t$.
+It does not visit descendants. When a modification descends or rotates
+through that root, it first pushes the pending tag to its old children
+and clears the tag on the exposed node. A newly inserted child must
+never inherit an action that predates its insertion.
+
+\begin{lemma}[Persistent acted AVL primitives]
+\label{lem:avl}
+A keyed AVL tree with the metadata above supports minimum and maximum
+in $O(1)$, whole-tree positive-affine actions in $O(1)$, and point
+assignment, insertion, deletion, and interval action in $O(L_n)$ work
+and newly allocated nodes. Reads need no tree-node allocation.
+\end{lemma}
+\begin{proof}
+The height is $O(L_n)$. Point operations follow one search path and use
+the usual bounded work per visited node and per rotation. Pushing a tag
+copies at most two child roots and takes constant work. Insertion and
+deletion restore the AVL height invariant with the ordinary local
+rotations, after exposing the involved tags.
+
+For an interval action, compare the interval with each subtree's key
+bounds. Disjoint subtrees are returned unchanged; wholly contained
+subtrees receive one root tag. Only subtrees containing one of the two
+interval boundaries are partially visited. At each depth there are at
+most two such subtrees, plus constantly many covered or disjoint
+siblings. The height bound gives $O(L_n)$ visited nodes. This action
+does not change keys or shape, so it needs no rebalancing. Cached
+extrema remain valid because $x\mapsto ax+c$ is strictly increasing.
+
+A read carries the composition of ancestor tags instead of pushing
+them. Key-rank and key-select use subtree sizes; inorder enumeration
+carries the same tag accumulator. Thus reads preserve the tree nodes.
+\end{proof}
+
+\subsection{A transaction}
+Start with local root handles $A_0,B_0$ copied from the input version.
+For every interval action, apply the action to both roots. For a point
+assignment, find the key in its current partition tree and change its
+score there. No key moves between trees during this phase. Let the
+result be $\widetilde A,\widetilde B$. These trees have the correct final
+scores and the \emph{old} membership partition.
+
+Normalize this partition as follows. This is the entire repair loop.
+\begin{lstlisting}
+entered = []; exited = []
+while A and B and max_priority(A) > min_priority(B):
+    x = maximum-priority record in A
+    y = minimum-priority record in B
+    A = insert(delete(A, x.key), y)
+    B = insert(delete(B, y.key), x)
+    exited.append(x.key)
+    entered.append(y.key)
+return Version(A, B), entered, exited
+\end{lstlisting}
+The loop neither needs the previous scores nor stores an edit log. It
+uses only the current two extrema and the invariant $|A|=k$.
+
+\begin{lemma}[Every exchange is final]
+\label{lem:exchange}
+Let $T$ be the true set of the $k$ smallest final priorities. If a
+size-$k$ current partition $A,B$ is incorrect, then its largest selected
+record $x$ lies in $A\setminus T$, and its smallest unselected record
+$y$ lies in $T\setminus A$. Exchanging them decreases
+$|A\setminus T|$ by exactly one. Neither record is exchanged again.
+\end{lemma}
+\begin{proof}
+If $A\ne T$, the equal sizes imply that both $A\setminus T$ and
+$T\setminus A$ are nonempty. Every member of $A\setminus T$ is larger
+than every member of $T$. Thus the largest member of $A$ is outside
+$T$. Similarly, $B$ contains a member of $T$, and all its members
+outside $T$ are larger than that member, so its minimum belongs to $T$.
+The exchange removes one incorrect inclusion and fills one omission.
+The same reasoning applies at every later iteration, which only removes
+members outside $T$ and only inserts members inside $T$.
+\end{proof}
+
+\begin{theorem}[Final-turnover complexity]
+\label{thm:main}
+For a fixed universe of $n$ keys and fixed $k$, the construction maintains
+the stated selection contract. A transaction with $b$ operations and
+$d=|S(s)\setminus S(s')|$ final replacements performs exactly $d$
+exchanges, uses $O(1+(b+d)L_n)$ work, and allocates
+$O(1+(b+d)L_n)$ tree nodes and root records. It returns each entering
+and exiting ID exactly once. These are deterministic worst-case bounds
+for every transaction applied to any retained version.
+\end{theorem}
+\begin{proof}
+The action phase uses Lemma~\ref{lem:avl} at most twice per operation.
+It maintains all keys and sizes and installs the final scores. At the
+start of repair, $|\keys(\widetilde A)\setminus T|=d$. Lemma~\ref{lem:exchange}
+shows that exactly $d$ exchanges occur. Each uses a constant number of
+point operations on trees of size at most $n$. Termination gives
+certificate~\eqref{eq:certificate}; hence the result is the true top-$k$
+set. The empty-partition cases $k=0$ and $k=n$ need no exchange.
+
+All changed nodes are newly allocated, so the input trees and all other
+versions retain their values. The bound uses height and the actual
+number of exchanges, without charging future work to earlier operations.
+It consequently remains valid under arbitrary branching.
+\end{proof}
+
+\begin{corollary}[Retention cost]
+For $m$ retained transactions with parameters $(b_t,d_t)$, the total
+allocated tree structure is
+\[
+       O\!\left(n+m+L_n\sum_{t=1}^m(b_t+d_t)\right).
+\]
+Each single version has $O(n)$ reachable tree nodes. Scalar bit storage,
+returned change lists, and random-bit caches are separate quantities.
+\end{corollary}
+
+\paragraph{Cancellation is handled semantically.}
+Applying $s\leftarrow 2s$ and then $s\leftarrow s/2$ on the same
+interval within one transaction gives $d=0$, even if the intermediate
+selection would have changed many times. The action phase still pays
+for reading and applying the two operations. The claim is that repair
+depends on the final membership; it is not that an arbitrary long edit
+list can be ignored.
+
+\paragraph{Global transformations.}
+One common positive-affine action on all scores is installed at the two
+roots. It preserves the entire priority order, so it preserves
+certificate~\eqref{eq:certificate}. There is no repair and the cost is
+$O(1)$. Similarly, a fork just copies root handles.
+
+\section{Weighted sampling without replacement}
+\label{sec:sampling}
+
+The deterministic index has no probabilistic assumption. To turn it
+into a sampling index, choose independent $E_i\sim\Exp(1)$ once and
+give positive-weight record $i$ the score
+\begin{equation}
+                  X_i(w)=\frac{E_i}{w_i}.
+\label{eq:clock}
+\end{equation}
+These scores are independent exponentials of rates $w_i$ at each
+fixed weight vector. Exponential ranks and coordinated use of their
+random seeds are established sampling techniques
+\cite{efraimidis,cohen}. We use them as a specialization of the
+deterministic interface, not as a new sampling law.
+
+\begin{definition}[Successive PPS sampling]
+Sample an ordered sequence of $k$ distinct records. At each step,
+choose a remaining record with probability equal to its weight divided
+by the sum of the remaining weights. The unordered resulting set is
+the \emph{successive probability-proportional-to-size sample without
+replacement}, abbreviated here as successive PPSWOR.
+\end{definition}
+
+\begin{proposition}[The sample law]
+\label{prop:law}
+For every fixed positive weight vector $w$ independent of the clocks,
+the $k$ smallest scores in~\eqref{eq:clock} have the successive PPSWOR
+law. The same statement holds at each individually fixed version of
+an obliviously chosen version tree.
+\end{proposition}
+\begin{proof}
+For the first arrival,
+\[
+ \Prb(i\text{ first})
+ =\int_0^\infty w_i e^{-w_i t}\prod_{j\ne i}e^{-w_jt}\,dt
+ =\frac{w_i}{\sum_jw_j}.
+\]
+Conditional on the first arrival and its time, the residual lifetimes
+of the unchosen exponential clocks remain independent with their
+original rates. Repeating the calculation gives the successive
+probabilities. Truncating the order after $k$ arrivals proves the claim.
+Fixed different weight vectors may share the same $E_i$; this changes
+their joint law, not either fixed version's marginal law.
+\end{proof}
+
+\paragraph{The word ``weighted'' is not a complete specification.}
+For $w=(2,1,1)$ and $k=2$, the probabilities of subsets
+$\{1,2\},\{1,3\},\{2,3\}$ are $5/12,5/12,1/6$.
+They are not the product-weight probabilities $2/5,2/5,1/5$.
+Inclusion probabilities need not equal $kw_i/\sum_jw_j$. This paper
+does not claim the conditional-Poisson or prescribed-inclusion-probability
+sampling law.
+
+Multiplying the weights in $[l,r)$ by $\lambda>0$ divides the scores in
+that interval by $\lambda$. It is one legal interval action, with
+$a=1/\lambda,c=0$. Multiplying all weights by the same factor leaves
+the sample unchanged and costs $O(1)$. A prescribed group represented
+by $g$ disjoint key intervals costs $O((g+d)L_n+1)$, with $d$ final replacements.
+Keeping a sampled record may avoid reloading or recomputing its payload;
+the change lists identify precisely which payloads require attention.
+
+\paragraph{Independence and adaptation.}
+Sampling claims require weights and the version schedule to be chosen
+independently of the retained clocks. The selected sets at different
+versions are intentionally correlated, and querying a version again
+returns the same sample, not a fresh independent draw.
+The deterministic index remains correct for adaptive scores. However,
+adaptive weight choices can invalidate a claimed sampling marginal
+\emph{conditional on the resulting weights}. For two unit-weight items
+and $k=1$, observe the selected item and double its weight. Conditional
+on resulting weights $(2,1)$, the retained-clock selection is item 1
+with probability $1$, whereas a fresh draw at those fixed weights
+chooses it with probability $2/3$. Fresh randomness or another analysis
+is needed for that different contract.
+
+\section{An optimal coupling for one group rescaling}
+\label{sec:coupling}
+
+Fix a group $G\subseteq K$ and $\lambda>0$, independently of the
+clocks. Define $w'_i=\lambda w_i$ on $G$ and $w'_i=w_i$ outside.
+Write $S=S(w)$, $S'=S(w')$, and
+$\pi_i=\Prb(i\in S)$, $\pi'_i=\Prb(i\in S')$.
+
+\begin{lemma}[Nested membership]
+\label{lem:nesting}
+For $\lambda\geq1$, common-clock samples satisfy
+\[
+       S\cap G\subseteq S'\cap G,\qquad
+       S'\cap(K\setminus G)\subseteq S\cap(K\setminus G).
+\]
+In particular,
+\begin{equation}
+          \dist(S,S')=|S'\cap G|-|S\cap G|.
+\label{eq:nestedturnover}
+\end{equation}
+For $\lambda\leq1$, the inclusions and the sign reverse.
+\end{lemma}
+\begin{proof}
+Multiplication of all group weights by $\lambda$ divides their positive
+scores by the same number. Their internal order is unchanged, and the
+outside order is unchanged. For $\lambda\geq1$, a group record cannot
+lose a priority comparison to an outside record. Its overall rank
+cannot worsen, so a selected group member stays selected. An outside
+record cannot improve its overall rank, so an unselected outside member
+stays unselected. All entries are in $G$ and all exits are outside.
+The sets have equal size, giving~\eqref{eq:nestedturnover}.
+Reversing old and new versions proves the other case.
+\end{proof}
+
+The lemma is deterministic for any positive score realization. The
+exponential law is only needed to identify the endpoint distributions.
+
+\begin{theorem}[Minimum expected replacements]
+\label{thm:optimal}
+Among all couplings $(T,T')$ having the old and new successive PPSWOR
+marginals, the common-clock pair minimizes expected turnover. Its value is
+\begin{equation}
+ \inf_{(T,T')}\E\dist(T,T')
+  =\E\dist(S,S')
+  =\left|\sum_{i\in G}(\pi'_i-\pi_i)\right|
+  =\frac12\sum_{i\in K}|\pi'_i-\pi_i|.
+\label{eq:optvalue}
+\end{equation}
+It attains the coordinatewise upper bound on expected overlap,
+\[
+                  \E|S\cap S'|=\sum_i\min\{\pi_i,\pi'_i\}.
+\]
+\end{theorem}
+\begin{proof}
+For any coupling,
+$\Prb(i\in T\cap T')\leq\min\{\pi_i,\pi'_i\}$.
+Summing gives an upper bound on expected overlap. By
+Lemma~\ref{lem:nesting}, under common clocks the two inclusion
+indicators of each particular item are pointwise ordered. Their
+intersection probability therefore equals the smaller marginal
+probability, for every item simultaneously. Since
+$\dist(T,T')=k-|T\cap T'|$, this proves optimality.
+The group inclusion probabilities move in one direction and the outside
+probabilities in the other, and $\sum_i\pi_i=\sum_i\pi'_i=k$.
+These facts prove all identities in~\eqref{eq:optvalue}.
+\end{proof}
+
+\paragraph{A short optimality certificate.}
+The potential $\phi(T)=|T\cap G|$ satisfies
+$|\phi(T')-\phi(T)|\leq\dist(T,T')$. Every coupling consequently has
+expected turnover at least $\E\phi(T')-\E\phi(T)$ when $\lambda\geq1$.
+Equation~\eqref{eq:nestedturnover} attains equality. This is an explicit
+dual certificate for optimal transport between the two subset laws
+under replacement distance; its verification needs only the displayed
+inequality.
+
+\begin{corollary}[Different costs for different records]
+\label{cor:costs}
+For any fixed nonnegative costs $h_i$, the same coupling minimizes
+\[
+       \E\sum_i h_i|\ind_{i\in T'}-\ind_{i\in T}|.
+\]
+Its value is $\sum_i h_i|\pi'_i-\pi_i|$. Thus the optimality remains
+valid when loading one selected record is more expensive than another.
+\end{corollary}
+\begin{proof}
+Every coupling satisfies
+$\E|\ind_{i\in T'}-\ind_{i\in T}|\geq|\pi'_i-\pi_i|$.
+The nested indicators attain equality item by item.
+\end{proof}
+
+\paragraph{Scope of optimality.}
+This is optimal \emph{expected membership-change cost}. It does not
+assert minimum variance, stochastic domination of the turnover count,
+or maximum probability of preserving the entire sample when $k>1$.
+The coordinatewise overlap bound is classical in sample coordination
+\cite{matei}; the proof here exhibits a sufficient perturbation family
+for the retained-clock sampling index. Historical priority for this
+specialization has not been established.
+
+\subsection{A whole monotone calibration sweep}
+
+\begin{theorem}[Only finitely many membership changes]
+\label{thm:sweep}
+Let $0<\lambda_0\leq\lambda_1\leq\cdots\leq\lambda_q$ multiply
+the weights of the same group $G$, with all outside weights fixed.
+For common clocks, write $S_t$ for the selected set at $\lambda_t$,
+$g=|G|$, and $a_t=|S_t\cap G|$. Then
+\begin{align*}
+ \sum_{t=1}^q \dist(S_{t-1},S_t)
+   &=a_q-a_0\\
+   &\leq\min(k,g)-\max(0,k-n+g)\\
+   &=\min\{k,n-k,g,n-g\}.
+\end{align*}
+Every key changes membership at most once. For a group represented by
+$r$ disjoint intervals, the basic implementation therefore costs
+\[
+        O\!\left(1+q+(qr+\min\{k,n-k,g,n-g\})L_n\right)
+\]
+over this trajectory. The analogous statement holds for a decreasing
+scale schedule.
+\end{theorem}
+\begin{proof}
+Equation~\eqref{eq:nestedturnover} telescopes. At most $\min(k,g)$
+members of $G$ can be selected, and at least $\max(0,k-(n-g))$ must be
+selected. Each group item's membership is nondecreasing, and each
+outside item's is nonincreasing. Apply Theorem~\ref{thm:main} to each
+transaction and sum the actual replacements.
+\end{proof}
+
+For a fixed oblivious schedule, this common-clock process also minimizes
+expected \emph{total} turnover among all joint couplings of its
+prescribed marginal laws: apply the potential lower bound at every
+step, then telescope. The trajectory bound is not shared amortization
+across branches. Two branches may both incur the same replacement;
+each branch's actual work is charged separately.
+
+\subsection{Why arbitrary reweighting is different}
+\label{sec:counterexample}
+
+Shared Gumbel/common-exponential couplings are known not to be generally
+maximal \cite{lorberbom}. A small exact example also delineates our
+theorem. Take $k=1$, $w=(1,1,1)$ and $w'=(1,2,4)$. Direct integration
+gives
+\[
+ \Prb(S=S'=\{i\})
+ =\left(\sum_j\max\!\left\{\frac{w_j}{w_i},
+                               \frac{w'_j}{w'_i}\right\}\right)^{-1}.
+\]
+Indeed, conditional on $E_i=t$, both selections require
+$E_j\geq t\max\{w_j/w_i,w'_j/w'_i\}$ for every $j\ne i$.
+Integrating their independent survival probabilities gives the formula.
+The three agreement probabilities are $1/7,1/4,1/3$, totaling $61/84$.
+The maximum possible agreement of the categorical marginals is
+\[
+       \sum_i\min\!\left\{\tfrac13,\tfrac{w'_i}{7}\right\}
+       =\frac{16}{21}=\frac{64}{84}.
+\]
+For example, the coupling matrix with old outcomes as rows and new
+outcomes as columns,
+\[
+        \frac1{21}\begin{pmatrix}3&0&4\\0&6&1\\0&0&7\end{pmatrix},
+\]
+attains this value. Common clocks have expected turnover $23/84$,
+whereas the optimum is $20/84$. Exact repair of a fixed score
+realization and optimal probabilistic coupling are different claims.
+
+\section{A stability bound for arbitrary positive reweighting}
+\label{sec:stability}
+
+One-group optimality is special, but small relative changes still give
+a general expected-work guarantee. Let $w,w'$ be fixed positive
+vectors, and define their multiplier spread
+\[
+    \rho=\frac{\max_i(w'_i/w_i)}{\min_i(w'_i/w_i)}\geq1.
+\]
+The spread ignores a global rescaling, as it should: a common scale
+cannot change the selected set.
+
+\begin{theorem}[Drift bound]
+\label{thm:drift}
+For common independent exponential clocks and $D=\dist(S(w),S(w'))$,
+\begin{equation}
+          \E D\leq\min\{k,n-k,k(1-1/\rho)\}.
+\label{eq:drift}
+\end{equation}
+For $k=0$ or $k=n$, $D=0$. An empty population is treated separately
+without defining $\rho$.
+\end{theorem}
+\begin{proof}
+Assume $1\leq k<n$. Dividing all new weights by the same positive
+constant leaves their selected set unchanged. Normalize
+$c_i=w'_i/w_i$ so that $1\leq c_i\leq\rho$.
+Let $X_i=E_i/w_i$ and $X'_i=X_i/c_i$.
+
+For each $i$, let $T_i$ be the $k$th smallest of the $n-1$ old clocks
+other than $i$, and $T'_i$ the corresponding new threshold.
+The coordinatewise bounds $X_j/\rho\leq X'_j\leq X_j$ imply
+\[
+                     T_i/\rho\leq T'_i\leq T_i.
+\]
+If $X_i\leq T_i/\rho$, then $i$ is selected in the old sample, and
+$X'_i\leq X_i\leq T_i/\rho\leq T'_i$ ensures selection in the new
+sample as well. Conditional on all other clocks, $X_i$ is an
+independent exponential of rate $w_i$. Its distribution function
+$F_i(t)=1-e^{-w_it}$ is concave on $[0,\infty)$ and vanishes at zero.
+Consequently
+\[
+ \Prb(i\in S\cap S')
+ \geq\E F_i(T_i/\rho)
+ \geq\frac1\rho\E F_i(T_i)
+ =\frac{\pi_i}{\rho}.
+\]
+Summation gives $\E|S\cap S'|\geq k/\rho$, and therefore
+$\E D\leq k(1-1/\rho)$. Two $k$-subsets of an $n$-set satisfy
+$D\leq k$ and $D\leq n-k$ pointwise, proving the remaining bounds.
+\end{proof}
+
+\begin{corollary}[Expected maintenance work]
+If a prescribed transaction realizes this reweighting using $b$ interval
+or point weight changes, basic Turnover uses expected work
+\[
+ O\!\left(1+\bigl(b+\min\{k,n-k,k(1-1/\rho)\}\bigr)L_n\right)
+\]
+in the score-operation model. If $\rho\leq e^\varepsilon$, the
+replacement term is at most $k(1-e^{-\varepsilon})\leq k\varepsilon$.
+\end{corollary}
+
+This is an expectation bound, not a binomial description of $D$.
+Fixed-size sample memberships are dependent. The bound also does not
+establish optimal coupling for arbitrary multiplier vectors; the
+counterexample in Section~\ref{sec:counterexample} still applies.
+
+\section{A linear-work safeguard for dense changes}
+\label{sec:dense}
+
+The basic exchange loop is particularly useful when $d$ is small. For
+$d=\Theta(n)$, its $O(n\log n)$ repair cost can be improved by an
+ordinary rebuilding alternative. The implementation exposes this
+alternative as \code{dense\_fallback=True}; it is optional so that the
+basic loop's exact-$d$-exchanges behavior remains directly measurable.
+
+Save the two transformed roots before repair. Allow at most
+$\lceil n/L_n\rceil$ exchanges; if the certificate still fails,
+abandon the provisional repair and rebuild from the saved roots.
+Enumerate them with accumulated tags and merge their key-ordered
+streams, recording each record's old partition. This is linear work.
+Select the $k$th priority with deterministic median-of-medians
+selection, filter the key-ordered array by that threshold, and build
+two balanced trees in linear time. The priority pairs are distinct,
+so the threshold selects exactly $k$ items. The old-partition flags
+give the entering and exiting IDs in the same pass. No provisional
+change list is emitted before choosing the final result.
+
+\begin{theorem}[Dense-safe variant]
+\label{thm:dense}
+With this safeguard, the time and new-tree-node bounds become
+\[
+          O\!\left(1+bL_n+\min\{dL_n,n\}\right).
+\]
+On the rebuilding path, auxiliary arrays use $O(n)$ space.
+\end{theorem}
+\begin{proof}
+If repair completes within the exchange budget, its cost is $O(dL_n)$.
+Otherwise the provisional repair costs $O(n+L_n)$ and rebuilding costs
+$O(n)$; in this case $d>\lceil n/L_n\rceil$, so $dL_n$ is at least
+of order $n$ except for constant-size populations, which are absorbed
+in the additive constant. All changes to trees still use path copying,
+and the newly built trees are fresh, so persistence is preserved.
+Median-of-medians selection and linear balanced-tree construction use
+only a linear number of score/key operations. Add the $O(bL_n)$ action
+phase. The same work bounds allocations.\end{proof}
+
+The safeguard is not a new selection algorithm; it uses the standard
+linear-time selection theorem \cite{bfprt}. It also does not alter the
+sampling coupling or returned memberships. It only changes how the
+final partition is constructed. In this mode, \code{stats.swaps}
+counts provisional exchanges, while the length of either returned
+change list equals the actual $d$.
+
+\section{Exact random-bit realization for rational weights}
+\label{sec:exact}
+
+Finite-precision issues in exponential-priority sampling are substantive
+\cite{braverman}. An implementation that calls a floating logarithm
+does not by itself implement the ideal continuous sampling law exactly.
+For rational positive weights and rational multiplicative updates, the
+package supplies an alternative comparator requiring no floating point
+and no evaluated logarithm.
+
+Represent an independent uniform $U_i\in(0,1)$ by a lazily revealed
+binary expansion. After $t$ bits with integer prefix $z$, its closed
+enclosure is
+\[
+                    [z2^{-t},(z+1)2^{-t}].
+\]
+A score object denotes $a(-\log U_i)$ for a positive rational
+$a=p/q$. Multiplying the score by a positive rational changes only its
+coefficient. For two coefficients $a=p/q$, $b=r/s$,
+\begin{equation}
+ a(-\log U)<b(-\log V)
+          \quad\Longleftrightarrow\quad U^{ps}>V^{rq}.
+\label{eq:powers}
+\end{equation}
+The implementation removes a common divisor from the two exponents,
+raises dyadic enclosure endpoints to these integer powers, and compares
+the resulting rationals by integer arithmetic. Once the powered
+enclosures are disjoint, their order certifies the score comparison.
+Until then it reveals more bits. Comparing two coefficients of the
+\emph{same} underlying uniform is done algebraically and does not
+refine a true equality forever.
+
+\begin{proposition}[Exactness and termination]
+\label{prop:exact}
+With independent unbiased input bits, the comparator gives the true
+score order and terminates almost surely for any finite sequence of
+comparisons involving independently sampled uniforms and positive
+rational coefficients. The resulting sampling implementation therefore
+has the stated exact marginals under the independence conditions of
+Proposition~\ref{prop:law}.
+\end{proposition}
+\begin{proof}
+Integer-powered dyadic endpoints converge monotonically to the true
+powered values. For distinct uniforms and fixed positive coefficients,
+equality has probability zero; unequal limits are separated after
+finitely many refinements. Every returned comparison is certified by
+disjoint enclosures and~\eqref{eq:powers}. Same-uniform comparisons
+are exact because $-\log U>0$ almost surely. Even if rational
+coefficients are chosen adaptively, all possible unequal-uniform
+equalities lie in a countable union of null events. Thus the comparator
+remains correct and almost surely terminating; the separate sampling
+marginal claim still requires clock-independent weights.
+\end{proof}
+
+The random prefixes are memoized and shared across versions. Revealing
+another digit describes the same fixed random real more accurately;
+it does not change an old version's value. A shared fair-bit stream can
+serve adaptively requested independent tape prefixes by the usual
+deferred-decisions interpretation. Literal thread-safe concurrent access
+to that cache is outside the reference implementation's contract.
+
+\paragraph{What this implementation establishes.}
+It implements exact comparisons and an exact ideal-bit sampling law.
+It does \emph{not} prove constant-time comparisons, bounded worst-case
+precision, or a word-RAM implementation of the random-real theorem.
+Large rational exponents can make direct integer powers expensive, and
+arbitrarily close priorities require arbitrarily many bits. The code
+supports rational scaling and adding zero to these score objects;
+nonzero translations are supported for ordinary rational scores but
+not for these exponential-score objects. Lazy exact random digits are
+established methodology \cite{karney}; this is an explicit specialization
+for the proposed index.
+
+The validation run uses a seeded pseudorandom generator for
+reproducibility. Such a finite-seed generator is not an infinite source
+of mathematically independent fair bits. The theoretical exactness
+statement is conditional on the bit-source model, not a certification
+of an operating system's entropy source or a particular PRNG.
+
+\section{Relationship to prior work and to the supplied repositories}
+\label{sec:prior}
+
+\paragraph{Persistent collections and priority search queues.}
+Persistence and structural sharing are classical \cite{driscoll}.
+Hinze's priority search queues combine keyed lookup with priority
+access \cite{hinze}. Durable7 already implements persistent priority
+search queues, monotone-action heaps, and lazy interval updates
+\cite{durable}. The supplied ProveIt collection's MonotonePSQ proposal
+already combines keyed priority queues with global and key-range
+monotone actions \cite{monotone}. Turnover's acted-tree component is
+close to that substrate, with both extrema cached and a stricter
+tie-preserving action contract. Maintaining a selection by a selected
+and an unselected partition is also an established basic technique.
+Neither ingredient is claimed as an invention here.
+
+\paragraph{Sampling and coordination.}
+Efraimidis and Spirakis give weighted reservoir sampling by random
+keys \cite{efraimidis}. Cohen and Kaplan study bottom-$k$ sketches and
+incremental sketch construction \cite{bottomk}; Cohen, Kaplan, and Sen
+study coordinated sampling across weight assignments \cite{cohen}.
+Permanent random numbers and overlap optimization also have a long
+survey-sampling history \cite{matei}. Thus retained random clocks and
+change-sensitive maintenance are not new as general ideas.
+
+There is a relevant qualification in \cite{cohen}: the sentence before
+Theorem 4.2 proves an expected-union-size claim for Poisson sketches
+and describes the order-sketch case as conjectural. We do not use that
+broader claim. Section~\ref{sec:coupling} proves a particular group-scale
+result directly, and Section~\ref{sec:counterexample} supplies a
+counterexample to a broader all-couplings optimality assertion.
+
+\paragraph{Other dynamic sampling contracts.}
+Zhang, Jiang, and Wang study point updates and independent weighted
+draws, including range sampling \cite{zhang}. Their paper describes
+theoretically expected-constant-time point updates and draws for the
+weighted-set-sampling problem. Turnover does not improve that result.
+It stores the entire population in $O(n)$ tree nodes and maintains
+\emph{one correlated fixed-size subset} through interval rescalings.
+A streaming reservoir may use only $O(k)$ storage; arbitrary later
+reweighting of discarded items is not the same interface.
+
+\paragraph{Closest recent repository designs.}
+The reviewed design catalog includes ScaleSampleTree, RatioBridge,
+CDFBridge, CDFMerge, and RefreshTree \cite{designs}. The closest
+probabilistic comparison is RefreshTree, which maintains a pool of
+independent samples with replacement. Turnover's fixed-size subset has
+dependent inclusion events and no repeated IDs. Its group-scale
+optimality proof and stability bound concern that different law.
+We also reviewed the recent sequence, affine-merge, and sparse-deviation
+families to avoid proposing a second version of an existing interface.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{0.26\linewidth}XX@{}}
+\toprule
+Method or interface & Relevant capability & Comparison boundary\\
+\midrule
+Eager keyed score updates
+& Updates affected records individually
+& Rewriting $h$ scores costs at least $h$ writes; Turnover can handle
+  $h=\Theta(n),d=O(1)$ in $O(\log n)$ work.\\[0.4em]
+Lazy priority-search tree
+& Efficient key-range actions and extrema
+& The action primitive alone does not maintain the searchable selected
+  membership and final membership-change lists.\\[0.4em]
+Rebuild from final scores
+& Linear selection and materialization are available
+& Turnover uses $O(d\log n)$ repair when sparse, with a linear fallback
+  when dense.\\[0.4em]
+Dynamic independent sampler
+& Fresh draws after point-weight updates
+& Different query law and update interface; no universal speed
+  comparison is asserted.\\[0.4em]
+Turnover
+& Persistent selected set after interval actions
+& $O(1+bL_n+\min\{dL_n,n\})$ with the dense safeguard; explicit
+  complement and fixed keys/capacity.\\
+\bottomrule
+\end{tabularx}
+\caption{Comparisons are scoped to the stated method and contract.
+The eager-write count is not a lower bound for all lazy structures.}
+\label{tab:comparison}
+\end{table}
+
+\paragraph{Novelty status.}
+The targeted review did not identify an earlier source stating precisely
+the combined persistent key-interval-action, final-turnover, searchable
+membership contract proved here. That observation is not a proof of
+historical novelty. The note should be read as a concrete research
+proposal and checked synthesis, with an explicit asymptotic separation
+from named eager and rebuilding approaches. It should not be cited as
+an established first-ever top-$k$ or sampling complexity breakthrough.
+The coupling and drift proofs are given in full so their correctness
+does not depend on such a priority claim.
+
+\section{Implementation and validation}
+\label{sec:validation}
+
+The reference implementation uses immutable Python AVL nodes, integer
+keys, rational affine tags, and exact rational or symbolic exponential
+scores. It uses the standard library. Initial construction sorts
+explicit lists rather than relying on a hash table's expected behavior.
+The main transaction path needs no hashing. Diagnostics and oracles
+may use dictionaries, but are outside the advertised operation bounds.
+
+\paragraph{Independent exact oracles.}
+The deterministic suite materializes a plain key--score dictionary,
+applies edits literally, and sorts $(\text{score},\text{key})$ to compute
+the expected selected set. It checks scores, both change lists,
+selected membership, key-rank/select, AVL balance, all metadata, and
+unchanged historical snapshots. The cases include exhaustive tiny
+instances, randomized branching, equal scores, invalid slopes, exact
+cancellation, adversarial integer hash collisions in construction,
+and forced dense repair. Tests are finite evidence, not a replacement
+for the mathematical proofs.
+
+\input{../results/validation_table.tex}
+
+\paragraph{Counted work.}
+The experiment varies $n$ from 128 to 32,768. It counts visited and
+allocated tree nodes, tagged roots, boundary comparisons, and exchanges.
+Initialization, later enumeration, and oracle checks are excluded.
+The no-turnover interval is deliberately unaligned with the tree so
+the experiment exercises boundary paths; global transformations and a
+fully aligned cancellation case demonstrate separate root-tag behavior.
+All experimental inputs and updates use exact rational arithmetic.
+
+\input{../results/counts_table.tex}
+
+At $n=32{,}768$, one action on 16,384 records with no membership
+change allocates 70 tree nodes. An equally wide action with four
+replacements allocates 317 nodes. A common action on the entire
+universe allocates two nodes. These are allocation counts, not
+wall-clock speedup ratios: writing an eager record and allocating a
+persistent tree node are different events. The evidence checks the
+mechanism behind the proof without presenting them as equal-cost
+units.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../figures/operation_counts.pdf}
+\caption{Left: measured tree-node allocations for bulk actions at
+different final turnovers. Right: sizes of the affected intervals.
+The two panels deliberately use different units. Initialization and
+enumeration are excluded; the CSV contains every counter.}
+\label{fig:counts}
+\end{figure}
+
+The dense safeguard is exercised at sizes through $n=8192$. For an
+instance with $d=4096$, the basic loop allocates 216,673 nodes. The
+safeguard allocates 40,008 nodes and performs 38,084 counted selection
+comparisons, as well as its enumerations and sparse-prefix work.
+The additional selection counter is essential: allocations alone
+would understate the rebuilding computation. These finite counts
+support the implementation audit; the linear bound is proved in
+Theorem~\ref{thm:dense}.
+
+\paragraph{Exact-sampler validation.}
+Scripted rational bit expansions check the integer-power comparison
+against certified inequalities, including a case requiring more than
+80 bits. Integration tests apply pending tags, repair a dense
+selection, and branch from an old exact-clock version. A separate
+12,000-trial seeded run uses weights $(1,2,3)$ and $k=2$:
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Subset & Exact probability & Observed frequency\\
+\midrule
+$\{0,1\}$ & $3/20=0.15$ & $0.147083$\\
+$\{0,2\}$ & $4/15\approx0.266667$ & $0.265833$\\
+$\{1,2\}$ & $7/12\approx0.583333$ & $0.587083$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The largest observed discrepancy is $0.00375$. This is an empirical
+distribution check using pseudorandom bits; it neither proves the
+sampling law nor establishes a worst-case bit budget.
+
+\paragraph{Artifact scope.}
+The code implements fixed integer keys and a fixed $k$, interval
+positive-affine actions, global actions, existing-key assignment,
+full persistence, selected key-order queries, exact final changes,
+and the optional dense safeguard. It does not implement online key
+insertion/deletion, arbitrary changes of $k$, group predicates without
+an interval representation, sorted-by-priority output, branch merges,
+or thread-safe exact-bit caches. Garbage-collection pauses and
+arbitrary-precision bit costs are outside the structural counts.
+
+\section{Applications and further research questions}
+\label{sec:applications}
+
+\paragraph{Stable analytical samples.}
+A fixed population arranged by segment or time can receive bulk
+weight changes. The index returns a correlated successive PPSWOR
+sample and precisely the changed IDs. For one group-scale update,
+the coupling minimizes expected membership-refresh cost. The
+oblivious-weight qualification must be satisfied; a sampling policy
+that reacts to its own observed sample needs a separate analysis.
+
+\paragraph{Ranked views and active sets.}
+A deterministic workload can adapt freely. A tenant-wide priority
+shift, a time-window score calibration, or a category-wide rescaling
+is an interval action after choosing a suitable key order. A cached
+top-$k$ view remains searchable by record ID, and only its true final
+changes require downstream payload work. The method is useful when
+the bulk edits are short to describe and turnover is small; its
+benefit decreases when both are dense.
+
+\paragraph{Branching what-if analysis.}
+Different scenarios fork the same selected population and retain
+their own score histories. Worst-case per-transaction bounds avoid
+relying on a potential that an adversarial branch could repeatedly
+spend. The exact-sampling application can intentionally use common
+randomness across predetermined scenarios for stable comparisons.
+
+\paragraph{A calibration-path consequence.}
+Suppose a fixed group's positive base scores are
+$x_1<\cdots<x_g$ and the outside scores are
+$y_1<\cdots<y_{n-g}$. At group multiplier $\lambda$ the two ordered
+lists are $x_j/\lambda$ and $y_j$. If the sample contains $a$ group
+members, its next membership change as $\lambda$ increases occurs at
+\[
+                  \lambda_{\mathrm{next}}
+                    =\frac{x_{a+1}}{y_{k-a}},
+\]
+when both indices exist. Immediately to the right, those two records
+exchange membership. The next numerator grows and the next denominator
+shrinks, so these thresholds increase. Thus the whole path has only
+the number of changes bounded in Theorem~\ref{thm:sweep}, even though
+the complete ranking may have many more cross-group inversions.
+This is a mathematical consequence, not an event-iterator API in the
+prototype. At exact threshold ties, use the stated key convention or
+report left and right limits.
+
+\paragraph{Further research questions.}
+Several extensions warrant separate proofs and implementations.
+\begin{enumerate}
+\item Can batch threshold extraction and balanced-tree joins reduce
+      the sparse repair factor from $d\log n$ to
+      $d\log(1+n/d)$, while preserving a searchable selected set and
+      the same strict worst-case persistence guarantee?
+\item What is the best bit-complexity bound for repeated exact
+      rational reweighting of shared exponential clocks? The direct
+      integer-power comparator is transparent but can be expensive.
+\item Can a persistent implementation support changing population
+      and capacity with a comparably sharp final-change bound,
+      including deletes and reinserts within one transaction?
+\item Which larger families of weight perturbations admit a coupling
+      attaining the coordinatewise overlap bound? Arbitrary
+      three-ratio changes already fail for common clocks at $k=1$.
+\item Can several capacities or several key-order views share repair
+      work without paying separately for every maintained selection?
+\item How do native-language implementations compare with eager
+      rekeying, lazy priority-search trees, and modern dynamic
+      samplers on workloads with independently varied interval width,
+      turnover, payload cost, and arithmetic precision?
+\end{enumerate}
+
+\appendix
+\section{Reproduction and source provenance}
+
+From the extracted package root:
+\begin{lstlisting}
+python3 -m unittest discover -s code -p 'test_*.py' -v
+python3 code/test_turnover.py
+python3 code/experiment.py
+python3 code/exact_sampling.py --trials 12000 --output results/exact_sampling.json
+python3 scripts/make_report_assets.py
+cd paper
+pdflatex -interaction=nonstopmode -halt-on-error turnover.tex
+pdflatex -interaction=nonstopmode -halt-on-error turnover.tex
+\end{lstlisting}
+The first commands require only Python's standard library. Regenerating
+the plot needs Matplotlib; a ready-to-use PDF figure is included.
+The TeX source uses ordinary AMS, graphics, and table packages.
+The root README gives the exact supported reproduction commands and
+explains the result files. The structured result files retain seeds,
+operation counts, and validation scope.
+
+The repository review was pinned to these commits:
+\begin{center}\small
+\begin{tabular}{@{}lp{0.74\linewidth}@{}}
+\toprule
+Repository & Revision\\
+\midrule
+Durable7 & \texttt{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}\\
+ProveIt & \texttt{90e8198f511d06df13e8215d95d75074c280bbe0}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The artifact's \code{SOURCES.md} records primary URLs and the exact
+repository paths used. Literature review is targeted rather than
+exhaustive. Review notes identify mathematical and implementation
+checks and do not substitute for independent peer review or formal
+verification.
+
+\begin{thebibliography}{99}
+\bibitem{driscoll}
+J.~R. Driscoll, N. Sarnak, D.~D. Sleator, and R.~E. Tarjan.
+Making data structures persistent.
+\emph{Journal of Computer and System Sciences}, 38(1):86--124, 1989.
+\url{https://www.cs.cmu.edu/~sleator/papers/making-data-structures-persistent.pdf}.
+
+\bibitem{hinze}
+R. Hinze.
+A simple implementation technique for priority search queues.
+In \emph{ICFP}, pages 110--121, 2001.
+Author technical report:
+\url{https://www.cs.ox.ac.uk/people/ralf.hinze/publications/UU-CS-2001-09.pdf}.
+
+\bibitem{bfprt}
+M. Blum, R.~W. Floyd, V. Pratt, R.~L. Rivest, and R.~E. Tarjan.
+Time bounds for selection.
+\emph{Journal of Computer and System Sciences}, 7(4):448--461, 1973.
+\url{https://people.csail.mit.edu/rivest/pubs/BFPRT73.pdf}.
+
+\bibitem{efraimidis}
+P.~S. Efraimidis and P.~G. Spirakis.
+Weighted random sampling with a reservoir.
+\emph{Information Processing Letters}, 97(5):181--185, 2006.
+\url{https://doi.org/10.1016/j.ipl.2005.11.003}.
+Author project:
+\url{https://utopia.duth.gr/~pefraimi/projects/WRS/}.
+
+\bibitem{bottomk}
+E. Cohen and H. Kaplan.
+Summarizing data using bottom-$k$ sketches.
+In \emph{PODC}, pages 225--234, 2007.
+\url{https://www.cs.tau.ac.il/~haimk/papers/p225-cohen.pdf}.
+
+\bibitem{cohen}
+E. Cohen, H. Kaplan, and S. Sen.
+Coordinated weighted sampling for estimating aggregates over multiple
+weight assignments.
+\emph{Proceedings of the VLDB Endowment}, 2(1):646--657, 2009.
+\url{https://www.vldb.org/pvldb/vol2/vldb09-93.pdf}.
+
+\bibitem{matei}
+A. Matei and P.~A. Smith.
+Sample coordination methods and systems for establishment surveys.
+In \emph{Advances in Business Statistics, Methods and Data Collection},
+chapter 27, 2022 (author manuscript).
+\url{https://libra.unine.ch/server/api/core/bitstreams/54d13142-a2b1-4aff-a6ce-43d0e65d5302/content}.
+
+\bibitem{lorberbom}
+G. Lorberbom, D.~D. Johnson, C.~J. Maddison, D. Tarlow, and T. Hazan.
+Learning generalized Gumbel-max causal mechanisms.
+In \emph{NeurIPS}, 2021.
+\url{https://papers.nips.cc/paper_files/paper/2021/file/e143c01e314f7b950daca31188cb5d0f-Paper.pdf}.
+
+\bibitem{zhang}
+F. Zhang, M. Jiang, and S. Wang.
+Efficient dynamic weighted set sampling and its extension.
+\emph{Proceedings of the VLDB Endowment}, 17(1):15--27, 2023.
+\url{https://www.vldb.org/pvldb/vol17/p15-wang.pdf}.
+
+\bibitem{braverman}
+V. Braverman, R. Ostrovsky, and G. Vorsanger.
+Weighted sampling without replacement from data streams.
+\emph{Information Processing Letters}, 115(12):923--926, 2015.
+\url{https://arxiv.org/abs/1506.01747}.
+
+\bibitem{karney}
+C.~F.~F. Karney.
+Sampling exactly from the normal distribution.
+\emph{ACM Transactions on Mathematical Software}, 42(1), article 3, 2016.
+Author preprint:
+\url{https://arxiv.org/abs/1303.6257}.
+
+\bibitem{durable}
+V. Reshetnikov.
+\emph{Durable7: Persistent collections in nine languages}.
+Repository, reviewed at the revision in Appendix A.
+\url{https://github.com/VladimirReshetnikov/Durable7}.
+Relevant documents: \code{README.md},
+\code{docs/reference/data-structure-catalog.md}, and the monotone-action
+heap proposal.
+
+\bibitem{monotone}
+\emph{Persistent Monotone-Action Priority Search Queue (MonotonePSQ)}.
+Research proposal in V. Reshetnikov's ProveIt repository, 2026.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/90e8198f511d06df13e8215d95d75074c280bbe0/docs/design/persistent-collections/monotone_psq/paper/monotone_psq_paper.tex}.
+
+\bibitem{designs}
+\emph{Data structure designs}.
+ProveIt repository catalog, reviewed at the revision in Appendix A.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/90e8198f511d06df13e8215d95d75074c280bbe0/docs/design/README.md}.
+\end{thebibliography}
+\end{document}
+
+

@@ -1,0 +1,689 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\newcommand{\now}{\mathit{now}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\itr}{\operatorname{it}}
+\DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+
+\title{Escapement Aggregation:\\ Expiring Data on a Ticking Clock\\ in Inverse-Ackermann Monoid Operations}
+\author{Claude (Fable 5.2, Anthropic)\\[2pt]
+\small written at the request of Vladimir Reshetnikov,\\ \small in the context of the Durable7 and ProveIt collections}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An expiring aggregator maintains values that each enter with an expiry instant fixed at
+insertion, and reports the sum, under a commutative monoid, of the values still alive.  The
+Hourglass \cite{hourglass} does this in an amortized $O(\log\log)$ monoid operations per value
+on any clock, and every structure needs $\Omega(\alpha)$, where $\alpha$ is the inverse
+Ackermann function.  We close this gap for clocks that advance in ticks.  For every $k\ge 1$
+the \emph{Escapement} of order $k$ performs at most $2k+1$ operations per inserted value and an
+amortized $\tau_k(W)+2$ operations per tick, where $W$ bounds the lifetimes in ticks,
+$\tau_1(W)=2\ceil{\log_2 W}$, $\tau_2(W)\le 4\log^*W+12$, and each further row iterates the
+previous one.  With $k$ of the order of $\alpha(W)$ both terms are $O(\alpha(W))$, which
+matches the lower bound.  The structure is the transpose of the recursive range-product
+schemes of Yao and of Alon and Schieber, run in time order.
+
+We also show that commutativity cannot be dropped: for the product, in insertion order, of the
+values still alive, $n$ values with known lifetimes force $\Omega(n\log n)$ operations even
+off-line.
+
+The gain over the Hourglass is in the bound, not in the counts we measure.  In our
+experiments, with horizons up to $2^{16}$ ticks, the two structures stay within 30\,\% of each
+other at four or more insertions per tick, where both use about three to six times fewer
+operations than a tournament tree; at lower densities the Hourglass is ahead by a factor of
+up to 1.8.
+A reference implementation, differential tests, and the scripts behind every number are
+provided.
+\end{abstract}
+
+\section{Introduction}
+
+\paragraph{The problem.}
+Values of a commutative monoid $(M,\oplus)$ arrive over time.  The value inserted at instant
+$s$ with expiry $e>s$ is \emph{alive} at the instants $s\le t<e$, and a query returns the sum
+of the values alive now.  Sessions, leases, cache entries with a time to live, and
+out-of-order windows over event time are of this form, with a sketch union, a maximum or a
+top-$k$ merge as the monoid.  Cost is counted in applications of $\oplus$; when $\oplus$ merges
+sketches of several kilobytes this is the cost that matters.  The model in which the expiry is
+announced at insertion is the \emph{semi-online} model of Dobkin and Suri \cite{dobkinsuri}.
+
+\paragraph{What was known.}
+A tournament tree over the live values spends $\Theta(\log n)$ operations per update.  The
+Hourglass \cite{hourglass} spends an amortized $2h+3$ per value with $h\le\ceil{\log_2 w}$ on a
+$w$-bit clock, and nothing per instant.  It was obtained by transposing the disjoint sparse
+table, the two-product scheme for range-product queries, and evaluating the result lazily.
+Off-line, the complexity of the problem is $\Theta(N\alpha(N))$ for $N$ values on $O(N)$
+instants, by the same transposition applied to the bounds of Yao \cite{yao} and of Chazelle
+and Rosenberg \cite{chazelle}; hence $\Omega(\alpha)$ per operation holds on-line as well.
+A remark in \cite{hourglass} expected the range-product schemes with fewer stored products to
+transpose into on-line structures whose cost has a term per instant, and left this open.
+
+\paragraph{Results.}
+We work out that remark.  The clock is an integer that advances by one \emph{tick} at a time,
+and $W$ bounds the lifetimes.
+\begin{itemize}[nosep]
+\item \Cref{thm:main}: the Escapement of order $k$ performs at most
+$(2k+1)N+(\tau_k(W)+2)\,T$ operations for $N$ insertions and $T$ ticks, with any number of
+queries.  The functions $\tau_k$ are defined by an explicit recursion; $\tau_1(W)=2\ceil{\log_2
+W}$, and $\tau_k(W)\le 4\,\alpha_{k+1}(W)+12$ for $k\ge2$, where $\alpha_3=\log^*$ and
+$\alpha_{k+1}$ counts the iterations of $\alpha_k$ (\cref{lem:growth}).
+\item \Cref{cor:alpha,thm:lower}: with $k=\max\{2,\alpha(W)-1\}$ the cost is at most
+$(2\alpha(W)+1)N+26\,T$, and $\Omega(N\alpha(N))$ is necessary on some sequences with $T\le N$
+ticks and lifetimes at most $N$.  On a ticking clock the amortized complexity of expiring
+aggregation is therefore $\Theta(\alpha)$ per operation.
+\item \Cref{prop:noncomm}: if the monoid is not commutative and the answer is the product of
+the live values in insertion order, $\Omega(n\log n)$ operations are needed for $n$ values,
+off-line and with all lifetimes known.  A balanced tree attains this.  Commutativity is thus
+what separates $\alpha$ from $\log$.
+\end{itemize}
+\Cref{tab:compare} places the bounds side by side.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+structure & operations for $N$ values and $T$ ticks & clock \\
+\midrule
+tournament tree over live values & $O(N\log n)$ & any \\
+Hourglass \cite{hourglass} & $(2h+3)N$, $h\le\ceil{\log_2\log_2 U}$ & any, range $U$ \\
+Escapement, order 1 & $3N+(2\ceil{\log_2 W}+2)\,T$ & ticks \\
+Escapement, order 2 & $5N+(\tau_2(W)+2)\,T$, $\tau_2(W)\le 20$ for $W\le 2^{64}$ & ticks \\
+Escapement, order $k$ & $(2k+1)N+(\tau_k(W)+2)\,T$ & ticks \\
+lower bound \cite{hourglass,chazelle} & $\Omega(N\alpha(N))$ with $T\le N$ & any \\
+\bottomrule
+\end{tabular}
+\caption{Monoid operations for expiring aggregation over a commutative monoid; $n$ is the
+number of live values and $W$ the longest lifetime in ticks.  The Hourglass bound has no term
+per tick; the Escapement bounds have no term that grows with the clock range.}
+\label{tab:compare}
+\end{table}
+
+\paragraph{What this is and is not.}
+The contribution is a tight bound and the structure that attains it.  It is not a faster
+aggregator in practice: order 1 is the Hourglass evaluated tick by tick, and at realistic
+horizons the higher orders save little, because $\log_2 W$ is small and the lazy evaluation of
+the Hourglass rarely meets its worst case (\cref{sec:experiments}).  On a sparse clock, where
+ticks far outnumber values, the per-tick term is not affordable at all and the Hourglass
+remains the structure to use.
+
+\section{The structure}\label{sec:structure}
+
+\subsection{Segments}
+
+A \emph{segment} of order $k\ge1$ and length $n\ge1$ handles the local instants $0,\dots,n-1$.
+It has a local clock $c$ with $0\le c<n$.  The operation $\textsc{insert}(v,e)$ needs $c<e\le n$
+and makes $v$ part of the segment's total while the clock is below $e$.  The owner of a segment
+discards it when its clock would reach $n$.
+
+A segment with $n\ge2$ is cut into \emph{blocks} of $b=\beta_k(n)$ consecutive instants (the
+last block may be shorter); $\beta_k$ is fixed in \cref{sec:rows}.  Let $r=\ceil{n/b}$.  The
+segment stores
+\begin{itemize}[nosep]
+\item $\mathit{end}$: the sum of the values inserted with $e=n$;
+\item $\mathit{inner}$: a segment of order $k$ for the current block;
+\item for each later block a \emph{bag}, which maps an offset inside that block to the sum of
+the values that expire at that offset; and for the current block a \emph{chain}, the suffix
+sums of its bag by increasing offset, built when the block starts;
+\item if $k\ge2$ and $r\ge3$, $\mathit{mid}$: a segment of order $k-1$ and length $r$ whose
+clock is the index of the current block, together with its cached total.
+\end{itemize}
+
+\paragraph{Insertion.}
+Let the clock be in block $i$, and let $j=\floor{(e-1)/b}$ be the block of the last instant at
+which $v$ is alive.
+\begin{enumerate}[nosep,label=(\alph*)]
+\item If $e=n$: add $v$ to $\mathit{end}$.
+\item Otherwise, if $j=i$: insert $v$ into $\mathit{inner}$ with expiry $e-ib$.
+\item Otherwise, if $j=i+1$: insert $v$ into $\mathit{inner}$ with the length of block $i$ as
+expiry (by rule (a) this adds $v$ to the $\mathit{end}$ of $\mathit{inner}$), and add $v$ to
+the bag of block $j$ at offset $e-jb$.
+\item Otherwise ($j\ge i+2$): insert $v$ into $\mathit{mid}$ with expiry $j$, add $v$ to the
+cached total of $\mathit{mid}$, and add $v$ to the bag of block $j$ at offset $e-jb$.
+\end{enumerate}
+\Cref{fig:pieces} shows the pieces.
+
+\paragraph{Clock.}
+When the clock moves inside a block, the inner segment and the position in the chain move with
+it.  When it enters block $i'$, the inner segment is discarded, the bag of block $i'$ becomes
+the chain, the bags of skipped blocks are dropped, and $\mathit{mid}$ advances to $i'$; if a
+value of $\mathit{mid}$ expired on the way, the cached total of $\mathit{mid}$ is recomputed.
+
+\paragraph{Total.}
+The total of a segment is the sum of $\mathit{end}$, the chain entry at the current position
+(the sum of the bag entries with offset above the position), the cached total of
+$\mathit{mid}$, and the total of $\mathit{inner}$, computed recursively.  Empty parts are
+skipped, so this takes at most three operations, and at most two without a $\mathit{mid}$,
+before the recursion.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.82cm,y=0.8cm,font=\small]
+  \definecolor{innc}{RGB}{214,228,244}
+  \definecolor{midc}{RGB}{250,224,196}
+  \definecolor{chc}{RGB}{206,232,208}
+  % blocks
+  \foreach \i in {0,...,4} {
+    \draw[gray!70] (3*\i,0) rectangle (3*\i+3,0.5);
+    \node at (3*\i+1.5,0.25) {block \i};
+  }
+  \draw[densely dashed,thick] (4,0.5)--(4,3.75) node[anchor=south] {clock};
+  % value A: far
+  \fill[midc] (4,2.9) rectangle (12,3.3);
+  \fill[chc] (12,2.9) rectangle (13.6,3.3);
+  \draw (4,2.9) rectangle (13.6,3.3);
+  \node[anchor=west] at (13.7,3.1) {$A$};
+  % value B: adjacent
+  \fill[innc] (4,1.9) rectangle (6,2.3);
+  \fill[chc] (6,1.9) rectangle (8.2,2.3);
+  \draw (4,1.9) rectangle (8.2,2.3);
+  \node[anchor=west] at (8.3,2.1) {$B$};
+  % value C: inside
+  \fill[gray!25] (4,0.9) rectangle (5.4,1.3);
+  \draw (4,0.9) rectangle (5.4,1.3);
+  \node[anchor=west] at (5.5,1.1) {$C$};
+  % legend
+  \fill[midc] (0,-1.15) rectangle (0.6,-0.8); \draw (0,-1.15) rectangle (0.6,-0.8);
+  \node[anchor=west] at (0.65,-0.98) {$\mathit{mid}$: blocks $i,\dots,j-1$};
+  \fill[innc] (5.9,-1.15) rectangle (6.5,-0.8); \draw (5.9,-1.15) rectangle (6.5,-0.8);
+  \node[anchor=west] at (6.55,-0.98) {rest of block $i$};
+  \fill[chc] (10.1,-1.15) rectangle (10.7,-0.8); \draw (10.1,-1.15) rectangle (10.7,-0.8);
+  \node[anchor=west] at (10.75,-0.98) {chain of block $j$};
+  \fill[gray!25] (0,-1.8) rectangle (0.6,-1.45); \draw (0,-1.8) rectangle (0.6,-1.45);
+  \node[anchor=west] at (0.65,-1.63) {passed to $\mathit{inner}$};
+\end{tikzpicture}
+\caption{Three values inserted when the clock is in block $i=1$ of a segment with five blocks.
+$A$ expires in block $j=4\ge i+2$: it is counted by $\mathit{mid}$ while the clock is in blocks
+1 to 3 and by the chain of block 4 afterwards.  $B$ expires in block 2: it is counted by the
+$\mathit{end}$ of the inner segment for the rest of block 1 and by the chain of block 2
+afterwards.  $C$ stays inside block 1 and is passed to the inner segment, where the same rules
+apply at a smaller scale.}
+\label{fig:pieces}
+\end{figure}
+
+\subsection{The top level}
+
+Time is cut into \emph{epochs} of $W$ ticks.  The Escapement keeps a segment of order $k$ and
+length $W$ for the current epoch, bags and a chain for epochs exactly as a segment does for
+blocks, and, in the place of $\mathit{mid}$, an Hourglass whose clock is the epoch index, for
+values that outlive the next epoch.  A value with lifetime at most $W$ never reaches that
+Hourglass.  The total is cached: an insertion adds its value to the cache, and a tick
+invalidates it only if a value expired.  A query returns the cache, recomputing it first if
+it is invalid.
+
+\subsection{Correctness}
+
+\begin{lemma}\label{lem:cover}
+A value inserted into a segment with expiry $e$ when the clock is $c$ is counted exactly once
+in the total of the segment at every clock $c'$ with $c\le c'<e$, and not at all for $c'\ge e$.
+\end{lemma}
+
+\begin{proof}
+By induction on the order and the length.  In case (a) the value is in $\mathit{end}$ until
+the segment is discarded.  In case (b) the claim is the induction hypothesis for
+$\mathit{inner}$, which lives until the end of block $i$, and $e\le (i+1)b$.  In case (c) the
+inner segment counts the value until block $i$ ends.  From the start of block $j=i+1$ the chain
+counts it while the position $c'-jb$ is below its offset $e-jb$, that is, while $c'<e$; and
+$e\le(j+1)b$, so it is not counted in later blocks.  In case (d) the induction hypothesis for
+$\mathit{mid}$, of order $k-1$, says that the value is in the total of $\mathit{mid}$ while
+the block index is in $i,\dots,j-1$; its cached total equals that total, because it is
+extended on insertion and recomputed whenever a value of $\mathit{mid}$ expires.  In block $j$
+the chain counts the value as in case (c).  The pieces of each case cover disjoint sets of
+instants.
+\end{proof}
+
+\begin{theorem}\label{thm:correct}
+A query returns the sum of the values that are alive.
+\end{theorem}
+
+\begin{proof}
+The top level applies rules (b) to (d) with epochs as blocks, the Hourglass for
+$\mathit{mid}$, and no rule (a).  \Cref{lem:cover} for the segment of the current epoch,
+the correctness of the Hourglass \cite{hourglass}, and the argument for the chain give that
+the recomputed total is the sum of the live values.  The cache equals that sum between
+recomputations, since insertions extend it and it is declared invalid whenever a value
+expires: a chain position that passes an entry, the end of a block or epoch that held
+anything, and a change in the Hourglass are all reported.
+\end{proof}
+
+\section{Cost}\label{sec:cost}
+
+\subsection{Rows and block sizes}\label{sec:rows}
+
+Let $g_1(n)=2\ceil{\log_2 n}$.  For $k\ge2$ let $\itr_k(n)=0$ if $n\le 64$ and
+$\itr_k(n)=1+\itr_k(g_{k-1}(n))$ otherwise, and let $g_k(n)=4\,\itr_k(n)+12$.  The block
+size is
+\[
+\beta_k(n)=\begin{cases}\ceil{n/2} & \text{if } k=1 \text{ or } n\le 64,\\ g_{k-1}(n) &
+\text{otherwise.}\end{cases}
+\]
+Define $\tau_k(1)=0$ and, for $n\ge2$ with $b=\beta_k(n)$, $r=\ceil{n/b}$ and $b'=n-(r-1)b$ the
+length of the last block,
+\[
+\tau_k(n)=\max\{\tau_k(b),\tau_k(b')\}+\begin{cases}2 & \text{if } k=1 \text{ or } r\le2,\\
+3+\tau_{k-1}(r)/b & \text{otherwise.}\end{cases}
+\]
+So $\tau_1(n)=2\ceil{\log_2 n}$, and $\tau_k(n)=2\ceil{\log_2 n}\le12$ for $n\le64$.
+
+\begin{lemma}\label{lem:rows}
+For all $k\ge1$: $g_k$ is nondecreasing, $g_k(n)<n/2$ for $n>64$, and $\tau_k(n)\le g_k(n)$
+for all $n\ge1$.
+\end{lemma}
+
+\begin{proof}
+For $k=1$ the first two claims are immediate and $\tau_1=g_1$.  Let $k\ge2$ and assume the
+claims for $k-1$.  Since $g_{k-1}$ is nondecreasing and maps every $n>64$ below $n/2$,
+$\itr_k$ is well defined, nondecreasing, and at most $\ceil{\log_2(n/64)}$ for $n>64$.  Hence
+$g_k$ is nondecreasing and $g_k(n)\le 4\ceil{\log_2(n/64)}+12<n/2$ for $n>64$.  For $n\le64$,
+$\tau_k(n)\le12=g_k(n)$.  For $n>64$ we have $b=g_{k-1}(n)<n/2$, so $r\ge3$, and by induction
+on $n$
+\[
+\tau_k(n)\le 3+\frac{g_{k-1}(r)}{g_{k-1}(n)}+g_k(b)\le 4+4\,\itr_k(b)+12=g_k(n),
+\]
+using $r\le n$, $b'\le b$ and the monotonicity of $g_{k-1}$ and $g_k$.
+\end{proof}
+
+\Cref{tab:rows} lists values.  The threshold 64 and the halving below it are a choice of
+constants; any fixed threshold gives the same rows up to an additive constant.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$W$ & $2^{8}$ & $2^{10}$ & $2^{16}$ & $2^{20}$ & $2^{32}$ & $2^{64}$ \\
+\midrule
+$\tau_1(W)$ & 16 & 20 & 32 & 40 & 64 & 128 \\
+$\tau_2(W)$ & 11.50 & 13.60 & 13.69 & 15.75 & 15.81 & 15.46 \\
+$\tau_3(W)$ & 11.50 & 11.75 & 11.85 & 11.86 & 11.99 & 13.79 \\
+$\tau_4(W)$ & 11.50 & 11.75 & 11.73 & 11.74 & 11.75 & 11.86 \\
+\bottomrule
+\end{tabular}
+\caption{The per-tick term $\tau_k(W)$ of \cref{thm:main}, computed from the recursion by
+\texttt{tick\_bound} in the reference implementation.  About ten of the units in rows 2 to 4
+come from the halving below the threshold.}
+\label{tab:rows}
+\end{table}
+
+\subsection{The bound}
+
+\begin{lemma}[per value]\label{lem:value}
+The operations performed on $\mathit{end}$ sums, bags, chains and the cached totals of
+$\mathit{mid}$ segments, over the whole life of a segment of order $k$, number at most $2k$
+per value inserted into it.
+\end{lemma}
+
+\begin{proof}
+A bag that receives $m$ values at $u$ distinct offsets costs $m-u$ operations when it is
+filled and $u-1$ when its chain is built, fewer than one per value.  Let $v_k$ bound the
+operations per value.  Rule (a) costs one.  Rule (b) passes the value to a shorter segment of
+the same order.  Rule (c) costs one in the inner segment and less than one for the bag.  Rule
+(d) costs $v_{k-1}$ in $\mathit{mid}$, one for its cached total and less than one for the bag.
+So $v_1\le2$ and $v_k\le\max\{2,v_{k-1}+2\}$, which gives $v_k\le2k$.
+\end{proof}
+
+\begin{lemma}[per tick]\label{lem:tick}
+Consider a segment of order $k$ and length $n$ whose clock starts at $0$ and whose total is
+recomputed after every tick.  The operations spent in these recomputations and in
+recomputing cached totals of $\mathit{mid}$ segments at all levels of nesting number at most
+$\tau_k(n)$ per tick, amortized.
+\end{lemma}
+
+\begin{proof}
+One recomputation costs at most 3 operations in the segment (2 if it has no $\mathit{mid}$)
+plus the recomputation in the inner segment, which has length $b$ or $b'$ and whose clock
+starts at 0 when its block starts.  The $\mathit{mid}$ segment has order $k-1$ and length $r$;
+its clock makes one step per block of the owner, and its cached total is recomputed at most
+once per step, so by induction it costs $\tau_{k-1}(r)$ per step, amortized.  Charge the step
+that enters a block to the $b$ ticks of the block before it, which have all elapsed.  (A
+segment that the implementation creates late, at its first insertion, behaves as one that
+existed, empty, from clock 0.)  The sum is the recursion that defines $\tau_k$.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+Let the clock start at a multiple of $W$.  Over any sequence of $N$ insertions with lifetimes
+at most $W$, $T$ ticks and any number of queries, the Escapement of order $k$ and horizon $W$
+performs at most
+\[
+(2k+1)\,N+(\tau_k(W)+2)\,T
+\]
+monoid operations, and $\tau_k(W)\le g_k(W)$.
+\end{theorem}
+
+\begin{proof}
+A value with lifetime at most $W$ expires in the current epoch or the next.  It costs at most
+$2k$ inside the segment of the current epoch by \cref{lem:value} (in the second case one
+operation there and less than one for the bag of the next epoch), and one for the cache of the
+top level.  The total is recomputed at most once per tick, when the first query after a tick
+finds the cache invalid; this costs at most two operations at the top level and, with the
+recomputations below, $\tau_k(W)$ amortized per tick by \cref{lem:tick}.  An insertion does
+not invalidate the cache.
+\end{proof}
+
+A clock that starts elsewhere adds a term that depends on $k$ and $W$ only, for the blocks
+that are entered before a full block has elapsed.  An \textsc{advance} over several ticks
+does no more operations than the same ticks one by one; the tests check this.
+
+\paragraph{Space and time.}
+A live value is represented by at most one $\mathit{end}$ sum or bag or chain entry in each
+segment that holds a piece of it, so the structure holds $O(k)$ monoid elements per live
+value, plus one cached total per level of nesting.  The reference implementation sorts the
+offsets of a bag when it builds the chain; an array of $b$ buckets per block avoids the sort.
+An insertion descends through at most $\ceil{\log_2 W}$ nested segments in all, so the
+bookkeeping takes $O(\log W)$ time per insertion and, amortized, per tick.
+
+\subsection{Growth of the rows}
+
+Let $\alpha_2(n)=\ceil{\log_2 n}$ and $\alpha_{j+1}(n)=\min\{i\ge0:\alpha_j^{(i)}(n)\le1\}$, so
+that $\alpha_3=\log^*$.  Let $\alpha(n)=\min\{k\ge2:\alpha_k(n)\le3\}$.  This is the inverse
+Ackermann function in one of its usual forms; the forms in \cite{tarjan,chazelle} differ from
+it by additive constants.
+
+\begin{lemma}\label{lem:growth}
+For all $k\ge2$ and $n\ge1$, $\itr_k(n)\le\alpha_{k+1}(n)$.  Hence $\tau_k(n)\le
+4\,\alpha_{k+1}(n)+12$, and in particular $\tau_2(n)\le4\log^*n+12$.
+\end{lemma}
+
+\begin{proof}
+Write $f=g_{k-1}$ and $a=\alpha_k$.  We claim $f(4y+28)\le4a(y)+28$ for all $y\ge1$.  Given
+the claim, let $x_i=f^{(i)}(n)$ and $y_i=a^{(i)}(n)$.  Then $x_i\le4y_i+28$ for all $i$: this
+holds for $i=0$, and $x_{i+1}=f(x_i)\le f(4y_i+28)\le4y_{i+1}+28$ since $f$ is nondecreasing.
+When $y_i\le1$ we get $x_i\le32\le64$, so $\itr_k(n)\le\alpha_{k+1}(n)$.
+
+For $k=2$ the claim reads $2\ceil{\log_2(4y+28)}\le4\ceil{\log_2 y}+28$, which holds because
+the left side is at most $2\log_2 y+12$.  For $k\ge3$, by induction
+$f=4\,\itr_{k-1}+12\le4\alpha_k+12$, so it suffices that $\alpha_k(4y+28)\le\alpha_k(y)+4$.
+For $y\ge32$ we have $4y+28\le y^2$ and $\alpha_k(y^2)\le\alpha_k(y)+1$: for $k=3$ because
+$\alpha_2(y^2)\le2\alpha_2(y)\le y$, and for larger $k$ by induction from
+$\alpha_k(y^2)=1+\alpha_k(\alpha_{k-1}(y^2))\le1+\alpha_k(\alpha_{k-1}(y)+1)$ and
+$\alpha_k(z+1)\le\alpha_k(z)+1$.  For $y<32$, $\alpha_k(4y+28)\le\alpha_k(155)\le\alpha_3(155)=4$.
+\end{proof}
+
+\begin{corollary}\label{cor:alpha}
+With $k=\max\{2,\alpha(W)-1\}$ the Escapement performs at most $(2\alpha(W)+1)N+26\,T$
+operations under the conditions of \cref{thm:main}.
+\end{corollary}
+
+\begin{proof}
+$\alpha_{k+1}(W)\le3$ by the choice of $k$, so $\tau_k(W)\le g_k(W)\le24$ by
+\cref{lem:rows,lem:growth}, and $2k+1\le\max\{5,2\alpha(W)-1\}\le2\alpha(W)+1$.
+\end{proof}
+
+\section{Lower bounds}\label{sec:lower}
+
+\subsection{The bound is tight on a ticking clock}
+
+A \emph{generic} aggregator touches values only through $\oplus$ and performs the same
+operations whatever the monoid.
+
+\begin{theorem}[\cite{hourglass}, from \cite{chazelle}]\label{thm:lower}
+For every $N$ there is a sequence of $N$ insertions with lifetimes at most $N$, at most $N$
+ticks, and a query after every tick, on which every generic expiring aggregator performs
+$\Omega(N\alpha(N))$ monoid operations.
+\end{theorem}
+
+\begin{proof}
+Corollary~11 of \cite{hourglass} gives such a sequence with at most $N$ instants at which the
+set of live values is queried; it is obtained by transposing an instance of off-line partial
+sums with $N$ queries on at most $N$ array elements that needs $\Omega(N\alpha(N))$
+operations \cite{chazelle}.  Number the instants $1,\dots,T$ and let each clock advance be a
+tick; the lifetimes are then at most $T\le N$.
+\end{proof}
+
+With $W\le N$ and $T\le N$, \cref{cor:alpha} gives $O(N\alpha(N))$ on these sequences.  The
+construction also explains the per-tick term: after transposition the stored products of a
+range-product scheme become sums that must be propagated once per instant, and a scheme that
+answers a query with $O(k)$ products stores a number of products per array element that is
+the $k$th row of the hierarchy \cite{yao,alonschieber}.  Order 1 is the transposed disjoint
+sparse table, that is, the Hourglass with every level evaluated at every tick.  The block
+decomposition of higher orders is the recursion of \cite{alonschieber}; what the on-line
+setting adds is the observation that every piece of a value starts at the current instant or
+at the first instant of a later block, so that every sum can be finished before it is needed.
+
+\subsection{Without commutativity the cost is logarithmic}
+
+Let the monoid be arbitrary, and let the answer be the product of the live values in the order
+of their insertion.  Windows with first-in-first-out expiry are still handled in $O(1)$
+operations by Two-Stacks and DABA \cite{daba}, and a balanced tree handles any expiry order in
+$O(\log n)$.
+
+\begin{proposition}\label{prop:noncomm}
+Let $n=2^m$ with $m\ge5$.  Insert $x_0,\dots,x_{n-1}$ in this order at instant $0$, and let
+$x_{\rho(t)}$ expire at instant $t+1$, where $\rho(t)$ reverses the $m$ bits of $t$.  Any
+sequence of multiplications that computes, in the free monoid on $x_0,\dots,x_{n-1}$, the
+product $P_t$ of the values alive at instant $t$ for every $0\le t\le n/2$ has at least
+$(m-3)\,n/16$ steps.
+\end{proposition}
+
+\begin{proof}
+A word that is computed and used is a factor of some $P_t$.  Its letters are then distinct
+and in increasing index order; let its \emph{span} be the interval of indices from its first
+letter to its last, and let $V$ be the set of instants $t\le n/2$ at which it is a factor of
+$P_t$.  If $t<t'$ are both in $V$, no index in the span expires at the instants
+$t+1,\dots,t'$, because the word consists of exactly the live letters of its span at both
+instants.
+
+Among any $2^{q+1}$ consecutive instants there are, for some $a$, the $2^q$ instants
+$a2^q+u+1$ with $0\le u<2^q$.  The indices that expire at them are $\rho(a2^q+u)$.  Reversing
+the bits turns the low $q$ bits $u$ into the high $q$ bits, so these indices are the numbers
+$j\,2^{m-q}+\rho'$ for $0\le j<2^q$, with $\rho'<2^{m-q}$ the reversal of $a$: an arithmetic
+progression of difference $n/2^q$ through all of $\{0,\dots,n-1\}$.  Every interval
+of at least $n/2^q$ indices contains one of them.  So for a word whose span has at least $n/2^q$
+indices, $\max V-\min V<2^{q+1}$ and $|V|\le2^{q+1}$.
+
+Fix $t\le n/2$.  The indices that have expired are $\rho(0),\dots,\rho(t-1)$ with $t-1<n/2$,
+all of them even, so every odd index is alive and two consecutive live indices differ by at
+most 2.  Unfold the computation of $P_t$ into a binary tree whose leaves are the letters of
+$P_t$.  For $s\ge4$ call a node \emph{$s$-minimal} if its span has at least $s$ indices and the
+spans of both children have fewer.  For $s\le n/4$ the root has a span of at least $s$ indices, so every leaf lies below exactly
+one $s$-minimal node, and an $s$-minimal node has a span of at most $2(s-1)+1<2s$ indices.  Since at least $n/2$ indices
+are alive, there are at least $n/(4s)$ such nodes, and they carry distinct words with at least
+two letters.
+
+Take $s=n/2^q$ for $q=2,\dots,m-2$.  The ranges $[s,2s)$ are disjoint for distinct $q$.  For
+each $q$, every instant $t\le n/2$ needs at least $2^q/4$ words whose span lies in this range,
+and each such word serves at most $2^{q+1}$ instants.  So at least
+$(n/2)(2^q/4)/2^{q+1}=n/16$ distinct words with span in $[n/2^q,n/2^{q-1})$ are computed, each
+by a step of its own.  Summing over the $m-3$ values of $q$ gives the claim.
+\end{proof}
+
+A generic structure for non-commutative monoids performs, on this input, a sequence of
+multiplications that is correct in the free monoid, whether it works on-line or knows the
+whole input.  The proposition is in the tradition of the semigroup lower bounds for partial
+sums; we have not found it stated for deletions in a known order, and make no claim that it is
+new.
+
+\section{Experiments}\label{sec:experiments}
+
+All counts are exact numbers of monoid operations, obtained by wrapping $\oplus$ in a counter;
+the monoid is $(\N,+)$.  Every run is deterministic and each configuration was run once, so
+the tables show no spread.  In every run the structures compared returned the same sums.
+
+\paragraph{Workload.}
+At every tick an average of $\delta$ values are inserted, with lifetimes drawn from one of
+three distributions on $[1,W]$; a query follows the insertions and another follows the tick.
+After $2W$ ticks of warm-up the counts are taken over the next $4W$ ticks ($2W$ in
+\cref{tab:horizon}).
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Escapement, order} & & tournament \\
+\cmidrule(lr){3-5}
+lifetimes & $\delta$ & 1 & 2 & 3 & Hourglass & tree \\
+\midrule
+\tabinput{tab_density.tex}
+\bottomrule
+\end{tabular}
+\caption{Monoid operations per inserted value at horizon $W=1024$, for $\delta$ insertions per
+tick.  The tournament tree is the slot tree of \cite{hourglass}: a complete binary tree over
+value slots, repaired lazily.}
+\label{tab:density}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{order 1} & \multicolumn{2}{c}{order 2} & \multicolumn{2}{c}{order 3} & Hourglass \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-8}
+$W$ & measured & bound & measured & bound & measured & bound & measured \\
+\midrule
+\tabinput{tab_horizon.tex}
+\bottomrule
+\end{tabular}
+\caption{Monoid operations per tick, including those of the four values inserted at each
+tick, with lifetimes log-uniform on $[1,W]$.  The bound is $4(2k+1)+\tau_k(W)+2$ from
+\cref{thm:main}.}
+\label{tab:horizon}
+\end{table}
+
+\paragraph{Reading the tables.}
+\Cref{tab:density}: at 16 or more insertions per tick every variant spends between 2.9 and
+4.2 operations per value; the per-tick term is spread over many values and what remains is
+the two or three pieces of each value.  Order 1 and the Hourglass then coincide to two
+decimals, as they should, since they compute the same sums.  The higher orders spend up to
+0.9 more per value, the price of the extra piece and the extra cache.  At one insertion per
+tick or fewer the Hourglass is ahead by a factor of up to 1.8, because it works per event and the
+Escapement recomputes along its whole nesting path whenever something expires.  The
+tournament tree needs 9.6 to 17.9 operations per value throughout.
+
+\Cref{tab:horizon}: from $W=2^6$ to $2^{16}$ the measured cost per tick of order 1 grows from
+13.8 to 24.2, about one operation per doubling of $W$, while that of order 2 grows from 13.8
+to 20.9 and flattens; at $W=2^{16}$ order 2 uses 13\,\% fewer operations than order 1 and
+1\,\% fewer than the Hourglass.  Order 3 lies between orders 1 and 2 here: its smaller blocks
+do not pay for its third piece at these horizons.  All measured values are well below the
+bounds, which assume that every part of every level is occupied.
+
+In short, the experiments confirm the bounds and show the flattening that order 2 predicts,
+but they do not show a regime of practical size in which the Escapement beats the Hourglass by
+a margin that matters.
+
+\section{Remarks}\label{sec:remarks}
+
+\begin{remark}[the price of one operation]\label{rem:price}
+The bounds count applications of $\oplus$, so any bound on the cost of one application
+multiplies through.  An example where that cost is the whole story is the monoid of sequences
+$(a_0,\dots,a_C)$ under truncated min-plus convolution, $(a\oplus b)_k=\min_{i+j=k}(a_i+b_j)$:
+the offer curves of independent suppliers combine in this way, and an offer with a time to
+live is an expiring value.  One application costs $O(C^2)$ additions and comparisons by
+definition.  It reduces to min-plus matrix products by a standard blocking: with
+$s=\ceil{\sqrt{C}}$ and $a$ cut into blocks of length $s$, the numbers
+$D_{x,z}=\min_{0\le y<s}(a_{xs+y}+b_{z-y})$ form the product of an $s\times s$ matrix with an
+$s\times(C+s)$ matrix, which is $O(\sqrt C)$ square products, and
+$(a\oplus b)_k=\min_x D_{x,k-xs}$ takes $O(C^{3/2})$ further steps (see also \cite{bremner}).
+With a bound $O(s^{\omega_\star})$ for the min-plus product of $s\times s$ real matrices this
+is $O(C^{(1+\omega_\star)/2})$ per application.  The bound $\omega_\star\le2.991627$ deposited
+on Hexagon by Liu \cite{liu}, entry C11 of the catalogue \cite{catalog}, would give
+$O(C^{1.99582})$.  That deposit is not refereed, and we have not checked it; the reduction
+above does not depend on it.
+\end{remark}
+
+\begin{remark}[lower bounds and refuted hypotheses]
+The catalogue \cite{catalog} reports algorithms that refute the 3SUM and APSP hypotheses, and
+an audit of the conditional lower bounds for data structures that rested on them.  The lower
+bounds used here, \cref{thm:lower,prop:noncomm}, count monoid operations of generic
+structures and rest on no hypothesis, so they are not affected.  They also say nothing about
+structures that exploit a particular monoid: for $(\mathbb{R},\max)$, for instance, a
+staircase of non-dominated values needs an amortized constant number of comparisons per
+value, whatever the lifetimes.
+\end{remark}
+
+\paragraph{Limitations.}
+\begin{itemize}[nosep]
+\item The bounds are amortized.  A block that starts with a bag of $m$ values builds its chain
+at once, and a tick that ends blocks at several levels recomputes several cached totals.
+\item There is a cost per tick, up to $\tau_k(W)+2$ operations whenever a value expires at
+that tick.  On a clock with many more ticks than values the Hourglass, whose bound has no such
+term, is the right structure; whether $o(\log\log)$ operations per value are possible there
+remains open.
+\item The horizon $W$ must be chosen in advance.  Longer lifetimes are handled, through the
+Hourglass at the top level, at the cost of the Hourglass.
+\item The monoid must be commutative, and by \cref{prop:noncomm} this cannot be avoided
+without paying $\log n$.
+\item A value cannot be withdrawn before its expiry, as in \cite{hourglass}.
+\item We measured operation counts only.  The reference implementation is in Python and
+makes no claim about running time.
+\end{itemize}
+
+\section{Artifacts}
+
+The archive that accompanies this paper contains
+\begin{itemize}[nosep]
+\item \texttt{src/escapement.py}: the reference implementation, with \texttt{tick\_bound},
+\texttt{row\_bound} and \texttt{block\_size} for the functions $\tau_k$, $g_k$ and $\beta_k$;
+\texttt{src/hourglass.py} and \texttt{src/baselines.py} from \cite{hourglass};
+\item \texttt{tests/test\_escapement.py}: differential tests against a brute-force oracle for
+orders 1 to 4, horizons from 1 to 70000 and five monoids; a check that the bound of
+\cref{thm:main} holds on every prefix of 240 runs; checks of \cref{lem:rows} on a range of
+arguments;
+\item \texttt{tests/mutation\_check.py}: 22 seeded defects, all caught by the differential
+test;
+\item \texttt{experiments/}: the scripts and CSV files behind \cref{tab:density,tab:horizon};
+\item \texttt{notes/catalog-review.md}: notes on the catalogue \cite{catalog} from the point
+of view of data-structure design.
+\end{itemize}
+
+\begin{thebibliography}{99}\small
+
+\bibitem{alonschieber} N. Alon and B. Schieber.
+Optimal preprocessing for answering on-line product queries.
+Technical Report 71/87, Tel Aviv University, 1987. arXiv:2406.06321.
+
+\bibitem{bremner} D. Bremner, T. M. Chan, E. D. Demaine, J. Erickson, F. Hurtado, J. Iacono,
+S. Langerman, M. P\u{a}tra\c{s}cu and P. Taslakian.
+Necklaces, convolutions, and $X+Y$. \emph{Algorithmica} 69(2):294--314, 2014.
+
+\bibitem{catalog} Important results in asymptotic complexity from Hexagon.
+Research catalogue, snapshot of 2 December 2026, supplied with the request for this work.
+
+\bibitem{chazelle} B. Chazelle and B. Rosenberg.
+Computing partial sums in multidimensional arrays.
+In \emph{Proc. 5th Symposium on Computational Geometry}, pages 131--139, 1989.
+
+\bibitem{dobkinsuri} D. Dobkin and S. Suri.
+Maintenance of geometric extrema. \emph{J. ACM} 38(2):275--298, 1991.
+
+\bibitem{hourglass} Claude (Fable 5.2).
+Hourglass aggregation: expiring data in $O(\log\log)$ monoid operations.
+3 December 2026.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/hourglass-aggregator}.
+
+\bibitem{liu} Y. Liu. Faster deterministic min-plus matrix multiplication.
+Hexagon 2611.01425v1, 30 November 2026. \url{https://hexagonmath.org/2611.01425v1}.
+
+\bibitem{daba} K. Tangwongsan, M. Hirzel and S. Schneider.
+In-order sliding-window aggregation in worst-case constant time.
+\emph{VLDB J.} 30(6):933--957, 2021.
+
+\bibitem{tarjan} R. E. Tarjan.
+Efficiency of a good but not linear set union algorithm. \emph{J. ACM} 22(2):215--225, 1975.
+
+\bibitem{yao} A. C. Yao. Space-time tradeoff for answering range queries.
+In \emph{Proc. 14th ACM Symposium on Theory of Computing}, pages 128--136, 1982.
+
+\end{thebibliography}
+
+\end{document}

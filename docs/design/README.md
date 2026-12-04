@@ -54,9 +54,9 @@ these designs.
 | [`polynomial-products/`](polynomial-products/) | coefficients of products of persistent polynomials, group-algebra elements and linear factors | 3 |
 | [`quantile-indexes/`](quantile-indexes/) | quantiles and range queries over all pairwise sums or two-edge paths | 2 |
 | [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions, modes and set intersections over ranges of persistent arrays | 8 |
-| [`catenable-sequences/`](catenable-sequences/) | finger trees, catenable deques and ropes: persistent sequences with fast concatenation and splitting, and the summaries they maintain | 12 |
-| [`persistent-collections/`](persistent-collections/) | interval sets, interval maps over an edited line, priority search queues, mergeable affine arrays, reference-diffed arrays and coarsenable bitvector sets, with richer operations than the classical structures they extend | 6 |
-| [`persistent-distributions/`](persistent-distributions/) | weighted distributions on a fixed ordered support: sampling, scaling, top-k selection, comparison, transport, coupling and consensus between versions, on ordered or tree supports | 10 |
+| [`catenable-sequences/`](catenable-sequences/) | finger trees, catenable deques and ropes: persistent sequences with fast concatenation and splitting, and the summaries they maintain | 13 |
+| [`persistent-collections/`](persistent-collections/) | interval sets, interval maps over an edited line, priority search queues, mergeable affine arrays, reference-diffed arrays and bitvector sets, with richer operations than the classical structures they extend | 7 |
+| [`persistent-distributions/`](persistent-distributions/) | weighted distributions on a fixed ordered support: sampling, scaling, comparison, transport, coupling and consensus between versions, on ordered or tree supports | 10 |
 | [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability, partition counts and marginals over a tree under factor or clause edits | 4 |
 | [`subgraph-counting/`](subgraph-counting/) | four-clique and four-cycle counts of a graph under persistent edge edits | 2 |
 | [`string-indexes/`](string-indexes/) | comparisons between substrings, windows or point sequences, exactly or up to an affine map, a projective map or a renaming of symbols, and changes in their stateful annotations | 6 |
@@ -64,7 +64,9 @@ these designs.
 | [`transport-networks/`](transport-networks/) | exact transport cost after sparse supply changes or new links on cactus and tree networks | 2 |
 | [`convex-regression/`](convex-regression/) | persistent convex piecewise functions and exact dynamic isotonic regression and total-variation denoising | 3 |
 | [`sparse-deviation-indexes/`](sparse-deviation-indexes/) | dynamic forests and functional graphs whose costs depend only on the current changes from a preprocessed baseline | 3 |
-| *(no family)* | dynamic Hamming-shell histograms on the Boolean cube; expiring-value aggregation | 2 |
+| [`top-k-indexes/`](top-k-indexes/) | persistent top-k sets under bulk priority actions, with coordinated weighted samples | 3 |
+| [`expiring-aggregators/`](expiring-aggregators/) | monoid sums of values whose expiry instants are known on insertion | 2 |
+| *(no family)* | dynamic Hamming-shell histograms on the Boolean cube | 1 |
 
 ## Linear algebra
 
@@ -391,7 +393,7 @@ exponent, by different rebuilding identities.
 Persistent sequences whose distinguishing operations are concatenation
 and splitting: finger trees, catenable deques and ropes. ActedFusionSpineDeque
 is a synthesis of the first five, and LogLogFusionDeque parameterizes it. All
-twelve are unconditional, build on
+thirteen are unconditional, build on
 structures of the Durable7 suite, and include tested reference
 implementations.
 
@@ -486,6 +488,16 @@ implementations.
     actions.
   - Uses persistent acted leaf chunks, a direct-address block directory,
     and two-level disjoint sparse tables.
+- [`CascadeSeq_research/`](catenable-sequences/CascadeSeq_research/cascadeseq.tex):
+  **CascadeSeq**, catenable persistent sequences with constant-time
+  cumulative transforms that have bounded normalized descriptions.
+  - Whole-sequence transforms and reversal take O(1). Indexing, point
+    assignment, split, concatenation and interval transforms take
+    O(log n), however many transforms came before.
+  - Two instances: prefix and suffix scans over a commutative idempotent
+    monoid (running min and max, bitwise AND and OR), and exact
+    lower-triangular polynomial transforms in the prefix-sum operator
+    (prefix sums, higher integrals, resets).
 - [`FrameDeque_research/`](catenable-sequences/FrameDeque_research/paper/pcd_paper.tex):
   **FrameDeque**, a confluently persistent catenable deque for numerical
   sequences.
@@ -508,7 +520,7 @@ implementations.
 ## Persistent collections
 
 These extend classical persistent structures from the Durable7 suite with
-operations those structures lack. All six are unconditional (they import
+operations those structures lack. All seven are unconditional (they import
 no theorem) and include tested reference implementations.
 
 - [`persistent_klee_gap_interval_tree/`](persistent-collections/persistent_klee_gap_interval_tree/paper/pkgit_paper.tex):
@@ -569,11 +581,20 @@ no theorem) and include tested reference implementations.
   - Uses capped references to immutable Patricia nodes plus one
     persistent histogram of branch positions. The histogram also picks the
     finest resolution fitting a cardinality budget.
+- [`bitatlas_persistent_bitvector_sets_2026-12-03/`](persistent-collections/bitatlas_persistent_bitvector_sets_2026-12-03/paper/bitatlas.tex):
+  **BitAtlas**, exact persistent sets of variable-length bitvectors,
+  including the empty vector and vectors that are prefixes of others.
+  - Combines a canonical dyadic DAG of packed words with a canonical
+    treap of identifiers.
+  - Editing one bit of an M-word member of an n-element set costs
+    O(log(2+M) + log(2+n)) expected amortized. Set operations touch only
+    identifiers, and vector and set equality take O(1).
 
 ## Persistent distributions
 
-All four keep persistent weights on a fixed ordered support, with
-O(log n) point assignments and interval multiplications. They compare,
+These keep persistent weights on a fixed ordered support (a fixed tree
+for CanopyBridge), with O(log n) point assignments and interval
+multiplications. They compare,
 sample or couple versions in time proportional to the edits separating
 them, not to the support size. All are unconditional, and RefreshTree
 reuses RatioBridge's certificate code. The two CDFBridge directories are
@@ -651,15 +672,15 @@ independent write-ups of one design, which overlaps PrefixTransport.
   - Exact Wasserstein-1 between any two versions, independently
     normalized, costs O(min{n, 1 + k·log²(n+1)}) for k edits from a
     common ancestor, with no ancestor or edit log needed.
-- [`cohortcut_research_2026-12-03/`](persistent-distributions/cohortcut_research_2026-12-03/paper/cohortcut.tex):
-  **CohortCut**, persistent top-k maintenance after bulk reweighting.
-  - A batch of q increasing affine score actions on key intervals returns
-    the new version and exactly the entering and leaving IDs, in
-    O(1 + q·log(n+1) + K·log(1+n/K)) for K membership changes.
-  - With scores E_i/w_i and retained exponential E_i, this gives
-    coordinated weighted samples without replacement. For common-factor
-    cohort reweights, the coupling minimizes the expected number of
-    replacements.
+- [`QuotaBridge_research_2026-12-03/`](persistent-distributions/QuotaBridge_research_2026-12-03/paper/quota_bridge.tex):
+  **QuotaBridge**, persistent exact fixed-size (conditional-Poisson)
+  weighted samples with local resizing.
+  - After O(nR) preprocessing, changing a retained sample's quota by d
+    costs O(1 + d·log(1+n/d)), with exactly d membership changes. An
+    adjacent resize costs O(log n).
+  - Log-concavity makes split quotas interlace, so changes propagate only
+    toward entering and leaving records. An O(k+1) bridge repairs a
+    sample after one cohort is reweighted.
 
 ## Tree-structured counting
 
@@ -896,6 +917,63 @@ unconditional.
   - O(1) forks and component counts. Restorations remove deviations, and
     neither version age nor other branches enter the bound.
 
+## Top-k indexes
+
+Three designs for one problem: keep a persistent top-k set over a
+key-ordered universe while increasing affine actions change the priorities
+of whole key intervals. The cost depends on the members that actually enter
+or leave. With fixed exponential clocks, all three give coordinated
+weighted samples without replacement, and for a common-factor cohort
+reweight the coupling minimizes the expected number of replacements. All are
+unconditional.
+
+- [`cohortcut_research_2026-12-03/`](top-k-indexes/cohortcut_research_2026-12-03/paper/cohortcut.tex):
+  **CohortCut**, persistent top-k maintenance after bulk reweighting.
+  - A batch of q increasing affine score actions on key intervals returns
+    the new version and exactly the entering and leaving IDs, in
+    O(1 + q·log(n+1) + K·log(1+n/K)) for K membership changes.
+  - With scores E_i/w_i and retained exponential E_i, this gives
+    coordinated weighted samples without replacement. For common-factor
+    cohort reweights, the coupling minimizes the expected number of
+    replacements.
+- [`TurnoverTree_2026-12-03/`](top-k-indexes/TurnoverTree_2026-12-03/paper/paper.tex):
+  **TurnoverTree**, a persistent lazy tournament with a selected and
+  unselected partition.
+  - A deterministic batch repair costs
+    O(log(n+1) + (c+1)·log(1+n/(c+1))) per interval update, for c
+    entering records, via linear-time heap selection and doubling.
+  - O(1) forks and whole-universe affine actions.
+- [`turnover_research_2026-12-03/`](top-k-indexes/turnover_research_2026-12-03/paper/turnover.tex):
+  **Turnover**, a transaction-based version using two persistent AVL
+  trees with lazy positive-affine actions.
+  - A transaction of b actions that replaces d members costs
+    O(1 + (b+d)·log(n+2)) worst case. Temporary churn inside a
+    transaction costs nothing.
+
+## Expiring aggregators
+
+Both report the commutative-monoid sum of the values still alive, where
+each value's expiry instant is fixed on insertion. Escapement extends
+the Hourglass and reuses its code. Both are unconditional.
+
+- [`hourglass-aggregator/`](expiring-aggregators/hourglass-aggregator/paper/hourglass.tex):
+  **Hourglass aggregation**: the commutative-monoid sum of values that
+  expire at instants fixed on insertion.
+  - Without known lifetimes, Ω(log n) monoid operations are unavoidable.
+    With them, the Hourglass uses an amortized 2h+3 operations per value,
+    where h = O(log K) is bounded by the clock width.
+  - First-in-first-out expiry (sliding windows: Two-Stacks, DABA) is the
+    O(1) special case. Unconditional.
+- [`escapement-aggregator/`](expiring-aggregators/escapement-aggregator/paper/escapement.tex):
+  **Escapement aggregation**, the same problem on a clock that ticks, in
+  inverse-Ackermann monoid operations.
+  - The order-k Escapement uses at most 2k+1 operations per insertion and
+    τ_k(W)+2 amortized per tick. With k ≈ α(W) both are O(α(W)), which
+    matches the Ω(α) lower bound.
+  - It is the transpose of the Yao and Alon–Schieber range-product
+    schemes, run in time order. Dropping commutativity forces
+    Ω(n·log n) even off-line.
+
 ## Designs without a family
 
 - [`dynamic_hamming_shells/`](dynamic_hamming_shells/hamming_shells.tex):
@@ -906,11 +984,3 @@ unconditional.
     α = log₂(1+√29)/6 ≈ 0.4458, below the Õ(√N) of a balanced split.
   - Unconditional. A companion result repairs missing rows and columns of a
     group-invariant linear transform.
-- [`hourglass-aggregator/`](hourglass-aggregator/paper/hourglass.tex):
-  **Hourglass aggregation**: the commutative-monoid sum of values that
-  expire at instants fixed on insertion.
-  - Without known lifetimes, Ω(log n) monoid operations are unavoidable.
-    With them, the Hourglass uses an amortized 2h+3 operations per value,
-    where h = O(log K) is bounded by the clock width.
-  - First-in-first-out expiry (sliding windows: Two-Stacks, DABA) is the
-    O(1) special case. Unconditional.

@@ -1,0 +1,1013 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,tabularx,array,xcolor,enumitem}
+\usepackage{hyperref,fancyhdr,listings,needspace}
+\definecolor{ink}{HTML}{183344}
+\definecolor{teal}{HTML}{087F8C}
+\definecolor{gold}{HTML}{B76B23}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=teal,
+ pdftitle={QuotaBridge: Persistent Exact Weighted Samples with Local Resizing and Optimal Cohort Repair},
+ pdfauthor={Research draft prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small QuotaBridge}
+\fancyhead[R]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\CP}{\operatorname{CP}}
+\newcommand{\Resize}{\operatorname{Resize}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\phin}[1]{\Phi_n(#1)}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+ frame=single,rulecolor=\color{black!15},breaklines=true,showstringspaces=false,
+ xleftmargin=0.4em,xrightmargin=0.4em}
+\title{\vspace{-1.0em}\textbf{\color{ink}QuotaBridge}\\[0.4em]
+ \Large Persistent Exact Weighted Samples with\\Local Resizing and Optimal Cohort Repair}
+\author{Research draft prepared for Vladimir Reshetnikov}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We propose a persistent data structure for changing an already realized,
+fixed-size weighted sample without rebuilding it. For positive rational record weights
+$w_1,\ldots,w_n$, a quota-$k$ sample has probability proportional to
+$\prod_{i\in S}w_i$ among all $k$-subsets. This is conditional-Poisson
+sampling. After $O(nR)$ exact-arithmetic preprocessing and scalar storage for
+a maximum supported quota $R\le n$, changing a retained sample's quota from
+$k$ to $\ell$ costs
+$O(1+d\log(1+n/d))$ arithmetic and bounded-integer sampling operations,
+where $d=|\ell-k|>0$; an unchanged quota costs $O(1)$. Exactly $d$ membership
+bits change, and unaffected sample subtrees are shared. An adjacent resize
+therefore costs $O(\log n)$, independently of the current sample size.
+The construction combines known product-tree split distributions with a
+randomized cumulative-distribution coupling. Log-concavity implies that
+split quotas interlace; changes consequently propagate only toward the
+records that actually enter or leave.
+For a fixed partition into two cohorts, we also compile an $O(k+1)$ bridge
+after multiplying one cohort's weights by a common positive rational factor.
+Each subsequent repair costs $O(1+D\log(1+n/D))$, with constant cost when
+$D=0$, where $D$ is the realized number of replacements. This coupling
+simultaneously minimizes expected replacements and maximizes the probability
+that the entire sample remains unchanged.
+Nested conditional-Poisson sampling and polynomial product trees are prior
+art; the proposed contribution is their persistent local coupling index,
+the sharp change-dependent bound, and the exact cohort-repair theorem.
+We give elementary proofs, exact integer sampling, a reference implementation,
+and independent exhaustive distribution checks. The same coupling also
+handles positive log-concave hierarchical quota preferences.
+No unverified imported
+complexity theorem is assumed.
+\end{abstract}
+
+\section{The operation that should become cheaper}
+
+A weighted sample is often retained because its records are expensive to
+fetch, label, evaluate, or keep in a working set. Its capacity may change by
+one while the existing sample contains thousands of records. Regenerating
+the whole sample pays for those records again. A persistent collection can
+preserve their storage, but it does not by itself explain which new record
+has the correct conditional distribution.
+
+QuotaBridge addresses that missing operation. Its input is a valid random
+sample, already represented as a persistent tree, and a new quota. Its output
+is a new valid sample together with just the added or removed identities.
+An increase retains every old record. A decrease introduces no new record.
+The probability law remains exact despite these strong overlap requirements.
+
+There is a second useful operation. Suppose records belong to two fixed
+cohorts, and a scenario raises every weight in one cohort by the same factor.
+Many existing samples should remain usable. We compile the change once,
+then repair individual samples with work proportional to their actual
+replacement count. A repair that accepts the old sample returns its root
+immediately.
+
+\subsection{The result and its price}
+
+Let $n$ be the population size and $R$ the maximum quota. Define
+\begin{equation}\label{eq:phi}
+ \Phi_n(d)=
+ \begin{cases}
+  1,&d=0,\\
+  1+d\log_2(1+n/d),&1\le d\le n.
+ \end{cases}
+\end{equation}
+The main update bound is $O(\Phi_n(d))$, including the changed-ID lists and
+new persistent sample cells. This is a substantial reduction from producing
+another complete quota-$k$ sample when $d\ll k$.
+
+The price is explicit: we compile \emph{all} split CDFs up to quota $R$,
+using $O(nR)$ scalar cells. A conventional product-tree sampler can use
+faster polynomial preprocessing without these tables. QuotaBridge is
+intended for a stable weighted population serving many sample operations,
+with a manageable quota cap. It is not a claim of cheaper preprocessing,
+constant-bit exact arithmetic, or universally faster arbitrary reweighting.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../figures/local_resize.pdf}
+\caption{One possible resize from three to four selected records. The
+quota difference follows one root-to-leaf path. Every off-path sample
+subtree is retained by reference. Node labels show old and new quotas;
+the probability tables determine the random path.}\label{fig:path}
+\end{figure}
+
+\subsection{Relationship to the supplied repositories}
+
+Durable7 supplies immutable collections, rank/select structures, and
+change-oriented collections suitable for retaining records and sample
+versions~\cite{durable7}. The reviewed ProveIt catalog includes
+ScaleSampleTree, RatioBridge, RefreshTree, and Rank-Transport
+Reservoirs~\cite{designs,ranktransport}. They address weighted individual
+draws, independent pools with replacement, or uniform fixed-size subsets
+under population changes. QuotaBridge instead maintains a nonuniform
+fixed-size subset under quota changes and cohort weight tilts. Its inclusion
+events are dependent; updating each selected record independently does not
+implement this law. We compare operation contracts, rather than treating
+all these samplers as interchangeable.
+
+The source audit records the exact paths and novelty boundary at these
+repository snapshots:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+Durable7 & \code{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}\\
+ProveIt & \code{2ecaebad05609d98301325ada751e364b54c0ebe}
+\end{tabular}
+\end{center}
+
+\section{Prior work and the proposed contribution}\label{sec:prior}
+
+Conditional Bernoulli sampling has a long history. Chen and Liu's
+\emph{open-market} procedure already adds one record while retaining the
+old sample and preserving the appropriate larger-quota law
+\cite[Section 4, Procedure 2]{chenliu}. Their comparison table reports
+$O(k^2n)$ arithmetic work for generating the sequence through quota $k$
+with that procedure. Thus the existence or concept of nested weighted
+samples is not new.
+
+Adamczak and Polaczyk give an explicit adjacent-cardinality covering
+coupling~\cite[Lemma 7.1]{adamczak}. One implementation draws an independent
+larger sample and chooses a record from its difference with the smaller
+sample. This establishes a useful known coupling; its fresh-sample step
+does not provide the local update index studied here.
+More general covering existence for adjacent cardinality conditionals of
+strong Rayleigh measures is also known~\cite[Proposition 2.3]{pemantle}.
+
+Tree-based inference for cardinality models predates this paper
+\cite{tarlow}. Vieira's recent exposition explicitly gives a polynomial
+product tree, its quota-split distribution, and an $O(k\log n)$ fresh
+sampling bound after $O(n\log^2(k+1))$ polynomial preprocessing
+\cite{vieira}. We use that same factorization and spend additional
+preprocessing on all-quota cumulative tables. We do not claim to invent
+product trees, convolution, or ordinary top-down quota sampling.
+
+Sample coordination is also established. Grafstr\"om and Matei study
+conditional-Poisson coordination using permanent random numbers and
+list-sequential conditional choices~\cite{grafstrom}. Our cohort result
+concerns a restricted, exactly solvable reweighting: one common positive
+multiplier on a fixed group. The two optimality objectives are proved for
+this contract, not for arbitrary pairs of weighted sampling designs.
+
+\paragraph{The proposed new contribution.}
+The contribution is the combination of an all-quota index, a conditional
+CDF coupling that can start from an already realized sample, persistent
+reuse of unchanged quotas, and an analysis that charges work to changed
+leaves. The resulting bound is $O(\Phi_n(d))$ rather than a full-sample
+regeneration cost. The cohort bridge adds a change-sensitive implementation
+of a coupling attaining two exact optima. A targeted primary-source review
+found no equivalent logarithmic persistent resize bound. This is a scoped
+research proposal, not a certificate of worldwide priority.
+
+\begin{table}[ht]
+\centering\small
+\caption{Comparison with the reviewed approaches. Different preparation
+costs and output contracts are deliberate. $k$ denotes sample size.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Approach & Established capability & Relation to QuotaBridge\\
+\midrule
+Open-market sampling~\cite{chenliu} & Nested conditional-Bernoulli growth;
+reported $O(k^2n)$ for the sequence through $k$ & The nested law is prior art;
+we index local transitions.\\
+Covering coupling~\cite{adamczak} & Explicit coupling of adjacent quotas &
+A fresh larger sample is used in the stated constructive kernel.\\
+Product-tree sampling~\cite{vieira,tarlow} & Exact fresh sampling by
+quota splits & Same factorization; our extra CDF tables support reuse.\\
+CP coordination~\cite{grafstrom} & Overlap through coordinated
+list-sequential sampling & Related statistical objective; no local-tree
+bound is imported.\\
+QuotaBridge & $O(\Phi_n(d))$ coupled resize after $O(nR)$ preparation &
+Returns a persistent handle and exactly the changed identities.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Probability law, computational model, and interface}\label{sec:model}
+
+The population is $[n]=\{0,\ldots,n-1\}$ with finite positive rational weights
+$w_i$. For any population block $V$, define
+\begin{equation}\label{eq:elementary}
+ e_V(q)=\sum_{\substack{S\subseteq V\\|S|=q}}\prod_{i\in S}w_i,
+ \qquad e_V(0)=1,
+\end{equation}
+and put $e_V(q)=0$ outside $0\le q\le |V|$. The sample law is
+\begin{equation}\label{eq:law}
+ \mu_{V,q}(S)=\frac{\prod_{i\in S}w_i}{e_V(q)},\qquad |S|=q.
+\end{equation}
+This is the conditional-Poisson, conditional-Bernoulli, or rejective
+fixed-size law. Conditioning independent Bernoulli indicators with odds
+$w_i$ on their total gives~\eqref{eq:law}~\cite{chenliu}.
+
+Weights are odds parameters; inclusion probabilities are not generally
+proportional to them. For weights $(1,2,3)$ and quota two, the subset
+probabilities are $2/11,3/11,6/11$. Sequentially drawing in proportion to
+the remaining weights gives a different distribution. An exponential-race
+or priority-reservoir algorithm cannot be substituted without changing the
+contract.
+
+\paragraph{Cost model.}
+We count exact scalar arithmetic, comparisons, scalar-cell access, pointer
+operations, and calls to an exact primitive
+$\operatorname{UniformInt}(m)\in\{0,\ldots,m-1\}$. The structural bounds
+hold for every random outcome in this model. They are not bit-complexity
+bounds. Section~\ref{sec:exact} gives an integer implementation and charges
+the growth of integer sizes and random-bit generation separately. The
+reference uses rational arithmetic and unbiased integer-range choices;
+it does not use floating-point probabilities.
+
+\paragraph{Statistical scope.}
+A coupling kernel has the following guarantee: if the incoming random
+sample has law $\mu_{V,k}$, then its output has law $\mu_{V,\ell}$.
+For an arbitrary fixed input subset, the conditional output distribution
+depends on that subset, as it must when nesting is required. A sequence of
+requests has the stated marginals when its weights, quotas, and choice of
+source versions are fixed in advance, or otherwise independent of the
+revealed sample identities. Selecting a favorable branch after inspecting
+its random contents can bias the input law. Such selection needs its own
+conditioning analysis.
+
+\paragraph{Persistence.}
+Every index and sample node is immutable. A sample handle records the weight
+index to which it belongs; resizing under a different weight root is
+rejected. A metadata weight edit does not silently migrate old samples.
+An increase followed by a decrease need not return the original sample,
+and independently resized sibling versions need not be nested with each
+other. The guarantee is nesting along each individual operation, with
+correct marginal laws and retained history.
+
+\Needspace{16\baselineskip}
+\begin{theorem}[Main quota index]\label{thm:main}
+For $n\ge1$ and $1\le R\le n$, there is a persistent index for
+\eqref{eq:law} with the following guarantees in the stated cost model.
+\begin{enumerate}
+\item Build takes $O(nR)$ work and scalar cells.
+\item Given a represented sample $S\sim\mu_{[n],k}$ and
+$0\le\ell\le R$, $\Resize(S,\ell)$ returns
+$T\sim\mu_{[n],\ell}$, the added/removed identity lists, and a new
+sample handle, in $O(\Phi_n(|\ell-k|))$ work and new sample cells.
+If $\ell\ge k$ then $S\subseteq T$; if $\ell\le k$ then
+$T\subseteq S$.
+\item Fork and cardinality take $O(1)$. Membership, rank, and select take
+$O(\log(n+1))$. A newly created quota-$k$ sample uses at most
+$O(\Phi_n(k))$ sample nodes, and can be created in that amount of work.
+\item Updating one positive weight creates a new index in
+$O(R^2\log(1+n/R))$ work and new scalar cells. This is metadata
+maintenance; using its new law requires a new sample or a valid migration
+bridge.
+\end{enumerate}
+\end{theorem}
+
+\section{The all-quota product index}\label{sec:index}
+
+Build a binary tree by recursively splitting each contiguous population
+block into two halves whose sizes differ by at most one. Its height is
+$\lceil\log_2 n\rceil$. At a node $v$ with population $V_v$, store
+coefficients through degree $r_v=\min(R,|V_v|)$ of
+\begin{equation}
+ E_v(z)=\prod_{i\in V_v}(1+w_i z).
+\end{equation}
+At internal nodes the coefficients satisfy the convolution identity
+\begin{equation}\label{eq:conv}
+ e_v(q)=\sum_j e_L(j)e_R(q-j).
+\end{equation}
+Truncation is safe because all degrees are nonnegative.
+
+For every feasible quota $0\le q\le r_v$, store the split probability
+mass function and its CDF:
+\begin{align}
+ p_{v,q}(j)&=\frac{e_L(j)e_R(q-j)}{e_v(q)},\label{eq:split}\\
+ F_{v,q}(j)&=\sum_{h\le j}p_{v,q}(h).\label{eq:cdf}
+\end{align}
+The feasible split interval is
+$\max(0,q-|V_R|)\le j\le\min(q,|V_L|)$.
+Store its starting index and cumulative entries in an array; values before
+and after the interval are zero and one. Thus any CDF entry is read in
+constant time. An integer representation can store unnormalized cumulative
+masses and one common denominator instead.
+
+\begin{lemma}[Table size]\label{lem:tables}
+All coefficients and split CDFs can be computed and stored in $O(nR)$
+scalar operations and cells using direct convolution.
+\end{lemma}
+\begin{proof}
+A node of population size $m$ needs $O(\min(m,R)^2)$ operations and
+entries, including all quota rows. In a balanced size class
+$m=\Theta(2^h)$ there are $O(n/2^h)$ nodes. Classes with $2^h\le R$
+contribute $O(n2^h)$ each, whose geometric sum is $O(nR)$. Classes with
+$2^h>R$ contribute $O(nR^2/2^h)$ each, whose geometric sum is again
+$O(nR)$. Coefficient vectors and leaves fit within the same bound.
+\end{proof}
+
+A point reweighting rebuilds one root-to-leaf metadata path. Below the
+scale $R$, its squared local sizes sum to $O(R^2)$. Above that scale,
+there are $O(\log(1+n/R))$ nodes, each costing $O(R^2)$.
+This proves the metadata-update bound in Theorem~\ref{thm:main}.
+
+\paragraph{Sample representation.}
+A sample node stores its selected count and two child pointers. A null
+pointer denotes an empty sample for the corresponding population block.
+Leaves either have no sample node or a selected leaf node. Nonempty
+internal paths are materialized only as needed. A quota-zero sample is
+therefore one null root, not an array of $n$ zeros. A node's population
+interval comes from the shared index, so unchanged sample nodes require
+no copied payload. A separate immutable record map may store payloads.
+
+\section{Why quota splits can be coupled locally}\label{sec:interlace}
+
+This section proves the property that prevents changes from spreading
+through the whole old sample.
+
+\begin{lemma}[Coefficient log-concavity]\label{lem:lc}
+The sequence $e_V(0),\ldots,e_V(|V|)$ is positive and log-concave:
+$e_V(j)^2\ge e_V(j-1)e_V(j+1)$, with zeros outside its support.
+\end{lemma}
+\begin{proof}
+For completeness, multiplication by $1+wz$ preserves log-concavity for
+nonnegative sequences with interval support. If $b_j=a_j+w a_{j-1}$, then
+\begin{align*}
+ b_j^2-b_{j-1}b_{j+1}
+ ={}&(a_j^2-a_{j-1}a_{j+1})\\
+ &+w(a_j a_{j-1}-a_{j-2}a_{j+1})\\
+ &+w^2(a_{j-1}^2-a_{j-2}a_j).
+\end{align*}
+The outer terms are nonnegative. The middle one is nonnegative because
+adjacent positive ratios $a_j/a_{j-1}$ decrease with $j$; boundary zeros
+give the same inequality. Start with the sequence $(1)$ and multiply by
+the positive linear factors one at a time. Positivity on every feasible
+degree follows directly from~\eqref{eq:elementary}.
+\end{proof}
+
+\begin{lemma}[Interlacing split quantiles]\label{lem:interlacing}
+Let $Q_q(u)=\min\{j:F_{v,q}(j)>u\}$ for $0\le u<1$.
+Whenever $q+1$ is feasible,
+\begin{equation}\label{eq:interlacing}
+ Q_q(u)\le Q_{q+1}(u)\le Q_q(u)+1.
+\end{equation}
+Consequently, if $q'=q+d$, then
+$0\le Q_{q'}(u)-Q_q(u)\le d$.
+\end{lemma}
+\begin{proof}
+Write $a_j=e_L(j)$ and $b_j=e_R(j)$. On the common positive support,
+\[
+ \frac{p_{q+1}(j)}{p_q(j)}
+ =\frac{e_v(q)}{e_v(q+1)}\frac{b_{q+1-j}}{b_{q-j}}
+\]
+is nondecreasing in $j$ by Lemma~\ref{lem:lc}. The feasible endpoints
+shift only to the right. Thus the difference $p_{q+1}-p_q$ has at most
+one sign crossing, from negative to positive; normalization implies
+$F_{q+1}(j)\le F_q(j)$.
+
+Next compare the law of $J_{q+1}-1$ with that of $J_q$. Their probability
+ratio at $j$ is
+\[
+ \frac{p_{q+1}(j+1)}{p_q(j)}
+ =\frac{e_v(q)}{e_v(q+1)}\frac{a_{j+1}}{a_j},
+\]
+which is nonincreasing. Its support endpoints are no farther right.
+The reverse crossing argument gives $F_q(j)\le F_{q+1}(j+1)$.
+Together these CDF inequalities imply~\eqref{eq:interlacing}.
+Iterating the pointwise inequalities with the same $u$ proves the
+statement for $d$.
+\end{proof}
+
+\paragraph{The local coupling.}
+Suppose the old sample has total quota $q$ at $v$ and left quota $j$.
+Draw a fresh uniform $U$ inside its old atom:
+\begin{equation}\label{eq:atom}
+ U\ \sim\ \operatorname{Uniform}
+ [F_{v,q}(j-1),F_{v,q}(j)).
+\end{equation}
+Set the new left quota to $j'=Q_{q'}(U)$. Randomizing within the old atom
+is essential. An old deterministic representative of the atom, such as
+its midpoint, would generally give the wrong new marginal.
+
+For $q'=q+1$, only $j$ and $j+1$ are possible, and the probability of
+the latter is
+\begin{equation}\label{eq:adjacent}
+ \Prob[j'=j+1\mid j]
+ =\frac{F_q(j)-F_{q+1}(j)}{p_q(j)}.
+\end{equation}
+Interlacing ensures this lies in $[0,1]$. Thus an adjacent resize needs
+only a constant number of table accesses and one Bernoulli decision at
+each visited internal node.
+
+\section{The persistent resize algorithm}\label{sec:resize}
+
+The algorithm below is stated with an ideal uniform atom for clarity.
+Section~\ref{sec:exact} implements the same decision using finite integers.
+
+\begin{lstlisting}[caption={Local quota coupling. Population node v is implicit in every sample position.}]
+resize(v, old, target):
+    q = count(old)                # count(null) = 0
+    if q == target:
+        return old               # share the entire sample subtree
+    if v is a leaf:
+        report its identity as added or removed
+        return selected_leaf if target == 1 else null
+    j = count(left(old))
+    U = uniform_in_old_CDF_atom(v, q, j)
+    j_new = inverse_CDF(v, target, U,
+                       restricted_to_interlacing_interval)
+    L = resize(v.left, left(old), j_new)
+    R = resize(v.right, right(old), target - j_new)
+    return null if target == 0 else Node(target, L, R)
+\end{lstlisting}
+
+Child calls whose target count is unchanged stop immediately. An
+implementation can omit those calls altogether. If $q'>q$, target-left
+search is confined to $[j,j+q'-q]$ intersected with its feasible split
+interval; if $q'<q$, it is confined to $[j-(q-q'),j]$. Binary search
+therefore costs $O(\log(1+|q'-q|))$ at that node.
+
+\begin{theorem}[Exactness and minimal membership changes]\label{thm:correct}
+If the old sample at $v$ has law $\mu_{V_v,q}$, the resize algorithm
+returns law $\mu_{V_v,q'}$. If $q'\ge q$ the new sample contains the old
+one, and if $q'\le q$ it is contained in the old one. Exactly $|q'-q|$
+membership bits change.
+\end{theorem}
+\begin{proof}
+Proceed by induction on the population tree. Leaves and unchanged quotas
+are immediate. Conditional on the old split $J=j$, the two old child
+samples are independent and have laws $\mu_{L,j}$ and $\mu_{R,q-j}$,
+by the factorization in~\eqref{eq:split}.
+
+Mixing the atom-uniform draws~\eqref{eq:atom} over $J\sim p_q$ gives a
+uniform variable on $[0,1)$. Thus $J'=Q_{q'}(U)$ has distribution
+$p_{q'}$. Conditional on $(J,J')=(j,j')$, the old child laws remain
+unchanged: the choice of $U$ used only $j$ and fresh randomness, not either
+child's selected identities. By induction, independent recursive coins
+produce independent child outputs with laws $\mu_{L,j'}$ and
+$\mu_{R,q'-j'}$. These laws do not depend on $j$, so mixing over old
+splits preserves their independence conditional on $J'$. This proves
+the target law.
+
+For an increase, Lemma~\ref{lem:interlacing} gives
+$0\le j'-j\le q'-q$, so both child quotas increase or stay fixed.
+Induction gives containment. A decrease is identical with reversed
+inequalities. The cardinality difference and containment force exactly
+$|q'-q|$ changed bits. No coupling between sets of these two sizes can
+change fewer membership bits.
+\end{proof}
+
+\section{Sharp work and allocation bounds}\label{sec:complexity}
+
+Merely charging $O(\log R)$ to every visited node would leave an
+unnecessary factor. Interlacing gives a smaller search interval, and the
+tree distributes the remaining cost.
+
+\Needspace{7\baselineskip}
+\begin{lemma}[Weighted search-frontier bound]\label{lem:frontier}
+In a binary tree of height at most $\lceil\log_2 n\rceil+O(1)$, let
+$d>0$ changed leaves be marked. For an ancestor $v$ of a marked leaf let
+$d_v$ count marked descendants. Then
+\[
+ \sum_{v:d_v>0}\bigl(1+\log_2(1+d_v)\bigr)
+ =O\bigl(d\log(1+n/d)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+At depth $h$, at most $t_h\le\min(2^h,d)$ nodes are visited, and their
+$d_v$ sum is at most $d$. Concavity gives
+\[
+ \sum_{v\text{ at depth }h}\log_2(1+d_v)
+ \le t_h\log_2(1+d/t_h).
+\]
+The right side increases with $t_h$. For $h\le\lfloor\log_2 d\rfloor$,
+sum $2^h\log_2(1+d/2^h)$; reversing the index yields a geometric sum
+bounded by $O(d)$. Each later level costs $O(d)$, and there are
+$O(1+\log(n/d))$ such levels. The constant work per visited node fits
+the same estimate since $\log_2(1+d_v)\ge1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The build and metadata claims were proved in Section~\ref{sec:index}.
+For a resize, containment in Theorem~\ref{thm:correct} identifies
+$d_v=|q_v'-q_v|$ with the number of changed leaves below each visited node.
+The local coupling costs $O(1+\log(1+d_v))$. Unchanged siblings cost only
+constant work at a visited parent. Lemma~\ref{lem:frontier} bounds total
+work, including exactly $d$ reported identities. At most one new sample
+node is allocated per visited node, giving the same allocation bound.
+When $d=0$, the first test returns the old root.
+
+Starting at the null sample and resizing to $k$ proves fresh creation
+and the current sample-node bound. Counts support ordinary tree descent
+for membership, prefix rank, and select. A fork shares the handle and
+root. All statements use immutable nodes, so branching causes no
+amortization debt and no mutation of retained versions.
+\end{proof}
+
+\paragraph{Repeated work.}
+After one shared build, a fixed sequence of $m$ resizes with differences
+$d_1,\ldots,d_m$ costs
+\begin{equation}\label{eq:sequence}
+ O\left(nR+\sum_{t=1}^{m}\Phi_n(d_t)\right),
+\end{equation}
+plus any initial samples that were supplied rather than generated in that
+sequence. The same sum bounds accumulated new sample cells while all
+versions are retained. With adjacent changes this becomes
+$O(nR+m\log(n+1))$, even when many operations branch from old samples.
+
+For example, take $R=\lfloor\sqrt n\rfloor$ and repeatedly change quotas
+near $R/2$ by one. After the $O(n^{3/2})$ shared preparation, each change
+costs $O(\log n)$ instead of generating a fresh explicit sample of
+$\Theta(\sqrt n)$ records. This establishes an asymptotic advantage over
+the full-sample output interface and over the reviewed fresh-sampling
+procedures. It is not a lower bound against every possible sampler: a
+separately pre-generated nested chain could cache handles for all sizes.
+
+\paragraph{Full enumeration.}
+Returning the changed IDs is part of the resize operation. Enumerating
+all $k$ selected IDs is a separate request, with an unavoidable $\Omega(k)$
+output cost. The direct uncompressed binary sample representation traverses
+at most $O(\Phi_n(k))$ nodes for that request. We do not silently include
+full enumeration in an $O(\log n)$ adjacent resize.
+
+\section{Optimal repair after a cohort weight change}\label{sec:bridge}
+
+Fix a partition $[n]=A\mathbin{\dot\cup}B$, with both cohorts nonempty.
+Build a balanced quota index within each cohort. A partitioned sample
+stores two sample roots and their counts. Its total quota is a fixed
+$k\le R$. Arbitrary record IDs can be assigned to these two groups when
+the indexes are built; neither group must be contiguous in a user-facing
+key order. The partition is explicit in the sample representation.
+
+Within each group, multiply all weights by one scalar if desired. Such a
+factor cancels in a fixed-quota conditional law. Its only effect is on
+the quota split between the groups.
+
+Suppose the weights in $A$ are multiplied by a positive rational
+$\lambda$. Write $P$
+and $Q$ for the old and new full quota-$k$ sample laws, and write $p,q$
+for their laws of $J=|S\cap A|$. Then
+\begin{align}
+ p_j&=\frac{e_A(j)e_B(k-j)}{\sum_h e_A(h)e_B(k-h)},\label{eq:oldcount}\\
+ q_j&=\frac{\lambda^j p_j}{Z_\lambda},\qquad
+ Z_\lambda=\sum_h\lambda^h p_h.\label{eq:tilt}
+\end{align}
+The notation absorbs any old cohort scales into the coefficients.
+Conditional on $J=j$, both full laws have the same independent within-group
+laws $\mu_{A,j}$ and $\mu_{B,k-j}$.
+
+\subsection{Compiling and using the bridge}
+
+From the two coefficient vectors, compute $p_j,q_j$, the acceptance
+probabilities
+\begin{equation}
+ a_j=\min(1,q_j/p_j),
+\end{equation}
+and a cumulative table for
+\begin{equation}\label{eq:residual}
+ r_j=\frac{(q_j-p_j)_+}{\delta},\qquad
+ \delta=\sum_j(q_j-p_j)_+=\TV(p,q).
+\end{equation}
+If $\delta=0$, every sample is accepted. The table has $O(k+1)$ entries
+and is compiled once in $O(k+1)$ work and scalar cells.
+
+For each old sample, read its stored count $j$.
+With probability $a_j$, reuse the complete sample. Otherwise draw
+$j'\sim r$ and independently resize its $A$ sample from $j$ to $j'$ and
+its $B$ sample from $k-j$ to $k-j'$.
+The resulting partitioned sample has a new distribution handle, even when
+its raw sample roots are shared.
+
+\begin{lemma}[Single crossing]\label{lem:crossing}
+For $\lambda>1$, every rejected old count is smaller than every possible
+residual new count. For $0<\lambda<1$, the inequalities reverse.
+\end{lemma}
+\begin{proof}
+The ratio $q_j/p_j=\lambda^j/Z_\lambda$ is strictly increasing when
+$\lambda>1$. Rejection requires $q_j<p_j$; a positive residual requires
+$q_{j'}>p_{j'}$. They lie on opposite sides of its unique crossing of one.
+The decreasing case is symmetric. Equal-ratio counts have neither a
+rejection mass nor a positive residual mass.
+\end{proof}
+
+\begin{theorem}[Exact and doubly optimal cohort repair]\label{thm:bridge}
+The bridge maps $S\sim P$ to $T\sim Q$. Put
+$D=|S\setminus T|=|T\setminus S|$. Then
+\begin{align}
+ \Prob[S=T]&=1-\TV(P,Q)=1-\TV(p,q),\label{eq:equalopt}\\
+ \E D&=\bigl|\E_qJ-\E_pJ\bigr|.\label{eq:replaceopt}
+\end{align}
+The first expression is the largest possible whole-sample equality
+probability among all couplings of $P,Q$. The second is the smallest
+possible expected replacement count. After bridge compilation, one
+repair costs $O(\Phi_n(D))$ work and new sample cells; if it accepts,
+the cost is $O(1)$.
+\end{theorem}
+\begin{proof}
+The accepted mass at count $j$ is $\min(p_j,q_j)$. Rejected mass totals
+$\delta$, and its residual draw supplies $(q_j-p_j)_+$. Hence the new
+count has law $q$. Conditional on old and new counts, within-group laws
+remain correct, and Theorem~\ref{thm:correct} gives the new product law
+conditional on the new count. Thus $T\sim Q$.
+
+For $\lambda>1$, Lemma~\ref{lem:crossing} gives $j'>j$ on rejection.
+The $A$ sample grows by $j'-j$ and the $B$ sample shrinks by the same
+amount. Nesting implies exactly $D=j'-j$ replacements. On acceptance
+$D=0$. The reverse direction gives $D=j-j'$ for $\lambda<1$.
+
+For every full subset $S$, $Q(S)/P(S)=\lambda^{|S\cap A|}/Z_\lambda$.
+The likelihood ratio is constant inside a count fiber. Summing absolute
+differences over fibers gives $\TV(P,Q)=\TV(p,q)$. Every coupling has
+$\Prob[S=T]\le\sum_S\min(P(S),Q(S))=1-\TV(P,Q)$.
+The algorithm attains this bound because acceptance returns the same
+sample and rejection always changes its cohort count.
+
+For any coupling, $|S\setminus T|\ge J_T-J_S$. Taking expectations when
+$\lambda>1$ gives the lower bound $\E_qJ-\E_pJ$. Our construction
+attains equality pointwise in that difference. Reverse the inequality
+for $\lambda<1$. The case $\lambda=1$ is identity.
+
+A rejected residual draw costs $O(\log(k+1))$ by binary search. The
+two nested resizes each change $D$ membership bits and together cost
+$O(1+D\log(1+n/D))$, by Theorem~\ref{thm:main} and monotonicity in
+the population size. On rejection $D\ge1$, so
+$\log(k+1)\le\log(n+1)\le D\log(1+n/D)$; it is absorbed.
+The $O(D)$ removal and addition outputs are included. On acceptance,
+only a count lookup, an exact Bernoulli choice, and a handle are needed.
+\end{proof}
+
+\subsection{What the prepared partition does and does not provide}
+
+The bridge is reusable across any number of incoming samples with the
+specified old law and quota. Independent incoming samples and independent
+repair randomness give independent new samples. Branching repairs of one
+incoming sample generally remain correlated, although each marginal is
+correct.
+
+The $O(1)$ accepted-repair bound depends on the cohort count already
+being at the top of the sample representation. If a user asks for an
+arbitrary new interval or subset after sampling, exposing its count and
+its complement is additional work. This paper makes no constant-time
+claim for that task.
+
+A fixed-quota bridge costs $O(k+1)$ to prepare. It is not a replacement
+for all-quota metadata. If the rescaled partition must also serve arbitrary
+future quota resizes, rebuilding its top split table for all quotas
+$0,\ldots,R$ costs $O(R^2)$, sharing both cohort indexes. General point
+weight changes retain the metadata cost from Theorem~\ref{thm:main}.
+The supplied cohort module exposes the fixed-quota bridge separately to
+make this distinction visible.
+
+\subsection{A complete small example}
+
+Take weights $(1,2,3,4)$, cohorts $A=\{0,1\}$ and $B=\{2,3\}$,
+and quota $k=2$. Their coefficient vectors are $(1,3,2)$ and $(1,7,12)$.
+Double every weight in $A$. The cohort counts have the following laws:
+\begin{center}
+\begin{tabular}{@{}crrr@{}}
+\toprule
+$j$ & $0$ & $1$ & $2$\\\midrule
+Old probability $p_j$ & $12/35$ & $21/35$ & $2/35$\\
+New probability $q_j$ & $6/31$ & $21/31$ & $4/31$\\
+Accept probability $a_j$ & $35/62$ & $1$ & $1$\\
+Residual probability $r_j$ & $0$ & $14/27$ & $13/27$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only old samples with no $A$ record can be rejected. A rejected sample
+acquires either one or two $A$ records, using exact within-cohort nested
+resizing. The whole-sample unchanged probability is
+$923/1085$, and the optimal expected number of replacements is
+\[
+ \frac{29}{31}-\frac57=\frac{48}{217}.
+\]
+These values are verified by enumerating every old and new two-element
+subset in the independent checker.
+
+\input{hierarchical_extension.tex}
+
+\section{Exact finite-integer decisions and bit costs}\label{sec:exact}
+
+The uniform atom in~\eqref{eq:atom} does not require a floating-point
+uniform real. Suppose its old CDF is represented by integer cumulative
+masses with total $B$. Let $A$ be the cumulative mass before the old
+split and $P>0$ its atom mass. Let the target CDF have integer cumulative
+masses $C_j$ and total $D$. Draw
+\begin{equation}\label{eq:integer}
+ X\sim\operatorname{UniformInt}(PD),\qquad Z=AD+X,
+\end{equation}
+and return the smallest feasible $j'$ such that
+\begin{equation}\label{eq:compare}
+ B C_{j'}>Z.
+\end{equation}
+All source and target boundaries lie on the grid of denominator $BD$.
+The integer $Z$ selects one equally weighted cell inside the old atom;
+the test identifies which target atom contains that cell. This is exactly
+the same transition kernel as a uniform point in the old atom. Strict
+inequality in~\eqref{eq:compare} specifies the boundary convention and
+prevents an off-by-one bias.
+
+For rational weights, each split row can be converted to integer masses
+by a common denominator. Exact Bernoulli choices and residual-CDF choices
+in the cohort bridge use the same method. The reference uses Python
+\code{Fraction}, integer cumulative tables, and \code{randrange}.
+Its fixed seed makes experiments reproducible; the distribution proofs
+assume the underlying bounded-integer draws are unbiased and independent,
+not that a finite-state pseudorandom generator is a mathematical source of
+infinite independent bits.
+
+\paragraph{An explicit integer-input bound.}
+If the input weights are positive integers of at most $b$ bits, every
+coefficient and split cumulative mass has
+\[
+ L=O\bigl(1+R(b+\log(n+1))\bigr)
+\]
+bits: a degree-$q$ coefficient is bounded by
+$\binom nq2^{bq}$. The products in~\eqref{eq:integer} and
+\eqref{eq:compare} have $O(L)$ bits. With $M(L)$ denoting the cost of
+multiplying $L$-bit integers, a conservative implementation bound for
+resize is
+\[
+ O\bigl(\Phi_n(d)M(L)\bigr)
+\]
+expected arithmetic and random-generation bit operations in the pointer
+model, including rejection-based bounded-integer
+generation, with $O(\Phi_n(d)L)$ expected random bits as a conservative
+bound. Direct integer table construction costs
+$O(nR\,M(L))$ bit operations. These bounds describe an implementation
+with unreduced integer rows; the reference normalizes fractions and rows,
+which can add greatest-common-divisor costs. General rational inputs should be charged
+using their actual intermediate bit lengths; clearing unrelated large
+denominators can be expensive. These costs explain why a practical
+implementation should measure both node work and integer sizes.
+
+\section{Implementation and verification}\label{sec:validation}
+
+The archive contains two deliberately separate pieces of evidence.
+\code{quota\_bridge.py} is the efficient immutable implementation, with
+restricted CDF search, sample/index binding, and operation counters.
+\code{verify\_exact.py} independently enumerates finite probability
+kernels using fractions. Its enumeration is exponential and is never used
+as the claimed data structure.
+
+The independent checker verifies every old and new quota for seven
+heterogeneous weight vectors with $n\le7$: 203 quota-parameter pairs.
+For each pair it enumerates all source subsets and all nonzero transition
+probabilities, sums the output law, and compares it exactly with
+\eqref{eq:law}. It also checks nesting and the exact number of changed
+identities. A further 296 cohort-rescaling cases cover all quotas and
+partition cuts for populations of sizes four, five, and six, using
+$\lambda\in\{1/3,1,2,7\}$. They verify the complete target law and
+both optimality identities in Theorem~\ref{thm:bridge}. No floating
+tolerance is used.
+
+The production tests exercise retained-version immutability, source-index
+binding, empty/full quotas, rational weights, exact CDF boundaries, and
+the fixed-cohort bridge. Reproducible experiments count changed nodes,
+CDF comparisons, integer draws, and allocations. They compare local
+resizing with fresh generation using the same compiled tables, so the
+comparison isolates the benefit of reuse rather than changing the
+arithmetic implementation.
+
+\input{experiment_summary.tex}
+
+These finite checks support the construction but do not substitute for
+the proofs. The implementation is a research reference, not a production
+Durable7 port or a machine-checked formalization.
+
+\section{Applications, integration, and limitations}\label{sec:uses}
+
+\paragraph{Resizable survey or evaluation panels.}
+For a fixed weighted frame, a quota increase preserves all already
+contacted or evaluated records and chooses only the additional records
+needed by the larger conditional-Poisson design. A decrease releases
+only the necessary number. The statistical design is classical
+\cite{chenliu}; QuotaBridge makes repeated operations inexpensive once
+its metadata is shared.
+
+\paragraph{Stable weighted working sets.}
+A system that retains sampled records in memory can change its capacity
+without recreating the entire weighted subset. The returned added and
+removed IDs describe exactly which payloads need to be fetched or
+released. Applications must want the product-weight subset law; the
+result does not automatically apply to an arbitrary priority-based cache.
+
+\paragraph{Cohort scenario analysis.}
+For a fixed partition such as control/treatment or old/new records,
+one bridge can repair many retained samples after a common weight change.
+The minimum expected number of replacements gives a precise bound on
+downstream record work. The maximum unchanged probability supports
+reuse of computations attached to an entire sample. If an entire group
+is redefined, the preparation contract has changed.
+
+\paragraph{Sampling inside search and inference.}
+Conditional-Poisson sampling has been used in stochastic beam
+search~\cite{meister}. A frozen candidate population whose quota is
+explored repeatedly is compatible with this index. A new candidate set
+at every search step may make the $O(nR)$ preparation inappropriate.
+Similarly, product-weight subsets are diagonal fixed-cardinality
+determinantal models; the proof does not extend automatically to
+non-diagonal kernels, whose conditional independence is different.
+
+\paragraph{A Durable7 integration path.}
+The natural API separates \code{QuotaIndex}, \code{SampleHandle}, and
+\code{CohortBridge}. Payloads remain in an ordinary persistent map;
+sample trees hold stable IDs and counts. The implementation should expose
+an explicit quota cap, the arithmetic policy, and metadata preparation
+costs. A port can test distribution kernels on small instances exactly,
+and use policy counters to verify that adjacent resize follows one path.
+No global lazy mutation or memoized amortization is needed for persistence.
+
+\paragraph{Limits that affect deployment.}
+The cap costs $O(nR)$ storage; very large populations and caps can be
+impractical. Arbitrary point reweighting rebuilds costly quota tables and
+does not itself repair samples. The cohort theorem assumes a fixed
+partition represented at the sample's root. Floating-point speedups need
+their own error analysis. Marginal correctness does not promise independent
+sibling versions or correctness after sample-dependent branch selection.
+These are part of the operation contract rather than implementation
+details to hide behind asymptotic notation.
+
+\section{Further research questions}\label{sec:future}
+
+\begin{enumerate}
+\item \textbf{Smaller metadata.} Can partial convolution sums or a
+hierarchy of compressed CDF rows reduce $O(nR)$ storage while retaining
+polylogarithmic adjacent resize? A valid tradeoff must charge the cost of
+compiling rows first encountered by a branch.
+\item \textbf{Exact fast arithmetic.} Can modular reconstruction,
+adaptive-precision comparisons, or lazy random bits reduce exact sampling
+cost without weakening the target law? Bounds should include both
+integer size and rare near-boundary decisions.
+\item \textbf{Changing cohorts.} What preparation and repair bounds are
+possible for arbitrary interval-defined cohorts, or for a hierarchy of
+overlapping group updates? Top-level count access and complement
+reassociation must be charged explicitly.
+\item \textbf{Several weight multipliers.} A single-group tilt has a
+one-dimensional monotone likelihood ratio. Which multi-group updates
+admit a coupling that simultaneously attains maximal whole-sample
+equality and minimum expected replacements? Composing optimal
+single-group bridges need not be globally optimal.
+\item \textbf{Other constrained measures.} Beyond positive log-concave
+potentials, which recursive cardinality models have interlacing split
+quantiles and quota-independent conditional
+subproblems? Those properties, rather than negative dependence alone,
+are what this data structure uses.
+\item \textbf{Formal verification and ports.} Mechanize the interlacing
+and exactness proofs, then port the immutable core to a Durable7 language
+with allocation and arithmetic policies. The source-index binding and
+integer boundary conventions are particularly suitable for small
+formal contracts.
+\end{enumerate}
+
+\section{Conclusion}
+
+QuotaBridge turns known weighted-cardinality distributions into a
+persistent sample-update interface. Its decisive property is local:
+under a common CDF quantile, increasing a node's quota by $d$ increases
+either child quota by an amount between zero and $d$. Every recursive
+change can therefore be charged to an actual membership change. The
+resulting $O(\Phi_n(d))$ bound is useful when the old sample is large and
+the requested change is small. A fixed-cohort tilt reduces repair to a
+one-dimensional maximal coupling and the same nested updates, yielding
+both optimal overlap objectives. The proofs, costs, and reference
+implementation keep that improvement distinct from the known sampling
+law and product-tree infrastructure.
+
+\appendix
+\section{A reproducible exact boundary specification}
+
+For integer CDF rows, the source atom consists of grid cells
+\[
+ AD,AD+1,\ldots,(A+P)D-1
+\]
+in a grid of total size $BD$. A target atom with successive cumulative
+masses $C_{j-1},C_j$ consists of cells
+\[
+ BC_{j-1},\ldots,BC_j-1.
+\]
+Their intersection length divided by $PD$ is precisely the conditional
+transition probability. This supplies a finite oracle for testing an
+implementation's binary search. It also proves that sampling a uniformly
+chosen cell in~\eqref{eq:integer} uses the same probabilities as the
+fractional overlap kernel in the independent verifier.
+
+For a quota increase $q\to q+d$, search is restricted to
+\[
+ [j,j+d]\cap
+ [\max(0,q+d-|V_R|),\min(q+d,|V_L|)].
+\]
+The corresponding interval for a decrease $q\to q-d$ is
+\[
+ [j-d,j]\cap
+ [\max(0,q-d-|V_R|),\min(q-d,|V_L|)].
+\]
+No zero-mass source atom is queried by a valid sample. With positive
+weights, every feasible target split has positive mass.
+
+\section{Reproduction commands and artifact scope}
+
+From the archive's top directory, the README specifies the tested
+commands for the reference, exact verifier, operation-count experiments,
+and paper build. The mathematical implementation uses Python's standard
+library. Plot generation additionally uses Matplotlib; the PDF compiles
+from this LaTeX source using Tectonic or a complete pdfLaTeX installation.
+The delivered PDF was built with Tectonic 0.17.0. The archive includes generated
+figures and experiment data so recompiling the paper does not require
+rerunning the experiments.
+
+\begin{thebibliography}{10}
+\small
+\setlength{\itemsep}{2pt}
+\raggedright
+
+\bibitem{chenliu}
+S.~X. Chen and J.~S. Liu.
+\newblock Statistical applications of the Poisson-binomial and conditional
+Bernoulli distributions.
+\newblock \emph{Statistica Sinica}, 7:875--892, 1997.
+\newblock \url{https://www3.stat.sinica.edu.tw/statistica/oldpdf/A7n44.pdf}.
+
+\bibitem{adamczak}
+R.~Adamczak and B.~Polaczyk.
+\newblock Concentration inequalities for some negatively dependent binary
+random variables.
+\newblock \emph{ALEA}, 20:1283--1314, 2023.
+\newblock DOI: \href{https://doi.org/10.30757/ALEA.v20-48}{10.30757/ALEA.v20-48}.
+
+\bibitem{tarlow}
+D.~Tarlow, K.~Swersky, R.~S. Zemel, R.~P. Adams, and B.~J. Frey.
+\newblock Fast exact inference for recursive cardinality models.
+\newblock In \emph{UAI}, 2012. Reissued in PMLR R10:824--833.
+\newblock \url{https://proceedings.mlr.press/r10/tarlow12a.html}.
+
+\bibitem{pemantle}
+R.~Pemantle and Y.~Peres.
+\newblock Concentration of Lipschitz functionals of determinantal and other
+strong Rayleigh measures.
+\newblock arXiv:1108.0687v3, 2013, Proposition 2.3.
+\newblock \url{https://arxiv.org/abs/1108.0687}.
+
+\bibitem{vieira}
+T.~Vieira.
+\newblock Conditional Poisson sampling.
+\newblock Author's exposition and software, October 28, 2026.
+\newblock \url{https://timvieira.github.io/conditional-poisson-sampling/}.
+
+\bibitem{grafstrom}
+A.~Grafstr\"om and A.~Matei.
+\newblock Coordination of conditional Poisson samples.
+\newblock \emph{Journal of Official Statistics}, 31(4):649--672, 2015.
+\newblock DOI: \href{https://doi.org/10.1515/jos-2015-0039}{10.1515/jos-2015-0039}.
+
+\bibitem{meister}
+C.~Meister, A.~Amini, T.~Vieira, and R.~Cotterell.
+\newblock Conditional Poisson stochastic beam search.
+\newblock In \emph{EMNLP}, pages 664--681, 2021.
+\newblock \url{https://aclanthology.org/2021.emnlp-main.52/}.
+
+\bibitem{durable7}
+V.~Reshetnikov. \emph{Durable7: Persistent collections}.
+\newblock Repository snapshot
+\code{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}.
+\newblock \url{https://github.com/VladimirReshetnikov/Durable7}.
+
+\bibitem{designs}
+V.~Reshetnikov. \emph{ProveIt: Data structure designs}.
+\newblock Catalog reviewed at commit
+\code{2ecaebad05609d98301325ada751e364b54c0ebe}.
+\newblock \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}.
+
+\bibitem{ranktransport}
+\emph{Rank-Transport Reservoirs: Persistent Samples under Compressed
+Population Changes}.
+\newblock Research draft in ProveIt,
+\code{docs/design/persistent-distributions/rank\_transport\_reservoirs/},
+December 3, 2026. Reviewed at the ProveIt commit above.
+
+\end{thebibliography}
+\end{document}

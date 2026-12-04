@@ -1,0 +1,941 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable}
+\usepackage{graphicx,xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{url}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\bits}{\{0,1\}^{*}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Oh}{\mathcal{O}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\words}{\operatorname{words}}
+\newcommand{\supp}{\operatorname{supp}}
+\DeclareMathOperator{\lceilg}{lg}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  breaklines=true,frame=single,rulecolor=\color{black!20},
+  commentstyle=\color{black!55},showstringspaces=false}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{BitAtlas: Exact Persistent Sets of Variable-Length Bitvectors\\
+\large Sparse member updates, canonical equality, and payload-independent set algebra}
+\author{Research and implementation prepared for Vladimir Reshetnikov}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We implement a persistent set whose elements are arbitrary finite bitvectors,
+including the empty vector and vectors that are prefixes of other elements.
+The representation composes an exact, canonical dyadic DAG of packed words
+with a canonical randomized treap of bitvector identifiers. The principal
+end-to-end guarantee is that editing one bit of an admitted vector occupying
+$M$ machine words and replacing that member of an $n$-element set costs
+$\Oh(\log(2+M)+\log(2+n))$ expected amortized time. A sorted batch of $r$
+bit assignments touching $t$ words costs
+$\Oh(1+r+t\log(1+M/t)+\log(2+n))$. Neither operation materializes or
+rehashes the whole vector. Once keys have been admitted, union, intersection,
+difference, and symmetric difference access only integer identifiers and set
+nodes; their established canonical-treap bound is
+$\Oh(1+q\log(1+N/q))$, where
+$N=\max(|A|,|B|)$ and $q=\min(|A|,|B|,|A\mathbin{\triangle}B|)$,
+with constant work when $q=0$. Equality of admitted vectors and equality of
+sets are exact constant-time operations within one arena.
+
+We prove normalization, persistence, the sparse-update composition, and
+matching cold-allocation bounds within the specified binary representation.
+We supply a C++20 implementation, exhaustive and randomized differential
+tests, collision-forcing tests, and reproducible operation counts. This is
+an implemented specialization and analysis of established ideas: hash-consed
+values as set keys and canonical treap algebra are explicitly credited to
+prior work. We claim an asymptotic improvement over flat-key copying or
+rehashing paths, not a new universal optimum for persistent sets or strings.
+\end{abstract}
+
+\section{Problem and contribution}
+
+A bitvector set is a finite subset of $\bits$. It is not a bitset whose set
+bits encode integers. For example,
+\[
+ S=\{\eps,0,00,01,101,1010\}
+\]
+has six distinct elements. A representation that removes trailing zeroes,
+forgets the length, or treats every proper prefix as an internal node without
+an independent membership decision implements the wrong abstract data type.
+We require membership, insertion, deletion, cardinality, equality, subset and
+disjointness tests, enumeration, and all four ordinary binary Boolean set
+operations. Every old version must remain usable, including as an operand of
+a later update or merge.
+
+The motivating workload contains long vectors and many nearby versions.
+Examples include exact collections of binary records in a versioned index,
+sets of feature masks or test configurations, symbolic-search frontiers,
+and deduplicated snapshots of variable-width protocol data. These are proposed
+applications, not performance measurements. A persistent outer set by itself
+does not solve the long-key problem: if changing one member first copies its
+entire packed array or computes a fresh whole-key hash, the cost remains
+linear in its word length. Caching the previous hash alone does not give an
+exact identity for the new contents.
+
+BitAtlas keeps both levels persistent. The inner level maps a finite vector
+to an exact canonical atom; the outer level stores atoms. A sparse edit
+changes a small collection of inner nodes, yields an atom without a full
+rescan, and changes a logarithmic outer search path. Boolean set operations
+never descend into a bitvector. This separation also prevents a long common
+prefix from becoming a repeated comparison cost or an adversarial Patricia
+tree depth.
+
+The contribution has three deliberately bounded parts.
+First, the package gives a complete length-correct implementation with an
+explicit ownership and allocation contract. Second, it derives a sparse
+member-replacement bound that includes both payload and set costs, and a
+matching allocation lower bound for the implemented binary representation.
+Third, it evaluates the mechanism through deterministic operation counts
+and extensive semantic tests. It does not claim that composing hash-consing
+with sets is new, nor that its outer union algorithm improves the strongest
+known general union bound.
+
+\section{Prior work and repository audit}
+
+The closest architectural antecedent is Filli\^atre and Conchon's modular
+hash-consing design \cite{filliatre}. Their unique tags support sets and maps
+of structured values; thus the ``structured value, then integer key'' pattern
+is established. Liljenzin's confluently persistent sets use canonical treaps
+and exact sharing to obtain constant-time equality and difference-sensitive
+set algebra \cite{liljenzin}. BitAtlas specializes these ideas to packed finite
+bitvectors and prices the work needed to produce a new key after editing.
+Ordinary path copying and shared string storage also have a long history;
+ropes are a well-known example \cite{ropes}.
+
+Structural trie merging is established in Okasaki and Gill's integer maps
+\cite{okasaki}. PART already supplies immutable radix maps for variable-length
+keys, with structural union and intersection \cite{part}. A binary Patricia
+tree is not automatically balanced: its height may be linear in the number
+of elements when key lengths grow. Consequently, replacing fixed-width
+integers by arbitrary bitvectors does not by itself justify logarithmic
+point operations. Our outer tree balances independently of the bits, at the
+cost of giving up lexicographic iteration and prefix queries.
+
+The familiar size-sensitive bound for balanced ordered-set algebra is
+already comparison-optimal under its ordered-output assumptions
+\cite{join}. It is not a universal lower bound for already shared roots or
+for every word-RAM representation. Stronger dynamic-string interfaces also
+exist: Gawrychowski et al. support persistent concatenation and splitting
+with efficient exact comparison and longest-common-prefix queries
+\cite{dynamicstrings}. BitAtlas does not supersede them; its inner tree is a
+simple specialization for fixed-position edits, with a complete small
+implementation.
+
+\subsection{What the inspected repositories already provide}
+
+The read-only audit used Durable7 commit
+\texttt{6ca5902dba08d1b8eab5892274f8fcdf875ca73c} and ProveIt commit
+\texttt{2ecaebad05609d98301325ada751e364b54c0ebe}.
+The detailed file paths and audit scope are in
+\texttt{artifacts/repository\_audit.md}. Table~\ref{tab:baseline} prevents
+several misleading baseline comparisons.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{p{0.25\linewidth}p{0.67\linewidth}}
+\toprule
+Inspected structure & Relevant existing behavior \\
+\midrule
+Durable7 persistent hash set & Same-type Boolean operations already use
+structural algorithms and shared-node shortcuts. Independent equal builds
+need not share root identity. Arbitrary enumerable overloads are a different
+path. \\
+Fixed-width Patricia sets & Compressed routing and structural set algebra
+already exist for 32/64-bit integer keys. Their width bound is not a bound
+for unbounded strings. \\
+Canonical sorted set & Already has size-sensitive join algebra. Its cached
+digest can reject equality; a matching digest does not prove equality. \\
+Chunked bit set & Stores nonnegative integer positions, not bitvector
+elements. It already has hedge-based algebra on nonzero chunks. \\
+ProveIt design catalog & No arbitrary-length bitvector-set entry was found
+in the complete catalog and inspected persistent-collection/string-index
+subtrees. This is a scoped repository finding. \\
+\bottomrule
+\end{tabular}
+\caption{Repository observations, with pinned sources
+\cite{durablehash,durablecanonical,durablepatricia,durablechunks,proveit}.
+No claim here is a timed comparison against Durable7.}
+\label{tab:baseline}
+\end{table}
+
+BitAtlas's useful repository-level difference is exact interning at both
+levels, arbitrary finite lengths, and an edit-aware payload interface. A
+flat immutable-key baseline must perform $\Omega(M)$ work when its contract
+requires materializing or hashing every word of a newly edited $M$-word key.
+BitAtlas avoids that step. A library already equipped with canonical
+persistent keys can obtain similar benefits; the comparison is to the
+specified flat-key path, not to every known data structure.
+
+\section{Model, API, and main bounds}
+
+\subsection{Computational and ownership model}
+
+Use a word RAM with $w$-bit words, sufficient to address the data and hold
+lengths and identifiers. The reference implementation uses $w=64$. An
+\emph{arena} owns the word nodes, atom records, random priorities, set nodes,
+and exact interning tables. A bitvector handle and a set handle each contain
+an owner and a constant-size identifier. Handles from different arenas are
+rejected. The arena must outlive its handles and is externally synchronized
+if used from several threads.
+
+Every interning key is a constant-size descriptor. Hash values select table
+buckets; equality always compares the entire descriptor. Thus collisions
+affect speed but cannot merge unequal objects. The algorithmic time bounds
+assume expected constant amortized dictionary operations. Treap priorities
+are a shared uniformly random strict order independent of a fixed operation
+sequence. Equivalently, sample distinct sufficiently wide random priorities
+and reject ties. Expectations concern that random order; they do not apply
+unchanged to an adversary selecting future inputs after inspecting the
+priorities.
+
+The prototype uses ordinary growing vectors, \texttt{std::unordered\_map},
+mixing functions, and a seeded \texttt{mt19937\_64}. Its correctness does not
+assume a random oracle. Its wall-clock expected bounds retain the ordinary
+hash-table assumption; the fixed mixing functions are not a proof of
+adversarial expected constant lookup. Capacity growth and rehashing are
+amortized. Structural counts and new-node bounds make no claim that a single
+rehashing event takes constant time. Section~\ref{sec:limits} records the
+engineering limits.
+
+\subsection{Parameters and conventions}
+
+For a bitvector $x$ of length $L$, let $M=\lceil L/w\rceil$.
+For a sorted list of $r$ bit assignments, let $t$ be the number of distinct
+word positions they touch. These count supplied positions, including
+assignments that preserve their previous values. Set
+\[
+ \Psi(M,r,t)=
+ \begin{cases}
+  1,&r=t=0,\\
+  1+r+t\log_2(1+M/t),&t>0.
+ \end{cases}
+\]
+For two sets, put $N=\max(|A|,|B|)$,
+$d=|A\mathbin{\triangle}B|$, and $q=\min(|A|,|B|,d)$, and define
+\[
+ \Phi(N,q)=
+ \begin{cases}
+  1,&q=0,\\
+  1+q\log_2(1+N/q),&q>0.
+ \end{cases}
+\]
+Throughout, the term $t\log_2(1+M/t)$ is defined to be zero when $t=0$.
+These definitions cover empty inputs, equal sets, and one-word vectors
+without expressions such as $0\log 0$.
+
+\begin{theorem}[End-to-end interface]\label{thm:main}
+Within one arena, BitAtlas implements exact fully persistent sets of finite
+bitvectors. Binary set operations are also confluent: any two old roots may
+be combined. Under the stated dictionary and priority assumptions,
+Table~\ref{tab:bounds} gives expected amortized time bounds. Equality,
+cardinality, and copying handles take deterministic constant time.
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{p{0.48\linewidth}p{0.43\linewidth}}
+\toprule
+Operation & Time \\
+\midrule
+Admit raw packed $L$-bit vector & $\Oh(1+M)$ \\
+Raw packed membership in $n$-element set & $\Oh(1+M+\log(2+n))$ \\
+Membership / insert / erase by admitted handle & $\Oh(\log(2+n))$ \\
+One-bit persistent vector edit & $\Oh(\log(2+M))$ \\
+Sorted batch of $r$ edits touching $t$ words & $\Oh(\Psi(M,r,t))$ \\
+Edit a present member and replace it & $\Oh(\Psi(M,r,t)+\log(2+n))$ \\
+Union / intersection / difference / XOR & $\Oh(\Phi(N,q))$ \\
+Subset / disjointness & $\Oh(\Phi(N,q))$ \\
+Vector equality / set equality / cardinality & $\Oh(1)$, exact \\
+Enumerate $n$ handles & $\Oh(n)$ \\
+Export one vector as packed words & $\Oh(1+M)$ \\
+\bottomrule
+\end{tabular}
+\caption{All key-dependent costs are explicit. Boolean algebra uses no
+payload-word accesses. Subset and disjointness may intern intermediate set
+nodes. ASCII input/output costs $\Theta(1+L)$ character work.}
+\label{tab:bounds}
+\end{table}
+
+New persistent nodes are bounded by the corresponding structural work.
+Raw admission needs $\Oh(1+M)$ block nodes; sparse editing needs at most
+$\Oh(1+t\log(1+M/t))$ block nodes and one atom; a set update needs
+$\Oh(\log(2+n))$ expected new set nodes. Existing descriptors are reused.
+An absent raw membership query does not admit a vector or allocate a
+persistent node.
+
+\section{Canonical packed bitvectors}
+
+\subsection{Length and normalized words}
+
+Logical bit $i$ is stored in bit $i\bmod w$ of word
+$\lfloor i/w\rfloor$. The C++ API takes an explicit bit length and exactly
+$M$ words. Bits above $L\bmod w$ in the last partial word are ignored and
+cleared. If $L$ is a multiple of $w$, its last word is fully significant.
+The empty vector has zero input words and a dedicated length-zero atom.
+
+Let
+\[
+ C=2^{\lceil\log_2\max(1,M)\rceil},\qquad h=\log_2 C.
+\]
+Pad the normalized word sequence with zero words to capacity $C$. Its
+complete binary tree has a leaf descriptor $\operatorname{Leaf}(a)$ for a
+word $a$ and an internal descriptor
+\[
+ \operatorname{Branch}(j,u,v)
+\]
+for height $j>0$ and child identifiers $u,v$. Descriptors are interned exactly.
+All-zero blocks $Z_j$ satisfy $Z_0=\operatorname{Leaf}(0)$ and
+$Z_{j+1}=\operatorname{Branch}(j+1,Z_j,Z_j)$ and are cached.
+An atom is the exact interned pair $(L,\text{root})$.
+
+The capacity is a function of length; it is not a freely chosen parameter.
+No two capacities represent the same length. A node can be shared wherever
+the same block appears at the same height, not only at the same offset or
+in a descendant version. Keeping the height in the descriptor makes the
+meaning of every block explicit.
+
+\begin{lemma}[Exact word-block identity]\label{lem:block}
+For each height $j$, two block identifiers are equal if and only if their
+$2^j$-word sequences are equal.
+\end{lemma}
+\begin{proof}
+At height zero the registry compares the full word. At a positive height it
+compares height and both child identifiers. By induction these identifiers
+agree exactly when both half-sequences agree. Exact dictionary-key equality
+is checked even when the hash values collide.\end{proof}
+
+\begin{corollary}[Exact atom identity]\label{cor:atom}
+Two admitted atoms have the same identifier exactly when they represent the
+same finite bitvector, including its length.
+\end{corollary}
+\begin{proof}
+Equal lengths fix the same capacity and normalization. Lemma~\ref{lem:block}
+then identifies their padded word sequences exactly. Conversely, equal
+logical vectors have equal normalized words and the same length descriptor.
+Different lengths cannot intern to one atom, even if their word roots agree.
+In particular, $\eps$, $0$, and $00$ are distinct.\end{proof}
+
+\subsection{Admission and nonallocating lookup}
+
+Admission recursively builds the padded tree. An interval entirely beyond
+the supplied $M$ words returns $Z_j$ immediately. A real leaf reads and
+normalizes one word; an internal node interns its two children. Since
+$C<2\max(1,M)$, the full traversal is $\Oh(1+M)$, and cutting the padded suffix
+can only reduce it. Preparing the zero-block cache requires at most
+$\Oh(\log(2+M))$ additional work. The atom lookup then uses a two-word
+descriptor.
+
+A raw lookup performs the same bottom-up descriptor lookups without
+creating anything. If any required block is absent, no admitted vector can
+have the queried root, and the lookup stops. If the root is present but
+$(L,\text{root})$ is absent, the vector is still absent: the same block may
+have been interned as part of another vector. This check matters because
+block interning alone does not imply membership in the atom table. A
+successful atom lookup is followed by the outer set membership query.
+
+\begin{proposition}[Raw input lower bound]\label{prop:raw}
+In a model where the query supplies an uncertified raw array, exact
+membership can require $\Omega(M)$ word inspections even in a singleton set.
+Thus BitAtlas's raw admission and raw-recognition term is asymptotically
+optimal in that model.
+\end{proposition}
+\begin{proof}
+Store a length-$L$ vector $x$ and ask whether a separately supplied raw array
+equals it. On a positive answer, every significant input word must have
+been inspected. Otherwise changing one significant bit in an uninspected
+word gives the same execution but requires a negative answer. A zero-error
+algorithm cannot distinguish the two.\end{proof}
+
+This argument does not apply to a trusted atom handle, an already checked
+immutable input object, or a compressed input specification. It also does
+not say that every negative lookup must read every word.
+
+\section{Sparse edits and the composed improvement}
+
+\subsection{One vector, many bit assignments}
+
+The edit API takes a strictly increasing list of bit indices with desired
+Boolean values. It rejects duplicates, decreasing indices, and out-of-range
+positions. In one pass it groups assignments by word, forming a clear mask
+and a set mask. At a touched word,
+\[
+ a'=(a\mathbin{\&}\neg\text{clear})\mathbin{|}\text{set}.
+\]
+Untouched words retain their block identifiers. The recursive edit visits
+only intervals containing a supplied word position, with a cursor into the
+sorted patch list; it does not binary-search the entire patch list at each
+node. If both child identifiers remain unchanged, it returns the old root
+without another intern request. All previous nodes remain immutable.
+
+\begin{lemma}[Dyadic edit frontier]\label{lem:frontier}
+For $t\geq1$ touched word positions in a capacity-$C$ binary tree, the union
+of their root-to-leaf paths contains
+$\Oh(t\log(1+C/t))$ nodes. If $C=2^h$, $t=2^s$, and one leaf is chosen in
+each of the $t$ equal capacity-$C/t$ blocks, the count is exactly
+\[
+ t\log_2(C/t)+2t-1.
+\]
+\end{lemma}
+\begin{proof}
+At depth $j$ there are at most $\min(2^j,t)$ visited nodes. Summing up to
+depth $h$, the levels through $\lfloor\log_2t\rfloor$ form a geometric sum
+of order $t$, and each remaining level contributes at most $t$. This gives
+$\Oh(t+t\log(C/t))$. For the evenly separated power-of-two case, the first
+$s+1$ levels contain $1+2+\cdots+t=2t-1$ nodes and the remaining $h-s$
+levels contain $t$ nodes each.\end{proof}
+
+\begin{theorem}[Sparse vector edits]\label{thm:edit}
+A sorted batch of $r$ assignments touching $t$ words of an admitted vector
+costs $\Oh(\Psi(M,r,t))$ expected amortized time and creates at most
+$\Oh(1+t\log(1+M/t))$ block nodes and one atom. The previous vector remains
+valid. An empty batch returns the same atom; any batch whose final contents
+equal an existing atom returns that atom's identifier.
+\end{theorem}
+\begin{proof}
+Validation and mask construction take $\Oh(1+r)$ time. Each recursive call
+either processes a node on the path union of Lemma~\ref{lem:frontier}, or
+returns at a boundary child of that union. Therefore the total number of
+calls is linear in the path union. Each processed node performs constant
+work and a constant number of dictionary operations. Since $C<2\max(1,M)$, replacing
+$C$ by $M$ changes the bound by only a constant factor. The normalized
+padding is preserved because every edited bit is below $L$. Exact atom
+interning and Corollary~\ref{cor:atom} establish the final claims.\end{proof}
+
+The temporary mask vector is bounded by $\Oh(r)$ space in the implementation
+(it reserves that much capacity); the recursion stack is
+$\Oh(\log(2+M))$. The new-node count can be much smaller than the traversal
+count when edited subblocks repeat. This distinction is visible in the
+experiments.
+
+\subsection{Editing a member of a persistent set}
+
+Let $x\in S$ and let $y$ be the atom obtained by editing $x$. Define
+\[
+ \operatorname{EditMember}(S,x,E)=(S\setminus\{x\})\cup\{y\}.
+\]
+The implementation first verifies that $x$ occurs. If it does not, the
+operation raises an error. If $y=x$, the root is unchanged. If $y$ already
+belongs to $S\setminus\{x\}$, the result has one fewer member; replacement
+uses set semantics, not multiset semantics. Deletion and insertion use only
+the old and new atom IDs.
+
+\begin{theorem}[Two-level sparse replacement]\label{thm:replace}
+Editing and replacing a present member of an $n$-element set has expected
+amortized cost
+\[
+ \Oh\!\left(\Psi(M,r,t)+\log(2+n)\right).
+\]
+In particular, a one-bit replacement costs
+$\Oh(\log(2+M)+\log(2+n))$. It accesses only touched word-tree paths and
+outer search paths, with no raw-input scan and no whole-key rehash.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:edit}; membership, deletion, and insertion each take
+expected logarithmic outer-tree work. The atom descriptor is constant size,
+so there is no multiplicative key-length cost at the outer level. Old word
+nodes and old set nodes are immutable.\end{proof}
+
+For example, an unchanged million-bit suffix is neither copied nor compared
+when a leading bit changes. A flat immutable-key implementation whose new-key
+contract scans or copies all $M$ words still pays $\Omega(M)$. With fixed
+$n$ and growing $M$, the improvement is from linear to logarithmic payload
+work. This is an actual asymptotic separation for those contracts. It does
+not establish dominance over every persistent-string or fingerprint-augmented
+representation.
+
+\subsection{What is optimal here?}
+
+\begin{theorem}[Cold dyadic allocation lower bound]\label{thm:lowerbatch}
+In the specified immutable binary dyadic representation there are batches
+touching $t$ words that require
+$\Omega(t\log(1+M/t))$ fresh block nodes, when the resulting blocks have not
+previously been interned. Thus the allocation upper bound of
+Theorem~\ref{thm:edit} is tight for this representation.
+\end{theorem}
+\begin{proof}
+Take $M=C=2^h$ and $t=2^s$ evenly separated edited leaves. Choose distinct
+even original words and change the low bit of each selected word to one.
+Assume the word size admits these distinct words and the arena has no
+previously stored odd leaf values of this construction. Each edited leaf is
+fresh. Every ancestor of an edited leaf has changed contents and contains a
+fresh leaf, hence cannot be an old block. At each height the distinct
+underlying word ranges make these new blocks distinct from one another.
+Lemma~\ref{lem:frontier} counts exactly
+$t\log_2(M/t)+2t-1$ required fresh descriptors. Standard rounding yields
+the asymptotic statement for other parameters.\end{proof}
+
+\begin{theorem}[Cold one-member replacement is allocation-tight]
+There are one-bit replacements whose expected number of fresh persistent
+nodes is
+\[
+ \Omega(\log(2+M)+\log(2+n))
+\]
+in BitAtlas's word-DAG plus binary-treap representation. Together with
+Theorem~\ref{thm:replace}, this gives a matching expected allocation bound
+in that representation.
+\end{theorem}
+\begin{proof}
+Choose an edited leaf value absent from the word pool. All $h+1$ nodes on
+its word-tree path are fresh. The resulting atom is new and receives the
+largest registration ID. Suppose it replaces an old member and is not
+already present, so the output still has $n$ elements. For a uniformly
+random priority order, the expected depth of the largest key is $H_n-1$,
+where $H_n=\sum_{j=1}^n1/j$: an earlier key with $j$ later-or-equal keys
+between it and the maximum is an ancestor precisely when its priority is
+largest in that interval. Every output ancestor of the fresh atom contains
+that previously nonexistent atom, so none of those subtrees existed in
+the set unique table. The expected number of fresh set nodes is at least
+$H_n$. The inner and outer pools are distinct, so their costs add.\end{proof}
+
+These are representation-relative allocation statements. They do not rule
+out higher-arity trees, other persistent arrays, stronger string data
+structures, cached edit transitions, or a different computational model.
+Previously interned results can require zero new nodes. We do not claim a
+universal lower bound of $\Omega(\log M+\log n)$ for the abstract operation.
+
+\section{Canonical sets of atoms}
+
+\subsection{Unique shape and exact interning}
+
+An atom gets a stable registration ID and a stable independently sampled
+priority. IDs define the search order; priorities define a maximum heap.
+Both are shared by every set in the arena. A set node is interned by the
+exact descriptor $(\text{atom ID},\text{left ID},\text{right ID})$ and stores
+a cached cardinality. The empty set has ID zero. Priorities need not appear
+in the descriptor because they are immutable functions of admitted IDs in
+this arena.
+
+\begin{lemma}[Set canonicality]\label{lem:setcanonical}
+Every finite set of atoms has exactly one treap shape under a fixed strict
+priority order, and exactly one root ID in the arena.
+\end{lemma}
+\begin{proof}
+The maximum-priority atom must be the root. Its ID uniquely partitions the
+remaining keys into the left and right subsets. Induction determines both
+subtrees. Exact node interning then identifies corresponding nodes, also by
+induction. Empty sets all use ID zero.\end{proof}
+
+Combined with atom canonicality, this proves exact constant-time equality
+of sets of bitvectors. Rebuilding equal contents in a different insertion
+order converges to the same root, even when the builds have no shared set
+version as an ancestor. They must still use the same arena: IDs are local
+identities, not global content hashes or serialization names.
+
+Point operations use standard treap search, split, and join. Any mutation
+creates canonical replacements on the affected paths; it never changes a
+previous node. With ideal priorities, the expected path length is logarithmic
+in the set size. The known canonical-treap algorithm \cite{liljenzin} is the
+outer engine here, not a newly claimed balancing theorem.
+
+\subsection{One directional Boolean merge}
+
+The implementation has a single recursion for union, intersection,
+left-minus-right, and XOR. A truth table selects whether to keep a pivot.
+This is important for difference: swapping operands to simplify priority
+handling must not silently reverse subtraction.
+
+First apply empty-root and identical-root rules. In particular,
+\[
+ A\cup A=A\cap A=A,\qquad A\setminus A=A\triangle A=\varnothing.
+\]
+If distinct roots contain the same root atom, recursively combine their
+corresponding children and apply the truth table to that common atom.
+Otherwise their root atom IDs differ: choose the higher-priority root atom
+as the pivot. Split the other operand about its ID, retaining a presence bit. Recursively combine the
+lower portions and then the upper portions in the original operand order.
+If the Boolean truth table keeps the pivot, intern one node with those
+results as children. Otherwise join the two result trees, whose keys are
+strictly separated. No bitvector descriptor or payload is needed.
+
+\begin{lemma}[Exclusive pivot]
+When the operand root atom IDs differ, the higher-priority root atom does not occur
+in the other operand.
+\end{lemma}
+\begin{proof}
+If it occurred there, its priority would be no greater than that operand's
+maximum-priority root. This contradicts the choice of the higher-priority
+root.\end{proof}
+
+\begin{proposition}[Correctness and persistence of Boolean operations]
+The recursion returns the canonical root of the indicated Boolean set
+operation. Both input roots remain valid and unchanged.
+\end{proposition}
+\begin{proof}
+The terminal rules are set identities. At a nonterminal call, the pivot
+partitions the universe of relevant atom IDs into less, equal, and greater
+parts. By induction the recursive results are correct on the two strict
+parts, while the truth table gives the correct middle membership.
+The pivot's priority dominates all remaining atoms, so retaining it creates
+a valid treap. Otherwise ordered join creates a valid treap on the strict
+parts. Lemma~\ref{lem:setcanonical} gives canonicality. All factories create
+or reuse immutable nodes, proving persistence.\end{proof}
+
+\subsection{Adaptive complexity and its provenance}
+
+The outer complexity uses the established canonical-treap result, stated
+with regularized logarithms and an explicit constant case:
+\begin{theorem}[Canonical-treap algebra; established result]\label{thm:merge}
+For the equality-pruned split/join algorithms with a common random priority
+order and exact node interning, all four Boolean operations use
+$\Oh(\Phi(N,q))$ expected structural and node-factory work
+\cite{liljenzin}. The conventional size-sensitive component is the
+$\Oh(m\log(1+N/m))$ ordered-set bound, where $m=\min(|A|,|B|)$
+\cite{join}.
+\end{theorem}
+
+Here is the geometric reason for difference sensitivity. In the canonical
+treap on $A\cup B$, mark the $d$ exclusive atoms. A maximal unmarked
+subtree is common to the operands and can be returned by exact identity.
+The unpruned recursion is confined to the connecting paths of the marked
+atoms. If the ordered gaps between marks have lengths $g_i$, the probability
+that an unmarked key is an ancestor of a nearest marked key decreases as
+the inverse of their rank distance. Harmonic summation gives
+\[
+ \E[\text{connecting-path nodes}]
+   =\Oh\!\left(d+\sum_i\log(1+g_i)\right)
+   =\Oh\!\left(d\log(1+N/d)\right).
+\]
+The last step uses concavity, with $d=0$ handled by immediate root equality.
+The exclusive-pivot lemma also explains why split work is tied to differences
+rather than to every common atom. The full split/join accounting, including
+joins after omitted pivots in difference and XOR, is inherited from the
+canonical-treap algorithm; the path argument alone is not offered as a new
+proof of all join costs.
+
+Taking the better of the size and difference bounds gives the parameter
+$q$. The function $x\log(1+N/x)$ is increasing for $x>0$, which justifies this
+minimum. Canonicalization of split fragments matters: an equal fragment
+must become the same ID even when it arose through a different sequence of
+splits. Equal input roots and empty operands use constant work and allocate
+no set nodes. Subset and disjointness are implemented by testing whether
+difference and intersection, respectively, return ID zero. They inherit
+the bound but may populate the arena's unique table.
+
+No assumption of pairwise disjoint input sets, common update ancestry, fixed
+key lengths, or shared prefix lengths appears in this theorem. The common
+arena and its exact canonicalization are essential. The work is independent
+of the lengths of all already admitted vectors.
+
+\section{Space, lifetime, and adversarial cases}\label{sec:limits}
+
+Let $D$ be the number of distinct retained word-block descriptors, $K$ the
+number of retained atoms, and $T$ the number of retained set-node
+descriptors. The arena uses $\Oh(D+K+T)$ machine words, including tables and
+priorities at bounded hash-table load. User-held version handles take
+constant space each. This is a lifetime bound: the reference implementation
+does not collect interned nodes when the last public handle disappears.
+Temporary split fragments and previous atom values remain counted. It would
+be incorrect to replace this bound by the size of only currently reachable
+sets. Batch masks and traversal stacks add the temporary costs already
+specified.
+
+Repeated aligned subblocks can substantially reduce $D$. Unstructured keys
+can instead make the node and hash-table overhead much larger than one flat
+packed copy. Hash-consing pays for sharing and exact identity; it is not a
+succinct representation guarantee. A production variant could use tracing
+or weak unique tables, stable generation-tagged IDs, compact node arrays,
+and explicit arena epochs. Those policies are not implemented here and
+would require a new lifetime analysis.
+
+The following limits are part of the contract.
+\begin{itemize}
+\item Iteration is by registration ID, not lexicographic bit order. There are
+no prefix-range, longest-prefix, nearest-Hamming-neighbor, or bitwise-XOR
+search operations. An additional index would have its own costs.
+\item Bitvector edits preserve length. Different lengths are admitted
+directly; efficient concatenation, insertion/deletion of a bit, and
+arbitrary slicing are outside this interface.
+\item The API represents finite sets. Complement is available relative to
+an explicit finite universe by difference, not as an implicit infinite set.
+\item Equality and algebra across different arenas require explicit import
+or content comparison. There is no cross-process canonical ID guarantee.
+\item The randomized outer tree has a linear worst-case height. Its
+recursive update/merge implementation is a research prototype, not a
+stack-safe hostile-input service. The ideal-priority expectation and
+prototype hash-table assumption must not be silently upgraded to worst-case
+guarantees.
+\item Mutable intern tables require external synchronization. Persistence
+of values is not the same as concurrent thread safety or crash durability.
+\end{itemize}
+
+An adversarial prefix family such as $0,00,000,\ldots$ does not force the
+outer tree to be deep: IDs and independent priorities determine its shape.
+It still costs the actual supplied input length to admit each raw vector.
+Likewise, a raw array reimported for an equal key is scanned again, although
+no new canonical blocks need be allocated. An admitted handle avoids that
+cost. These distinctions prevent hidden input-processing assumptions.
+
+\section{Implementation and reproducible validation}\label{sec:validation}
+
+The package contains three standard-library-only C++20 headers:
+\texttt{bitatlas\_words.hpp} for canonical word blocks,
+\texttt{bitatlas\_set.hpp} for atom treaps, and
+\texttt{bitatlas.hpp} for checked handles and the public API.
+The word interface defines packing independently of machine byte order.
+The ASCII convenience interface is intended for examples and semantic tests,
+not for the word-RAM admission bound.
+
+Node descriptors are compared exactly even under deliberately forced
+hash collisions. Priorities use two 64-bit draws and a registry that rejects
+duplicate pairs. Seeds are explicit and reproducible. The records contain
+IDs rather than pointers into vectors, and recursive routines copy node
+records before calls that may grow a vector, avoiding reference invalidation.
+The arena rejects foreign handles before dereferencing their IDs.
+
+\subsection{Semantic verification}
+
+The set-layer test suite checks all pairs of the 128 subsets of seven atoms
+under two priority seeds, four Boolean operations, relations, and canonical
+invariants. It includes 12,000 randomized branching operations and rebuilds
+all 12,002 retained versions in independently shuffled insertion orders.
+Every rebuilt version must have the same root as its original. The normal
+run reports 826,560 assertions and 136,894 explicit algebra cases.
+
+The whole-structure suite checks all 511 bitstrings of lengths zero through
+eight, exhaustive pairs of mixed-length sets, 8,000 randomized branching
+operations, and boundary lengths around word transitions. It reports
+542,654 assertions and 68,647 algebra cases. Specific checks include:
+\begin{itemize}
+\item distinct empty and zero-prefix vectors; proper-prefix membership;
+\item lengths 1, 63, 64, 65, 127, 128, and 129;
+\item canonical equality despite different unused padding bits;
+\item recovery of the original atom after restoring an edited bit;
+\item no-op and coalescing replacements, and absent-member errors;
+\item rejected duplicate, unsorted, and out-of-range edits;
+\item allocation-free absent raw lookup and rejected cross-arena handles;
+\item exact visited-path counts for batches on eight tree sizes; and
+\item zero word-layer probes, reads, and allocations during set algebra.
+\end{itemize}
+
+Both layers also pass with every dictionary hash forced to zero. The reduced
+whole-structure collision run retains the exhaustive checks and uses 800
+randomized operations, reporting 421,567 assertions. This tests the
+separation of equality from hashing; it is deliberately not a performance
+test. AddressSanitizer and UndefinedBehaviorSanitizer pass the normal suites.
+Leak detection was disabled because the environment's tracing setup is
+incompatible with LeakSanitizer; no leak-check claim is made. Full JSON
+outputs and the exact validation scope are in \texttt{results/}.
+
+These finite tests support the implementation; the asymptotic guarantees
+come from the arguments above and the cited outer algorithm. The package
+does not contain a mechanized proof or a test-based proof of theorems.
+
+\subsection{Operation counts}
+
+The benchmark records 79 cases with fixed seeds. It reports primitive
+counts, not wall-clock speedups. Setup/admission is outside the measured
+operation except for explicitly labeled preparation rows. Every scenario
+checks the resulting contents or cardinality, and measurements are captured
+before verification exports could alter read counters.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+Words $M$ & Word-path nodes & New blocks & New set nodes & Raw words scanned\\
+\midrule
+1 & 1 & 1 & 18 & 0\\
+16 & 5 & 5 & 18 & 0\\
+256 & 9 & 9 & 18 & 0\\
+4,096 & 13 & 13 & 18 & 0\\
+65,536 & 17 & 17 & 18 & 0\\
+\bottomrule
+\end{tabular}
+\caption{Measured one-bit member replacement, $n=256$. A flat-key
+full-scan contract would inspect $M$ words; that is an analytic comparison,
+not a measured competitor. Word-node visits and word scans are different
+primitive units.}
+\label{tab:edits}
+\end{table}
+
+Table~\ref{tab:edits} isolates the key-length effect: increasing the payload
+by a factor of 65,536 changes word-path work from one node to seventeen,
+with fixed outer work in these runs. It does not claim a 65,536-to-17 ratio
+in elapsed time. The observed absence of a raw scan is a consequence of the
+API and implementation, rather than a timing inference.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/payload_scaling.pdf}
+\caption{Reproducible counts from \texttt{operation\_counts.csv}. Left:
+logarithmic path work for one-bit replacement versus an explicitly modeled
+flat scan. Right: sparse-batch traversal and distinct allocations. The
+regularly repeated edit pattern shares new subblocks, so only seventeen
+distinct block descriptors are created even when many paths are visited.
+The cold distinct-content lower bound concerns a different input family.}
+\label{fig:counts}
+\end{figure}
+
+For a 65,536-word vector, evenly separated power-of-four batch sizes from
+$t=1$ through $t=65,536$ visit exactly
+$t\log_2(65,536/t)+2t-1$ nodes. For example, $t=4$ gives 63 visits,
+$t=1,024$ gives 8,191, and $t=65,536$ gives 131,071. These are precisely the
+path counts of Lemma~\ref{lem:frontier}. Repeated output patterns make the
+number of distinct new blocks seventeen in every row; traversal work and
+output allocation are therefore usefully different quantities.
+
+For independently reconstructed equal sets of sizes up to 16,384, equality
+uses no tree traversal. Each of the four Boolean operations uses exactly
+one combine call, with zero new set nodes and zero word-layer work. The
+independent long-payload scenario additionally reimports 64 vectors of 4,096
+words each. Each build correctly pays for 262,144 raw word inspections;
+only the later equality and union are constant work.
+
+Near-equal sets of size $n=16,384$ with symmetric differences
+$d=2,16,128$ require 37, 247, and 1,375 structural calls for union in the
+recorded runs. At $d=128$, the other three operations use 1,453, 2,067, and
+2,075 calls. All these operations perform zero payload-word work. These
+single-seed samples illustrate the adaptive parameter; they are not a
+statistical estimate of an expected-time constant. The full CSV also
+contains sizes 1,024 and 4,096 and preserves split, join, factory, allocation,
+and reuse counters separately.
+
+\section{How to use the artifact}
+
+The following example distinguishes content persistence from edit-in-place
+mutation and shows a member replacement:
+\begin{lstlisting}[language=C++]
+#include "bitatlas.hpp"
+#include <array>
+using bitatlas::BitAtlas;
+using bitatlas::BitChange;
+
+BitAtlas arena;
+auto epsilon = arena.intern_bits("");
+auto x = arena.intern_bits("0101");
+auto y = arena.intern_bits("0111");
+auto old = arena.insert(arena.insert(arena.empty_set(), epsilon), x);
+std::array<BitChange, 1> edit{{{2, true}}};
+auto next = arena.edit_member(old, x, edit);
+// old still contains x; next contains y and epsilon.
+auto combined = arena.unite(old, next);
+// combined has three elements: epsilon, x, y.
+\end{lstlisting}
+
+Use \texttt{intern\_words(length, words)} for packed input, and reuse the
+returned handle whenever the key has already been admitted. Use
+\texttt{find\_words} or \texttt{contains\_words} to probe raw input without
+registering absent keys. \texttt{edit\_bits} returns a new canonical bitvector;
+\texttt{edit\_member} additionally updates a selected set version. Set
+operators are named \texttt{unite}, \texttt{intersect}, \texttt{difference},
+and \texttt{symmetric\_difference}. The example and README provide complete
+compilable usage.
+
+From the archive root, \texttt{make test} builds and runs semantic tests;
+\texttt{make collisions} enables the exact-collision suites;
+\texttt{make sanitize} runs address/undefined-behavior sanitizers;
+\texttt{make benchmark} regenerates the count files; \texttt{make plots}
+regenerates the figures; and \texttt{make paper} compiles this \LaTeX{} source.
+The implementation has no dependencies beyond the C++20 standard library.
+Figures need Python with Matplotlib; the paper needs a conventional
+\LaTeX{} installation.
+
+\section{Conclusion and research status}
+
+BitAtlas is a usable persistent set of arbitrary finite bitvectors, with
+exact length semantics and all ordinary set operations. Its central
+advantage is compositional: sparse persistent edits stay sparse when the
+edited values become set keys. The resulting one-member cost is
+$\Oh(\log(2+M)+\log(2+n))$, with an explicit batched refinement. This matches
+a cold-allocation lower bound in the given canonical binary representation.
+The raw-input term and constant-time identity operations are optimal in
+their stated elementary models; the Boolean-algebra bound is inherited
+from established canonical treaps.
+
+The deliverable is an implemented design and a careful synthesis, not a
+claim to have discovered a new general asymptotic frontier. Establishing
+first-in-literature novelty for a stronger result would require more than
+renaming the established components. The current package makes the useful
+improvement concrete, gives its assumptions and limits, and leaves a
+reproducible basis for evaluating a production implementation with
+reclamation, compact allocation, and optional lexical indexing.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{filliatre}
+J.-C. Filli\^atre and S. Conchon.
+\emph{Type-Safe Modular Hash-Consing}.
+ACM SIGPLAN Workshop on ML, 2006, pp.~12--19.
+\url{https://usr.lmf.cnrs.fr/~jcf/publis/hash-consing2.pdf}.
+
+\bibitem{liljenzin}
+O. Liljenzin.
+\emph{Confluently Persistent Sets and Maps}.
+arXiv:1301.3388, 2013, especially the set-operation analysis on p.~7.
+\url{https://arxiv.org/abs/1301.3388}.
+
+\bibitem{join}
+G. E. Blelloch, D. Ferizovic, and Y. Sun.
+\emph{Just Join for Parallel Ordered Sets}.
+SPAA 2016, pp.~253--264.
+\url{https://doi.org/10.1145/2935764.2935768}.
+
+\bibitem{okasaki}
+C. Okasaki and A. Gill.
+\emph{Fast Mergeable Integer Maps}.
+ACM SIGPLAN Workshop on ML, 1998, pp.~77--86.
+\url{https://ku-fpg.github.io/papers/Okasaki-98-IntMap/}.
+
+\bibitem{part}
+A. Dave, J. E. Gonzalez, M. J. Franklin, and I. Stoica.
+\emph{Persistent Adaptive Radix Trees: Efficient Fine-Grained Updates to
+Immutable Data}. Technical report.
+\url{https://ankurdave.com/dl/part-tr.pdf}.
+
+\bibitem{dynamicstrings}
+P. Gawrychowski, A. Karczmarz, T. Kociumaka, J. \L{\k a}cki, and P. Sankowski.
+\emph{Optimal Dynamic Strings}. SODA 2018.
+\url{https://www.mimuw.edu.pl/~kociumaka/files/soda2018.pdf}.
+
+\bibitem{ropes}
+H.-J. Boehm, R. Atkinson, and M. Plass.
+\emph{Ropes: an Alternative to Strings}.
+Software---Practice and Experience 25(12), 1995, pp.~1315--1330.
+\url{https://www.cs.tufts.edu/comp/150FP/archive/hans-boehm/ropes.pdf}.
+
+\bibitem{durablehash}
+V. Reshetnikov. Durable7, persistent hash-set facade, inspected commit
+\texttt{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}.
+\url{https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/src/CSharp/src/Durable7.Hamt/PersistentHashSet.cs}.
+
+\bibitem{durablecanonical}
+V. Reshetnikov. Durable7, canonical sorted set, same commit.
+\url{https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/src/CSharp/src/Durable7.FingerTree/CanonicalSortedSet.cs}.
+
+\bibitem{durablepatricia}
+V. Reshetnikov. Durable7, Patricia map core, same commit.
+\url{https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/src/CSharp/src/Durable7.Hamt/Internal/PatriciaMapCore.cs}.
+
+\bibitem{durablechunks}
+V. Reshetnikov. Durable7, persistent chunked bit-set contract, same commit.
+\url{https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/src/CSharp/docs/FingerTree/persistent-chunked-bit-set.md}.
+
+\bibitem{proveit}
+V. Reshetnikov. ProveIt design catalog, inspected commit
+\texttt{2ecaebad05609d98301325ada751e364b54c0ebe}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/2ecaebad05609d98301325ada751e364b54c0ebe/docs/design/README.md}.
+\end{thebibliography}
+\end{document}

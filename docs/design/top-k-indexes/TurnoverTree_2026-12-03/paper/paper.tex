@@ -1,0 +1,1188 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,graphicx}
+\usepackage{xcolor,hyperref,fancyhdr,listings,enumitem}
+\definecolor{navy}{RGB}{27,53,78}
+\definecolor{teal}{RGB}{0,112,121}
+\definecolor{light}{RGB}{245,248,250}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=teal,urlcolor=teal,
+ pdftitle={TurnoverTree: Persistent Top-k Selection under Bulk Priority Actions},
+ pdfauthor={ChatGPT, OpenAI; prepared for Vladimir Reshetnikov}}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small\textcolor{navy}{TurnoverTree}}
+\rhead{\small Persistent selection and stable sampling}
+\cfoot{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\TT}{\textup{\textsc{TurnoverTree}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Oh}{\mathcal O}
+\newcommand{\sym}{\mathbin{\triangle}}
+\DeclareMathOperator{\Exp}{Exp}
+\DeclareMathOperator{\Top}{Top}
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{light},
+ frame=single,rulecolor=\color{navy!20},breaklines=true,
+ columns=fullflexible,keepspaces=true,showstringspaces=false,
+ xleftmargin=0.4em,xrightmargin=0.4em}
+
+\title{\vspace{-1.5em}\textbf{\textcolor{navy}{TurnoverTree: Persistent Top-\(k\) Selection\\
+under Bulk Priority Actions}}\\[0.45em]
+\large Optimal cohort sample coupling and a sharp sensitivity bound}
+\author{Research draft prepared for Vladimir Reshetnikov\\
+\small ChatGPT (OpenAI)}
+\date{December 3, 2026}
+\begin{document}
+\maketitle\thispagestyle{plain}
+
+\begin{abstract}
+We study a materialized set of the \(k\) smallest priorities on a fixed,
+key-ordered universe of \(n\) records. An update applies an increasing affine
+map to every priority in a key interval, and may branch from any historical
+version. The relevant output size is the number \(c\) of records entering
+the selected set, rather than the number of priorities modified.
+
+We propose \TT, a persistent lazy tournament with a selected/unselected
+partition. A deterministic batch repair costs
+\(\Oh(\log(n+1)+(c+1)\log(1+n/(c+1)))\) time and allocated cells per interval
+update. The construction reduces selection of extremal leaves to the
+established linear-time selection theorem for binary heaps, discovers a
+sufficient boundary by doubling, and copies the affected paths together.
+An atomic batch of \(b\) actions pays for final turnover only. Forks and
+whole-universe increasing affine actions cost \(\Oh(1)\).
+
+Permanent exponential priorities give a coordinated successive
+probability-proportional-to-weight sample without replacement. For one
+uniform cohort multiplier \(\lambda\), the coupling minimizes expected
+symmetric-difference distance among all couplings of the two sample laws.
+We prove the sharp universal bound
+\[
+ \E c\le\min\!\left\{k,n-k,|I|,|I^c|,
+ k\tanh\!\left(\frac{|\log\lambda|}{4}\right)\right\}.
+\]
+A frozen-cohort index exposes all membership breakpoints.
+The artifact supplies exact-rational tests, independent finite proof
+checks, and two working Python backends. The simple backend costs
+\(\Oh((c+1)\log(n+1))\); the executable batch backend uses an ordinary
+heap and has an explicitly stated extra logarithm in time. It is not
+presented as an implementation of the linear heap-selection theorem.
+\end{abstract}
+
+\noindent\textbf{Status.}
+This is a proposed construction with self-contained proofs of its reductions
+and sensitivity statements, using established heap selection as a cited
+algorithmic primitive. A targeted prior-art search found no identical
+operation contract. It does not establish historical priority, and no
+universal matching lower bound is asserted.
+
+\clearpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+\newpage
+\section{Problem and principal results}
+\label{sec:results}
+
+Consider a service that keeps the best \(k\) records according to a changing
+score: tasks admitted to a worker pool, entries in a cache, records in a
+materialized ranked view, or examples in a coordinated sample. Records have
+a stable key order. A policy change often affects an entire cohort, such as
+all records belonging to a tenant or a time interval. Although many scores
+change, only a few records may cross the selection boundary.
+
+\TT\ stores the entire priority collection and its current selected subset.
+An operation returns both a new immutable version and the entering and
+leaving IDs. Downstream work can therefore process the membership delta
+without enumerating all \(k\) selected records.
+Throughout, top-\(k\) means the \(k\) \emph{smallest} pairs
+\((p_i,i)\), where \(i\) is the stable record ID. Negating numerical scores
+converts the convention to largest-first selection. Numerical ties are
+resolved by ID.
+
+\begin{definition}[Turnover]
+For selected sets \(S,S'\) before and after an update at fixed quota \(k\),
+\[
+ c=|S\setminus S'|=|S'\setminus S|=\tfrac12|S\sym S'|.
+\]
+Thus \(c\) counts replacements; \(2c\) membership bits change.
+\end{definition}
+
+Put \(H_n(x)=x\log_2(1+n/x)\) for \(x>0\).
+This function is increasing and concave. Writing \(c+1\) avoids a special
+formula for zero turnover; an actual repair with \(c=0\) takes constant
+time after the score actions have been applied.
+
+\begin{theorem}[Persistent selection contract]
+\label{thm:main}
+On a fixed ordered universe of \(n\ge1\) records, using unit-cost exact
+ordered-field arithmetic, there is a fully persistent data structure with
+\(\Oh(n)\) initialization time and cells and the operations in
+Table~\ref{tab:contract}. Each interval action is \(p_i\leftarrow ap_i+b\),
+\(a>0\). Updates may start at any retained version. Bounds are
+deterministic worst case, independent of the version's age and the
+shape of the branching history.
+\end{theorem}
+
+\begin{table}[ht]\centering\small
+\caption{Theoretical contract. \(c\) is final turnover;
+\(\delta=|k'-k|\). Allocations have the same upper bound as time for mutations.
+Read-only operations allocate no persistent tree cells.}
+\label{tab:contract}
+\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule Operation & Worst-case time\\ \midrule
+Fork / retain a version & \(\Oh(1)\)\\
+Increasing affine action on all priorities & \(\Oh(1)\)\\
+Point priority assignment & \(\Oh(\log(n+1))\)\\
+One interval action and selection repair & \(\Oh(\log(n+1)+H_n(c+1))\)\\
+Atomic \(b\) interval actions and one repair & \(\Oh(b\log(n+1)+H_n(c+1))\)\\
+Change quota from \(k\) to \(k'\) & \(\Oh(H_n(\delta+1))\)\\
+Priority / selected-membership lookup & \(\Oh(\log(n+1))\)\\
+Selected key rank / select an ID by key rank & \(\Oh(\log(n+1))\)\\
+Selected sum / boundary / selected-set handle & \(\Oh(1)\)\\
+Enumerate selected IDs in key order & \(\Oh(k+1)\)\\ \bottomrule
+\end{tabularx}
+\end{table}
+
+The strongest bound uses a published linear-time binary-heap selection
+algorithm~\cite{frederickson,kaplan}. All other steps are proved here.
+This dependency is an unconditional algorithmic theorem; no conjectural
+result from the supplied repositories is used.
+
+The first separation concerns bulk score changes. Applying an interval
+action to \(r\) records by \(r\) individual priority edits costs
+\(\Oh(r\log n)\) with a conventional maintained rank partition. \TT\ can
+process it in logarithmic time when \(c=0\), even for \(r=\Theta(n)\).
+A second separation concerns repair: repeated extrema exchanges cost
+\(\Oh(c\log n)\), whereas the batch construction costs
+\(\Oh(H_n(c+1))\), linear when \(c=\Theta(n)\).
+These compare specified algorithms; they are not lower bounds for all
+possible data structures.
+
+\begin{theorem}[Sampling stability, informal]
+\label{thm:sampleinformal}
+Fix positive weights independently of the random seeds, and multiply the
+weights of one cohort \(I\) by \(\lambda>0\). Reusing independent
+exponential seeds gives the correct successive weighted-without-replacement
+law at each endpoint and minimizes expected Hamming distance between the
+\(k\)-subsets. Its expected turnover satisfies
+\[
+ \E c\le \min\{d,\ k\tanh(|\log\lambda|/4)\},\quad
+ d=\min\{k,n-k,|I|,|I^c|\}.
+\]
+The universal \(k\tanh(|\log\lambda|/4)\) term is sharp over
+populations of unrestricted size.
+\end{theorem}
+
+The cohort is a key interval, or a small union of intervals, for efficient
+data-structural updates. The probability theorem permits an arbitrary
+subset. Sections~\ref{sec:coupling}--\ref{sec:sensitivity} prove the exact
+statements and specify the independence assumption.
+
+\section{Prior work and the proposed contribution}
+\label{sec:prior}
+
+\subsection{The supplied repositories}
+Durable7 contains persistent priority search queues, lazy range-update
+sequences, monotone-action heaps, and other specialized
+collections~\cite{durable}. A lazy affine tag on a persistent tree alone
+would duplicate existing functionality.
+
+The ProveIt design catalog contains MonotonePSQ~\cite{designs,mpsq},
+including logarithmic key-range priority transforms and output-sensitive
+extraction below a \emph{supplied} threshold. This is the closest repository
+design. \TT's extra task is to discover and maintain the threshold enforcing
+\emph{exactly \(k\) members}, and to return changed membership. A frozen
+complete-tree representation makes its path-union and persistence arguments
+explicit.
+
+ScaleSampleTree and RefreshTree in that catalog concern independent draws
+and pools of independent draws. Here the object is one fixed-size subset
+of distinct records under the successive PPS law. Conclusions are not
+transferred between these different sampling laws.
+
+\subsection{Top-\(k\), heaps, and views}
+Maintaining inside and outside heaps and exchanging their boundary elements
+is established. Cohen, Cormode, Duffield, and Lund explicitly give this
+construction for point updates~\cite{cohenfit}. We use it as the elementary
+backend, not as a novelty claim.
+
+Priority search trees with heap selection already give efficient unordered
+top-\(k\) range reporting; Sheng and Tao record the RAM bound
+\(\Oh(\log n+k)\) with logarithmic point updates~\cite{shengtao}.
+Rahul and Tao give general reductions between reporting, threshold
+reporting, and top-\(k\) structures~\cite{rahultao}. Yi et al.\ study
+materialized top-\(k\) maintenance and adaptive view
+overprovisioning~\cite{yietal}. Neither top-\(k\) reporting nor view
+maintenance is new.
+
+Frederickson and the soft-heap formulation of Kaplan et al.\ select an
+unordered set of \(q\) extremal nodes from a binary heap in
+\(\Oh(q)\) time~\cite{frederickson,kaplan}. We invoke this result.
+Our reduction concerns eligible \emph{leaves} of a tournament, where
+ancestors duplicate leaf winners, and an unknown number of membership
+errors. Leaf over-selection, capped doubling, and one-pass persistent
+repair together give the turnover parameter.
+
+\subsection{Sampling}
+Random-priority weighted reservoirs are classical~\cite{efraimidis};
+coordinated samples across weight assignments are
+established~\cite{cohenkaplansen}. Historical samples have been studied
+under temporal persistence~\cite{shi}, and efficient fresh weighted
+sampling has a substantial literature~\cite{hubs}. We do not improve
+every fresh-sampling algorithm or introduce a new sampling law.
+
+The sampling results proved here concern expected Hamming-optimality for
+one common cohort multiplier, a sharp finite-change sensitivity bound,
+and their translation into a branching persistent collection.
+Expected Hamming-optimality differs from maximizing the probability that
+two entire sets are equal.
+
+\begin{table}[ht]\centering\small
+\caption{Comparators and claim boundaries. These are comparisons under
+specified interfaces, not universal lower bounds.}
+\label{tab:comparators}
+\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}Xp{0.26\linewidth}@{}}
+\toprule Method & Relevant limitation or cost & Added contract\\ \midrule
+Pointwise maintenance~\cite{cohenfit}
+& \(r\) edits take \(\Oh(r\log n)\) & One lazy range action\\
+MonotonePSQ~\cite{mpsq}
+& Threshold supplied to extraction & Find the cardinality boundary\\
+Range-reporting indexes~\cite{shengtao,rahultao}
+& Point updates and reporting & Bulk score actions; retained membership delta\\
+Lazy partition plus swaps
+& \(\Oh((c+1)\log(n+1))\) & Batch repair in \(\Oh(\log(n+1)+H_n(c+1))\)\\
+Temporal sketches~\cite{shi}
+& Historical stream summaries & Arbitrary branches and cohort actions\\ \bottomrule
+\end{tabularx}
+\end{table}
+
+No identical contract was found in the targeted search. The defensible
+contribution is this explicit construction and its proved bounds.
+The search is not a proof of first publication.
+
+\section{Model, interface, and representation}
+\label{sec:representation}
+
+\subsection{Arithmetic and ordering}
+IDs are \(0,\ldots,n-1\), in fixed order. Each priority belongs to an
+ordered field and is finite. An action on a half-open interval \([l,r)\)
+applies \(f(x)=ax+b\), with \(a>0\). Arithmetic, comparisons, and pointers
+have unit cost in the theorem. Rational implementations must additionally
+charge field-operation bit costs.
+
+The complete order is lexicographic on \((p_i,i)\). Strict positivity
+preserves this order within an acted subtree, including numerical ties.
+A nondecreasing map with a flat part can collapse distinct priorities
+and change the winning ID. Constant resets, clamps, and negative slopes
+are not covered by this minimal representation.
+Point assignment is nevertheless supported: look up \(p_i\) and apply
+the singleton translation \(x\mapsto x+(p'_i-p_i)\).
+
+\subsection{Node fields and local coordinates}
+Pad to \(N=2^h\) leaves, \(n\le N<2n\) for \(n>1\).
+Padding leaves belong to neither membership class.
+Every internal node stores its two children and key interval, real and
+selected counts, largest selected and smallest unselected pairs, a pending
+affine map, selected priority sum, and selected-ID projection.
+Empty classes use explicit empty markers. Optional counters record how
+many nodes contain each class, capping finite heap searches.
+
+A stored extremum includes its node's pending action, but excludes actions
+at strict ancestors. Applying \(g(x)=\alpha x+\beta\) to a whole subtree
+transforms both extrema and composes the tag:
+\[
+ (\alpha,\beta)\circ(a,b)=(\alpha a,\alpha b+\beta).
+\]
+A selected sum \(z\), with selected count \(s\), becomes
+\(\alpha z+\beta s\). This takes constant time and one new node.
+
+A partial range update uses ordinary lazy propagation and path copying.
+Only two boundary paths and \(\Oh(\log(n+1))\) fully covered pieces are
+involved. Its pre-repair cost is logarithmic in time and new cells.
+Queries carry composed ancestor tags without mutating the tree.
+
+\begin{lemma}[No tag propagation during membership repair]
+\label{lem:nopush}
+When only selected bits change, a node can retain its pending action.
+Recombine children's relative extrema and selected sums, then apply that
+retained action to obtain the new summaries.
+\end{lemma}
+\begin{proof}
+Children describe priorities in their original local coordinate system.
+An increasing map takes their recombined extrema to the effective
+extrema. Counts combine directly and the affine sum formula remains
+valid. No priority changes during repair, so the tag can stay at its
+parent even when a different record becomes the winner.
+\end{proof}
+
+\subsection{Output-linear selected-ID projection}
+At a leaf, the projection is empty or that ID. At an internal node,
+return the nonempty child's projection if the other is empty; if both
+are nonempty, create a binary concatenation node. For \(k>0\), the
+projection has \(k\) leaves and \(k-1\) branching nodes, giving
+\(\Oh(k)\) enumeration even for widely separated selected IDs.
+
+Projection height is at most \(h\); cached sizes give key-order select
+in \(\Oh(\log(n+1))\). Selected rank uses full-tree counts.
+Priority actions preserve projections until membership changes.
+Path copying creates at most a constant number of projection records
+per copied key-tree node.
+
+This is an ID view, not a priority-sorted list. Reporting in score order
+or Plackett--Luce draw order can require additional sorting or extraction.
+No \(\Oh(k)\) guarantee for that different output order is made.
+
+\section{Elementary repair}
+\label{sec:simple}
+After the raw action, exactly \(k\) leaves still carry old selected labels.
+Let \(x\) be the largest selected pair and \(y\) the smallest unselected
+pair. If either class is empty, or \(x<y\), the partition is correct.
+Otherwise unselect \(x\), select \(y\), and repeat.
+
+\begin{lemma}[Every exchange is necessary]
+\label{lem:exchange}
+This loop makes exactly \(c\) exchanges. No record changes membership
+twice within the repair.
+\end{lemma}
+\begin{proof}
+Let \(S^*\) be the unique final top-\(k\) set. If the current partition is
+wrong, every missing member of \(S^*\) precedes every selected member
+outside \(S^*\). The smallest unselected record is a missing member and
+the largest selected record is outside \(S^*\). Their exchange fixes
+one error in each direction and creates none. Induction finishes.
+\end{proof}
+
+Each flag change follows one path using Lemma~\ref{lem:nopush}.
+Including the raw action, the cost is
+\(\Oh((c+1)\log(n+1))\) time and allocated records.
+This already avoids touching every member of a large edited interval.
+The analysis charges this operation's actual work and uses no earlier
+potential. Repeated branches from the same old root obey the same bound.
+
+\section{Batch repair by selecting tournament leaves}
+\label{sec:batch}
+
+\subsection{Path unions}
+For \(1\le d\le N\), put
+\[
+ B_N(d)=\sum_{j=0}^{h}\min(2^j,d)
+ =(2^{a+1}-1)+(h-a)d,\qquad a=\lfloor\log_2d\rfloor .
+\]
+The union of root paths to any \(d\) leaves has at most \(B_N(d)\)
+nodes: at depth \(j\), it has at most \(\min(2^j,d)\).
+For \(d\le n\), \(B_N(d)=\Oh(d\log(1+n/d))\).
+Without a unit-cost logarithm one can compute the integer bound in
+\(\Oh(\log(n+1))\) steps, absorbed by \(B_N(d)\ge h+1\).
+
+\subsection{Implicit heaps}
+Make a virtual heap over every key-tree node containing an unselected
+record. Its primary key is the node's smallest unselected pair.
+A parent's winner is no greater than a child's, so this is a binary
+heap-ordered tree. It is not a heap of distinct records: ancestors can
+repeat the same winning leaf.
+
+Append the node's binary-tree index \(j\) to the primary key, with root
+1 and children \(2j,2j+1\). This breaks repeated-winner ties and puts
+the parent first. For selected records reverse the pair order using
+\((-p_i,-i)\) for the largest selected pair, giving a second min-heap.
+
+A wrapper stores its immutable underlying node, index, and composed
+strict-ancestor action. Generating children composes that action with
+the current node's tag. It takes constant time and no persistent
+allocations. Retain wrappers in an explicit parent/child scaffold.
+
+\begin{lemma}[Extremal eligible leaves]
+\label{lem:leaf}
+The \(d\) extremal leaves of a membership class containing at least \(d\)
+leaves can be found, unordered, in \(\Oh(B_N(d))\) time and workspace.
+Generated wrappers include all root paths to those leaves.
+\end{lemma}
+\begin{proof}
+Let \(q\) be the pair of the \(d\)-th extremal eligible leaf.
+Nodes whose primary winner is at most \(q\) are precisely the ancestors
+of the first \(d\) leaves. There are at most \(B_N(d)\).
+Each of these \(d\) leaves has virtual-heap rank at most \(B_N(d)\),
+including the repeated-winner tie rule.
+
+Invoke linear binary-heap selection~\cite{frederickson,kaplan} for the
+first \(B_N(d)\) virtual nodes, or the entire heap if smaller.
+Eligible-node counters give its size. Filter to real eligible leaves;
+at least \(d\) remain. Deterministic linear selection retains the best
+\(d\).
+
+The selector generates \(\Oh(B_N(d))\) wrappers. Children are generated
+through parents, so retaining those wrappers provides a prefix-closed
+scaffold containing the paths to every returned leaf. Child generation
+and tag composition take constant time in the stated model.
+\end{proof}
+
+Over-selection is essential: asking a winner tournament for only \(d\)
+heap nodes can return too few distinct leaves.
+
+\subsection{Finding a sufficient boundary}
+Write the old selected records in descending new priority order as
+\(X_1>\cdots>X_k\), and the old unselected records in ascending new
+order as \(Y_1<\cdots<Y_{n-k}\). Let \(m=\min(k,n-k)\).
+
+\begin{lemma}[Crossing criterion]
+\label{lem:crossing}
+\[
+ c=\max\bigl(\{0\}\cup\{d\in\{1,\ldots,m\}:Y_d<X_d\}\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Incorrectly selected records are the \(c\) largest in their old class;
+missing records are the \(c\) smallest outside it.
+Every missing record precedes every incorrect one, so \(Y_c<X_c\) if
+\(c>0\). If \(c<m\), \(X_{c+1}\) is correctly selected and \(Y_{c+1}\)
+correctly excluded, giving \(X_{c+1}<Y_{c+1}\).
+The predicate is an initial prefix because \(X_d\) decreases and
+\(Y_d\) increases.
+\end{proof}
+
+Test the root boundary first. Otherwise try \(d=1,2,4,\ldots\), capping
+at \(m\). Find the unordered sets \(A\) of the \(d\) largest selected
+records and \(B\) of the \(d\) smallest unselected records.
+Then \(X_d=\min A\) and \(Y_d=\max B\) take linear time.
+Stop when \(X_d<Y_d\) or \(d=m\). The first case has \(c<d\), the
+second \(c\le d\). Since the preceding trial crossed,
+the terminal \(d=\Oh(c+1)\). The cap handles \(c=m\), where a
+noncrossing pair need not exist.
+
+No second search for the exact \(c\) is needed. Select the \(d\)
+smallest pairs of \(A\cup B\), mark them selected, and unmark the other
+candidates. Old selected records outside \(A\) are already correct;
+this gives precisely the final set.
+
+\subsection{One copy pass}
+Retain the final trial's two scaffolds. Mark candidate leaf wrappers with
+their desired flag, then traverse the union of the scaffolds, aligning
+children by their fixed key intervals. A candidate leaf changes its bit
+only if necessary and appends its ID to the corresponding delta list.
+Over-selected leaves outside the candidate set retain their bits.
+
+The union has \(\Oh(B_N(d))\) nodes. It requires neither sorting IDs nor
+hashing them. Rebuild with Lemma~\ref{lem:nopush} and reuse nodes when
+neither child changed; unvisited subtrees are shared immediately.
+Update projections in the same pass.
+
+\begin{theorem}[Batch repair]
+\label{thm:repair}
+After raw priority edits, a size-\(k\) marked partition can be repaired,
+returning actual entering/leaving IDs, in
+\(\Oh(H_n(c+1))\) worst-case time, workspace, and allocated records.
+If \(c=0\), repair takes \(\Oh(1)\).
+\end{theorem}
+\begin{proof}
+A size-\(d\) trial costs \(\Oh(B_N(d))\). For geometrically increasing
+trials ending at \(d\),
+\[
+ \sum_jB_N(d_j)=
+ \Oh\!\left(\sum_{r\ge0}\frac d{2^r}
+ (1+\log(N/d)+r)\right)=\Oh(B_N(d)).
+\]
+A capped final trial adds one comparable term. Candidate selection and
+rebuilding have this same bound. Since terminal \(d=\Oh(c+1)\), the
+claimed result follows. Zero turnover is a root comparison.
+\end{proof}
+
+This proves the update part of Theorem~\ref{thm:main}.
+The auxiliary selector may use amortized soft-heap operations internally,
+but each invocation starts a fresh finite computation whose total work
+is deterministically linear in its budget. It introduces no amortization
+over persistent user operations.
+
+\section{Transactions, quota changes, and space}
+\label{sec:extensions}
+
+\subsection{Atomic batches}
+Apply \(b\) raw actions while retaining old selected labels, then repair
+once. Summaries refer to the marked class and remain correct even when
+that class is temporarily not top-\(k\). The cost is
+\[
+ \Oh(b\log(n+1)+H_n(c+1)),
+\]
+with \(c\) comparing initial and final selected sets. Intermediate
+crossings do not enter the bound. For example, adding a large value to
+half the records then subtracting it in one transaction needs only two
+logarithmic raw actions and a root check, even if separately repaired
+steps would make \(\Theta(n)\) exchanges.
+Unions of intervals and overlapping actions are supported, with
+composition in the specified order.
+
+\subsection{Quota changes}
+To increase \(k\), select and mark the \(\delta=k'-k\) smallest outside
+leaves. To decrease it, select and unmark the \(\delta=k-k'\) largest
+inside leaves. Lemma~\ref{lem:leaf} and one copy pass give
+\(\Oh(H_n(\delta+1))\) time and allocations, with exactly \(\delta\)
+changed membership bits. Repeated single-leaf changes instead cost
+\(\Oh(\delta\log(n+1)+1)\).
+
+\subsection{Initialization and retained versions}
+Deterministic linear selection finds the initial boundary; marking
+leaves and building bottom-up take \(\Oh(n)\) time and space. The
+prototype uses median-of-medians, not a linear-time assumption about
+sorting.
+
+Each version is a root pointer and quota. A safe retained-space bound
+after \(u\) theoretical batch updates is
+\[
+ \Oh\!\left(n+\sum_{j=1}^u
+ [b_j\log(n+1)+H_n(c_j+1)]\right),
+\]
+plus handles. No retained node or projection is ever modified.
+Allocation counts and retained space differ: repeated swaps may allocate
+successive copies of the same path; temporary intermediate roots may be
+reclaimed. Experiments count all allocations, not only final reachable
+nodes.
+
+No lower bound matching the logarithmic factors is proved.
+Explicit changed-ID output forces \(\Omega(c)\) work.
+The complete-tree path bound explains this representation's cost, not
+the cost of every representation.
+
+\section{Coordinated weighted sampling and optimal coupling}
+\label{sec:coupling}
+
+\subsection{Exact sample law}
+Let \(w_i>0\), attach independent permanent seeds \(E_i\sim\Exp(1)\),
+and define
+\[
+ q_i(w)=E_i/w_i,\qquad S(w)=\Top_k\{(q_i(w),i):0\le i<n\}.
+\]
+For fixed weights, the \(q_i\)'s are independent exponentials of rates
+\(w_i\). For distinct ordered IDs \((i_1,\ldots,i_k)\), the probability
+they arrive first in that order is
+\begin{equation}\label{eq:pl}
+ \prod_{r=1}^k\frac{w_{i_r}}
+ {\sum_jw_j-\sum_{s<r}w_{i_s}}.
+\end{equation}
+The minimum-exponential identity gives the first factor; memorylessness
+gives the rest. This is successive PPS, or the Plackett--Luce
+law~\cite{efraimidis,cohenkaplansen}. The unordered subset law is not
+conditional Poisson, which is proportional to \(\prod_{i\in S}w_i\);
+inclusion probabilities are generally not \(kw_i/\sum_jw_j\).
+
+A weight multiplier \(\lambda>0\) on a key interval divides its
+priorities by \(\lambda\), a supported action. Thus \TT\ maintains a
+coordinated sample with turnover-sensitive updates.
+
+\subsection{One common cohort multiplier}
+\begin{theorem}[Minimum expected membership change]
+\label{thm:optimal}
+Fix \(w\), \(I\subseteq[n]\), and \(\lambda\ge1\) independently of the
+seeds. Set \(w'_i=\lambda w_i\) on \(I\), and \(w'_i=w_i\) elsewhere.
+Common seeds give, almost surely,
+\[
+ S(w)\cap I\subseteq S(w')\cap I,\qquad
+ S(w')\setminus I\subseteq S(w)\setminus I.
+\]
+This coupling minimizes \(\E|S\sym S'|\) over all couplings with the two
+prescribed unordered laws in~\eqref{eq:pl}. In fact,
+\begin{equation}\label{eq:marginalbound}
+ \E|S\sym S'|=\sum_i|\Prb(i\in S')-\Prb(i\in S)|.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The priority order within \(I\) is unchanged by division by a common
+positive factor; order within \(I^c\) is unchanged as well.
+Every bottom-\(k\) set is a prefix of the first order and a
+complementary-length prefix of the second. Increasing \(\lambda\)
+can only grow the first prefix and shrink the second.
+
+For any coupling of Bernoulli membership indicators \(U_i,V_i\),
+\(\Prb(U_i\ne V_i)\ge|\E U_i-\E V_i|\). Summing gives a universal
+lower bound on expected symmetric difference. The monotone inclusions
+attain every marginal bound simultaneously.
+\end{proof}
+
+Reverse endpoints for \(0<\lambda<1\). The monotonicity argument works
+for any positive seed distribution; exponentials supply the desired
+sample marginals.
+This optimality concerns expected Hamming distance, not the probability
+of identical entire sets. It does not assert optimality for unrelated
+coordinate multipliers in one transaction.
+
+\subsection{Independence and adaptive feedback}
+Every fixed seed-independent version has law~\eqref{eq:pl}.
+Samples across versions are deliberately correlated. An oblivious update
+and branch schedule preserves these marginal statements.
+
+They are not fresh conditional-sampling guarantees for weights chosen
+using earlier sample outputs. With two equal-weight items and \(k=1\),
+inspect the winner and double its weight. The same seeds select it
+with certainty, whereas a fresh sample from the resulting weights would
+choose it with probability \(2/3\).
+The deterministic top-\(k\) invariant remains correct; the conditional
+statistical law does not.
+Fresh conditional randomness requires new seeds or a separately proved
+adaptive procedure, outside the present contract.
+
+\section{A sharp bound on expected turnover}
+\label{sec:sensitivity}
+
+\begin{theorem}[Cohort-rescaling sensitivity]
+\label{thm:tanh}
+In the setting of Theorem~\ref{thm:optimal}, allowing any \(\lambda>0\), put
+\(\gamma=\max(\lambda,\lambda^{-1})\) and
+\[
+ d=\min(k,|I|)-\max(0,k-|I^c|)
+  =\min\{k,n-k,|I|,|I^c|\}.
+\]
+Then
+\begin{equation}\label{eq:tanh}
+ \E c\le\min\!\left\{d,\,
+ k\frac{\sqrt\gamma-1}{\sqrt\gamma+1}\right\}
+ =\min\{d,k\tanh(|\log\lambda|/4)\}.
+\end{equation}
+For \(\lambda\ge1\), \(k>0\), and
+\(p=\E|S(w)\cap I|/k\), the stronger bound is
+\begin{equation}\label{eq:massdependent}
+ \E c\le k\frac{(\lambda-1)p(1-p)}{1+(\lambda-1)p}.
+\end{equation}
+The universal term in~\eqref{eq:tanh} is attained for \(k=1\), and for
+every fixed \(k\) is approached by large diffuse populations.
+\end{theorem}
+
+\subsection{A differential inequality}
+Give \(I\) a log multiplier \(t\): rates are
+\(r_i(t)=e^tw_i\) inside and \(r_i(t)=w_i\) outside.
+For the first \(k\) arrivals let \(f(t)=\E|S_t\cap I|\).
+We prove
+\begin{equation}\label{eq:logistic}
+ 0\le f'(t)\le f(t)(k-f(t))/k.
+\end{equation}
+Cases \(k=0,n\) or an empty group are immediate; assume otherwise.
+
+Fix \(t\) and suppress it in the rates. At race time \(u\), let
+\(N(u)\) count earlier arrivals, and let \(A(u),B(u)\) be the sums of
+the surviving rates in \(I,I^c\). Increasing \(t\) moves each inside
+clock left at speed equal to its current time. Outside clocks stay fixed.
+The group count changes when an inside and an outside clock cross the
+selection boundary. Pair \(i\in I,j\notin I\) contributes
+\[
+ \int_0^\infty
+ u\,r_i r_j e^{-(r_i+r_j)u}
+ \Prb\{N_{-i,-j}(u)=k-1\}\,du .
+\]
+Exactly \(k-1\) other clocks must precede the crossing.
+Summing pairs gives
+\begin{equation}\label{eq:flux}
+ f'(t)=\int_0^\infty u\,\E\!
+ \left[A(u)B(u)\mathbf1_{\{N(u)=k-1\}}\right]\,du .
+\end{equation}
+Finite positive-rate Plackett--Luce probabilities are smooth functions
+of \(e^t\); simultaneous crossings have probability zero and exponential
+tails make these integrals finite. These facts justify the
+first-order crossing calculation.
+
+Let \(T_k\) be the \(k\)-th arrival time; \(A_*,B_*\) are the remaining
+group rates just before it, after \(k-1\) IDs are removed. The next
+arrival's hazard is \(L_*=A_*+B_*\). Multiplying its time density by
+\(uA_*B_*/L_*\) recovers the integrand of~\eqref{eq:flux}, so
+\begin{equation}\label{eq:hazard}
+ f'(t)=\E\!\left[\frac{T_k A_*B_*}{A_*+B_*}\right].
+\end{equation}
+
+After \(j\) arrivals write remaining rates as \(A_j,B_j,L_j\).
+Conditional on the arrival-ID order, the gaps are independent
+exponentials of rates \(L_0,\ldots,L_{k-1}\).
+Since \(A_*=A_{k-1}\le A_j\) on every order,
+\begin{align}
+ \E[T_kA_*]
+ &=\E\!\left[\sum_{j=0}^{k-1}\frac{A_*}{L_j}\right]
+ \le\E\!\left[\sum_{j=0}^{k-1}\frac{A_j}{L_j}\right]
+ =f(t),\label{eq:momentA}\\
+ \E[T_kB_*]&\le k-f(t).\label{eq:momentB}
+\end{align}
+The last equality sums the conditional probabilities that each next
+arrival belongs to \(I\).
+
+The function \(h(x,y)=xy/(x+y)\), with \(h(0,0)=0\), is nondecreasing
+in each coordinate and concave on the nonnegative quadrant. Its Hessian
+for \(x+y>0\) is
+\[
+ -\frac2{(x+y)^3}
+ \begin{pmatrix}y^2&-xy\\-xy&x^2\end{pmatrix},
+\]
+which is negative semidefinite. Put \(X=T_kA_*,Y=T_kB_*\).
+Jensen's inequality and~\eqref{eq:hazard}--\eqref{eq:momentB} give
+\[
+ f'(t)=\E h(X,Y)
+ \le h(\E X,\E Y)
+ \le h(f(t),k-f(t))
+ =f(t)(k-f(t))/k.
+\]
+Nonnegativity follows from monotonicity, proving~\eqref{eq:logistic}.
+
+\subsection{Integration and sharpness}
+For \(p(t)=f(t)/k\) in the nondegenerate case,
+\[
+ \frac{d}{dt}\log\frac{p(t)}{1-p(t)}\le1.
+\]
+Integration to \(\log\lambda\), \(\lambda\ge1\), yields
+\[
+ p(\log\lambda)\le
+ \frac{\lambda p(0)}{1-p(0)+\lambda p(0)}.
+\]
+The monotone coupling gives
+\(\E c=f(\log\lambda)-f(0)\). Subtracting proves
+\eqref{eq:massdependent}. Its expression is maximized at
+\(p=1/(1+\sqrt\lambda)\), giving
+\((\sqrt\lambda-1)/(\sqrt\lambda+1)\).
+The selected inside count lies between
+\(\max(0,k-|I^c|)\) and \(\min(k,|I|)\); hence pointwise \(c\le d\).
+Reversing endpoints treats \(\lambda<1\).
+
+For \(k=1\), the cohort probability is exactly
+\(e^tW_I/(e^tW_I+W_{I^c})\). Choosing initial mass fraction
+\(1/(1+\sqrt\lambda)\) attains the bound.
+For fixed \(k>1\), divide each group rate among \(M\) equal positive
+item rates and let \(M\to\infty\). Deleting at most \(k\) items changes
+either group rate by a vanishing fraction. Expected cohort count at
+each endpoint converges to \(k\) times the categorical group
+probability. The same initial mass ratio approaches the universal
+bound. This is sharpness in population size, not finite-\(n\)
+equality for every \(k\).
+
+\begin{corollary}[Expected maintenance]
+\label{cor:expected}
+Put \(\mu=\min\{d,k\tanh(|\log\lambda|/4)\}\).
+For a seed-independent interval rescaling, theoretical batch cost is
+\[
+ \Oh\!\left(\log(n+1)+(\mu+1)
+ \log\!\left(1+\frac n{\mu+1}\right)\right)
+\]
+in expectation. The elementary executable backend costs
+\(\Oh((\mu+1)\log(n+1))\) in expectation.
+\end{corollary}
+\begin{proof}
+\(H_n\) is increasing and concave. Its natural-logarithm counterpart
+has second derivative \(-n^2/[x(x+n)^2]\).
+Jensen bounds \(\E H_n(c+1)\) by \(H_n(\E c+1)\), then by
+\(H_n(\mu+1)\). The elementary cost is linear in \(c+1\).
+\end{proof}
+
+For small log changes, \(\tanh x\le x\) gives
+\(\E c\le k|\log\lambda|/4\), capped by \(d\).
+Factor \(1.1\) gives an upper bound approximately
+\(0.023823\); factor \(2\) gives an upper bound approximately \(0.171573\).
+These are universal bounds for the specified sampling law.
+
+\begin{remark}[The cap cannot be moved inside the hyperbolic tangent]
+One cannot replace the multiplier \(k\) in~\eqref{eq:tanh} by \(n-k\)
+in general. For \(n=3,k=2\), one inside item of rate \(\lambda\) and two
+outside items of rate 1 give
+\[
+ f(\lambda)=1-\frac2{(\lambda+1)(\lambda+2)}.
+\]
+Its derivative with respect to \(\log\lambda\) at 1 is \(5/18>1/4\).
+Thus \(\min\{n-k,k\tanh(|\log\lambda|/4)\}\) is a valid cap, whereas
+\((n-k)\tanh(|\log\lambda|/4)\) is not a universal replacement.
+\end{remark}
+
+\section{A cohort's complete rescaling frontier}
+\label{sec:frontier}
+For repeated what-if queries on one frozen version, fix a single key
+interval \(I=[l,r)\) and index every membership change as its cohort
+multiplier varies. First assume positive base
+priorities in generic position, as holds almost surely with independent
+continuous seeds.
+Write inside priorities as \(a_1<\cdots<a_m\), outside priorities as
+\(b_1<\cdots<b_q\), with attached IDs, and put
+\[
+ r_{\min}=\max(0,k-q),\quad r_{\max}=\min(k,m),\quad d=r_{\max}-r_{\min}.
+\]
+
+\begin{theorem}[Frozen-cohort frontier]
+\label{thm:frontier}
+Dividing inside priorities by \(\lambda>0\) gives one of the \(d+1\) sets
+\[
+ S_r=\{a_1,\ldots,a_r\}\cup\{b_1,\ldots,b_{k-r}\},
+ \qquad r_{\min}\le r\le r_{\max}.
+\]
+Transition \(S_r\to S_{r+1}\) occurs at
+\[
+ \lambda_r=a_{r+1}/b_{k-r},\qquad r_{\min}\le r<r_{\max}.
+\]
+From a retained \TT\ version, build all frontier states in
+\(\Oh((d+1)\log(n+1))\) time and additional structural space.
+A sample-ID handle for any multiplier takes \(\Oh(\log(d+2))\).
+A full updated priority version additionally costs \(\Oh(\log(n+1))\).
+\end{theorem}
+\begin{proof}
+A selected set is a prefix in each group's order. Its cross-boundary
+conditions are
+\[
+ a_r/\lambda\le b_{k-r+1},
+ \qquad b_{k-r}\le a_{r+1}/\lambda,
+\]
+omitting nonexistent endpoints. Transition ratios strictly increase,
+since numerators increase and denominators decrease.
+
+During construction retain the original unscaled priorities and change
+only auxiliary membership flags. From the split at \(\lambda=1\),
+explore upward: query the minimum outside-the-selection priority inside
+\(I\) and the maximum selected priority outside \(I\), record their
+ratio, and exchange their flags. Explore downward on another branch
+using the maximum selected priority inside and the minimum unselected
+priority outside. Interval extrema take logarithmic time; the complement
+is at most two intervals. Across both explorations exactly \(d\)
+exchanges occur. Save persistent projection handles and merge the two
+already monotone event lists.
+
+Predecessor search selects the appropriate projection. Its auxiliary
+tree still has unscaled priorities. Applying the requested \(1/\lambda\)
+interval tag makes a full valid version without membership repair,
+at the additional logarithmic cost.
+\end{proof}
+
+At exact breakpoints the ID tie rule selects the correct side.
+The executable frontier also handles coincident ratios: an event is
+ordered as \((\lambda_r,0)\) when the entering ID wins the exact tie,
+and \((\lambda_r,2)\) otherwise. A query uses \((\lambda,1)\).
+Thus all tie-winning events at a ratio precede the query and
+tie-losing events follow it.
+Indeed, equal consecutive positive ratios force both numerator
+priorities to be equal and both denominator priorities to be equal.
+Entering IDs then increase while outgoing IDs decrease, so the
+tie-winning predicate can switch only from true to false. This proves
+the event-order invariant even at coincident transitions.
+Source priorities are required to be positive rationals in that module;
+an optional full precondition check has a separate cost.
+
+For example, priorities \((1,2,3,4,5,6)\), quota 3, and inside IDs
+\([3,6)\) have breakpoints \(4/3,5/2,6\).
+Multipliers \(1,2,5,10\) select respectively
+\((0,1,2),(0,1,3),(0,3,4),(3,4,5)\).
+
+\section{Implementation and reproducible evaluation}
+\label{sec:evaluation}
+
+\subsection{Executable contract}
+\texttt{src/turnovertree.py} implements immutable nodes, affine tags,
+selected-ID projections, exact pair ordering, deterministic
+median-of-medians selection, transactions, quota changes, rank/select,
+and two repair backends:
+\begin{description}[style=nextline,leftmargin=1.5em]
+\item[\texttt{swap}]
+The elementary loop, with executable bound
+\(\Oh((c+1)\log(n+1))\).
+\item[\texttt{batch}]
+Virtual-tournament over-selection, capped doubling, candidate linear
+selection, and scaffold-union repair are implemented.
+Virtual-heap selection uses ordinary Python \texttt{heapq}.
+Time is
+\(\Oh(\log(n+1)+H_n(c+1)\log(H_n(c+1)+1))\);
+tree/projection allocation is
+\(\Oh(\log(n+1)+H_n(c+1))\).
+\end{description}
+
+The linear heap-selection primitive required for the strongest
+\emph{time} theorem is not implemented in this release.
+It is a specifically identified backend replacement, not an unproved
+step in the reduction. The executable ordinary heap is not described
+as meeting the linear-selection bound.
+
+\texttt{frontier.py} implements the frozen-cohort index.
+Exact rational priorities are recommended for reproducible checks.
+Floating-point arithmetic may round scores, create ties, and overflow
+under repeated transformations; ideal continuous sampling is not a
+bit-exact claim about a finite-precision exponential generator.
+
+\subsection{Correctness checks}
+The main suite exhausts all ternary arrays through length four, every
+quota, every nonempty interval, two actions, and both backends:
+19,140 update cases. Further tests perform 1,920 randomized branching
+operations with rational scores, noncommuting actions, transactions,
+assignments, and quota changes, checking retained old versions.
+
+Checks include empty/full classes, ties, padding, full replacement,
+global actions, atomic cancellation, and repeated branches.
+The independent verifier does not import the implementation: it
+enumerates 46,232 ordered rank-partition instances through \(n=7\),
+including 63,466 virtual-heap over-selection checks.
+The frontier has five focused test groups, including exhaustive positive
+binary arrays through length four with every quota and interval,
+exact breakpoint queries, inherited tags, and persistence.
+
+Sampling tests compute finite Plackett--Luce laws and derivatives using
+rational arithmetic: 210 differential-inequality cases and 180
+finite-change multiplier cases. The independent verifier checks the
+flux identity~\eqref{eq:hazard}, moment inequalities, and logistic
+inequality on 150 small rational instances.
+Finite checks support the implementation and calculations; the proofs
+establish the general theorems.
+
+\subsection{Structural counts}
+The benchmark starts from \(p_i=i\), quota \(k=n/2\), and edited
+intervals of length about \(n/2\). Counts include every allocated
+key-tree node and projection record.
+
+\begin{table}[ht]\centering\small
+\caption{Large intervals with small turnover, simple backend. All node
+and projection allocations in the operation are counted.}
+\label{tab:counts}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\(n\) & Approximate edited length & \(c=0\) records & \(c=1\) records\\
+\midrule
+256 & 128 & 34 & 28\\
+1,024 & 512 & 44 & 34\\
+4,096 & 2,048 & 54 & 40\\
+16,384 & 8,192 & 64 & 46\\
+65,536 & 32,768 & 74 & 52\\ \bottomrule
+\end{tabular}
+\end{table}
+
+The zero-turnover interval is deliberately not aligned to a large dyadic
+subtree; the one-exchange interval is the upper half translated by
+\(-2\). They are different controlled workloads, not a claim that adding
+an exchange lowers a fixed action's cost. Counts grow logarithmically
+while the range length grows by a factor of 256.
+
+At \(n=32{,}768\), translating the upper half by \(-2c\) causes exactly
+\(c\) exchanges. At \(c=16{,}384\), swaps allocate 786,432
+node/projection records; batch repair allocates 98,304, an eightfold
+reduction in this metric. At \(c=1\), counts are 49 and 48.
+The ordinary-heap batch backend has more overhead for sparse cases and
+is not consistently faster in the measured Python timings.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{../results/allocation_counts.pdf}
+\caption{Reproducible allocation counts. The batch curve measures the
+executable ordinary-heap backend, not a linear heap-selector timing.}
+\label{fig:alloc}
+\end{figure}
+
+Twenty one-exchange updates from the same old root each allocate 49
+records. Global increasing affine actions allocate one key-tree node
+and reuse the projection.
+
+\subsection{Approaching the sharp sampling bound}
+For two cohorts of \(M\) equal-rate records, a small exact dynamic program
+computes group-count expectations. If \(r\) of the first \(j\) draws
+belong to the first cohort, its probability on the next draw is
+\[
+ \frac{(M-r)a}{(M-r)a+(M-j+r)b}.
+\]
+The experiment uses rational arithmetic, \(k=16\),
+\(\gamma\in\{4,9,16\}\), and initial ratio \(a/b=1/\sqrt\gamma\).
+It evaluates the expectation at ratios \(1/\sqrt\gamma\) and
+\(\sqrt\gamma\); their difference is expected coordinated turnover.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.84\linewidth]{../results/sharpness.pdf}
+\caption{Exact rational expectations, converted to floating-point plot
+coordinates. The ratio to the universal bound approaches one.
+No Monte Carlo sampling is used.}
+\label{fig:sharpness}
+\end{figure}
+
+For \(\gamma=4\), the bound is \(16/3\).
+At \(n=32\), expected turnover is approximately \(3.811900\); at
+\(n=4{,}096\), it is \(5.324635\), or \(99.8369\%\) of the bound.
+Data, environment metadata, counts, and logs are in \texttt{results/}.
+
+\section{Applications, limits, and integration}
+\label{sec:limits}
+
+\paragraph{Scheduling and admission.}
+When keys group tasks by tenant, a range action rescales or shifts a
+tenant's priorities while maintaining a capacity-limited admission set.
+Only changed membership is reported. Multiple cohorts can be updated
+atomically.
+
+\paragraph{Materialized views.}
+For a fixed table or index epoch, interval scores can receive an affine
+policy adjustment while a top-\(k\) ID view remains available.
+Historical versions support reproducible policy comparisons.
+Cached selected sums return the sum of the best \(k\) scores; two
+separately maintained cuts can provide trimmed sums.
+
+\paragraph{Coordinated sampling.}
+Monitoring and analysis systems can compare seed-independent cohort
+weights while minimizing expected changes in sampled IDs for each
+single-cohort action. The frontier supports many multiplier scenarios
+from one frozen version. Shared seeds mean intentional correlation,
+not fresh randomness.
+
+\paragraph{Population and arithmetic limits.}
+The key universe is fixed. Insertion, deletion, changing key order,
+cross-version merging, and arbitrary query-time range top-\(k\) are
+not implemented contracts. Starting a new index epoch is possible but
+its rebuild cost must be charged. Positive affine actions are the
+supported constant-size family. Complexity counts field operations,
+not rational bit growth.
+
+\paragraph{Output and statistical limits.}
+Projection enumeration is by ID, not score. Linear turnover can force
+linear changed-ID output. A workload needing only a threshold and no
+maintained ID view may prefer another representation.
+The sampling results concern successive PPS, seed-independent
+scenarios, and one common cohort multiplier. They do not prove optimal
+coupling for unrelated multiplier batches or fresh conditional laws
+under adaptive feedback. Deterministic top-\(k\) correctness still holds
+under adaptive score updates.
+
+\paragraph{Implementation path.}
+The Python code is a research reference, not a nine-language Durable7
+contribution. A practical port can begin with the elementary backend,
+whose persistence and range-length-independent behavior are already
+realized. The stronger time backend should implement genuine linear
+heap selection, retain traversal scaffolds, and avoid sorting candidate
+IDs. Production readiness additionally requires verified scalar
+semantics, ownership, allocation discipline, and numeric limits.
+No repository modification or external publication is part of this
+delivery.
+
+\appendix
+\section{Core pseudocode and backend contract}
+\label{app:pseudocode}
+This is the paper's reduction. \texttt{HeapSelect} is a cited primitive
+returning the unordered \(q\) smallest nodes of an implicit binary heap,
+using \(\Oh(q)\) generated nodes and total work. Its caller retains
+generated parent/child wrappers.
+
+\begin{lstlisting}
+ExtremalLeaves(root, category, d):
+    heap = VirtualTournament(root, category)
+    q = min(B_N(d), EligibleNodeCount(root, category))
+    nodes, scaffold = HeapSelect(heap, q)
+    leaves = filter_real_leaves(nodes)
+    answer = LinearSelectBest(leaves, d)
+    return answer, scaffold
+
+Repair(root, k):
+    if k == 0 or k == n or MaxSelected(root) < MinOutside(root):
+        return root, [], []
+    limit = min(k, n-k)
+    d = 1
+    repeat:
+        A, WA = ExtremalLeaves(root, SELECTED_MAX, d)
+        B, WB = ExtremalLeaves(root, OUTSIDE_MIN, d)
+        if d == limit or min(A) < max(B):
+            break
+        d = min(2*d, limit)
+    cutoff = LinearSelectKth(A union B, d)
+    for each candidate leaf:
+        desired_flag = (priority_pair <= cutoff)
+    return CopyScaffoldUnion(root, WA, WB, desired_flags)
+\end{lstlisting}
+
+Desired flags mark temporary candidate wrappers, never retained tree
+nodes. The copy pass shares unchanged pointers. Distinct records
+cannot tie in the complete pair order. The elementary backend replaces
+the search by repeated extrema exchanges.
+
+\section{Reproduction}
+From the archive root:
+\begin{lstlisting}
+python3 -m unittest discover -s tests -v
+python3 experiments/verify_identities.py
+python3 experiments/bench.py
+latexmk -pdf -interaction=nonstopmode -halt-on-error -cd paper/paper.tex
+\end{lstlisting}
+The implementation and tests use Python's standard library.
+Figure generation additionally uses \texttt{matplotlib};
+\texttt{python3 experiments/bench.py --no-plot} regenerates tables
+without it. Supplied PDF figures permit compilation without rerunning
+experiments. A normal LaTeX installation with the packages at the top
+of this source is required.
+Alternatively, run \texttt{tectonic paper/paper.tex}; the delivered PDF
+was compiled with Tectonic.
+
+The artifact distinguishes the proved reduction using published heap
+selection, tested deterministic semantics with rational arithmetic, and
+the two executable backend time bounds. No proof-assistant verification
+is claimed.
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{durable}
+V. Reshetnikov.
+\emph{Durable7: Persistent collections in 9 languages}.
+Repository and frontier catalog, 2026.
+Inspected commit \texttt{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}.
+\url{https://github.com/VladimirReshetnikov/Durable7}.
+
+\bibitem{designs}
+V. Reshetnikov. \emph{ProveIt: Data structure designs}.
+Repository catalog, accessed December 3, 2026.
+Inspected catalog blob \texttt{28f99c6a4526a74f2fb099c7f0b8f2bd24cbb64f}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}.
+
+\bibitem{mpsq}
+\emph{Persistent Monotone-Action Priority Search Queues:
+Logarithmic Key-Range Priority Transforms and Optimal Batch Threshold
+Eviction}. ProveIt research proposal, 2026.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/persistent-collections/monotone_psq}.
+
+\bibitem{cohenfit}
+E. Cohen, G. Cormode, N. Duffield, and C. Lund.
+On the tradeoff between stability and fit.
+\emph{ACM Transactions on Algorithms} 13(1), Article 7, 2016.
+\url{https://doi.org/10.1145/2963103}.
+
+\bibitem{frederickson}
+G. N. Frederickson. An optimal algorithm for selection in a min-heap.
+\emph{Information and Computation} 104(2):197--214, 1993.
+\url{https://doi.org/10.1006/inco.1993.1030}.
+
+\bibitem{kaplan}
+H. Kaplan, L. Kozma, O. Zamir, and U. Zwick.
+Selection from heaps, row-sorted matrices, and \(X+Y\) using soft heaps.
+In \emph{SOSA 2019}, OASIcs 69, 5:1--5:21.
+\url{https://doi.org/10.4230/OASIcs.SOSA.2019.5}.
+
+\bibitem{shengtao}
+C. Sheng and Y. Tao.
+Dynamic top-\(K\) range reporting in external memory.
+In \emph{PODS 2012}.
+\url{https://www.cse.cuhk.edu.hk/~taoyf/paper/pods12-topk.pdf}.
+
+\bibitem{rahultao}
+S. Rahul and Y. Tao. Generic techniques for building top-\(k\) structures.
+\emph{ACM Transactions on Algorithms} 18(4), 2022.
+\url{https://doi.org/10.1145/3546074}.
+
+\bibitem{yietal}
+K. Yi, H. Yu, J. Yang, G. Xia, and Y. Chen.
+Efficient maintenance of materialized top-\(k\) views.
+In \emph{ICDE 2003}.
+\url{https://cse.hkust.edu.hk/~yike/topk/icde03.pdf}.
+
+\bibitem{efraimidis}
+P. S. Efraimidis and P. G. Spirakis.
+Weighted random sampling with a reservoir.
+\emph{Information Processing Letters} 97(5):181--185, 2006.
+\url{https://doi.org/10.1016/j.ipl.2005.11.003}.
+
+\bibitem{cohenkaplansen}
+E. Cohen, H. Kaplan, and S. Sen.
+Coordinated weighted sampling for estimating aggregates over multiple
+weight assignments. \emph{Proceedings of the VLDB Endowment} 2(1), 2009.
+\url{https://www.vldb.org/pvldb/vol2/vldb09-93.pdf}.
+
+\bibitem{shi}
+B. Shi, Z. Zhao, Y. Peng, F. Li, and J. M. Phillips.
+At-the-time and back-in-time persistent sketches.
+In \emph{SIGMOD 2021}, pp.\ 1623--1636.
+\url{https://users.cs.utah.edu/~benwei/assets/papers/ATTP_sigmod21.pdf}.
+
+\bibitem{hubs}
+L. H\"ubschle-Schneider and P. Sanders. Parallel weighted random sampling.
+\emph{ACM Transactions on Mathematical Software}, 2022.
+\url{https://doi.org/10.1145/3549934}.
+\end{thebibliography}
+\end{document}

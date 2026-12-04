@@ -1,0 +1,1229 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable}
+\usepackage{graphicx,xcolor,microtype}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\definecolor{ink}{HTML}{19334A}
+\definecolor{accent}{HTML}{167D9A}
+\definecolor{muted}{HTML}{526372}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={CascadeSeq: Catenable Persistent Sequences with Constant-Time Cumulative Transforms},
+  pdfauthor={Research prepared for Vladimir Reshetnikov with AI assistance}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}CascadeSeq}
+\fancyhead[R]{\small\color{muted}Catenable sequences with cumulative transforms}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=*}
+\lstset{basicstyle=\small\ttfamily,breaklines=true,columns=fullflexible,
+  frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},
+  xleftmargin=4pt,xrightmargin=4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\cat}{\mathbin{\Vert}}
+\newcommand{\rev}{\mathcal R}
+\newcommand{\Id}{\mathrm I}
+\newcommand{\bigO}{\mathcal O}
+\newcommand{\sig}{\sigma}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\len}[1]{\lvert #1\rvert}
+\newcommand{\tagop}{\mathsf T}
+\newcommand{\QQ}{\mathsf Q}
+\newcommand{\Ring}{R}
+\newcommand{\basis}[1]{b_{#1}}
+\newcommand{\coeff}[1]{c_{#1}}
+\newcommand{\llbracket}{\lbrack\!\lbrack}
+\newcommand{\rrbracket}{\rbrack\!\rbrack}
+\title{\vspace{-1.0cm}\color{ink}\textbf{CascadeSeq}\\[5pt]
+  \Large Catenable Persistent Sequences with\\
+  Constant-Time Cumulative Transforms}
+\author{\normalsize Research prepared for Vladimir Reshetnikov\\
+  \small with AI assistance; proofs and executable reference artifact}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An ordinary sequence scan computes a new value at every position. A lazy view
+can postpone this work, but arbitrary compositions, edits, and cuts can then
+accumulate a history of deferred dependencies. We introduce
+\emph{CascadeSeq}, a catenable persistent sequence whose supported cumulative
+transformations have bounded-size normalized descriptions. Whole-sequence
+transformations and reversal take constant worst-case algebraic time;
+indexing, point assignment, splitting, concatenation, and interval
+transformations take logarithmic worst-case time, independently of the number
+of preceding transformations.
+
+We establish two concrete instances. The first supports inclusive prefix and
+suffix scans over a commutative idempotent monoid, including running minimum,
+maximum, and fixed-width bitwise AND/OR. Its tags consist of one of five modes
+and one monoid value. The second supports exact numerical transformations on
+a fixed number of channels: lower-triangular polynomial matrices in the
+prefix-sum operator, with degree bounded by channel separation. It permits
+arbitrarily long histories of source-to-destination prefix sums, higher
+integrals, singular resets, and positional polynomial corrections. A finite
+triangular array of endpoint sums supplies every boundary correction.
+
+The representation uses standard persistent AVL joining and splitting,
+augmented by contextual tags whose child restrictions depend on the
+\emph{original} neighboring summaries. We prove composition, restriction,
+summary, and reversal laws, including reversal of singular numerical tags.
+The reference implementation and independent expanded-list oracles validate
+the complete interface. The asymptotic improvement concerns supported
+cumulative transformations, compared with materializing those transformations
+on ordinary sequence representations. We make no claim of faster generic
+catenation, unrestricted scalar repeated integration, or constant-time
+explicit output.
+\end{abstract}
+
+\section{What improves, and for which interface?}
+
+Finger trees are a successful general-purpose representation of persistent
+sequences. Hinze--Paterson finger trees provide amortized constant-time end
+operations and concatenation and splitting logarithmic in the smaller piece
+\cite{hinze}. Their measured variants answer many summary queries without
+enumeration. Nevertheless, computing an ordinary cumulative transformation
+as an editable sequence normally traverses its values.
+
+For a sequence $x=(9,5,8,3,7)$, the inclusive running-minimum transformation is
+\[
+  P_{\min}(x)=(9,5,5,3,3).
+\]
+CascadeSeq creates this transformed persistent sequence by modifying one
+root record. It can then cut the result, join it to another retained version,
+reverse it, overwrite a position, or scan an interval, all with the bounds
+below. An arbitrarily long history of supported whole-sequence scans never
+creates a chain of scan wrappers.
+
+The numerical instance treats each position as a record. For example, use
+three fields $(u_i,v_i,w_i)$ and allow
+\[
+ v_i\leftarrow v_i+\alpha\sum_{j=0}^i u_j,\qquad
+ w_i\leftarrow w_i+\beta\sum_{j=0}^i v_j.
+\]
+Both operations cost constant time for fixed record dimension, even when
+applied repeatedly and intermixed with cuts, joins, and reversal. The second
+operation uses the \emph{current} $v$ values. Their composition therefore
+contains a double prefix sum, which the representation stores as one
+coefficient rather than an additional execution layer.
+
+\subsection{Main result}
+
+All logarithms in bounds below mean $\log(n+2)$. Let $D=q+1$ be the fixed
+number of numerical channels. The semilattice instance has a constant-size
+policy. For the numerical instance write $C_D$ for a uniform bound on its
+policy work, conservatively $\bigO(D^5)$ coefficient-ring operations once the
+needed integer binomial coefficients are available.
+
+\begin{theorem}[CascadeSeq interface]\label{thm:main}
+For either action family defined in Sections~\ref{sec:lattice}
+and~\ref{sec:jets}, there is a confluently persistent sequence with the
+following worst-case bounds, multiplied by $C_D$ in the numerical instance.
+\begin{center}
+\normalfont
+\begin{tabular}{@{}p{0.55\linewidth}p{0.34\linewidth}@{}}
+\toprule
+Operation & Time and new structural nodes\\
+\midrule
+Read length; read cached supported summary & $\bigO(1)$ time, no new nodes\\
+Apply a supported whole-sequence transform & $\bigO(1)$ time, at most one node\\
+Reverse the entire sequence & $\bigO(1)$ time, at most one node\\
+Indexed access; point assignment & $\bigO(\log(n+2))$\\
+Split; slice; apply a transform to an interval & $\bigO(\log(n+2))$\\
+Concatenate lengths $n,m$ & $\bigO(1+|h_n-h_m|)$, hence $\bigO(\log(n+m+2))$\\
+Prepend, append, or remove an endpoint & $\bigO(\log(n+2))$\\
+Build from $n$ explicit values; enumerate all values & $\bigO(n)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $h_n,h_m$ are the actual AVL heights. The bounds hold when both
+concatenation operands are the same version, when versions share subtrees,
+and when an arbitrary old version is reused arbitrarily often. No
+structural-node or coefficient-operation bound depends on the number of
+earlier transformations.
+\end{theorem}
+
+In the table, new structural nodes is a structural count, so the numerical
+multiplier applies to node \emph{size} and algebraic work rather than the
+number of nodes. Indexed access in the simple reference core constructs
+temporary tagged child views; these count as temporary allocations, not new
+retained versions.
+
+\paragraph{Precise comparison.}
+For a supported scan of an interval of length $k$, a routine that explicitly
+produces its $k$ output values uses $\Omega(k)$ output work and $\Theta(k)$
+work for the usual sequential scan. CascadeSeq instead returns an editable
+implicit result in $\bigO(1)$ for the whole sequence or $\bigO(\log n)$ for an
+interval, with logarithmic subsequent observations. This is a representation
+improvement for an explicitly stated interface, not a lower bound against
+every earlier specialized sequence. The reference implementation does not
+retain finger trees' constant amortized endpoint operations.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.44\linewidth}cc@{}}
+\toprule
+Task & Explicit scan baseline & CascadeSeq\\
+\midrule
+Supported whole-sequence scan & $\Theta(n)$ & $\bigO(1)$\\
+Supported scan of $k$ positions & $\Theta(k)+\bigO(\log n)$ & $\bigO(\log n)$\\
+Later indexed observation & $\bigO(\log n)$ & $\bigO(\log n)$\\
+Output all transformed values & $\Theta(n)$ & $\Theta(n)$ for fixed policy\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first two rows compare an explicitly evaluated sequence result with an
+implicit but fully editable result. A one-shot lazy scan wrapper can also
+be constructed cheaply; it does not alone establish the subsequent
+arbitrary-history guarantees.
+
+\subsection{Snapshot semantics}
+
+Every operation computes a sequence value. It does not install a reactive
+formula. If $v:=Pu$ is performed and a later operation changes one $u_i$,
+the already-computed $v$ values remain unchanged. Repeating $v:=Pu$ refreshes
+them. Similarly, concatenating two already-scanned sequences preserves their
+existing output values; it does not silently rescan across the new seam.
+
+An interval scan begins with the identity or zero state at the interval's
+left boundary. Its previous outside prefix does not contribute. In contrast,
+\emph{splitting an existing scanned result} must preserve all contributions
+that were present when that scan was performed. Distinguishing these two
+operations is essential to the restriction law.
+
+\section{Relation to Durable7, the supplied proposals, and prior work}
+\label{sec:prior}
+
+We inspected Durable7's sequence catalog and the Python implementations of
+its range-update and contextual-rank sequences, and reviewed the ProveIt
+catenable-sequence catalog, with direct inspection of the closely related
+papers listed in the source manifest. The catalog contains eleven designs
+at the observed revision \cite{durable,designs}. Table~\ref{tab:repo} states
+which ideas are reused and where the present interface differs.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Relationship to the supplied design families; this is an interface
+comparison, not an independent certification of their complexity claims.}
+\label{tab:repo}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}
+>{\raggedright\arraybackslash}p{0.31\linewidth}
+>{\raggedright\arraybackslash}p{0.36\linewidth}@{}}
+\toprule
+Existing design & Relevant ingredient & Additional issue handled here\\
+\midrule
+Durable7 RangeUpdateSequence; APFT & Persistent lazy actions on sequence
+trees & A scan's right-child action depends on the left child's data\\
+FrameDeque & Positional polynomial actions, moments, reversal & Numerical
+values may depend on an entire source prefix, not only their own position\\
+ContextualRankSequence & Compositional finite-state summaries & The output
+of a cumulative transformation is itself editable and catenable\\
+Prism; ResidualRope & Closed families of whole-sequence transformations &
+Unbounded numerical/semilattice state summarized by fixed-size algebra,
+without enumerating every state\\
+SpineFingerTree; FusionSpine; ActedFusion; LogLogFusion & Structural
+acceleration of joining or routing & Orthogonal direction: this paper does
+not import their speedups\\
+SeamDeque; CDFR; Saturation Cost Tree & Fragmentation, fingerprints, or
+process-specific summaries & Different operations and representation
+parameters\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Durable7's range-update policy requires a tag to distribute over the stored
+ordered measure; its implicit AVL core supplies a close structural
+baseline. CascadeSeq replaces identical child propagation by a
+summary-dependent restriction operation. FrameDeque already handles
+coordinate rebasing and polynomial drift. The present numerical scan carries
+contain \emph{input data} from neighboring blocks as well as coordinate
+offsets. ResidualRope uses a finite erasing-transformation family and
+permutation conditions on residuals. Our transformations preserve length and
+need neither a finite value alphabet nor inverse residual permutations.
+
+Constant-time catenation itself is not new. Kaplan--Tarjan real-time catenable
+deques provide it \cite{kaplan}; Brodal--Makris--Tsichlas achieve constant-time
+join together with logarithmic search and update for catenable sorted lists,
+while explicitly discussing the difficulty of an efficient split
+\cite{brodal}. We do not claim to resolve that structural problem.
+
+Ordinary lazy propagation, normalized action composition, and path copying
+are established techniques. The AtCoder lazy segment-tree contract explicitly
+requires composition closure and compatibility with the stored monoid
+\cite{atcoder}. Coordinate-dependent polynomial propagation is also
+established: Laaksonen describes translating a polynomial by the child offset
+\cite{laaksonen}. Parallel scans and scans over tree shapes are classical
+\cite{blelloch,elliott}. The current inspected \texttt{Data.Sequence}
+implementation defines its scans through accumulating traversals
+\cite{containers}; we do not attribute an explicit complexity statement to
+the API scan documentation, which does not print one there.
+
+\paragraph{Scope of the originality claim.}
+The proposed contribution is the two closed contextual scan algebras,
+their finite summaries and boundary formulas, their reversal treatment,
+and a complete catenable persistent interface whose costs remain independent
+of transformation history. A targeted literature search did not locate this
+precise combination. This is not an exhaustive priority claim. Even the
+simple two-field prefix-sum shear has a difference-coordinate interpretation
+using familiar ingredients; see Section~\ref{sec:difference}.
+
+\section{A contextual-action interface}
+\label{sec:context}
+
+Let $\sig(X)$ be a finite summary of a sequence and let
+\[
+ \sig(X\cat Y)=\sig(X)\odot\sig(Y)
+\]
+for an associative ordered summary operation. An action tag $t$ specifies a
+length-preserving function $\tagop_t$ on sequences, with a distinguished
+identity tag whose action is the identity on every length. The following
+operations form the policy supplied to the tree.
+
+\begin{enumerate}
+\item \emph{Singleton values.} Given $t$ and a value $x$, compute the sole
+value of $\tagop_t((x))$ in bounded policy work. A summary need not determine
+the underlying value, so this is an explicit requirement.
+\item \emph{Summaries.} Summarize one element, combine summaries, and compute
+$F_t(\sig(X))=\sig(\tagop_t(X))$.
+\item \emph{Normalized composition.} Compute a bounded-size tag $t\circ s$
+with $\tagop_{t\circ s}(X)=\tagop_t(\tagop_s(X))$. Our convention is
+\emph{new after old}.
+\item \emph{Restriction.} From $t,\sig(X),\sig(Y)$ compute tags $t_L,t_R$ such
+that
+\begin{equation}
+ \tagop_t(X\cat Y)=\tagop_{t_L}(X)\cat\tagop_{t_R}(Y).
+ \label{eq:restriction}
+\end{equation}
+\item \emph{Reversal.} Compute $\sig(\rev X)$ from $\sig(X)$, and a tag
+$J(t,\sig(X))$ satisfying
+\begin{equation}
+ \rev(\tagop_t(X))=\tagop_{J(t,\sig(X))}(\rev X).
+ \label{eq:conjugate}
+\end{equation}
+\end{enumerate}
+
+These are semantic laws, not assumptions about pointer identities.
+Restrictions use summaries of the inputs \emph{before the restricted tag}.
+The resulting child tags can differ. They need not be ordinary uniform
+monoid actions on the sequence values.
+
+\begin{definition}[Finite contextual policy]
+A finite contextual policy has bounded-size summaries and tags and implements
+the preceding operations in bounded work, with bounds depending on its fixed
+policy parameters but not on the sequence length or history. Empty sequences
+are handled separately, with every action fixing the empty sequence.
+\end{definition}
+
+Here \emph{finite} refers to representation size, not the cardinality of
+the value domain. Numerical coefficients can range over an infinite ring;
+their bit lengths remain part of the arithmetic-model qualification.
+
+\section{The persistent contextual rope}
+\label{sec:tree}
+
+\subsection{Representation invariant}
+
+Use a leaf-oriented AVL tree. A leaf stores one semantic element and its
+summary. A branch stores two immutable children $L,R$, their total length,
+its height, a reversal bit $\rho$, one pending tag $t$, and the cached
+\emph{semantic} summary of
+\begin{equation}
+  \llbracket v\rrbracket
+   =\tagop_t\!\left(\rev^\rho
+      (\llbracket L\rrbracket\cat\llbracket R\rrbracket)\right).
+  \label{eq:branch}
+\end{equation}
+The child roots have not received $t$. The height difference of the two
+children is at most one. Pending actions and reversal preserve lengths and
+do not affect this structural balance.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=accent,rounded corners,align=center,fill=accent!4,
+    minimum width=43mm,minimum height=12mm,font=\small},
+  >={Latex[length=2mm]},node distance=12mm and 17mm]
+\node[box] (root) {semantic summary\\one normalized tag $t$};
+\node[box,below left=of root] (left) {left child $X$\\original summary $\sig(X)$};
+\node[box,below right=of root] (right) {right child $Y$\\original summary $\sig(Y)$};
+\draw[->,thick] (root)--node[left,font=\small] {$t_L$} (left);
+\draw[->,thick] (root)--node[right,font=\small] {$t_R$} (right);
+\draw[->,dashed,accent] (left.east)--node[below,font=\small,align=center]
+{data-dependent\\boundary state} (right.west);
+\end{tikzpicture}
+\caption{Exposing a pending scan uses the original child summaries to derive
+the child actions. A numerical prefix scan supplies a polynomial carry to
+the right child; a suffix semilattice scan sends context in the other
+direction. Reversal is handled before this restriction step.}
+\label{fig:context}
+\end{figure}
+
+\subsection{Apply, expose, and reverse}
+
+Applying a new tag $u$ to a branch changes only its cached summary and pending
+tag:
+\[
+ \sig\longleftarrow F_u(\sig),\qquad
+ t\longleftarrow u\circ t.
+\]
+The children, height, and reversal bit are shared. A leaf is transformed
+directly by the singleton action.
+
+Exposing a branch first obtains the two children in semantic orientation. If
+$\rho=1$, it uses $\rev R,\rev L$; each reversal is itself a constant-work
+operation on a child root. It then computes
+$\operatorname{restrict}(t,\sig(L'),\sig(R'))$ and applies the two returned
+tags to those child roots. This creates only a bounded number of nodes.
+
+To reverse a branch, compute the original oriented input summary
+\[
+ s_0=\sig\!\left(\rev^\rho
+     (\llbracket L\rrbracket\cat\llbracket R\rrbracket)\right).
+\]
+Replace $t$ by $J(t,s_0)$, toggle $\rho$, and reverse the cached semantic
+summary. This is correct by~\eqref{eq:conjugate}. It does not invert $t$.
+Consequently a tag that overwrites a channel or collapses all values remains
+safe to reverse. Attempting to reconstruct $s_0$ from the \emph{output}
+summary would be incorrect for such tags.
+
+\begin{lstlisting}
+apply(u, branch(L,R,t,rho,summary)):
+    return branch(L,R,compose(u,t),rho,apply_summary(u,summary))
+
+expose(v):
+    (A,B) = (v.L,v.R) if not v.rho else (reverse(v.R),reverse(v.L))
+    (a,b) = restrict(v.tag, summary(A), summary(B))
+    return (apply(a,A), apply(b,B))
+\end{lstlisting}
+
+\subsection{Joining, splitting, and editing}
+
+The balancing algorithm is ordinary AVL join. If the heights differ by at
+most one, create a new untagged branch. Otherwise expose the taller tree,
+recursively join along its near spine, and repair the local height difference
+with the usual single or double rotation. Every node whose child boundaries
+change is exposed first. This transfers the old action to its old children
+before any new parent is made.
+
+Splitting at index $i$ exposes one root, recurses into the child containing
+the cut, and rejoins the off-path sibling on the appropriate side. A cut at
+zero or at the full length returns the existing root and the empty sequence
+without descent. Indexed access and assignment follow one root-to-leaf path.
+Assignment exposes old tags before installing the new literal value, which
+implements the snapshot semantics.
+
+An interval transformation uses two splits, one root action, and two joins.
+An interval summary can be read as the summary of a slice. Concatenation of
+already transformed roots does no retrospective rescan: it simply combines
+their semantic summaries.
+
+\begin{lemma}[Structural costs]\label{lem:avl}
+If one policy operation costs at most $C$, AVL join costs
+$\bigO(C(1+|h_A-h_B|))$ and split costs $\bigO(Ch)$ for an input of height $h$.
+Indexed access and assignment cost $\bigO(Ch)$.
+\end{lemma}
+\begin{proof}
+Join descends only while the height gap exceeds one. Heights decrease by at
+least one on every descent, so the number of recursive levels is bounded by
+the initial height gap plus a constant. Each exposure and rotation performs
+bounded policy work, and the result height is between the larger input
+height and that height plus one.
+
+For split, the search path has length at most $h$. It is not enough to
+multiply this length by the worst possible join cost. Consider one of the
+two reconstructed outputs, with current accumulated height $a$, and its
+next off-path sibling of height $b$. If the original on-path child had
+height $h_c$, then $a\le h_c$ by induction and $b\ge h_c-1$ by AVL balance.
+Thus $a\le b+1$. The join costs
+$\bigO(C(1+\max\{0,b-a\}))$. Its output height $a'$ is at least
+$\max\{a,b\}$, so each positive gap is charged to $a'-a$. These gaps
+telescope separately for the left and right outputs; their final heights
+are at most $h$. This latter invariant follows inductively because a
+reconstructed child has height no larger than its original child, and a
+join has height at most one plus the larger operand height.
+There are only $\bigO(h)$ constant-cost steps. This proves
+the split bound without an extra logarithmic factor.
+
+Access and assignment expose one constant-degree node per level. The
+contextual action changes no height, so the conventional AVL arguments
+apply throughout.
+\end{proof}
+
+\begin{theorem}[Contextual-policy lifting]\label{thm:lifting}
+Every finite contextual policy gives the interface of
+Theorem~\ref{thm:main}, with its policy work as a multiplicative factor.
+Correctness and costs hold under arbitrary confluent persistence.
+\end{theorem}
+\begin{proof}
+The empty and singleton cases are immediate. Equation~\eqref{eq:branch}
+is preserved by composition when a root is acted on, by the restriction law
+when it is exposed, and by the conjugation law when it is reversed.
+After exposure, rotations and joins concatenate semantic child values in
+the required order, so standard structural induction proves every
+operation's result.
+
+AVL height is $\bigO(\log(n+2))$. Root operations touch bounded data;
+all remaining bounds follow from Lemma~\ref{lem:avl} and a constant number
+of operations for each compound interface method.
+Every allocation is immutable, and every bound is per call. Shared nodes,
+self-concatenation, and repeated access to an old root therefore require no
+amortization argument and cannot spend a previous branch's potential.
+\end{proof}
+
+\subsection{Space and the computation model}
+
+For the semilattice policy, a version with $n$ logical elements has
+$\bigO(n)$ reachable node space; sharing can make its physical DAG much
+smaller. Numerical nodes require $\bigO(D^3)$ coefficients, including a
+tag and an $\bigO(D^2)$ summary. Starting from explicitly built sequences
+with $B$ total leaves, retaining $T$ root transformations and $U$ structural
+operations uses at most
+\[
+ \bigO\!\left(D^3[B+T+U\log(N+2)]\right)
+\]
+coefficient storage, where $N$ bounds the logical lengths encountered.
+This is an upper bound; retained identical subtrees are counted once.
+Temporary query views use $\bigO(D^3\log(N+2))$ additional space.
+
+We count pointer operations, length arithmetic, and coefficient-ring
+operations. Lengths and indices must fit the chosen size representation.
+Integer coefficients and binomial coefficients can grow, so exact
+arbitrary-precision bit complexity is additional. Fixed-width modular
+arithmetic and fixed-width min/max or bitwise operations give direct
+machine-word instantiations. A gcd or variable-size set operation contributes
+its own cost as the semilattice primitive. The reference Python interface
+uses \texttt{len}, and thus inherits Python's platform-sized length limit.
+
+\section{Instance I: semilattice scans}
+\label{sec:lattice}
+
+Fix a commutative idempotent monoid $(L,\wedge,e)$. The symbol $\wedge$
+denotes any associative, commutative, idempotent operation with identity;
+it need not be a Boolean AND. For a nonempty sequence define
+\[
+ (PX)_i=\bigwedge_{j=0}^i x_j,\qquad
+ (SX)_i=\bigwedge_{j=i}^{n-1}x_j,\qquad
+ (CX)_i=\mu(X):=\bigwedge_{j=0}^{n-1}x_j.
+\]
+Let $H_c$ clamp every value by $c$, so $(H_cX)_i=c\wedge x_i$.
+All four operators preserve sequence length; on an empty sequence their
+result is empty.
+
+\begin{lemma}[Finite scan algebra]\label{lem:lattice-algebra}
+On every sequence,
+\[
+ P^2=P,\qquad S^2=S,\qquad PS=SP=C,\qquad
+ CP=PC=CS=SC=C,
+\]
+and $H_cH_d=H_{c\wedge d}$, with each $H_c$ commuting with $P,S,C$.
+\end{lemma}
+\begin{proof}
+A value in a prefix of a prefix is repeated, and idempotence removes its
+repetitions. This proves $P^2=P$, with the suffix case symmetric.
+The first value of $SX$ is $\mu(X)$; meeting any initial set of suffix
+values therefore yields $\mu(X)$, proving $PS=C$. The opposite order
+is symmetric. Scanning a constant sequence leaves it constant. The
+aggregate of either scanned sequence is still $\mu(X)$. These facts imply
+the remaining $C$ identities. Commutativity and idempotence allow a uniform
+clamp to be factored through every aggregate.
+\end{proof}
+
+Store a tag $(f,c)$ representing $H_c f$, where
+$f\in\{\Id,P,S,C\}$. Add a fifth mode $K_c$ for an arbitrary constant
+assignment. It is useful for fills and is closed under composition:
+a new $K_c$ overrides everything; applying $H_d f$ after $K_c$ gives
+$K_{d\wedge c}$. Otherwise use Lemma~\ref{lem:lattice-algebra}.
+Thus any history has one of five modes and one value.
+
+\subsection{Summaries and restriction}
+
+For a nonempty sequence store
+\[
+ \sig(X)=(n,\mu(X),x_0,x_{n-1}).
+\]
+Concatenation adds lengths, meets totals, and selects the first and last
+endpoints from the corresponding operands. Reversal exchanges the endpoints.
+For a tag $H_cf$, the new total is $\mu(X)\wedge c$. The new first and last
+values are given by Table~\ref{tab:lattice-summary}; $K_c$ makes all three
+values equal to $c$.
+
+\begin{table}[htbp]
+\centering
+\caption{Endpoints after applying an unclamped semilattice mode. Clamp the
+two entries by $c$ for $H_cf$.}
+\label{tab:lattice-summary}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Mode & First & Last\\
+\midrule
+$\Id$ & $x_0$ & $x_{n-1}$\\
+$P$ & $x_0$ & $\mu(X)$\\
+$S$ & $\mu(X)$ & $x_{n-1}$\\
+$C$ & $\mu(X)$ & $\mu(X)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The nonlocal restriction rules are
+\begin{align}
+ P(X\cat Y)&=PX\cat H_{\mu(X)}PY,\label{eq:lattice-prefix}\\
+ S(X\cat Y)&=H_{\mu(Y)}SX\cat SY.\label{eq:lattice-suffix}
+\end{align}
+For $H_cP$, the child tags are $(P,c)$ and
+$(P,c\wedge\mu(X))$. For $H_cS$ they are
+$(S,c\wedge\mu(Y))$ and $(S,c)$. A total-fill tag $H_cC$ restricts
+to the \emph{same constant assignment} on both children:
+$K_{c\wedge\mu(X)\wedge\mu(Y)}$. Uniform clamps and constant assignments
+restrict identically.
+
+Reversal exchanges modes $P$ and $S$ and preserves $\Id,C,K$ and the clamp.
+Every policy operation therefore uses a bounded number of monoid
+operations.
+
+\begin{corollary}[Constant-time semilattice scans]\label{cor:lattice}
+CascadeSeq supports arbitrary histories of whole-sequence running
+minimum/maximum, corresponding suffix scans, uniform clamps, total fills,
+constant fills, and reversal in constant worst-case oracle time per call.
+The structural and interval-operation bounds of Theorem~\ref{thm:main}
+hold with no dimension factor.
+\end{corollary}
+
+\paragraph{Examples and limits.}
+This instance applies to cumulative bounds, cumulative permission masks,
+prefix/suffix gcd, or fixed-width coverage masks. Choosing a policy fixes
+the operation: a running-minimum instance does not also promise running
+maximum on the same scalar data. Nor do the four cached fields determine,
+for example, the sum of all running minima or the number of record minima.
+Those extra summaries require an additional closed representation.
+
+\section{Instance II: graded numerical scans}
+\label{sec:jets}
+
+Fix a commutative coefficient ring $\Ring$ and a nonnegative integer $q$.
+A sequence element is a vector in $\Ring^{q+1}$, with channels
+$a=0,\ldots,q$. Define the inclusive prefix-sum operator
+\[
+ (PX)_i=\sum_{j=0}^i x_j,\qquad P^0=\Id .
+\]
+For $k\ge1$ its kernel is
+\begin{equation}
+ (P^kX)_i=\sum_{j=0}^i
+       \binom{i-j+k-1}{k-1}x_j.
+ \label{eq:prefix-kernel}
+\end{equation}
+All combinatorial coefficients in this paper are integers mapped into
+$\Ring$. There is no division in $\Ring$.
+
+\subsection{The closed tag family}
+
+Use the rising binomial basis
+\[
+ \basis{t}(i)=\binom{i+t}{t}\qquad(t\ge0).
+\]
+Here a polynomial drift means a linear combination of integer-valued
+binomial sequences, evaluated at the integer index before mapping their
+values into $\Ring$. In positive characteristic it need not be an ordinary
+polynomial function of the index's residue class.
+The hockey-stick identity gives
+\begin{equation}
+ P\basis{t}=\basis{t+1}.
+ \label{eq:basis-scan}
+\end{equation}
+A tag consists of a lower-triangular polynomial matrix $A(z)$ and a
+polynomial vector $p(i)$:
+\begin{equation}
+  (\tagop_{A,p}X)_{a,i}
+   =\sum_{b=0}^{a}\sum_{k=0}^{a-b}
+       A_{abk}(P^kX_b)_i
+      +\sum_{t=0}^{a}p_{at}\basis{t}(i).
+ \label{eq:numeric-tag}
+\end{equation}
+The grading is
+\begin{equation}
+ \deg A_{ab}\le a-b,\qquad
+ p_a\in\operatorname{span}_{\Ring}\{\basis{0},\ldots,\basis{a}\}.
+ \label{eq:grading}
+\end{equation}
+Diagonal entries have degree zero. A positive-order scan must flow to a
+higher channel.
+
+\begin{lemma}[Closure under arbitrary composition]\label{lem:compose}
+The family~\eqref{eq:numeric-tag} contains the identity and is closed under
+composition. More precisely, applying $(B,d)$ after $(A,p)$ gives
+\begin{equation}
+  (BA,\;B(P)p+d).
+  \label{eq:numeric-compose}
+\end{equation}
+This statement includes singular matrices and channel overwrites.
+\end{lemma}
+\begin{proof}
+Prefix operators are linear and their powers compose by addition of
+exponents. For $c\le b\le a$, the contribution $B_{ab}A_{bc}$ has degree
+at most $(a-b)+(b-c)=a-c$. Thus matrix multiplication preserves the
+first bound in~\eqref{eq:grading}. Equation~\eqref{eq:basis-scan}
+shows that a degree-$k$ prefix term applied to a basis polynomial of
+degree $t$ has degree $k+t\le(a-b)+b=a$. Hence the drift also respects
+the grading. The identity has constant diagonal entries one and zero
+elsewhere. No step uses an inverse or assumes a nonzero diagonal.
+\end{proof}
+
+For $q=2$ there are three channels, ten matrix coefficients, and six drift
+coefficients. Every sequence of supported actions has a tag with exactly
+these sixteen coefficient positions. Its coefficients can change, but its
+representation cannot grow a new operator layer.
+
+\subsection{Finite endpoint sums}
+
+For a nonempty block $X$ of length $n$, store
+\begin{equation}
+  \QQ_{a,r}(X)=(P^rX_a)_{n-1},
+  \qquad 1\le r\le q-a+1.
+  \label{eq:jets}
+\end{equation}
+The empty block has all sums zero. We call these endpoint sums \emph{jets}
+as a short name for the finite array; no differentiation of continuous
+functions is involved. Channel sums are the entries $\QQ_{a,1}$.
+The summary consists of the length and
+$\binom{q+2}{2}$ ring elements.
+
+Define
+\[
+ \coeff{d}(m)=
+ \begin{cases}
+   1,&d=0,\\
+   \binom{m+d-1}{d},&d>0,\ m>0,\\
+   0,&d>0,\ m=0.
+ \end{cases}
+\]
+
+\begin{lemma}[Carry identity]\label{lem:carry}
+For $k\ge1$, nonempty $X$, and $0\le i<|Y|$,
+\begin{equation}
+ (P^k(X\cat Y))_{|X|+i}
+   =(P^kY)_i+
+     \sum_{r=1}^k \basis{k-r}(i)\,\QQ_r(X).
+ \label{eq:carry}
+\end{equation}
+Channel subscripts are omitted here. Consequently,
+\begin{equation}
+ \QQ_{a,r}(X\cat Y)=\QQ_{a,r}(Y)
+       +\sum_{s=1}^r\coeff{r-s}(|Y|)\QQ_{a,s}(X).
+ \label{eq:join-summary}
+\end{equation}
+\end{lemma}
+\begin{proof}
+For one prefix sum the previous block contributes its total, constant at
+every position of $Y$. Suppose the formula holds at order $k$.
+Summing over a suffix prefix gives its zero-initialized order-$(k+1)$ sum,
+the boundary value $\QQ_{k+1}(X)$, and the sums of the carry polynomials.
+By~\eqref{eq:basis-scan}, these become
+$\basis{k-r+1}(i)\QQ_r(X)$. Including the new boundary term proves
+order $k+1$. Evaluating at $i=|Y|-1$ yields~\eqref{eq:join-summary}.
+Empty blocks follow from the identity convention.
+\end{proof}
+
+\begin{lemma}[Closed summary action]\label{lem:summary}
+For $Y=\tagop_{A,p}X$ and $n=|X|>0$,
+\begin{align}
+ \QQ_{a,r}(Y)
+  ={}&\sum_{b=0}^{a}\sum_{k=0}^{a-b}
+          A_{abk}\QQ_{b,r+k}(X)\notag\\
+    &+\sum_{t=0}^{a}p_{at}
+       \binom{n+t+r-1}{t+r}.
+ \label{eq:summary-action}
+\end{align}
+Every input endpoint sum appearing here is stored.
+\end{lemma}
+\begin{proof}
+Apply $P^r$ to~\eqref{eq:numeric-tag}, use linearity and
+$P^r\basis{t}=\basis{t+r}$, and evaluate at the last position.
+The largest required input order satisfies
+\[
+ r+k\le(q-a+1)+(a-b)=q-b+1,
+\]
+which is precisely the stored range for channel $b$.
+\end{proof}
+
+\subsection{Restriction to a cut}
+
+For a cut $X\cat Y$ with $m=|X|$, the left tag is unchanged. The
+right tag has the same polynomial matrix $A$ and the following drift:
+\begin{equation}
+ p^R_a(i)=p_a(m+i)
+  +\sum_{b=0}^{a}\sum_{k=1}^{a-b}A_{abk}
+       \sum_{r=1}^k\basis{k-r}(i)\QQ_{b,r}(X).
+ \label{eq:right-drift}
+\end{equation}
+This follows directly from Lemma~\ref{lem:carry}. It uses the source
+endpoint sums before the tag, not the transformed output.
+
+Coordinate translation remains in the same basis:
+\begin{equation}
+ \basis{t}(m+i)=\sum_{j=0}^t\coeff{t-j}(m)\basis{j}(i).
+ \label{eq:translate}
+\end{equation}
+For $m>0$ this is Vandermonde's convolution in the rising binomial basis;
+the $m=0$ convention makes it the identity. Equivalently, compare the
+coefficient of $z^t$ in
+$(1-z)^{-(m+i+1)}=(1-z)^{-m}(1-z)^{-(i+1)}$.
+
+The added carry in~\eqref{eq:right-drift} has degree at most
+$k-1\le a-b-1\le a-1$. Therefore the right drift remains permitted
+by~\eqref{eq:grading}. We have proved the contextual restriction law
+with bounded-size tags.
+
+\paragraph{A four-element example.}
+Let $u=(2,3,1,4)$ and set $v:=Pu=(2,5,6,10)$. Cutting after two elements
+must return the right-hand values $(6,10)$. The local scan of the right
+source is only $(1,5)$; the missing contribution is
+$\QQ_{0,1}((2,3))=5$. Formula~\eqref{eq:right-drift} inserts this constant
+carry. If $w:=Pv$ is then performed, $w=(2,7,13,23)$, with a double
+integration term stored in the composed tag.
+
+\subsection{Reversal, including singular tags}\label{sec:reverse}
+
+Reversing a prefix transform produces a suffix dependence. It would be
+incorrect simply to retain the same prefix tag after swapping children.
+The following identity converts it back to a permitted prefix tag with a
+finite boundary correction.
+
+\begin{lemma}[Reversal identity]\label{lem:reverse}
+For $k\ge1$, a scalar sequence $X$, and $0\le i<n$,
+\begin{equation}
+ \bigl(\rev(P^kX)\bigr)_i
+   =\bigl((\Id-P)^k\rev X\bigr)_i
+       +\sum_{r=1}^k(-1)^{k-r}\binom{i}{k-r}\QQ_r(X).
+ \label{eq:reverse-prefix}
+\end{equation}
+\end{lemma}
+\begin{proof}
+For every $U$,
+\[
+ \rev(PU)=\QQ_1(U)\mathbf1+(\Id-P)\rev U.
+\]
+Indeed the reversed prefix is the total of $U$ minus the sum of the
+strictly earlier positions of $\rev U$. Iterate this identity with
+$U=P^{k-1}X$. This gives
+$(\Id-P)^k\rev X+\sum_{r=1}^k(\Id-P)^{k-r}\mathbf1\,\QQ_r(X)$.
+The strictly prefix-summing operator $P-\Id$ satisfies
+$(P-\Id)^d\mathbf1=\binom{i}{d}$, by induction using the ordinary
+hockey-stick identity. Substitution proves the formula.
+\end{proof}
+
+The corrections and reflected drift have explicit rising-basis expansions:
+\begin{align}
+ (-1)^d\binom{i}{d}
+    &=\sum_{j=0}^d(-1)^j\binom{d}{j}\basis{j}(i),\label{eq:fall-rise}\\
+ \basis{t}(n-1-i)
+    &=\sum_{j=0}^t(-1)^j\binom{n+t}{t-j}\basis{j}(i).\label{eq:reflect}
+\end{align}
+Both identities hold over the integers, by binomial inversion or
+Vandermonde's identity, and hence after mapping their coefficients into any
+commutative ring.
+
+To construct the reversed tag, substitute $\Id-P$ for $P$ in every matrix
+polynomial, reflect the positional drift using~\eqref{eq:reflect}, and
+add the corrections in~\eqref{eq:reverse-prefix}, converted
+using~\eqref{eq:fall-rise}. The degrees remain within the grading. Only
+the original input jets are needed. The cached summary also reverses:
+\begin{equation}
+ \QQ_{a,r}(\rev X)
+   =\sum_{s=1}^r(-1)^{s-1}
+       \binom{n+r-1}{r-s}\QQ_{a,s}(X).
+ \label{eq:reverse-jets}
+\end{equation}
+This is~\eqref{eq:reflect} applied to the binomial-weight formula
+for $\QQ_{a,r}$.
+
+\begin{corollary}[Numerical CascadeSeq]\label{cor:numeric}
+For each fixed $q$ and coefficient ring, the tags
+in~\eqref{eq:numeric-tag}, the summary~\eqref{eq:jets}, and the preceding
+formulas form a finite contextual policy. The complete interface and
+persistence guarantees of Theorem~\ref{thm:main} follow.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:compose} gives normalized composition.
+Equation~\eqref{eq:join-summary} supplies the associative summary product,
+since it computes an actual sequence summary.
+Lemma~\ref{lem:summary} gives the summary action.
+Equation~\eqref{eq:right-drift} gives contextual restriction.
+Lemma~\ref{lem:reverse} and~\eqref{eq:reverse-jets} give reversal.
+All arrays have dimension fixed by $q$; invoke
+Theorem~\ref{thm:lifting}.
+\end{proof}
+
+\subsection{Dimension costs and supported summaries}
+
+Writing $D=q+1$, a tag has exactly
+\[
+  \binom{D+2}{3}+\binom{D+1}{2}
+\]
+coefficient positions. A summary has $\binom{D+1}{2}$ coefficients and
+one length. Straightforward dense loops give the conservative bounds in
+Table~\ref{tab:cost-d}.
+
+\begin{table}[htbp]
+\centering
+\caption{Coefficient-operation bounds with the required integer binomial
+coefficients available. The Python reference calls \texttt{math.comb}
+directly; its variable-$D$ and arbitrary-integer runtime additionally
+includes these computations and bit costs.}
+\label{tab:cost-d}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Policy operation & Conservative work\\
+\midrule
+Combine endpoint summaries & $\bigO(D^3)$\\
+Apply a tag to a summary & $\bigO(D^4)$\\
+Restrict a tag to children & $\bigO(D^4)$\\
+Compose two tags & $\bigO(D^5)$\\
+Conjugate a tag for reversal & $\bigO(D^5)$\\
+Reverse a summary & $\bigO(D^3)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These counts follow by the displayed summation indices. For example, dense
+matrix-polynomial composition ranges over three channel indices and two
+prefix orders. For fixed $D$ every loop bound is constant. Binomial values
+of bounded degree can be generated by integer arithmetic before ring
+reduction; composite moduli and rings of small characteristic cause no
+division problem.
+
+The endpoint sums also provide bounded-degree weighted channel sums, since
+their binomial weights form a basis for the corresponding integer-valued
+polynomials. The permitted maximum order depends on the channel. This is
+not an arbitrary-measure finger tree: an unrelated measure of the
+transformed values is available only if it has its own closed summary
+action.
+
+\subsection{Difference coordinates and the simplest special case}
+\label{sec:difference}
+
+Let $\Delta=P^{-1}$ be the zero-boundary first-difference operator on a
+finite sequence, and set $z_a=\Delta^a x_a$. A maximal-grade shear
+\[
+ x_a\leftarrow x_a+cP^{a-b}x_b
+\]
+becomes the pointwise shear $z_a\leftarrow z_a+cz_b$. More generally,
+a term $P^k$ from channel $b$ to $a$ becomes the finite-difference
+stencil $\Delta^{a-b-k}$. This observation explains why fixed channel
+grading can prevent unbounded integration order.
+
+It also gives a useful prior-art boundary: the two-field prefix shear by
+itself can be understood using familiar differences and lazy linear
+actions. CascadeSeq supplies the full closed operator family, the finite
+summary formulas, exact cut and reversal corrections, and arbitrary
+persistent operation histories in one implementation.
+
+\subsection{Why this does not support unrestricted scalar scans}
+
+Replacing one scalar channel by its own prefix sum would require a diagonal
+$P$ term, violating $\deg A_{aa}=0$. Repeating such an operation $h$ times
+would create $P^h$; the present fixed-degree algebra cannot hide that
+unbounded order. The numerical theorem supports unboundedly many operations
+from its \emph{graded} family, not an unbounded number of channels or an
+unrestricted operator language. Accessing a selected destination field does
+not erase this limitation.
+
+\section{Applications and operational examples}
+
+\subsection{Cumulative bounds and masks}
+
+A sequence of bounds can be converted to all prefix or suffix bounds in one
+root operation, then edited, spliced, or retained as a snapshot. A fixed-width
+bitwise-OR instance similarly produces cumulative feature or coverage masks;
+an AND instance produces cumulative common permissions. Interval scans give
+local propagation with an explicitly reset boundary.
+
+The representation is particularly useful when an application retains many
+transformed alternatives but reads only selected positions or supported
+summaries. If it immediately outputs every value of every transformed
+version, linear output work is unavoidable and the asymptotic advantage
+vanishes.
+
+\subsection{Editable numerical records}
+
+In a three-field event sequence, keep source amounts in field zero, a
+cumulative snapshot in field one, and an integrated cumulative snapshot in
+field two. The following code creates those snapshots, extracts a window,
+and constructs another retained sequence.
+
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python]
+from context_rope import Rope
+from jet_actions import JetActions
+
+policy = JetActions(q=2)
+events = Rope.from_values(
+    policy, [policy.element((u, 0, 0)) for u in (2, 3, 1, 4)])
+totals = events.apply(policy.replace_with_scan(dst=1, src=0))
+integrals = totals.apply(policy.replace_with_scan(dst=2, src=1))
+assert integrals.get(3) == (4, 10, 23)
+window = integrals.slice(1, 4)
+alternative = window.reverse().concat(integrals)
+assert events.get(3) == (4, 0, 0)
+\end{lstlisting}
+\end{minipage}
+
+This supports discrete integration stages, cumulative accounting snapshots,
+and sensitivity scenarios with a fixed dependence order. It does not by
+itself solve arbitrary recurrence systems, reactive dataflow after source
+changes, or nonlinear scan operators.
+
+\subsection{Why arbitrary editing matters}
+
+A single static scan can always be represented by its input plus a request
+to scan. The difficulty appears after composing more scans, reversing,
+editing output positions, and splicing differently transformed fragments.
+CascadeSeq pays to normalize each supported operation as it arrives and
+to transport its boundary state when a structural edit requires it.
+Consequently a later observation pays for tree height and fixed policy
+dimension, with no accumulated transformation-history factor.
+
+\section{Reference implementation and validation}
+\label{sec:validation}
+
+The artifact uses Python standard-library code only for its core and tests.
+The balancing implementation is deliberately an ordinary immutable AVL rope.
+This makes every structural guarantee worst-case and gives a small invariant
+to inspect. It is a reference implementation rather than a nine-language
+Durable7 integration.
+
+\begin{center}
+\begin{tabular}{@{}p{0.40\linewidth}p{0.51\linewidth}@{}}
+\toprule
+File & Responsibility\\
+\midrule
+\texttt{code/context\_rope.py} & Immutable nodes, contextual exposure,
+reversal, AVL join/split, full sequence interface\\
+\texttt{code/semilattice\_actions.py} & Five-mode semilattice algebra and
+independent explicit scan specification\\
+\texttt{code/jet\_actions.py} & Graded numerical algebra, integer binomial
+identities, summary transport, singular reversal\\
+\texttt{code/test\_*.py} & Exhaustive small models, independent algebra
+oracles, branching and confluent histories\\
+\texttt{code/experiments.py} & Deterministic structural counts and
+history-length probes\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Inputs, values, summaries, and tags are immutable. Ropes concatenated
+together must share the same policy object. For modular arithmetic,
+\texttt{policy.element(values)} constructs immutable tuples of canonical
+residues. The generic core retains supplied values literally, so callers
+who skip this helper must provide canonical representatives themselves
+when they expect canonical literal outputs.
+
+\subsection{Independent oracles and difficult cases}
+
+The numerical oracle explicitly constructs every prefix array and evaluates
+the positional polynomials on expanded small lists. It does not call the
+tested composition, restriction, summary-action, or reversal formulas.
+Every checked output is compared with its list, its independently computed
+endpoint sums, and its structural invariant audit. The integration histories
+include edits to old roots, shared-subtree concatenations, cuts at every
+position, singular overwrites, interval transforms, and reversal.
+
+The semilattice algebra tests exhaust all lists of lengths one through five
+over a three-element ordered alphabet and all pairs of selected mode/clamp
+tags. Additional policies check maximum, gcd, bitwise AND, and bitwise OR.
+The core also has a separate affine-action policy to exercise the generic
+tree independently of either new algebra.
+
+\input{results/validation_table.tex}
+
+These are finite executable checks, not a replacement for the preceding
+proofs or a formal verification in Lean or Rocq. In particular, random
+testing alone would not establish the logarithmic split bound; its
+height-telescoping proof is given in Lemma~\ref{lem:avl}.
+
+\subsection{Structural experiments}
+
+The counters report structural helper calls, policy calls, pushed tags, and
+new immutable nodes. They do not report processor time or count all scalar
+arithmetic inside a policy. The scaling experiment starts from a
+16-element explicit tile and repeatedly self-concatenates it, so its logical
+length grows while its physical DAG remains small. This is an intentional
+test of confluent sharing, not a claim that arbitrary input arrays can be
+constructed for free.
+
+At logical length $2^{20}=1{,}048{,}576$, a prefix-minimum transform allocates
+one node, performs three core-to-policy calls, and pushes no tag.
+The corresponding ordinary explicit prefix-minimum loop uses $2^{20}-1$
+meet operations and writes its output values. These count different
+primitive categories and do not constitute a wall-clock speed ratio.
+Indexed access, splitting, and interval transforms show growth with tree
+height, as expected.
+
+In the numerical history probe, $10{,}000$ alternating shears are applied
+to a sequence of length $65{,}536$. The tag still has sixteen coefficient
+positions, the summary still has six coefficients, and the selected access
+uses sixty-five structural helper visits. Repeating the same range
+transformation two hundred times from one historical root gives identical
+per-call structural counts; the bound does not rely on a destructive
+potential decrease.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/scaling.pdf}
+\caption{Reproducible operation counts. Whole-scan work is constant in
+logical length; partial operations grow with height. The numerical tag
+shape is independent of history length. See the CSV and JSON files for
+exact counts and the definition of each counter.}
+\label{fig:scaling}
+\end{figure}
+
+\section{Limitations and further research questions}
+\label{sec:limits}
+
+\paragraph{Core structural tradeoff.}
+The supplied AVL implementation has logarithmic endpoint edits and general
+joins. It is not a replacement that dominates finger trees on their
+ordinary interface. A contextual-action layer on a lazy measured finger
+tree is a plausible next implementation, but its suspended measures and
+persistent amortization need a separate proof. Hinze--Paterson's erratum
+is a specific warning that apparently harmless eager summary construction
+can force deferred recursive work \cite{hinze}. No faster catenation bound
+from the supplied spine or fusion proposals is assumed in this paper.
+
+\paragraph{Fixed algebra, fixed summaries.}
+The semilattice instance fixes one operation. The numerical instance fixes
+$q$, its ring, and its channel ordering. Unsupported measures, arbitrary
+channel permutations, arbitrary nonlinear updates, or unrestricted scalar
+prefix integration do not inherit the theorem. The explicit $D$ factors
+matter when many channels are needed.
+
+\paragraph{Arithmetic and numerical analysis.}
+The proof is exact over a commutative ring. Floating-point addition is not
+associative; applying the formulas with floats gives neither bitwise
+equivalence to a sequential scan nor a numerical-stability guarantee.
+Exact integers, modular rings, or an explicitly analyzed approximate
+policy are the appropriate interpretations.
+
+\paragraph{Workloads that can benefit.}
+The intended use is transforming, branching, selecting, cutting, and
+splicing implicit sequence values. Full output remains linear. Physical
+cache behavior, allocation overhead, and large numerical constants may
+favor a flat scan for small inputs or dense output.
+
+The following questions follow directly from the construction.
+\begin{enumerate}
+\item Can the contextual policy be integrated into a memoized finger-tree
+implementation while retaining constant amortized end updates under
+arbitrary branching, with probes that cover both push and pop?
+\item Which larger operator algebras admit fixed-size normalization,
+summary action, and cut restrictions? The degree grading is sufficient,
+but need not characterize all possible finite closures.
+\item Can sparse or banded channel dependencies reduce the
+$\bigO(D^5)$ dense composition bound without introducing
+history-dependent expression depth?
+\item Can additional observables---for example selected correlations
+between channels---be added with a closed, reasonably sized summary?
+\item What is the most efficient difference-coordinate implementation of
+the numerical family, and when does it outperform the direct jet
+representation in storage and arithmetic?
+\item Can the contextual-policy laws and the AVL lifting theorem be
+formalized once, leaving each concrete policy to prove only its algebra?
+\item Which applications benefit when exact modular arithmetic or bounded
+integer data keeps the algebraic model close to actual execution cost?
+\end{enumerate}
+
+\section{Conclusion}
+
+CascadeSeq makes two families of cumulative transformations into
+constant-time root operations on editable persistent sequences. Its
+central invariant is that every deferred action has a bounded-size
+normal form and that every cut obtains its missing context from finite
+original-input summaries. Semilattice identities give the smallest
+instance; graded prefix-polynomial matrices give an exact numerical
+instance with singular updates and reversal. The supplied representation
+preserves logarithmic structural operations under arbitrary sharing and
+branching, with the transformation families, arithmetic costs, and
+materialization costs stated explicitly.
+
+\begin{thebibliography}{99}\small\raggedright
+\setlength{\itemsep}{2pt}
+\bibitem{hinze}
+Ralf Hinze and Ross Paterson.
+\emph{Finger trees: a simple general-purpose data structure}.
+Journal of Functional Programming 16(2), 197--217, 2006.
+\href{https://doi.org/10.1017/S0956796805005769}{doi:10.1017/S0956796805005769}.
+\href{https://www.staff.city.ac.uk/~ross/papers/FingerTree.html}{Author page and erratum}.
+
+\bibitem{kaplan}
+Haim Kaplan and Robert E. Tarjan.
+\emph{Purely functional, real-time deques with catenation}.
+Journal of the ACM 46(5), 577--603, 1999.
+\href{https://doi.org/10.1145/324133.324139}{doi:10.1145/324133.324139}.
+
+\bibitem{brodal}
+Gerth St{\o}lting Brodal, Christos Makris, and Kostas Tsichlas.
+\emph{Purely functional worst case constant time catenable sorted lists}.
+ESA 2006, LNCS 4168, 172--183.
+\href{https://cs.au.dk/~gerth/papers/esa06trees.pdf}{Author-hosted paper}.
+
+\bibitem{durable}
+Vladimir Reshetnikov and contributors.
+\emph{Durable7}: persistent collections and semantic contracts.
+Observed main commit
+\texttt{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}.
+\href{https://github.com/VladimirReshetnikov/Durable7}{Repository}.
+Inspected paths are recorded in the artifact source manifest.
+
+\bibitem{designs}
+Vladimir Reshetnikov and contributors.
+\emph{ProveIt data-structure designs}, catenable-sequence family.
+Observed main commit
+\texttt{6b7d45bcbdb627e157ccb140e7a5ea60baadcc60}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design/catenable-sequences}{Catenable-sequence directory}.
+The source manifest records reviewed paths and observed blob IDs.
+
+\bibitem{atcoder}
+AtCoder Library contributors.
+\emph{Lazy Segtree}: algebraic interface and complexity documentation.
+\href{https://atcoder.github.io/ac-library/production/document_en/lazysegtree.html}{Official documentation}.
+Accessed December 3, 2026.
+
+\bibitem{laaksonen}
+Antti Laaksonen.
+\emph{Competitive Programmer's Handbook}, draft July 3, 2018.
+Chapter 28, polynomial updates and persistent segment trees.
+\href{https://cses.fi/book/book.pdf}{Author's book PDF}.
+
+\bibitem{blelloch}
+Guy E. Blelloch.
+\emph{Prefix Sums and Their Applications}.
+Technical Report CMU-CS-90-190, November 1990.
+\href{https://www.cs.cmu.edu/afs/cs.cmu.edu/project/scandal/public/papers/CMU-CS-90-190.html}{CMU report page}.
+
+\bibitem{elliott}
+Conal Elliott.
+\emph{Generic functional parallel algorithms: scan and FFT}.
+Proceedings of the ACM on Programming Languages 1(ICFP), 2017.
+\href{https://doi.org/10.1145/3110251}{doi:10.1145/3110251}.
+\href{https://conal.net/papers/generic-parallel-functional/}{Author materials}.
+
+\bibitem{containers}
+Haskell \texttt{containers} contributors.
+\emph{Data.Sequence.Internal}, version 0.8.1, official source documentation.
+The inspected implementation uses \texttt{mapAccumL}/\texttt{mapAccumR}
+for scans.
+\href{https://downloads.haskell.org/~ghc/10.0.0.20261109/docs/libraries/containers-0.8.1/src/Data.Sequence.Internal.html}{Official source documentation}.
+Accessed December 3, 2026.
+\end{thebibliography}
+\end{document}

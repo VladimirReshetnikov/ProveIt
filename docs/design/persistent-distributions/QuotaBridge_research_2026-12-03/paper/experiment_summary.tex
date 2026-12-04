@@ -1,0 +1,35 @@
+\paragraph{Recorded structural results.}
+
+The operation-count experiment uses quota cap $R=32$, population sizes 64 through 8,192, 40 trials per transition and size, and deterministic weights $w_i=1+(37i\bmod17)$. Fresh generation and resizing use the same exact compiled tables. The measured work proxy is visited changed-quota nodes plus CDF comparisons; it is not elapsed time or a count of bit operations.
+
+\begin{table}[ht]\centering\small
+
+\caption{Selected operation counts. Means are over 40 trials; $d=1$ visits exactly one path.}
+
+\begin{tabular}{@{}rrrr@{}}\toprule
+
+$n$ & Nodes, $15\to16$ & CDF tests, $15\to16$ & Nodes, fresh $0\to16$\\\midrule
+
+64 & 7 & 5.67 & 55.60 \\
+
+256 & 9 & 7.95 & 83.72 \\
+
+1,024 & 11 & 10.00 & 114.50 \\
+
+4,096 & 13 & 11.97 & 147.38 \\
+
+8,192 & 14 & 13.00 & 160.82 \\
+
+\bottomrule\end{tabular}\end{table}
+
+At $n=8192$, the adjacent resize uses 14 visited nodes and 13 CDF comparisons. In the same experiment, the mean work proxy for fresh quota-16 generation is 331.65, versus 27.00 for local resizing (a factor of 12.28 in this proxy). This finite measurement illustrates the reuse mechanism; the asymptotic separation is established by the proof.
+
+\begin{figure}[ht]\centering
+
+\includegraphics[width=\linewidth]{../figures/operation_counts.pdf}
+
+\caption{Measured structural work with a fixed quota cap. The right panel divides by the proved change-dependent form; these are operation counts, not runtime speedups.}
+
+\end{figure}
+
+The production suite reports 45,524 exact integer-draw cases across 104 CDF atoms, 1,200 branching quota resizes, and 1,890 cohort repairs. The complete logs and raw CSV are included in the archive.

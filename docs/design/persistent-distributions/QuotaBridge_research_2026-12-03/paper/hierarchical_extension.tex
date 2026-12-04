@@ -1,0 +1,105 @@
+\section{Extension to hierarchical soft balance}\label{sec:hierarchical}
+
+The local argument applies beyond independent record weights. A useful
+extension penalizes deviations from desired sample counts in a hierarchy
+of groups. Recursive cardinality models are established~\cite{tarlow};
+the point here is that a log-concave subclass inherits the same local
+persistent coupling bound.
+
+Fix the same halving tree. At every internal node $v$, supply a positive
+rational potential $\psi_v(q)$ for $0\le q\le |V_v|$, satisfying
+\[
+ \psi_v(q)^2\ge\psi_v(q-1)\psi_v(q+1).
+\]
+For a subset $S$, define its unnormalized weight
+\begin{equation}\label{eq:hierarchical-law}
+ W(S)=\left(\prod_{i\in S}w_i\right)
+       \left(\prod_{v\text{ internal}}\psi_v(|S\cap V_v|)\right).
+\end{equation}
+Condition on $|S|=k$ as before. These potentials can express a preference
+for group balance without making particular subsets infeasible. For an
+integer target $t_v$ and rational $\beta_v\ge1$, an example is
+\[
+ \psi_v(q)=\beta_v^{-(q-t_v)^2},\qquad
+ \frac{\psi_v(q)^2}{\psi_v(q-1)\psi_v(q+1)}=\beta_v^2\ge1.
+\]
+Different groups may have different targets and penalties. This is a
+soft count preference, not a promise of exact target counts.
+
+\begin{lemma}[Convolution preserves log-concavity]\label{lem:convolution-lc}
+The convolution of two nonnegative log-concave sequences with interval
+support is log-concave and has interval support. Their pointwise product
+is also log-concave wherever it has interval support.
+\end{lemma}
+\begin{proof}
+For a sequence $a$ supported on nonnegative integers, form an upper
+triangular Toeplitz matrix $T(a)_{ij}=a_{j-i}$, using zeros outside the
+support. Its minor on rows $r<s$ and columns $c<d$ is
+\[
+ a_{c-r}a_{d-s}-a_{d-r}a_{c-s}.
+\]
+If the subtracted product is zero, the minor is nonnegative. Otherwise
+its two indices are the extremes, while the indices of the first product
+lie between them and have the same sum. Nonincreasing adjacent ratios
+make the middle product at least the extreme product. Thus every
+two-by-two minor of $T(a)$ is nonnegative, as is every such minor of
+$T(b)$.
+
+On any sufficiently large finite index range,
+$T(a*b)=T(a)T(b)$. The two-by-two Cauchy--Binet identity gives
+\[
+ \det(T(a)T(b))_{I,J}
+ =\sum_{K:\,|K|=2}\det T(a)_{I,K}\det T(b)_{K,J}\ge0.
+\]
+The identity also follows directly by expansion and cancellation of
+equal-index terms. Adjacent row/column choices give
+$(a*b)_q^2\ge(a*b)_{q-1}(a*b)_{q+1}$.
+The support is an interval. For a pointwise product, multiply the two
+log-concavity inequalities at each index.
+\end{proof}
+
+At a leaf use $a_i(0)=1,a_i(1)=w_i$. At an internal node compute
+\begin{equation}\label{eq:hierarchical-rec}
+ c_v(q)=\sum_j a_L(j)a_R(q-j),\qquad
+ a_v(q)=\psi_v(q)c_v(q).
+\end{equation}
+The value $a_v(q)$ is the total weight of quota-$q$ subsets in that
+subtree, including all its potentials. The conditional split law is
+\begin{equation}\label{eq:hierarchical-split}
+ p_{v,q}(j)=\frac{a_L(j)a_R(q-j)}{c_v(q)}.
+\end{equation}
+The denominator is $c_v(q)$, not $a_v(q)$: the node's own potential
+cancels after conditioning on its total quota.
+
+\begin{theorem}[Hierarchical QuotaBridge]\label{thm:hierarchical}
+For the law proportional to~\eqref{eq:hierarchical-law} at each fixed
+quota, all-quota metadata through $R$ costs $O(nR)$ arithmetic operations
+and scalar cells, assuming the potential entries are supplied within that
+budget. The same resize procedure gives exact nested samples with
+$O(\Phi_n(d))$ work and new sample cells. The optimal repair theorem
+also holds for a weight tilt of one of the root's two child groups.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:convolution-lc}, every coefficient sequence $a_v$ is
+positive and log-concave. Truncating above $R$ preserves the required
+initial coefficients and log-concavity. Equation~\eqref{eq:hierarchical-split}
+therefore satisfies the two likelihood-ratio inequalities used
+in Lemma~\ref{lem:interlacing}. Given a split, the two child samples are
+independent hierarchical samples with their specified quotas. The
+exactness, nesting, and frontier proofs apply without change.
+
+Direct convolution plus multiplying each coefficient by its potential
+does not change the $O(nR)$ table bound. For a top-group tilt, every
+subset with $j$ records in that group acquires the factor $\lambda^j$;
+all within-group fixed-quota laws remain the same. Theorem~\ref{thm:bridge}
+therefore applies. A deeper group whose ancestors cross the proposed
+partition requires a separate conditional decomposition; it is not
+covered by this top-group statement.
+\end{proof}
+
+The separate exact hierarchical verifier checks 139 quota transitions
+and 100 top-group tilts with nonconstant rational soft-balance
+potentials. It enumerates complete target subset probabilities. The
+optimized public reference API implements the ordinary product-weight
+case; the extension is supplied as a proved construction and an
+independent finite verifier, with its modified recurrence shown explicitly.
