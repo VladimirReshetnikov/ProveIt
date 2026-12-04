@@ -52,7 +52,7 @@ theorem real_gap_scale (F J x S r : PTm n) :
 private theorem denominator_scale (F S r : PTm n) :
     Γ ⊢[PRAAx] rootGapDenominator (F*S) r ≐ F*rootGapDenominator S r := mul_assoc _ _ _
 
-private theorem scale_clearance (F S r G E u v : PTm n)
+theorem scale_clearance (F S r G E u v : PTm n)
     (gap : Γ ⊢[PRAAx] v ≐ F*u)
     (guard : Γ ⊢[PRAAx] le (G*rootGapDenominator S r) (E*u)) :
     Γ ⊢[PRAAx] le (G*rootGapDenominator (F*S) r) (E*v) := by

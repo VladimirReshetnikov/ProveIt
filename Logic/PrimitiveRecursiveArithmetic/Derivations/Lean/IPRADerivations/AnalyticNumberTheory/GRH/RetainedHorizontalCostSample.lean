@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedSelectedMeshSchedule
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedHorizontalContourFoldReading
 import IPRADerivations.AnalyticNumberTheory.GRH.StandardGaussianDistance
@@ -24,7 +25,7 @@ open LeanProofs.IPRA.Foundations.BoundedSyntax
   (BFm formula bit bit_subst formula_subst bounded_reflection)
 open LeanProofs.IPRA.Search.Finite (mu applyBody search_found)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
-open GaussianRationalL1 (rawDen rawGaussian raw_den_positive subst_rawDen subst_rawGaussian)
+open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents subst_rawDen subst_rawGaussian)
 open GaussianRationalMetric (qsub)
 open ComplexLogarithmRemainder (normSq subst_normSq)
 open OneSidedPoleAverage (truncatedPole)
@@ -184,6 +185,25 @@ private theorem rounded_numerator_le (W G q u : PTm n) (h : Γ ⊢[PRAAx] upper 
   · exact (search_found (body_zero u G W q h.wk) Prf.hyp0).andE₂.andE₂
   · exact le_trans (rounded_numerator_spec W G q).andE₂
       (le_trans (le_succ_self _) Prf.hyp0)
+
+/-- An exact rational lower bound on the sample norm gives an upper
+bound on the numerator returned by the original rounded pole sampler. -/
+theorem rounded_numerator_le_of_lower (W G q u A B : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B)
+    (lower : Γ ⊢[PRAAx] GaussianRationalLowerBounds.lower q A B)
+    (cost : Γ ⊢[PRAAx] le (W*B) (u*A)) :
+    Γ ⊢[PRAAx] le (roundedNumerator W G q) u := by
+  let D := rawDen q
+  let N := normSq (rawGaussian q)
+  have norm : Γ ⊢[PRAAx] le (A*A*(D*D)) (B*B*N) :=
+    GaussianRationalLowerBounds.lower_to_cleared q (rawGaussian q) D A B
+      (raw_den_positive q) hB (raw_represents q) lower
+  have paid : Γ ⊢[PRAAx] le ((B*B)*(W*W*(D*D))) ((u*u)*(A*A*(D*D))) :=
+    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (D*D) (Common.mul_le_mul cost cost))
+  have bounded : Γ ⊢[PRAAx] le ((B*B)*(W*W*(D*D))) ((B*B)*(u*u*N)) :=
+    le_trans paid (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (u*u) norm))
+  exact rounded_numerator_le W G q u
+    (.orI₂ (Common.mul_cancel_le (Common.one_le_mul B B hB hB) bounded))
 
 /-- The rounding error for one exact pole sample is less than `1/W`. -/
 theorem rounded_cost_error (W G q : PTm n) (e : Fin n → ℕ)
