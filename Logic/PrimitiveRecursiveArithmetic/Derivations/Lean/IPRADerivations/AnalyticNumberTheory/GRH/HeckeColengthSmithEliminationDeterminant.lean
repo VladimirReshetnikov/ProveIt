@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthSmithEliminationCanonical
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthSmithAccumulatedDet
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthSmithPaidPivot
 
 /-! Bounded induction preserves the actual determinant product over
 every computed live Smith prefix. -/
@@ -14,6 +15,12 @@ open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
 open HeckeColengthMonicWordLift (prescribedMonicWord subst_prescribedMonicWord)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
+open HeckeColengthPivotMatrix (unitVector)
+open HeckeColengthSelectedDeterminant (residueWordVector)
+open TerminalRowMultiplicity (subst_digitRows)
+open HeckeColengthPackedMinor (unitWord)
+open HeckeColengthResidueSums (scalarVector subst_scalarVector)
+open HeckeColengthSmithPaidPivot (monic_paid_smith_pivot_strict)
 open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
 open HeckeColengthResidueAlgebra (productVector subst_productVector)
 open HeckeColengthResidueDeterminant (residueDeterminant subst_residueDeterminant)
@@ -71,19 +78,37 @@ private theorem smith_live_prefix_at (P C p H A n U N i : PTm k)
       Prf.allE i hlive
   exact read.impE hi
 
-/-- The actual bounded recurrence preserves the original packed
-determinant product over its live prefix. -/
-theorem monic_smith_elimination_determinant (p D S A n U H N : PTm k)
+/-- A residue multiplier pays a determinant budget at the same packet
+precision. The right side is the literal constant-basis unit. -/
+def smithDeterminantPaid (P C p H det W : PTm k) : Fm PTm k :=
+  let Q := modulus P
+  let d := width P
+  productVector Q (productTable P C) d det W ≐ scalarVector Q d (pw p H) (unitVector P)
+
+ipra_subst smithDeterminantPaid [subst_productVector, subst_scalarVector, subst_productTable, unitVector, unitWord,
+  modulus, width, residueWordVector, subst_digitRows, subst_fstT, subst_sndT, pw, subst_ap2]
+
+private theorem paid_determinant_congr (P C p H W : PTm k) {A B : PTm k} (eq : Γ ⊢[PRAAx] A ≐ B)
+    (paid : Γ ⊢[PRAAx] smithDeterminantPaid P C p H B W) :
+    Γ ⊢[PRAAx] smithDeterminantPaid P C p H A W := by
+  have product : Γ ⊢[PRAAx] productVector (modulus P) (productTable P C) (width P) A W ≐
+      productVector (modulus P) (productTable P C) (width P) B W := by
+    ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+      with [.eqRefl _, .eqRefl _, .eqRefl _, eq, .eqRefl _]
+  exact product.eqTrans paid
+
+private theorem monic_smith_elimination_determinant_core (p D S A n U H W N : PTm k)
     (hpc : Γ ⊢[PRAAx] le one (ap1 primeCode p)) (hD : Γ ⊢[PRAAx] le one D)
     (found : Γ ⊢[PRAAx] lt (firstMonicIrreducibleWord p D) (pw p D)) (hN : Γ ⊢[PRAAx] le N n) :
     let q := pw p (succ H)
     let C := monicProductWord q D (prescribedMonicWord p (succ H) D)
     let P := rawPacketFromTensor q D C S
     (Γ ⊢[PRAAx] smithCanonicalBit (modulus P) (width P) A n ≐ one) →
-    (Γ ⊢[PRAAx] smithLivePrefix P C p (succ H) A n U N) →
+    (Γ ⊢[PRAAx] smithLivePrefix P C p (succ H) A n U N ⋎
+      smithDeterminantPaid P C p H (smithStateDeterminant P C U (smithState A n zero U)) W) →
     (Γ ⊢[PRAAx] smithStateDeterminant P C U (smithElimination P C p (succ H) A n U N) ≐
       smithStateDeterminant P C U (smithState A n zero U)) := by
-  intro q C P input livePrefix
+  intro q C P input canContinue
   let p' := Syn.shift p
   let D' := Syn.shift D
   let S' := Syn.shift S
@@ -91,6 +116,7 @@ theorem monic_smith_elimination_determinant (p D S A n U H N : PTm k)
   let n' := Syn.shift n
   let U' := Syn.shift U
   let H' := Syn.shift H
+  let W' := Syn.shift W
   let cap := succ H'
   let q' := pw p' cap
   let C' := monicProductWord q' D' (prescribedMonicWord p' cap D')
@@ -138,11 +164,6 @@ theorem monic_smith_elimination_determinant (p D S A n U H N : PTm k)
           subst_monicProductWord, subst_prescribedMonicWord, pw, subst_ap2, ConciseIPRA.PTm.subst_succ,
           ConciseIPRA.PTm.subst_zero] using input.shift.wk.wk
       have canon := smith_elimination_canonical P' C' p' cap A' n' U' t primePos dPos fields.andE₁ (le_of_lt ltN) input'
-      have live' : Δ ⊢[PRAAx] smithLivePrefix P' C' p' cap A' n' U' (Syn.shift N) := by
-        simpa only [P', C', q', p', D', S', H', cap, P, C, q, A', n', U', Syn.shift, Fm.shift, subst_smithLivePrefix,
-          subst_rawPacketFromTensor, subst_monicProductWord, subst_prescribedMonicWord, pw, subst_ap2,
-          ConciseIPRA.PTm.subst_succ] using livePrefix.shift.wk.wk
-      have strict := smith_live_prefix_at P' C' p' cap A' n' U' (Syn.shift N) t live' ltT
       have exMin : Δ ⊢[PRAAx] stateMinimum P' p' cap state ≐ smithMatrixMinimum p' cap d Aq (succ m) := by
         unfold stateMinimum
         ipra_congr (smithMatrixMinimum (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
@@ -152,14 +173,28 @@ theorem monic_smith_elimination_determinant (p D S A n U H N : PTm k)
         ipra_congr (smithCanonicalBit (var 0) (var 1) (var 2) (var 3) : PTm 4)
           with [.eqRefl Q, .eqRefl d, .eqRefl Aq, expand]
       have reduced := (smith_canonical_bit_reflect Q d Aq (succ m)).iffMp (exCanon.eqSymm.eqTrans canon)
-      have advance := monic_smith_advance_preserves_determinant p' D' S' U' Aq m H' e V prime' Dpos found'
-        (lt_congr exMin (.eqRefl cap) strict) reduced
       have oldWidth : Δ ⊢[PRAAx] smithStateDeterminant P' C' U' state ≐
           productVector Q T d V (residueDeterminant Q T d U' Aq (succ m)) := by
         unfold smithStateDeterminant
         ipra_congr (productVector (var 0) (var 1) (var 2) (var 3)
           (residueDeterminant (var 0) (var 1) (var 2) (var 4) (var 5) (var 6)) : PTm 7)
           with [.eqRefl Q, .eqRefl T, .eqRefl d, .eqRefl V, .eqRefl U', .eqRefl Aq, expand]
+      have available : Δ ⊢[PRAAx] smithLivePrefix P' C' p' cap A' n' U' (Syn.shift N) ⋎
+          smithDeterminantPaid P' C' p' H' (Syn.shift initial) W' := by
+        simpa only [P', C', q', p', D', S', H', W', cap, P, C, q, A', n', U', initial, Syn.shift, Fm.shift,
+          Fm.subst_or, subst_smithLivePrefix, subst_smithDeterminantPaid, subst_smithStateDeterminant, smithState,
+          pairVector, subst_pairT, subst_rawPacketFromTensor, subst_monicProductWord, subst_prescribedMonicWord,
+          pw, subst_ap2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using canContinue.shift.wk.wk
+      have strict : Δ ⊢[PRAAx] lt (smithMatrixMinimum p' cap d Aq (succ m)) cap := by
+        refine .orE available ?_ ?_
+        · have raw := smith_live_prefix_at P' C' p' cap A' n' U' (Syn.shift N) t Prf.hyp0 ltT.wk
+          exact lt_congr exMin.wk (.eqRefl cap) raw
+        · have eq := oldWidth.eqSymm.eqTrans (Prf.hyp0.wk : Δ ⊢[PRAAx] I)
+          have paid := paid_determinant_congr P' C' p' H' W' eq.wk Prf.hyp0
+          exact monic_paid_smith_pivot_strict p' D' S' H' Aq (succ m) U' V W' prime'.wk Dpos.wk
+            (Order.succ_le_succ (zero_le m)) reduced.wk paid
+      have advance := monic_smith_advance_preserves_determinant p' D' S' U' Aq m H' e V prime' Dpos found'
+        strict reduced
       have step := state_determinant_congr P' C' U' (smith_elimination_succ (Γ := Δ) P' C' p' cap A' n' U' t)
       have goal := step.eqTrans (advance.eqSymm.eqTrans (oldWidth.eqSymm.eqTrans (Prf.hyp0.wk : Δ ⊢[PRAAx] I)))
       simpa only [Δ, I, state, P', C', q', p', D', S', H', cap, P, C, q, A', n', U', t, Fm.subst_eq,
@@ -170,5 +205,35 @@ theorem monic_smith_elimination_determinant (p D S A n U H N : PTm k)
     subst_smithStateDeterminant, subst_smithElimination, subst_rawPacketFromTensor, subst_monicProductWord,
     subst_prescribedMonicWord, pw, subst_ap2, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero,
     Syn.subst_inst_shift] using result
+
+/-- The actual bounded recurrence preserves the original packed
+determinant product over its live prefix. -/
+theorem monic_smith_elimination_determinant (p D S A n U H N : PTm k)
+    (hpc : Γ ⊢[PRAAx] le one (ap1 primeCode p)) (hD : Γ ⊢[PRAAx] le one D)
+    (found : Γ ⊢[PRAAx] lt (firstMonicIrreducibleWord p D) (pw p D)) (hN : Γ ⊢[PRAAx] le N n) :
+    let q := pw p (succ H)
+    let C := monicProductWord q D (prescribedMonicWord p (succ H) D)
+    let P := rawPacketFromTensor q D C S
+    (Γ ⊢[PRAAx] smithCanonicalBit (modulus P) (width P) A n ≐ one) →
+    (Γ ⊢[PRAAx] smithLivePrefix P C p (succ H) A n U N) →
+    (Γ ⊢[PRAAx] smithStateDeterminant P C U (smithElimination P C p (succ H) A n U N) ≐
+      smithStateDeterminant P C U (smithState A n zero U)) := by
+  intro q C P input livePrefix
+  exact monic_smith_elimination_determinant_core p D S A n U H zero N hpc hD found hN input (.orI₁ livePrefix)
+
+/-- The original paid determinant budget supplies every strict pivot
+needed by the actual bounded elimination. -/
+theorem monic_smith_paid_elimination_determinant (p D S A n U H W N : PTm k)
+    (hpc : Γ ⊢[PRAAx] le one (ap1 primeCode p)) (hD : Γ ⊢[PRAAx] le one D)
+    (found : Γ ⊢[PRAAx] lt (firstMonicIrreducibleWord p D) (pw p D)) (hN : Γ ⊢[PRAAx] le N n) :
+    let q := pw p (succ H)
+    let C := monicProductWord q D (prescribedMonicWord p (succ H) D)
+    let P := rawPacketFromTensor q D C S
+    (Γ ⊢[PRAAx] smithCanonicalBit (modulus P) (width P) A n ≐ one) →
+    (Γ ⊢[PRAAx] smithDeterminantPaid P C p H (smithStateDeterminant P C U (smithState A n zero U)) W) →
+    (Γ ⊢[PRAAx] smithStateDeterminant P C U (smithElimination P C p (succ H) A n U N) ≐
+      smithStateDeterminant P C U (smithState A n zero U)) := by
+  intro q C P input paid
+  exact monic_smith_elimination_determinant_core p D S A n U H W N hpc hD found hN input (.orI₂ paid)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithEliminationDeterminant
