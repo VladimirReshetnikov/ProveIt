@@ -26,16 +26,17 @@ private theorem subst_slotData {n : ℕ} (left : Bool) (σ : Fin k → PTm n) (x
   cases left <;> simp [slotData, subst_fstT, subst_sndT]
 
 private def deltaBody (left : Bool) : PTm 2 :=
-  eqb (fstT (slotData left (var 1))) (var 0) * sndT (slotData left (var 1))
+  inst2 (dB (var 1 : PTm 2)) (var 0) (slotData left (var 1))
+
+private theorem delta_body_transport (left : Bool) (s x y : PTm k) (h : Γ ⊢[PRAAx] slotData left x ≐ y) :
+    Γ ⊢[PRAAx] inst2 (deltaBody left) s x ≐ inst2 (dB (var 1 : PTm 2)) s y := by
+  change Γ ⊢[PRAAx] Syn.subst ![s,x] (deltaBody left) ≐ _
+  simp only [deltaBody, subst_inst2, subst_slotData, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact congrInst2 _ (.eqRefl s) h
 
 private theorem delta_at (left : Bool) (s x i a : PTm k) (h : Γ ⊢[PRAAx] slotData left x ≐ pairT i a) :
     Γ ⊢[PRAAx] inst2 (deltaBody left) s x ≐ eqb s i * a := by
-  simp only [inst2, deltaBody, PTm.subst_mul, subst_eqb, subst_fstT, subst_sndT, subst_slotData,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact congrMul ((Common.congrEqb h.fstE (.eqRefl s)).eqTrans (eqb_symmetric i s)) h.sndE
-
-private theorem delta_const_at (s i a : PTm k) :
-    Γ ⊢[PRAAx] inst2 (dB (var 1 : PTm 2)) s (pairT i a) ≐ eqb s i * a := by
+  refine (delta_body_transport left s x (pairT i a) h).eqTrans ?_
   rw [inst2_dB]
   exact congrMul ((Common.congrEqb (fst_pair i a) (.eqRefl _)).eqTrans (eqb_symmetric i s))
     (by change Γ ⊢[PRAAx] sndT (pairT i a) ≐ a; exact snd_pair i a)
@@ -51,8 +52,7 @@ private theorem sum_delta_body (left : Bool) (x i a n : PTm k)
     have h' : Δ ⊢[PRAAx] slotData left (Syn.shift x) ≐ pairT (Syn.shift i) (Syn.shift a) := by
       simpa only [Δ, Fm.shift, Fm.subst_eq, Syn.shift, subst_slotData, subst_pairT] using h.shift.wk
     simpa only [Δ, s, Syn.shift, subst_pairT] using
-      (delta_at left s (Syn.shift x) (Syn.shift i) (Syn.shift a) h').eqTrans
-        (delta_const_at s (Syn.shift i) (Syn.shift a)).eqSymm
+      delta_body_transport left s (Syn.shift x) (pairT (Syn.shift i) (Syn.shift a)) h'
   exact bridge.eqTrans (sum_delta (var 1 : PTm 2) (x := a) hi)
 
 private theorem sum_two_delta (f : PTm 2) (x i j a b n : PTm k)

@@ -68,46 +68,34 @@ theorem carry_coefficient_dot_support (P C A a n c i j s l : PTm k)
     (Γ ⊢[PRAAx] atIndex s ≐ eqb s i * sel (eqb i p) zero (atIndex i) + eqb s p * atIndex p) := by
   intro p M atIndex
   let diag := sel (eqb i p) zero (atIndex i)
-  refine .orE (eq_or_ne i p) ?_ ?_
-  · let Δ := (i ≐ p) :: Γ
-    have same : Δ ⊢[PRAAx] i ≐ p := Prf.hyp0
-    have noDiag : Δ ⊢[PRAAx] diag ≐ zero := sel_one (eqb_of_eq same)
-    refine .orE (eq_or_ne s p) ?_ ?_
-    · have atPivot : (s ≐ p) :: Δ ⊢[PRAAx] s ≐ p := Prf.hyp0
-      have right := congrAdd (congrMul (.eqRefl (eqb s i)) noDiag.wk)
-        (congrMul (eqb_of_eq atPivot) (.eqRefl (atIndex p)))
-      exact (dot_term_congr P C M A i j l atPivot).eqTrans
-        ((right.eqTrans (by ipra_ring)).eqSymm)
-    · let Λ := neg (s ≐ p) :: Δ
-      have away : Λ ⊢[PRAAx] neg (s ≐ p) := Prf.hyp0
-      have off : Λ ⊢[PRAAx] neg (i ≐ s) := .impI (away.wk.impE (Prf.hyp0.eqSymm.eqTrans same.wk.wk))
-      have atZero := dot_term_zero P C A a n c i j s l hi.wk.wk hs.wk.wk hl.wk.wk off away
-      have right := congrAdd (congrMul (.eqRefl (eqb s i)) noDiag.wk)
-        (congrMul (eqb_of_ne away) (.eqRefl (atIndex p)))
-      exact atZero.eqTrans ((right.eqTrans (by ipra_ring)).eqSymm)
-  · let Δ := neg (i ≐ p) :: Γ
-    have away : Δ ⊢[PRAAx] neg (i ≐ p) := Prf.hyp0
-    have useDiag : Δ ⊢[PRAAx] diag ≐ atIndex i := sel_zero (eqb_of_ne away)
-    refine .orE (eq_or_ne s p) ?_ ?_
-    · let Λ := (s ≐ p) :: Δ
-      have atPivot : Λ ⊢[PRAAx] s ≐ p := Prf.hyp0
-      have off : Λ ⊢[PRAAx] neg (s ≐ i) := .impI (away.wk.wk.impE (Prf.hyp0.eqSymm.eqTrans atPivot.wk))
-      have right := congrAdd (congrMul (eqb_of_ne off) (.eqRefl diag))
-        (congrMul (eqb_of_eq atPivot) (.eqRefl (atIndex p)))
-      exact (dot_term_congr P C M A i j l atPivot).eqTrans
-        ((right.eqTrans (by ipra_ring)).eqSymm)
-    · let Λ := neg (s ≐ p) :: Δ
-      have offPivot : Λ ⊢[PRAAx] neg (s ≐ p) := Prf.hyp0
-      refine .orE (eq_or_ne s i) ?_ ?_
-      · have atRow : (s ≐ i) :: Λ ⊢[PRAAx] s ≐ i := Prf.hyp0
-        have right := congrAdd (congrMul (eqb_of_eq atRow) useDiag.wk.wk)
-          (congrMul (eqb_of_ne offPivot.wk) (.eqRefl (atIndex p)))
-        exact (dot_term_congr P C M A i j l atRow).eqTrans
-          ((right.eqTrans (by ipra_ring)).eqSymm)
-      · have offRow : neg (s ≐ i) :: Λ ⊢[PRAAx] neg (s ≐ i) := Prf.hyp0
-        have atZero := dot_term_zero P C A a n c i j s l hi.wk.wk.wk hs.wk.wk.wk hl.wk.wk.wk (ne_flip offRow) offPivot.wk
-        have right := congrAdd (congrMul (eqb_of_ne offRow) (.eqRefl diag))
-          (congrMul (eqb_of_ne offPivot.wk) (.eqRefl (atIndex p)))
-        exact atZero.eqTrans ((right.eqTrans (by ipra_ring)).eqSymm)
+  refine .orE (eq_or_ne s p) ?_ ?_
+  · let Δ := (s ≐ p) :: Γ
+    have atPivot : Δ ⊢[PRAAx] s ≐ p := Prf.hyp0
+    have rowZero : Δ ⊢[PRAAx] eqb s i * diag ≐ zero := by
+      refine .orE (eq_or_ne i p) ?_ ?_
+      · have masked : (i ≐ p) :: Δ ⊢[PRAAx] diag ≐ zero := sel_one (eqb_of_eq Prf.hyp0)
+        exact (congrMul (.eqRefl (eqb s i)) masked).eqTrans (mul_zero _)
+      · have away : neg (i ≐ p) :: Δ ⊢[PRAAx] neg (s ≐ i) :=
+          .impI (Prf.hyp1.impE (Prf.hyp0.eqSymm.eqTrans atPivot.wk.wk))
+        exact (congrMul (eqb_of_ne away) (.eqRefl diag)).eqTrans (zero_mul _)
+    have pivotTerm := (congrMul (eqb_of_eq atPivot) (.eqRefl (atIndex p))).eqTrans (one_mul _)
+    have right := (congrAdd rowZero pivotTerm).eqTrans (zero_add _)
+    exact (dot_term_congr P C M A i j l atPivot).eqTrans right.eqSymm
+  · let Δ := neg (s ≐ p) :: Γ
+    have offPivot : Δ ⊢[PRAAx] neg (s ≐ p) := Prf.hyp0
+    have pivotZero := (congrMul (eqb_of_ne offPivot) (.eqRefl (atIndex p))).eqTrans (zero_mul _)
+    refine .orE (eq_or_ne s i) ?_ ?_
+    · let Λ := (s ≐ i) :: Δ
+      have atRow : Λ ⊢[PRAAx] s ≐ i := Prf.hyp0
+      have away : Λ ⊢[PRAAx] neg (i ≐ p) := .impI (offPivot.wk.wk.impE (atRow.wk.eqTrans Prf.hyp0))
+      have masked : Λ ⊢[PRAAx] diag ≐ atIndex i := sel_zero (eqb_of_ne away)
+      have rowTerm := (congrMul (eqb_of_eq atRow) masked).eqTrans (one_mul _)
+      have right := (congrAdd rowTerm pivotZero.wk).eqTrans (add_zero _)
+      exact (dot_term_congr P C M A i j l atRow).eqTrans right.eqSymm
+    · have offRow : neg (s ≐ i) :: Δ ⊢[PRAAx] neg (s ≐ i) := Prf.hyp0
+      have atZero := dot_term_zero P C A a n c i j s l hi.wk.wk hs.wk.wk hl.wk.wk (ne_flip offRow) offPivot.wk
+      have rowZero := (congrMul (eqb_of_ne offRow) (.eqRefl diag)).eqTrans (zero_mul _)
+      have right := (congrAdd rowZero pivotZero.wk).eqTrans (zero_add zero)
+      exact atZero.eqTrans right.eqSymm
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthCarryCoefficientSupport
