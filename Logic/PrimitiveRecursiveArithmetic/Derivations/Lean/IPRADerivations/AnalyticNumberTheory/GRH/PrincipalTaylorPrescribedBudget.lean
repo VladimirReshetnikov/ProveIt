@@ -362,9 +362,9 @@ def activeShell (q J s k : PTm n) : PTm n := num 5*suffixPrecision q J s k
 
 /-- The precision for the quarter-gap tail can exceed the original sample
 stage by the budget for the finite prefix and suffix numerators. -/
-theorem active_guards (q J L s : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+theorem active_guards_extended (q J L s : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hL : Γ ⊢[PRAAx] le (num 8) L)
-    (hs : Γ ⊢[PRAAx] le s (prescribedStage q J L+num 4*majorantBits q J)) :
+    (hs : Γ ⊢[PRAAx] le s (prescribedStage q J L+num 60*majorantBits q J)) :
     let k := prescribedStage q J L
     WindowGuards Γ q J s k (activeShell q J s k) (num 9) := by
   let k := prescribedStage q J L
@@ -380,19 +380,29 @@ theorem active_guards (q J L s : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   have kLower : Γ ⊢[PRAAx] le E k :=
     le_congr (.eqRefl _) (prescribed_stage_eq q J L).eqSymm (le_add_right E (num 4))
   have estimate : Γ ⊢[PRAAx] le (s+num 5*(binaryLength q+two*t)+two)
-      (num 51*k+num 309*B+num 50*v+num 652) := by
+      (num 51*k+num 3165*B+num 50*v+num 652) := by
     dsimp only [t,activeShell,suffixPrecision]
     ipra_le 51*sl hs + 50*sl mbit + 5*sl qbit
-  have pay : Γ ⊢[PRAAx] le (num 309*B+num 50*v+num 652) (num 77*E) := by
+  have pay : Γ ⊢[PRAAx] le (num 3165*B+num 50*v+num 652) (num 77*E) := by
     have bv := mul_le_mul_right v hB
+    have cap := mul_le_mul_left B caps.andE₂.andE₁
     dsimp only [E]
-    ipra_le 66*sl hB + 5*sl bv + 842*sl (zero_le (B*v)) + 626*sl (zero_le B) + 8*sl (zero_le one)
-  have total : Γ ⊢[PRAAx] le (num 51*k+num 309*B+num 50*v+num 652) (num 128*(k+w)) := by
+    ipra_le 66*sl hB + 5*sl bv + 300*sl cap + 542*sl (zero_le (B*v)) + 770*sl (zero_le B) + 8*sl (zero_le one)
+  have total : Γ ⊢[PRAAx] le (num 51*k+num 3165*B+num 50*v+num 652) (num 128*(k+w)) := by
     have rest := le_trans pay (mul_le_mul_left (num 77) kLower)
     ipra_le sl rest + 128*sl (zero_le w)
   have geom : Γ ⊢[PRAAx] le (num 9*suffixPrecision q J s k) (two*t) := by
     dsimp only [t,activeShell]
     ipra_le sl (zero_le (suffixPrecision q J s k))
   exact window_guards q J s k t (num 9) hq (Common.one_le_succ (num 8)) (le_trans estimate total) geom
+
+theorem active_guards (q J L s : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hs : Γ ⊢[PRAAx] le s (prescribedStage q J L+num 4*majorantBits q J)) :
+    let k := prescribedStage q J L
+    WindowGuards Γ q J s k (activeShell q J s k) (num 9) := by
+  have grow : Γ ⊢[PRAAx] le (prescribedStage q J L+num 4*majorantBits q J)
+      (prescribedStage q J L+num 60*majorantBits q J) := by ipra_le 56*sl (zero_le (majorantBits q J))
+  exact active_guards_extended q J L s hq hL (le_trans hs grow)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorPrescribedBudget
