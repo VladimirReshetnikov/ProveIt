@@ -95,6 +95,15 @@ private theorem body_at (y h J R i : PTm n) :
 def capOfRoots (y h J S U R : PTm n) : PTm n :=
   sharedCap zero y h J S U R+ap2 (sumF body) (length R) (data y h J R)
 
+@[simp] theorem subst_capOfRoots {m : ℕ} (σ : Fin n → PTm m) (y h J S U R : PTm n) :
+    Syn.subst σ (capOfRoots y h J S U R) = capOfRoots (Syn.subst σ y) (Syn.subst σ h)
+      (Syn.subst σ J) (Syn.subst σ S) (Syn.subst σ U) (Syn.subst σ R) := by
+  have e : (fun i : Fin 7 => Syn.subst σ (![zero,y,h,J,S,U,R] i)) =
+      ![zero,Syn.subst σ y,Syn.subst σ h,Syn.subst σ J,Syn.subst σ S,Syn.subst σ U,Syn.subst σ R] := by
+    funext i
+    fin_cases i <;> simp
+  simp [capOfRoots,sharedCap,data,LeanProofs.IPRA.Foundations.BoundedSyntax.subst_pack,e]
+
 theorem uniform_caps (K y h J S U R i : PTm n)
     (hy : Γ ⊢[PRAAx] le one y) (live : Γ ⊢[PRAAx] lt i (length R)) :
     let C := capOfRoots y h J S U R
