@@ -62,7 +62,8 @@ theorem class_entry_distances_at (X Y c N k C D p : PTm n) (h : Γ ⊢[PRAAx] cl
       Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h.allE p
   exact .impE rule hp
 
-private theorem map_cell_bound (F X b N k S R r j : PTm n)
+/-- Uniform bounds on the two rectangular factors bound each entry of the actual product. -/
+theorem map_cell_bound (F X b N k S R r j : PTm n)
     (hf : Γ ⊢[PRAAx] entriesBounded F b N S) (hx : Γ ⊢[PRAAx] entriesBounded X N k R)
     (hr : Γ ⊢[PRAAx] lt r b) (hj : Γ ⊢[PRAAx] lt j k) :
     Γ ⊢[PRAAx] bounded (cell (rightMap F X b N k) r j) (N*(S*R)) one := by
@@ -91,7 +92,8 @@ private theorem map_cell_bound (F X b N k S R r j : PTm n)
     PTm.subst_succ, PTm.subst_zero] using
     bound_congr (scalar_body_at F' X' r' j' a).eqSymm (.eqRefl _) (.eqRefl _) (bounded_product_one f x)
 
-private theorem map_cell_distance (F G X Y b N k S R P C D r j : PTm n)
+/-- Entry distances of two rectangular factors bound the actual product entry at the same denominator. -/
+theorem map_cell_distance (F G X Y b N k S R P C D r j : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hg : Γ ⊢[PRAAx] entriesBounded G b N S)
     (hx : Γ ⊢[PRAAx] entriesBounded X N k R) (hf : Γ ⊢[PRAAx] entriesClose F G b N P D)
     (hy : Γ ⊢[PRAAx] entriesClose X Y N k C D)
