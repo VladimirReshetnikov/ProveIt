@@ -128,6 +128,25 @@ private theorem scaled_unit_coordinates (P a : PTm k) :
     residueWordVector, TerminalRowMultiplicity.subst_digitRows, ConciseIPRA.PTm.subst_zero] using
     scaled_unit_at P' a' (var 0) live
 
+/-- The actual scaled unit multiplies any vector by its scalar,
+at every live coordinate of the same residue tensor. -/
+theorem scaled_unit_times_vector_at (P C a B l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one (modulus P))
+    (h : Γ ⊢[PRAAx] unitBit P C (unitWord P) ≐ one) (hl : Γ ⊢[PRAAx] lt l (width P)) :
+    Γ ⊢[PRAAx] entry (productVector (modulus P) (productTable P C) (width P) (scaledUnit P a) B) l ≐
+      rem (a * entry B l) (modulus P) := by
+  let q := modulus P
+  let D := width P
+  let T := productTable P C
+  let U := unitVector P
+  let S := scaledUnit P a
+  have hM := Common.pos_of_one_le hq
+  have fixed := (product_vector_at q T D U B l hl).eqSymm.eqTrans
+    (certified_left_unit_at P C (unitWord P) B l hq h hl)
+  exact (product_vector_at q T D S B l hl).eqTrans
+    ((product_coordinate_scale_left q T D U S B a l hq (scaled_unit_coordinates P a)).eqTrans
+      (rem_mul_congr hM (.eqRefl (rem a q)) (rem_eq_of_eq_rem hM fixed)))
+
 /-- The actual unit fixes the actual scaled identity column on the right.
 The calculation uses left scalar linearity of the same tensor program. -/
 theorem scaled_unit_product (P C a : PTm k) (hq : Γ ⊢[PRAAx] le one (modulus P))
