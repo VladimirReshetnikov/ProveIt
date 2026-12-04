@@ -161,31 +161,51 @@ def refinementAtHeight (s p y h G J M S₀ U H T : PTm n) : PTm n :=
 
 ipra_subst refinementAtHeight [subst_common_refinement]
 
-theorem refined_window_geometry_at_height (s p y h G J M S₀ U H T : PTm n)
-    (hS₀ : Γ ⊢[PRAAx] le one S₀) (hU : Γ ⊢[PRAAx] le U (S₀*H)) :
-    let A := refinementAtHeight s p y h G J M S₀ U H T
-    Γ ⊢[PRAAx] le one (A*S₀) ⋏ le (A*U) ((A*S₀)*H) := by
+/-- Multiply a paid common refinement by any positive original
+report factor, without changing the source geometry. -/
+theorem refinement_at_height_multiple (s p y h G J M S₀ U H T P : PTm n)
+    (hP : Γ ⊢[PRAAx] le one P) :
+    let F := commonRefinementBudgetAtHeight p y h G J M S₀ U H T (dyadic (shell s))
+    Γ ⊢[PRAAx] le F (F*P) ⋏
+      (commonClosureRefinement J M S₀ U (F*P) ≐ P*refinementAtHeight s p y h G J M S₀ U H T) := by
   let F := commonRefinementBudgetAtHeight p y h G J M S₀ U H T (dyadic (shell s))
-  let A := refinementAtHeight s p y h G J M S₀ U H T
-  have hF := common_refinement_budget_at_height_positive (Γ := Γ) p y h G J M S₀ U H T (dyadic (shell s))
+  exact .andI (le_congr (Common.mul_one_right F) (.eqRefl _) (mul_le_mul_left F hP))
+    (by dsimp only [refinementAtHeight,commonClosureRefinement,F]; ipra_ring)
+
+/-- The geometry remains valid when a common refinement is chosen
+later than the computed marked-height budget. -/
+theorem refined_window_geometry_at_height_with_refinement (s p y h G J M S₀ U H T F : PTm n)
+    (hS₀ : Γ ⊢[PRAAx] le one S₀) (hU : Γ ⊢[PRAAx] le U (S₀*H))
+    (hF : Γ ⊢[PRAAx] le (commonRefinementBudgetAtHeight p y h G J M S₀ U H T (dyadic (shell s))) F) :
+    let A := commonClosureRefinement J M S₀ U F
+    Γ ⊢[PRAAx] le one (A*S₀) ⋏ le (A*U) ((A*S₀)*H) := by
+  let A := commonClosureRefinement J M S₀ U F
+  have min := common_refinement_budget_at_height_positive (Γ := Γ) p y h G J M S₀ U H T (dyadic (shell s))
     (unit_positive (two*shell s))
-  have hA : Γ ⊢[PRAAx] le one A := positive_refinement J M S₀ U F hF
+  have hA : Γ ⊢[PRAAx] le one A := positive_refinement J M S₀ U F (le_trans min hF)
   exact .andI (positive_product _ _ hA hS₀)
     (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left A hU))
 
+theorem refined_window_geometry_at_height (s p y h G J M S₀ U H T : PTm n)
+    (hS₀ : Γ ⊢[PRAAx] le one S₀) (hU : Γ ⊢[PRAAx] le U (S₀*H)) :
+    let A := refinementAtHeight s p y h G J M S₀ U H T
+    Γ ⊢[PRAAx] le one (A*S₀) ⋏ le (A*U) ((A*S₀)*H) :=
+  refined_window_geometry_at_height_with_refinement s p y h G J M S₀ U H T _ hS₀ hU (le_refl _)
+
 /-- Construct all positive cutoff rows at the literal marked height.
 The width M pays the side error and Mh pays the uniform phase error. -/
-theorem computed_cutoff_rows_at_height (k s p y h G J M S₀ U H Mh T z : PTm n) (upper : Bool)
+theorem computed_cutoff_rows_at_height_with_refinement (k s p y h G J M S₀ U H Mh T z F : PTm n) (upper : Bool)
     (hp : Γ ⊢[PRAAx] le one p) (hy : Γ ⊢[PRAAx] le one y)
     (hY : Γ ⊢[PRAAx] le (y+h) (unit G)) (hX : Γ ⊢[PRAAx] le (dyadic (shell s)) (unit G))
     (hM : Γ ⊢[PRAAx] le two M) (hS₀ : Γ ⊢[PRAAx] le one S₀) (hh : Γ ⊢[PRAAx] le one h)
     (below : Γ ⊢[PRAAx] le (S₀*M) U) (above : Γ ⊢[PRAAx] le U (S₀*succ M))
     (hU : Γ ⊢[PRAAx] le U (S₀*H)) (phaseHeight : Γ ⊢[PRAAx] le U (S₀*Mh))
     (hT : Γ ⊢[PRAAx] le one T) (hk : Γ ⊢[PRAAx] le p k)
-    (pay : Γ ⊢[PRAAx] le (num 12*pw (num 3) (G*outerSideRadius M H)+num 46) (unit p)) :
+    (pay : Γ ⊢[PRAAx] le (num 12*pw (num 3) (G*outerSideRadius M H)+num 46) (unit p))
+    (hF : Γ ⊢[PRAAx] le (commonRefinementBudgetAtHeight p y h G J M S₀ U H T (dyadic (shell s))) F) :
     let X := dyadic (shell s)
     let B := cutoff y h upper
-    let A := refinementAtHeight s p y h G J M S₀ U H T
+    let A := commonClosureRefinement J M S₀ U F
     let Z := turnSample s p y h G J M S₀ H T z
     Γ ⊢[PRAAx] cutoffMixedRowErrors k s B h (A*S₀) H (A*U) Z
       (cutoffSideBudget B) (h*M) (cutoffUniformBudget B X Mh T s p h) (refinedBudgetDenominator s p h T) := by
@@ -196,8 +216,6 @@ theorem computed_cutoff_rows_at_height (k s p y h G J M S₀ U H Mh T z : PTm n)
   let Δ := I :: Γ.map Fm.shift
   let B := cutoff (sh y) (sh h) upper
   let N := succ i
-  let F := commonRefinementBudgetAtHeight (sh p) (sh y) (sh h) (sh G) (sh J) (sh M)
-    (sh S₀) (sh U) (sh H) (sh T) X
   let t := commonTurnPrecision (sh p) (sh y) (sh h) (sh G) (sh J) (sh M) (sh S₀) (sh H) (sh T) X
   let kN := sh p+clock (sh s)
   have hb : Γ ⊢[PRAAx] le one (cutoff y h upper) := by
@@ -217,8 +235,13 @@ theorem computed_cutoff_rows_at_height (k s p y h G J M S₀ U H Mh T z : PTm n)
     (sh U) (sh H) (sh T) X i upper true hi
   have hright := payments_at_height (Γ := Δ) (sh p) (sh y) (sh h) (sh G) (sh J) (sh M) (sh S₀)
     (sh U) (sh H) (sh T) X i upper false hi
+  have paid : Δ ⊢[PRAAx] le
+      (commonRefinementBudgetAtHeight (sh p) (sh y) (sh h) (sh G) (sh J) (sh M)
+        (sh S₀) (sh U) (sh H) (sh T) X) (sh F) := by
+    simpa only [sh,X,Syn.shift,subst_commonRefinementBudgetAtHeight,subst_shell,subst_dyadic]
+      using (Order.shift_le hF).wk (ψ := I)
   have point := cutoff_window_against_positive_part_at_height (Γ := Δ) (sh s) (sh p) (sh k) kN B N X
-    (sh h) (sh G) (sh J) (sh M) (sh S₀) (sh U) (sh H) (sh Mh) F t (sh z) (sh T)
+    (sh h) (sh G) (sh J) (sh M) (sh S₀) (sh U) (sh H) (sh Mh) (sh F) t (sh z) (sh T)
     (Order.shift_one_le hp).wk
     (by simpa only [B,sh,Syn.shift,subst_cutoff] using (Order.shift_one_le hb).wk (ψ := I))
     (Common.one_le_succ i) hi
@@ -233,10 +256,27 @@ theorem computed_cutoff_rows_at_height (k s p y h G J M S₀ U H Mh T z : PTm n)
     (Order.shift_one_le hT).wk (Order.shift_le hk).wk (le_add_right _ _) (le_add_left _ _)
     (by simpa only [sh,Syn.shift,subst_unit,subst_outerSideRadius,PTm.subst_add,PTm.subst_mul,PTm.subst_num,
       pw,subst_ap2] using (Order.shift_le pay).wk (ψ := I))
-    hleft.andE₁ hright.andE₁ hleft.andE₂
-  simp only [Syn.shift,subst_cutoff,subst_refinementAtHeight,subst_turnSample,subst_cutoffSideBudget,
+    (le_trans hleft.andE₁ paid) (le_trans hright.andE₁ paid) hleft.andE₂
+  simp only [Syn.shift,subst_cutoff,subst_common_refinement,subst_turnSample,subst_cutoffSideBudget,
     subst_cutoffUniformBudget,subst_refinedBudgetDenominator,PTm.subst_mul,subst_dyadic,subst_shell]
-  simpa only [B,N,F,t,sh,X,Δ,I,i,Syn.shift,refinementAtHeight,turnSample,cutoffSideBudget,cutoffUniformBudget,
+  simpa only [B,N,t,sh,X,Δ,I,i,Syn.shift,turnSample,cutoffSideBudget,cutoffUniformBudget,
     refinedBudgetDenominator,rowNumerator,rowDenominator] using point
+
+theorem computed_cutoff_rows_at_height (k s p y h G J M S₀ U H Mh T z : PTm n) (upper : Bool)
+    (hp : Γ ⊢[PRAAx] le one p) (hy : Γ ⊢[PRAAx] le one y)
+    (hY : Γ ⊢[PRAAx] le (y+h) (unit G)) (hX : Γ ⊢[PRAAx] le (dyadic (shell s)) (unit G))
+    (hM : Γ ⊢[PRAAx] le two M) (hS₀ : Γ ⊢[PRAAx] le one S₀) (hh : Γ ⊢[PRAAx] le one h)
+    (below : Γ ⊢[PRAAx] le (S₀*M) U) (above : Γ ⊢[PRAAx] le U (S₀*succ M))
+    (hU : Γ ⊢[PRAAx] le U (S₀*H)) (phaseHeight : Γ ⊢[PRAAx] le U (S₀*Mh))
+    (hT : Γ ⊢[PRAAx] le one T) (hk : Γ ⊢[PRAAx] le p k)
+    (pay : Γ ⊢[PRAAx] le (num 12*pw (num 3) (G*outerSideRadius M H)+num 46) (unit p)) :
+    let X := dyadic (shell s)
+    let B := cutoff y h upper
+    let A := refinementAtHeight s p y h G J M S₀ U H T
+    let Z := turnSample s p y h G J M S₀ H T z
+    Γ ⊢[PRAAx] cutoffMixedRowErrors k s B h (A*S₀) H (A*U) Z
+      (cutoffSideBudget B) (h*M) (cutoffUniformBudget B X Mh T s p h) (refinedBudgetDenominator s p h T) :=
+  computed_cutoff_rows_at_height_with_refinement k s p y h G J M S₀ U H Mh T z _ upper
+    hp hy hY hX hM hS₀ hh below above hU phaseHeight hT hk pay (le_refl _)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronComputedCutoffRows
