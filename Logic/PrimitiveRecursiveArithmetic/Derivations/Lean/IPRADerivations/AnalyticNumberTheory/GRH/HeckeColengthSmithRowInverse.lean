@@ -12,12 +12,14 @@ open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_look
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthCarryPrefix (fixedCarryShearPrefix)
-open HeckeColengthCarryPrefixCells (fixed_carry_shear_pivot_cell_at fixed_carry_shear_nonpivot_cell_at)
+open HeckeColengthCarryPrefix (fixedCarryShearPrefix subst_fixedCarryShearPrefix)
+open HeckeColengthCarryPrefixCells (fixed_carry_shear_pivot_cell_at fixed_carry_shear_nonpivot_cell_at
+  fixed_carry_shear_prefix_pivot_cell_at fixed_carry_shear_prefix_nonpivot_cell_at)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthPackedMinor (modulus width unitWord)
 open HeckeColengthPackedProducts (productTable)
-open HeckeColengthPivotMatrix (sourceColumn source_column_at unitVector zeroVector rowQuotient subst_rowQuotient negativeWord)
+open HeckeColengthPivotMatrix (sourceColumn subst_sourceColumn source_column_at pivot_column_at
+  subst_pivotMatrix unitVector zeroVector rowQuotient subst_rowQuotient negativeWord)
 open HeckeColengthPivotQuotient (findQuotient)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthResidueAdd (sumVector)
@@ -25,6 +27,7 @@ open HeckeColengthResidueAlgebra (productVector)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthSelectedDeterminant (residueWordVector)
 open HeckeColengthSmithClearing (smithRowClear smith_row_clear_pivot_at smith_row_clear_nonpivot_at)
+open HeckeColengthSmithRowMatrix (smithRowMatrix)
 open HeckeColengthSmithUndoCorrection (smith_undo_correction_at)
 open TerminalRowMultiplicity (subst_digitRows)
 
@@ -62,6 +65,8 @@ private def inverseBody : PTm 3 :=
 and the original positive quotient words in the pivot column. -/
 def smithRowInverseMatrix (P C A r c n : PTm k) : PTm k :=
   table inverseBody n n (invData P C (sourceColumn A n c) r)
+
+ipra_subst smithRowInverseMatrix [subst_table, subst_invData, subst_sourceColumn]
 
 private theorem inverse_cell_at (P C A r c n i j : PTm k)
     (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j n) :
@@ -133,5 +138,66 @@ theorem smith_row_undo_at (P C A r c n i j l : PTm k)
     have restored := (entry_congr result (.eqRefl l)).eqTrans
       (smith_undo_correction_at P C W X Y l positive hl).wk
     exact (congrAp2 remF restored (.eqRefl Q)).eqTrans (rem_rem' _ (Common.pos_of_one_le positive.wk))
+
+/-- Apply, then undo, the exact same source-dependent row coefficients
+on a separate rectangular basis or coefficient operand. -/
+def smithRectangularRowUndo (P C A B r c n N : PTm k) : PTm k :=
+  let forward := fixedCarryShearPrefix P C B (smithRowMatrix P C A r c n) N r n
+  fixedCarryShearPrefix P C forward (smithRowInverseMatrix P C A r c n) N r n
+
+ipra_subst smithRectangularRowUndo [subst_fixedCarryShearPrefix, subst_smithRowInverseMatrix,
+  smithRowMatrix, subst_pivotMatrix, subst_sourceColumn, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+
+/-- The same computed inverse row coefficients undo the forward step
+on every retained ambient coordinate of an arbitrary basis operand. -/
+theorem smith_rectangular_row_undo_at (P C A B r c n N i j l : PTm k)
+    (positive : Γ ⊢[PRAAx] le one (modulus P)) (capacity : Γ ⊢[PRAAx] le n N)
+    (hr : Γ ⊢[PRAAx] lt r n) (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j N)
+    (hl : Γ ⊢[PRAAx] lt l (width P)) :
+    Γ ⊢[PRAAx] rem (entry (cell (smithRectangularRowUndo P C A B r c n N) i j) l) (modulus P) ≐
+      rem (entry (cell B i j) l) (modulus P) := by
+  let Q := modulus P
+  let d := width P
+  let T := productTable P C
+  let L := smithRowMatrix P C A r c n
+  let G := fixedCarryShearPrefix P C B L N r n
+  let V := smithRowInverseMatrix P C A r c n
+  let H := smithRectangularRowUndo P C A B r c n N
+  let W := findQuotient P C (cell A r c) (cell A i c)
+  let X := cell B i j
+  let Y := cell B r j
+  let plus := productVector Q T d (residueWordVector Q d W) Y
+  let minus := productVector Q T d (negativeWord P W) Y
+  have hrN := lt_of_lt_of_le hr capacity
+  have hiN := lt_of_lt_of_le hi capacity
+  have pivot : Γ ⊢[PRAAx] cell G r j ≐ Y := fixed_carry_shear_prefix_pivot_cell_at P C B L N r n j hrN hj
+  refine .orE (eq_or_ne i r) ?_ ?_
+  · let Δ := (i ≐ r) :: Γ
+    have same : Δ ⊢[PRAAx] i ≐ r := Prf.hyp0
+    have back : Γ ⊢[PRAAx] cell H r j ≐ Y :=
+      (fixed_carry_shear_prefix_pivot_cell_at P C G V N r n j hrN hj).eqTrans pivot
+    have restore := (entry_congr (entry_congr (.eqRefl H) same) (.eqRefl j)).eqTrans
+      (back.wk.eqTrans (entry_congr (entry_congr (.eqRefl B) same.eqSymm) (.eqRefl j)))
+    exact congrAp2 remF (entry_congr restore (.eqRefl l)) (.eqRefl Q)
+  · let Δ := neg (i ≐ r) :: Γ
+    have off : Δ ⊢[PRAAx] neg (i ≐ r) := Prf.hyp0
+    have Lread : Δ ⊢[PRAAx] cell L i r ≐ negativeWord P W := by
+      refine (pivot_column_at P C (sourceColumn A n c) one r n i hr.wk hi.wk off).eqTrans ?_
+      unfold rowQuotient W
+      ipra_congr (negativeWord (var 0) (findQuotient (var 0) (var 1) (var 2) (var 3)) : PTm 4)
+        with [.eqRefl P, .eqRefl C, source_column_at A n c r hr.wk, source_column_at A n c i hi.wk]
+    have forward : Δ ⊢[PRAAx] cell G i j ≐ sumVector Q d X minus := by
+      refine (fixed_carry_shear_prefix_nonpivot_cell_at P C B L N r n i j hrN.wk hiN.wk hj.wk hi.wk off).eqTrans ?_
+      ipra_congr (sumVector (var 0) (var 1) (var 2)
+        (productVector (var 0) (var 3) (var 1) (var 4) (var 5)) : PTm 6)
+        with [.eqRefl Q, .eqRefl d, .eqRefl X, .eqRefl T, Lread, .eqRefl Y]
+    have coef := inverse_quotient_at P C A r c n i hi.wk hr.wk off
+    have restore : Δ ⊢[PRAAx] cell H i j ≐ sumVector Q d (sumVector Q d X minus) plus := by
+      refine (fixed_carry_shear_prefix_nonpivot_cell_at P C G V N r n i j hrN.wk hiN.wk hj.wk hi.wk off).eqTrans ?_
+      ipra_congr (sumVector (var 0) (var 1) (var 2)
+        (productVector (var 0) (var 3) (var 1) (var 4) (var 5)) : PTm 6)
+        with [.eqRefl Q, .eqRefl d, forward, .eqRefl T, coef, pivot.wk]
+    have result := (entry_congr restore (.eqRefl l)).eqTrans (smith_undo_correction_at P C W X Y l positive hl).wk
+    exact (congrAp2 remF result (.eqRefl Q)).eqTrans (rem_rem' _ (Common.pos_of_one_le positive.wk))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithRowInverse

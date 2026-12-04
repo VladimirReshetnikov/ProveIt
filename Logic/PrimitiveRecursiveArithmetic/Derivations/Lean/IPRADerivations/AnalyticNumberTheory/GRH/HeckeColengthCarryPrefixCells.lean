@@ -137,6 +137,22 @@ private theorem prefix_cells (P C A B m p N i j : PTm k)
   simpa only [I, P', C', A', B', m', p', i', j', t, subst_cellState, Syn.subst_var,
     Syn.inst_zero, Syn.subst_inst_shift] using upto
 
+/-- A processed nonpivot row already has its final corrected cell,
+even when the bounded shear stops before the full ambient width. -/
+theorem fixed_carry_shear_prefix_nonpivot_cell_at (P C A B m p t i j : PTm k)
+    (hp : Γ ⊢[PRAAx] lt p m) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m)
+    (done : Γ ⊢[PRAAx] lt i t) (hne : Γ ⊢[PRAAx] neg (i ≐ p)) :
+    Γ ⊢[PRAAx] cell (fixedCarryShearPrefix P C A B m p t) i j ≐
+      sumVector (modulus P) (width P) (cell A i j)
+        (productVector (modulus P) (productTable P C) (width P) (cell B i p) (cell A p j)) :=
+  (prefix_cells P C A B m p t i j hp hi hj).andE₂.andE₂.impE (.andI done hne)
+
+/-- A bounded fixed shear preserves the pivot row at every prefix. -/
+theorem fixed_carry_shear_prefix_pivot_cell_at (P C A B m p t j : PTm k)
+    (hp : Γ ⊢[PRAAx] lt p m) (hj : Γ ⊢[PRAAx] lt j m) :
+    Γ ⊢[PRAAx] cell (fixedCarryShearPrefix P C A B m p t) p j ≐ cell A p j :=
+  (prefix_cells P C A B m p t p j hp hp hj).andE₁
+
 /-- At a nonpivot row, the full fixed shear adds the selected
 coefficient times the original pivot row. -/
 theorem fixed_carry_shear_nonpivot_cell_at (P C A B m p i j : PTm k)
@@ -145,13 +161,13 @@ theorem fixed_carry_shear_nonpivot_cell_at (P C A B m p i j : PTm k)
     Γ ⊢[PRAAx] cell (fixedCarryShearPrefix P C A B m p m) i j ≐
       sumVector (modulus P) (width P) (cell A i j)
         (productVector (modulus P) (productTable P C) (width P) (cell B i p) (cell A p j)) :=
-  (prefix_cells P C A B m p m i j hp hi hj).andE₂.andE₂.impE (.andI hi hne)
+  fixed_carry_shear_prefix_nonpivot_cell_at P C A B m p m i j hp hi hj hi hne
 
 /-- The full fixed shear keeps the original pivot row. -/
 theorem fixed_carry_shear_pivot_cell_at (P C A B m p j : PTm k)
     (hp : Γ ⊢[PRAAx] lt p m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (fixedCarryShearPrefix P C A B m p m) p j ≐ cell A p j :=
-  (prefix_cells P C A B m p m p j hp hp hj).andE₁
+  fixed_carry_shear_prefix_pivot_cell_at P C A B m p m j hp hj
 
 /-- The literal completed shear carries the same original nonpivot
 row with its selected multiple of the original pivot row. -/
