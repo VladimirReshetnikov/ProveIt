@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedHorizontalDiskArea
-import IPRADerivations.AnalyticNumberTheory.GRH.RetainedHorizontalDiskCenterCount
+import IPRADerivations.AnalyticNumberTheory.GRH.RetainedHorizontalComputedReflectedCenter
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedHorizontalScoreEnvelope
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedDiskCountCharge
 
@@ -23,7 +23,7 @@ open RetainedHorizontalDiskCenterCount (computed_count_power_of_center)
 open RetainedHorizontalDiskSelectedRoots (selectedRoots)
 open RetainedRadiusMark (radiusMark)
 open CountedDiskBlaschkeFactorization (linearProduct)
-open GaussianRationalHorner (qmul qzero)
+open GaussianRationalHorner (qmul qzero evaluate)
 open GaussianRationalMetric (bounded)
 open GaussianRationalLowerBounds (lower)
 
@@ -63,5 +63,39 @@ theorem computed_mark_of_disk_centers (q J R f₁ g₁ f₂ g₂ : PTm n) (hq : 
   exact find_mark_of_disk_power_bounds q J R a c hq
     (computed_count_power_of_center q J R f₁ g₁ true he₁ hf₁ hg₁)
     (computed_count_power_of_center q J R f₂ g₂ false he₂ hf₂ hg₂)
+
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open CountedDiskCauchyUnitCircle (unitCircleCap)
+open RetainedHorizontalReflectedCenter (sourceFactorization)
+open RetainedHorizontalComputedReflectedCenter (computed_count_power_of_circle)
+
+/-- The original selected factorization and norm bounds in one normalized
+source disk, before forming its reflected remainder. -/
+def sourceCircle (q J R P C d : PTm n) (top : Bool) : Fm PTm n :=
+  let a := radiusMark J R top
+  let N := diskCount J R a top
+  let A := selectedRoots J R a top
+  (length C ≐ succ d) ⋏
+    (sourceFactorization P C A N ⋏
+      ((evaluate P qzero ≐ qmul (evaluate C qzero) (linearProduct A N qzero)) ⋏
+        (unitCircleCap P (num 200*q*(J+num 8)*(J+num 8)) ⋏ lower (evaluate P qzero) one (num 8))))
+
+/-- The original search succeeds in iPRA once the actual source
+polynomials on the two normalized disks have their circle and center
+certificates. The exact reflected cap is derived from the circle. -/
+theorem computed_mark_of_source_circles (q J R P₁ C₁ d₁ P₂ C₂ d₂ : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q)
+    (h₁ : Γ ⊢[PRAAx] sourceCircle q J R P₁ C₁ d₁ true)
+    (h₂ : Γ ⊢[PRAAx] sourceCircle q J R P₂ C₂ d₂ false) :
+    let a := radiusMark J R true
+    let c := radiusMark J R false
+    let b := findMark q J R a c
+    Γ ⊢[PRAAx] le b (reportHeightDivisions R) ⋏ eligible q J R a c b := by
+  intro a c b
+  have top := computed_count_power_of_circle q J R P₁ C₁ d₁ true h₁.andE₁
+    h₁.andE₂.andE₁ h₁.andE₂.andE₂.andE₁ h₁.andE₂.andE₂.andE₂.andE₁ h₁.andE₂.andE₂.andE₂.andE₂
+  have bottom := computed_count_power_of_circle q J R P₂ C₂ d₂ false h₂.andE₁
+    h₂.andE₂.andE₁ h₂.andE₂.andE₂.andE₁ h₂.andE₂.andE₂.andE₂.andE₁ h₂.andE₂.andE₂.andE₂.andE₂
+  exact find_mark_of_disk_power_bounds q J R a c hq top bottom
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalMarkOfCenters
