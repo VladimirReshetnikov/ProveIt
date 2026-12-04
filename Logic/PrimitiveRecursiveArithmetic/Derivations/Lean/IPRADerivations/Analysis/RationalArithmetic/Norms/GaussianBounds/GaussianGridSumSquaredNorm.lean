@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.Gaussian
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalFubini
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianRealPart
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSumLinearity
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.GaussianRationalProductWitness
 
 /-!
 # A dimension-free bound for the row sums of a finite Gaussian grid
@@ -18,6 +19,7 @@ open GaussianFiniteSumSquaredNorm (normBody norm_term finite_sum_squared_norm)
 open GaussianRationalFubini (row column rowBody columnBody rowSumBody columnSumBody rowFirst columnFirst
   row_sum_at column_sum_at fubini)
 open GaussianRationalMetric (qnormSq subst_qnormSq)
+open GaussianRationalProductWitness (qnormSq_congr)
 open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_nonnegative natCode_multiply)
 open RationalGaussianEmbedding (embed subst_embed)
 open RationalGaussianRealPart (realBody real_sum embedBody embed_sum)
@@ -58,9 +60,6 @@ theorem column_square (a : PTm 3) (j b x : PTm n) :
     simp only [columnBody, squareGrid, embedBody, normBody, subst_embed, subst_qnormSq]
   simpa only [column, body] using embedded_sum_real (normBody (columnBody a)) b (pairT j x)
 
-private theorem norm_congr {u v : PTm n} (h : Γ ⊢[PRAAx] u ≐ v) : Γ ⊢[PRAAx] qnormSq u ≐ qnormSq v := by
-  ipra_congr (qnormSq (var 0) : PTm 1) with [h] using [subst_qnormSq]
-
 /-- The row sum energy is at most the original column count times the total
 energy read in column order. -/
 theorem row_energy_bound (a : PTm 3) (b q x : PTm n) :
@@ -79,7 +78,7 @@ theorem row_energy_bound (a : PTm 3) (b q x : PTm n) :
   let q' := Syn.shift q
   let x' := Syn.shift x
   let C' := pairT q' x'
-  have left := norm_congr (row_sum_at (Γ := Δ) a r q' x')
+  have left := qnormSq_congr (row_sum_at (Γ := Δ) a r q' x')
   have raw := scaled_term (Γ := Δ) R r (natCode q') C'
   have read : Δ ⊢[PRAAx] RationalFiniteSum.term R r C' ≐ fstT (row (squareGrid a) r q' x') := by
     simpa only [R, realBody, RationalFiniteSum.term, inst2, subst_fstT] using

@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.TerminalFillingGramTransport
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalRowGramHadamardSchedule
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalRowGramVariation
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianGridSumSquaredNorm
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalInvertibleNorm
 
 /-!
 # The finite good-projection norm on one source class
@@ -21,13 +22,14 @@ open TerminalRowGramHadamardSchedule (columnCaps subst_columnCaps column_caps_at
 open TerminalRowGramVariation (entriesBounded subst_entriesBounded entry_bound_at)
 open TerminalFillingValueRows (valueRows)
 open TerminalFillingGramTransport (right_map_compose)
-open GaussianFiniteSumSquaredNorm (squared_norm_nonnegative normBody norm_term)
-open GaussianGridSumSquaredNorm (squareGrid columnEnergyCaps column_square row_energy_group_order_bound)
+open GaussianFiniteSumSquaredNorm (normBody norm_term)
+open GaussianGridSumSquaredNorm (squareGrid column_square row_energy_group_order_bound)
 open GaussianRationalFubini (row column rowBody columnBody rowSumBody row_entry column_entry row_sum_at)
-open GaussianRationalHorner (qmul subst_qmul qmul_represents positive_product)
+open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents nonnegative_of_lower)
-open GaussianRationalMetric (qnormSq subst_qnormSq qnormSq_canonical qnormSq_represents bounded squaredTolerance)
+open GaussianRationalProductWitness (norm_multiply qnormSq_congr)
+open GaussianRationalInvertibleNorm (norm_nonnegative)
+open GaussianRationalMetric (qnormSq qnormSq_canonical bounded squaredTolerance)
 open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_nonnegative)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
@@ -40,37 +42,8 @@ open RationalSumLinearity (scaledBody scaled_term sum_homogeneous)
 set_option autoImplicit false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "gsum" => GaussianRationalFiniteSum.sum
 local notation "rsum" => RationalFiniteSum.sum
 local notation "unitWeight" => (one : PTm 2)
-
-private theorem norm_congr {u v : PTm n} (h : Γ ⊢[PRAAx] u ≐ v) : Γ ⊢[PRAAx] qnormSq u ≐ qnormSq v := by
-  ipra_congr (qnormSq (var 0) : PTm 1) with [h] using [subst_qnormSq]
-
-private theorem norm_product (u v : PTm n) :
-    Γ ⊢[PRAAx] qnormSq (qmul u v) ≐ RationalArithmetic.multiply (qnormSq u) (qnormSq v) := by
-  let a := rawGaussian u
-  let b := rawGaussian v
-  let D := rawDen u
-  let E := rawDen v
-  have hD := raw_den_positive (Γ := Γ) u
-  have hE := raw_den_positive (Γ := Γ) v
-  have hDE := positive_product D E hD hE
-  have pu := raw_represents (Γ := Γ) u
-  have pv := raw_represents (Γ := Γ) v
-  have left := qnormSq_represents (qmul u v) (ComplexLogarithmRemainder.mul a b) (D*E) hDE
-    (qmul_represents u v a b D E hD hE pu pv)
-  have right := RationalRepresentations.represents_multiply _ _ _ _ _ _
-    (qnormSq_represents u a D hD pu) (qnormSq_represents v b E hE pv)
-  apply RationalFiniteSum.canonical_equal _ _ _ _ _ _ (qnormSq_canonical _)
-    (RationalArithmetic.multiply_guard _ _) left right (positive_product _ _ hDE hDE)
-    (positive_product _ _ (positive_product _ _ hD hD) (positive_product _ _ hE hE))
-  apply ZT.derive
-  simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-  have norm := natEq (ComplexLogarithmRemainder.normSq_mul (Γ := Γ) a b)
-  simp only [Q.mk_mul, map_mul] at norm
-  rw [norm]
-  ring
 
 private theorem group_product_bound (u v q : PTm n) (hv : Γ ⊢[PRAAx] bounded v q one) :
     Γ ⊢[PRAAx] rationalLE (qnormSq (qmul u v)) (scale (q*q) (qnormSq u)) := by
@@ -79,9 +52,8 @@ private theorem group_product_bound (u v q : PTm n) (hv : Γ ⊢[PRAAx] bounded 
     ipra_congr (RationalIntegerNormalization.normalize (ZT.ofNat (var 0)) (var 1) : PTm 2)
       with [.eqRefl (q*q), one_mul one] using [RationalIntegerNormalization.subst_normalize, ZT.subst_ofNat]
   have size := rationalLE_congr (.eqRefl _) tol hv
-  have pos := nonnegative_of_lower _ _ (natCode_nonnegative zero) (squared_norm_nonnegative (Γ := Γ) u)
-  have product := multiply_monotone_right _ _ (qnormSq u) pos size
-  exact rationalLE_congr ((multiply_commutative (qnormSq v) (qnormSq u)).eqTrans (norm_product u v).eqSymm)
+  have product := multiply_monotone_right _ _ (qnormSq u) (norm_nonnegative u) size
+  exact rationalLE_congr ((multiply_commutative (qnormSq v) (qnormSq u)).eqTrans (norm_multiply u v).eqSymm)
     (.eqRefl _) product
 
 /-- Multiply each original chain value by its own original group coefficient. -/
@@ -141,7 +113,7 @@ private theorem scaled_column_bound (A C b q t : PTm n)
   have hb' : Δ ⊢[PRAAx] entriesBounded C' q' one q' := by
     simpa only [Δ, C', q', Fm.shift, Syn.shift, subst_entriesBounded, PTm.subst_succ, PTm.subst_zero] using hb.shift.wk
   have hc := entry_bound_at C' q' one q' t' zero hb' (Order.shift_lt ht).wk (le_refl one)
-  have left := norm_congr ((column_entry (Γ := Δ) groupEntry r t' (pairT A' C')).eqTrans
+  have left := qnormSq_congr ((column_entry (Γ := Δ) groupEntry r t' (pairT A' C')).eqTrans
     (group_entry_at A' C' r t'))
   have right := (scaled_term (Γ := Δ) S r w' d).eqTrans
     (multiply_congr (.eqRefl _) (unit_norm_at A' t' r))
@@ -162,7 +134,7 @@ private theorem row_energy_read (A C b q : PTm n) :
   have hr : Δ ⊢[PRAAx] lt r b' := Prf.hyp0
   have cell := (row_sum_at (Γ := Δ) groupEntry r q' (pairT A' C')).eqTrans
     (row_projection_at A' C' b' q' r hr)
-  have left := norm_congr cell
+  have left := qnormSq_congr cell
   have right := unit_norm_at (Γ := Δ) (rightMap A' C' b' q' one) zero r
   simpa only [Δ, A', C', b', q', r, Syn.shift, subst_pairT, subst_rightMap, PTm.subst_zero, PTm.subst_succ, norm_term]
     using rationalEq_congr left.eqSymm right.eqSymm (.eqRefl _)
