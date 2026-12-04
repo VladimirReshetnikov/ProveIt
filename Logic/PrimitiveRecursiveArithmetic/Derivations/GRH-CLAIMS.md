@@ -352,6 +352,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/RetainedRotatedPoleTolerance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/RetainedRotatedPoleTolerance.lean) | Pays the common precision and mesh for the actual root-specific chart. |
 | [`GRH/RetainedPoleBox`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/RetainedPoleBox.lean) | Bounds the rectangle from the literal signed integer corners. |
 | [`GRH/RetainedPolynomialPrimitive`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/RetainedPolynomialPrimitive.lean) | Recovers the original polynomial coefficients by differentiating an explicitly integrated finite buffer. |
+| [`GRH/RetainedRectanglePhysicalBounds`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/RetainedRectanglePhysicalBounds.lean) | Bounds all original physical contour points by the common rectangle radius. |
+| [`GRH/RetainedPolynomialContourCells`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/RetainedPolynomialContourCells.lean) | Reads the exact signed horizontal and vertical primitive error budgets on the original rectangle mesh. |
+| [`GRH/RetainedPolynomialContourFold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/RetainedPolynomialContourFold.lean) | Shows that the original counterclockwise finite signed fold of a stored polynomial is within the explicitly scheduled tolerance of zero. |
 | [`GRH/RetainedPolynomialPrimitiveCell`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/RetainedPolynomialPrimitiveCell.lean) | Controls the discrete primitive error on each actual contour grid step. |
 | [`GRH/RetainedKernelNumeratorBuffer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/RetainedKernelNumeratorBuffer.lean) | Compiles the explicit affine exponential numerator coefficient table. |
 | [`GRH/RetainedKernelGeometricBuffer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/RetainedKernelGeometricBuffer.lean) | Compiles the explicit affine geometric reciprocal coefficient table. |
