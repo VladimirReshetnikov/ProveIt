@@ -19,8 +19,8 @@ open GaussianCoefficientNameBounds (unit)
 open GaussianRationalL1 (rawDen)
 open RetainedInteriorRootSquare (strictInterior)
 open RetainedHorizontalContourGeometry (centered point rowCount)
-open RetainedHorizontalContourClearance (heightGuard height_guard_at factor_lower)
-open RetainedVerticalContourClearance (realGuard real_guard_at factor_real_lower)
+open RetainedHorizontalContourClearance (heightGuard height_guard_at factor_lower rootGapDenominator)
+open RetainedVerticalContourClearance (realGuard real_guard_at factor_real_lower realGapNumerator)
 open RetainedInteriorRegularCells (storedRegular left_cell)
 open RetainedInteriorHorizontalRegularCells (horizontal_cell top_physical_corner)
 open RetainedInteriorRightRegularCells (right_cell)
@@ -116,11 +116,11 @@ theorem left_range (p K B y h J S₀ L₀ U₀ H R i S L U G E : PTm n)
   simpa [s,j,A,Δ,r,C,V,W,c,two,cost,denominator,Syn.shift] using
     distance_congr (regular_at (s R) V W (s i) c j).eqSymm e.eqSymm (.eqRefl _) (.eqRefl _) row
 
-theorem right_range (p K B y h J S₀ L₀ U₀ H R i S L U Hg G E : PTm n)
+theorem right_range_of_local_clearance (p K B y h J S₀ L₀ U₀ H R i S L U Hg G E : PTm n)
     (g : Inputs Γ p K B y h J S₀ L₀ U₀ H R i S L U G E)
-    (live : Γ ⊢[PRAAx] lt i (LeanProofs.IPRA.Foundations.SequenceComposition.length R))
     (window : Γ ⊢[PRAAx] le U (S*Hg))
-    (clear : Γ ⊢[PRAAx] realGuard R J (two*S) S G E) :
+    (clear : Γ ⊢[PRAAx] le (G*rootGapDenominator S (entry R i))
+      (E*realGapNumerator J (two*S) S (entry R i))) :
     Γ ⊢[PRAAx] rightRows K y h J S L U Hg R i (storedRegular p B H y h J (entry R i)) (cost y h E) (denominator p S G) := by
   refine .allI (.impI ?_)
   let s (x : PTm n) := Syn.shift x
@@ -133,14 +133,13 @@ theorem right_range (p K B y h J S₀ L₀ U₀ H R i S L U Hg G E : PTm n)
   let W := windowWeights (s K) (s y) (s h) (s S) (s Hg) (s U)
   let c := qmul (contourStep (s S)) (rootKernel (s K) (s y) (s h) (s J) r)
   have u := g.shift_row p K B y h J S₀ L₀ U₀ H R i S L U G E A
-  have gc : Δ ⊢[PRAAx] realGuard (s R) (s J) (two*s S) (s S) (s G) (s E) :=
-    by simpa [s,A,Δ,Fm.shift,Syn.shift] using clear.shift.wk
-  have li : Δ ⊢[PRAAx] lt (s i) (LeanProofs.IPRA.Foundations.SequenceComposition.length (s R)) :=
-    by simpa [s,A,Δ,Fm.shift,Syn.shift] using live.shift.wk
+  have gc : Δ ⊢[PRAAx] le (s G*rootGapDenominator (s S) r)
+      (s E*realGapNumerator (s J) (two*s S) (s S) r) :=
+    by simpa [s,A,Δ,r,Fm.shift,Syn.shift] using clear.shift.wk
   have wh : Δ ⊢[PRAAx] le (s U) (s S*s Hg) :=
     by simpa [s,A,Δ,Fm.shift,Syn.shift] using window.shift.wk
   have gap := factor_real_lower (s J) (two*s S) (s S) j (s U) r (s G) (s E) u.mesh_positive u.denominator_positive
-    (real_guard_at _ _ _ _ _ _ _ gc li)
+    gc
   have row := right_cell (s p) (s K) (s B) (s y) (s h) (s J) (s S₀) (s L₀) (s U₀) (s H)
     (s R) (s i) (s S) (s U) (s Hg) j (s G) (s E) u.hy u.hh u.hB u.base_positive u.base_left u.base_height
     u.inside u.root_canonical u.root_clock u.mesh_positive u.mesh_height wh
@@ -150,6 +149,15 @@ theorem right_range (p K B y h J S₀ L₀ U₀ H R i S L U Hg G E : PTm n)
     (congrAp3 verticalF (zero_add j) (eq_add_of_le u.mesh_width).eqSymm (.eqRefl _))
   simpa [s,j,A,Δ,r,C,V,W,c,x,two,cost,denominator,horizontalStep,one,Syn.shift] using
     distance_congr (regular_at (s R) V W (s i) c j).eqSymm e.eqSymm (.eqRefl _) (.eqRefl _) row
+
+theorem right_range (p K B y h J S₀ L₀ U₀ H R i S L U Hg G E : PTm n)
+    (g : Inputs Γ p K B y h J S₀ L₀ U₀ H R i S L U G E)
+    (live : Γ ⊢[PRAAx] lt i (LeanProofs.IPRA.Foundations.SequenceComposition.length R))
+    (window : Γ ⊢[PRAAx] le U (S*Hg))
+    (clear : Γ ⊢[PRAAx] realGuard R J (two*S) S G E) :
+    Γ ⊢[PRAAx] rightRows K y h J S L U Hg R i (storedRegular p B H y h J (entry R i)) (cost y h E) (denominator p S G) :=
+  right_range_of_local_clearance p K B y h J S₀ L₀ U₀ H R i S L U Hg G E g window
+    (real_guard_at R J (two*S) S G E i clear live)
 
 private def positiveHeight (top : Bool) (U : PTm n) : PTm n := if top then U else zero
 private def negativeHeight (top : Bool) (U : PTm n) : PTm n := if top then zero else U

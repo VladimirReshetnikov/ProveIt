@@ -36,13 +36,30 @@ private theorem contradiction_of_zero_gap (D E gap : PTm n)
 private theorem abs_gap_zero {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] ad a b ≐ zero :=
   AnalyticNumberTheory.CanonicalDecomposition.ad_of_eq h
 
-/-- The same four rational guard packets needed by the contour sums
-also exclude equality in every weak crossing test. -/
-theorem strict_crossing_of_guards (R J S L U E i : PTm n) (hS : Γ ⊢[PRAAx] le one S)
+/-- A right clearance at any positive mesh excludes abscissa equality. -/
+theorem right_ne_of_clearance (J S E r : PTm n) (hS : Γ ⊢[PRAAx] le one S)
+    (hr : Γ ⊢[PRAAx] le (one*rootGapDenominator S r) (E*realGapNumerator J (two*S) S r)) :
+    Γ ⊢[PRAAx] neg (realPositive J r ≐ two*rawDen r+realNegative r) := by
+  let d := rawDen r
+  let D := rootGapDenominator S r
+  let rp := realPositive J r
+  let rn := realNegative r
+  have hd : Γ ⊢[PRAAx] le one D := positive_product _ _ hS (raw_den_positive r)
+  apply Prf.impI
+  have eq : (rp ≐ two*d+rn) :: Γ ⊢[PRAAx] rp ≐ two*d+rn := .hyp0
+  have e : _ ⊢[PRAAx] d*(two*S)+S*rn ≐ d*(S*anchor J)+S*(re (rawGaussian r)).pos :=
+    (by ipra_ring : _ ⊢[PRAAx] d*(two*S)+S*rn ≐ S*(two*d+rn)).eqTrans
+      ((congrMul (.eqRefl S) eq.eqSymm).eqTrans (by dsimp [rp,realPositive]; ipra_ring))
+  exact contradiction_of_zero_gap D E (realGapNumerator J (two*S) S r) hd.wk hr.wk (abs_gap_zero e) _
+
+/-- The three side certificates and the crossed right boundary condition
+make the weak rectangle test strict. -/
+theorem strict_crossing_of_right_ne (R J S L U E i : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (live : Γ ⊢[PRAAx] lt i (length R))
     (hb : Γ ⊢[PRAAx] heightGuard R S zero U one E)
     (ht : Γ ⊢[PRAAx] heightGuard R S U zero one E)
-    (hr : Γ ⊢[PRAAx] realGuard R J (two*S) S one E)
+    (hr : Γ ⊢[PRAAx] (crossingBit J S L U (entry R i) ≐ one) ⟶
+      neg (realPositive J (entry R i) ≐ two*rawDen (entry R i)+realNegative (entry R i)))
     (hl : Γ ⊢[PRAAx] realGuard R J L S one E) :
     Γ ⊢[PRAAx] (crossingBit J S L U (entry R i) ≐ one) ⟶ strictInterior J S L U (entry R i) := by
   let r := entry R i
@@ -54,7 +71,6 @@ theorem strict_crossing_of_guards (R J S L U E i : PTm n) (hS : Γ ⊢[PRAAx] le
   let iq := imagNegative r
   have hd : Γ ⊢[PRAAx] le one D := positive_product _ _ hS (raw_den_positive r)
   have l := real_guard_at R J L S one E i hl live
-  have r' := real_guard_at R J (two*S) S one E i hr live
   have b := height_guard_at R S zero U one E i hb live
   have t := height_guard_at R S U zero one E i ht live
   have l' : Γ ⊢[PRAAx] neg (L*d+S*rn ≐ S*rp) := by
@@ -63,13 +79,6 @@ theorem strict_crossing_of_guards (R J S L U E i : PTm n) (hS : Γ ⊢[PRAAx] le
     have e : _ ⊢[PRAAx] d*L+S*rn ≐ d*(S*anchor J)+S*(re (rawGaussian r)).pos :=
       (congrAdd (mul_comm d L) (.eqRefl _)).eqTrans (eq.eqTrans (by dsimp [rp,realPositive]; ipra_ring))
     exact contradiction_of_zero_gap D E (realGapNumerator J L S r) hd.wk l.wk (abs_gap_zero e) _
-  have r₀ : Γ ⊢[PRAAx] neg (rp ≐ two*d+rn) := by
-    apply Prf.impI
-    have eq : (rp ≐ two*d+rn) :: Γ ⊢[PRAAx] rp ≐ two*d+rn := .hyp0
-    have e : _ ⊢[PRAAx] d*(two*S)+S*rn ≐ d*(S*anchor J)+S*(re (rawGaussian r)).pos :=
-      (by ipra_ring : _ ⊢[PRAAx] d*(two*S)+S*rn ≐ S*(two*d+rn)).eqTrans
-        ((congrMul (.eqRefl S) eq.eqSymm).eqTrans (by dsimp [rp,realPositive]; ipra_ring))
-    exact contradiction_of_zero_gap D E (realGapNumerator J (two*S) S r) hd.wk r'.wk (abs_gap_zero e) _
   have b' : Γ ⊢[PRAAx] neg (S*iq ≐ U*d+S*ip) := by
     apply Prf.impI
     have eq : (S*iq ≐ U*d+S*ip) :: Γ ⊢[PRAAx] S*iq ≐ U*d+S*ip := .hyp0
@@ -83,6 +92,17 @@ theorem strict_crossing_of_guards (R J S L U E i : PTm n) (hS : Γ ⊢[PRAAx] le
     have e : _ ⊢[PRAAx] d*U+S*iq ≐ d*zero+S*ip :=
       (congrAdd (mul_comm d U) (.eqRefl _)).eqTrans (eq.eqSymm.eqTrans (by ipra_ring))
     exact contradiction_of_zero_gap D E (rootGapNumerator S U zero r) hd.wk t.wk (abs_gap_zero e) _
-  exact .impI (strict_of_bit J S L U r .hyp0 l'.wk r₀.wk b'.wk t'.wk)
+  exact .impI (strict_of_bit J S L U r .hyp0 l'.wk (Prf.impE hr.wk .hyp0) b'.wk t'.wk)
+
+theorem strict_crossing_of_guards (R J S L U E i : PTm n) (hS : Γ ⊢[PRAAx] le one S)
+    (live : Γ ⊢[PRAAx] lt i (length R))
+    (hb : Γ ⊢[PRAAx] heightGuard R S zero U one E)
+    (ht : Γ ⊢[PRAAx] heightGuard R S U zero one E)
+    (hr : Γ ⊢[PRAAx] realGuard R J (two*S) S one E)
+    (hl : Γ ⊢[PRAAx] realGuard R J L S one E) :
+    Γ ⊢[PRAAx] (crossingBit J S L U (entry R i) ≐ one) ⟶ strictInterior J S L U (entry R i) := by
+  have gap := real_guard_at R J (two*S) S one E i hr live
+  have right := right_ne_of_clearance J S E (entry R i) hS gap
+  exact strict_crossing_of_right_ne R J S L U E i hS live hb ht (.impI right.wk) hl
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedContourStrictCrossing

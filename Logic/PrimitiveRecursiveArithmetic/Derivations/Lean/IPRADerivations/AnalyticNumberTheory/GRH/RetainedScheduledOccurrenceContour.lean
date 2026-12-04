@@ -21,12 +21,12 @@ open GaussianRationalSyntheticDivision (qmul_zero_left)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalL1 (rawDen)
 open RetainedContourOccurrenceReserve (reserve entry_paid)
-open RetainedInteriorRegularTolerance (regularPrecision original_interior_regular_tolerance)
+open RetainedInteriorRegularTolerance (regularPrecision original_interior_regular_tolerance_of_local_clearance)
 open RetainedWeightedColumnTolerance (precision)
 open RetainedUniformRootPhaseCaps (capOfRoots uniform_caps uniform_common_mesh_phase)
 open RetainedExteriorWeightedCommonMesh (common_mesh_excluded)
-open RetainedHorizontalContourClearance (heightGuard)
-open RetainedVerticalContourClearance (realGuard)
+open RetainedHorizontalContourClearance (heightGuard rootGapDenominator)
+open RetainedVerticalContourClearance (realGuard real_guard_at realGapNumerator)
 open RetainedInteriorRootSquare (strictInterior)
 open RetainedInteriorCommonMesh (commonDenominator common_denominator_positive)
 open RetainedRectangleRootSelection (crossingBit crossing_bit_cases)
@@ -57,7 +57,7 @@ theorem scale_factor_positive (C p B H J y h V R : PTm n) :
 /-- The actual weighted column and the actual masked Machin contribution
 agree at the joint primitive-recursive schedule, with error 2/V per
 occurrence. The selected clearances remain object hypotheses. -/
-theorem scheduled_column (y h B E H J S L U R i z V : PTm n)
+theorem scheduled_column_of_crossed_clearance (y h B E H J S L U R i z V : PTm n)
     (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h) (hB : Γ ⊢[PRAAx] le (y+h) (unit B))
     (hS : Γ ⊢[PRAAx] le one S) (hL : Γ ⊢[PRAAx] le L (two*S)) (hlo : Γ ⊢[PRAAx] le S (num 4*L))
     (hU : Γ ⊢[PRAAx] le U (S*H)) (hE : Γ ⊢[PRAAx] le one E) (hV : Γ ⊢[PRAAx] le one V)
@@ -69,7 +69,8 @@ theorem scheduled_column (y h B E H J S L U R i z V : PTm n)
     let K := sampleClock C p B H J y h V R S
     (Γ ⊢[PRAAx] heightGuard R (A*S) zero (A*U) one E) →
     (Γ ⊢[PRAAx] heightGuard R (A*S) (A*U) zero one E) →
-    (Γ ⊢[PRAAx] realGuard R J (two*(A*S)) (A*S) one E) →
+    (Γ ⊢[PRAAx] (crossingBit J S L U (entry R i) ≐ one) ⟶
+      le (one*rootGapDenominator (A*S) (entry R i)) (E*realGapNumerator J (two*(A*S)) (A*S) (entry R i))) →
     (Γ ⊢[PRAAx] realGuard R J (A*L) (A*S) one E) →
     (Γ ⊢[PRAAx] distanceBounded (weightedColumn K y h J (A*S) (A*L) (A*U) H R i)
       (qmul (residueRow K y h J S L U (entry R i)) (ap2 fullTurnName (clock C V) z)) two V) := by
@@ -114,11 +115,32 @@ theorem scheduled_column (y h B E H J S L U R i z V : PTm n)
         p K B y h J S L U H R i (A*S) (A*L) (A*U) one E :=
       ⟨hy.wk,hh.wk,hB.wk,hS.wk,hlo.wk,hU.wk,inr,can.wk,clockRoot.wk,hAS.wk,hlo'.wk,hAL.wk,hAU.wk,
         clockMesh.wk,le_refl one,hE.wk⟩
-    have reg := original_interior_regular_tolerance p K B y h J S L U H R i (A*S) (A*L) (A*U) H one E V f
-      live.wk hAU.wk hb.wk ht.wk hr.wk hl.wk hV.wk (le_add_right _ _) (le_trans hP.andE₁ (le_trans pF fS)).wk
+    have reg := original_interior_regular_tolerance_of_local_clearance p K B y h J S L U H R i (A*S) (A*L) (A*U) H one E V f
+      live.wk hAU.wk hb.wk ht.wk (Prf.impE hr.wk hit) hl.wk hV.wk (le_add_right _ _) (le_trans hP.andE₁ (le_trans pF fS)).wk
     have d := GaussianNameArithmetic.sum_distance (originalPole K y h J (A*S) (A*L) (A*U) H R i) target
       (regularColumn K y h J (A*S) (A*L) (A*U) H R i) qzero one one V hV.wk pole.wk reg
     exact distance_congr (weighted_column_split K y h J (A*S) (A*L) (A*U) H R i).eqSymm
       (qadd_zero_right target (qmul_canonical _ _)) (by ipra_ring) (.eqRefl _) d
+
+theorem scheduled_column (y h B E H J S L U R i z V : PTm n)
+    (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h) (hB : Γ ⊢[PRAAx] le (y+h) (unit B))
+    (hS : Γ ⊢[PRAAx] le one S) (hL : Γ ⊢[PRAAx] le L (two*S)) (hlo : Γ ⊢[PRAAx] le S (num 4*L))
+    (hU : Γ ⊢[PRAAx] le U (S*H)) (hE : Γ ⊢[PRAAx] le one E) (hV : Γ ⊢[PRAAx] le one V)
+    (live : Γ ⊢[PRAAx] lt i (length R)) (can : Γ ⊢[PRAAx] canonical (entry R i))
+    (strict : Γ ⊢[PRAAx] (crossingBit J S L U (entry R i) ≐ one) ⟶ strictInterior J S L U (entry R i)) :
+    let C := capOfRoots y h J S U R
+    let p := kernelPrecision C y h E H V
+    let A := scaleFactor C p B H J y h V R
+    let K := sampleClock C p B H J y h V R S
+    (Γ ⊢[PRAAx] heightGuard R (A*S) zero (A*U) one E) →
+    (Γ ⊢[PRAAx] heightGuard R (A*S) (A*U) zero one E) →
+    (Γ ⊢[PRAAx] realGuard R J (two*(A*S)) (A*S) one E) →
+    (Γ ⊢[PRAAx] realGuard R J (A*L) (A*S) one E) →
+    (Γ ⊢[PRAAx] distanceBounded (weightedColumn K y h J (A*S) (A*L) (A*U) H R i)
+      (qmul (residueRow K y h J S L U (entry R i)) (ap2 fullTurnName (clock C V) z)) two V) := by
+  intro C p A K hb ht hr hl
+  exact scheduled_column_of_crossed_clearance y h B E H J S L U R i z V
+    hy hh hB hS hL hlo hU hE hV live can strict hb ht
+    (.impI (real_guard_at R J (two*(A*S)) (A*S) one E i hr live).wk) hl
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedScheduledOccurrenceContour

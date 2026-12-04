@@ -19,14 +19,14 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open RetainedHalfPlanePoleDisk (contraction_num_positive)
 open RetainedInteriorRegularCells (storedRegular rootPoint)
-open RetainedHorizontalContourClearance (heightGuard)
-open RetainedVerticalContourClearance (realGuard)
+open RetainedHorizontalContourClearance (heightGuard rootGapDenominator)
+open RetainedVerticalContourClearance (realGuard real_guard_at realGapNumerator)
 open RetainedKernelPolynomialComparison (reciprocalDepth)
 open RetainedKernelPolynomialBuffer (degree)
 open RetainedPolynomialContourFold (meshFloor)
 open RetainedRegularColumnTolerance (actual_regular_tolerance)
 open RetainedRegularContourColumns (regularColumn)
-open RetainedInteriorRegularRows (Inputs cost bottom_range top_range right_range left_range)
+open RetainedInteriorRegularRows (Inputs cost bottom_range top_range right_range_of_local_clearance left_range)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -62,14 +62,15 @@ theorem precision_paid (p y h E H V G : PTm n)
 
 /-- The four original arrays satisfy the signed tolerance on the same
 selected rectangle at the explicit kernel precision and mesh floor. -/
-theorem original_interior_regular_tolerance
+theorem original_interior_regular_tolerance_of_local_clearance
     (p K B y h J S₀ L₀ U₀ H R i S L U Hg G E V : PTm n)
     (g : Inputs Γ p K B y h J S₀ L₀ U₀ H R i S L U G E)
     (live : Γ ⊢[PRAAx] lt i (length R))
     (window : Γ ⊢[PRAAx] le U (S*Hg))
     (cb : Γ ⊢[PRAAx] heightGuard R S zero U G E)
     (ct : Γ ⊢[PRAAx] heightGuard R S U zero G E)
-    (cr : Γ ⊢[PRAAx] realGuard R J (two*S) S G E)
+    (cr : Γ ⊢[PRAAx] le (G*rootGapDenominator S (entry R i))
+      (E*realGapNumerator J (two*S) S (entry R i)))
     (cl : Γ ⊢[PRAAx] realGuard R J L S G E)
     (hV : Γ ⊢[PRAAx] le one V)
     (hp : Γ ⊢[PRAAx] le (regularPrecision y h E H V) p)
@@ -84,7 +85,23 @@ theorem original_interior_regular_tolerance
     (precision_paid p y h E H V G g.numerator_positive hp) hm
     (bottom_range p K B y h J S₀ L₀ U₀ H R i S L U G E g live cb)
     (top_range p K B y h J S₀ L₀ U₀ H R i S L U G E g live ct)
-    (right_range p K B y h J S₀ L₀ U₀ H R i S L U Hg G E g live window cr)
+    (right_range_of_local_clearance p K B y h J S₀ L₀ U₀ H R i S L U Hg G E g window cr)
     (left_range p K B y h J S₀ L₀ U₀ H R i S L U G E g live cl)
+
+theorem original_interior_regular_tolerance
+    (p K B y h J S₀ L₀ U₀ H R i S L U Hg G E V : PTm n)
+    (g : Inputs Γ p K B y h J S₀ L₀ U₀ H R i S L U G E)
+    (live : Γ ⊢[PRAAx] lt i (length R))
+    (window : Γ ⊢[PRAAx] le U (S*Hg))
+    (cb : Γ ⊢[PRAAx] heightGuard R S zero U G E)
+    (ct : Γ ⊢[PRAAx] heightGuard R S U zero G E)
+    (cr : Γ ⊢[PRAAx] realGuard R J (two*S) S G E)
+    (cl : Γ ⊢[PRAAx] realGuard R J L S G E)
+    (hV : Γ ⊢[PRAAx] le one V)
+    (hp : Γ ⊢[PRAAx] le (regularPrecision y h E H V) p)
+    (hm : Γ ⊢[PRAAx] le (regularMeshFloor p B H y h J (entry R i) V) S) :
+    Γ ⊢[PRAAx] distanceBounded (regularColumn K y h J S L U Hg R i) qzero one V :=
+  original_interior_regular_tolerance_of_local_clearance p K B y h J S₀ L₀ U₀ H R i S L U Hg G E V
+    g live window cb ct (real_guard_at R J (two*S) S G E i cr live) cl hV hp hm
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedInteriorRegularTolerance

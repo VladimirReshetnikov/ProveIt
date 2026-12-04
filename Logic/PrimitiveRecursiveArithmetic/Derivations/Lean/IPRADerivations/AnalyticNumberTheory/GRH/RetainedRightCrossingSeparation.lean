@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.RetainedInteriorRootSquare
+import IPRADerivations.AnalyticNumberTheory.GRH.RetainedInteriorCommonMesh
+import IPRADerivations.AnalyticNumberTheory.GRH.RetainedVerticalContourClearance
+import IPRADerivations.AnalyticNumberTheory.CanonicalDecomposition
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedTaylorRightStripSplitMargin
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianReconstructionRoots
 
@@ -10,6 +12,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightCrossingSeparati
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.Probability.Variance (ad)
+open LeanProofs.IPRA.Probability.MedianWeighted (ad_mul)
+open LeanProofs.IPRA.AnalyticNumberTheory.CanonicalDecomposition (ad_zero)
+open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (formula)
@@ -28,6 +34,9 @@ open RetainedInteriorRootSquare (realPositive realNegative imagPositive imagNega
 open QuarticTaylorCoefficientProgram (anchor)
 open RationalIntegerNormalization (normalize normalize_preserves_value)
 open RationalNormalForm (normalize_well_formed)
+open RetainedHorizontalContourClearance (rootGapDenominator)
+open RetainedVerticalContourClearance (realGapNumerator)
+open RetainedInteriorCommonMesh (commonDenominator localFactor local_factor_correct)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
@@ -116,5 +125,34 @@ theorem crossed_root_right_ne (q ordinal J k S L U H i : PTm n)
   have bad := lower_to_cleared qzero zeroCode one one (num 8) (le_refl _) eight (zero_represents one) low
   exact lt_irrefl zero _ (le_congr (by ipra_ring)
     ((congrMul (.eqRefl _) normSq_zero).eqTrans (mul_zero _)) bad)
+
+/-- A nonzero right-coordinate gap is at least one raw denominator unit,
+independently of the sampling mesh. -/
+theorem right_clearance_of_ne (J S E r : PTm n)
+    (hE : Γ ⊢[PRAAx] le (rawDen r) E)
+    (hne : Γ ⊢[PRAAx] neg (realPositive J r ≐ two*rawDen r+realNegative r)) :
+    Γ ⊢[PRAAx] le (one*rootGapDenominator S r) (E*realGapNumerator J (two*S) S r) := by
+  let a := two*rawDen r+realNegative r
+  let b := realPositive J r
+  have hgap : Γ ⊢[PRAAx] le one (ad a b) := by
+    refine .orE (zero_or_succ (ad a b)) ?_ (Order.zero_lt_of_eq_succ .hyp0)
+    exact .botE _ (.impE hne.wk (ad_zero (.hyp0 : (ad a b ≐ zero) :: Γ ⊢[PRAAx] ad a b ≐ zero)).eqSymm)
+  have lhs : Γ ⊢[PRAAx] rawDen r*(S*one) ≐ one*rootGapDenominator S r := by
+    dsimp only [rootGapDenominator]
+    ipra_ring
+  have edge : Γ ⊢[PRAAx] realGapNumerator J (two*S) S r ≐ ad (S*a) (S*b) := by
+    change Γ ⊢[PRAAx] ad (rawDen r*(two*S)+S*(re (rawGaussian r)).neg)
+      (rawDen r*(S*anchor J)+S*(re (rawGaussian r)).pos) ≐ ad (S*a) (S*b)
+    ipra_congr (ad (var 0) (var 1) : PTm 2) with
+      [by dsimp only [a,realNegative]; ipra_ring, by dsimp only [b,realPositive]; ipra_ring] using [ad]
+  have rhs := congrMul (.eqRefl E) ((edge.eqTrans (ad_mul S a b)).eqSymm)
+  exact le_congr lhs rhs (le_mul_mono hE (mul_le_mul_left S hgap))
+
+theorem root_denominator_le_common (R i : PTm n) (live : Γ ⊢[PRAAx] lt i (length R)) :
+    Γ ⊢[PRAAx] le (rawDen (entry R i)) (commonDenominator R) := by
+  let D := rawDen (entry R i)
+  let C := commonDenominator R
+  have paid := local_factor_correct one R i (le_refl one) live
+  exact le_congr (one_mul D) (paid.andE₂.eqSymm.eqTrans (one_mul C)) (mul_le_mul_right D paid.andE₁)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightCrossingSeparation

@@ -81,18 +81,13 @@ theorem real_guard_scale (F R J x S G E : PTm n) (h : Γ ⊢[PRAAx] realGuard R 
       s F*(s E*realGapNumerator (s J) (s x) (s S) r))
   simpa [Δ,s,j,r,Syn.shift] using le_congr d.eqSymm u.eqSymm (mul_le_mul_left (s F) g)
 
-/-- The signed coordinate conventions of all original sides are
-preserved when scaling the contour by one common positive factor. -/
-theorem refined_guards (F R J S L U G E : PTm n)
+theorem refined_side_guards (F R J S L U G E : PTm n)
     (hb : Γ ⊢[PRAAx] heightGuard R S zero U G E)
     (ht : Γ ⊢[PRAAx] heightGuard R S U zero G E)
-    (hr : Γ ⊢[PRAAx] realGuard R J (two*S) S G E)
     (hl : Γ ⊢[PRAAx] realGuard R J L S G E) :
     Γ ⊢[PRAAx] heightGuard R (F*S) zero (F*U) G E ⋏
-      (heightGuard R (F*S) (F*U) zero G E ⋏
-        (realGuard R J (two*(F*S)) (F*S) G E ⋏ realGuard R J (F*L) (F*S) G E)) := by
+      (heightGuard R (F*S) (F*U) zero G E ⋏ realGuard R J (F*L) (F*S) G E) := by
   have e := mul_zero (Γ := Γ) F
-  have u : Γ ⊢[PRAAx] F*(two*S) ≐ two*(F*S) := by ipra_ring
   have b : Γ ⊢[PRAAx] heightGuard R (F*S) zero (F*U) G E := by
     let P : Fm PTm 6 := heightGuard (var 0) (var 1) (var 2) (var 3) (var 4) (var 5)
     exact by
@@ -105,12 +100,26 @@ theorem refined_guards (F R J S L U G E : PTm n)
       simpa [P] using (Prf.eqSubst P ![R,F*S,F*U,F*zero,G,E] ![R,F*S,F*U,zero,G,E]
         (fun i => by fin_cases i <;> first | exact e | exact .eqRefl _)
         (by simpa [P] using height_guard_scale F R S U zero G E ht))
+  exact .andI b (.andI t (real_guard_scale F R J L S G E hl))
+
+/-- The signed coordinate conventions of all original sides are
+preserved when scaling the contour by one common positive factor. -/
+theorem refined_guards (F R J S L U G E : PTm n)
+    (hb : Γ ⊢[PRAAx] heightGuard R S zero U G E)
+    (ht : Γ ⊢[PRAAx] heightGuard R S U zero G E)
+    (hr : Γ ⊢[PRAAx] realGuard R J (two*S) S G E)
+    (hl : Γ ⊢[PRAAx] realGuard R J L S G E) :
+    Γ ⊢[PRAAx] heightGuard R (F*S) zero (F*U) G E ⋏
+      (heightGuard R (F*S) (F*U) zero G E ⋏
+        (realGuard R J (two*(F*S)) (F*S) G E ⋏ realGuard R J (F*L) (F*S) G E)) := by
+  have u : Γ ⊢[PRAAx] F*(two*S) ≐ two*(F*S) := by ipra_ring
   have r : Γ ⊢[PRAAx] realGuard R J (two*(F*S)) (F*S) G E := by
     let P : Fm PTm 6 := realGuard (var 0) (var 1) (var 2) (var 3) (var 4) (var 5)
     exact by
       simpa [P] using (Prf.eqSubst P ![R,J,F*(two*S),F*S,G,E] ![R,J,two*(F*S),F*S,G,E]
         (fun i => by fin_cases i <;> first | exact u | exact .eqRefl _)
         (by simpa [P] using real_guard_scale F R J (two*S) S G E hr))
-  exact .andI b (.andI t (.andI r (real_guard_scale F R J L S G E hl)))
+  have sides := refined_side_guards F R J S L U G E hb ht hl
+  exact .andI sides.andE₁ (.andI sides.andE₂.andE₁ (.andI r sides.andE₂.andE₂))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedContourGuardScaling
