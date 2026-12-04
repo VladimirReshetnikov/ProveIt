@@ -25,7 +25,7 @@ open CountedDiskPrincipalTaylorChart (vertexCenter vertexQuery)
 open CountedDiskRetainedTaylorChart (chartPoint)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianRationalHorner (evaluate positive_product)
 open GaussianRationalL1 (rawDen)
 open GaussianRationalLowerBounds (lower lower_congr)
@@ -53,7 +53,9 @@ open RetainedTaylorWideCutoffTail (anchor_decomposition reducedAnchor)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
-def precision (q J L : PTm n) : PTm n := meshExponent q J L+two
+def floorDenominator (q J L : PTm n) : PTm n := unit (succ (meshExponent q J L))
+
+def precision (q J L : PTm n) : PTm n := succ (meshExponent q J L)+two
 
 def rawSample (q J L a b tpos tneg den : PTm n) : PTm n :=
   let k := prescribedStage q J L
@@ -79,9 +81,9 @@ private theorem work_paid (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   have e := natEq (prescribed_stage_eq (Γ := Γ) q J L)
   change 𝔞 (prescribedStage q J L) = 𝔞 (B*(num 13+num 11*v)+num 4) at e
   unfold workingPrecision precision meshExponent
-  change Γ ⊢[PRAAx] le (B*(num 13+num 11*(v+num 5))+two+binaryLength C)
+  change Γ ⊢[PRAAx] le (succ (B*(num 13+num 11*(v+num 5)))+two+binaryLength C)
     (prescribedStage q J L+num 60*B)
-  ipra_le sl hc+sl (zero_le B)+2 using
+  ipra_le sl hc+sl (zero_le B)+1 using
     linear_combination e
 
 private theorem retime_payment (q J L : PTm n) (hL : Γ ⊢[PRAAx] le one L) :
@@ -92,8 +94,8 @@ private theorem retime_payment (q J L : PTm n) (hL : Γ ⊢[PRAAx] le one L) :
   have reserve := le_congr (.eqRefl _) (congrMul (.eqRefl two) (stage_eq q J L).eqSymm)
     (exponent_reserve q J L hL)
   have toEdge : Γ ⊢[PRAAx] le (p+num 3) (succ (two*k)) := by
-    change Γ ⊢[PRAAx] le (E+two+num 3) (succ (two*k))
-    exact le_trans (by ipra_le 3) (le_trans reserve (le_succ_self _))
+    change Γ ⊢[PRAAx] le (succ E+two+num 3) (succ (two*k))
+    exact le_trans (by ipra_le 2) (le_trans reserve (le_succ_self _))
   have eight : Γ ⊢[PRAAx] le (num 5) (unit (num 3)) :=
     le_congr (.eqRefl _) (pw_numeral 2 3).eqSymm (le_of_eq_add (d := num 3) (by ipra_ring))
   exact le_congr (mul_comm _ _) (one_mul _).eqSymm
@@ -150,11 +152,11 @@ private theorem lower_radius_mono (z a b c d : PTm n)
   exact RationalArgmin.transitive small ref
 
 private theorem lower_from_comparison (q J L v P : PTm n) (hL : Γ ⊢[PRAAx] le one L)
-    (hfloor : Γ ⊢[PRAAx] lower v one (unit (meshExponent q J L)))
+    (hfloor : Γ ⊢[PRAAx] lower v one (floorDenominator q J L))
     (herr : Γ ⊢[PRAAx] distanceBounded v P two (unit (precision q J L))) :
     Γ ⊢[PRAAx] lower P (num 3) (clearanceDenominator q J L) := by
-  let E := meshExponent q J L
-  let B := unit E
+  let E := succ (meshExponent q J L)
+  let B := floorDenominator q J L
   let U := unit (precision q J L)
   let D := clearanceDenominator q J L
   have hB : Γ ⊢[PRAAx] le one B := unit_positive _
@@ -167,7 +169,7 @@ private theorem lower_from_comparison (q J L v P : PTm n) (hL : Γ ⊢[PRAAx] le
   have ref := lower_radius_mono v (two+two) U one B hU hB (le_congr same.eqSymm (.eqRefl _) (le_refl _)) hfloor
   have source := lower_after_error v P two two U Common.one_le_two hU ref herr
   have enough : Γ ⊢[PRAAx] le (E+num 3) (two*succ (reportSplitStage q J L)) :=
-    le_trans (by ipra_le 5) (exponent_reserve q J L hL)
+    le_trans (by dsimp only [E]; ipra_le 4) (exponent_reserve q J L hL)
   have fit : Γ ⊢[PRAAx] le (num 8*B) D :=
     le_congr (((pw_add two E (num 3)).eqTrans
       (congrMul (.eqRefl B) (pw_numeral 2 3))).eqTrans (mul_comm _ _)) (.eqRefl _) (unit_monotone enough)
@@ -183,9 +185,70 @@ private theorem quarter_numerator (J : PTm n) :
   exact Common.monus_of_eq ((congrMul (.eqRefl (num 4)) hA).eqTrans
     (by unfold radiusNumeratorAt; ipra_ring))
 
+/-- At every eligible signed node the comparator reads the exact
+chart point and meets the unchanged scheduled source. -/
+theorem eligible_node_comparison (q J L S H i j u : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le H (J+num 8))
+    (hl : Γ ⊢[PRAAx] le S (two*i)) (hr : Γ ⊢[PRAAx] le i (num 4*S))
+    (hj : Γ ⊢[PRAAx] le j (two*(H*S))) (hu : Γ ⊢[PRAAx] bounded u one one) :
+    let K := succ (reportSplitStage q J L)
+    let D := clearanceDenominator q J L
+    let M := mesh q J K D
+    let B := unit (separationPrecision L)
+    let z := chartPoint (vertexCenter J S H j) u
+    let den := rawDen z
+    let a := realNumerator (anchor J) z
+    let F := rawSample q J L a den (imaginaryPositive z) (imaginaryNegative z) den
+    (Γ ⊢[PRAAx] distanceBounded (vertexQuery S i) u (M+B) (B*M)) →
+    (Γ ⊢[PRAAx] distanceBounded F (evaluate (source q J K) z) two (unit (precision q J L))) := by
+  intro K D M B z den a F near
+  let tp := imaginaryPositive z
+  let tn := imaginaryNegative z
+  have hLp := le_trans (Common.one_le_succ (num 7)) hL
+  have active := eligible_active_radius q J L S H i j u hq hLp hS hH hl hr hj hu near
+  have read := chart_readback J S H j u hS hH hj hu
+  have atQuery := bound_congr read.andE₂.andE₂.eqSymm (quarter_numerator J) (.eqRefl _) active
+  have compared := against_source q J L a den tp tn den hq hL read.andE₁ read.andE₁ atQuery
+  have sourceRead : Γ ⊢[PRAAx] evaluate (source q J K) (centeredQuery J a den tp tn den) ≐
+      evaluate (source q J K) z := by
+    ipra_congr (evaluate (var 0) (var 1) : PTm 2)
+      with [.eqRefl _,read.andE₂.andE₂] using [GaussianRationalHorner.subst_evaluate]
+  exact distance_congr (.eqRefl F) sourceRead (.eqRefl _) (.eqRefl _) compared
+
+/-- The wider-box floor on a sufficiently accurate retained value
+supplies the raw observation floor using the same two paid error units. -/
+theorem raw_floor_from_source (q J L v P : PTm n)
+    (hsource : Γ ⊢[PRAAx] lower P (num 3) (unit (meshExponent q J L+two)))
+    (herr : Γ ⊢[PRAAx] distanceBounded v P two (unit (precision q J L))) :
+    Γ ⊢[PRAAx] lower v one (floorDenominator q J L) := by
+  let E := meshExponent q J L
+  let U := unit (precision q J L)
+  let B := floorDenominator q J L
+  let W := unit (E+two)
+  have hW : Γ ⊢[PRAAx] le one W := unit_positive _
+  have hU : Γ ⊢[PRAAx] le one U := unit_positive _
+  have hB : Γ ⊢[PRAAx] le one B := unit_positive _
+  have upW : Γ ⊢[PRAAx] U ≐ W*two :=
+    (congrAp2 powF (by change Γ ⊢[PRAAx] succ E+two ≐ succ (E+two); ipra_ring) (.eqRefl two)).eqTrans
+      (pw_succ two (E+two))
+  have clear : Γ ⊢[PRAAx] (num 4+two)*W ≐ num 3*U :=
+    (by ipra_ring : Γ ⊢[PRAAx] (num 4+two)*W ≐ num 3*(W*two)).eqTrans
+      (congrMul (.eqRefl _) upW.eqSymm)
+  have ref := lower_radius_mono P (num 4+two) U (num 3) W hU hW
+    (le_congr clear.eqSymm (.eqRefl _) (le_refl _)) hsource
+  have low := lower_after_error P v (num 4) two U Common.one_le_two hU ref
+    (distance_symmetric _ _ _ _ hU herr)
+  have upB : Γ ⊢[PRAAx] U ≐ B*num 4 :=
+    (pw_add two (succ E) two).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 2))
+  have cancel : Γ ⊢[PRAAx] one*U ≐ num 4*B :=
+    (one_mul U).eqTrans (upB.eqTrans (mul_comm _ _))
+  exact lower_radius_mono v one B (num 4) U hB hU
+    (le_congr cancel.eqSymm (.eqRefl _) (le_refl _)) low
+
 /-- A dyadic lower norm of the concrete raw comparator at an eligible
-signed node pays the literal stored-source test. The comparator clock,
-coordinate readback, and distance bound are derived inside iPRA. -/
+signed node pays the literal stored-source test. Its arithmetic
+threshold has one bit of reserve below the analytic wider-box floor. -/
 theorem eligible_node_lower (q J L S H i j u : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
     (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le H (J+num 8))
@@ -200,21 +263,10 @@ theorem eligible_node_lower (q J L S H i j u : PTm n)
     let a := realNumerator (anchor J) z
     let F := rawSample q J L a den (imaginaryPositive z) (imaginaryNegative z) den
     (Γ ⊢[PRAAx] distanceBounded (vertexQuery S i) u (M+B) (B*M)) →
-    (Γ ⊢[PRAAx] lower F one (unit (meshExponent q J L))) →
+    (Γ ⊢[PRAAx] lower F one (floorDenominator q J L)) →
     (Γ ⊢[PRAAx] lower (evaluate (source q J K) z) (num 3) D) := by
   intro K D M B z den a F near floor
-  let tp := imaginaryPositive z
-  let tn := imaginaryNegative z
-  have hLp := le_trans (Common.one_le_succ (num 7)) hL
-  have active := eligible_active_radius q J L S H i j u hq hLp hS hH hl hr hj hu near
-  have read := chart_readback J S H j u hS hH hj hu
-  have atQuery := bound_congr read.andE₂.andE₂.eqSymm (quarter_numerator J) (.eqRefl _) active
-  have compared := against_source q J L a den tp tn den hq hL read.andE₁ read.andE₁ atQuery
-  have sourceRead : Γ ⊢[PRAAx] evaluate (source q J K) (centeredQuery J a den tp tn den) ≐
-      evaluate (source q J K) z := by
-    ipra_congr (evaluate (var 0) (var 1) : PTm 2)
-      with [.eqRefl _,read.andE₂.andE₂] using [GaussianRationalHorner.subst_evaluate]
-  exact lower_from_comparison q J L F _ hLp floor
-    (distance_congr (.eqRefl F) sourceRead (.eqRefl _) (.eqRefl _) compared)
+  exact lower_from_comparison q J L F _ (le_trans (Common.one_le_succ (num 7)) hL) floor
+    (eligible_node_comparison q J L S H i j u hq hL hS hH hl hr hj hu near)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalMeshComparator

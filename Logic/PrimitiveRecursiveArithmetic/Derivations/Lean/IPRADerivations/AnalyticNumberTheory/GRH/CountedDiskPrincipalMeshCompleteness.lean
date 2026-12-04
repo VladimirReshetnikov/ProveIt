@@ -70,9 +70,9 @@ private theorem lower_of_norm (p A B : PTm n) (e : Fin n → ℕ)
   rw [div_pow] at hs
   simpa only [pow_two] using hs
 
-/-- Every tested node pays the precise norm threshold at the original
-coefficient schedule and the original report denominator. -/
-theorem tested_node_lower (q J L S H i j u : PTm n) (e : Fin n → ℕ)
+/-- The unchanged source supplies the mesh test and the stronger
+lower norm needed to transfer to the object raw observation. -/
+theorem tested_node_margins (q J L S H i j u : PTm n) (e : Fin n → ℕ)
     (hq : 0 < termValue q e) (hL : 0 < termValue L e) (hS : 0 < termValue S e)
     (hH : termValue H e = termValue J e+8)
     (hj : termValue j e ≤ 2*(termValue H e*termValue S e))
@@ -87,7 +87,8 @@ theorem tested_node_lower (q J L S H i j u : PTm n) (e : Fin n → ℕ)
     let y := chartPoint (vertexCenter J S H j) u
     naturalTerms.Holds (bounded u one one) e →
     naturalTerms.Holds (distanceBounded (vertexQuery S i) u (M+B) (B*M)) e →
-    naturalTerms.Holds (lower (evaluate (source q J K) y) (num 3) D) e := by
+    naturalTerms.Holds (lower (evaluate (source q J K) y) (num 3) D) e ∧
+      naturalTerms.Holds (lower (evaluate (source q J K) y) (num 3) (unit (meshExponent q J L+two))) e := by
   intro K D M B y hu hn
   let C := QuarticTaylorCoefficientProgram.anchor J
   let A := anchor (termValue J e)
@@ -156,17 +157,51 @@ theorem tested_node_lower (q J L S H i j u : PTm n) (e : Fin n → ℕ)
       (show 4*(1/2 : ℝ)^(2*termValue K e) ≤ (1/2 : ℝ)^E by linarith only [strong])
   have hd : termValue D e = 2^(2*termValue K e) := by
     simp only [D,clearanceDenominator,unit,K,eval_mul,eval_pw,eval_two]
-  apply lower_of_norm _ _ _ e (by rw [hd]; positivity)
-  rw [read_evaluate,PrincipalTaylorDiskError.source_eval,eval_numeral,hd,Nat.cast_pow]
-  change 3/(2 : ℝ)^(2*termValue K e) ≤
-    ‖(computedApproximant (termValue q e) (termValue J e) (termValue K e)).eval z‖
-  rw [div_eq_mul_inv, ← inv_pow]
-  have triangle := norm_sub_norm_le (LFunctionTrivChar₁ (termValue q e) z)
-    ((computedApproximant (termValue q e) (termValue J e) (termValue K e)).eval z)
-  rw [norm_sub_rev] at triangle
+  let P := (computedApproximant (termValue q e) (termValue J e) (termValue K e)).eval z
+  have tri := norm_sub_norm_le (LFunctionTrivChar₁ (termValue q e) z) P
+  rw [norm_sub_rev] at tri
   change ((2 : ℝ)^E)⁻¹ ≤ ‖LFunctionTrivChar₁ (termValue q e) z‖ at margin
-  norm_num [one_div] at approx hpaid ⊢
-  linarith only [margin,approx,triangle,hpaid]
+  change ‖P-LFunctionTrivChar₁ (termValue q e) z‖ ≤ _ at approx
+  have first : 3/(2 : ℝ)^(2*termValue K e) ≤ ‖P‖ := by
+    rw [div_eq_mul_inv, ← inv_pow]
+    norm_num [one_div] at approx hpaid ⊢
+    linarith only [margin,approx,tri,hpaid]
+  have second : 3/(2 : ℝ)^(E+2) ≤ ‖P‖ := by
+    rw [pow_add]
+    norm_num [div_eq_mul_inv, mul_inv_rev, one_div, ← inv_pow] at approx hpaid ⊢
+    have half : (1/2 : ℝ)^E ≤ ‖LFunctionTrivChar₁ (termValue q e) z‖ := by
+      simpa only [one_div, ← inv_pow] using margin
+    linarith only [half,approx,tri,hpaid]
+  have den₂ : termValue (unit (meshExponent q J L+two)) e = 2^(E+2) := by
+    simp only [unit,eval_pw,eval_two,eval_add,read_mesh_exponent,E]
+  constructor
+  · apply lower_of_norm _ _ _ e (by rw [hd]; positivity)
+    rw [read_evaluate,PrincipalTaylorDiskError.source_eval,eval_numeral,hd,Nat.cast_pow]
+    exact first
+  · apply lower_of_norm _ _ _ e (by rw [den₂]; positivity)
+    rw [read_evaluate,PrincipalTaylorDiskError.source_eval,eval_numeral,den₂,Nat.cast_pow]
+    exact second
+
+/-- Every tested node pays the precise original source threshold. -/
+theorem tested_node_lower (q J L S H i j u : PTm n) (e : Fin n → ℕ)
+    (hq : 0 < termValue q e) (hL : 0 < termValue L e) (hS : 0 < termValue S e)
+    (hH : termValue H e = termValue J e+8)
+    (hj : termValue j e ≤ 2*(termValue H e*termValue S e))
+    (hz₀ : InBox (termValue L e) (termValue J e+8)
+      (vertex (termValue S e) (termValue H e) (termValue i e) (termValue j e)))
+    (hnz : letI : NeZero (termValue q e) := ⟨hq.ne'⟩
+      ∀ w, InWiderBox (termValue L e) (termValue J e+8) w → LFunctionTrivChar₁ (termValue q e) w ≠ 0) :
+    let K := succ (reportSplitStage q J L)
+    let D := clearanceDenominator q J L
+    let M := mesh q J K D
+    let B := unit (separationPrecision L)
+    let y := chartPoint (vertexCenter J S H j) u
+    naturalTerms.Holds (bounded u one one) e →
+    naturalTerms.Holds (distanceBounded (vertexQuery S i) u (M+B) (B*M)) e →
+    naturalTerms.Holds (lower (evaluate (source q J K) y) (num 3) D) e := by
+  intro K D M B y hu hn
+  exact (tested_node_margins q J L S H i j u e hq hL hS hH hj hz₀ hnz hu hn).1
+
 
 private theorem bit_of_node_tests (C c z M B D : PTm n) (e : Fin n → ℕ)
     (h : ∀ k : ℕ, let u := entry (grid one M) (num k)
