@@ -18,14 +18,15 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
-open GaussianRationalHorner (qmul qmul_canonical positive_product)
+open ComplexLogarithmRemainder (code normSq)
+open GaussianRationalHorner (qmul qmul_canonical positive_product ofGaussian_represents)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalLowerBounds (lower inverse_bound reciprocal_identity_of_lower)
+open GaussianRationalLowerBounds (lower lower_from_representation inverse_bound reciprocal_identity_of_lower)
 open GaussianRationalMetric (bounded qsub)
 open GaussianRationalReciprocal (reciprocal reciprocal_canonical bounded_product bound_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open RetainedHorizontalContourGeometry (point subst_point kernelDenominator point_im_lower_of_le kernel_denominator_bin_lower)
+open RetainedHorizontalContourGeometry (point subst_point kernelDenominator point_im_lower_of_le kernel_denominator_bin_lower point_norm_sq)
 open RetainedHorizontalContourKernel (kernel subst_kernel)
 open RetainedHorizontalCostSample (roundedNumerator)
 open RetainedHorizontalMarkedResidual (height_mesh_positive safety_positive)
@@ -80,6 +81,53 @@ theorem first_numerator_eq_reduced (p y h L S a b : PTm n)
     ((qmul_associative N (qmul u (qmul r t)) z).eqTrans
       (qmul_congr (.eqRefl N) ((qmul_associative u (qmul r t) z).eqTrans
         (qmul_congr (.eqRefl u) cancel))))
+
+/-- The endpoint difference budget uses the real part and the ordinate
+jointly in the shifted denominator, keeping the first two bin weights at 2. -/
+theorem first_numerator_of_linear_budget (p y h L S a b C D : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hS : Γ ⊢[PRAAx] le one S)
+    (hL : Γ ⊢[PRAAx] le S (num 4*L)) (hD : Γ ⊢[PRAAx] le one D)
+    (budget : Γ ⊢[PRAAx] bounded (numerator p y h L S a b)
+      (h*C*(num 72*S+num 45*ad a b)) (num 40*S*D)) :
+    Γ ⊢[PRAAx] bounded (firstNumerator p y h L S a b) (two*C) D := by
+  let v := ad a b
+  let x := L+S
+  let G := num 72*S+num 45*v
+  let B := num 80*S
+  let W := num 40*S*D
+  let g := code (ZT.ofNat x) (⟨a,b⟩ : ZT n)
+  have h80 : Γ ⊢[PRAAx] le one (num 80) := Common.one_le_succ (num 79)
+  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ h80 hS
+  have hW : Γ ⊢[PRAAx] le one W :=
+    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 39)) hS) hD
+  have hG : Γ ⊢[PRAAx] le one G :=
+    le_trans (positive_product _ _ (Common.one_le_succ (num 71)) hS) (le_add_right _ _)
+  have square : Γ ⊢[PRAAx] le (G*G) ((num 100*S)*(num 100*S)+num 80*num 80*(v*v)) := by
+    refine le_of_eq_add (d := num 3240*(ad S v*ad S v)+num 1576*(S*S)+num 1135*(v*v)) ?_
+    dsimp only [G]
+    ipra_lc -3240 * natEq (LeanProofs.IPRA.Probability.Variance.ad_sq (Γ := Γ) S v)
+  have real : Γ ⊢[PRAAx] le (num 100*S) (num 80*x) :=
+    le_congr (by ipra_ring) (by dsimp only [x]; ipra_ring)
+      (add_le_add_left (num 80*S) (mul_le_mul_left (num 20) hL))
+  have realSq := Common.mul_le_mul real real
+  have normCompare : Γ ⊢[PRAAx] le (G*G*(S*S)) (B*B*normSq g) :=
+    le_congr (.eqRefl _)
+      ((by dsimp only [B]; ipra_ring : Γ ⊢[PRAAx]
+        (((num 80*x)*(num 80*x)+num 80*num 80*(v*v))*(S*S)) ≐
+          B*B*(x*x+v*v)).eqTrans (congrMul (.eqRefl _) (point_norm_sq x a b).eqSymm))
+      (mul_le_mul_right (S*S) (le_trans square
+        (add_le_add_right (num 80*num 80*(v*v)) realSq)))
+  have shiftLower := lower_from_representation (point x S a b) g S G B hS hB
+    (ofGaussian_represents _ _ hS) normCompare
+  have hLower := point_real_lower (Γ := Γ) h one zero zero h one (le_refl one)
+    (le_refl one) (le_congr (Common.mul_one_right h).eqSymm (one_mul h).eqSymm (le_refl h))
+  have invs := bounded_product _ _ _ _ _ _ hh hG
+    (inverse_bound _ h one hh (le_refl one) hLower) (inverse_bound _ G B hG hB shiftLower)
+  have denominatorPos := positive_product _ _ hW (positive_product _ _ hh hG)
+  have reduced := bounded_product _ _ _ _ _ _ hW (positive_product _ _ hh hG) budget invs
+  exact bound_congr (first_numerator_eq_reduced p y h L S a b hh hS hL).eqSymm
+    (.eqRefl _) (.eqRefl _) (bounded_radius_mono _ _ _ _ _ denominatorPos hD
+      (le_congr (.eqRefl _) (by dsimp only [W,B,G,v]; ipra_ring) (le_refl _)) reduced)
 
 private theorem first_recovers_kernel (p y h L S a b : PTm n)
     (pos : Γ ⊢[PRAAx] lower (point L S a b) one (num 4)) :

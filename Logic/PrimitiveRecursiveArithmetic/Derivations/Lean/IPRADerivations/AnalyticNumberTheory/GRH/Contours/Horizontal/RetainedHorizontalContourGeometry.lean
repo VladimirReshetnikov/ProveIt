@@ -95,7 +95,8 @@ theorem row_index_bounds (S L j : PTm n) (hL : Γ ⊢[PRAAx] le L (two*S))
     Γ ⊢[PRAAx] le L (L+j) ⋏ lt (L+j) (two*S) :=
   .andI (le_add_right _ _) (le_congr (add_succ L j) (eq_add_of_le hL).eqSymm (add_le_add_left L hj))
 
-private theorem point_norm_sq (x tpos tneg : PTm n) :
+/-- The squared norm of the integer numerator of a physical contour point. -/
+theorem point_norm_sq (x tpos tneg : PTm n) :
     Γ ⊢[PRAAx] normSq (code (ZT.ofNat x) (⟨tpos,tneg⟩ : ZT n)) ≐
       x*x+ad tpos tneg*ad tpos tneg := by
   have h := sq_nat (Γ := Γ) (⟨tpos,tneg⟩ : ZT n)
