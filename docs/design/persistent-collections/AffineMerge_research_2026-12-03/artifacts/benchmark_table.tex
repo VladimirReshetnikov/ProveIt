@@ -1,0 +1,23 @@
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & \shortstack{Minimum plain\\affine regions} &
+\shortstack{Output\\value keys} & \shortstack{Occurrence\\queries} &
+\shortstack{Anchor search\\comparisons} & \shortstack{New value-\\tree nodes}\\
+\midrule
+256 & 128 & 1 & 2 & 31 & 1 \\
+1024 & 512 & 1 & 2 & 39 & 1 \\
+4096 & 2048 & 1 & 2 & 47 & 1 \\
+16384 & 8192 & 1 & 2 & 55 & 1 \\
+65536 & 32768 & 1 & 2 & 63 & 1 \\
+262144 & 131072 & 1 & 2 & 71 & 1 \\
+\bottomrule
+\end{tabular}
+\caption{Measured merges on the separation family. Every row visits one
+common region and two candidate values, returns one result region, and has
+$n/2$ exact conflicts. Candidate value one is absent from the anchor and is
+discarded. The plain-region column is the proved minimum, not a measured
+timing of another implementation.}
+\label{tab:measurements}
+\end{table}

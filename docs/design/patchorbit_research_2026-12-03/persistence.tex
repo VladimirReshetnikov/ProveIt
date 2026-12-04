@@ -1,0 +1,116 @@
+\section{A fully persistent theoretical variant}
+\label{sec:persistence}
+
+The reference implementation uses self-adjusting link--cut trees and is
+mutable.  Its amortized bound does not justify updating arbitrary old
+versions: repeated branches could repeat the same unpaid restructuring.
+This section gives a separate implementation theorem, using a
+\emph{worst-case} dynamic-tree backend and an elementary persistent-memory
+simulation.  This variant is not implemented in the supplied code.
+
+\paragraph{The backend requirement.}
+Use the deterministic worst-case realization of top trees, with path
+lengths, weighted path selection, and rooted lowest-common-ancestor
+queries~\cite{top}.  It performs a constant number of dynamic-tree
+operations for each weighted functional-graph operation.  Rooted-tree
+information can be represented in an unrooted backend by one distinguished
+root marker per represented tree; cluster summaries identify the marker,
+and the omitted cycle arc is stored at its marked vertex.  A link, cut, or
+change of represented root modifies only constantly many marker records.
+The virtual-tree dictionaries use deterministic balanced search trees.
+Together with the constant-recourse kernel maintenance, this gives a
+mutable abstract machine that uses $O(k+1)$ live records, each containing
+constantly many words, and performs $O(\log(k+2))$ primitive memory accesses
+and word operations per public operation in the worst case.  Creation and
+deletion of isolated records are included.  Dead records are removed from
+the live state; a historical allocation arena is not counted as a sparse
+state.
+
+\paragraph{Logical addresses.}
+Replace every mutable address in that machine by a word-sized logical
+identifier.  Represent its memory by a fully persistent balanced search
+tree $M$, mapping a pair (logical identifier, field number) to a word.
+A record's links contain logical identifiers, never physical pointers to
+another version's mutable records.  The map includes all mutable fields:
+kernel records, search-tree and top-tree fields, reference counts, component
+metadata, root markers, and allocation metadata.  A version is the root of
+$M$ together with constantly many control words.  The fixed baseline
+arrays are immutable and shared directly by all versions.
+
+A simulated read is a lookup in the selected version's $M$.  A write,
+allocation, or deletion produces a new persistent map root by ordinary
+path copying.  As $M$ has $O(k+1)$ entries, each access costs
+$O(\log(k+2))$ time, and each modifying access allocates that many physical
+map nodes.  Allocation supplies fresh identifiers within the simulated
+state; identifiers may coincide in different branches, because every
+dereference also selects a version's memory root.  There is no confluent
+merge operation.  Local registers and the current call stack are temporary
+workspace, not shared mutable state.  This is a direct simulation argument,
+rather than a new general persistence transformation; classical
+persistence transformations provide the broader context~\cite{dsst}.
+
+\begin{theorem}[Fully persistent PatchOrbit]
+\label{thm:persistence}
+After the shared $O(n\log(n+2))$ baseline preprocessing, PatchOrbit admits a
+deterministic fully persistent implementation.  An assignment or
+restoration may be applied to any retained version.  Let
+$k=\max\{k_{\rm before},k_{\rm after}\}$ for an edit, and let $k$ be the
+queried version's deviation count for a scalar query.  Each edit, jump,
+first-hit query, or orbit-profile query takes
+$O(\log^2(k+2))$ worst-case time and allocates at most
+$O(\log^2(k+2))$ fresh words.  Forking a version takes $O(1)$ time and
+space.  Each version has $O(k+1)$ live logical memory fields; retained
+physical storage, excluding temporary query workspace, is
+\[
+ O\!\left(n\log(n+2)+F+U+
+       \sum_{i=1}^{U}\log^2(k_i+2)\right),
+\]
+where $U$ counts all executed version-producing edits, including
+intermediate version roots that are later discarded, $F$ is the number
+of additional retained fork handles, and $k_i$ is the larger deviation
+count at the ends of edit $i$.  Releasing versions can reduce this bound.
+\end{theorem}
+
+\begin{proof}
+The mutable worst-case machine performs $O(\log(k+2))$ accesses and
+arithmetic operations.  The kernel has $O(k+1)$ vertices throughout an
+operation, including its constant number of temporary query terminals.
+Its live records, auxiliary dynamic-tree records, and ordered-dictionary
+records therefore occupy $O(k+1)$ map entries.  Multiplying the access
+count by the persistent-map access cost proves the time and fresh-space
+bounds.  Allocation and deallocation change only constantly many fields
+per created or destroyed record and are already included in the access
+count.
+
+For correctness, induct on simulated primitive steps.  A read returns the
+same field value as the mutable machine in the selected state; a write
+changes precisely that field in the new map.  Every previous map root
+continues to represent its previous complete state.  The induction applies
+independently when an operation starts from any old version, and the
+backend bound is worst-case, so no potential or credit is inherited from
+another branch.  This proves full persistence, including back-pointers and
+other cyclic logical references.
+
+A scalar query runs on a temporary map root.  It may insert query terminals,
+expose paths, or change backend representation fields; it returns its
+answer and discards the temporary state.  The retained version is
+untouched.  This uses $O(\log^2(k+2))$ temporary allocated words but adds no
+retained version.  An edit returns its final map root, sharing all unchanged
+physical subtrees.  Summing the fresh-space bound over all version-producing
+edits and adding constant-sized version handles proves the storage claim.
+\end{proof}
+
+\paragraph{Model and scope.}
+Logical identifiers, physical map-node addresses, original vertex names,
+path lengths, and the requested step count must fit machine words.
+It suffices to allow word size
+$\Omega(\log(n+U+F+Q+2))$ for $Q$ operations, with a word-sized query step
+count and constant-time word arithmetic as in the main model.  Arbitrary
+precision inputs incur their arithmetic cost.  The bound on live logical
+fields is per version; it is not a claim that all historical versions
+together occupy $O(k)$ space.  Query workspace may be reclaimed after the
+query, and releasing an arbitrary collection of retained versions is not
+assigned a constant-time destruction bound.  Most importantly, replacing
+the worst-case backend by the supplied splay implementation would invalidate
+this proof's worst-case and branching guarantees.
+

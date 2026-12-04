@@ -1,0 +1,1087 @@
+AﬃneMerge
+Fast Semantic Merging of Persistent Numerical Arrays
+Research report prepared for Vladimir Reshetnikov
+3 December 2026
+Abstract
+Bulk numerical edits often change many coordinates through a small number of formulas.
+We introduce AﬃneMerge, a fully persistent array representation that preserves this structure
+through exact three-way merges. A positional region stores an aﬃne function of an immutable
+reference array, together with ﬁnitely many exceptional reference values. One exception can
+therefore describe many scattered coordinates. The representation is closed under aﬃne range
+updates, point assignments, same-position copying, and three-way merging: on one common
+region, a merged function needs at most one new exceptional value beyond the input exceptions,
+while its exact conﬂict predicate needs at most three. With an O(n)-space occurrence index, a
+merge and its conﬂict count take O((P +E) log(n+1)) time and O(P +E) fresh space; P is the
+common region count and E counts input exceptions with multiplicity across those regions. Up-
+dates take worst-case O(log(r+1)) time for r represented regions, and whole-array aﬃne actions
+take O(1). An explicit family requires exactly n/2 regions in every representation using only
+ordinary interval-aﬃne maps, whereas AﬃneMerge uses one region and one exception and con-
+structs the merge in O(log n) time. We also give exact conﬂict rank/select, sentinel-preserving
+calibration, and a general closure theorem for equality-guarded aﬃne programs. The bounds
+are unconditional in an exact arithmetic/comparison model. A tested Python implementation,
+independent dense-oracle tests, and reproducible work-count experiments accompany the paper.
+Status and contribution boundary. This is a proposed data structure with proved operation
+bounds and an executable research implementation. The separation is against speciﬁed representa-
+tion classes and algorithms, not a lower bound for every possible data structure. Persistence, lazy
+aﬃne actions, three-way merge semantics, and symbolic function representations have substantial
+prior art. The claimed construction is their particular integration through ﬁnite reference-value
+exceptions and exact conﬂict indexing.
+A scoped literature and repository review is included;
+worldwide historical priority is not established.
+1
+
+AﬃneMerge
+Persistent numerical arrays
+Contents
+1
+Problem and main idea
+3
+1.1
+A concrete example . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3
+1.2
+Intended uses . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+2
+Model, semantics, and operation contract
+4
+2.1
+Exact arithmetic and ﬁxed alignment . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+2.2
+Scalar three-way semantics
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+2.3
+Size parameters . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+3
+Function descriptors and their algebra
+5
+4
+Persistent positional representation
+6
+5
+The occurrence index
+7
+6
+Exact closure under three-way merging
+8
+7
+Merge algorithm and its complexity
+9
+8
+Conﬂict membership, rank, and selection
+10
+9
+A strict asymptotic separation
+10
+9.1
+Two further regimes
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11
+10 Guarded numerical transformations
+12
+11 Relationship to existing structures
+13
+11.1 Durable7 and the supplied design collection . . . . . . . . . . . . . . . . . . . . . . .
+13
+11.2 Persistence, merging, and symbolic representations . . . . . . . . . . . . . . . . . . .
+13
+12 Implementation and validation
+14
+12.1 Independent oracle tests . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+14
+12.2 Work-count experiments . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+15
+13 Limitations and integration choices
+16
+14 Further research questions
+17
+Artifact and reproducibility
+18
+2
+
+AﬃneMerge
+Persistent numerical arrays
+1
+Problem and main idea
+Suppose two numerical snapshots are independently edited from a common base.
+One branch
+rescales a column; another adds a calibration oﬀset. A materialized array comparison visits the
+changed coordinates, even if each edit was described by two numbers. Ordinary lazy range updates
+preserve the formulas until one asks a more demanding question: which coordinates conﬂict under
+three-way merge, and how should the merged snapshot be represented?
+AﬃneMerge answers that question for ﬁxed coordinate domains. Its central choice is the axis
+along which exceptions are stored. The structure has an immutable anchor array A[0, n), shared
+by all versions. On a positional region I, a version denotes
+Vi = f(Ai),
+f(x) =
+{
+D[x],
+x ∈dom D,
+ax + b,
+x /∈dom D.
+An exception at x = 0 applies to every zero in A[I], however scattered those zeros are.
+It is
+one dictionary entry, rather than one entry per coordinate or per contiguous run. Spatial regions
+still allow diﬀerent behavior in diﬀerent parts of the array, and singleton regions support arbitrary
+point assignments. Thus the representation can express every array over the chosen ﬁeld; its speed
+depends on how compactly that array is represented.
+The key closure facts are elementary but useful. Outside their existing exceptions, two aﬃne
+functions are either identical, never equal, or equal at one value. Three-way conﬂict is a conjunction
+of three inequalities. Consequently the merge and conﬂict predicate can be compiled into a bounded
+number of new value exceptions. This remains true when any input is itself a previous merge. A
+static occurrence index converts the resulting symbolic value predicates into exact counts over
+position intervals.
+1.1
+A concrete example
+Let A = (0, 2, 0, 3, 0, 4, 0, 5), and take base B = A, left branch L = 2A, and right branch R = A+1.
+Both branches make dense numerical changes. At a zero, the left branch agrees with the base, so
+the right value is accepted. At a nonzero anchor value in this example, both branches change the
+value diﬀerently and a conﬂict is recorded. Choosing the left value at conﬂicts gives Table 1.
+Coordinate
+0
+1
+2
+3
+4
+5
+6
+7
+Anchor / base
+0
+2
+0
+3
+0
+4
+0
+5
+Left
+0
+4
+0
+6
+0
+8
+0
+10
+Right
+1
+3
+1
+4
+1
+5
+1
+6
+Left-completed merge
+1
+4
+1
+6
+1
+8
+1
+10
+Conﬂict
+0
+1
+0
+1
+0
+1
+0
+1
+Table 1: One region suﬃces: merged default 2x, exception 0 7→1; conﬂict default true, ﬂipped at
+anchor value zero.
+The same descriptors work at any length.
+There is no need to enumerate the zeros or the
+conﬂicts during the merge. The count is the interval length minus the number of anchor zeros.
+Section 9 proves that plain aﬃne positional regions require exactly n/2 pieces on this family.
+3
+
+AﬃneMerge
+Persistent numerical arrays
+1.2
+Intended uses
+The interface ﬁts branched numerical tables, calibration histories, scenario arrays, and sparse nu-
+merical data containing repeated zeros or sentinel values. A user can retain a base, perform broad
+aﬃne edits on several branches, copy selected coordinate ranges between snapshots, and obtain an
+exact conﬂict count and a queryable merged result. A second useful operation rescales all ordinary
+readings while preserving a sentinel value, without touching each sentinel occurrence.
+These are proposed applications of the proved interface. No production deployment or empirical
+workload study is claimed. The gain is largest when spatial regions and exceptional anchor values
+stay few, including cases in which the set of changed coordinates is large and highly fragmented.
+2
+Model, semantics, and operation contract
+2.1
+Exact arithmetic and ﬁxed alignment
+Let n ≥1 and let A ∈Fn be immutable.
+The ﬁeld F supports exact addition, subtraction,
+multiplication, division by a nonzero element, and equality. Its elements also have a consistent
+total order for dictionary search; this order need not be compatible with ﬁeld arithmetic. Each such
+operation is charged unit cost. Positions and counts occupy O(log(n+1)) bits. Write Ln = 1+log2 n
+to avoid zero logarithms at n = 1.
+The reference implementation specializes to Q using Python’s fractions.Fraction. This vali-
+dates exactness but does not make arbitrary rational arithmetic constant-time in actual execution.
+Bit costs and implementation limits are discussed in Section 13.
+All versions share the same A and the same coordinate domain. A copied range [l, r) is copied
+to those same coordinates. The theorem does not support insertion/deletion of coordinates, oﬀset
+copying, or rebasing onto a diﬀerent anchor array.
+The merge base, in contrast, may be any
+represented version over A, including a previously merged version. The algorithm takes that base
+explicitly and does not search the version graph.
+2.2
+Scalar three-way semantics
+For scalar values b, l, r, deﬁne
+conf(b, l, r) = [l ̸= b] ∧[r ̸= b] ∧[l ̸= r],
+(1)
+mergeL(b, l, r) =
+{
+r,
+l = b,
+l,
+l ̸= b.
+(2)
+The output of an array merge is the pair (M, C) obtained coordinatewise from these formulas.
+C is an exact Boolean conﬂict mask. M is called the left-completed result: its value at a genuine
+conﬂict is the left value, but that conﬂict remains explicitly recorded. The method does not claim to
+reconcile incompatible edits. At conﬂict-free coordinates the usual one-sided-change and agreement
+rules hold:
+mergeL(b, b, r) = r,
+mergeL(b, l, b) = l,
+mergeL(b, x, x) = x.
+Swapping branches gives a right-completed variant with the same bounds.
+This is state-based
+numerical semantics. It does not combine the intent of two increments, infer serial execution, or
+impose associativity or CRDT convergence laws. Such semantics are a diﬀerent design decision.
+4
+
+AﬃneMerge
+Persistent numerical arrays
+2.3
+Size parameters
+A version has r positive-length positional regions. Let ei denote the number of stored exception
+keys in the region containing coordinate i. For a merge, overlay the three input partitions and let
+P be the number of nonempty common regions. If the input region counts are rB, rL, rR, then
+max(rB, rL, rR) ≤P ≤rB + rL + rR −2 ≤3n −2.
+(3)
+In fact P ≤n because endpoints are integral. For each common region J, let DB,J, DL,J, DR,J be
+the exception dictionaries in its active descriptors, and deﬁne
+E =
+∑
+J
+(|DB,J| + |DL,J| + |DR,J|
+).
+(4)
+This sum counts a shared dictionary again when it participates in another common region.
+A
+positional split can retain keys absent from the new subinterval; those stored keys are included. No
+bound in this paper replaces E with the number of distinct dictionary objects or the number of
+edits.
+Theorem 2.1 (Main interface). After O(nLn) preprocessing time and O(n) space for an anchor
+array, AﬃneMerge supports the operations in Table 2 in the exact arithmetic/comparison model.
+The bounds are deterministic worst-case bounds. Every update can be applied to any retained version.
+A merge constructs a normal version of the same type and an exact conﬂict index, and uses O(P +E)
+fresh space. No operation scans version history.
+Operation
+Worst-case time
+Retain / branch
+O(1)
+Whole-array aﬃne transformation
+O(1)
+Point read at i
+O(log(r + 1) + log(ei + 2))
+Point assignment / range aﬃne transform
+O(log(r + 1))
+Same-position copy from S into V
+O(log(rS + rV + 2))
+Merge and build conﬂict index
+O((P + E)Ln)
+Read total conﬂict count
+O(1)
+Conﬂict membership at i
+O(log(P + 1) + log(si + 2))
+Conﬂict preﬁx rank at i
+O(log(P + 1) + siLn)
+Select a conﬂict in region j
+O(log(P + 1) + sjL2
+n)
+Guarded aﬃne transform of an interval
+O(log(r + 1) + (rI + EI)Ln)
+Table 2: sj is the number of value deviations in conﬂict region j. For guarded transforms, rI
+counts intersected regions and EI sums their stored exception sizes. Ordinary updates allocate
+logarithmically many nodes, independent of exception-dictionary sizes.
+The merge bound is parameterized. For ﬁxed P, E, it is O(log n) even when Θ(n) coordinates
+conﬂict.
+For arbitrary versions, P, E can be large and a scan can be preferable.
+Reporting c
+individual conﬂict coordinates necessarily costs Ω(c); Table 2 concerns a compact exact result and
+its indexed queries.
+3
+Function descriptors and their algebra
+Deﬁnition 3.1 (Template and outer frame). A template T = (a, b, D) denotes T(x) = D[x] on its
+ﬁnite key set and ax + b elsewhere. A descriptor (T, c, d) denotes f(x) = cT(x) + d. Its default is
+the aﬃne map f0(x) = (ca)x + (cb + d).
+5
+
+AﬃneMerge
+Persistent numerical arrays
+The dictionary is a sorted immutable array of keys and associated outputs. It supports binary-
+search lookup in O(log(|D| + 2)) time. Keys are values of the anchor, not positions. At descriptor
+construction, redundant overrides equal to the default are discarded. New algebraic root keys are
+retained only if they occur in the relevant anchor interval. Thus all retained keys belong to the
+globally occurring anchor alphabet and |D| ≤n.
+Lemma 3.2 (Aﬃne action). Applying h(y) = αy+β to a descriptor takes O(1) time, independently
+of its dictionary size. The new frame is (αc, αd+β). If α = 0, a constant descriptor with an empty
+dictionary suﬃces.
+Proof. For every x, h(f(x)) = α(cT(x) + d) + β = (αc)T(x) + (αd + β). The old template is
+shared. For zero multiplier the function is identically β, so neither its dictionary nor its old default
+is needed.
+No invertibility assumption on the update multiplier is used. In particular, assignment, zeroing,
+and negative scaling are included.
+For a nonzero update multiplier, a nonredundant exception
+stays nonredundant because an injective aﬃne map preserves inequality.
+Splitting a positional
+region shares its descriptor and therefore its entire dictionary in O(1) time. It does not recompute
+which keys occur in either new subinterval.
+Why an outer frame matters.
+Writing transformed exception outputs eagerly would take
+Θ(|D|) time for one aﬃne action. The separate frame prevents that cost. Repeated actions compose
+into two coeﬃcients; there is no growing chain of deferred functions. When a later merge needs the
+exception stream, it applies the current frame to each visited exception exactly once.
+4
+Persistent positional representation
+A version root points to a leaf-oriented immutable AVL concatenation tree. Each leaf stores a
+positive integer length and a function descriptor. The in-order lengths sum to n. An internal node
+stores its children, height, leaf count, total coordinate length, and a lazy aﬃne tag on its whole
+subtree. The node has constant size.
+The ordering is positional: subtree lengths guide access and splitting. Although the logical array
+can be long, the tree height is O(log(r + 1)) for r leaves. Standard balanced-tree join and split
+provide the necessary boundary operations; join-based tree algorithms and their height-sensitive
+analysis are established techniques [7].
+Lemma 4.1 (Persistent split and join). The representation supports splitting at an integral coordi-
+nate and joining two adjacent pieces in worst-case logarithmic time and fresh nodes. A split inside
+a leaf creates two length records sharing the same descriptor. Tags are pushed to O(1) children
+before a rotation, split, or attachment changes the subtree to which the tag applies.
+Proof. An AVL join descends the taller tree until the two joining heights diﬀer by at most one,
+then performs constant work per level while restoring balance. Its work is bounded by a constant
+plus the initial height diﬀerence. A split follows one search path and joins the oﬀ-path pieces on
+return. The height diﬀerences of these joins telescope along that path, giving total O(log(r + 1))
+work. Each visited node is copied rather than mutated. Pushing a tag invokes Lemma 3.2 on at
+most two child roots, adding constant work per visited node. No exception array is traversed.
+6
+
+AﬃneMerge
+Persistent numerical arrays
+Aﬃne range update.
+Split at l and r; attach one aﬃne tag to the middle; join the three pieces.
+If the multiplier is zero, the middle can be replaced by one constant leaf. A proper-range update
+therefore costs O(log(r+1)), while a whole-array action changes only a root tag or makes a constant
+root. A point assignment is a constant action on a singleton interval. Every operation is worst-case
+bounded even under repeated branching from the same old version; no ephemeral amortization
+argument is used.
+Read.
+Descend by coordinate length while composing the tags on the path into one aﬃne frame.
+At the leaf, evaluate its dictionary/default at the unchanged anchor value Ai. This costs O(log(r +
+1) + log(ei + 2)).
+Same-position copy.
+Split the source and destination at the same two coordinate boundaries
+and join the source’s middle subtree into the destination. Tags are pushed before attachments, so
+a destination tag does not accidentally apply to copied values. The operation shares all unaﬀected
+subtrees and all exception arrays, giving O(log(rS+rV +2)) time and new nodes. A source descriptor
+remains valid because it is still evaluated at the same anchor coordinates.
+Representation size.
+We count the actual represented regions, not a semantically minimum
+partition. The implementation does not need an expensive test for adjacent regions to denote the
+same restricted function. It may leave redundant boundaries. Positive integral leaf lengths ensure
+r ≤n. A sequence of updates uses the sum of the per-operation fresh-node costs, plus retained
+merge dictionaries and indexes; a total-history O(n) space bound is not claimed.
+5
+The occurrence index
+Sort pairs (Ai, i) by anchor value and then coordinate. Store the distinct values in a sorted dic-
+tionary, and for each value x store its sorted occurrence list. This takes O(nLn) comparisons and
+O(n) words. For an interval I = [l, r), deﬁne
+occ(x, I) = |{i ∈I : Ai = x}|.
+One dictionary search and two lower-bound searches in the occurrence list compute this number
+in O(Ln) time. An absent value has count zero. The index is shared by all snapshots and never
+changes.
+Lemma 5.1 (Value-mask counting). Let a Boolean mask on I have default bit c ∈{0, 1}, ﬂipped
+at a ﬁnite set S of distinct anchor values. Its number of ones on any subinterval J ⊆I is
+C(J) = c|J| + (1 −2c)
+∑
+x∈S
+occ(x, J).
+(5)
+The cost is O(1 + |S|Ln).
+Proof. Every position belongs to at most one value class in S. Relative to the default, a selected
+class adds one at its positions when c = 0 and subtracts one when c = 1. Summing these disjoint
+contributions proves the identity.
+The distinction between a compact count and explicit output is essential. Equation (5) counts
+an arbitrarily large class without listing its coordinates. The index also lets a merge omit roots
+absent from the current interval, keeping newly produced exception arrays locally active.
+7
+
+AﬃneMerge
+Persistent numerical arrays
+6
+Exact closure under three-way merging
+Consider one common positional region I. Let b, l, r be its three descriptor functions, with eﬀective
+aﬃne defaults b0, l0, r0. Let
+K = dom DB ∪dom DL ∪dom DR.
+All three functions agree with their defaults outside K.
+Lemma 6.1 (One new key for the result). The function m(x) = mergeL(b(x), l(x), r(x)) has an
+aﬃne default and at most |K| + 1 exceptional values. If l0 = b0 as aﬃne maps, no new key outside
+K is needed.
+Proof. If l0 = b0, choose m0 = r0. At every x /∈K, the left and base values are equal, so Equation (2)
+returns r0(x). Only keys in K may deviate.
+Otherwise choose m0 = l0. The nonzero aﬃne polynomial l0 −b0 has no roots if it is a nonzero
+constant, and at most one root z otherwise. For x /∈K ∪{z}, the actual left and base values
+diﬀer, so the merge returns l0(x). At each candidate key, evaluate the exact input functions and
+retain the output only when it diﬀers from m0. This constructs the required dictionary. Division
+is performed only for a nonzero slope.
+The result’s exceptional output is determined from the actual functions at a candidate key.
+Substituting a default there would be wrong when a previous merge has already overridden that
+value. This is why the input exception union is necessary even when some default maps coincide.
+Lemma 6.2 (Three new keys for conﬂicts). The Boolean function c(x) = conf(b(x), l(x), r(x)) is
+constant outside a set of at most |K| + 3 values. It can be represented by a default bit and a sorted
+set of keys that ﬂip that bit.
+Proof. If any two default aﬃne maps are identical, let c0 = 0. Outside K the corresponding equality
+holds, so the conjunction in Equation (1) is false. Only K can contain deviations.
+If all three defaults are distinct as aﬃne maps, let c0 = 1. The three nonzero aﬃne polynomials
+l0 −b0,
+r0 −b0,
+l0 −r0
+each have at most one root. Away from K and those roots, all three inequalities hold. Evaluate the
+predicate at every candidate value and keep only keys where it diﬀers from c0. Coincident roots
+are deduplicated.
+The default is a description on the whole ﬁeld, not a statement that most anchor entries have
+that value. For example a default-true mask can evaluate to false at every actual coordinate when
+its exception set covers the anchor alphabet. Equation (5) still gives the exact result.
+Corollary 6.3 (Closure through repeated merges). Any ﬁnite sequence of supported updates, same-
+position copies, and merges produces versions of the same descriptor class. In every subsequent
+merge, the chosen base may be any such version over the common anchor. Reads depend on current
+tree height and dictionary size, not on the number of previous merges.
+Proof. Aﬃne actions preserve the class by Lemma 3.2; point assignment uses a constant descriptor;
+copies reuse valid same-coordinate descriptors. Common reﬁnement preserves their interpretation,
+and Lemma 6.1 constructs a descriptor of the same form on every reﬁned region. Induction proves
+closure. Each output dictionary is materialized as a sorted ﬁnite map, with no deferred merge-
+expression chain.
+8
+
+AﬃneMerge
+Persistent numerical arrays
+7
+Merge algorithm and its complexity
+Enumerate the input regions in order, composing lazy tags into descriptor frames as the trees are
+traversed. A three-stream sweep forms the common regions. For one such region, execute the
+following procedure.
+Listing 1: Compilation on one common positional region.
+compile_region(I, B, L, R):
+b0, l0, r0 = effective affine defaults
+merged_default = r0 if l0 == b0 else l0
+conflict_default = (b0 != l0 and b0 != r0 and l0 != r0)
+roots = roots of the three nonzero-slope pair differences
+candidates = sorted unique union(input exception keys, roots)
+result_overrides = []
+mask_keys = []
+count = conflict_default * length(I)
+for x in candidates, with all three exception streams advanced:
+bv, lv, rv = exact descriptor values at x
+mv = rv if lv == bv else lv
+cv = (lv != bv and rv != bv and lv != rv)
+f = occurrence_count(anchor_value=x, interval=I)
+if f == 0: continue
+if mv != merged_default(x): append (x, mv)
+if cv != conflict_default:
+append x to mask_keys
+count += f if cv else -f
+return result descriptor, mask descriptor, count
+Using all three root sets for both outputs simpliﬁes the implementation. Lemma 6.1 still bounds
+the number of retained output keys by |K| + 1: the other candidate roots cannot create further
+deviations. The three sorted input key arrays and a constant-size root array are merged in linear
+time. Their cursors simultaneously identify exceptional input outputs at each candidate. Therefore
+descriptor evaluation during this sweep uses constant ﬁeld work per input key, rather than a fresh
+binary search for every candidate.
+The output descriptors are assembled into a balanced tree bottom-up in O(P) time.
+The
+conﬂict index is a sorted array of P mask regions and an array of preﬁx conﬂict counts. A balanced
+aggregate tree would give the same query bounds, but a static preﬁx array is simpler because a
+conﬂict index describes one completed merge and is not edited in place.
+Proof of the merge part of Theorem 2.1. Input enumeration takes O(rB + rL + rR) = O(P) time.
+Forming the common reﬁnement is also O(P). On region J, the candidate stream has at most
+eB,J+eL,J+eR,J+3 entries. Its construction and exact evaluations take linear ﬁeld/comparison work.
+Every candidate needs at most one O(Ln) occurrence query. Thus all regions cost O((P + E)Ln).
+The result dictionaries contain at most E + P keys in total; conﬂict masks contain at most
+E + 3P. Their positional structures and cached preﬁx counts use O(P) space and construction
+time.
+Hence fresh space is O(P + E).
+Lemmas 6.1–5.1 prove pointwise correctness and exact
+counts. Only new records are written, so all input versions remain valid.
+What is charged and what is shared.
+The anchor and occurrence index are preprocessing
+shared by all operations. The merge produces compact descriptors and a conﬂict index; it does not
+include printing the entire merged array, printing every conﬂict, running an arbitrary per-conﬂict
+9
+
+AﬃneMerge
+Persistent numerical arrays
+callback, or ﬁnding a least common ancestor. Repeated scans of one shared exception dictionary
+across diﬀerent common regions are charged in E. These qualiﬁcations are necessary for the bound.
+8
+Conﬂict membership, rank, and selection
+Let conﬂict region j be Ij = [aj, bj) with default cj, deviation set Sj, and exact count wj. Store
+endpoints, masks, and preﬁx counts W0 = 0, Wj+1 = Wj + wj. The total count is WP .
+Membership.
+Locate the region containing i by endpoint binary search and test whether Ai ∈Sj
+by binary search in its sorted keys. Return the default, ﬂipped if present. The cost is O(log(P +
+1) + log(sj + 2)), where sj = |Sj|.
+Rank.
+For 0 ≤t < n, locate the region containing t. All previous region counts come from Wj;
+the ﬁnal partial count comes from Equation (5) on [aj, t). The cost is O(log(P + 1) + sjLn). At
+t = n, return WP directly. A count on an arbitrary interval is the diﬀerence of two preﬁx ranks.
+Select.
+For 0 ≤k < WP , ﬁnd the region satisfying Wj ≤k < Wj+1 with an upper-bound search.
+Repeated preﬁx values caused by zero-count regions are skipped. Binary-search the coordinate in
+that region using its exact local preﬁx count. Each search step costs O(1 + sjLn) and there are
+O(Ln) steps. If sj = 0, the selected region must be all ones, so its answer is simply aj +k −Wj and
+no coordinate search is needed. This gives the uniform bound O(log(P + 1) + sjL2
+n) in Table 2.
+The prototype reports conﬂicts by successive select calls. This is correct and avoids scanning
+long conﬂict-free stretches, but is not an output-optimal reporting algorithm. A conservative bound
+for reporting c conﬂicts is
+O
+(c[log(P + 1) + smaxL2
+n]
+).
+The index remains valid even if all three original versions are later discarded, as long as its common
+anchor index is retained.
+9
+A strict asymptotic separation
+We now prove an output-representation lower bound. It is stronger than observing that a particular
+naive implementation scans the array, and is carefully scoped to a speciﬁed representation class.
+Deﬁnition 9.1 (Plain aﬃne positional representation). Relative to a ﬁxed anchor A, this repre-
+sentation partitions [0, n) into contiguous nonempty intervals and stores one ordinary aﬃne map
+x 7→ax + b per interval. No value exceptions or additional conditional expressions are allowed.
+Theorem 9.2 (Exactly n/2 regions versus one region and one exception). Work over Q. For
+m ≥2, let n = 2m and
+A = (0, t1, 0, t2, . . . , 0, tm),
+where t1, . . . , tm are distinct rationals at least two. Let B = A, L = 2A, and R = A + 1. The
+left-completed merge is
+Mi =
+{
+1,
+Ai = 0,
+2Ai,
+Ai ̸= 0.
+10
+
+AﬃneMerge
+Persistent numerical arrays
+Every plain aﬃne positional representation of M relative to A needs exactly m = n/2 regions in
+the minimum.
+AﬃneMerge stores the result with one region and one exception, stores its con-
+ﬂict set with one region and one deviation key, and constructs both in O(log n) time after anchor
+preprocessing.
+Proof. At Ai = 0, the left value equals the base, so the merge chooses the right value one. At
+Ai = tj ≥2, both branches diﬀer from the base and from each other; the merge records a conﬂict
+and selects 2tj.
+Consider an interval in a plain representation. If it contains two nonzero anchor entries tj ̸= tk,
+it also contains an intervening zero. An aﬃne map matching 2tj and 2tk must have slope two and
+intercept zero. It then maps that zero to zero, contradicting the required merged value one. Thus
+one interval can contain at most one of the m nonzero entries, so at least m intervals are required.
+Conversely the m consecutive pairs (0, tj) are represented by
+x 7−→
+(
+2 −1
+tj
+)
+x + 1.
+The lower bound is therefore attained.
+AﬃneMerge uses default 2x with exception 0 7→1. The generic conﬂict predicate is true; its
+possible aﬃne equality roots are zero and one.
+One is absent from the anchor, and zero is a
+nonconﬂicting value. Hence the mask is default true with a single zero deviation and total count
+m. Here P = 1, E = 0, so the main theorem gives O(log n) construction.
+Any algorithm required to emit the plain representation spends Ω(n) time writing its output
+regions. An explicit coordinate map or an explicit conﬂict list also has linear-size output on this
+example.
+AﬃneMerge avoids that representation cost while retaining logarithmic point access
+and closure under further updates and merges. It does not merely return an unevaluated merge
+expression whose future access cost depends on the number of previous merges.
+The theorem is not a cell-probe lower bound for arbitrary compressed representations. A rep-
+resentation with suitable conditional value predicates could also express the example compactly.
+The point of the construction is the general descriptor invariant, its exact merge compiler, the full
+persistent operation contract, and the resulting bounds.
+9.1
+Two further regimes
+Every coordinate conﬂicts.
+For B(x) = x, L(x) = x+1, R(x) = x+2 over Q, all three defaults
+are pairwise unequal at every value. There are no candidate roots. The output is x + 1 and the
+mask is identically one. With one region and no input exceptions, the actual merge runs in O(1)
+time and space even if all n coordinates conﬂict. Enumerating those conﬂicts still takes Ω(n).
+Many changes but few conﬂicts.
+Let the anchor contain arbitrary interleavings of zeros and
+ones, together with c occurrences of two. Take B(x) = x, L(x) = 2x, R(x) = 1. At zero only the
+right branch changes; at one only the left branch changes; at two both change diﬀerently. The mask
+therefore has exactly c conﬂicts, even when the two large nonconﬂicting value classes are scattered
+throughout the array. The merged descriptor is 2x with exception 0 7→1.
+11
+
+AﬃneMerge
+Persistent numerical arrays
+10
+Guarded numerical transformations
+A common numerical operation applies a calibration only to ordinary readings, preserving a special
+value. More generally, for constants s, α, β, q, deﬁne
+h(y) =
+{
+q,
+y = s,
+αy + β,
+y ̸= s.
+(6)
+The sentinel-preserving case is q = s.
+Proposition 10.1 (Guarded aﬃne closure). If f has e exception keys, then h ◦f has an aﬃne
+default and at most e+1 exception keys. A guarded transformation on interval I takes O(log(r+1)+
+(rI + EI)Ln) time and the same order of descriptor space without the Ln factor, plus logarithmic
+boundary nodes.
+Proof. Let f0 be the eﬀective default. If f0 is identically s, the new default is the constant q and
+all deviations are among the old keys. Otherwise the new default is αf0 + β, and the nonzero
+aﬃne equation f0(x) = s has at most one root. Outside the old exception keys and that root, the
+new default is exact. Evaluate the guarded operation at the sorted candidate keys and keep active
+nonredundant exceptions. Split the positional tree around I, compile each intersected descriptor,
+build the new middle tree, and join. The same occurrence-ﬁltering analysis as for merging proves
+the bounds.
+An ordinary aﬃne action with zero multiplier is constant. A guarded action with zero mul-
+tiplier need not be: the sentinel branch can return q ̸= β. This distinction is implemented and
+tested. Guarded updates are not claimed to take logarithmic time independently of their aﬀected
+dictionaries.
+Theorem 10.2 (Equality-guarded aﬃne programs). Let f1, . . . , fk have aﬃne defaults and ex-
+ception union K. Consider a ﬁxed ﬁnite acyclic scalar program (without loops) built from aﬃne
+combinations of existing values and conditional expressions guarded by equality of existing values. If
+the program contains t equality tests, its output has an aﬃne default and at most |K|+t exceptional
+values. The same statement holds for a Boolean output with a constant default. For a ﬁxed program
+and a ﬁxed number of inputs, compiling and occurrence-ﬁltering the output on common positional
+regions takes O((P + E)Ln) time.
+Proof. Interpret the program generically on aﬃne forms.
+An aﬃne combination of such forms
+remains aﬃne. At an equality test, equal coeﬃcient pairs give generic truth. Otherwise the generic
+value is false, and the diﬀerence of the two forms has at most one root, which is added to a
+candidate set if it exists. Follow the resulting generic branch and propagate its aﬃne form. Start
+the candidate set with K.
+Induct on program evaluation. Outside the accumulated candidate set, every input agrees with
+its default. Aﬃne arithmetic preserves this agreement. An equality test diﬀers from its generic
+decision only at its recorded root or at a previously exceptional value. Hence all branch choices
+and computed forms agree outside the set. There are at most t new roots. Evaluate the original
+program exactly at the ﬁnal candidate values and retain its actual deviations. A branch not taken
+generically can matter only at an already recorded candidate, where the full exact evaluation is
+performed. This proves the cardinality bound.
+For a ﬁxed program, generic execution costs constant work per common region, and full can-
+didate evaluation costs constant work per input key or new root. Sorted streams and occurrence
+12
+
+AﬃneMerge
+Persistent numerical arrays
+queries give the stated bound. The constants depend on program size; the theorem does not claim
+a bound independent of the number of tests when the program itself is input.
+Products of two nonconstant computed values and order tests such as x < s are outside this
+theorem.
+The former changes polynomial degree; the latter can create intervals of exceptional
+values rather than ﬁnitely many singleton keys. These require a diﬀerent descriptor algebra.
+11
+Relationship to existing structures
+11.1
+Durable7 and the supplied design collection
+The review used Durable7 revision 6ca5902dba08d1b8eab5892274f8fcdf875ca73c and ProveIt
+revision 24f42d98fabb807ffd0478e2d2f38bae2425bec3. The latter contains 56 catalogued designs
+after unpacking eleven packages that were initially ZIP-only. The complete inventory and the source
+manifest are included in the artifact. The catalog and new package summaries were surveyed; the
+closest contracts and manuscripts were read in detail.
+Durable7 already supplies persistent lazy range actions and a Merkle search tree with typed
+three-way merge [1]. Its RunDeltaVector tracks exact coordinate dirty runs relative to one check-
+point, including fast checkpoint and rollback; its proposal explicitly excludes arbitrary rebase,
+unrelated-branch merge, and range assignment [2]. AﬃneMerge therefore adds neither persistence
+nor mergeability as an isolated feature. It supplies a diﬀerent compression parameter for numerical
+three-way operations: anchor values within regions, rather than only changed keys or coordinate
+runs.
+Persistent Mosaic Gram already separates immutable numerical cores from aﬃne views and
+supports range edits and copying [3]. OrbitRope extends that family to oﬀsets, reversals, and co-
+ordinate corrections [4]. Aﬃne Tracks supplies exact aﬃne equivalence, longest common extension,
+and minimum piecewise-aﬃne decomposition [5]. PatchFold supplies sparse baseline overlays with
+reset and same-position copying [6]. These are relevant antecedents. Their inspected interfaces do
+not provide the ﬁnite-value exception closure and exact three-input conﬂict index proved here.
+11.2
+Persistence, merging, and symbolic representations
+Canonical/hash-consed persistent sets and maps can skip equal subtrees and meld changes with con-
+ﬂict detection. Liljenzin gives a modiﬁcation-sensitive expected meld cost, written with a positive-
+log convention as O(m log(1+n/m)) for m modiﬁcations [8]. This can already be much better than
+a full scan. AﬃneMerge targets a diﬀerent regime in which m = Θ(n) but the transformations have
+few descriptors. The cited upper bound is not used as a universal lower bound on canonical maps.
+Farinier, Gazagnaire, and Madhavapeddy develop mergeable persistent structures in Irmin,
+including an explicit application-deﬁned three-way interface for queues and ropes [9].
+General
+conﬂuent-persistence transformations also have a substantial literature [10]. Such mechanisms sup-
+ply sharing and version combination; they do not by themselves compute this particular numerical
+conﬂict predicate without visiting its representation.
+Three-way reconciliation semantics are established. Diﬀ3 studies involve alignment issues that
+our ﬁxed coordinate domain avoids [11].
+Dolt’s primary description explains cell-level conﬂict
+detection through ordered streams of changes from an ancestor [12]. Equation (1) uses the familiar
+rule that unequal changes on both branches conﬂict. The word “semantic” here refers to equality
+of represented numerical values, not a guarantee about the behavior of programs consuming those
+values.
+13
+
+AﬃneMerge
+Persistent numerical arrays
+Aﬃne algebraic decision diagrams have long used aﬃne labels and compact symbolic represen-
+tations [13]. AﬃneMerge does not claim to invent symbolic aﬃne functions or equality-conditioned
+expressions. Its proposed contribution is a small closed normal form specialized to numerical ver-
+sion merging, with a static occurrence index, deterministic persistent interval operations, explicit
+P, E bounds, and the separation in Theorem 9.2.
+Comparator
+Existing strength
+Distinguishing point here
+Materialized arrays /
+coordinate change
+streams
+General values and explicit
+per-coordinate output
+AﬃneMerge can construct a compact
+merge without enumerating dense
+changes.
+Plain aﬃne positional
+regions
+Compact ordinary range transforms
+The separation family needs n/2
+regions; one value exception suﬃces
+here.
+Canonical persistent
+maps
+Skip equal structure;
+modiﬁcation-sensitive meld
+Unequal aﬃne regions can be
+compiled through their equality roots.
+RunDeltaVector /
+PatchFold
+Exact coordinate deltas and baseline
+overlays
+One exceptional value covers many
+scattered occurrences.
+Mosaic Gram / Aﬃne
+Tracks
+Aﬃne numerical views or aﬃne
+comparison
+The present result concerns three-way
+closure and conﬂict indexing.
+General symbolic
+expressions
+Can express conditional merges
+compactly
+Here the compiled normal form
+prevents merge-history depth from
+entering point-read bounds.
+Table 3: Comparisons are scoped to these interfaces and representations. No row asserts that all
+implementations of an entire paradigm must be slow.
+The literature search did not locate this exact interface and closure theorem. That is evidence
+for a scoped design contribution, not proof of historical priority. All central bounds in this paper
+are proved directly; none depends on the recently claimed fast matrix-multiplication results used
+by some other ProveIt designs.
+12
+Implementation and validation
+The artifact’s src/affinemerge.py implements the positional AVL tree, shared descriptor frames,
+deterministic occurrence lists, common-region merge compiler, conﬂict membership/rank/select,
+and guarded aﬃne transforms. It uses only the Python standard library. The operation logic uses
+neither probabilistic ﬁngerprints nor numerical tolerances.
+12.1
+Independent oracle tests
+The test suite evaluates expected results using dense lists and the scalar deﬁnitions, independently
+of the tree and descriptor algorithms. All 15 tests pass. Its coverage includes:
+• 729 exhaustive triples of small aﬃne functions, checking merged values and all conﬂict-query
+answers on the tested anchor.
+• A seeded 1,600-operation trace branching from old versions, with arbitrary explicitly supplied
+merge bases, copy operations, aﬃne actions, and assignments. All 1,601 retained snapshots
+are checked.
+14
+
+AﬃneMerge
+Persistent numerical arrays
+• A second trace with 400 guarded transforms, 100 merges, and 80 range copies; all 581 retained
+snapshots are checked.
+• Exact rational roots, negative and zero multipliers, repeated merges, existing exceptions that
+override an apparent equality root, equal defaults with unequal exceptional outputs, and
+zero-count conﬂict regions.
+• An 8,192-coordinate all-conﬂict example and a 10,003-coordinate example with exactly ﬁve
+conﬂicts.
+• AVL height and length invariants, persistent old-version contents, same-coordinate anchor
+interpretation, invalid inputs, and empty intervals.
+The prototype deliberately requires a nonempty anchor; the empty-anchor case is rejected and
+tested.
+Empty update ranges are supported.
+The recorded test run used Python 3.12.16 on
+Linux and completed in about 4.35 seconds.
+Machine-readable results include seeds, platform,
+and source/test hashes. Tests are evidence for implementation correctness, not a substitute for the
+operation proofs or a proof-assistant formalization.
+12.2
+Work-count experiments
+The script benchmarks.py records preprocessing separately and resets the operation counters im-
+mediately before each compact merge. Dense-oracle materialization and correctness checks run
+after the measured merge. The counters include visited common regions, candidate values, occur-
+rence queries, binary-search comparisons, new tree nodes, and point-read calls. They make the
+asymptotic mechanism directly inspectable; wall-clock numbers are supplementary measurements
+of this Python prototype.
+n
+Minimum plain
+aﬃne regions
+Output
+value keys
+Occurrence
+queries
+Anchor search
+comparisons
+New value-
+tree nodes
+256
+128
+1
+2
+31
+1
+1024
+512
+1
+2
+39
+1
+4096
+2048
+1
+2
+47
+1
+16384
+8192
+1
+2
+55
+1
+65536
+32768
+1
+2
+63
+1
+262144
+131072
+1
+2
+71
+1
+Table 4: Measured merges on the separation family. Every row visits one common region and two
+candidate values, returns one result region, and has n/2 exact conﬂicts. Candidate value one is
+absent from the anchor and is discarded. The plain-region column is the proved minimum, not a
+measured timing of another implementation.
+Additional probes vary positional reﬁnement and exception counts separately, and measure
+persistent branch updates. They record their actual P, E parameters, including repeated use of
+shared dictionaries. This matters: keeping n ﬁxed and increasing the symbolic complexity must
+increase merge work.
+A benchmark showing only a ﬁxed-size formula at growing n would not
+establish behavior on arbitrary edited histories.
+No claim is made that this Python implementation outperforms Durable7 in wall-clock time.
+The repositories expose diﬀerent APIs, and no native cross-library benchmark was performed. The
+quantitative conclusion is the proved asymptotic separation and its observed work-count behavior.
+15
+
+AﬃneMerge
+Persistent numerical arrays
+28
+212
+216
+218
+Array length n
+20
+24
+28
+212
+216
+Number of positional regions
+Compact output after merging
+Plain affine regions (minimum)
+AffineMerge regions (measured)
+28
+212
+216
+218
+Array length n
+0
+10
+20
+30
+40
+50
+60
+70
+80
+Binary-search comparisons
+1 region; 2 candidate values
+2 occurrence queries at every n
+Logarithmic occurrence-index work
+Figure 1: Measured structural work on the separation family. Each merge constructs one result
+region and one value exception. The rising search cost comes from the static occurrence index,
+while the plain positional output requires n/2 regions.
+These are operation counts, not cross-
+library timing claims.
+13
+Limitations and integration choices
+Exact arithmetic versus bits.
+Every complexity theorem counts exact ﬁeld operations and
+key comparisons.
+For rationals, coeﬃcient and exception-output numerators/denominators can
+grow under repeated updates. If their encoded bit length is B, arithmetic, normalization, and
+comparisons carry their corresponding B-dependent costs. Multiplying an arithmetic-operation
+bound by an appropriate upper bound for the primitive costs yields a bit bound; no uniform ﬁxed-
+word bound for unbounded rationals is asserted. A ﬁnite-ﬁeld implementation can use canonical
+word-sized residues with suitable arithmetic primitives, but the reference implementation is rational.
+IEEE NaNs and approximate equality are outside the exact theorem.
+Growth of the symbolic state.
+Many unrelated point edits can make r = Θ(n). Repeated
+merges can create many exception keys, and common reﬁnement can scan the same dictionary
+several times. The resulting E can be large even if dictionaries are physically shared. A production
+implementation should estimate this work and oﬀer materialization/reanchoring as an explicit policy
+when a scan is cheaper. Such a policy would need its own cost accounting; the prototype does not
+silently claim a better worst-case bound through it.
+No free numeric range sums.
+The core tree stores positional sizes and tags, not a cached sum
+of current values. For one descriptor on I with default ax + b, a sum would be
+a
+∑
+i∈I
+Ai + b|I| +
+∑
+x∈dom D
+(f(x) −(ax + b)
+) occ(x, I).
+Here a, b are eﬀective coeﬃcients and f includes its outer frame.
+After splitting the interval,
+these exception weights generally change. Recomputing them can require Θ(e) occurrence queries.
+Claiming ordinary logarithmic updates together with arbitrary constant-time sum splitting would
+16
+
+AﬃneMerge
+Persistent numerical arrays
+therefore invalidate the present proof.
+Range aggregates are a separate extension, not part of
+Table 2.
+Alignment and arbitrary callbacks.
+The ﬁxed anchor gives every descriptor its meaning.
+Moving a descriptor to diﬀerent coordinates generally changes that meaning. This design thus ﬁts
+aligned snapshots, rather than general text editing or sequence reordering. Also, an arbitrary user
+callback invoked independently at every conﬂict costs at least the number of invocations. Only
+resolvers with a proved compact algebra, such as the branch policy or the ﬁxed guarded programs
+in this paper, inherit the symbolic bounds.
+Conﬂict policy.
+A result with zero coordinate conﬂicts preserves the stated scalar merge rules.
+It says nothing about application-wide constraints such as totals, normalization, monotonicity, or
+ﬁnancial consistency. Those are separate predicates an application may check. The index keeps
+conﬂicts explicit; the left-completed result is a deﬁned provisional value, not an assertion that every
+conﬂicting edit was accepted.
+Persistence in a systems library.
+An integration into Durable7 could expose an immutable
+anchor arena, version handles, and conﬂict-index handles. It should document arena identity, ﬁxed-
+coordinate copy semantics, exact numeric policy, and the distinction between a merge completion
+and its conﬂict report. The existing range-action tree substrate can supply split/join mechanics,
+but the template and occurrence-index invariants need their own tests. Nine-language parity, seri-
+alization, authenticated proofs, reclamation, and thread-safe arenas are engineering work beyond
+the provided single-language research artifact.
+14
+Further research questions
+1. Faster masked selection. Can the dependence on sj or the second logarithm in conﬂict
+select be removed with modest extra space, while allowing arbitrary newly generated root
+values?
+2. Shared-dictionary reﬁnement. Can batching occurrence queries reduce repeated work
+when one large exception dictionary intersects many small positional regions? A bound in
+terms of distinct dictionary objects would need a new algorithm, not just sharing.
+3. Range aggregates. Which summaries admit split evaluation without scanning value excep-
+tions? A useful tradeoﬀcould combine the anchor index with weighted set-intersection or
+wavelet machinery.
+4. Automatic reanchoring. Can one choose and incrementally build new anchors while pre-
+serving eﬃcient comparisons and merges with older families? Cheap reanchoring cannot be
+assumed from the current invariant.
+5. Broader function families. Fixed-degree polynomial defaults have bounded equality-root
+sets, but root ﬁnding, extension ﬁelds, and coeﬃcient growth require explicit treatment.
+Order-guarded programs suggest value-interval exceptions and a diﬀerent occurrence index.
+6. Certiﬁed implementation. The local closure lemmas are small enough for Lean or Rocq,
+while the persistent AVL layer can reuse a veriﬁed split/join development. A formal end-to-
+end reﬁnement to the reference implementation remains open.
+17
+
+AﬃneMerge
+Persistent numerical arrays
+7. Workload study and native ports. Measure real calibration, scenario, and branched-
+table histories, especially the distributions of P, E and repeated anchor values.
+A native
+implementation should compare against both coordinate deltas and symbolic alternatives
+under matching output and arithmetic contracts.
+Artifact and reproducibility
+The archive contains this paper’s LATEX source and compiled PDF; the reference implementation;
+the independent test suite; the benchmark script; machine-readable results; plotting code and ﬁgure;
+source manifests; and the algebraic and independent review notes. External papers and repository
+manuscripts are cited rather than redistributed. Run:
+python3 -m unittest discover -s tests -v
+python3 benchmarks.py
+python3 make_figures.py
+tectonic -X compile paper.tex --keep-logs --keep-intermediates
+Tests and benchmarks use only the Python standard library.
+Figure regeneration additionally
+uses Matplotlib. Tectonic resolves the required LATEX packages; a complete TeX Live installation
+can alternatively use latexmk -pdf. README.md explains the API, cost parameters, and output
+conventions. No repository publication or library integration is implied by this standalone delivery.
+References
+[1] Vladimir Reshetnikov. Durable7:
+Persistent data structures and authenticated collections.
+Repository, revision 6ca5902dba08d1b8eab5892274f8fcdf875ca73c, 2026. https://github
+.com/VladimirReshetnikov/Durable7. The artifact manifest pins the reference catalogs,
+semantic contracts, and range-update-sequence documentation used in this review.
+[2] Vladimir Reshetnikov, Durable7 repository. Persistent Run-Delta Vector, proposal dated 29
+July 2026. https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b
+8eab5892274f8fcdf875ca73c/docs/proposals/persistent-run-delta-vector-2026-0
+7-29.md.
+[3] ProveIt design collection. Persistent Mosaic Gram, 2026. https://github.com/VladimirRes
+hetnikov/ProveIt/blob/24f42d98fabb807ffd0478e2d2f38bae2425bec3/docs/design/i
+nner-product-indexes/persistent_mosaic_gram_2026-12-03/paper.tex.
+[4] ProveIt design collection. OrbitRope, 2026. https://github.com/VladimirReshetnikov/P
+roveIt/blob/24f42d98fabb807ffd0478e2d2f38bae2425bec3/docs/design/inner-produ
+ct-indexes/OrbitRope_research/paper.tex.
+[5] ProveIt design collection. Aﬃne equivalence in editable point sequences, 2026. https://gith
+ub.com/VladimirReshetnikov/ProveIt/blob/24f42d98fabb807ffd0478e2d2f38bae2425
+bec3/docs/design/string-indexes/affine_tracks/affine_tracks.tex.
+[6] ProveIt design collection. PatchForest / PatchFold, 2026. https://github.com/VladimirRes
+hetnikov/ProveIt/blob/24f42d98fabb807ffd0478e2d2f38bae2425bec3/docs/design/t
+ree-structured-counting/patchforest_2026-12-03/README.md.
+18
+
+AﬃneMerge
+Persistent numerical arrays
+[7] Guy E. Blelloch, Daniel Ferizovic, and Yihan Sun. Just Join for Parallel Ordered Sets. In
+SPAA, 2016. doi:10.1145/2935764.2935768. https://www.cs.cmu.edu/~blelloch/papers/B
+FS16.pdf.
+[8] Olle Liljenzin. Conﬂuently Persistent Sets and Maps. arXiv:1301.3388, 2013. https://arxiv.
+org/abs/1301.3388.
+[9] Benjamin Farinier, Thomas Gazagnaire, and Anil Madhavapeddy. Mergeable persistent data
+structures. Journées Francophones des Langages Applicatifs, 2015. https://gazagnaire.org
+/pub/FGM15.pdf.
+[10] Sébastien Collette, John Iacono, and Stefan Langerman. Conﬂuent Persistence Revisited.
+SODA, 2012; preprint arXiv:1104.3045, 2011. https://arxiv.org/abs/1104.3045.
+[11] Sanjeev Khanna, Keshav Kunal, and Benjamin C. Pierce. A Formal Investigation of Diﬀ3. In
+FSTTCS, LNCS 4855, pp. 485–496, 2007. https://www.cis.upenn.edu/~sanjeev/papers/
+fsttcs07_diff3.pdf.
+[12] Aaron Son. Cell-level Three-way Merge in Dolt. DoltHub engineering article, 15 July 2020.
+https://www.dolthub.com/blog/2020-07-15-three-way-merge/.
+[13] Scott Sanner and David McAllester. Aﬃne Algebraic Decision Diagrams (AADDs) and their
+Application to Structured Probabilistic Inference. In IJCAI, pp. 1384–1389, 2005. https:
+//ijcai.org/proceedings/2005/181.
+19

@@ -54,13 +54,14 @@ these designs.
 | [`polynomial-products/`](polynomial-products/) | coefficients of products of persistent polynomials, group-algebra elements and linear factors | 3 |
 | [`quantile-indexes/`](quantile-indexes/) | quantiles and range queries over all pairwise sums or two-edge paths | 2 |
 | [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions, modes and set intersections over ranges of persistent arrays | 8 |
-| [`persistent-collections/`](persistent-collections/) | persistent sequences, strings, interval sets, interval maps over an edited line, priority search queues, weighted samplers and piecewise convex functions, with richer operations than the classical structures they extend | 7 |
+| [`persistent-collections/`](persistent-collections/) | persistent sequences, strings, interval sets, interval maps over an edited line, priority search queues, weighted samplers, mergeable affine arrays and comparable distributions, with richer operations than the classical structures they extend | 8 |
 | [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability, partition counts and marginals over a tree under factor or clause edits | 4 |
 | [`subgraph-counting/`](subgraph-counting/) | four-clique and four-cycle counts of a graph under persistent edge edits | 2 |
-| [`string-indexes/`](string-indexes/) | comparisons between substrings, windows or point sequences, exactly or up to an affine map | 3 |
+| [`string-indexes/`](string-indexes/) | comparisons between substrings, windows or point sequences, exactly or up to an affine or projective map | 4 |
 | [`path-indexes/`](path-indexes/) | exact distances, betweenness, and checkpoint-coverage histograms of paths in graphs, DAGs and tree products | 4 |
 | [`transport-networks/`](transport-networks/) | exact transport cost after sparse supply changes or new links on cactus and tree networks | 2 |
-| *(no family)* | dynamic Hamming-shell histograms on the Boolean cube | 1 |
+| [`convex-regression/`](convex-regression/) | persistent convex piecewise functions and exact dynamic isotonic regression and total-variation denoising | 3 |
+| *(no family)* | dynamic Hamming-shell histograms on the Boolean cube; function iteration after sparse rewiring | 2 |
 
 ## Linear algebra
 
@@ -385,7 +386,7 @@ exponent, by different rebuilding identities.
 ## Persistent collections
 
 These extend classical persistent structures from the Durable7 suite with
-operations those structures lack. All seven are unconditional (they import
+operations those structures lack. All eight are unconditional (they import
 no theorem) and include tested reference implementations.
 
 - [`acted_persistent_finger_tree/`](persistent-collections/acted_persistent_finger_tree/paper/apft_paper.tex):
@@ -433,15 +434,26 @@ no theorem) and include tested reference implementations.
     delete, range weight, single sampling and key-range scaling.
   - Exact batch sampling of m draws with r distinct keys costs
     O(r·log(n/r + 1) + 1) expected time, via binomial and Poisson splits.
-- [`fenchel-tree/`](persistent-collections/fenchel-tree/paper/fenchel-tree.tex):
-  the **Fenchel tree**, persistent piecewise linear-quadratic convex
-  functions of one variable, as used in isotonic regression, the slope
-  trick and series-parallel flows.
-  - Stores the subdifferential graph as a persistent polyline with
-    linear-map-equivariant subtree summaries.
-  - O(1) conjugation, quadratic addition, Moreau envelope and scaling.
-    O(log n) evaluation, kink edits and domain cuts.
-  - Sum and infimal convolution cost O(m·log(n/m + 1) + log n).
+- [`RatioBridge_2026-12-03/`](persistent-collections/RatioBridge_2026-12-03/paper/ratio_bridge.tex):
+  **RatioBridge**, edit-sensitive comparison and maximal coupling of two
+  versions of a persistent discrete distribution.
+  - Point assignments and interval multiplications take O(log(n+1)). A
+    scalar handle certifies proportionality of rescaled subtrees.
+  - Two versions k edits apart yield a sufficient quotient of at most
+    2k+1 proportional runs in O(1 + k·log(1+n/k)).
+  - The quotient gives exact total variation, overlap and separable
+    divergences. A maximal coupled draw costs O(log(n+1)).
+- [`AffineMerge_research_2026-12-03/`](persistent-collections/AffineMerge_research_2026-12-03/paper.tex):
+  **AffineMerge**, a persistent array with exact three-way merges.
+  - A region stores an affine function of an immutable reference array,
+    plus a few exceptional reference values. One exception can describe
+    many scattered coordinates.
+  - Closed under affine range updates, point assignments, copying and
+    three-way merges. A merge and its conflict count cost
+    O((P+E)·log(n+1)).
+  - O(log(r+1)) worst-case updates and O(1) whole-array affine actions.
+    Some arrays need n/2 regions with ordinary interval-affine maps but
+    one region here.
 
 ## Tree-structured counting
 
@@ -498,7 +510,7 @@ edge edits applied to any retained version.
 ## String indexes
 
 These compare substrings, windows or editable point sequences chosen at query
-time, exactly or up to an affine change of frame.
+time, exactly or up to an affine or projective change of frame.
 
 - [`affine_tracks/`](string-indexes/affine_tracks/affine_tracks.tex):
   **affine equivalence in editable point sequences**: do two samples have
@@ -513,6 +525,16 @@ time, exactly or up to an affine change of frame.
     with linear space. Bounded-outlier registration is also supported.
   - The core is unconditional. One consequence uses the catalogued
     almost-linear edit-distance approximation (OpenAI 121.1).
+- [`mobius_rope_research_2026-12-03/`](string-indexes/mobius_rope_research_2026-12-03/paper/mobius_rope.tex):
+  **MobiusRope**, the projective analogue: exact comparison of persistent
+  sequences under an unknown map x ↦ (ax+b)/(cx+d) on the projective line.
+  - Each point is encoded by the three most recent distinct values, so a
+    concatenation changes at most three tokens of the right operand.
+  - On an exact dynamic-string backend: logarithmic edits, splices and
+    slice comparisons, and O(1) whole-version equivalence and
+    transformation recovery.
+  - A frozen linear-space index answers a projective LCE with at most
+    three ordinary LCE queries.
 
 - [`substring_hamming_oracles/`](string-indexes/substring_hamming_oracles/paper.tex):
   **exact Hamming distance oracles for arbitrary substrings** of two fixed
@@ -578,6 +600,39 @@ network exactly, without re-solving it.
   - Two links take O(log² n) even with overlapping cycles. Larger proposals
     reduce to a graph linear in the number of changed sites.
 
+## Convex regression
+
+These maintain exact solutions of one-dimensional convex estimation problems
+under persistent edits. Each stores a polyline as relative edge vectors, so
+that edits which shift whole suffixes cost polylogarithmic time. All three
+are unconditional.
+
+- [`fenchel-tree/`](convex-regression/fenchel-tree/paper/fenchel-tree.tex):
+  the **Fenchel tree**, persistent piecewise linear-quadratic convex
+  functions of one variable, as used in isotonic regression, the slope
+  trick and series-parallel flows.
+  - Stores the subdifferential graph as a persistent polyline with
+    linear-map-equivariant subtree summaries.
+  - O(1) conjugation, quadratic addition, Moreau envelope and scaling.
+    O(log n) evaluation, kink edits and domain cuts.
+  - Sum and infimal convolution cost O(m·log(n/m + 1) + log n).
+- [`minorant_tree/`](convex-regression/minorant_tree/minorant_tree.tex):
+  **MinorantTree**, fully persistent dynamic isotonic regression (weighted
+  L2, and every separable Bregman divergence).
+  - Persistent AVL hull chains with translation-invariant edge vectors and
+    lazy positive-affine actions.
+  - O(n) build. O(log² n) worst-case insertion, deletion, point update,
+    split, concatenation, subrange regression and range affine
+    transforms.
+- [`taut_tree/`](convex-regression/taut_tree/taut_tree.tex):
+  **TautTree**, fully persistent dynamic 1D total-variation denoising and
+  weighted fused lasso.
+  - Persistent visibility hourglasses over relative polyline edge
+    vectors. An Abel-summation identity gives the optimal objective in
+    O(1).
+  - O(log² n) worst-case edits, penalty updates and subrange solves.
+    O(log n) point queries, and all m segments in O(m).
+
 ## Designs without a family
 
 - [`dynamic_hamming_shells/`](dynamic_hamming_shells/hamming_shells.tex):
@@ -588,3 +643,11 @@ network exactly, without re-solving it.
     α = log₂(1+√29)/6 ≈ 0.4458, below the Õ(√N) of a balanced split.
   - Unconditional. A companion result repairs missing rows and columns of a
     group-invariant linear transform.
+- [`patchorbit_research_2026-12-03/`](patchorbit_research_2026-12-03/paper.tex):
+  **PatchOrbit**, exact function iteration after sparse online rewiring of a
+  preprocessed function f₀ : [n] → [n].
+  - Costs depend on k, the number of changed successors. After
+    O(n·log n) preprocessing, f^t(v), first hitting time, and orbit
+    transient, period and entry vertex take O(log(k+2)) worst case.
+  - A branching-persistent variant costs O(log²(k+2)) per edit, with O(1)
+    forks. Unconditional.

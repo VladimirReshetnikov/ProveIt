@@ -1,0 +1,90 @@
+\subsection{Exact functional and distribution verification}
+The delivered run passed \textbf{18 standard-library unit tests}.
+These include 500 branching updates checked against retained exact list
+models, 17,480 scalar assertions against full-coordinate formulas, and
+83 explicit frontier/history bounds. Edge cases include zero masses,
+revived zero leaves, non-dyadic intervals, full-range actions, unrelated equal
+roots, padding, threshold ties, and invalid inputs.
+
+The strongest sampling check replaces the public Bernoulli primitive with an
+exact branching oracle. It enumerates every positive-probability decision path
+on a finite test case, multiplies the rational branch probabilities, and sums
+the resulting output masses. A sentinel rejects any hidden randomness that
+bypasses the primitive. This checks the actual program's complete probability
+mass function against independently computed formulas, rather than relying on
+empirical frequencies. The suite checked \textbf{6,147 complete sampling laws}
+in 17,459 decision executions, including 676 exhaustive three-atom maximal
+coupling laws, 1,404 fixed-source refresh kernels, 996 threshold
+residual laws, 700 threshold overlap laws, and 784 mixture-coupling
+laws. Checked and certified refresh paths are both covered. These finite
+checks complement the proofs; they are not a formal verification of the
+implementation for all inputs.
+
+\subsection{Operation-count experiments}
+The experiment scales one non-dyadic interval in a positive-weight baseline,
+with weights $1+(13i\bmod17)$. The interval is
+$[\lfloor n/3\rfloor,\lfloor2n/3\rfloor+1)$ and its factor is $2$.
+Every normalized coordinate changes. Table~\ref{tab:measured} records actual
+structural counters and the dense baseline's number of coordinates.
+Initial marginal construction is excluded from pair preparation.
+
+\begin{table}[ht]
+\centering\small
+\caption{Measured structural work for one interval edit. A visited node pair
+is one execution of the synchronization routine. This is an operation-count
+comparison, not a claim that a node visit and a dense coordinate have identical
+wall-clock costs.}
+\label{tab:measured}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & Visited pairs $F$ & Retained runs & New update cores & Dense coordinates\\
+\midrule
+256 & 31 & 3 & 15 & 256 \\
+1,024 & 39 & 3 & 19 & 1,024 \\
+4,096 & 47 & 3 & 23 & 4,096 \\
+16,384 & 55 & 3 & 27 & 16,384 \\
+65,536 & 63 & 3 & 31 & 65,536 \\
+262,144 & 71 & 3 & 35 & 262,144 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At the largest tested size, $n=262,144$, pair construction visits 71 aligned
+node pairs and retains three runs. The dense baseline enumerates 262,144
+coordinates. The tests also vary the number of point and range edits on both
+branches; Figure~\ref{fig:scaling} reports the results. Every measured TV is
+checked against an exact full-coordinate calculation.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{../figures/scaling.pdf}
+\caption{Structural scaling. Left: a single range update. Right: different
+combined histories, compared with the theorem's scale without fitting a
+constant. The dashed curve is a reference shape, not a pointwise upper bound
+with constant one.}
+\label{fig:scaling}
+\end{figure}
+
+Two controls clarify the parameter. Global rescaling gives one comparison and
+one run. Separately built identical laws on 4,096 coordinates require
+8,191 visits but coalesce to one run, confirming that the extraction cost
+is structural. For uniform $P$ on 65,536 coordinates and $Q$ obtained by
+doubling only coordinate zero,
+\[
+ \delta=\frac{n-1}{n(n+1)}.
+\]
+The conditional black-box residual rejection count has mean $1/\delta$,
+approximately $n$. Direct residual sampling in the measured implementation
+takes 17 tree nodes per draw. This is a conditional-residual comparison,
+not a claimed improvement over the generic coupler's constant unconditional
+expected number of marginal calls.
+
+\subsection{Reproduction records}
+Verification receipts and their readable transcript are in
+\path{results/verification.json} and \path{results/verification.txt}.
+Measurements are in \path{results/measurements.csv} and
+\path{results/experiments.json}. Verification receipts record SHA-256 hashes
+of the implementation and tests. The experiment
+JSON records platform and Python metadata and secondary wall-clock timings;
+the conclusions above use exact correctness checks and structural counters.
+No timing claim is made for the other Durable7 languages or for a production
+implementation.

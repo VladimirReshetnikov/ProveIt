@@ -1,0 +1,415 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[letterpaper,margin=22mm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{primary}{RGB}{24, 62, 108}
+\definecolor{accent}{RGB}{178, 68, 42}
+\definecolor{teal}{RGB}{18, 118, 110}
+\definecolor{muted}{RGB}{90, 100, 115}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={MinorantTree: Fully Persistent Dynamic Isotonic Regression in O(log^2 n) Worst-Case Time},
+  pdfauthor={Design and Analysis}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}\textit{MinorantTree: Fully Persistent Dynamic Isotonic Regression}}
+\fancyhead[R]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{primary!7}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\SSE}{\operatorname{SSE}}
+\newcommand{\GCM}{\operatorname{GCM}}
+\newcommand{\Hull}{\mathcal{H}}
+
+\title{\vspace{-12pt}\textbf{\Large\color{primary}MinorantTree: Fully Persistent Dynamic Isotonic Regression\\in $O(\log^2 n)$ Worst-Case Time}}
+\author{\normalsize Algorithmic Data Structure Design, Formal Analysis, and Reference Implementation}
+\date{\normalsize December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We introduce \textbf{MinorantTree}, a deterministic, fully persistent data structure for maintaining the exact weighted $L_2$ isotonic regression (and, simultaneously, the exact constrained maximum-likelihood estimator under every strictly convex separable Bregman divergence) of a dynamic ordered collection of $n$ weighted observations $(k_i, w_i, y_i)$ with $w_i > 0$. While the classical Pool Adjacent Violators Algorithm (PAVA) solves the static problem in $O(n)$ time, every single point update, insertion, deletion, or subrange query forces an $\Omega(n)$ recomputation; moreover, applying classical dynamic convex hull structures directly to the Cumulative Sum Diagram (CSD) fails because editing one observation translates $\Theta(n)$ suffix points, costing $\Omega(n \log n)$ time. \textbf{MinorantTree} overcomes this prefix-shift barrier by combining an outer leaf-oriented persistent AVL tree with inner persistent AVL hull-chain trees whose nodes store \emph{translation-invariant edge vectors} $(\Delta w, \Delta y, c)$, additive hull energy $(\Delta y)^2/\Delta w$, and a lazy three-parameter positive-affine monoid action. We prove that \textbf{MinorantTree} builds in $O(n)$ worst-case time and $O(n)$ space, supports persistent insertion, deletion, point update, split, concatenation, exact subrange isotonic regression on any key interval $[k_L, k_R]$, and range positive-affine transforms $(y_i \leftarrow a y_i + b,\; w_i \leftarrow c w_i;\; a,c > 0)$ in $O(\log^2 n)$ worst-case time and space per version, supports global positive-affine transforms (such as exponential time decay), exact $\SSE$, block count $m$, min/max fit, and version snapshots in $O(1)$ worst-case time, answers point-fit, decision-threshold, and weighted range-sum queries in $O(\log n)$ time, and materializes all $m$ PAVA blocks in output-sensitive $O(m)$ time. We validate the design with a self-contained Python implementation verified against exact rational PAVA across adversarial and randomized persistent workloads, demonstrating a $60.3\times$ speedup over $O(n)$ PAVA at $n = 65{,}536$.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Isotonic regression is a foundational primitive in nonparametric statistics, machine learning probability calibration, survival analysis, operations research, and signal processing. Given $n$ observations $(k_1, w_1, y_1), \dots, (k_n, w_n, y_n)$ ordered by strictly increasing keys $k_1 < k_2 < \dots < k_n$, with strictly positive weights $w_i > 0$ and responses $y_i \in \R$, the weighted $L_2$ isotonic regression problem seeks the unique vector $x^* = (x_1^*, \dots, x_n^*) \in \R^n$ minimizing
+\begin{equation}
+\label{eq:iso}
+  \min_{x_1 \le x_2 \le \dots \le x_n} \; \sum_{i=1}^n w_i (x_i - y_i)^2.
+\end{equation}
+The classical Pool Adjacent Violators Algorithm (PAVA)~\cite{ayer1955,barlow1972} computes $x^*$ statically in $O(n)$ time via a monotone stack pass. Recent work has also explored parallel GPU hull merging for static batches~\cite{gpu_isotonic2026} and online regret bounds~\cite{kotlowski2016}. However, in modern streaming and interactive systems---such as online classifier calibration with sliding windows or exponential forgetting, interactive exploratory analytics, changepoint and unimodal trend detection, and versioned persistent collection libraries in the spirit of \href{https://github.com/VladimirReshetnikov/Durable7}{Durable7} and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}{ProveIt}---the dataset is \emph{not} static. Observations arrive, expire, or get revised; analysts query exact isotonic fits over arbitrary subranges $[k_L, k_R]$; models are forked, compared, and rolled back.
+
+\paragraph{The Prefix-Shift Barrier.}
+By the classical geometric theorem of Barlow et al.~\cite{barlow1972}, $x^*$ is given by the edge slopes of the \emph{Greatest Convex Minorant} (lower convex hull) of the Cumulative Sum Diagram (CSD) points $P_j = (\sum_{i \le j} w_i,\; \sum_{i \le j} w_i y_i)$ for $j = 0, \dots, n$. At first glance, one might attempt to maintain the CSD using a classical dynamic convex hull data structure such as Overmars--van Leeuwen~\cite{overmars1981} ($O(\log^2 n)$ per point edit) or Brodal--Jacob~\cite{brodal2002} ($O(\log n)$ amortized). That direct reduction \emph{fails}: modifying a single observation $(w_i, y_i)$ translates all $n - i + 1$ suffix points $P_i, P_{i+1}, \dots, P_n$ by $(\Delta w, \Delta y)$, requiring $\Omega(n)$ point deletions and reinsertions---an $\Omega(n \log n)$ cost, strictly worse than rerunning PAVA in $O(n)$ time.
+
+\paragraph{Our Contribution.}
+We resolve this barrier with \textbf{MinorantTree}, a two-level persistent balanced tree that stores every lower convex hull as a persistent AVL tree of \emph{translation-invariant edge vectors} $(\Delta w, \Delta y, c)$. Because translating a subtree's CSD points leaves all edge vectors unchanged, suffix shifts require \emph{zero} modifications to untouched subtrees. Table~\ref{tab:comparison} summarizes the resulting asymptotic improvements over classical baselines.
+
+\begin{table}[!htbp]
+\centering
+\caption{Asymptotic complexity comparison for maintaining weighted $L_2$ (and universal Bregman) isotonic regression over $n$ observations with $m \le n$ PAVA blocks. All \textbf{MinorantTree} bounds are deterministic worst-case.}
+\label{tab:comparison}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Operation} & \textbf{Classical PAVA}~\cite{barlow1972} & \textbf{Dynamic Hull}~\cite{overmars1981,brodal2002} & \textbf{MinorantTree (Ours)} & \textbf{Improvement} \\
+\midrule
+Build from $n$ sorted items & $O(n)$ & $O(n \log n)$ & $O(n)$ & Optimal \\
+Initial space / space per version & $O(n)$ / $O(n)$ & $O(n)$ / ephemeral & $O(n)$ / $O(\log^2 n)$ & Persistent \\
+Insert, delete, or point update & $O(n)$ & $\Omega(n \log n)$ (prefix shift) & $O(\log^2 n)$ & Exponential \\
+Global positive-affine $(a y + b,\; c w)$ & $O(n)$ & $\Omega(n \log n)$ & $O(1)$ & $O(n) \to O(1)$ \\
+Range positive-affine on $[k_L, k_R]$ & $O(n)$ & $\Omega(n \log n)$ & $O(\log^2 n)$ & Exponential \\
+Split or concatenate two models & $O(n)$ & Unsupported & $O(\log^2 n)$ & Exponential \\
+Exact subrange fit on $[k_L, k_R]$ & $O(n)$ & Unsupported & $O(\log^2 n)$ & Exponential \\
+Exact $\SSE$, block count $m$, min/max fit & $O(n)$ after edit & Unsupported & $O(1)$ & $O(n) \to O(1)$ \\
+Point fit $x^*(k)$, threshold, range sum & $O(\log n)$ static & $O(\log n)$ static & $O(\log n)$ & Optimal \\
+Materialize all $m$ PAVA blocks & $O(n)$ & $O(m)$ static & $O(m)$ & Output-sensitive \\
+Snapshot, fork, or rollback & $O(n)$ copy & Unsupported & $O(1)$ & Full persistence \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Geometric and Algebraic Foundations}
+\label{sec:prelim}
+
+Let $S = ((k_1, w_1, y_1), \dots, (k_n, w_n, y_n))$ with $k_1 < \dots < k_n$ and $w_i > 0$. Define the prefix sums $W_0 = Y_0 = Q_0 = 0$ and, for $j = 1, \dots, n$,
+\[
+  W_j = \sum_{i=1}^j w_i, \qquad Y_j = \sum_{i=1}^j w_i y_i, \qquad Q_j = \sum_{i=1}^j w_i y_i^2.
+\]
+The \emph{Cumulative Sum Diagram} (CSD) of $S$ is the point sequence $P_j = (W_j, Y_j) \in \R^2$ for $j = 0, \dots, n$, whose abscissae strictly increase ($0 = W_0 < W_1 < \dots < W_n$). Let $\Hull(S)$ denote the strict lower convex hull (Greatest Convex Minorant) of $\{P_0, \dots, P_n\}$, obtained by discarding interior collinear vertices so that its vertices $P_{i_0}, P_{i_1}, \dots, P_{i_m}$ ($0 = i_0 < i_1 < \dots < i_m = n$) define $m$ edges $e_r = (\Delta w_r, \Delta y_r, c_r)$ where
+\[
+  \Delta w_r = W_{i_r} - W_{i_{r-1}} > 0, \qquad \Delta y_r = Y_{i_r} - Y_{i_{r-1}}, \qquad c_r = i_r - i_{r-1} \ge 1,
+\]
+with strictly increasing slopes $\mu_r = \Delta y_r / \Delta w_r$:
+\begin{equation}
+\label{eq:strict_convex}
+  \mu_1 < \mu_2 < \dots < \mu_m.
+\end{equation}
+Each edge $e_r$ corresponds to the $r$-th canonical PAVA block $B_r = \{i_{r-1} + 1, \dots, i_r\}$, and the unique optimal solution to~\eqref{eq:iso} satisfies $x_i^* = \mu_r$ for all $i \in B_r$~\cite{barlow1972}.
+
+\begin{proposition}[Additive Hull Energy Identity]
+\label{prop:energy}
+Define the additive energy of the lower hull $\Hull(S)$ as $\Phi(\Hull(S)) = \sum_{r=1}^m (\Delta y_r)^2 / \Delta w_r$. Then the exact optimal weighted sum of squared errors satisfies
+\begin{equation}
+\label{eq:sse}
+  \SSE(S) = \sum_{i=1}^n w_i (x_i^* - y_i)^2 = Q_n - \Phi(\Hull(S)).
+\end{equation}
+\end{proposition}
+\begin{proof}
+On each PAVA block $B_r$, $x_i^* = \mu_r = \Delta y_r / \Delta w_r$ is constant, so
+\[
+  \sum_{i \in B_r} w_i (y_i - \mu_r)^2 = \sum_{i \in B_r} w_i y_i^2 - 2\mu_r \sum_{i \in B_r} w_i y_i + \mu_r^2 \sum_{i \in B_r} w_i = \sum_{i \in B_r} w_i y_i^2 - \frac{(\Delta y_r)^2}{\Delta w_r}.
+\]
+Summing over $r = 1, \dots, m$ yields $\SSE(S) = Q_n - \Phi(\Hull(S))$.
+\end{proof}
+
+\begin{proposition}[Positive-Affine Invariance and Monoid Action]
+\label{prop:affine}
+Let $\tau = (a, b, c) \in \R_{>0} \times \R \times \R_{>0}$ act on observations via $(w_i, y_i) \mapsto (c w_i,\; a y_i + b)$. Then:
+\begin{enumerate}
+  \item Every hull edge transforms as $(\Delta w_r, \Delta y_r, c_r) \mapsto (c\,\Delta w_r,\; c(a\,\Delta y_r + b\,\Delta w_r),\; c_r)$ and its slope transforms as $\mu_r \mapsto a\mu_r + b$. Because $a > 0$, strict monotonicity~\eqref{eq:strict_convex} is preserved, so the PAVA block partition $\{B_1, \dots, B_m\}$ is \textbf{invariant} under $\tau$.
+  \item Both the additive energy $\Phi$ and the raw second moment $Q$ transform by the identical closed-form law:
+  \[
+    \Phi' = c\bigl(a^2 \Phi + 2ab\, Y_n + b^2 W_n\bigr), \qquad Q' = c\bigl(a^2 Q_n + 2ab\, Y_n + b^2 W_n\bigr),
+  \]
+  whence $\SSE' = c a^2 \SSE$.
+  \item Composition of transforms forms a monoid under $(a_2, b_2, c_2) \circ (a_1, b_1, c_1) = (a_2 a_1,\; a_2 b_1 + b_2,\; c_2 c_1)$ with identity $(1, 0, 1)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Direct substitution gives $\Delta w_r' = \sum_{i \in B_r} c w_i = c\,\Delta w_r$ and $\Delta y_r' = \sum_{i \in B_r} c w_i (a y_i + b) = c(a\,\Delta y_r + b\,\Delta w_r)$, so $\mu_r' = \Delta y_r' / \Delta w_r' = a\mu_r + b$. Expanding $(\Delta y_r')^2 / \Delta w_r' = c(a^2 (\Delta y_r)^2/\Delta w_r + 2ab\,\Delta y_r + b^2 \Delta w_r)$ and summing over $r = 1, \dots, m$ yields $\Phi'$; the same algebra gives $Q'$.
+\end{proof}
+
+\begin{proposition}[Bregman-Divergence Universality~\cite{barlow1972,banerjee2005}]
+\label{prop:bregman}
+For any strictly convex, differentiable function $\phi : I \to \R$ on an interval $I \supseteq \{y_1, \dots, y_n\}$ and its induced Bregman divergence $D_\phi(y, x) = \phi(y) - \phi(x) - \phi'(x)(y - x)$, the unique minimizer of $\min_{x_1 \le \dots \le x_n} \sum_{i=1}^n w_i D_\phi(y_i, x_i)$ coincides identically with the $L_2$ isotonic solution $x^*$ maintained by \textbf{MinorantTree}.
+\end{proposition}
+\begin{proof}
+The KKT stationarity condition on any active block $B_r$ is $\sum_{i \in B_r} w_i \frac{\partial}{\partial x} D_\phi(y_i, x) = -\phi''(x)\sum_{i \in B_r} w_i(y_i - x) = 0$. Because $\phi''(x) > 0$, this holds iff $x = \Delta y_r / \Delta w_r$, and the dual feasibility inequalities on sub-prefixes of $B_r$ are identical to the $L_2$ greatest convex minorant conditions.
+\end{proof}
+In particular, \textbf{MinorantTree} simultaneously maintains the exact dynamic constrained MLE for Gaussian regression, Bernoulli/logistic cross-entropy probability calibration, Poisson KL regression, and Itakura--Saito divergence.
+
+\section{The MinorantTree Architecture}
+\label{sec:arch}
+
+\textbf{MinorantTree} is a two-level immutable persistent structure built entirely from deterministic persistent AVL trees (height $\le 1.44 \log_2(n + 2)$).
+
+\paragraph{Inner Layer: Persistent Relative-Vector Hull Chain (\texttt{ChainNode}).}
+For any contiguous sub-collection $S_v$, its strict lower convex hull $\Hull(S_v)$ is stored as an immutable persistent AVL tree $C(v)$ whose $m_v$ nodes are the hull edges $e_1, \dots, e_{m_v}$ in left-to-right (strictly increasing slope) order. Each \texttt{ChainNode} stores:
+\begin{itemize}
+  \item edge payload $(\Delta w, \Delta y, c)$ with $\Delta w > 0$ and $c \ge 1$,
+  \item immutable child pointers $(\texttt{left}, \texttt{right})$ and AVL height $h$,
+  \item monoidal subtree aggregates $(\texttt{sum\_w}, \texttt{sum\_y}, \texttt{sum\_c}, \texttt{sum\_blocks}, \texttt{sum\_energy}, \texttt{min\_slope}, \texttt{max\_slope})$,
+  \item lazy positive-affine tag $(a, b, c_{\text{wt}})$ already applied to this node's own payload and aggregates, pending pushdown to its two children.
+\end{itemize}
+Applying any tag $\tau = (a, b, c_{\text{wt}})$ to a chain root allocates a single new \texttt{ChainNode} in $O(1)$ time and space via Proposition~\ref{prop:affine}. Standard persistent AVL \texttt{split} (by block rank) and \texttt{join} push pending tags on the $O(\log m_v)$ visited nodes and complete in $O(\log m_v)$ worst-case time and space.
+
+\paragraph{Outer Layer: Leaf-Oriented Persistent AVL Tree (\texttt{OuterNode}).}
+The observations $(k_1, w_1, y_1), \dots, (k_n, w_n, y_n)$ reside at the leaves of a leaf-oriented persistent AVL tree $T$.
+\begin{itemize}
+  \item A \textbf{leaf} $(k, w, y)$ stores $\texttt{size} = 1$, $\texttt{min\_key} = \texttt{max\_key} = k$, $(\texttt{sum\_w}, \texttt{sum\_y}, \texttt{sum\_wy2}) = (w, wy, wy^2)$, and a single-edge hull chain $C = \{(w, wy, 1)\}$.
+  \item An \textbf{internal node} $v$ with children $(L, R)$ stores $\texttt{size} = |L| + |R|$, key bounds $(\texttt{min\_key}(L), \texttt{max\_key}(R))$, additive totals $(\texttt{sum\_w}, \texttt{sum\_y}, \texttt{sum\_wy2})$, a lazy tag $\tau_v$, and the merged hull chain
+  \[
+    C(v) = \operatorname{MergeChains}\bigl(C(L),\; C(R)\bigr).
+  \]
+\end{itemize}
+Crucially, because $C(R)$ stores only relative edge vectors, shifting the right subtree's CSD by $\Delta_L = (W_L, Y_L)$ requires \emph{zero} writes to $C(R)$; the shift is accounted for purely on the fly in $O(1)$ arithmetic during the bridge search. Figure~\ref{fig:bridge} illustrates the geometry of $\operatorname{MergeChains}$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{fig_bridge.pdf}
+\caption{Merging adjacent lower convex hulls $\Hull(L)$ and $\Hull(R) + \Delta_L$ at an internal \texttt{OuterNode}. Dashed segments are hidden above the lower common tangent $(p^*, q^*)$; their summed relative vectors directly yield $e_{\mathrm{bridge}}$ without subtraction, and $C(L)$, $C(R)$ remain immutable.}
+\label{fig:bridge}
+\end{figure}
+
+\section{$O(\log n)$ Edge-Based Simultaneous Bridge Search}
+\label{sec:bridge}
+
+Given non-empty hull chains $C(L)$ (with $m_L$ edges $e_1, \dots, e_{m_L}$ and vertices $V_0, \dots, V_{m_L}$) and $C(R)$ (with $m_R$ edges $f_1, \dots, f_{m_R}$ and shifted vertices $U_0, \dots, U_{m_R}$ where $U_0 = V_{m_L} = (W_L, Y_L)$), $\operatorname{MergeChains}(C(L), C(R))$ first checks the $O(1)$ boundary condition:
+\begin{itemize}
+  \item If $\texttt{max\_slope}(C(L)) < \texttt{min\_slope}(C(R))$, the concatenation is already strictly convex; we concatenate $C(L)$ and $C(R)$ via \texttt{ChainConcat} in $O(\log n)$ time.
+  \item If $\texttt{max\_slope}(C(L)) = \texttt{min\_slope}(C(R))$, we pop the rightmost edge of $C(L)$ and leftmost edge of $C(R)$, sum their vectors, and join the three pieces in $O(\log n)$ time.
+\end{itemize}
+
+Otherwise, $\texttt{max\_slope}(C(L)) > \texttt{min\_slope}(C(R))$, so $V_{m_L} = U_0$ is strictly reflex and cannot lie on $\Hull(L \cup R)$. Therefore the strict lower bridge connects a unique vertex $p^* = V_i$ with $i \in \{0, \dots, m_L - 1\}$ to a unique vertex $q^* = U_j$ with $j \in \{1, \dots, m_R\}$.
+
+\paragraph{Edge--Vertex Bijection.}
+Every node $u \in C(L)$ representing edge $e_k = (V_{k-1}, V_k)$ ($1 \le k \le m_L$) uniquely indexes its \emph{left} endpoint $p = V_{k-1}$; its right-incident slope is $s_L^+(p) = \mu(e_k)$, and its left-incident slope $s_L^-(p)$ is $\texttt{u.left.max\_slope}$ if $\texttt{u.left} \neq \varnothing$ or the ancestor bound passed down on right turns (initially $-\infty$). Symmetrically, every node $v \in C(R)$ representing edge $f_r = (U_{r-1}, U_r)$ ($1 \le r \le m_R$) uniquely indexes its \emph{right} endpoint $q = U_r$; its left-incident slope is $s_R^-(q) = \mu(f_r)$, and its right-incident slope $s_R^+(q)$ is $\texttt{v.right.min\_slope}$ if $\texttt{v.right} \neq \varnothing$ or the ancestor bound passed down on left turns (initially $+\infty$). Cumulative coordinates $(p_w, p_y)$ and $(q_w, q_y)$ are maintained in $O(1)$ per step from subtree sums.
+
+\paragraph{Simultaneous Descent.}
+At each step with current nodes $(u, v)$ giving $(p, q)$, let $\sigma = (q_y - p_y)/(q_w - p_w)$ (note $q_w > W_L \ge p_w$, so $q_w - p_w > 0$ always). Define the four strict-convexity violation predicates:
+\[
+  \texttt{p\_left\_bad}: s_L^-(p) \ge \sigma, \quad
+  \texttt{p\_right\_bad}: \sigma \ge s_L^+(p), \quad
+  \texttt{q\_right\_bad}: \sigma \ge s_R^+(q), \quad
+  \texttt{q\_left\_bad}: s_R^-(q) \ge \sigma.
+\]
+The search advances according to six exhaustive cases:
+\begin{enumerate}
+  \item None of the four predicates holds ($s_L^-(p) < \sigma < s_L^+(p)$ and $s_R^-(q) < \sigma < s_R^+(q)$): terminate and return $(p, q)$.
+  \item $\texttt{p\_left\_bad}$: descend $u \leftarrow u.\texttt{left}$.
+  \item $\texttt{q\_right\_bad}$: descend $v \leftarrow v.\texttt{right}$.
+  \item $\texttt{p\_right\_bad} \land \neg \texttt{q\_left\_bad}$: descend $u \leftarrow u.\texttt{right}$.
+  \item $\texttt{q\_left\_bad} \land \neg \texttt{p\_right\_bad}$: descend $v \leftarrow v.\texttt{left}$.
+  \item $\texttt{p\_right\_bad} \land \texttt{q\_left\_bad}$: evaluate the two supporting lines at $W_L$,
+  \[
+    \ell_p(W_L) = p_y + s_L^+(p)(W_L - p_w), \qquad \ell_q(W_L) = q_y - s_R^-(q)(q_w - W_L).
+  \]
+  If $\ell_p(W_L) \le \ell_q(W_L)$, descend $u \leftarrow u.\texttt{right}$; otherwise descend $v \leftarrow v.\texttt{left}$.
+\end{enumerate}
+Once $(i, j)$ is returned, we split $C(L)$ into $(C_L^{\text{pref}}, C_L^{\text{disc}})$ at $i$ and $C(R)$ into $(C_R^{\text{disc}}, C_R^{\text{suff}})$ at $j$, form the bridge edge by \emph{pure addition} (avoiding floating-point cancellation)
+\[
+  e_{\text{bridge}} = \bigl(\texttt{sum\_w}(C_L^{\text{disc}}) + \texttt{sum\_w}(C_R^{\text{disc}}),\; \texttt{sum\_y}(C_L^{\text{disc}}) + \texttt{sum\_y}(C_R^{\text{disc}}),\; \texttt{sum\_c}(C_L^{\text{disc}}) + \texttt{sum\_c}(C_R^{\text{disc}})\bigr),
+\]
+and return $\operatorname{ChainJoin}(C_L^{\text{pref}}, e_{\text{bridge}}, C_R^{\text{suff}})$.
+
+\begin{theorem}[Correctness of Edge-Based Bridge Search]
+\label{thm:bridge_correct}
+Assuming $\texttt{max\_slope}(C(L)) > \texttt{min\_slope}(C(R))$, the simultaneous descent terminates at the unique strict lower bridge $(p^*, q^*) = (V_i, U_j)$ with no collinear interior vertices.
+\end{theorem}
+\begin{proof}
+Let $\ell^*$ denote the supporting line through the true strict bridge $(p^*, q^*)$, so every vertex of $\Hull(L) \cup (\Hull(R)+\Delta_L)$ lies on or above $\ell^*$, with strict inequality everywhere outside $[p^*_w, q^*_w]$. We show that no step ever discards $p^*$ or $q^*$. Let $\ell_{pq}$ be the line through $p$ and $q$ of slope $\sigma$, and define the linear function $g(w) = \ell^*(w) - \ell_{pq}(w)$.
+\begin{itemize}
+  \item \textbf{Case 2 ($s_L^-(p) \ge \sigma$):} Suppose for contradiction $p^*_w \ge p_w$. By convexity of $\Hull(L)$ and $s_L^+(p) > s_L^-(p) \ge \sigma$, $p^*$ lies on or above $\ell_{pq}$, so $g(p^*_w) = p^*_y - \ell_{pq}(p^*_w) \ge 0$. Meanwhile $q$ lies on or above $\ell^*$, so $g(q_w) = \ell^*(q_w) - q_y \le 0$. Because $p^*_w < W_L < q_w$, the linear function $g$ is non-increasing. Thus at $p$'s left neighbor $V_{k-2}$ (with $V_{k-2,w} < p_w \le p^*_w$), $g(V_{k-2,w}) \ge 0$, i.e., $\ell^*(V_{k-2,w}) \ge \ell_{pq}(V_{k-2,w}) \ge V_{k-2,y}$ (since $s_L^-(p) \ge \sigma$). Hence $V_{k-2}$ lies on or below $\ell^*$, contradicting that $p^*$ is the strict leftmost bridge vertex. Therefore $p^*_w < p_w$.
+  \item \textbf{Case 3 ($\sigma \ge s_R^+(q)$):} Symmetric to Case 2; yields $q^*_w > q_w$.
+  \item \textbf{Case 4 ($\sigma \ge s_L^+(p)$ and $s_R^-(q) < \sigma < s_R^+(q)$):} Since $\ell_{pq}$ supports $\Hull(R)+\Delta_L$ at $q$, $g(q^*_w) = q^*_y - \ell_{pq}(q^*_w) \ge 0$. If $p^*_w \le p_w$, then since $s_L^-(p) < \sigma$ we also have $g(p^*_w) \ge 0$. For $p$'s right neighbor $V_k$ ($p^*_w \le p_w < V_{k,w} \le W_L < q^*_w$), linearity gives $g(V_{k,w}) \ge 0$, so $\ell^*(V_{k,w}) \ge \ell_{pq}(V_{k,w}) \ge V_{k,y}$, a contradiction. Thus $p^*_w > p_w$.
+  \item \textbf{Case 5:} Symmetric to Case 4; yields $q^*_w < q_w$.
+  \item \textbf{Case 6 ($s_L^+(p) \le \sigma \le s_R^-(q)$):} Let $\ell_p$ be the supporting line of $\Hull(L)$ along $(p, V_k)$ (slope $s_L^+(p)$) and $\ell_q$ the supporting line of $\Hull(R)+\Delta_L$ along $(U_{r-1}, q)$ (slope $s_R^-(q)$). If $\ell_p(W_L) \le \ell_q(W_L)$, then because $s_L^+(p) \le s_R^-(q)$, $\ell_p(w) \le \ell_q(w)$ for all $w \ge W_L$. Hence every point $p' \in \Hull(L)$ and every point $q' \in \Hull(R)+\Delta_L$ lies on or above $\ell_p$. If $p^*_w \le p_w$, then the segment $p^* q^*$ lies on or above $\ell_p$ while $V_k$ lies \emph{on} $\ell_p$ with $p^*_w < V_{k,w} < q^*_w$, contradicting strictness of the bridge. Thus $p^*_w > p_w$. Symmetrically, $\ell_p(W_L) > \ell_q(W_L)$ implies $q^*_w < q_w$.
+\end{itemize}
+Because Cases 1--6 are exhaustive and strictly reduce the search depth on at least one tree, termination at $(p^*, q^*)$ is guaranteed.
+\end{proof}
+
+\begin{theorem}[Bridge and Merge Complexity]
+\label{thm:merge_time}
+$\operatorname{MergeChains}(C(L), C(R))$ runs in $O(\log(m_L + m_R)) \le O(\log n)$ worst-case time and allocates $O(\log(m_L + m_R))$ new \texttt{ChainNode}s while leaving $C(L)$ and $C(R)$ completely unchanged.
+\end{theorem}
+\begin{proof}
+Each non-terminal iteration of the bridge search descends one level in $C(L)$ or $C(R)$ in $O(1)$ time (pushing at most one lazy tag per node), so the loop executes at most $h(C(L)) + h(C(R)) = O(\log m_L + \log m_R)$ iterations. The subsequent two persistent AVL splits and one AVL join each take $O(\log m_L + \log m_R)$ time and allocate $O(\log m_L + \log m_R)$ nodes.
+\end{proof}
+
+\section{Complexity Analysis of All Operations}
+\label{sec:complexity}
+
+\begin{theorem}[Linear-Time and Linear-Space Construction]
+\label{thm:build}
+Building a \textbf{MinorantTree} from $n$ key-sorted observations via balanced divide-and-conquer takes $O(n)$ worst-case time and $O(n)$ space.
+\end{theorem}
+\begin{proof}
+At recursion height $k \ge 1$ above the leaves, there are at most $\lceil n / 2^k \rceil$ internal nodes, each spanning at most $2^k$ observations and therefore merging chains of size $\le 2^k$. By Theorem~\ref{thm:merge_time}, each such merge takes $O(k)$ time and allocates $O(k)$ chain nodes. Summing over all levels gives total time and total allocated nodes bounded by
+\[
+  O(n) + \sum_{k=1}^{\lceil \log_2 n \rceil} \frac{n}{2^k} \cdot O(k) = O(n) \sum_{k=0}^{\infty} \frac{k + 1}{2^k} = O(n). \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Dynamic, Persistent, and Algebraic Operations]
+\label{thm:updates}
+On a \textbf{MinorantTree} of size $n$ (or two trees of total size $n$), each of the following operations runs in $O(\log^2 n)$ worst-case time and allocates $O(\log^2 n)$ new nodes, preserving full persistence:
+\begin{enumerate}
+  \item \texttt{upsert}$(k, w, y)$ and \texttt{delete}$(k)$,
+  \item \texttt{split\_by\_key}$(k)$, \texttt{split\_by\_rank}$(r)$, and \texttt{concat}$(T_1, T_2)$,
+  \item \texttt{subrange\_model}$(k_L, k_R)$ (exact isotonic regression over $[k_L, k_R]$),
+  \item \texttt{transform\_range}$(k_L, k_R, a, b, c)$ ($y_i \leftarrow a y_i + b,\; w_i \leftarrow c w_i$ for $k_i \in [k_L, k_R]$; $a, c > 0$).
+\end{enumerate}
+Moreover, \texttt{transform\_all}$(a, b, c)$, \texttt{snapshot}, \texttt{sse}, \texttt{block\_count}, \texttt{min\_fitted}, and \texttt{max\_fitted} run in $O(1)$ worst-case time.
+\end{theorem}
+\begin{proof}
+Because the outer tree is a leaf-oriented AVL tree of height $h = O(\log n)$, \texttt{upsert} and \texttt{delete} follow a single root-to-leaf path of length $\le h$ and perform at most $O(1)$ rotations per level, rebuilding $O(\log n)$ internal outer nodes. Each rebuilt outer node invokes $\operatorname{MergeChains}$ once in $O(\log n)$ time and space (Theorem~\ref{thm:merge_time}), yielding $O(\log^2 n)$ worst-case time and space. Likewise, standard AVL \texttt{split} and \texttt{join} rebuild $O(\log n)$ outer nodes (each costing $O(\log n)$), so \texttt{split}, \texttt{concat}, \texttt{subrange\_model} (two splits), and \texttt{transform\_range} (two splits, one $O(1)$ tag application, and two joins) all run in $O(\log^2 n)$ worst-case time and space. Global aggregates and \texttt{transform\_all} read or wrap only the root node in $O(1)$ time.
+\end{proof}
+
+\begin{theorem}[Query Operations and Optimality]
+\label{thm:queries}
+On any version (or subrange model) with $n$ observations and $m \le n$ PAVA blocks:
+\begin{itemize}
+  \item \texttt{fitted\_at\_rank}$(r)$, \texttt{block\_at\_rank}$(r)$, and \texttt{threshold\_rank}$(\tau)$ take $O(\log m) \le O(\log n)$ time by descending the root's chain $C(\text{root})$ using $\texttt{sum\_c}$ or $(\texttt{min\_slope}, \texttt{max\_slope})$.
+  \item \texttt{fitted\_at\_key}$(k)$, \texttt{threshold\_key}$(\tau)$, and \texttt{range\_fitted\_weighted\_sum}$(l, r)$ take $O(\log n)$ time via one descent in the outer tree and at most two descents in $C(\text{root})$.
+  \item \texttt{blocks}() materializes all $m$ PAVA blocks via an in-order traversal of $C(\text{root})$ in output-sensitive $O(m)$ time.
+\end{itemize}
+\end{theorem}
+
+\begin{remark}[Lower Bound Context]
+In the comparison model, maintaining sorted keys or answering dynamic point/threshold queries requires $\Omega(\log n)$ time, and dynamic prefix-sum maintenance requires $\Omega(\log n / \log\log n)$ cell-probe time~\cite{patrascu2004}. Thus \textbf{MinorantTree}'s $O(\log n)$ query time is comparison-optimal, while its $O(\log^2 n)$ update time is within a single $\log n$ factor of the lower bound and exponentially improves upon $O(n)$ PAVA.
+\end{remark}
+
+\section{Widely Applicable Use Cases}
+\label{sec:apps}
+
+\begin{enumerate}
+  \item \textbf{Streaming and Sliding-Window Probability Calibration.} In real-time click-through-rate, fraud, or medical risk prediction, a classifier emits scores $s_i$ with delayed binary outcomes $y_i \in \{0, 1\}$. \textbf{MinorantTree} ingests each new label and expires old labels from a sliding window in $O(\log^2 n)$ time, applies exponential time decay ($w_i \leftarrow \gamma w_i$ for $\gamma \in (0,1)$) to the entire history in $O(1)$ time via \texttt{transform\_all}$(1, 0, \gamma)$, calibrates incoming test scores in $O(\log n)$ time, tracks exact Brier score ($\SSE$) in $O(1)$ time, and finds the exact optimal decision threshold for any target probability $\tau$ in $O(\log n)$ time.
+  \item \textbf{Exact Subrange Isotonic Regression and Unimodal/Changepoint Analytics.} Given a time series of length $n$, analysts can fit exact isotonic regressions on arbitrary windows $[t_1, t_2]$ in $O(\log^2 n)$ time instead of $O(t_2 - t_1)$. Pairing a \textbf{MinorantTree} on $+y$ with one on $-y$ supports $O(\log^2 n)$ evaluation of unimodal regression ($x_1 \le \dots \le x_p \ge \dots \ge x_n$) for any candidate mode $p$ on any subrange $[t_1, t_2]$.
+  \item \textbf{Dynamic ROC Convex Hull (ROCCH).} Because isotonic regression over scored binary outcomes is isomorphic to the ROC Convex Hull~\cite{fawcett2007}, \textbf{MinorantTree} directly maintains the exact ROCCH under dynamic insertions, deletions, and score updates in $O(\log^2 n)$ time.
+\end{enumerate}
+
+\section{Implementation and Empirical Evaluation}
+\label{sec:eval}
+
+We implemented \textbf{MinorantTree} in Python~3.11 (\texttt{minorant\_tree.py}) using immutable frozen dataclass nodes (\texttt{slots=True}), supporting both IEEE~754 \texttt{float} and exact arbitrary-precision \texttt{fractions.Fraction} arithmetic.
+
+\paragraph{Verification.}
+Our test suite (\texttt{test\_minorant\_tree.py}) verifies \textbf{MinorantTree} against a reference $O(n)$ PAVA implementation across: (i) six adversarial shapes (strictly increasing, strictly decreasing, constant collinear, sawtooth, V-shaped, and inverted-V), (ii) a 600-step randomized exact-rational (\texttt{Fraction}) fuzz test mixing upserts, deletes, global and range positive-affine transforms, splits, concatenations, subrange fits, and persistent rollbacks (verifying every intermediate state and all 24 historical snapshots with zero discrepancies), and (iii) a floating-point logistic-calibration test at $n = 2{,}000$ (maximum fitted-value error $< 10^{-11}$, exact block-count agreement).
+
+\paragraph{Empirical Scaling.}
+We benchmarked \textbf{MinorantTree} against reference $O(n)$ PAVA in Python~3.11 across $n \in \{256, 1024, 4096, 16384, 65536\}$ on both a realistic noisy-monotone workload ($y_i = i/n + \mathcal{N}(0, 0.25^2)$, where $m = \Theta(n^{1/3})$) and a worst-case strictly monotone workload ($y_i = i$, where $m = n$ maximizes inner chain height). Table~\ref{tab:bench} and Figure~\ref{fig:bench} report the measured latencies.
+
+\begin{table}[!htbp]
+\centering
+\caption{Measured pure-Python latencies comparing \textbf{MinorantTree} against $O(n)$ PAVA on noisy-monotone data ($m \ll n$) and worst-case strictly monotone data ($m = n$).}
+\label{tab:bench}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$n$ & Build (ms) & Upsert ($\mu$s) & Worst-Case $m{=}n$ ($\mu$s) & PAVA ($\mu$s) & Speedup & Subrange ($\mu$s) & Query ($\mu$s) & Blocks $m$ \\
+\midrule
+256    & 3.09    & 115.1 & 132.9 & 102.9    & 0.89$\times$  & 271.9  & 1.59 & 17  \\
+1,024  & 13.25   & 165.5 & 218.2 & 401.7    & 2.43$\times$  & 367.4  & 1.78 & 32  \\
+4,096  & 57.57   & 249.3 & 321.5 & 1,627.6  & 6.53$\times$  & 564.4  & 1.94 & 49  \\
+16,384 & 273.82  & 310.2 & 369.7 & 6,090.8  & 19.64$\times$ & 723.0  & 1.87 & 82  \\
+65,536 & 1,623.02 & 407.3 & 488.0 & 24,565.8 & \textbf{60.32$\times$} & 1,007.7 & 2.36 & 148 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_benchmark.pdf}
+\caption{Log--log scaling of \textbf{MinorantTree} versus classical $O(n)$ PAVA. As $n$ increases by $256\times$, PAVA latency grows by $239\times$, whereas \textbf{MinorantTree} upsert latency grows by only $3.54\times$ ($3.67\times$ in the $m=n$ worst case), achieving a $60.3\times$ speedup at $n = 65{,}536$.}
+\label{fig:bench}
+\end{figure}
+
+\takeaway{Empirical Crossover}{Even in pure Python without C extensions, \textbf{MinorantTree} outperforms $O(n)$ PAVA for dynamic updates starting at $n \approx 300$, reaches $60.3\times$ speedup at $n = 65{,}536$, and answers exact half-array subrange isotonic regressions $24\times$ faster than a single full PAVA pass.}
+
+\section{Conclusion and Open Problems}
+\label{sec:conclusion}
+
+\textbf{MinorantTree} resolves the prefix-shift barrier of dynamic isotonic regression by representing lower convex hulls via persistent relative-vector edge trees augmented with additive energy and lazy positive-affine actions. This achieves $O(\log^2 n)$ worst-case dynamic updates, splits, concatenations, range affine updates, and exact subrange isotonic fits alongside $O(1)$ global transforms, exact $\SSE$, and full persistence, with $O(n)$ build time and space. Two natural open problems remain: (1) whether dynamic exact $L_2$ isotonic regression admits an $O(\log n)$ amortized (or worst-case) update bound while retaining full persistence and subrange queries, and (2) extending relative-vector minorant merging to dynamic isotonic regression on trees or series--parallel partial orders.
+
+\begin{thebibliography}{10}
+\small
+\bibitem{ayer1955}
+M.~Ayer, H.~D.~Brunk, G.~M.~Ewing, W.~T.~Reid, and E.~Silverman.
+An empirical distribution function for sampling with incomplete information.
+\emph{Annals of Mathematical Statistics}, 26(4):641--647, 1955.
+
+\bibitem{banerjee2005}
+A.~Banerjee, S.~Merugu, I.~S.~Dhillon, and J.~Ghosh.
+Clustering with Bregman divergences.
+\emph{Journal of Machine Learning Research}, 6:1705--1749, 2005.
+
+\bibitem{barlow1972}
+R.~E.~Barlow, D.~J.~Bartholomew, J.~M.~Bremner, and H.~D.~Brunk.
+\emph{Statistical Inference under Order Restrictions: The Theory and Application of Isotonic Regression}.
+John Wiley \& Sons, 1972.
+
+\bibitem{brodal2002}
+G.~S.~Brodal and R.~Jacob.
+Dynamic planar convex hull.
+In \emph{Proc.\ 43rd Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pp.~617--626, 2002.
+
+\bibitem{fawcett2007}
+T.~Fawcett and A.~Niculescu-Mizil.
+PAV and the ROC convex hull.
+\emph{Machine Learning}, 68(1):97--106, 2007.
+
+\bibitem{kotlowski2016}
+W.~Kot\l{}owski, W.~M.~Koolen, and A.~Malek.
+Online isotonic regression.
+In \emph{Proc.\ 29th Annual Conference on Learning Theory (COLT)}, PMLR 49:1165--1189, 2016.
+\href{https://proceedings.mlr.press/v49/kotlowski16.pdf}{proceedings.mlr.press/v49/kotlowski16.pdf}.
+
+\bibitem{gpu_isotonic2026}
+Merge hulls without copying vertices: GPU isotonic regression.
+\emph{arXiv preprint} arXiv:2610.24038v1, October 2026.
+\href{https://arxiv.org/html/2610.24038v1}{arxiv.org/html/2610.24038v1}.
+
+\bibitem{overmars1981}
+M.~H.~Overmars and J.~van~Leeuwen.
+Maintenance of configurations in the plane.
+\emph{Journal of Computer and System Sciences}, 23(2):166--204, 1981.
+
+\bibitem{patrascu2004}
+M.~P\v{a}tra\c{s}cu and E.~D.~Demaine.
+Tight bounds for the partial-sums problem.
+In \emph{Proc.\ 15th Annual ACM--SIAM Symposium on Discrete Algorithms (SODA)}, pp.~20--29, 2004.
+\end{thebibliography}
+
+\end{document}

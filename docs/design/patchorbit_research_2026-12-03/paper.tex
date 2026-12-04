@@ -1,0 +1,801 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,enumitem}
+\usepackage{graphicx,xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning,bending}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=teal!60!black,citecolor=teal!60!black,urlcolor=teal!60!black]{hyperref}
+\hypersetup{pdftitle={PatchOrbit: Exact Function Iteration After Sparse Online Rewiring},
+  pdfauthor={Prepared for Vladimir Reshetnikov},
+  pdfsubject={Data structure research: online sparse rewiring, functional graphs, weighted navigation, and persistence}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small PatchOrbit}\fancyhead[R]{\small Research draft, 3 December 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{.35em}
+\setlength{\parindent}{1em}
+\setlist{itemsep=.15em,topsep=.4em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Jump}{\operatorname{Jump}}
+\newcommand{\Hit}{\operatorname{Hit}}
+\newcommand{\Orbit}{\operatorname{Orbit}}
+\newcommand{\LA}{\operatorname{LA}}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\depth}{\operatorname{depth}}
+\newcommand{\tin}{\operatorname{tin}}
+\newcommand{\tout}{\operatorname{tout}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Set}{\operatorname{Set}}
+\newcommand{\Restore}{\operatorname{Restore}}
+\newcommand{\bigO}{\mathcal O}
+\newcommand{\base}{f_0}
+\newcommand{\ellk}{\log(k+2)}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+  frame=single,framerule=.3pt,breaklines=true,showstringspaces=false,
+  commentstyle=\color{teal!65!black}}
+\title{\textbf{PatchOrbit}\\[.25em]
+  Exact Function Iteration After Sparse Online Rewiring}
+\author{A research design prepared for Vladimir Reshetnikov\\
+  \small With proofs, an executable implementation, and independent oracle checks}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $f_0:[n]\to[n]$ be a fixed, preprocessed function and let $f$ be its
+current version under online assignments of individual successors. We design
+\emph{PatchOrbit}, an exact index whose dynamic cost depends on
+$k=|\{v:f(v)\ne f_0(v)\}|$, the number of currently changed successors.
+After $\bigO(n\log(n+2))$ shared preprocessing, the structure uses
+$\bigO(k+1)$ additional live words and supports successor assignment,
+restoration, $f^t(v)$, first hitting time, and the transient length, period,
+and entry vertex of an orbit in $\bigO(\log(k+2))$ deterministic worst-case
+time with a worst-case dynamic-tree backend. A complete, simpler
+implementation using splay link-cut trees takes $\bigO(Q\log(K+2))$
+graph work over $Q$ operations of peak live support $K$.
+A separate elementary memory simulation
+gives full branching persistence with $\bigO(\log^2(k+2))$ worst-case time
+and fresh space per edit, and constant-time forks.
+
+The central invariant retains changed sources, their current targets,
+cycle anchors, and necessary lowest common ancestors. This weighted
+functional graph has at most $8k$ vertices outside queries. Inserting or
+removing one protected endpoint changes only constantly many vertices and
+arcs; restoring a successor removes its historical contribution. Exact
+weighted navigation in this maintained graph then replaces the ambient
+$\log n$ factor of ordinary dynamic pointer following by $\log(k+2)$.
+For $k=\operatorname{polylog}n$, the dynamic cost is
+$\bigO(\log\log n)$.
+
+Path contraction, virtual trees, link-cut trees, and persistence are
+credited to prior work. The proposed contribution is their online
+combination with current-deviation accounting, arbitrary cross-component
+rewiring, restoration, and exact orbit queries. We make a scoped
+construction claim; a finite literature search cannot establish
+publication priority. The delivered code implements the mutable
+amortized variant, not the worst-case or fully persistent backends.
+\end{abstract}
+
+\section{Problem and result}
+
+A large transition table often changes at only a small number of states.
+A routing policy may override a few default next hops; a simulator may
+explore a few exceptional transitions; an editor or debugger may follow
+a modified chain while keeping a stable reference configuration.
+An ordinary dynamic index charges for the entire table. An exception map
+charges little for an edit but may walk through every exception on a long
+query. PatchOrbit maintains enough information about the exceptions to
+navigate them logarithmically.
+
+The object is a \emph{functional graph}: every vertex has exactly one
+outgoing edge. Unlike a forest, it can contain cycles and self-loops.
+Unlike an arbitrary directed graph, there is no choice of outgoing edge
+during a query. These restrictions are essential to the result.
+
+Fix a baseline $\base:[n]\to[n]$, where $[n]=\{0,\ldots,n-1\}$.
+The mutable state is another function $f:[n]\to[n]$, initialized as
+$f=\base$. Define
+\[
+  D(f)=\{v:f(v)\ne\base(v)\},\qquad k=|D(f)|.
+\]
+The interface is given in Table~\ref{tab:api}. Returning to the baseline
+erases a deviation, regardless of how many earlier edits affected it.
+There is no assumed upper bound on the number of assignments, and the
+next assignment or query may depend on all previous answers.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule Operation & Exact result or effect \\\midrule
+$\Set(u,v)$ & Set $f(u)=v$, including targets in another baseline component.\\
+$\Restore(u)$ & Set $f(u)=\base(u)$; a semantic no-op if already restored.\\
+$\Jump(u,t)$ & Return $f^t(u)$ for a nonnegative integer $t$.\\
+$\Hit(u,v)$ & Return the least $t\ge0$ such that $f^t(u)=v$, or $\infty$.\\
+$\Orbit(u)$ & Return $(\mu,\lambda,c)$: $c=f^\mu(u)$ is the first cycle
+vertex, $\mu$ is least possible, and $\lambda$ is its least positive period.\\
+\bottomrule
+\end{tabularx}
+\caption{Every answer has constant output size. Listing an orbit requires additional time proportional to the output.}
+\label{tab:api}
+\end{table}
+
+\begin{theorem}[Online sparse rewiring]\label{thm:main}
+For every fixed $\base:[n]\to[n]$, PatchOrbit supports the interface of
+Table~\ref{tab:api}, after $\bigO(n\log(n+2))$ deterministic preprocessing
+and shared storage, with $\bigO(k+1)$ additional live words and
+$\bigO(\log(k+2))$ deterministic worst-case time per operation. For an
+edit, $k$ in the time bound can be replaced by the larger of the support
+sizes before and after it. A splay link-cut implementation takes
+$\bigO(Q\log(K+2))$ graph work on a $Q$-operation run of peak support $K$.
+\end{theorem}
+
+The worst-case instantiation uses the established worst-case top-tree
+interface~\cite{top}. The complete executable artifact implements the
+splay instantiation. Section~\ref{sec:persistence} gives a separate fully
+persistent construction. We keep these three statements separate in
+Table~\ref{tab:bounds}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule Instantiation & Edit / scalar query & Delivered status \\\midrule
+Mutable link-cut & $\bigO(\log(K+2))$ amortized & Complete implementation; $K$ is peak live support in the run.\\
+Mutable top-tree & $\bigO(\ellk)$ worst case & Proved reduction to a published worst-case backend.\\
+Fully persistent & $\bigO(\ellk^2)$ worst case & Proved logical-memory construction; backend adapter not implemented.\\
+\bottomrule
+\end{tabularx}
+\caption{The persistent variant also has $\bigO(1)$ forks and
+$\bigO(\ellk^2)$ fresh words per retained edit. The notation
+$\ellk^2$ means $(\log(k+2))^2$.}
+\label{tab:bounds}
+\end{table}
+
+\paragraph{Strict asymptotic improvement.}
+Demaine, Pinsker, and Schneider maintain an arbitrary $n$-vertex dynamic
+functional graph in $\bigO(\log n)$ time per operation~\cite{dps}.
+For a fixed preprocessed baseline and $k=\bigO((\log n)^c)$, with fixed
+$c$, Theorem~\ref{thm:main} gives $\bigO(\log\log n)$; for bounded $k$
+it gives constant time. More generally it is $o(\log n)$ when
+$\log(k+2)=o(\log n)$. If $k=\Theta(n)$, the logarithmic scale is the
+same as the general index. Thus the result refines the parameter rather
+than replacing the unrestricted bound. The extra baseline preprocessing
+is part of the comparison.
+
+\paragraph{Model.}
+We use a word RAM with constant-time arithmetic, comparison, highest-set-bit,
+and integer division on a word. Vertex names, path lengths, and $t$ fit
+words. For persistence, words must also address the retained computation.
+Python accepts larger $t$, but its big-integer division has an additional
+bit cost. The graph formulas remain exact. Bounds concern logical storage
+and execution, not eagerly destroying an arbitrarily large discarded
+version history. The empty graph has no valid vertex query; otherwise
+$n\ge1$.
+
+\section{Relation to existing structures and prior work}
+
+The source review used Durable7 at commit
+\texttt{6ca5902dba08d1b8eab5892274f8fcdf875ca73c} and ProveIt at
+\texttt{ddb1723a2ab4317ff2fa8bebdb4c9888a2130e60}. The ProveIt design
+index lists 45 designs in 11 families; 11 additional ZIP packages were
+also inspected. The source manifest records their paths and the primary
+literature. This is a review of those snapshots, not a claim that future
+repository content is unchanged~\cite{durable,proveit}.
+
+Durable7's ancestral connection forest concerns connectivity along a
+branching insertion history. Its ancestry queues and deques use a tree
+of creation ancestry. Neither interface permits arbitrary changes to the
+successor function and exact iteration of that function. Among ProveIt's
+designs, PatchForest and PatchFold already exploit the number of live
+changes to a fixed baseline, for tree inference and sequence monoids.
+Their underlying topology stays fixed. PatchOrbit uses that useful
+parameter for \emph{changing topology}, with cycles and targets in other
+components. BranchPath addresses incremental shortest paths, a different
+operation set and algebra~\cite{patchforest,proveit}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{.26\linewidth}XX@{}}
+\toprule Prior construction & Relevant established idea & Boundary of this paper \\\midrule
+Dynamic pointer following~\cite{dps} & One omitted cycle edge and dynamic-tree navigation; logarithmic ambient-size bound. & Maintain that index on a changing $\bigO(k)$-vertex exact graph.\\
+Top trees~\cite{top} & Worst-case logarithmic forest updates and path queries. & Weighted navigation and a sparse endpoint-maintenance layer.\\
+Compressed path trees~\cite{abt} & A small tree preserving path information among marked vertices. & Online insertion and removal of currently necessary marks, including functional cycles.\\
+Sacha's offline auxiliary-tree method~\cite{sacha} & Stable-path contraction, explicitly including functional graphs. & No advance knowledge of edits; current support, restorations, and adaptive queries.\\
+PatchForest / PatchFold~\cite{patchforest} & Baseline sharing and live-change accounting; persistent memory simulation. & A rewired successor graph, rather than fixed-topology aggregation.\\
+\bottomrule
+\end{tabularx}
+\caption{The paper credits the ingredients and locates the proposed combination.}
+\end{table}
+
+The closest informal precedent found was Sacha's auxiliary-tree tutorial,
+which includes a functional-graph application but organizes the computation
+offline~\cite{sacha}. The proposed contribution is the exact online
+invariant and its constant structural recourse, including support shrinkage,
+endpoint multiplicities, temporary query refinement, and the persistence
+corollary. We do not claim that virtual-tree compression, functional-graph
+decomposition, or generic persistence is new. The search did not locate
+an identical maintained current-deviation interface; that observation is
+not a proof of historical novelty or optimality.
+
+\section{A fixed baseline with constant-time navigation}
+\label{sec:baseline}
+
+Every weak component of a finite functional graph has a single directed
+cycle. Choose a canonical vertex $r$ on it, such as its smallest label,
+and write $s=\base(r)$. Delete the edge $r\to s$. All remaining edges
+point toward $r$, giving a rooted tree that includes the original cycle
+vertices as well as its attached trees. We call this the \emph{cut tree}.
+The sentinel parent of $r$ is $r$; it is not an alteration of $\base$.
+
+Preprocess component roots, depths, DFS entry and exit times, lowest
+common ancestors, and level ancestors in these cut trees. An ancestor
+test uses
+\[
+ a\text{ is an ancestor of }b
+ \quad\Longleftrightarrow\quad
+ \tin(a)\le\tin(b)<\tout(a).
+\]
+LCA uses Euler-tour range minima with a sparse table in the implementation.
+The level-ancestor index uses the jump-pointer and extended-ladder
+combination of Bender and Farach-Colton~\cite{bfc}: if $d>0$, jump
+$2^{\lfloor\log_2 d\rfloor}$ edges and finish by one lookup in the
+reached vertex's ladder. Its deepest descendant is far enough below to
+guarantee that the extended ladder contains the remaining climb. Thus
+both primitives take constant time after $\bigO(n\log(n+2))$ preparation.
+The supplied code traverses long trees iteratively.
+
+Let $\LA(v,d)$ mean the ancestor $d$ edges above $v$, and let
+$L_r=1+\depth(s)$ be the baseline cycle length. Then
+\begin{equation}\label{eq:basejump}
+ \base^t(v)=
+ \begin{cases}
+ \LA(v,t), &t\le\depth(v),\\
+ r, &t>\depth(v),\ z=0,\\
+ \LA(s,z-1), &t>\depth(v),\ z>0,
+ \end{cases}
+ \quad z=(t-\depth(v))\bmod L_r.
+\end{equation}
+This performs at most one level-ancestor query. It is not a binary-lifting
+loop over the bits of $t$. That distinction is necessary: a hidden
+$\log n$ or $\log t$ loop would erase the advertised online improvement.
+The simpler logarithmic-space-per-vertex preprocessing is intentionally
+used in the main theorem and artifact; no optimal static preprocessing
+claim is needed.
+
+\section{The maintained weighted graph}
+\label{sec:kernel}
+
+\subsection{Protected endpoints and cycle anchors}
+
+Every changed source $u\in D(f)$ and its current replacement target
+$f(u)$ has a terminal reference. References have multiplicity: one
+vertex can be the target of many overrides, be a changed source itself,
+and temporarily be a query endpoint. A vertex is protected while any
+such reference exists.
+
+A baseline component is \emph{active} when it contains a terminal reference.
+In an active component, also protect its two anchors $r$ and $s=\base(r)$;
+they coincide for a baseline self-loop. Retain exactly the protected
+vertices and their LCA closure in the cut tree. For a retained nonroot
+vertex $v$, let $p(v)$ be its nearest strict retained ancestor. These
+parent edges form its virtual tree. We store this tree separately from
+the current outgoing arcs.
+
+\begin{lemma}[Size in the current support]\label{lem:size}
+Outside a query, the total number of retained vertices is at most $8k$.
+One or two temporary query endpoints increase the bound by a constant.
+\end{lemma}
+\begin{proof}
+In one active component let $t\ge1$ be the number of distinct endpoint
+terminals, whether or not they coincide with anchors. The LCA closure
+of these vertices together with $s$ has at most $2(t+1)-1$ vertices:
+every unprotected branching vertex of the minimal connecting rooted tree
+has at least two children. Adding $r$ increases the bound to $2t+2$.
+If $T$ is the total number of distinct endpoint terminals and $c$ is the
+number of active components, then $T\le2k$ and $c\le T$. Hence the total
+is at most $2T+2c\le4T\le8k$. With $q$ temporary endpoints, replace
+$T\le2k$ by $T\le2k+q$ to obtain $8k+4q$.
+\end{proof}
+
+This count does not retain a record for every vertex ever edited.
+At $k=0$, outside queries, the entire dynamic graph is empty.
+
+\subsection{Current arcs}
+
+The kernel has one outgoing arc for each retained vertex $v$:
+\begin{equation}\label{eq:arcs}
+ (\operatorname{next}(v),w(v))=
+ \begin{cases}
+ (f(v),1),&v\in D(f),\\
+ (p(v),\depth(v)-\depth(p(v))),&v\notin D(f),\ v\ne r,\\
+ (s,1),&v=r\notin D(f).
+ \end{cases}
+\end{equation}
+The first case is a literal changed edge. The second is a shortcut along
+an unchanged cut-tree path. The third restores the one baseline cycle
+edge deleted for preprocessing. All weights are positive integers,
+measured in \emph{original transitions}, not numbers of kernel arcs.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, vertex/.style={circle,draw,minimum size=8mm,inner sep=0pt},
+  baseedge/.style={->,very thick,teal!70!black},patched/.style={->,very thick,orange!85!black}]
+\node[vertex] (z) at (0,0) {$0$};
+\node[vertex,fill=orange!12] (a) at (2.4,0) {$3$};
+\node[vertex,fill=orange!12] (b) at (5.4,0) {$9$};
+\node[vertex,fill=teal!10] (q) at (8.2,0) {$11$};
+\draw[baseedge] (z) edge[loop below] node[below] {$1$} (z);
+\draw[->,dashed,gray] (a) -- node[above] {baseline $3$} (z);
+\draw[baseedge] (b) to[bend right=30] node[above] {$6$ steps} (a);
+\draw[patched] (a) to[bend right=30] node[below] {override: $1$ step} (b);
+\draw[baseedge] (q) -- node[above] {$2$ steps} (b);
+\node[align=center,font=\small] at (8.2,-1.25) {temporary\\query endpoint};
+\end{tikzpicture}
+\caption{For $\base(0)=0$, $\base(i)=i-1$ and the single override
+$f(3)=9$, only $0,3,9$ remain between queries. Refining at $11$ gives
+$\Orbit(11)=(2,7,9)$, $\Jump(11,10)=8$, and $\Hit(11,4)=7$.
+The dashed edge is the stored virtual parent relation; it is overridden
+in the current kernel.}
+\label{fig:example}
+\end{figure}
+
+\begin{lemma}[Exact expansion and intersection]\label{lem:expansion}
+Expand each kernel arc into the original path it represents. The expansion
+of a kernel walk is exactly an $f$-walk. Distinct unchanged shortcut
+interiors are disjoint. Every intersection needed to join such paths is
+retained. In particular, once query endpoints are protected, weighted
+first hitting times, cycle lengths, and cycle-entry vertices agree in
+the kernel and original graph.
+\end{lemma}
+\begin{proof}
+A nonroot unchanged arc follows a cut-tree path with no retained vertex
+in its interior, by the nearest-ancestor definition of $p(v)$. Every
+changed source is retained, so no interior vertex uses an overridden
+successor. Its endpoint is reached after exactly its recorded depth
+difference. The changed arcs and anchor arcs are literal one-step edges.
+Concatenation therefore reproduces $f$ at each original step.
+
+In a rooted tree, two ascending paths that meet share their remaining
+prefix toward the root. The first such meeting between branches is
+their LCA and is retained. If their interiors overlapped without such
+a retained meeting, one virtual edge would skip a retained endpoint,
+contradicting nearest-ancestor adjacency. The only cut-tree edge absent
+from that argument is $r\to s$, whose endpoints are protected and whose
+length is one. Replacement targets are protected as well, so changed
+edges cannot enter the interior of a shortcut. No hidden meeting or
+repeat is lost by contraction. Temporary query endpoints split their
+own shortcuts, so those endpoints and their first cycle entry are
+represented explicitly.
+\end{proof}
+
+\section{Online maintenance with constant structural recourse}
+\label{sec:recourse}
+
+The data maintained for a retained vertex are its baseline component,
+virtual parent, virtual child list and degree, reference count, and
+current kernel handle. A balanced ordered dictionary sorts retained
+vertices by the fixed $\tin$ value; separate balanced dictionaries hold
+the overrides and role counts. All contain $\bigO(k+1)$ entries.
+For the deterministic implementation, child lists may be intrusive,
+with a handle supporting constant-time removal and access to the unique
+child when the degree is one. No operation scans a large child list.
+
+\subsection{Inserting an endpoint}
+
+Suppose a component is already active and $x$ is not retained.
+Let $a,b$ be its predecessor and successor among retained vertices in
+that component's DFS order, omitting an absent neighbor. Put
+\begin{equation}\label{eq:attach}
+ w=\text{the deeper of the defined vertices }
+ \lca(x,a),\ \lca(x,b).
+\end{equation}
+
+\begin{lemma}[Neighbor attachment]\label{lem:neighbor}
+The vertex $w$ is the deepest LCA of $x$ with any retained vertex.
+If $w$ is absent, it lies inside exactly one virtual edge. At most
+$x$ and $w$ need to be inserted to restore LCA closure.
+\end{lemma}
+\begin{proof}
+Consider the deepest ancestor of $x$ whose subtree contains a retained
+vertex. The retained vertices in a subtree form a contiguous DFS-order
+interval. If this interval contains a vertex preceding $x$, the nearest
+predecessor is in the interval; otherwise the nearest successor is in it.
+One of the two neighbors therefore realizes the deepest LCA, while no
+other retained vertex gives a deeper one. If $x$ has retained descendants,
+this argument yields $w=x$.
+
+If absent $w$ had retained vertices in two distinct child branches, it
+would already be their LCA. All retained descendants of $w$ therefore
+lie below a single topmost retained descendant $z$. The edge from $z$
+to its old virtual parent $p$ contains $w$. Its identification is one
+successor search at $\tin(w)$. Splitting $z\to p$ at $w$, and adding
+$x$ as a leaf below $w$ when $x\ne w$, inserts all new possible LCAs.
+\end{proof}
+
+The resulting algorithm is particularly small:
+\begin{lstlisting}
+protect(x):
+    activate its component if necessary; increase the role count
+    if x is already retained: return
+    w = deepest LCA with retained predecessor/successor of x
+    if w is absent:
+        z = first retained descendant of w
+        split virtual edge z -> p into z -> w -> p
+    if x != w: add virtual leaf x -> w
+\end{lstlisting}
+Activating an empty component first inserts $r$ and $s$, then installs
+the anchor edge $r\to s$ once both endpoints exist. It changes only
+constantly many additional nodes and arcs. Each altered virtual parent
+causes a current-kernel arc change only when its source is unmodified.
+A source with an override keeps that arc, but its baseline virtual
+parent is still updated for a later restoration.
+
+\subsection{Removing an endpoint}
+
+After dropping a terminal reference, leave a vertex alone if another
+reference or anchor role protects it. An unprotected vertex with at
+least two virtual children is still required as an LCA. An unprotected
+unary vertex is suppressed by linking its child directly to its parent;
+an unprotected leaf is removed.
+
+\begin{lemma}[Local deletion]\label{lem:delete}
+Removing one terminal role suppresses at most two vertices, apart from
+the constant number of anchors in a deactivated component. It changes
+constantly many virtual and current arcs.
+\end{lemma}
+\begin{proof}
+If the newly unprotected vertex has one child, suppressing it leaves
+its parent's child count unchanged. If it is a leaf, its parent can
+lose one child and become unprotected and unary. Suppressing that
+parent again leaves the next ancestor's child count unchanged.
+Previously unprotected vertices had degree at least two, so the
+process cannot continue further.
+
+A vertex being suppressed is neither a changed source nor a current
+replacement target. Thus no arbitrary changed edge points to it. Its
+possible incoming current arcs are just those virtual child edges whose
+sources are unmodified; with degree at most one, there is at most one
+such arc to redirect. When the last terminal reference in a baseline
+component disappears, only $r,s$ can remain, since all other unary or
+leaf vertices have been suppressed. Removing their outgoing arcs before
+their records takes constant recourse, including a self-loop.
+\end{proof}
+
+\subsection{Assignments, restoration, and multiplicities}
+
+The correct order of these local operations matters:
+\begin{enumerate}
+\item For a new nonbaseline edge $u\to v$, protect $u$ and $v$ first,
+then install the override.
+\item To replace $u\to v$ by $u\to z$, protect $z$, replace the arc,
+then release the old target reference at $v$.
+\item To restore $u$, remove its override and install its current
+compressed baseline arc first. Then release the old target and source
+references.
+\end{enumerate}
+These rules prevent deleting a target while an override still points to
+it. They handle $u=v$, multiple sources sharing one target, and a vertex
+that is both a source and a target. Assigning the current value changes
+nothing. During a public operation the kernel may temporarily have a
+vertex with no outgoing arc; the backend supports this intermediate
+state, just as any cut-then-link implementation must.
+
+\begin{proposition}[Constant recourse]\label{prop:recourse}
+Each assignment or restoration causes $\bigO(1)$ retained-vertex
+insertions/deletions, $\bigO(1)$ current-arc changes, and
+$\bigO(1)$ balanced-dictionary operations. Protecting and subsequently
+releasing a constant number of query endpoints has the same bound.
+\end{proposition}
+\begin{proof}
+An assignment changes at most one source role and two target roles.
+Apply Lemmas~\ref{lem:neighbor} and~\ref{lem:delete}, including constant
+anchor activation/deactivation. Multiplicity changes with no new or
+removed protected vertex require only the count update.
+\end{proof}
+
+\section{Weighted dynamic pointer following}
+\label{sec:backend}
+
+We give the backend details to specify exactly which established
+dynamic-tree operations are needed. This also explains the reference
+implementation without treating a long weighted edge as many vertices.
+
+For each current kernel component, omit one cycle arc $R\to S$ with
+weight $e$. The remaining arcs form a rooted tree directed toward $R$.
+This representation is independent of the \emph{baseline} cut trees:
+$R,S$ can change as updates create and destroy cycles. The baseline
+roots were denoted $r,s$ precisely to distinguish the two decompositions.
+
+Let $d(x)$ be the total tree-edge weight from $x$ to $R$. The required
+dynamic-tree primitives are root finding, link, cut, weighted path sum,
+rooted LCA, and selecting an edge by cumulative weight along a path.
+Positive weights make the selection predicate monotone. A path summary
+stores its sum, and a balanced cluster descent returns an edge and the
+residual offset inside it. A worst-case top tree supplies these primitives
+in $\bigO(\log m)$ time for $m$ live vertices~\cite{top}; a rooted
+link-cut tree gives the amortized alternative~\cite{st,dps}.
+
+For the top-tree variant, the represented root can be stored as a unique
+marked vertex per tree. After exposing a path, weighted selection descends
+its cluster hierarchy, skipping an entire subpath when its sum is smaller
+than the remaining distance. Only logarithmically many constant-size
+cluster records are visited. Root marks change only constantly often
+per link or cut. This specifies an ordinary worst-case dynamic-tree
+interface, not an amortized assumption disguised as worst case.
+
+\subsection{Updating one outgoing arc}
+
+First remove the old arc from $u$. If $u=R$, it is the omitted arc,
+so simply forget it. Otherwise cut $u$ from its represented parent.
+The old omitted arc $R\to S$, if one exists, either stays wholly in the
+root side or crosses the cut. In the latter case $S$ is in the newly rooted tree at
+$u$; insert $R\to S$ as a normal tree edge and forget its omitted status.
+After either case, $u$ is the root of an acyclic component.
+
+Now insert $u\to v$. If $v$ is in that component, store it as the new
+omitted cycle arc. Otherwise link the root $u$ below $v$; the destination
+component's omitted edge, if any, remains valid. Root tests decide every
+case. This requires constantly many primitives even when a component is
+large or a vertex has many incoming arcs. Temporary acyclic components
+are allowed while an arc is absent.
+
+\subsection{Iteration, first hitting, and orbit profiles}
+
+For $\Jump(x,t)$, if $t<d(x)$, select at offset $t$ on the path from
+$x$ toward $R$. Otherwise put
+\[
+  L=e+d(S),\qquad z=(t-d(x))\bmod L.
+\]
+If $z<e$, the answer lies on the omitted arc at offset $z$ from $R$.
+If $z\ge e$, select at offset $z-e$ on the tree path from $S$ to $R$.
+Offset zero always means the arc's source. This convention handles
+queries landing exactly on a vertex, including $R$.
+
+For the orbit profile, set $c=\lca(x,S)$ in the represented rooted tree.
+Then
+\begin{equation}\label{eq:orbit}
+ \Orbit(x)=\bigl(d(x)-d(c),\ e+d(S),\ c\bigr).
+\end{equation}
+The tree part of the cycle is exactly the path $S\to R$, and its first
+intersection with $x\to R$ is $c$.
+
+For first hitting, vertices in different represented components cannot
+reach one another. In the same component,
+\begin{equation}\label{eq:hit}
+ \Hit(x,y)=
+ \begin{cases}
+ d(x)-d(y),&\lca(x,y)=y,\\
+ d(x)+e+d(S)-d(y),&\lca(x,y)\ne y\text{ and }\lca(S,y)=y,\\
+ \infty,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+The first case is the part of the orbit before its first visit to $R$.
+The second is the remaining part of the cycle after traversing the omitted
+arc. Testing the first case first prevents adding an unnecessary lap.
+
+\begin{lemma}[Weighted backend]\label{lem:weighted}
+A positive-integer-weight functional graph on $m$ vertices supports one
+outgoing-arc replacement, weighted iteration, first hitting, and the
+orbit profile in $\bigO(\log(m+2))$ time, worst case with a worst-case
+dynamic-tree backend and amortized with a splay backend, using
+$\bigO(m+1)$ words. Iteration may return an interior edge offset.
+\end{lemma}
+\begin{proof}
+The update uses a constant number of root, cut, and link operations.
+Each formula uses a constant number of roots, path sums, LCAs, and at
+most one weighted selection. The omitted edge contributes one record
+per component. None of these operations expands a weighted edge.
+\end{proof}
+
+\section{Queries and the proof of the main bound}
+
+For a query at an arbitrary original vertex $x$, protect $x$ temporarily.
+This refines its baseline shortcut and makes it visible to the kernel.
+Run the relevant weighted query and then release its reference. For
+$\Hit(x,y)$, protect both endpoints, counting twice if they coincide.
+
+If weighted iteration returns an arc tail $a$ and positive residual
+$j$, the answer is $\base^j(a)$ by~\eqref{eq:basejump}. A changed arc
+has length one and cannot contain a positive integer interior offset.
+Every other arc is a baseline path. Thus decoding is constant time.
+For $\Orbit$ and $\Hit$, Lemma~\ref{lem:expansion} directly transfers
+the vertex and distances. Queries on a previously untouched component
+activate and deactivate only constantly many vertices; no component is
+scanned.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Static preprocessing was specified in Section~\ref{sec:baseline}.
+Lemma~\ref{lem:size} bounds the live kernel and its metadata by
+$\bigO(k+1)$, also during a query. By Proposition~\ref{prop:recourse},
+each public operation performs constantly many structural changes and
+dictionary operations. Lemma~\ref{lem:weighted} bounds the former by
+$\bigO(\ellk)$, and balanced dictionaries bound the latter by the same
+quantity. Every static primitive and final decoding takes constant time.
+The expansion lemma proves semantic correctness after each edit and
+for every answer. Since an edit changes $k$ by at most one, using the
+maximum before/after support affects only a constant in the bound.
+\end{proof}
+
+For the splay version, the public query's insertion and deletion are
+real operations in the backend's actual execution sequence. The code
+retains its resulting splay representation. It does \emph{not} restore
+a byte-for-byte snapshot after a query: that would discard paid-for
+restructuring and invalidate the amortized argument. A detached isolated
+node has zero tree potential, so constant node creation and deletion
+are compatible with ordinary dynamic-tree amortization. One can also
+state a coarse total bound $\bigO(Q\log(K+2))$ for $Q$ operations whose
+support never exceeds $K$; the worst-case top-tree theorem directly
+gives the sharper per-operation current-support bound.
+
+\paragraph{No lower-bound contradiction.}
+The unrestricted pointer-following lower bound concerns arbitrary
+changes across the ambient graph~\cite{dps}. Here the baseline is fixed
+and preprocessed, and the difficult dynamic part is restricted by its
+current support. When $k=\Theta(n)$, our bound is logarithmic in $n$.
+We prove no sparse-parameter lower bound: a word still has enough bits
+to name the original $n$ vertices, which matters in comparing different
+cell-probe formulations.
+
+\input{persistence}
+
+\section{Implementation and reproducible evidence}
+\label{sec:experiments}
+
+The supplied Python implementation has four algorithmic modules:
+\texttt{base\_graph.py} for static constant-time primitives,
+\texttt{ordered.py} for the AVL order index,
+\texttt{link\_cut.py} for weighted dynamic function iteration, and
+\texttt{patchorbit.py} for online endpoint maintenance.
+It performs local splits and suppressions; it does not rebuild the
+kernel after an edit. Splay nodes contain path-weight sums and
+weighted selection splays the selected node, preserving amortization.
+
+The prototype uses Python dictionaries for some sparse
+metadata. These are not a deterministic worst-case container implementation;
+the theorem uses balanced dictionaries and intrusive child-list
+handles. The implementation also uses linked child lists, so accessing
+the sole child never scans historical hash-table slots.
+The implementation's graph-operation bound is amortized, and
+ordinary Python container and integer costs apply. Physical Python
+allocator capacity may reflect earlier peaks even after logical records
+are removed. Reported live-node counts concern algorithmic records,
+not interpreter-resident bytes.
+
+\input{results_section}
+
+\subsection{A complete small example}
+
+The following calls are executable in \texttt{code/example.py} and
+correspond to Figure~\ref{fig:example}:
+\begin{lstlisting}[language=Python]
+from patchorbit import PatchOrbit
+p = PatchOrbit([0] + list(range(11)))
+p.set_successor(3, 9)
+assert p.jump(11, 10) == 8
+assert p.orbit(11) == (2, 7, 9)
+assert p.first_hit(11, 4) == 7
+assert p.first_hit(11, 0) is None
+p.restore(3)
+assert p.support == 0 and len(p.parent) == 0
+\end{lstlisting}
+The state reached after a very large number of steps is obtained by
+one cycle-length reduction, not by simulating those steps.
+
+\section{Use cases, tradeoffs, and limitations}
+
+\paragraph{Deterministic routing and policy overrides.}
+For one fixed destination or one fixed policy class, each router can be
+modeled by its next hop, with the destination as an absorbing self-loop.
+Changing a few forwarding decisions becomes sparse rewiring. The
+first-hit operation reports whether and when a destination is reached;
+the orbit profile detects forwarding loops exactly. A graph with several
+possible forwarding choices per state requires a different model.
+
+\paragraph{Simulation and scenario exploration.}
+A pre-enumerated deterministic state machine, cellular transition table,
+or process model can be queried far into its eventual periodic behavior.
+PatchOrbit is useful when scenarios override a small set of states.
+It does not make an exponentially large implicit state space cheap to
+enumerate. The $\bigO(n\log n)$ preparation must be affordable and
+amortized over sufficiently many online operations or shared scenarios.
+
+\paragraph{Linked structures and fixed-input automata.}
+Long linked chains with a few edited successors, jump targets, redirect
+tables, and repeated application of one selected automaton transition
+function fit the interface. One may add an absorbing sink for a partial
+function's missing successor. Iterating an arbitrary word through a
+multi-letter automaton is not the same problem as iterating one function.
+
+\paragraph{Versioned analysis.}
+The persistence corollary enables branches of a scenario without copying
+its whole transition table or exception set. It also makes queries on
+an old version independent of later edits. This is a proved extension,
+not a feature of the shipped mutable class. A practical persistent
+backend would need a separate engineering and validation effort.
+
+\paragraph{Comparison with a plain exception map.}
+An exception map offers a cheaper single assignment in a hash model,
+but lacks an aggregate index over the induced cycles and paths. Even
+if unchanged runs can be skipped, a query can encounter $\Theta(k)$
+distinct exceptions before repeating. PatchOrbit pays logarithmic edit
+work to maintain logarithmic navigation. If almost every operation is
+a one-step successor read, the plain map may be the better choice.
+
+\paragraph{Baseline choice.}
+Restoration is cheap because equality is measured against one immutable
+baseline. A branch that permanently rewires most vertices no longer has
+a sparse advantage. Replacing the baseline is a separate rebuilding
+operation and is charged for a new static index; it is not a free
+checkpoint. Combining two independently edited versions is not supplied
+by the persistence construction.
+
+\paragraph{Open work.}
+The most useful next implementation is a deterministic worst-case
+top-tree backend with an explicit logical-memory adapter. A direct
+persistent specialized representation might remove the extra logarithm
+of the generic compiler, but this paper does not prove it. Linear-space
+static preprocessing can also replace the simpler delivered tables.
+A broader prior-art review should test the exact current-deviation
+interface before claiming publication priority. None of these tasks is
+needed for the local-recourse proof or the completed mutable artifact.
+
+\appendix
+\section{Reproduction and artifact map}
+
+Python 3.10 or later and its standard library suffice for the exact
+checks and recorded counters. From the archive root run:
+\begin{lstlisting}
+python3 reproduce.py
+\end{lstlisting}
+The plot can be regenerated with Matplotlib:
+\begin{lstlisting}
+python3 code/make_figures.py
+\end{lstlisting}
+With TeX Live, build the manuscript twice to resolve references:
+\begin{lstlisting}
+pdflatex -halt-on-error paper.tex
+pdflatex -halt-on-error paper.tex
+\end{lstlisting}
+
+\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule Artifact & Contents \\\midrule
+\texttt{paper.tex}, \texttt{paper.pdf} & Complete paper; included section files are adjacent.\\
+\texttt{code/} & Implementation, independent slow-oracle tests, example, counter experiments, figure generator.\\
+\texttt{results/} & Test summaries, reproducibility transcript, machine-readable operation counts.\\
+\texttt{figures/} & Vector plot and rendered preview.\\
+\texttt{CLAIMS.md} & Mapping of each guarantee to proof, backend, and executable scope.\\
+\texttt{SOURCES.md}, \texttt{sources.json} & Pinned repository snapshots, prior literature, and novelty boundary.\\
+\texttt{verification/} & Independent implementation and proof audit notes.\\
+\bottomrule
+\end{tabularx}
+
+\section{A checklist of representation invariants}
+
+The executable audit checks more than answer equality. After each sampled
+edit it verifies all of the following properties on small instances:
+the retained vertex sets in the virtual tree and dynamic backend coincide;
+the DFS dictionary has exactly those vertices; every virtual parent is
+the nearest retained ancestor; every unprotected retained vertex has at
+least two virtual children; all relevant LCAs are retained; the current
+arc for every vertex agrees with~\eqref{eq:arcs}; reference multiplicities
+equal the actual source and target roles; and the live-size bound holds.
+Those expensive audits are never called from a normal operation.
+
+Particular cases deserving separate tests are a changed baseline anchor,
+a target that is another changed source, several sources sharing a target,
+temporary marks in previously inactive components, removal of the final
+reference to an anchor component, and a query that lands inside an omitted
+weighted cycle edge. They exercise distinct correctness obligations in
+the construction, beyond ordinary random successor assignments.
+
+\input{references}
+\end{document}

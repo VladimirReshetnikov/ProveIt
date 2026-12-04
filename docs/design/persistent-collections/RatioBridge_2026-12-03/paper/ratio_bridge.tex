@@ -1,0 +1,846 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,graphicx,xcolor,enumitem}
+\usepackage{hyperref,fancyhdr,listings}
+\definecolor{ink}{HTML}{17394D}
+\definecolor{teal}{HTML}{087E8B}
+\definecolor{warm}{HTML}{BC5A30}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=teal,
+ pdftitle={RatioBridge: Edit-Sensitive Comparison and Maximal Coupling of Persistent Discrete Distributions},
+ pdfauthor={Research draft prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small RatioBridge: persistent distribution comparison}
+\fancyhead[R]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\bigO}{\mathcal O}
+\newcommand{\F}{\mathcal F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\code}[1]{\texttt{#1}}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+ frame=single,rulecolor=\color{black!15},breaklines=true,showstringspaces=false}
+\title{\vspace{-1.2em}\textbf{\color{ink}RatioBridge}\\[0.35em]
+ \Large Edit-Sensitive Comparison and Maximal Coupling\\of Persistent Discrete Distributions}
+\author{Research draft prepared for Vladimir Reshetnikov}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We propose a data structure for comparing and jointly sampling two versions of a
+discrete probability distribution. A fixed-coordinate persistent weight tree
+supports point assignment and multiplication of an entire interval in
+$\bigO(\log(n+1))$ time. A separate scalar handle preserves a certificate of
+proportionality whenever a whole subtree is rescaled. Comparing two roots then
+extracts a small, exactly sufficient quotient of the pair without enumerating
+their coordinates. If the two versions arise from a common ancestor through a
+total of $k$ point or interval edits, construction takes
+$\bigO(1+k\log(1+n/k))$ arithmetic operations, with the expression interpreted
+as $1$ at $k=0$. Coalescing adjacent proportional pieces leaves at most
+$r\leq\min(n,2k+1)$ runs and only $\bigO(r)$ additional retained storage.
+The quotient gives exact total variation, overlap, and homogeneous separable
+divergences; a maximal coupled draw or a draw from either disagreement
+distribution takes $\bigO(\log(n+1))$ tree work. Sorting the $r$ ratios once
+also gives every Bayes prior and hockey-stick threshold in
+$\bigO(\log(r+1))$ time, and samples from $(P-tQ)_+$ at an arbitrary
+query-time threshold in $\bigO(\log(n+1))$ tree work.
+The improvement is in preparation and retained representation of related pairs:
+even one interval rescaling can change every normalized probability while the
+pair index takes only logarithmic construction time and constant space.
+Classical maximal coupling already has constant expected marginal-oracle cost;
+our contribution does not depend on overlooking that comparator.
+All bounds are unconditional. We provide complete proofs, an exact-rational
+Python reference implementation, exact distribution checks, and reproducible
+operation-count experiments.
+\end{abstract}
+
+\section{Problem and contribution}
+
+A probability table often evolves by structured edits: changing one category,
+attenuating a contiguous group, disabling a namespace, or branching a scenario.
+Persistent collections retain old versions cheaply. The next questions concern
+\emph{two} versions: how much did the distribution change, which outcomes
+became relatively more likely, and how can an old sample be refreshed with the
+smallest possible probability of changing its value?
+
+Durable7 supplies immutable collections, structural sharing, range actions,
+and exact change-oriented collections~\cite{durable}. The ProveIt design
+collection contains a recent ScaleSampleTree proposal for persistent weighted
+sampling and interval scaling~\cite{design,sst}. Those are useful starting
+points. RatioBridge adds a pair representation that retains the information
+needed for comparison and coupling. Its fixed coordinate skeleton is a
+deliberate representation choice: it makes corresponding subtrees align across
+all branches.
+
+Let $w,v\in\Q_{\geq0}^n$ have positive totals $W,V$. Write
+\[
+ p_i=w_i/W,\qquad q_i=v_i/V,\qquad
+ \delta=\TV(P,Q)=\tfrac12\sum_i|p_i-q_i|.
+\]
+A \emph{maximal coupling} is a pair $(X,Y)$ with marginals $P,Q$ and
+$\Prob(X\ne Y)=\delta$. Its probability construction is classical
+~\cite{jacob,ruiz}. Our question is how to prepare and retain the required
+information when $P$ and $Q$ come from related persistent versions.
+
+\subsection{The main result}
+
+Define $g(n,0)=1$ and, for $k>0$, define
+\[
+ g(n,k)=1+k\log_2(1+n/k).
+\]
+The number $k$ counts edits on both branches after \emph{any} common ancestor.
+It is an analysis parameter. The algorithm neither receives an edit log nor
+searches for a lowest common ancestor.
+
+\begin{theorem}[Main data-structure guarantee]\label{thm:main}
+There is a fully persistent representation of nonnegative rational weights on
+a fixed universe of $n\geq1$ ordered coordinates with the following properties.
+Initialization takes $\bigO(n)$ time and space. Forking and global scaling take
+$\bigO(1)$ time; point assignment and interval scaling take
+$\bigO(\log(n+1))$ time and new space.
+
+For two positive-total versions, a RatioBridge index can be constructed in
+$\bigO(F)$ arithmetic operations, where $F$ is its actual synchronization
+traversal size. If their combined edit history after a common ancestor has
+length $k$, then $F=\bigO(g(n,k))$. The index retains $\bigO(r)$ extra scalar/coordinate records,
+where $r\leq\min(n,2k+1)$, in addition to the two original roots. It supports
+the operations in Table~\ref{tab:bounds}. Every claim is deterministic except
+for the sampling choices; sampling bounds count bounded tree and arithmetic
+work given exact Bernoulli variates.
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\caption{RatioBridge bounds. Let $L_n=\log_2(n+1)$ and
+$L_r=\log_2(r+1)$. Fixed statistics are cached during construction.
+The optional spectrum retains $\bigO(r)$ additional records.}
+\label{tab:bounds}
+\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule
+Operation & Arithmetic/tree cost\\
+\midrule
+Construct a pair index & $\bigO(F)\subseteq\bigO(g(n,k))$\\
+Read total variation or overlap & $\bigO(1)$\\
+Evaluate a newly supplied homogeneous kernel & $\bigO(r)$ evaluations\\
+Draw a maximal coupled pair & $\bigO(L_n)$\\
+Draw from either positive disagreement residual & $\bigO(L_n)$\\
+Refresh a certified old sample $X\sim P$ & $\bigO(L_r+\delta L_n)$ expected\\
+Prepare the sorted likelihood spectrum & $\bigO(r\log(r+1))$\\
+Bayes risk at any prior; $H_t(P\Vert Q)$ at any $t\geq0$ & $\bigO(L_r)$\\
+Draw from $(P-tQ)_+$ when its mass is positive & $\bigO(L_n)$\\
+Couple any two mixtures $(1-s)P+sQ$, $(1-t)P+tQ$ & $\bigO(L_n)$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The asymptotic separation is especially clear for one interval multiplication.
+It may alter $\Theta(n)$ raw weights and all $n$ normalized probabilities, yet
+$F=\bigO(\log n)$ and $r\leq3$. For
+$k=n^\alpha$, $0<\alpha<1$, preparation is
+$\bigO(n^\alpha\log n)$ and retained pair space is $\bigO(n^\alpha)$.
+These improve the preparation of a dense overlap/residual table, which scans
+$\Theta(n)$ coordinates. They do not assert a lower bound against every
+possible specialized representation.
+
+\subsection{What is new, and what is reused}
+
+Persistence and path copying are classical~\cite{driscoll}. The overlap and
+residual coupling formula is classical~\cite{jacob,ruiz}. The relationship
+between likelihood ratios, sufficient statistics, divergences, and Bayes risk
+is classical~\cite{reid}; likelihood spectra and hockey-stick curves also
+appear in privacy accounting~\cite{dots}. The proposed contribution is the
+\emph{construction and retention} of that information from shared persistent
+trees: proportionality-preserving handles, a synchronization traversal, a
+bound in terms of edit boundaries, coalescing to $\bigO(k)$ runs, and an exact
+sampling lift that needs no stored coordinate table.
+
+The repository review and targeted primary-source search did not locate this
+combination. We state a scoped design contribution and named asymptotic
+comparisons; the search is not a certification of worldwide priority. No
+matrix multiplication conjecture or recent imported theorem is needed.
+
+\section{Representation and computational model}\label{sec:repr}
+
+Coordinates are $0,\ldots,n-1$. Pad with zero weights to a power of two $N$,
+where $n\leq N<2n$ unless $n=1$. Every version uses the same complete binary
+interval skeleton. Insertions, deletions, and coordinate permutations are not
+part of this interface; setting a weight to zero is supported.
+
+\subsection{An immutable body and a separate scalar}
+
+A \emph{core} $u$ stores two child handles and its unscaled total $M(u)$.
+A handle $(a,u)$, $a\geq0$, represents the core's weight vector multiplied
+by $a$ and has mass $aM(u)$. All leaves share one universal unit-weight core;
+assigning value $x$ to a leaf produces the handle $(x,\mathrm{leaf})$.
+For an internal core with child handles $(a_L,u_L),(a_R,u_R)$,
+\[
+ M(u)=a_LM(u_L)+a_RM(u_R).
+\]
+A handle has only one scalar, never a chain of scalar wrappers.
+
+Multiplying a whole subtree by $c$ changes $(a,u)$ to $(ca,u)$.
+Its \emph{core pointer remains identical}. When descending through $(a,u)$,
+the effective child handles are $(aa_L,u_L),(aa_R,u_R)$.
+Pushing a scalar therefore changes handles and creates no descendant cores.
+An interval update copies only partially covered ancestors; a fully covered
+subtree receives a scalar change. A point assignment copies its root-to-leaf
+ancestors. All old cores and roots remain valid.
+
+\begin{lemma}[Base operations]\label{lem:base}
+The stated representation gives the initialization, persistence, and update
+bounds in Theorem~\ref{thm:main}. Point reads and prefix/range mass queries
+cost $\bigO(\log(n+1))$. Sampling from a positive-mass coordinate interval
+also costs $\bigO(\log(n+1))$ tree work.
+\end{lemma}
+\begin{proof}
+The skeleton has height $\lceil\log_2 n\rceil$. Only the two boundary paths
+can be partially covered by an interval, so there are $\bigO(\log(n+1))$
+copied cores and fully covered frontier subtrees. Cached totals update in
+constant arithmetic per copied core. Read-only traversal carries accumulated
+scalars and allocates no persistent cores.
+
+For sampling, represent a coordinate interval by its cumulative-mass interval
+$[A,B)$ in the root's total mass, with $A<B$. At an internal node, intersect
+$[A,B)$ with the left and right child mass intervals. Choose a child with
+probability equal to its intersection length divided by $B-A$, translate the
+mass interval into that child's coordinates, and descend. At each depth there
+is one chosen node. A leaf is selected with probability equal to its mass
+inside $[A,B)$ divided by $B-A$. Prefix queries find $A,B$ in logarithmic time;
+when they are already cached the descent alone suffices.
+\end{proof}
+
+\subsection{Exactness and cost conventions}
+
+Space bounds count scalar/coordinate records and tree nodes, rather than the
+bits in their arbitrary-precision payloads. Time bounds count exact rational arithmetic, comparisons, pointer tests, and
+Bernoulli draws. They do not assume that arbitrary rationals fit in a machine
+word. The implementation uses Python \code{Fraction}, and its Bernoulli
+primitive compares a uniform integer in $[0,b)$ with $a$ for probability
+$a/b$. Repeated scalings can increase numerator and denominator bit lengths.
+If every scalar manipulated has at most $B$ bits, each charged operation must
+be replaced by its corresponding exact integer-arithmetic cost at that size.
+The structural operation bounds remain valid independently of that cost.
+
+The phrase \emph{rejection-free sampling} below means that no candidate
+\emph{coordinate} is repeatedly proposed and rejected. Generating an exact
+Bernoulli variate from unbiased bits can itself have an unbounded bit count.
+Our logarithmic sampling guarantee is bounded tree work with that primitive,
+not a finite worst-case bound on fair random bits.
+
+\section{Extracting the proportional frontier}\label{sec:frontier}
+
+Compare aligned handles $(a,u),(b,v)$, carrying any ancestor multipliers.
+Let their normalized masses be $P_I=aM(u)/W$ and $Q_I=bM(v)/V$ on the current
+interval $I$. The synchronization traversal has three stopping rules:
+
+\begin{enumerate}
+\item If both masses vanish, skip the interval.
+\item If one mass vanishes, emit a one-sided proportional block. The other
+      version supplies its conditional coordinate distribution.
+\item If $u$ and $v$ are the same core, emit a proportional block. The common
+      core supplies the conditional coordinate distribution.
+\end{enumerate}
+Otherwise recurse on the aligned left children and then the right children.
+At a leaf the third rule always applies because the leaf core is universal.
+The traversal therefore terminates for every pair, including independently
+built roots. Pointer identity is only a sound certificate for early stopping;
+failure of the test never leads to an approximate answer.
+
+\begin{lemma}[Proportional-block invariant]\label{lem:block}
+For every emitted block $I$ there is a probability distribution $\mu_I$
+supported on $I$ such that
+\[
+ p_i=P_I\mu_I(i),\qquad q_i=Q_I\mu_I(i)\quad(i\in I).
+\]
+\end{lemma}
+\begin{proof}
+For a shared core, its internal weights divided by its positive total give
+$\mu_I$; external scalars and global normalization affect only $P_I,Q_I$.
+If exactly one marginal has positive mass on $I$, its conditional law gives
+$\mu_I$ and the zero marginal satisfies the same equation. Both-zero blocks
+carry no probability. The singleton case is immediate.
+\end{proof}
+
+\subsection{A bound by edit endpoints}
+
+\begin{theorem}[Synchronization bound]\label{thm:frontier}
+Let $b$ count distinct edit endpoints strictly inside the padded interval
+$(0,N)$ on both branches after a common ancestor. A point assignment at $i$
+contributes the endpoints of $[i,i+1)$; a nonglobal interval scaling contributes
+its original endpoints, including $n$ when $n<N$. A global public scaling
+of $[0,n)$ is implemented on $[0,N)$ and contributes no interior endpoints.
+Then
+\[
+ F=\begin{cases}
+ \bigO(1),&b=0,\\
+ \bigO\!\left(1+b\log_2(1+N/b)\right),&b>0.
+ \end{cases}
+\]
+Consequently $F=\bigO(g(n,k))$ for a total of $k$ edits.
+\end{theorem}
+\begin{proof}
+Mark an internal skeleton node if its interval strictly contains an edit
+boundary. If a subtree is unmarked, every update either misses its interval
+or covers it completely. Complete scalings change only its external scalar.
+The only possible complete assignment is at a leaf, whose core is universal.
+Thus the two branches have the same core at every unmarked subtree, even
+when their accumulated scales differ. Synchronization cannot expand such a
+subtree. Every visited nonroot node is a child of an expanded marked node.
+
+At depth $d$ there are at most $\min(2^d,b)$ marked nodes: a boundary is
+strictly inside at most one interval at that depth. Summing over the height
+$h=\log_2N$ gives
+\[
+ \sum_{d=0}^{h-1}\min(2^d,b)
+   =\bigO\!\left(b+b\log_2(N/b)\right)
+\]
+for $1\leq b<N$. There are at most one plus twice this many visited nodes.
+If $b=0$ the root core is shared and the comparison stops immediately.
+Finally $b\leq2k$, $N<2n$ for $n>1$, and the complete tree has $\bigO(n)$
+nodes. These observations yield the asserted $g(n,k)$ bound for every $k$.
+\end{proof}
+
+This proof applies to arbitrary branching and repeated edits. It is a
+worst-case bound and has no amortized credit that could be spent again by
+forking an old version. Full-range scalings can leave $F=1$ after arbitrarily
+many historical operations.
+
+\subsection{Coalescing to a smaller retained index}\label{sec:coalesce}
+
+Process emitted nonzero blocks in coordinate order. Merge the next block into
+the previous run whenever
+\begin{equation}\label{eq:ratio-test}
+ P_{\mathrm{old}}Q_{\mathrm{new}}
+   =Q_{\mathrm{old}}P_{\mathrm{new}}.
+\end{equation}
+This cross multiplication includes ratios $0$ and $+\infty$, and avoids
+division. A both-zero gap can be included in an adjacent run because it
+changes neither marginal. It must not be assigned an artificial ratio.
+
+A retained run $I_j=[\ell_j,u_j)$ stores its two masses $P_j,Q_j$ and the two
+normalized cumulative masses $A_j,B_j$ immediately before it. It also keeps
+access to the original version roots. A sample inside $I_j$ is lifted through
+the positive marginal using its cached mass interval
+$[WA_j,W(A_j+P_j))$ or $[VB_j,V(B_j+Q_j))$.
+Individual frontier templates are discarded. Thus extra retained space is
+proportional to the number of coalesced runs, not to $F$.
+
+\begin{theorem}[Run count and retained space]\label{thm:runs}
+Coalescing preserves Lemma~\ref{lem:block}. It yields at most
+$r\leq\min(n,b+1)\leq\min(n,2k+1)$ nonzero runs. The pair index can be built
+with $\bigO(r+\log(n+1))$ temporary working space and $\bigO(r)$ retained
+space, exclusive of its original roots.
+\end{theorem}
+\begin{proof}
+Equation~\eqref{eq:ratio-test} says that the two mass pairs are nonnegative
+scalar multiples of one another. Summing their coordinate restrictions then
+gives a single pair of scalar multiples of a common conditional law. Zero
+gaps do not affect the assertion.
+
+The $b$ boundaries partition the coordinate line into at most $b+1$ cells.
+Within a nonsingleton cell, every historical update covering any of its
+coordinates covers the whole cell and is a scalar multiplication. Both final
+vectors therefore restrict to scalar multiples of the same ancestral vector.
+Point assignments can occur only in singleton cells, where proportionality
+is automatic. Zero ancestral weights stay zero unless assigned in such a
+singleton. Each cell has one extended likelihood ratio on its nonzero support.
+Adjacent compatible pieces merge, so there are at most $b+1$ surviving runs.
+Each nonzero run contains a supported coordinate, giving $r\leq n$.
+
+Depth-first traversal uses a logarithmic stack. It emits directly into a run
+list, updating its last item when coalescing succeeds. Cached run prefix sums
+and the three sampling weight arrays require only $\bigO(r)$ additional records.
+\end{proof}
+
+\begin{remark}[Structural sensitivity]\label{rem:semantic}
+Independent construction of equal vectors can produce different internal
+cores. Then $F$ can be $\Theta(n)$ although $r=1$ and $\TV=0$. Likewise a long
+history of edits that cancel need not restore old pointers. The theorem is
+sensitive to shared structure and bounded edit histories, not solely to the
+final number of unequal coordinates. Hash-consing could increase sharing,
+but is unnecessary for correctness and is outside our guarantees.
+\end{remark}
+
+\section{The quotient is sufficient for exact comparison}\label{sec:quotient}
+
+Let $J(i)$ be the run containing a supported coordinate $i$. The compressed
+distributions are $\bar P=(P_1,\ldots,P_r)$ and
+$\bar Q=(Q_1,\ldots,Q_r)$. Whenever the respective run mass is positive,
+the conditional law of $i$ given $J(i)=j$ is $\mu_j$ under either hypothesis.
+The same kernel $\mu_j$ also supplies the factorization for one-sided runs,
+without conditioning on a zero-probability event. Thus the run label retains all
+information that distinguishes $P$ from $Q$; the stored roots provide a
+sampling map back to the original coordinates.
+
+\begin{theorem}[Exact homogeneous statistics]\label{thm:homogeneous}
+For any function $h$ satisfying $h(ax,ay)=a h(x,y)$ for $a\geq0$ and
+$h(0,0)=0$, with consistent boundary conventions and whenever the sums below
+are well-defined,
+\begin{equation}\label{eq:homogeneous}
+ \sum_{i=0}^{n-1}h(p_i,q_i)=\sum_{j=1}^{r}h(P_j,Q_j).
+\end{equation}
+In particular every finite Csisz\'ar $f$-divergence is preserved by the quotient;
+the extended-value equality also detects support-induced infinities.
+\end{theorem}
+\begin{proof}
+On run $j$, Lemma~\ref{lem:block} and homogeneity give
+$h(p_i,q_i)=\mu_j(i)h(P_j,Q_j)$. Summing over $i\in I_j$ yields
+$h(P_j,Q_j)$. Sum over the runs. For an $f$-divergence use the perspective
+$h(x,y)=y f(x/y)$ with its established zero-boundary extension~\cite{reid}.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\caption{Examples of preserved statistics. The kernel column is summed over
+the runs. Only rational arithmetic is needed in the first four rows.}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule Statistic & Kernel $h(x,y)$\\\midrule
+Overlap & $\min(x,y)$\\
+Total variation & $\tfrac12|x-y|$\\
+Triangular discrimination & $(x-y)^2/(x+y)$; define $0/0=0$\\
+Hockey-stick divergence at $t$ & $[x-ty]_+$\\
+Squared Hellinger distance & $\tfrac12(\sqrt x-\sqrt y)^2$\\
+Kullback--Leibler divergence & $x\log(x/y)$, including $+\infty$ when appropriate\\
+Jensen--Shannon divergence & $\tfrac12 x\log\frac{2x}{x+y}
+                               +\tfrac12 y\log\frac{2y}{x+y}$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Total variation, overlap, and triangular discrimination are accumulated during
+construction in the reference implementation. A new kernel takes
+$\bigO(r)$ evaluations. Logarithm and square-root examples are evaluation-oracle
+statements; their arbitrary-precision numerical costs are not hidden in an
+``exact rational'' implementation claim.
+
+\subsection{An example where every probability changes}
+
+Take $w=(1,2,3,4,5,6,7,8)$, and double the weights at coordinates $2,3,4,5$.
+The old total is $36$ and the new total is $54$. Outside the edited interval
+$p_i/q_i=3/2$, while inside it $p_i/q_i=3/4$. Every coordinate's normalized
+probability changes, yet the quotient has three coordinate runs and just two
+distinct ratios. The aggregate masses on the outside and inside are
+\[
+ (P_{\rm out},Q_{\rm out})=(1/2,1/3),\qquad
+ (P_{\rm in},Q_{\rm in})=(1/2,2/3).
+\]
+Therefore the overlap is $5/6$ and the optimal probability of changing an old
+sample is $1/6$. Figure~\ref{fig:example} visualizes this calculation.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{../figures/example.pdf}
+\caption{One interval multiplication changes all eight normalized
+probabilities. The three coordinate runs capture the exact ratio information;
+common and excess masses determine an optimal refresh.}
+\label{fig:example}
+\end{figure}
+
+\section{Coupling and optimal sample refresh}\label{sec:coupling}
+
+For each run set
+\[
+ C_j=\min(P_j,Q_j),\quad D_j^P=(P_j-Q_j)_+,\quad
+ D_j^Q=(Q_j-P_j)_+.
+\]
+Let $c=\sum_j C_j=1-\delta$. Both residual sums equal $\delta$.
+Store cumulative sums of these three nonnegative arrays. A binary descent
+through cumulative masses samples a run in $\bigO(\log(r+1))$ steps; the
+conditional lift from Section~\ref{sec:coalesce} takes
+$\bigO(\log(n+1))$ additional steps.
+
+\begin{theorem}[Maximal sampling and residual sampling]\label{thm:coupling}
+With probability $c$, sample a run with masses $C_j$, lift one coordinate
+from its conditional law, and return it twice. With probability $\delta$,
+independently sample and lift runs from $D^P,D^Q$. The output has marginals
+$P,Q$ and agreement probability $c$, the largest possible. The procedure and
+either residual sampler perform $\bigO(\log(n+1))$ tree work with no
+coordinate-proposal rejection loop.
+\end{theorem}
+\begin{proof}
+The common branch contributes $\min(p_i,q_i)$ to each marginal at coordinate
+$i$. The two residual branches add $(p_i-q_i)_+$ and $(q_i-p_i)_+$,
+respectively. Their supports are disjoint, so agreement occurs exactly on the
+common branch. For any coupling,
+$\Prob(X=Y=i)\leq\min(p_i,q_i)$; summing proves maximality.
+There are at most two run selections and two conditional lifts, giving the
+bound. Branches of zero total mass are never sampled. This is the classical
+overlap construction~\cite{ruiz} executed on the extracted quotient.
+\end{proof}
+
+\begin{theorem}[Refresh of an existing sample]\label{thm:refresh}
+Suppose $X\sim P$ conditional on the chosen, fixed pair index is already
+available. Locate its run $j$. Keep $Y=X$ with
+probability $\min(1,Q_j/P_j)$; on failure draw $Y$ from the normalized $Q$
+residual. This has marginal $Y\sim Q$ and changes $X$ with probability exactly
+$\delta$. Its worst-case tree work is $\bigO(\log(n+1))$. For a certified
+sample from $P$, its expected work is
+\[
+ \bigO\bigl(\log(r+1)+\delta\log(n+1)\bigr).
+\]
+\end{theorem}
+\begin{proof}
+Within a run the likelihood ratio is constant, so for every possible sampled
+$i$ the retention probability is $\min(1,q_i/p_i)$. Retained output mass at
+$i$ is $\min(p_i,q_i)$. Failure has probability $\delta$ and adds exactly
+$(q_i-p_i)_+$ through the residual sampler. A failed old coordinate lies in
+the positive $P$ residual and a new coordinate lies in the disjoint positive
+$Q$ residual, so every failure changes the value. Run lookup and a coin cost
+$\bigO(\log(r+1))$; the logarithmic conditional lift is used only on failure.
+\end{proof}
+
+The certification in this theorem is an input contract, not a heuristic:
+the caller supplies an actual draw from $P$ (possibly produced earlier),
+with this law conditional on the chosen pair. Choosing the target adaptively
+after observing $X$ can violate that condition and the marginal guarantee.
+Checking arbitrary user input for positive $P$ weight adds a logarithmic tree
+read, and checking its \emph{law} cannot be done from one observed value.
+The implementation provides a checked interface and a clearly named
+\code{recouple\_certified} interface.
+
+For $m$ previously drawn samples, refreshing each gives expected $m\delta$
+changed values, and no collection of valid pairwise refreshes can have a
+smaller expected total number of changes. This is a marginal expectation
+statement; it does not promise the minimum number of changes for each
+realized batch, a jointly maximal coupling of multiple versions, or
+independence if the original samples were dependent.
+
+\subsection{Why the black-box comparator matters}
+
+The generic algorithm of Jacob, O'Leary, and Atchad\'e~\cite{jacob} also
+retains $X$ with probability $\min(1,q_X/p_X)$. On failure it obtains the
+$Q$ residual through rejection sampling. That phase needs
+$1/\delta$ proposals in expectation \emph{conditional on being entered},
+but is entered with probability $\delta$. Hence the unconditional expected
+number of marginal-oracle units is constant (two when $\delta>0$).
+RatioBridge does not improve that expected exponent for a fresh pair.
+Execution-time variability of couplers has also received prior attention
+~\cite{corenflos}. RatioBridge provides an exact $\delta$ cheaply, retains the residual laws in small
+space, and removes the conditional $1/\delta$ proposal cost. Dense
+precomputed categorical residuals can also remove rejection; their general
+preparation enumerates the coordinates.
+
+\section{One spectrum for every threshold and prior}\label{sec:spectrum}
+
+Sort the runs by $\rho_j=P_j/Q_j$, interpreting $Q_j=0<P_j$ as
+$\rho_j=+\infty$. There are no both-zero runs. Comparisons can use exact
+cross products; sorting costs $\bigO(r\log(r+1))$. For sorted prefixes store
+\[
+ S_P(m)=\sum_{j\leq m}P_j,\qquad S_Q(m)=\sum_{j\leq m}Q_j.
+\]
+Given any rational $t\geq0$, a binary search finds the last ratio at most $t$,
+say $m$. Then
+\begin{align}
+ C(t)&=\sum_i\min(p_i,tq_i)=S_P(m)+t(1-S_Q(m)),\label{eq:overlap-t}\\
+ H_t(P\Vert Q)&=\sum_i(p_i-tq_i)_+=1-C(t).\label{eq:hockey}
+\end{align}
+For a hypothesis prior $\pi\in(0,1)$, the optimal classification error is
+\begin{equation}\label{eq:bayes}
+ B(\pi)=\sum_i\min(\pi p_i,(1-\pi)q_i)
+       =\pi C\bigl((1-\pi)/\pi\bigr).
+\end{equation}
+The endpoint priors have risk zero. These formulas are established likelihood
+ratio calculations~\cite{reid,dots}; the index supplies their short exact input.
+
+\begin{theorem}[Query-time residual thresholds]\label{thm:threshold}
+The spectrum answers $C(t)$, $H_t$, and $B(\pi)$ in
+$\bigO(\log(r+1))$ arithmetic operations. Whenever $H_t>0$, it samples
+exactly from the normalized positive measure $(P-tQ)_+$ in
+$\bigO(\log(r+1)+\log(n+1))$ tree work, without rebuilding a sampler for $t$.
+\end{theorem}
+\begin{proof}
+Only the suffix $j>m$ contributes positive mass. On this suffix define
+\[
+ T(\ell)=S_P(\ell)-S_P(m)
+           -t\bigl(S_Q(\ell)-S_Q(m)\bigr),\qquad\ell\geq m.
+\]
+This is nondecreasing, starts at zero, and ends at $H_t$. Its increment at
+$j$ is $P_j-tQ_j$. Every value can be evaluated in constant arithmetic
+from the two stored prefix arrays. Binary descent, choosing the lower or
+upper half with a Bernoulli probability equal to its $T$-mass fraction,
+therefore samples the required run in logarithmic time. The conditional law
+inside that run is still $\mu_j$; its lift is logarithmic by
+Lemma~\ref{lem:base}. Equations~\eqref{eq:overlap-t}--\eqref{eq:bayes} give
+the scalar-query bounds.
+\end{proof}
+
+A threshold with zero residual mass returns an explicit empty-distribution
+error. Infinite likelihood ratios contribute their $P_j$ mass at every finite
+$t$, so support mismatches require no approximation or large sentinel value.
+The same construction with the marginals exchanged treats $(Q-tP)_+$.
+
+\section{Coupling an entire interpolation family}\label{sec:mixture}
+
+An index for $P,Q$ also covers gradual rollouts or interpolated scenarios
+$P_s=(1-s)P+sQ$, $s\in[0,1]$.
+
+\begin{theorem}[Mixture-family reuse]\label{thm:mixture}
+For $0\leq s\leq t\leq1$,
+\begin{align}
+ \TV(P_s,P_t)&=(t-s)\TV(P,Q),\label{eq:mixture-tv}\\
+ \min(P_s,P_t)&=(1-t)P+sQ+(t-s)\min(P,Q),\label{eq:mixture-min}\\
+ (P_s-P_t)_+&=(t-s)(P-Q)_+,\qquad
+ (P_t-P_s)_+=(t-s)(Q-P)_+.
+\end{align}
+The original pair index produces a maximal coupling of $P_s,P_t$ in
+$\bigO(\log(n+1))$ tree work and $\bigO(1)$ extra state, for every supplied
+$s,t$. No new pair preparation is needed.
+\end{theorem}
+\begin{proof}
+The difference is $P_s-P_t=(t-s)(P-Q)$, proving the first and third lines.
+For each coordinate, consider the two cases $p_i\leq q_i$ and $p_i\geq q_i$;
+both give~\eqref{eq:mixture-min}. For a draw, choose among four events with
+masses
+\[
+ 1-t,\qquad s,\qquad (t-s)c,\qquad(t-s)\delta.
+\]
+They sum to one. The first two events return a shared draw from $P$ and $Q$,
+respectively; the third returns a shared common-mass draw; the fourth
+returns the two disagreement-residual draws. Theorem~\ref{thm:coupling} and
+the displayed identities prove the marginals and maximality. If $s>t$,
+exchange the output order.
+\end{proof}
+
+This is pairwise maximality for any two mixture parameters, not a claim that
+one shared random seed realizes a simultaneously maximal coupling for an
+arbitrary family of unrelated distributions.
+
+\section{Comparisons, uses, and limits}\label{sec:comparisons}
+
+\subsection{Closest alternatives}
+
+\begin{table}[ht]
+\centering\small
+\caption{Preparation of a newly requested pair. The original marginals are
+already available. These are guarantees of the named methods and interfaces,
+not universal lower bounds.}
+\label{tab:comparison}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}*{3}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+Method & Exact pair statistics & Additional pair space & Coupled/residual draws\\
+\midrule
+Dense min/residual arrays~\cite{ruiz}
+ & $\Theta(n)$ scan & $\Theta(n)$ & Logarithmic prefix draws; constant with alias preprocessing\\
+Generic oracle coupling~\cite{jacob}
+ & No exact TV output in its interface & Constant auxiliary state
+ & Constant expected marginal calls; residual rejection has mean $1/\delta$\\
+ScaleSampleTree~\cite{sst}
+ & Pair comparisons not supplied & No pair index supplied
+ & Single-version sampling and bulk sampling supplied\\
+RatioBridge
+ & $\bigO(F)$ construction; cached TV in $\bigO(1)$
+ & $\bigO(r)$, retaining original roots
+ & $\bigO(\log(n+1))$ bounded tree work; direct residual access\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+ScaleSampleTree uses an AVL tree with splits and joins. Independent AVL
+versions can rotate into different shapes, so a lockstep left/right traversal
+cannot simply be added to that implementation. RatioBridge's fixed skeleton
+and scalar/core separation make the proof and implementation direct. Supporting
+dynamic key insertion with comparable pair bounds requires a separate
+alignment argument; it is not included here.
+
+\subsection{Applications supported by the interface}
+
+\paragraph{Simulation and resampling.}
+Coupling is useful in Monte Carlo methods~\cite{jacob,ruiz}. Here an existing
+categorical draw can be updated after a scenario edit with the minimum possible
+probability of change. For a fixed small number of edited ranges, run lookup
+is constant and the expensive lift occurs only with probability $\delta$.
+This makes the index suitable for reusing categorical choices across nearby
+scenarios; it does not by itself establish variance reduction for every
+downstream function.
+
+\paragraph{Traffic and experiment allocations.}
+When probabilities encode assignment shares, $\delta$ is the minimum possible
+expected fraction of assignments that must change under a valid stochastic
+refresh. Range multiplication represents throttling a contiguous namespace.
+The mixture theorem supports intermediate rollout shares without rebuilding
+the pair index. Deployments requiring deterministic per-identifier assignments,
+separate distributed parties, or one jointly consistent mapping across many
+versions need additional mechanisms beyond this centralized pair sampler.
+
+\paragraph{Distribution auditing and hypothesis tests.}
+The spectrum answers exact likelihood-threshold masses and optimal binary
+classification risk for every prior. This is useful when the underlying
+distribution is large but configuration changes are compact. It also permits
+sampling directly from the excess mass responsible for a discrepancy.
+
+\paragraph{Finite privacy-loss calculations.}
+For a specified pair of finite output laws, the same spectrum supplies its
+hockey-stick curve, an established privacy-loss quantity~\cite{dots}.
+The operation is a pairwise calculation. A mechanism-wide privacy guarantee
+requires the appropriate bound over all neighboring input pairs; efficient
+general composition or that global verification is not asserted.
+
+\subsection{Limits of the current result}
+
+The representation is most useful when many coordinates share an edit history.
+For unrelated roots, $F=\Theta(n)$ and preprocessing may have no advantage over
+a dense scan. Constant-time alias draws can outperform logarithmic lifts when
+one fully materialized pair is sampled extremely often. A changed endpoint
+does not automatically update an existing RatioBridge in logarithmic time:
+normalization can alter every run mass, so the stated operation is to build
+the requested pair again in its measured $F$ time.
+
+The small-run theorem uses multiplicative range actions. Adding a constant to
+a range with unequal original weights generally gives different likelihood
+ratios at each coordinate, so a range-add extension would not satisfy the
+same $2k+1$ bound. Zero-total roots are valid weight containers but do not
+define probability distributions and are rejected by pair construction.
+Arithmetic precision, random-bit cost, and structural-versus-semantic
+similarity are as specified in Sections~\ref{sec:repr} and~\ref{sec:frontier}.
+
+\section{Implementation and validation}\label{sec:validation}
+
+The accompanying Python implementation uses immutable cores and exact rational
+arithmetic. No probability calculation uses floating-point rounding. The
+reference includes counters for comparisons, allocations, sample steps, and
+coin calls so that its asymptotic claims can be probed independently of
+machine timing. This is a standalone research artifact, not a merged change
+to Durable7 or a completed nine-language implementation.
+
+\input{validation.tex}
+
+\section{Further work}
+
+Three extensions have clear value. First, an alignment-aware ordered-key tree
+could add insertions and deletions while preserving proportional blocks.
+Second, packed fixed-precision implementations could reduce the constant
+factors for bounded-denominator probability tables while retaining checked
+exactness contracts. Third, a sample collection indexed by coordinate might
+refresh a batch by visiting only rejected assignments, using exact binomial
+selection within a run. These require their own proofs; the present artifact
+implements individual exact sampling and comparison.
+
+\appendix
+\section{Core algorithms in pseudocode}
+
+\begin{lstlisting}
+compare(a, u, b, v, interval I):
+    P = a * mass(u) / W
+    Q = b * mass(v) / V
+    if P == 0 and Q == 0: return
+    if P == 0 or Q == 0 or u is v:
+        append_or_coalesce(I, P, Q, cumulative_P, cumulative_Q)
+        cumulative_P += P
+        cumulative_Q += Q
+        return
+    compare(a*u.left.scale, u.left.core,
+            b*v.left.scale, v.left.core, left_half(I))
+    compare(a*u.right.scale, u.right.core,
+            b*v.right.scale, v.right.core, right_half(I))
+
+sample_common_or_residual(run_weights):
+    j = binary_mass_descent(run_weights)
+    if P[j] > 0:
+        return P_root.sample_mass_interval(W*A[j], W*(A[j]+P[j]))
+    return Q_root.sample_mass_interval(V*B[j], V*(B[j]+Q[j]))
+
+refresh_certified(x):
+    j = run_containing(x)
+    if Bernoulli(min(1, Q[j]/P[j])): return x
+    return sample_common_or_residual(positive(Q - P))
+\end{lstlisting}
+
+The cumulative masses in the first routine are maintained in left-to-right
+traversal order. Both-zero gaps leave them unchanged. The sampling arrays are
+prepared once; the last pseudocode line selects from an already stored array
+and does not recompute \code{positive(Q-P)} per call.
+
+\section{Repository provenance and reproducibility}
+
+The repository review was pinned to these commits:
+\begin{quote}\small
+Durable7: \code{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}\\
+ProveIt: \code{ddb1723a2ab4317ff2fa8bebdb4c9888a2130e60}.
+\end{quote}
+The reviewed material
+includes Durable7's catalog, field guide and checkpoint proposals; ProveIt's
+design catalog; and the newly added archives including ScaleSampleTree,
+PatchForest, FenchelTree, BranchPath, RangeInverse, PanelPatch, ForkFlow,
+marked-path histograms, Hamming shells, and transport sensitivity designs.
+The source ledger and literature audit in \code{research/} identify the closest
+comparators. Review of a repository claim is not an endorsement of every
+unrelated theorem or implementation it contains.
+
+Run \code{python3 reproduce.py} from the archive root to execute the validation
+suite, regenerate the operation counts and figures, and compile this paper
+when \code{pdflatex} is available. The Python implementation and tests require
+only the standard library; figure regeneration additionally uses Matplotlib.
+All numerical results in the delivered manuscript are generated from the
+included scripts. The archive also contains the validation transcript and
+machine-readable CSV/JSON measurements.
+
+\begin{thebibliography}{99}
+\bibitem{durable}
+V.~Reshetnikov. \emph{Durable7: Persistent collections in nine languages}.
+Repository, inspected at commit \code{6ca5902dba08}.
+\url{https://github.com/VladimirReshetnikov/Durable7}.
+
+\bibitem{design}
+V.~Reshetnikov. \emph{ProveIt, data-structure design collection}.
+Inspected at commit \code{ddb1723a2ab43}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}.
+
+\bibitem{sst}
+\emph{ScaleSampleTree: Persistent Key-Ordered Weighted Sampling with
+Logarithmic Range Scaling and Optimal Binomial-Split Batch \& Poisson
+Sampling}. Research proposal in ProveIt, December 2026.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/ddb1723a2ab4317ff2fa8bebdb4c9888a2130e60/docs/design/scale_sample_tree.zip}.
+
+\bibitem{driscoll}
+J.~R. Driscoll, N.~Sarnak, D.~D. Sleator, and R.~E. Tarjan.
+Making data structures persistent.
+\emph{Journal of Computer and System Sciences}, 38(1):86--124, 1989.
+\url{https://doi.org/10.1016/0022-0000(89)90034-2}.
+
+\bibitem{jacob}
+P.~E. Jacob, J.~O'Leary, and Y.~F. Atchad\'e.
+Unbiased Markov chain Monte Carlo methods with couplings.
+\emph{Journal of the Royal Statistical Society: Series B},
+82(3):543--600, 2020. Algorithm 2 and Section 5.4.
+\url{https://doi.org/10.1111/rssb.12336}.
+Accessible preprint: \url{https://arxiv.org/abs/1708.03625}.
+
+\bibitem{ruiz}
+F.~J.~R. Ruiz, M.~K. Titsias, T.~Cemgil, and A.~Doucet.
+Unbiased gradient estimation for variational auto-encoders using coupled
+Markov chains. \emph{Proceedings of Machine Learning Research},
+161:707--717, 2021. Supplement, Appendix B, Algorithm 5.
+\url{https://proceedings.mlr.press/v161/ruiz21a.html}.
+
+\bibitem{reid}
+M.~D. Reid and R.~C. Williamson.
+Information, divergence and risk for binary experiments.
+\emph{Journal of Machine Learning Research}, 12:731--817, 2011.
+\url{https://www.jmlr.org/papers/v12/reid11a.html}.
+
+\bibitem{dots}
+V.~Doroshenko, B.~Ghazi, P.~Kamath, R.~Kumar, and P.~Manurangsi.
+Connect the dots: Tighter discrete approximations of privacy loss
+distributions. \emph{Proceedings on Privacy Enhancing Technologies},
+2022(4):552--570, 2022.
+\url{https://doi.org/10.56553/popets-2022-0122}.
+
+\bibitem{corenflos}
+A.~Corenflos and S.~S\"arkk\"a. The coupled rejection sampler.
+arXiv:2201.09585, 2022.
+\url{https://arxiv.org/abs/2201.09585}.
+\end{thebibliography}
+\end{document}

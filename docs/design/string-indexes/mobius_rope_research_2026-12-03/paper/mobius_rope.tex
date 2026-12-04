@@ -1,0 +1,1133 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=.93in,top=.85in,bottom=.88in]{geometry}
+\usepackage{booktabs,tabularx,array,graphicx,xcolor,fancyhdr,enumitem,listings}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,breaklinks=true]{hyperref}
+\definecolor{ink}{HTML}{173F50}
+\definecolor{accent}{HTML}{007C83}
+\definecolor{pale}{HTML}{F1F5F6}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}
+  {-2.8ex\@plus -1ex\@minus -.2ex}{1.2ex\@plus .2ex}
+  {\large\sffamily\bfseries\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}
+  {-2.2ex\@plus -.8ex\@minus -.2ex}{.8ex\@plus .2ex}
+  {\normalsize\sffamily\bfseries\color{ink}}}
+\makeatother
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily M\"obiusRope}
+\fancyhead[R]{\small\sffamily Exact projective sequence matching}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{15pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.38em}
+\setlist{itemsep=.15em,topsep=.3em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\PP}{\mathbf P^1}
+\newcommand{\PGL}{\operatorname{PGL}_2}
+\newcommand{\NEW}{\mathsf{N}}
+\newcommand{\REP}{\mathsf{R}}
+\newcommand{\CR}{\mathsf{C}}
+\newcommand{\Enc}{\mathcal E}
+\newcommand{\Front}{\mathcal D}
+\newcommand{\Tail}{\mathcal T}
+\newcommand{\LCP}{\operatorname{LCP}}
+\newcommand{\PLCP}{\operatorname{PLCP}}
+\newcommand{\PLCE}{\operatorname{PLCE}}
+\newcommand{\Ham}{\operatorname{Ham}}
+\newcommand{\rev}{\operatorname{rev}}
+\newcommand{\take}{\operatorname{take}}
+\newcommand{\dd}{\operatorname{det}}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+  frame=single,framerule=.2pt,backgroundcolor=\color{pale},
+  breaklines=true,showstringspaces=false}
+\hypersetup{pdftitle={MobiusRope: Exact Projective Matching with Three-Token Boundary Repair},
+ pdfauthor={Research prepared for Vladimir Reshetnikov},
+ pdfsubject={Persistent data structures, projective invariants, exact string indexing}}
+
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\bfseries\color{ink}\fontsize{25}{29}\selectfont
+M\"obiusRope\par}
+\vspace{.2em}
+{\sffamily\Large Exact Projective Matching with\\[2pt] Three-Token Boundary Repair\par}
+\vspace{.7em}
+{\small Research prepared for Vladimir Reshetnikov \hfill December 3, 2026\par}
+\vspace{.4em}\hrule\vspace{.7em}
+
+\begin{abstract}
+We propose a persistent sequence data structure for exact comparison under
+an unknown fractional-linear transformation
+$x\mapsto(ax+b)/(cx+d)$.
+Coordinates lie on the projective line, so repeated values, infinity, and
+the poles of transformations are supported without a general-position promise.
+The construction encodes each point using the three most recently seen
+distinct values. A concatenation changes at most three tokens of the right
+operand, even when the affected positions are arbitrarily far apart.
+Combining this encoding with an established exact dynamic-string collection
+gives logarithmic-time persistent edits, splices, interval transformations,
+and arbitrary-slice comparisons, together with constant-time whole-version
+equivalence, longest matching prefix, and transformation recovery.
+Randomness affects the dynamic backend's running time, not the answers.
+A deterministic frozen index uses linear space and answers a projective
+longest-common-extension query with at most three ordinary LCE queries.
+We also give optimal piecewise registration, a polynomial parameterized
+algorithm for a bounded number of corrupted correspondences, a generalization
+to sharply multiply transitive actions, and a joint dynamic lower bound.
+The supplied code includes an exact persistent editing prototype, a complete
+implementation of the fast frozen index, independent finite-group checks,
+and reproducible measurements. The dynamic prototype uses a linear-scan
+comparison backend; the paper identifies the replacement needed for the
+constant-time dynamic comparison theorem.
+\end{abstract}
+
+\section{The operation being improved}
+
+Suppose two versioned recordings contain the same ordered measurements after
+a change of calibration. An additive or affine calibration is sometimes too
+restrictive. Perspective coordinates on a line, slopes under a change of
+linear coordinates, and rational changes of a scalar parameter naturally
+lead to a common fractional-linear map.
+
+For tracks $X=(x_0,\ldots,x_{m-1})$ and $Y=(y_0,\ldots,y_{m-1})$, the query is
+\[
+ X\sim Y
+ \quad\Longleftrightarrow\quad
+ \exists\,g\in\PGL(\F)\ \ \forall i,\quad y_i=g(x_i).
+\]
+Correspondences are supplied by the order of the samples. A query can ask
+for the longest prefix satisfying this condition, with the transformation
+chosen by the query. Editing an old version creates another retained
+version. Two existing versions can also be concatenated or spliced together.
+
+A conventional lazy coordinate rope already makes interval transformations
+cheap. It still needs a separate mechanism to establish that \emph{all}
+corresponding samples obey one unknown transformation. Fitting a map to
+three distinct source values and then checking the remaining samples takes
+$\Theta(m)$ time on a successful length-$m$ comparison. Our contribution
+removes that verification scan through an incrementally maintained exact
+invariant.
+
+\subsection{Main guarantees}
+
+Let $H\ge2$ bound the maximum expanded version length, the total explicitly
+supplied points, and the number of public operations and initially supplied
+tracks, up to a constant factor. Queries that construct temporary slices are
+included. Arithmetic conventions are stated in Section~\ref{sec:model}.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule
+Operation & Theoretical time\\
+\midrule
+Point replacement, insertion, or deletion & $O(\log H)$ w.h.p.\\
+Split, concatenate, or splice a retained track & $O(\log H)$ w.h.p.\\
+Apply an invertible projectivity to an interval & $O(\log H)$ w.h.p.\\
+Reverse an interval & $O(\log H)$ w.h.p.\\
+Transform or reverse a whole version & $O(1)$\\
+Whole-version projective equivalence or projective LCP & $O(1)$\\
+Recover a witnessing projectivity after a successful whole comparison & $O(1)$\\
+Whole-version LCP under a \emph{specified} projectivity & $O(1)$\\
+Projective LCE from arbitrary version offsets & $O(\log H)$ w.h.p.\\
+Fewest aligned projective pieces, with $s$ output pieces & $O((s+1)\log H)$ w.h.p.\\
+Fit one projectivity allowing at most $k$ corrupted pairs & $O((k+1)^4\log H)$ w.h.p.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The logarithmic dynamic bounds use the exact persistent-string construction
+of Gawrychowski et al.~\cite{gkk}. The algebraic encoding and all reductions
+are proved here. There is no dependence on a conjectured matrix-multiplication
+bound or a recent unverified theorem.
+
+For a \emph{frozen} collection of total input size $n$ (points plus track
+handles), the index uses $O(n)$ words, takes $O(n\log(n+2))$ preprocessing,
+and answers arbitrary-offset projective LCE in deterministic $O(1)$ time.
+This fast static algorithm is implemented in the accompanying archive.
+
+\subsection{Relation to the supplied repositories}
+
+Durable7 contains immutable ropes and lazy action sequences, among many
+other persistent structures~\cite{durable}. The closest ProveIt proposal is
+\emph{Affine equivalence in editable point sequences}~\cite{affine}.
+It explicitly asks whether its comparison and bounded-repair approach can
+be extended to projective transformations with varying homogeneous scales.
+We answer the \emph{projective-line case} of that question. The constant
+three-entry recency frame replaces the linear-dependency frame of the
+affine construction.
+
+This distinction is substantive: $x\mapsto1/x$, with $0$ and $\infty$
+exchanged, is allowed here but is not an affine map of a scalar coordinate.
+Our encoding also accommodates arbitrarily long stretches containing only
+one or two distinct values. A sliding window of three consecutive samples
+does not provide a valid frame on such stretches.
+
+The literature review found established cross-ratio invariants, moving-frame
+methods, and powerful ordinary-string indexes. The proposed contribution
+is their explicit combination through a repeat-safe three-repair theorem,
+the sharp static LCE reduction, and the resulting persistent interface.
+We do not claim that cross ratios or moving frames are new, or that a
+literature search certifies worldwide priority.
+
+\section{Projective coordinates and computational model}\label{sec:model}
+
+\subsection{Points, maps, and a normalizer}
+
+Let $\F$ be a field. A point of $\PP(\F)$ is a nonzero pair $(u,v)$ modulo
+nonzero scalar multiplication. We write $x$ for $(x,1)$ and $\infty$ for
+$(1,0)$. An invertible matrix
+\[
+ M=\begin{pmatrix}a&b\\c&d\end{pmatrix}
+\]
+acts by $[u:v]\mapsto[au+bv:cu+dv]$. Scalar multiples of $M$ define the same
+map. The condition $ad-bc\ne0$ ensures that every projective point has a
+well-defined image, including when an affine denominator vanishes.
+
+For projective points represented by columns, put
+$[x,y]=\det(x,y)$. If $a,b,c$ are pairwise distinct, define
+\begin{equation}\label{eq:normalizer}
+ \phi_{a,b,c}(x)=
+ \frac{[x,b][c,a]}{[x,a][c,b]},
+\end{equation}
+interpreted projectively at a zero denominator. Then
+$\phi_{a,b,c}(a)=\infty$, $\phi_{a,b,c}(b)=0$,
+and $\phi_{a,b,c}(c)=1$.
+The determinant factors show that this value is independent of the chosen
+homogeneous representatives.
+
+\begin{lemma}[Three-point determination]\label{lem:triple}
+For any two ordered triples of distinct projective points, there is
+exactly one projectivity carrying the first triple to the second.
+Moreover,
+\[
+ \phi_{g(a),g(b),g(c)}(g(x))=\phi_{a,b,c}(x)
+ \qquad(g\in\PGL(\F)).
+\]
+\end{lemma}
+\begin{proof}
+Equation~\eqref{eq:normalizer} gives existence by composing two normalizers.
+A projectivity fixing $\infty$ and $0$ has a diagonal matrix; fixing $1$
+makes its diagonal entries equal, so it is the identity. This proves
+uniqueness. Applying uniqueness to the two maps that normalize the
+transformed triple gives the displayed identity. Equivalently, the four
+determinant scale factors cancel.
+\end{proof}
+
+The same argument works over every field, including $\F_2$. No order,
+characteristic-zero assumption, or nondegenerate-spacing promise is used.
+
+\subsection{What the time bounds count}
+
+The main bounds count exact field arithmetic, equality tests, and word
+operations. A field element, matrix, token, length, and pointer occupy
+$O(1)$ words; words hold the relevant positions and handles.
+A word-represented finite field of cardinality at most $H^{O(1)}$, with
+unit-cost field operations, is a concrete algebraic-RAM model.
+Division is an explicit primitive assumption:
+if a chosen machine implementation charges $A$ time for a field operation,
+the field-arithmetic part of an update is multiplied by $A$.
+For deterministic token sorting in the frozen index, field values have
+constant-cost ordered canonical representations; residues in a prime field
+are one example. Equality-only abstract field oracles require a separate
+symbol-interning assumption.
+
+The algebra also holds over $\mathbb Q$, $\mathbb R$, and $\mathbb C$.
+The rational implementation uses exact fractions; numerator and denominator
+growth must be charged in bit complexity. Floating-point equality and
+approximate noisy matching are different contracts.
+
+For dynamic bounds, $H$ includes the largest expanded length, even if
+repeated self-concatenation represents that length compactly.
+Core edits and slice queries construct a constant number of string
+handles each. A piecewise or outlier query constructs polynomially many
+in $H$: its output size is at most $H$, and, with a budget capped at the
+input length, its search has $O(H^4)$ states. Across the execution there
+are therefore polynomially many handles, each of length at most $H$.
+A logarithmic bound in their total represented length is $O(\log H)$.
+
+The dynamic string backend is Las Vegas: equality is exact and randomness
+controls performance. We use its guarantees for a fixed operation
+sequence, or a sequence chosen from semantic answers without observing
+internal randomness. We assert no additional guarantee against an
+adversary that sees internal random choices or timing.
+
+\section{The recency-frame encoding}\label{sec:encoding}
+
+A \emph{state} $S=(s_0,s_1,s_2)$ is a list of at most three pairwise distinct
+points, ordered from most to least recent. After reading $x$, move it to
+the front if present; otherwise prepend it; keep only three entries.
+Thus $S$ contains the three most recently occurring distinct values of the
+processed prefix, not necessarily its last three positions.
+
+\begin{definition}[Token at a point]\label{def:token}
+Starting with the empty state, encode a track from left to right:
+\begin{enumerate}
+\item If $x=s_j$ for some current state entry, output $\REP_j$.
+\item If $x$ is absent and $|S|<3$, output $\NEW$.
+\item If $x$ is absent and $S=(a,b,c)$ has length three, output
+      $\CR_{\phi_{a,b,c}(x)}$.
+\end{enumerate}
+In every case, perform the move-to-front state update.
+The resulting string is $\Enc(X)$.
+\end{definition}
+
+The three token types are disjoint. A $\CR$ token is a field value distinct
+from $0,1$; it is finite because $x\ne a$. There is no confusion between a
+repeat rank, a field element, and $\NEW$.
+The $\NEW$ positions are exactly the first appearances of the first at most
+three distinct values in the whole track.
+
+\begin{theorem}[Complete projective invariant]\label{thm:complete}
+For equal-length tracks,
+\[
+ \Enc(X)=\Enc(Y)\quad\Longleftrightarrow\quad X\sim Y.
+\]
+For arbitrary lengths, the ordinary LCP of their code strings is precisely
+the longest prefix length admitting one common projectivity:
+\[
+ \PLCP(X,Y)=\LCP(\Enc(X),\Enc(Y)).
+\]
+\end{theorem}
+\begin{proof}
+If $g$ maps $X$ to $Y$, injectivity preserves every move-to-front equality
+test and every repeat rank. Lemma~\ref{lem:triple} preserves the $\CR$
+values. The codes therefore agree.
+
+Conversely, equal codes have the same first three distinct-value positions,
+as far as these exist, and the same equality pattern before the third such
+position. If fewer than three distinct values occur, match the distinct
+values and extend the two ordered lists to triples. Lemma~\ref{lem:triple}
+supplies a projectivity, and the repeat tokens show it maps every position.
+
+Otherwise, let $g$ be the unique map matching the first three distinct
+values. It matches all earlier positions. Inductively suppose it matches
+the processed prefix. The two states then correspond under $g$. A repeat
+token selects corresponding state entries. Equal $\CR$ values select
+corresponding points because both normalizers are bijections and
+Lemma~\ref{lem:triple} applies. Thus the next pair also matches.
+
+Encoding is causal: a prefix is encoded without using its future.
+Apply the equivalence just proved to every pair of equal-length prefixes.
+\end{proof}
+
+\subsection{Recovering the transformation}
+
+The first-three-distinct summary of a track stores at most three pairs
+$(i,x_i)$. Equal codes give equal discovery positions. For three discoveries
+$(a,b,c)$ and $(a',b',c')$, the witness is
+\[
+ g=\phi_{a',b',c'}^{-1}\circ\phi_{a,b,c}.
+\]
+With fewer discoveries, complete each list using available points from
+$\{\infty,0,1\}$, skipping those already present. At most three tests per
+list are necessary. The witness is then obtained by the same formula.
+Three distinct source points always make it unique; with fewer, it need
+not be unique.
+An empty comparison can return the identity.
+
+\section{Three repairs at a boundary}\label{sec:repair}
+
+Write $\Front(B)$ for the positions of the first appearances of the first
+at most three distinct values of $B$.
+For a prefix $P$, let $\Tail(P)$ be its final recency state.
+
+\begin{lemma}[Recency synchronization]\label{lem:sync}
+Read the same track $B$ starting from an arbitrary initial state $S$ and
+from the empty state. Before three distinct values of $B$ have appeared,
+the values seen in $B$ occupy the most recent positions of both states,
+in the same order. After the third distinct value appears, the states
+are identical.
+\end{lemma}
+\begin{proof}
+After $r<3$ distinct values have appeared in $B$, all of them are more
+recent than any value belonging only to the initial state. They form the
+same move-to-front prefix of length $r$. Repeating one changes this prefix
+in the same way in both computations. Encountering a new distinct value
+places it first. Once $r=3$, there are no remaining positions in which the
+initial context can survive. Identical future updates preserve equality.
+\end{proof}
+
+\begin{theorem}[Three-token boundary repair]\label{thm:repair}
+For all tracks $A,B$,
+\[
+ \operatorname{supp}\!\left(
+ \Enc(AB)\ne\Enc(A)\Enc(B)\right)
+ \ \subseteq\ |A|+\Front(B).
+\]
+In particular,
+\[
+ \Ham\bigl(\Enc(AB),\Enc(A)\Enc(B)\bigr)
+ =r(A)+r(B)-r(AB)\le3,
+\]
+where $r(X)=\min(3,|\{x_i:i<|X|\}|)$.
+The bound is sharp, and the exceptional positions need not be near the join.
+\end{theorem}
+\begin{proof}
+The code of $A$ is unchanged by causality.
+Within $B$, a repeat before the third discovery has the same rank in both
+states by Lemma~\ref{lem:sync}. The first occurrence of each of the first
+three distinct values is a possible exception. After those occurrences
+the states, hence all remaining tokens, are identical.
+Only standalone $\NEW$ tokens of $B$ can change, and each such change
+replaces $\NEW$ by a repeat or cross-ratio token. There are $r(B)$ of
+these tokens in isolation, whereas exactly $r(AB)-r(A)$ remain $\NEW$
+after the left context. Their difference is the claimed exact count.
+
+For sharpness over $\mathbb Q$, take $A=(5,6,7)$ and
+$B=(1,1,1,2,1,2,3)$. In isolation, positions $0,3,6$ of $B$ are
+$\NEW$ tokens. With the context of $A$, each is a $\CR$ token.
+Extending the runs between discoveries moves the repairs arbitrarily
+far from the boundary.
+\end{proof}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Position in $B$ & 0&1&2&3&4&5&6\\
+Point & 1&1&1&2&1&2&3\\
+\midrule
+Standalone token & $\NEW$&$\REP_0$&$\REP_0$&$\NEW$&$\REP_1$&$\REP_1$&$\NEW$\\
+After $A=(5,6,7)$ & $\CR_{5/3}$&$\REP_0$&$\REP_0$&
+$\CR_{25}$&$\REP_1$&$\REP_1$&$\CR_{5/3}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{corollary}[Cut and slice reset]\label{cor:reset}
+The standalone code of a suffix or slice is obtained from its raw substring
+of the whole-track code by replacing the tokens at its first at most three
+distinct-value discovery positions by $\NEW$. No other token changes.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:repair} to the context preceding the slice and use
+causality to discard the following context. The exceptional tokens in
+the standalone slice are exactly its $\NEW$ tokens.
+\end{proof}
+
+\subsection{Computing a repair without scanning the gap}
+
+Suppose $j\in\Front(B)$. Obtain $T=\Tail(B[0:j])$ from a prefix summary.
+The state before $B_j$ in the concatenation is
+\begin{equation}\label{eq:merge-state}
+ \take_3\bigl(T\mathbin{\|}(\Tail(A)\setminus T)\bigr),
+\end{equation}
+where filtering preserves order. Before a discovery in $\Front(B)$,
+$T$ has fewer than three entries, so this formula follows directly from
+recency. Applying Definition~\ref{def:token} once computes the replacement.
+There are at most three prefix-summary queries.
+
+It is insufficient to remember only the first three distinct values:
+$(a,b,a,c)$ and $(a,b,b,c)$ have the same discovery order but different
+recency frames before $c$. The implementation uses actual prefix-tail
+summaries. An optional constant-size augmentation stores the preceding
+recency state with each discovery, making repair calculation constant-time
+after retrieving the summaries. The logarithmic public-operation bound
+holds with either choice.
+
+\section{The persistent data structure}\label{sec:dynamic}
+
+\subsection{Three coordinated handles}
+
+A version consists of:
+\begin{enumerate}
+\item an immutable balanced coordinate rope;
+\item a handle for the ordinary token string $\Enc(X)$;
+\item a handle for $\Enc(\rev X)$, if constant-time whole reversal is desired.
+\end{enumerate}
+The token strings are separate global handles. We do not rebuild a full
+token-string handle at every internal coordinate node.
+
+A coordinate node stores its length, height, the first at most three
+distinct points with their first-occurrence positions, and the last at most
+three distinct points with their last-occurrence positions. The latter,
+read backwards, are its final recency state. Summaries combine by scanning
+at most six candidate records and retaining distinct values in the required
+order. Positions from the right child are shifted by the left length.
+
+A lazy projective tag transforms the constant-size summaries and composes
+with any existing tag. A lazy reversal swaps the children and exchanges
+the forward and backward summaries, replacing position $i$ by $n-1-i$.
+Projectivities act pointwise and commute with reversal. Tags are immutable
+values; callers cannot change a stored action by mutating an input matrix.
+
+Path copying preserves all old roots. AVL concatenation descends through
+the taller root until the heights match, then rebuilds with rotations.
+Splitting follows one search path and rejoins the off-path pieces; the
+height differences telescope. Each primitive takes $O(\log(n+2))$ worst-case
+time and fresh nodes, including the work of pushing constant-size tags.
+There is no amortization debt that can be replayed by repeatedly forking
+an old root.
+
+\subsection{Ordinary-string service}
+
+We use the established persistent collection of Gawrychowski et al.~\cite{gkk}
+with nondestructive construction, split, and concatenation, and exact
+whole-handle equality and LCP. Updates cost logarithmic time with high
+probability; comparisons cost constant time. Their Las Vegas restart
+convention preserves exact answers. A token replacement uses a constant
+number of splits, singleton constructions, and joins. Tokens have
+constant-size exact representations and can be interned as alphabet
+identifiers if necessary.
+
+\subsection{Public operations}
+
+\textbf{Concatenate $A,B$.}
+Join the coordinate roots. For each $j\in\Front(B)$, compute the contextual
+token by~\eqref{eq:merge-state}, replace it in a temporary copy of
+$\Enc(B)$, and concatenate after $\Enc(A)$.
+For the reverse handle, apply the same rule to $\rev(B)\rev(A)$.
+Thus each orientation repairs at most three tokens.
+
+\textbf{Split at $k$.}
+Split the coordinate rope and the forward token string at $k$.
+The left token string is already canonical. Reset the right discovery
+positions to $\NEW$ using Corollary~\ref{cor:reset}.
+For the reverse code, split at $|X|-k$; its second part, encoding the
+reversed left output, receives the corresponding reset.
+
+\textbf{Splice, replace, insert, and delete.}
+Use a constant number of splits and concatenations. A splice can reference
+an independently retained version from the same arena. Supplying $m$
+new points explicitly also pays their construction cost.
+
+\textbf{Transform an interval.}
+Isolate it with two splits, apply one lazy matrix tag to its coordinate
+root, reuse both token handles by Theorem~\ref{thm:complete}, and rejoin.
+A whole-version transformation only changes the coordinate root.
+
+\textbf{Reverse.}
+For a whole version, reverse the coordinate root and exchange its two
+token handles. Isolate and rejoin for an interval.
+
+\textbf{Compare arbitrary slices.}
+Construct their standalone handles with splits and resets, then perform
+ordinary code equality or LCP. Each query constructs only logarithmically
+many nodes. A retained slice can subsequently be compared in constant time.
+
+\begin{theorem}[Dynamic correctness and costs]\label{thm:dynamic}
+Under the model of Section~\ref{sec:model}, these operations preserve all
+retained versions and maintain their canonical forward and reverse codes.
+Every edit, split, join, splice, interval action, interval reversal, and
+arbitrary-slice comparison costs $O(\log H)$ with high probability.
+Whole-version actions, reversal, projective equality, and projective LCP
+cost $O(1)$; a successful whole comparison yields a witness in $O(1)$
+field operations.
+
+Let $n$ count all explicitly supplied points over the execution plus
+initially supplied track handles, and let $u$ count core operations
+and slice-producing queries, including those generated by composite
+registration and partition queries. A conservative aggregate bound is
+$O((n+u+1)\log H)$ retained words and construction time, with the same
+probability convention.
+\end{theorem}
+\begin{proof}
+Construction computes the code by Definition~\ref{def:token}. Concatenation
+is correct by Theorem~\ref{thm:repair}, splitting by
+Corollary~\ref{cor:reset}, and transformation by
+Theorem~\ref{thm:complete}. The reverse handle obeys the identical
+invariant on the reversed sequence. Induction over an arbitrary operation
+DAG proves correctness even with sharing and multiple-parent splices.
+
+Each core operation makes a constant number of coordinate-rope
+operations, prefix-summary reads, and ordinary-string operations.
+Each string length and the number of handles is polynomial in $H$,
+giving the stated logarithm. Equality and LCP invoke only the string
+queries. Witness recovery uses at most three cached correspondences.
+Whole actions affect only constant-size metadata.
+Every new persistent word is created by this charged work, which proves
+the conservative space bound. Bulk input construction can be batched;
+the displayed bound also permits separate symbol interning.
+\end{proof}
+
+\section{A deterministic frozen index}\label{sec:static}
+
+This index serves a collection that will be queried many times without
+editing it. Its query algorithm and asymptotic space bound are implemented
+in \texttt{static\_index.py}.
+
+Encode each track independently. Concatenate the codes with distinct
+separators, sort token types and field representations to integer ranks,
+and build a suffix array, inverse ranks, adjacent LCP array, and
+constant-time range-minimum index.
+The usual suffix-array LCE identity then supplies literal LCE of two
+positions of this code tape. Prefix doubling with radix sorting takes
+$O(n\log(n+2))$ time; the adjacent LCP array can be built in linear
+time~\cite{kasai}. Linear-space constant-time RMQ is classical~\cite{rmq};
+Appendix~\ref{app:rmq} specifies the implementation used here.
+
+\subsection{All slice resets in linear space}
+
+For each starting position $i$, cache the first at most three distinct-value
+discovery positions in the suffix beginning at $i$. They are computed by
+a reverse scan:
+\[
+ D_n=(),\qquad
+ D_i=(i)\ \mathbin{\|}\
+ \take_2\{j\in D_{i+1}:x_j\ne x_i\}.
+\]
+To see why truncation is safe, either $x_i$ occurs among the first three
+distinct suffix values, leaving at least its other first two, or it does
+not, in which case the first two suffice. This takes at most three value
+comparisons per position. For a bounded slice, discard cached indices
+outside its end.
+
+\subsection{Query algorithm}
+
+Let $A=X[i:i+\ell]$ and $B=Y[j:j+\ell]$, where $\ell$ is capped at both
+track ends and the requested maximum. Their standalone codes differ from
+their raw tape substrings only at their cached discovery positions.
+Form the union of these at most six relative positions, and append the
+sentinel $\ell$.
+
+Between consecutive exceptions, use one literal LCE, capped at the next
+exception. Stop on a raw mismatch. At an exception, compare $\NEW$ on a
+side whose discovery occurs there, and its raw token on the other side.
+Stop if they differ, otherwise advance one position.
+
+\begin{theorem}[Three-query static projective LCE]\label{thm:static}
+A frozen collection of total size $n$ has a deterministic
+$O(n\log(n+2))$-time, $O(n)$-word index answering projective LCE at
+arbitrary offsets in $O(1)$ time. Each query makes at most three
+nonempty literal-LCE calls and at most three exceptional-token checks.
+It also yields a witnessing projectivity for the matching prefix in
+constant time.
+\end{theorem}
+\begin{proof}
+Corollary~\ref{cor:reset} proves that the algorithm compares exactly the
+standalone codes. Theorem~\ref{thm:complete} identifies their LCP with
+projective LCE.
+
+For the sharp call bound, $\NEW$ occurs in a standalone code exactly at
+its first at most three discoveries. Both nonempty slices have their
+first discovery at relative position zero. If the next discovery
+positions differ, the earlier one compares $\NEW$ with a non-$\NEW$ token,
+so the algorithm stops there or earlier. Thus it can pass only common
+discovery positions. After the initial position, there are at most three
+nonempty gaps: between discoveries one and two, between two and three,
+and after discovery three. There is at most one LCE call per gap.
+There are at most three discovery checks before termination.
+
+The reverse scan, code tape, suffix arrays, LCP array, and RMQ use linear
+space. Sorting and suffix construction give the build bound.
+To recover a witness, retain the at most three discoveries before the
+returned LCE endpoint and use their stored coordinates and
+Lemma~\ref{lem:triple}, completing short lists if needed.
+\end{proof}
+
+A literal LCE may extend beyond a track separator, but every call is capped
+before the requested slice end. Empty tracks and empty queries are handled
+without reading a token.
+
+\section{Fixed transformations, pieces, and outliers}\label{sec:registration}
+
+\subsection{Longest agreement under a specified map}
+
+Let $g$ be a supplied projectivity and let
+$L=\PLCP(X,Y)$. Among the first at most three discoveries of $X$ with
+positions $p<L$, find the earliest one for which $g(x_p)\ne y_p$.
+If it exists, return that position; otherwise return $L$.
+
+\begin{lemma}[Fixed-map LCP]\label{lem:fixed}
+The preceding rule returns the longest prefix on which the supplied map
+$g$ carries $X$ to $Y$. Whole handles require $O(1)$ time.
+\end{lemma}
+\begin{proof}
+The prefix of length $L$ has some projective witness. With three distinct
+points that witness is uniquely determined; with fewer, every point in
+the prefix is one of the discovered values. Consequently $g$ matches the
+prefix precisely until its first failing discovery, if any.
+If it matches all discoveries, it matches the entire length-$L$ prefix.
+When $L$ is below both track lengths, no projectivity can match the next
+point as well, so $g$ fails there. All examined coordinates occur in
+cached constant-size summaries.
+\end{proof}
+
+\subsection{Fewest aligned pieces}
+
+Repeatedly take the longest projectively matching prefix of the remaining
+equal-length tracks and output its endpoints and a witness. Each step
+consumes at least one point.
+
+\begin{proposition}[Optimal piecewise registration]\label{prop:pieces}
+This greedy procedure returns a partition with the minimum possible
+number $s$ of nonempty aligned pieces. It costs
+$O((s+1)\log H)$ dynamically, or $O(s+1)$ on the frozen index.
+\end{proposition}
+\begin{proof}
+Every subinterval of a projectively matching interval is still matching.
+Take an optimal partition and move its first endpoint rightward to the
+greedy endpoint, discarding any fully consumed pieces. A remaining suffix
+of an old piece keeps its old map. The number of pieces has not increased.
+Repeat on the remaining suffix. The query costs follow from the LCE and
+witness bounds.
+\end{proof}
+
+\subsection{A small failure certificate}
+
+If projective LCP fails at position $L$, take the first at most three
+discovery positions before $L$, together with $L$.
+These at most four paired correspondences admit no common projectivity.
+Otherwise, a map satisfying them would match the entire prefix and the
+next point, contradicting maximality. This certificate allows a simple
+$4^k$ deletion-branch algorithm. A better search uses the three-point
+determination property directly.
+
+\begin{theorem}[Bounded corrupted correspondences]\label{thm:outliers}
+Given indexed aligned tracks of length $m$ and a nonnegative integer $k$,
+one can decide whether a single projectivity matches all but at most $k$
+paired positions, and return such a map and a set of at most $k$ positions,
+in
+\[
+ O((k+1)^4\log H)
+\]
+time with the dynamic backend's probability convention. The bound is
+independent of $m$ except through $H$. Extra persistent construction is
+bounded by the same expression.
+\end{theorem}
+\begin{proof}
+A search state retains at most three certified inlier correspondences
+with distinct sources and distinct targets, and a pair of tracks with
+some positions deleted in both. Let $r$ be the number of certified
+anchors and let $b$ be the remaining deletion budget.
+Choose any projectivity $g$ extending the anchors, by completing them
+to triples. Lemma~\ref{lem:fixed} finds its first mismatch.
+
+If there is no mismatch, return $g$ and the deleted positions.
+Otherwise consider the mismatching pair $(x,y)$ at current position $i$.
+Every solution either treats this pair as an outlier or keeps it.
+For the first branch, when $b>0$, delete position $i$ from both tracks
+and decrease $b$. For the second, require $g_*(x)=y$ of the unknown
+solution. A compatible new constraint must have both a new source and
+a new target: an old source or target either contradicts injectivity or
+would already be satisfied by $g$. If $r<3$ and the source and target
+are new, add this pair to the anchors and recurse. At $r=3$ the map is
+unique, so the inclusion branch is impossible.
+
+These two branches cover every solution. A mismatch can never delete an
+already certified anchor, because the current extension satisfies all
+anchors. There are at most $k$ deletion steps and at most three anchor
+additions along a branch. The total number of nodes is
+$O((k+1)^4)$, for example by the recurrence
+$T(b,r)\le T(b-1,r)+T(b,r+1)+O(1)$ and the linear boundary at $r=3$.
+Each node uses a constant number of code queries, coordinate accesses,
+matrix computations, and persistent deletions, costing $O(\log H)$.
+
+To retain original indices without scanning $m$ positions, start with
+one interval $[0,m)$ in an ordered interval tree. Deleting a current
+rank splits at most one interval. Subtree lengths map a surviving rank
+to its original index in $O(\log(k+2))$ time. This fits the displayed
+bound and starts in constant time.
+\end{proof}
+
+The reference implementation instead uses an implicit persistent binary
+tree over $[0,m)$ with uniform live subtrees. It also starts in constant
+space and maps or deletes a rank in $O(\log(m+2))$ time, which fits the
+same $O(\log H)$ per-state theorem.
+
+The parameter $k$ counts discarded \emph{paired correspondences}, not
+insertions into one track, unaligned edit distance, or a numerical error
+tolerance. The returned discarded set may contain positions that happen
+to fit the final map; it is a valid deletion certificate of size at most
+$k$. If desired, inspect just those positions and remove the redundant
+ones in $O(k\log H)$ time.
+
+\section{A general finite-frame principle}\label{sec:general}
+
+The combinatorial reason for three repairs is independent of the formula
+for a cross ratio.
+
+\begin{definition}
+An action of $G$ on $\Omega$ is \emph{sharply $t$-transitive} if every
+ordered tuple of $t$ distinct elements can be mapped to every other such
+tuple by exactly one group element.
+\end{definition}
+
+Assume $t\ge1$ is fixed, $|\Omega|\ge t$, and the action has constant-cost
+application, composition, inversion, equality, and normalization of a
+$t$-tuple to a fixed reference tuple. Use a recency list of length $t$.
+Emit a repeat-rank token for a cached element, $\NEW$ for a new element
+while the list has fewer than $t$ entries, and the normalized value
+otherwise.
+
+\begin{theorem}[Sharply transitive compiler]\label{thm:general}
+The resulting code is a complete invariant of ordered tracks under $G$.
+A concatenation requires exactly $r_t(A)+r_t(B)-r_t(AB)\le t$
+right-hand token repairs, where $r_t(X)$ is its distinct-value count
+truncated at $t$, supported on the first $t$ discoveries of the right
+operand. The persistent
+construction uses $O_t(\log H)$ edits and $O_t(1)$ whole comparisons.
+A frozen index answers a group-equivalent LCE with at most $t$ ordinary
+LCE calls.
+\end{theorem}
+\begin{proof}
+After the first $t$ distinct values have been matched, sharp transitivity
+fixes one unique map. Normalization makes every subsequent code token
+equivariant and determines the next point. Before that point, the code
+records the equality pattern and partial tuples can be completed to a
+full frame. This repeats the completeness proof.
+Recency synchronization holds for a cache of any fixed size: right-hand
+values occupy its most recent positions until they fill it.
+The slice-reset rule follows. In the frozen query, only common discoveries
+can be crossed, leaving at most $t$ nonempty raw gaps.
+Counting the $\NEW$ symbols before and after a join gives the exact
+repair identity as in Theorem~\ref{thm:repair}.
+\end{proof}
+
+The affine group on a field line is a sharply $2$-transitive example;
+the projective-line group is sharply $3$-transitive.
+Higher-dimensional projective groups are not sharply transitive on
+\emph{all} tuples of the corresponding size: collinear and other
+degenerate configurations obstruct this argument. The theorem therefore
+does not assert the unrestricted higher-dimensional extension.
+
+\section{A joint lower bound}\label{sec:lower}
+
+The logarithmic update scale has an independent explanation. Consider
+ordinary dynamic strings over an alphabet embedded injectively in a
+word-sized field. Replace each letter $a$ by the four-point block
+\[
+ B(a)=(\infty,0,1,a).
+\]
+For nonempty encoded strings, any projectivity witnessing equality must
+fix the first three points, and is therefore the identity.
+Thus projective equality of encoded strings is literal equality of the
+original strings. Block concatenation preserves this encoding, and an
+ordinary split at $i$ becomes a split at $4i$. Single-letter construction
+uses four points.
+
+\begin{proposition}[Joint optimality scale]
+In the logarithmic-word cell-probe model over a family of sufficiently
+large polynomial-size finite fields, at least one of split, concatenate,
+and projective equality has amortized cost $\Omega(\log H)$ on some
+polynomial-size histories.
+\end{proposition}
+\begin{proof}
+Apply the reduction above to the dynamic-string lower bound of
+Gawrychowski et al.~\cite[Theorem 7.1]{gkk}. Lengths and history sizes
+change by only constant factors, and each simulated operation uses a
+constant number of operations in our interface.
+\end{proof}
+
+This is a lower bound on the \emph{maximum} of three costs, compatible
+with constant-time equality and logarithmic updates. Its stated field
+scope supplies an alphabet large enough for the cited reduction.
+It is not a separate lower bound for each operation or for every
+fixed tiny field.
+
+\section{Where the structure is useful}
+
+\subsection{Versioned scalar calibration}
+
+Suppose a stored track uses readings $x_i$, while another export uses
+$(ax_i+b)/(cx_i+d)$. A projective comparison certifies whether one
+calibration explains the whole interval and recovers it.
+After an interval is recalibrated or a retained segment is pasted into a
+new version, the index can still answer later comparisons without replaying
+the edit history. Piecewise registration identifies the minimum number of
+aligned calibration regimes.
+
+\subsection{Sequences of directions}
+
+Represent a nonzero planar direction $(u,v)$ by the projective point
+$[u:v]$. An invertible linear coordinate change acts by its same $2\times2$
+matrix. Hence the structure compares ordered direction samples up to
+one linear change of coordinates, without choosing a finite slope chart
+or excluding vertical directions. Repeated directions are explicitly
+covered by the recency lemma.
+
+\subsection{Perspective samples on a line}
+
+A projectivity restricted to a line acts by a fractional-linear coordinate
+change. Ordered feature positions on corresponding image lines can
+therefore be compared by this index when their correspondences and exact
+coordinates are supplied. The same data structure applies to a pencil of
+lines represented by projective direction coordinates.
+This is an exact correspondence primitive; an image-processing system
+must supply feature extraction, candidate correspondences, and any desired
+noise model.
+
+\subsection{Composed rational coordinate systems}
+
+The elementary maps $x\mapsto x+\alpha$, $x\mapsto\beta x$ for $\beta\ne0$,
+and $x\mapsto1/x$ are projectivities. A long composition is represented by
+one matrix. Applications that store alternative versions of symbolic
+rational samples can change such frames lazily and compare results
+semantically. For rational data, coefficient growth remains a practical
+cost even when the number of data-structure operations is logarithmic.
+
+\section{Prior work and the improvement boundary}\label{sec:prior}
+
+Cross ratios and normalization by a moving frame are classical tools;
+Olver's work gives a broad invariant-theoretic context~\cite{olver}.
+General normalized pattern matching is also an established subject.
+For example, Butman et al.~\cite{polynomial} consider polynomial
+transformations and all alignments between a pattern and text.
+Those problems differ from our fully persistent arbitrary-slice query
+contract. We make no claim to improve their all-alignment bounds.
+
+The ordinary-string backend is imported intact. Static suffix indexing
+and range-minimum indexing are likewise established components.
+The new mathematical work here is the repeat-safe recency encoding,
+its constant repair support, the three-call frozen query, and the
+projective registration reductions.
+Optimization with a bounded number of violated constraints and exact
+consensus search have substantial earlier literature~\cite{matousek,chin}.
+The useful additional resource in Theorem~\ref{thm:outliers} is the indexed
+first-mismatch oracle, so the search need not rescan all correspondences.
+
+Uniformity in the field size matters. Over a fixed finite field of
+constant size, enumerating every projectivity and maintaining ordinary
+indexes for their images is already a constant-factor route to comparable
+asymptotics in track length. Since
+$|\PGL(\F_q)|=q(q^2-1)$, that route has a field-size-dependent collection
+of transforms. Our summaries and repair counts are constant independently
+of $q$, and the algebra extends to infinite fields. We claim this uniform
+construction, rather than an exclusive asymptotic frontier for a fixed
+tiny field.
+
+We reviewed the ProveIt design catalogue at commit
+\texttt{ddb1723a2ab4317ff2fa8\allowbreak bebdb4c9888a2130e60}, including its 45 indexed
+designs and 11 additional root archives. The nearest proposals are the
+affine-track index, the content-defined fingerprint rope, and the acted
+persistent finger tree. The newest archives include sparse patch overlays,
+matrix-update designs, sampling, and transport indexes; they address
+other operations. Durable7 was inspected at commit
+\texttt{6ca5902dba08d1b8eab5\allowbreak 892274f8fcdf875ca73c}.
+The archive contains source notes and pinned links.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.25\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Comparator & What it provides & What changes here\\
+\midrule
+Lazy coordinate rope plus exact direct registration &
+Logarithmic structural edits; a successful registration can inspect
+every aligned point. &
+Maintained code makes whole comparisons constant and arbitrary slices
+logarithmic with the exact dynamic backend.\\
+\addlinespace
+Fixed first-triple normalization &
+An exact invariant for a complete track. &
+A first-frame edit can alter linearly many normalized values;
+the recency encoding needs only bounded repairs at cuts and joins.\\
+\addlinespace
+ProveIt affine-track index &
+Affine equivalence and affine range actions. &
+The supported transformation group includes non-affine projectivities
+and infinity; the line case of its projective-extension question is resolved.\\
+\addlinespace
+Frozen raw track plus scan &
+No projective index build cost; linear worst-case query. &
+$O(n\log n)$ preprocessing and $O(n)$ words buy deterministic
+constant-time projective LCE.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+These are explicit representation and interface comparisons. In particular,
+the linear scan is a baseline implementation, not a lower bound for every
+possible preprocessed projective-matching structure. The proved joint
+lower bound concerns the dynamic operation set and is stated separately.
+
+\section{Executable artifacts and evidence}\label{sec:evidence}
+
+The archive makes three implementation levels explicit:
+\begin{enumerate}
+\item \textbf{Exact algebra.} \texttt{projective.py} implements field
+arithmetic, homogeneous maps, normalization, encoding, and independent
+direct registration oracles. Complete small finite groups provide an
+oracle independent of the encoding.
+\item \textbf{Persistent editing prototype.} \texttt{rope.py} implements
+the immutable AVL coordinate rope, lazy projectivities, lazy reversal,
+both token orientations, and the bounded repair algorithms. Its token
+trees support logarithmic splits and joins. Its exact LCP backend scans
+tokens and can take linear time. Replacing that class by the cited
+dynamic-string service is necessary for the strongest dynamic
+comparison guarantee.
+\item \textbf{Fast frozen index.} \texttt{static\_index.py} implements
+the actual deterministic suffix-array and linear-space RMQ construction.
+Its measured query work satisfies the three-LCE-call bound.
+\end{enumerate}
+
+The registration prototype uses the persistent versions and the simple
+comparison backend, so its wall-clock time is not evidence for the
+constant-query dynamic-string theorem. Tests check semantic correctness,
+search completeness, and the number of search states independently.
+
+\input{evaluation.tex}
+
+\section{Limits and further directions}
+
+The operation contract uses exact, aligned correspondences on the
+projective line. Singular matrices are rejected. Approximate matching,
+unknown permutation of correspondences, arbitrary planar homographies,
+and general projective-space degeneracies require additional work.
+The lower bound does not imply optimality for every specialized workload.
+
+The most immediate engineering task is an implementation of the cited
+exact dynamic-string backend behind the tested interface. A second
+direction is an output-sensitive merger that distinguishes coordinate
+changes from changes of calibration. A third is a wider class of group
+actions with bounded repair despite nontrivial stabilizers; the sharp
+transitivity condition in Section~\ref{sec:general} identifies exactly
+which part of the present proof would need replacement.
+
+\appendix
+\section{Pseudocode for the core compiler}
+
+Here \texttt{Frame(prefix)} returns the last three distinct values in
+recency order. \texttt{Patch} performs one persistent token replacement.
+
+\begin{lstlisting}
+JoinCode(A, codeA, B, codeB):
+    result = codeB
+    for (j, x) in FirstThreeDiscoveries(B):
+        T = Frame(B[0:j])
+        S = first 3 of (T followed by Frame(A) entries absent from T)
+        token = EncodeOne(S, x)
+        result = Patch(result, j, token)
+    return StringConcat(codeA, result)
+
+SplitCode(X, codeX, k):
+    (A, B) = CoordinateSplit(X, k)
+    (codeA, codeB) = StringSplit(codeX, k)
+    for (j, x) in FirstThreeDiscoveries(B):
+        codeB = Patch(codeB, j, NEW)
+    return (A, codeA), (B, codeB)
+\end{lstlisting}
+
+The actual implementation skips patches whose token is already correct.
+For reversal support the same routines are applied to the reverse
+orientation. The limit of three refers to one orientation; a complete
+join maintaining both orientations has at most six repair candidates.
+
+\section{The frozen RMQ implementation}\label{app:rmq}
+
+For an LCP array of length $N$, choose
+$b=\max(1,\lfloor\log_2(\max(1,N))/2\rfloor)$.
+Partition it into blocks of at most $b$ entries. At each array position,
+store a bitmask describing the increasing-value monotone stack of the
+prefix of its block ending there. On insertion, pop larger or equal
+entries and set the new position's bit.
+
+For a query within one block, use the mask at the right endpoint and clear
+all bits before the left endpoint. The least surviving bit identifies a
+minimum: a popped entry had a later entry of no greater value, so it
+cannot be the necessary leftmost surviving candidate. A table of $2^b$
+entries returns the least-set-bit position in constant time. It occupies
+$O(\sqrt N+1)$ words and avoids relying on a specialized instruction.
+
+Build an ordinary sparse table only for the minima of complete blocks.
+There are $O(N/\log(N+2))$ blocks, so this table occupies $O(N)$ words.
+A general query consists of two partial boundary blocks and one span of
+complete blocks; it uses at most two intra-block queries and a two-entry
+sparse-table query. All arrays together use $O(N)$ words and can be built
+in $O(N)$ time. The implementation handles empty and small arrays separately.
+
+\section{Proof obligations checked by the implementation}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{.31\linewidth}X@{}}
+\toprule
+Obligation & Check\\
+\midrule
+Complete invariant, not merely invariance &
+Partition all short words by their code and independently by their
+orbit under every element of a small finite projective group.\\
+Arbitrary left context &
+Enumerate initial recency states and verify that every changed token
+lies at a discovery position.\\
+Poles and repeated values &
+Include infinity, rational reciprocal maps, and long one-/two-value prefixes.\\
+Persistence and tag ownership &
+Branch from arbitrary old versions; mutate a caller-owned input matrix
+after an update; compare retained versions with independent flat arrays.\\
+Reversal and splice orientation &
+Validate both forward and reverse codes after mixed edits and joins.\\
+Static query cost &
+Count literal LCE calls and exception checks, including arbitrary offsets.\\
+Outlier-search completeness &
+Compare the bounded search with the minimum mismatch count over a complete
+small projective group.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Finite experiments do not establish an asymptotic theorem. Their purpose is
+to challenge the independent algebraic identities, branch semantics, and
+implementation invariants supporting the proofs above.
+
+\begin{thebibliography}{10}
+\small
+\bibitem{gkk}
+P. Gawrychowski, A. Karczmarz, T. Kociumaka, J. {\L}acki, and P. Sankowski.
+\emph{Optimal Dynamic Strings}.
+SODA 2018, pp.~1509--1528.
+\href{https://doi.org/10.1137/1.9781611975031.99}{doi:10.1137/1.9781611975031.99}.
+\href{https://arxiv.org/abs/1511.02612}{Full version}, Sections 6--8 and Appendix A.
+
+\bibitem{affine}
+\emph{Affine equivalence in editable point sequences: A canonical encoding
+with rank-bounded changes at a join}. ProveIt design manuscript,
+December 3, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/ddb1723a2ab4317ff2fa8bebdb4c9888a2130e60/docs/design/string-indexes/affine_tracks/affine_tracks.tex}{Pinned LaTeX source}.
+
+\bibitem{durable}
+V. Reshetnikov. \emph{Durable7: Persistent collections in nine languages}.
+\href{https://github.com/VladimirReshetnikov/Durable7/tree/6ca5902dba08d1b8eab5892274f8fcdf875ca73c}{Inspected repository snapshot}.
+See its field guide, collection catalogue, and proposal documents.
+
+\bibitem{design}
+V. Reshetnikov. \emph{ProveIt data structure designs}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/ddb1723a2ab4317ff2fa8bebdb4c9888a2130e60/docs/design}{Inspected design collection}.
+
+\bibitem{olver}
+P. J. Olver. \emph{Moving Frames and Joint Differential Invariants}.
+Regular and Chaotic Dynamics 4(4), 1999, pp.~3--18.
+\href{https://doi.org/10.1070/RD1999v004n04ABEH000131}{doi:10.1070/RD1999v004n04ABEH000131}.
+
+\bibitem{polynomial}
+A. Butman, P. Clifford, R. Clifford, M. Jalsenius, N. Lewenstein,
+B. Porat, E. Porat, and B. Sach.
+\emph{Pattern Matching under Polynomial Transformation}.
+SIAM Journal on Computing 42, 2013.
+\href{https://doi.org/10.1137/110853327}{doi:10.1137/110853327}.
+
+\bibitem{kasai}
+T. Kasai, G. Lee, H. Arimura, S. Arikawa, and K. Park.
+\emph{Linear-Time Longest-Common-Prefix Computation in Suffix Arrays
+and Its Applications}. CPM 2001, LNCS 2089, pp.~181--192.
+\href{https://doi.org/10.1007/3-540-48194-X_17}{doi:10.1007/3-540-48194-X\_17}.
+
+\bibitem{rmq}
+J. Fischer and V. Heun.
+\emph{Space-Efficient Preprocessing Schemes for Range Minimum Queries
+on Static Arrays}. SIAM Journal on Computing 40(2), 2011, pp.~465--492.
+\href{https://doi.org/10.1137/090779759}{doi:10.1137/090779759}.
+
+\bibitem{matousek}
+J. Matou\v{s}ek. \emph{On Geometric Optimization with Few Violated
+Constraints}. Discrete \& Computational Geometry 14, 1995, pp.~365--384.
+\href{https://doi.org/10.1007/BF02570713}{doi:10.1007/BF02570713}.
+
+\bibitem{chin}
+T.-J. Chin, P. Purkait, A. Eriksson, and D. Suter.
+\emph{Efficient Globally Optimal Consensus Maximisation With Tree Search}.
+CVPR 2015, pp.~2413--2421.
+\href{https://www.cv-foundation.org/openaccess/content_cvpr_2015/html/Chin_Efficient_Globally_Optimal_2015_CVPR_paper.html}{Open proceedings}.
+\end{thebibliography}
+\end{document}

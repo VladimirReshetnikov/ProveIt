@@ -1,0 +1,75 @@
+\subsection{Independent checks}
+All reported checks passed. The exhaustive orbit tests enumerate every
+projectivity of the relevant small field and compare the resulting
+equivalence classes with code equality; they do more than check
+invariance under a sample of transformations.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Xr@{}}\toprule
+Check family & Cases\\\midrule
+Short words classified by code and complete finite-group orbit & 4,013\\
+Left-context seam checks, including the exact repair-count identity & 55,965\\
+Static comparisons against every element of $\PGL(\F_3)$ & 116,281\\
+Arbitrary-context finite-field slice comparisons & 25,000\\
+Exact rational slice comparisons & 4,489\\
+Range-minimum queries checked against direct minima & 402,240\\
+Bounded-outlier decisions checked against full-group enumeration & 44,529\\
+Small infeasibility certificates checked against the full group & 16,859\\
+\bottomrule\end{tabularx}\end{center}
+The editing tests additionally exercise 1,600 operations branching from
+arbitrary retained versions, exhaustive cuts of short tracks, reversals,
+old-version preservation, rational poles, greedy partitions against
+a dynamic-programming optimum, and caller mutation of an action matrix.
+The static suite also tests 2,400 recovered witnesses over four fields.
+Seeds and machine-readable case counts are included under \texttt{results/}.
+\subsection{Measured frozen-query workload}
+Table~\ref{tab:timings} reports a reproducible Python experiment over
+$\F_{1009}$ on successful contextual windows. Each row uses 32 queries
+per trial and three trials; query times are medians of trial means.
+The direct comparator independently fits and verifies a projectivity.
+Build time includes the complete frozen index. These are environment-specific
+demonstrations, not comparisons with an optimized production implementation.
+Early mismatches can make direct scanning much cheaper.
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}rrrr@{}}\toprule
+Track length & Build (s) & Indexed ($\mu$s) & Direct scan ($\mu$s)\\\midrule
+256 & 0.0166 & 3.335 & 1159.5\\
+1,024 & 0.0547 & 3.473 & 4935.6\\
+4,096 & 0.2059 & 3.564 & 18925.8\\
+16,384 & 0.9689 & 4.320 & 79698.5\\
+\bottomrule\end{tabular}
+\caption{Recorded successful-query timings. Input generation is in the
+accompanying script; seeds, per-trial measurements, interpreter, and
+platform are in the JSON report.}
+\label{tab:timings}\end{table}
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{../figures/static_benchmark.pdf}
+\caption{Left: the frozen implementation and its direct-scan comparator.
+Right: a separate adversarial family with widely separated discoveries
+attains exactly three ordinary LCE calls at every tested length.}
+\label{fig:benchmark}\end{figure}
+The timing workload has adjacent discoveries and uses one literal LCE
+call per query. A separate delayed-discovery workload uses exactly three
+at lengths 64, 256, 1,024, 4,096, and 16,384. Operation counts are the
+evidence relevant to the asymptotic query bound; the proofs establish it
+for all inputs.
+\subsection{Editing work and the backend boundary}
+A range projectivity on $[n/5,4n/5)$ creates the following number of
+coordinate-plus-token AVL nodes, counting temporary nodes but excluding
+the later validation scan.
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}\toprule
+Length & Initial height & Created nodes & Repair candidates\\\midrule
+64 & 7 & 273 & 24\\
+256 & 9 & 357 & 24\\
+1,024 & 11 & 459 & 24\\
+4,096 & 13 & 537 & 24\\
+16,384 & 15 & 633 & 24\\
+\bottomrule\end{tabular}\end{center}
+There are two splits and two joins, with at most six candidates each
+when both orientations are maintained. The count of 24 is therefore
+independent of the interval length. Node allocation grows with tree
+height in these instances.
+No measurement here is presented as a benchmark of the GKK dynamic-string
+service. The delivered prototype's successful dynamic comparisons can
+scan the whole code. The frozen index realizes its stated fast query
+algorithm without that backend.

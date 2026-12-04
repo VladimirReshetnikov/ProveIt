@@ -1,0 +1,324 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[letterpaper,margin=22mm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{primary}{RGB}{27, 67, 50}
+\definecolor{accent}{RGB}{193, 68, 14}
+\definecolor{slate}{RGB}{43, 91, 132}
+\definecolor{muted}{RGB}{90, 100, 115}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={TautTree: Fully Persistent Dynamic 1D Total Variation Denoising and Weighted Fused Lasso},
+  pdfauthor={Design and Analysis}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}\textit{TautTree: Persistent Dynamic 1D Total Variation Denoising}}
+\fancyhead[R]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{primary!7}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\SSE}{\operatorname{SSE}}
+
+\title{\vspace{-12pt}\textbf{\Large\color{primary}TautTree: Fully Persistent Dynamic 1D Total Variation Denoising\\and Weighted Fused Lasso in Polylogarithmic Time}}
+\author{\normalsize Algorithmic Data Structure Design, Formal Analysis, and Reference Implementation}
+\date{\normalsize December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We introduce \textbf{TautTree}, a deterministic, fully persistent data structure for maintaining the exact minimizer of the weighted one-dimensional Total Variation (TV) denoising / weighted 1D Fused Lasso problem
+\[
+  \min_{x \in \R^n} \; \frac{1}{2} \sum_{i=1}^n w_i (x_i - y_i)^2 + \sum_{i=1}^{n-1} \lambda_i |x_{i+1} - x_i|
+\]
+for strictly positive weights $w_i > 0$ and arbitrary nonnegative edge penalties $\lambda_i \ge 0$ (and, via $O(1)$ post-hoc soft-thresholding, the full Fused Lasso Signal Approximator with an additional $\mu \|x\|_1$ penalty). Classical direct solvers---including the Taut-String funnel algorithm (Davies--Kovac 2001), Condat's algorithm (2013/2017), and Johnson's dynamic programming solver (2013)---compute the solution statically in $O(n)$ time, but require $\Omega(n)$ recomputation after every single observation edit, insertion, deletion, penalty change, or subrange query. \textbf{TautTree} breaks this linear barrier by combining a leaf-oriented persistent AVL tree over observations with \emph{translation-invariant Persistent Visibility Hourglasses} (adapting Guibas--Hershberger polygon hourglasses to relative polyline edge vectors). We prove an exact Abel-summation duality identity showing that the optimal objective satisfies $F^*(S) = \frac{1}{2}(Q_n - \Phi(S_{\mathrm{taut}}))$, enabling $O(1)$ exact objective, total variation, segment count $m$, and version snapshot queries. \textbf{TautTree} builds in $O(n)$ worst-case time and space, supports persistent insertion, deletion, observation/penalty updates, split, concatenation, and exact subrange 1D Fused Lasso on any key interval $[k_L, k_R]$ in $O(\log^2 n)$ worst-case time (with simultaneous inner-funnel tangents; $O(\log^3 n)$ in our simplified reference implementation), answers point denoised and FLSA queries in $O(\log n)$ time, and materializes all $m$ piecewise-constant segments in output-sensitive $O(m)$ time. We validate the design with a Python~3.11 implementation certified against exact rational KKT optimality conditions across 800 randomized persistent steps, achieving an $18.0\times$ speedup over the $O(n)$ Taut-String solver at $n = 32{,}768$.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+One-dimensional Total Variation (TV) denoising~\cite{rudin1992}, equivalently the 1D Fused Lasso~\cite{tibshirani2005}, is a cornerstone convex optimization primitive across signal processing, genomic copy-number segmentation (array-CGH), changepoint detection, image denoising (where 2D/3D TV solvers via ADMM or proximal splitting invoke 1D prox-TV along rows and columns), and nonparametric statistics. Given $n$ observations $(k_1, w_1, y_1, \lambda_1), \dots, (k_n, w_n, y_n, \lambda_n)$ ordered by strictly increasing keys $k_1 < \dots < k_n$, with weights $w_i > 0$ and boundary penalties $\lambda_i \ge 0$, the weighted 1D Fused Lasso seeks the unique minimizer $x^* \in \R^n$ of
+\begin{equation}
+\label{eq:fl}
+  F(x) = \frac{1}{2} \sum_{i=1}^n w_i (x_i - y_i)^2 + \sum_{i=1}^{n-1} \lambda_i |x_{i+1} - x_i|.
+\end{equation}
+By the soft-thresholding theorem of Friedman et al.~\cite{friedman2007}, adding an $L_1$ sparsity term $\mu \sum_{i=1}^n w_i |x_i|$ ($\mu \ge 0$) is solved exactly by applying $x_i^{\mathrm{FLSA}} = \operatorname{sign}(x_i^*)\max(|x_i^*| - \mu, 0)$ elementwise to the solution $x^*$ of~\eqref{eq:fl}.
+
+State-of-the-art direct solvers---Davies and Kovac's $O(n)$ Taut-String algorithm~\cite{davies2001}, Johnson's $O(n)$ dynamic programming algorithm~\cite{johnson2013}, and Condat's $O(n)$ direct algorithm~\cite{condat2013,condat2017}---are strictly static. Whenever a single observation $(w_i, y_i)$ or boundary penalty $\lambda_i$ is inserted, deleted, or modified, or whenever an analyst requests the exact denoised signal on a subrange $[k_L, k_R]$, all existing methods must recompute from scratch in $\Omega(n)$ time. Moreover, unlike isotonic regression (which corresponds to a one-sided lower convex hull), TV denoising constrains the cumulative integral inside a \emph{two-sided tube} $[Y_i - \lambda_i, Y_i + \lambda_i]$ whose ceiling and floor can both bend the shortest path, and whose coordinates shift by $(\Delta w, \Delta y)$ on every suffix after a single edit.
+
+\paragraph{Our Contribution.}
+We introduce \textbf{TautTree}, which solves dynamic, persistent, and subrange weighted 1D Fused Lasso in polylogarithmic worst-case time by storing \emph{translation-invariant Persistent Visibility Hourglasses} at the internal nodes of a leaf-oriented persistent AVL tree. Table~\ref{tab:comparison} summarizes the asymptotic improvements over classical $O(n)$ solvers.
+
+\begin{table}[!htbp]
+\centering
+\caption{Asymptotic complexity comparison for weighted 1D Total Variation Denoising / Fused Lasso over $n$ observations with $m \le n$ piecewise-constant segments.}
+\label{tab:comparison}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Operation} & \textbf{Taut-String / Condat / Johnson}~\cite{davies2001,condat2013,johnson2013} & \textbf{TautTree (Ours)} & \textbf{Improvement} \\
+\midrule
+Build from $n$ sorted items & $O(n)$ & $O(n)$ & Optimal \\
+Initial space / space per version & $O(n)$ / $O(n)$ & $O(n)$ / $O(\log^2 n)$ & Full persistence \\
+Insert, delete, or edit $(w_i, y_i, \lambda_i)$ & $O(n)$ & $O(\log^2 n)$ worst-case$^\dagger$ & Exponential \\
+Split or concatenate two signals & $O(n)$ & $O(\log^2 n)$ worst-case$^\dagger$ & Exponential \\
+Exact subrange 1D Fused Lasso on $[k_L, k_R]$ & $O(n)$ & $O(\log^2 n)$ worst-case$^\dagger$ & Exponential \\
+Exact objective $F^*(S)$, $\TV(x^*)$, segment count $m$ & $O(n)$ after edit & $O(1)$ & $O(n) \to O(1)$ \\
+Point denoised $x^*(k)$ or FLSA $x^{\mathrm{FLSA}}(k)$ & $O(1)$ static / $O(n)$ dynamic & $O(\log n)$ & Dynamic optimal \\
+Materialize all $m$ changepoint segments & $O(n)$ & $O(m)$ & Output-sensitive \\
+Snapshot, fork, or rollback & $O(n)$ copy & $O(1)$ & Full persistence \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\raggedright\footnotesize $^\dagger$With $O(\log m)$ simultaneous inner-funnel tangents~\cite{guibas1989}; our simplified Python implementation uses $O(\log^2 m)$ nested binary search for overlapping funnel tangents ($O(\log^3 n)$ worst-case, $O(\log^2 n)$ whenever funnel lengths are bounded).
+\end{table}
+
+\section{KKT Geometry and the Exact Objective Identity}
+\label{sec:kkt}
+
+Let $S = ((k_1, w_1, y_1, \lambda_1), \dots, (k_n, w_n, y_n, \lambda_n))$ with $w_i > 0$ and $\lambda_i \ge 0$. Define the cumulative sums $W_0 = Y_0 = Q_0 = 0$ and $W_j = \sum_{i=1}^j w_i$, $Y_j = \sum_{i=1}^j w_i y_i$, $Q_j = \sum_{i=1}^j w_i y_i^2$.
+
+\begin{proposition}[Taut-String Equivalence~\cite{davies2001,condat2013}]
+\label{prop:taut}
+A vector $x^* \in \R^n$ is the unique global minimizer of~\eqref{eq:fl} if and only if there exist dual variables $u_0 = u_n = 0$ and $u_i \in [-\lambda_i, \lambda_i]$ ($1 \le i \le n-1$) satisfying
+\begin{equation}
+\label{eq:kkt}
+  w_i (x_i^* - y_i) = u_i - u_{i-1} \quad (1 \le i \le n), \qquad
+  u_i = \begin{cases}
+    +\lambda_i & \text{if } x_{i+1}^* > x_i^*, \\
+    -\lambda_i & \text{if } x_{i+1}^* < x_i^*.
+  \end{cases}
+\end{equation}
+Setting $Z_i = \sum_{j=1}^i w_j x_j^* = Y_i + u_i$, the polyline connecting $(W_0, Z_0) = (0, 0)$ through $(W_i, Z_i)$ to $(W_n, Z_n) = (W_n, Y_n)$ is the unique Euclidean shortest path (the \emph{taut string} $S_{\mathrm{taut}}$) inside the vertical-gate tube
+\[
+  \mathcal{T}(S) = \bigl\{(W_i, z) : Y_i - \lambda_i \le z \le Y_i + \lambda_i,\; 1 \le i \le n-1\bigr\}
+\]
+pinned at $P_0 = (0, 0)$ and $P_n = (W_n, Y_n)$, and $x_i^*$ equals the slope of $S_{\mathrm{taut}}$ on $[W_{i-1}, W_i]$.
+\end{proposition}
+
+\begin{proposition}[Exact Abel-Summation Objective Identity]
+\label{prop:obj}
+Let the taut string $S_{\mathrm{taut}}$ consist of $m$ maximal constant-slope segments $e_r = (\Delta w_r, \Delta z_r, c_r)$ ($r = 1, \dots, m$) with additive energy $\Phi(S_{\mathrm{taut}}) = \sum_{r=1}^m (\Delta z_r)^2 / \Delta w_r$. Then the exact optimal 1D Fused Lasso objective satisfies
+\begin{equation}
+\label{eq:obj}
+  F^*(S) = \frac{1}{2}\bigl(Q_n - \Phi(S_{\mathrm{taut}})\bigr).
+\end{equation}
+\end{proposition}
+\begin{proof}
+By complementary slackness~\eqref{eq:kkt}, $\lambda_i |x_{i+1}^* - x_i^*| = u_i (x_{i+1}^* - x_i^*)$ for every $1 \le i \le n-1$. Summing by parts with $u_0 = u_n = 0$ and substituting $u_i - u_{i-1} = w_i(x_i^* - y_i)$ gives
+\[
+  \sum_{i=1}^{n-1} \lambda_i |x_{i+1}^* - x_i^*| = \sum_{i=1}^{n-1} u_i (x_{i+1}^* - x_i^*) = -\sum_{i=1}^n x_i^* (u_i - u_{i-1}) = -\sum_{i=1}^n w_i x_i^* (x_i^* - y_i).
+\]
+Adding $\frac{1}{2}\sum_{i=1}^n w_i (x_i^* - y_i)^2 = \frac{1}{2}Q_n - \sum_{i=1}^n w_i x_i^* y_i + \frac{1}{2}\sum_{i=1}^n w_i (x_i^*)^2$ cancels the cross-terms identically:
+\[
+  F^*(S) = \frac{1}{2} Q_n - \frac{1}{2} \sum_{i=1}^n w_i (x_i^*)^2 = \frac{1}{2}\Bigl(Q_n - \sum_{r=1}^m \frac{(\Delta z_r)^2}{\Delta w_r}\Bigr) = \frac{1}{2}\bigl(Q_n - \Phi(S_{\mathrm{taut}})\bigr). \qedhere
+\]
+\end{proof}
+Proposition~\ref{prop:obj} is remarkable: the nonsmooth $L_1$ penalty term collapses into the quadratic energy $\Phi(S_{\mathrm{taut}})$, which is an \emph{additive monoidal aggregate} over the edges of the taut string.
+
+\section{Translation-Invariant Persistent Visibility Hourglasses}
+\label{sec:arch}
+
+\paragraph{Inner Layer: Persistent Relative-Vector Edge Chains (\texttt{EdgeNode}).}
+Every polyline chain (an upper convex funnel chain, a lower concave funnel chain, or a finalized taut-string segment sequence) is stored as an immutable persistent AVL tree of relative edge vectors $(\Delta w, \Delta z, c)$ with $\Delta w > 0$ and $c \ge 1$. Each \texttt{EdgeNode} caches monoidal subtree aggregates: $\texttt{sum\_w}$, $\texttt{sum\_z}$, $\texttt{sum\_c}$, $\texttt{sum\_edges}$, $\texttt{sum\_energy} = \sum (\Delta z)^2 / \Delta w$, $\texttt{sum\_tv} = \sum |\mu_{r+1} - \mu_r|$, $\texttt{first\_slope}$, and $\texttt{last\_slope}$. Persistent AVL \texttt{split} and \texttt{concat} (which automatically merges collinear boundary edges) run in $O(\log m)$ worst-case time and space.
+
+\paragraph{Persistent Visibility Hourglasses.}
+For any contiguous subtree covering leaves $a, \dots, b$ ($s = b - a + 1 \ge 2$), the internal gates are $g_a, g_{a+1}, \dots, g_{b-1}$, where $g_i = [(W_i, Y_i - \lambda_i), (W_i, Y_i + \lambda_i)]$. Following Guibas and Hershberger~\cite{guibas1989}, the union of all shortest paths between points on $g_a$ and points on $g_{b-1}$ inside the tube is a \emph{visibility hourglass} $H(g_a, g_{b-1})$, represented in \textbf{relative coordinates anchored at $(W_a, Y_a)$} so that shifting the entire subtree's prefix sums by $(\Delta W, \Delta Y)$ requires \emph{zero} writes to $H$:
+\begin{itemize}
+  \item \textbf{Open Hourglass:} Two disjoint monotone-slope boundary chains: an upper \emph{convex} chain $U$ (strictly increasing slopes, bending inward around ceiling pegs) and a lower \emph{concave} chain $L$ (strictly decreasing slopes, bending inward around floor pegs).
+  \item \textbf{Closed Hourglass:} A left funnel $(U_L, L_L)$ converging to a left apex $p_L$, a finalized middle taut string $S$ from $p_L$ to a right apex $p_R$, and a right funnel $(U_R, L_R)$ expanding from $p_R$ to $g_{b-1}$.
+\end{itemize}
+A single gate $g_i$ is an open hourglass of zero width with $U = \{(0, +\lambda_i)\}$ and $L = \{(0, -\lambda_i)\}$ (or a closed point-gate when $\lambda_i = 0$).
+
+\paragraph{Outer Layer: Leaf-Oriented Persistent AVL Tree.}
+Observations $(k_i, w_i, y_i, \lambda_i)$ reside at the leaves of a leaf-oriented persistent AVL tree. A leaf ($s = 1$) has no internal gates ($\texttt{hourglass} = \varnothing$). When an internal node merges left child $L$ and right child $R$, the boundary gate $g_M = [(0, -\lambda_{\text{last}(L)}), (0, +\lambda_{\text{last}(L)})]$ sits strictly between $L$'s last internal gate and $R$'s first internal gate (separated by horizontal gaps $w_{\text{last}(L)} > 0$ and $w_{\text{first}(R)} > 0$):
+\[
+  H(v) = H(L) \;\oplus\; g_M \;\oplus\; H(R).
+\]
+At the root $r$, attaching point-gates $P_0 = (0, 0)$ on the left and $P_n = (W_n, Y_n)$ on the right closes $H(r)$ into the exact taut string $S_{\mathrm{taut}} = P_0 \oplus H(r) \oplus P_n$ in a single hourglass concatenation (Figure~\ref{fig:hourglass}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{fig_hourglass.pdf}
+\caption{Geometric structure of \textbf{TautTree}. Each outer node maintains the relative-vector visibility hourglass of its internal gates $g_a \dots g_{b-1}$. When merging subtrees across a split, an open corridor that pinches closed forms a cross-bridge $t_{LU}$ (or $t_{UL}$) and permanently finalizes the taut-string segments between the left and right apices.}
+\label{fig:hourglass}
+\end{figure}
+
+\section{Unified 4-Case Hourglass Concatenation and Complexity}
+\label{sec:concat}
+
+Because any closed hourglass $H_1 = (F_{L,1}, S_1, F_{R,1})$ forces every shortest path through its right apex $p_{R,1}$, concatenating any two $x$-separated hourglasses $H_1$ and $H_2$ reduces immediately to a single primitive $\operatorname{ConcatOpen}(A, B)$ on their facing open components ($A = F_{R,1}$ or $H_1$; $B = F_{L,2}$ or $H_2$), followed by $O(\log n)$ concatenation of finalized strings $S_1 \oplus S_{\mathrm{mid}} \oplus S_2$.
+
+\begin{theorem}[Unified 4-Case Concatenation of Open Hourglasses]
+\label{thm:concat}
+Let $A = (U_1, L_1)$ on $[x_1, x_2]$ and $B = (U_2, L_2)$ on $[x_3, x_4]$ ($x_2 < x_3$) be $x$-separated open hourglasses. Let $t_{UU} = (p_1 \in U_1, p_2 \in U_2)$ be the lower common tangent of convex $(U_1, U_2)$ and $t_{LL} = (q_1 \in L_1, q_2 \in L_2)$ be the upper common tangent of concave $(L_1, L_2)$. Let $\texttt{u\_blocked}$ indicate whether $L_1$ or $L_2$ intersects $\ell(t_{UU})$ strictly inside $(p_{1,w}, p_{2,w})$, and $\texttt{l\_blocked}$ indicate whether $U_1$ or $U_2$ intersects $\ell(t_{LL})$ strictly inside $(q_{1,w}, q_{2,w})$. Then the merged hourglass $A \oplus B$ is uniquely determined by four exhaustive cases:
+\begin{enumerate}
+  \item \textbf{Open ($\neg\texttt{u\_blocked} \land \neg\texttt{l\_blocked}$):} $U_{\mathrm{new}} = U_1[\dots p_1] \oplus t_{UU} \oplus U_2[p_2 \dots]$ and $L_{\mathrm{new}} = L_1[\dots q_1] \oplus t_{LL} \oplus L_2[q_2 \dots]$.
+  \item \textbf{Floor-Pinched ($\texttt{u\_blocked} \land \neg\texttt{l\_blocked}$):} The merged lower chain $L_{\mathrm{merged}} = L_1[\dots q_1] \oplus t_{LL} \oplus L_2[q_2 \dots]$ is valid and concave. The upper path wraps over $L_{\mathrm{merged}}$ via the left tangent from $U_1$ to $L_{\mathrm{merged}}$ (defining left apex $q_0 \in L_{\mathrm{merged}}$) and the right tangent from $L_{\mathrm{merged}}$ to $U_2$ (defining right apex $q_1' \in L_{\mathrm{merged}}$), finalizing the string $L_{\mathrm{merged}}[q_0 \dots q_1']$.
+  \item \textbf{Ceiling-Pinched ($\texttt{l\_blocked} \land \neg\texttt{u\_blocked}$):} Exact vertical mirror of Case~2 over $U_{\mathrm{merged}} = U_1[\dots p_1] \oplus t_{UU} \oplus U_2[p_2 \dots]$.
+  \item \textbf{Two-Sided S-Bend Pinch ($\texttt{u\_blocked} \land \texttt{l\_blocked}$):} Either $L_1$ blocks $t_{UU}$ and $U_2$ blocks $t_{LL}$, in which case the unique $x$-separated cross-tangent $t_{LU} = (q^* \in L_1, p^* \in U_2)$ (minimizing slope over $L_1 \times U_2$) joins the left funnel ending at $q^*$ to the right funnel starting at $p^*$; or symmetrically $U_1$ blocks $t_{LL}$ and $L_2$ blocks $t_{UU}$ via the cross-tangent $t_{UL} = (p^* \in U_1, q^* \in L_2)$ (maximizing slope over $U_1 \times L_2$).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+In Case~1, neither outer tangent intersects the opposite boundary, so $U_{\mathrm{new}}$ and $L_{\mathrm{new}}$ are feasible shortest paths in the corridor. In Case~2, because $\neg\texttt{l\_blocked}$, $L_{\mathrm{merged}}$ lies strictly below $U_1 \cup U_2$ and is therefore the exact lower boundary $\pi(b_L, b_R)$; every upper path must pass over $L_{\mathrm{merged}}$, so the shortest upper path $\pi(a_L, a_R)$ follows the unique supporting tangents from $U_1$ onto $L_{\mathrm{merged}}$ at $q_0$ and from $L_{\mathrm{merged}}$ onto $U_2$ at $q_1'$, sharing $L_{\mathrm{merged}}[q_0 \dots q_1']$ with $\pi(b_L, b_R)$. Case~3 is the exact reflection $z \mapsto -z$. In Case~4, both $t_{UU}$ and $t_{LL}$ are blocked; because $U_1$ lies strictly above $L_1$ on $[x_1, x_2]$ and $U_2$ strictly above $L_2$ on $[x_3, x_4]$, the blocking obstacles lie on opposite sides ($L_1, U_2$ or $U_1, L_2$), forcing both $\pi(a_L, a_R)$ and $\pi(b_L, b_R)$ across the unique separating cross-tangent ($t_{LU}$ or $t_{UL}$).
+\end{proof}
+
+\begin{theorem}[Asymptotic Complexity of TautTree]
+\label{thm:bounds}
+With $O(\log m)$ simultaneous tangent searches~\cite{overmars1981,guibas1989}:
+\begin{enumerate}
+  \item Each hourglass concatenation runs in $O(\log n)$ worst-case time and allocates $O(\log n)$ immutable nodes, preserving full persistence.
+  \item Balanced divide-and-conquer construction from $n$ sorted observations takes $O(n)$ worst-case time and $O(n)$ space, since $\sum_{k=1}^{\lceil\log_2 n\rceil} (n / 2^k) \cdot O(k) = O(n)$.
+  \item Persistent \texttt{upsert}, \texttt{delete}, \texttt{split\_by\_key}, \texttt{concat}, and \texttt{subrange\_model}$(k_L, k_R)$ touch $O(\log n)$ outer AVL nodes, running in $O(\log^2 n)$ worst-case time and space per version.
+  \item \texttt{objective}, \texttt{total\_variation}, \texttt{segment\_count}, and version snapshots run in $O(1)$ time; \texttt{fitted\_at\_rank} and \texttt{flsa\_at\_rank} run in $O(\log m) \le O(\log n)$ time; \texttt{segments} runs in output-sensitive $O(m)$ time.
+\end{enumerate}
+\end{theorem}
+
+\section{Applications}
+\label{sec:apps}
+
+\begin{enumerate}
+  \item \textbf{Real-Time Streaming Signal Denoising and Changepoint Monitoring.} Financial tick streams, IoT telemetry, and industrial sensor pipelines can ingest new observations, expire old observations from a sliding window, or adjust local smoothness penalties $\lambda_i$ around known regime shifts in polylogarithmic time while tracking exact changepoint counts and total variation in $O(1)$ time.
+  \item \textbf{Interactive Genomic Copy-Number Segmentation (Array-CGH).} In bioinformatics, 1D Fused Lasso segments chromosomal copy-number profiles into piecewise-constant regions~\cite{tibshirani2005}. \textbf{TautTree} allows interactive subrange re-segmentation on arbitrary genomic loci $[k_L, k_R]$ and persistent comparison of alternative local penalty hypotheses without reprocessing the entire chromosome.
+  \item \textbf{Warm-Started and Local-Update 2D/Graph Proximal Splitting.} In ADMM/proximal solvers for 2D TV denoising or DFS-chain graph fused lasso~\cite{dfs_fl2016}, sparse dual updates to a few entries of a row or chain can be applied via $O(\log^2 n)$ \texttt{upsert}s instead of an $O(n)$ full row recomputation.
+\end{enumerate}
+
+\section{Implementation and Empirical Evaluation}
+\label{sec:eval}
+
+We implemented \textbf{TautTree} in Python~3.11 (\texttt{taut\_tree.py}) using immutable frozen dataclass nodes supporting both IEEE~754 \texttt{float} and exact arbitrary-precision \texttt{fractions.Fraction} arithmetic. For code simplicity, overlapping funnel tangents in Cases~2--4 use an $O(\log^2 m)$ nested binary search over the funnel chain (giving $O(\log^3 n)$ worst-case time, and $O(\log^2 n)$ in practice where funnel chains remain short).
+
+\paragraph{Exact KKT Verification.}
+Our test suite (\texttt{test\_taut\_tree.py}) certifies \textbf{TautTree} using the exact rational KKT optimality conditions~\eqref{eq:kkt} and an independent $O(n)$ double-deque Taut-String funnel solver across: (i) five adversarial signal patterns (piecewise step, zero penalty, huge penalty, mixed zero/nonzero penalties, and high-frequency oscillation), (ii) an 800-step randomized exact-rational (\texttt{Fraction}) fuzz test mixing upserts, deletes, penalty edits, splits, concatenations, exact subrange fits, and persistent rollbacks (verifying every state and all 27 historical snapshots with zero discrepancies), and (iii) a floating-point denoising test at $n = 1{,}500$ (maximum error $< 10^{-10}$).
+
+\paragraph{Empirical Scaling.}
+Table~\ref{tab:bench} and Figure~\ref{fig:bench} compare \textbf{TautTree} against the classical $O(n)$ Taut-String funnel solver on piecewise-constant signals corrupted by $\mathcal{N}(0, 1)$ noise ($\lambda = 4.0$) for $n \in \{256, 1024, 4096, 16384, 32768\}$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Measured pure-Python latencies comparing \textbf{TautTree} against the classical $O(n)$ Taut-String funnel solver.}
+\label{tab:bench}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$n$ & Build (ms) & Upsert ($\mu$s) & Ref.\ $O(n)$ ($\mu$s) & Speedup & Subrange ($\mu$s) & Query ($\mu$s) & Segments $m$ \\
+\midrule
+256    & 8.67     & 840.8   & 307.5    & 0.37$\times$  & 1,732.5 & 1.01 & 36    \\
+1,024  & 34.91    & 1,198.9 & 1,201.3  & 1.00$\times$  & 2,623.4 & 1.05 & 68    \\
+4,096  & 141.69   & 1,696.6 & 4,840.2  & 2.85$\times$  & 3,441.1 & 1.25 & 170   \\
+16,384 & 631.58   & 1,884.1 & 20,283.2 & 10.77$\times$ & 4,662.4 & 1.30 & 568   \\
+32,768 & 1,441.24 & 2,252.3 & 40,440.5 & \textbf{17.95$\times$} & 5,271.8 & 1.28 & 1,191 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_taut_benchmark.pdf}
+\caption{Log--log scaling of \textbf{TautTree} versus the classical $O(n)$ Taut-String funnel solver. As $n$ grows by $128\times$, the $O(n)$ solver grows by $131.5\times$, whereas \textbf{TautTree} upsert latency grows by only $2.68\times$, reaching an $18.0\times$ speedup at $n = 32{,}768$.}
+\label{fig:bench}
+\end{figure}
+
+\takeaway{Empirical Crossover}{Even in pure Python, \textbf{TautTree} reaches parity with the $O(n)$ Taut-String solver at $n \approx 1{,}024$, achieves an $18.0\times$ speedup on dynamic updates at $n = 32{,}768$, answers exact half-array subrange 1D Fused Lasso queries $7.7\times$ faster than a full $O(n)$ pass, and serves point/FLSA queries in $1.28\,\mu\text{s}$.}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+\textbf{TautTree} lifts 1D Total Variation denoising and the weighted 1D Fused Lasso from static $O(n)$ batch solvers to a fully persistent, polylogarithmic dynamic data structure supporting arbitrary point edits, penalty edits, splits, concatenations, exact subrange denoising, and $O(1)$ exact objective queries via the Abel-summation energy identity. Natural extensions include dynamic 1D trend filtering (higher-order total variation) and dynamic fused lasso on dynamic trees via link-cut hourglass decompositions.
+
+\begin{thebibliography}{10}
+\small
+\bibitem{condat2013}
+L.~Condat.
+A direct algorithm for 1-D total variation denoising.
+\emph{IEEE Signal Processing Letters}, 20(11):1054--1057, 2013.
+\href{https://lcondat.github.io/publis/Condat-fast_TV-SPL-2013.pdf}{lcondat.github.io/publis/Condat-fast\_TV-SPL-2013.pdf}.
+
+\bibitem{condat2017}
+L.~Condat.
+A direct algorithm for 1-D total variation denoising (revised $O(n)$ analysis).
+\emph{HAL preprint} hal-00675043, 2017.
+\href{https://hal.science/hal-00675043v2/document}{hal.science/hal-00675043v2/document}.
+
+\bibitem{davies2001}
+P.~L.~Davies and A.~Kovac.
+Local extremes, runs, strings and multiresolution.
+\emph{Annals of Statistics}, 29(1):1--65, 2001.
+
+\bibitem{friedman2007}
+J.~Friedman, T.~Hastie, H.~H\"ofling, and R.~Tibshirani.
+Pathwise coordinate optimization.
+\emph{Annals of Applied Statistics}, 1(2):302--332, 2007.
+
+\bibitem{guibas1989}
+L.~J.~Guibas and J.~Hershberger.
+Optimal shortest path queries in a simple polygon.
+\emph{Journal of Computer and System Sciences}, 39(2):126--152, 1989.
+
+\bibitem{johnson2013}
+N.~A.~Johnson.
+A dynamic programming algorithm for the fused lasso and $L_0$-segmentation.
+\emph{Journal of Computational and Graphical Statistics}, 22(2):246--260, 2013.
+
+\bibitem{overmars1981}
+M.~H.~Overmars and J.~van~Leeuwen.
+Maintenance of configurations in the plane.
+\emph{Journal of Computer and System Sciences}, 23(2):166--204, 1981.
+
+\bibitem{dfs_fl2016}
+O.~H.~M.~Padilla, J.~Sharpnack, J.~G.~Scott, and R.~J.~Tibshirani.
+The DFS fused lasso: Linear-time denoising over general graphs.
+\emph{arXiv preprint} arXiv:1608.03384, 2016.
+\href{https://arxiv.org/pdf/1608.03384}{arxiv.org/pdf/1608.03384}.
+
+\bibitem{rudin1992}
+L.~I.~Rudin, S.~Osher, and E.~Fatemi.
+Nonlinear total variation based noise removal algorithms.
+\emph{Physica D}, 60(1--4):259--268, 1992.
+
+\bibitem{tibshirani2005}
+R.~Tibshirani, M.~Saunders, S.~Rosset, J.~Zhu, and K.~Knight.
+Sparsity and smoothness via the fused lasso.
+\emph{Journal of the Royal Statistical Society: Series B}, 67(1):91--108, 2005.
+\end{thebibliography}
+
+\end{document}
