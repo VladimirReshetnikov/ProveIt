@@ -18,8 +18,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceShortObserver
 open_ipra
 open LeanProofs.IPRA.Analysis
 open TerminalSourceShortNorm (stackedRows subst_stackedRows sourceShortNorm subst_sourceShortNorm sourceNormCaps)
-open TerminalSourceShortRowsVariation (classEntriesBounded classEntriesClose stacked_entries_bounded fixed_filling_entries_close)
-open TerminalRowGramVariation (entriesBounded entriesClose subst_entriesBounded subst_entriesClose unit_weights_bounded)
+open TerminalSourceShortRowsVariation (classEntriesBounded classEntriesClose stacked_entries_bounded
+  fixed_filling_entries_close entries_bounded_congr entries_close_congr)
+open TerminalRowGramVariation (entriesBounded subst_entriesBounded unit_weights_bounded)
 open TerminalWeightedGramObserver (nameF data clock observedTable observe tablesBounded tablesRegular name_regular)
 open TerminalWeightedGramNamedCovolume (singleData volumeData capAt subst_capAt raisedCapWith order_of_upper_fraction)
 open TerminalWeightedGramCofinalCovolume (source_cofinal_covolume)
@@ -63,22 +64,6 @@ theorem table_at (a : PR 2) (p F c b N k z : PTm n) :
     with [h₁.fstE, .eqRefl p, h₁.sndE, h₂.fstE.fstE, h₂.fstE.sndE, h₂.sndE.fstE, h₂.sndE.sndE]
     using [subst_stackedRows, subst_ap2]
 
-private theorem bound_congr {A B b N R : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) (r : Γ ⊢[PRAAx] entriesBounded A b N R) :
-    Γ ⊢[PRAAx] entriesBounded B b N R := by
-  simpa only [subst_entriesBounded, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] using
-    Prf.eqSubst (entriesBounded (var 0) (var 1) (var 2) (var 3) : Fm PTm 4) ![A,b,N,R] ![B,b,N,R]
-      (fun i => by fin_cases i <;> first | exact h | exact .eqRefl _) (by simpa using r)
-
-private theorem error_congr {A B X Y b N P P' Q : PTm n} (ha : Γ ⊢[PRAAx] A ≐ B) (hx : Γ ⊢[PRAAx] X ≐ Y)
-    (hP : Γ ⊢[PRAAx] P ≐ P') (r : Γ ⊢[PRAAx] entriesClose A X b N P Q) :
-    Γ ⊢[PRAAx] entriesClose B Y b N P' Q := by
-  have last : ![B, Y, b, N, P', Q] (5 : Fin 6) = Q := rfl
-  simpa only [subst_entriesClose, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.cons_val_succ, Matrix.head_cons, Matrix.tail_cons, last] using
-    Prf.eqSubst (entriesClose (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : Fm PTm 6) ![A,X,b,N,P,Q] ![B,Y,b,N,P',Q]
-      (fun i => by fin_cases i <;> first | exact ha | exact hx | exact hP | exact .eqRefl _) (by simpa using r)
-
 /-- The actual bounded class-coordinate observations give the precise stacked row inputs to the
 weighted Gram observer. The filling entries here are fixed across the clocks. -/
 theorem stacked_observations (a : PR 2) (F c b N k S R C z : PTm n) (hb : Γ ⊢[PRAAx] le one b)
@@ -99,7 +84,7 @@ theorem stacked_observations (a : PR 2) (F c b N k S R C z : PTm n) (hb : Γ ⊢
     have disk := stacked_entries_bounded (sh F) (ap2 a t (sh z)) (sh c) (sh b) (sh N) (sh k) (sh S) (sh R)
       (Order.shift_one_le hb) fill bound
     simpa only [d, sh, t, Syn.shift, subst_rowData, PTm.subst_mul] using
-      bound_congr (table_at a t (sh F) (sh c) (sh b) (sh N) (sh k) (sh z)).eqSymm disk
+      entries_bounded_congr (table_at a t (sh F) (sh c) (sh b) (sh N) (sh k) (sh z)).eqSymm disk
   · let Δ := (Γ.map Fm.shift).map Fm.shift
     let sh (v : PTm n) := Syn.shift (Syn.shift v)
     let p : PTm (n+2) := var 1
@@ -116,7 +101,7 @@ theorem stacked_observations (a : PR 2) (F c b N k S R C z : PTm n) (hb : Γ ⊢
       (sh C*(unit p+unit q)) (unit p*unit q) (Order.shift_one_le (Order.shift_one_le hb)) hp fill src error
     have ed : Δ ⊢[PRAAx] sh N*(sh S*(sh C*(unit p+unit q))) ≐ (sh N*(sh S*sh C))*(unit p+unit q) := by ipra_ring
     simpa only [Δ, d, sh, p, q, Syn.shift, subst_rowData, PTm.subst_mul] using
-      error_congr (table_at a p (sh F) (sh c) (sh b) (sh N) (sh k) (sh z)).eqSymm
+      entries_close_congr (table_at a p (sh F) (sh c) (sh b) (sh N) (sh k) (sh z)).eqSymm
         (table_at a q (sh F) (sh c) (sh b) (sh N) (sh k) (sh z)).eqSymm ed dist
 
 /-- The original source determinant at the computed clock, before the covolume comparison. -/

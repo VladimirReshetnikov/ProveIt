@@ -231,31 +231,33 @@ private theorem same_entries_close (F b N D : PTm n) (hD : Γ ⊢[PRAAx] le one 
   simpa only [Δ, sh, Syn.shift, subst_cell, PTm.subst_zero, Syn.subst_var, Fin.succ_zero_eq_one] using
     distance_refl_zero (cell (sh F) (var 1) (var 0)) (sh D) d
 
-private theorem entries_close_numerator_congr (U V b k C C' D : PTm n) (e : Γ ⊢[PRAAx] C ≐ C')
-    (h : Γ ⊢[PRAAx] entriesClose U V b k C D) : Γ ⊢[PRAAx] entriesClose U V b k C' D := by
-  have last : ![U, V, b, k, C, D] (5 : Fin 6) = D := rfl
-  have last' : ![U, V, b, k, C', D] (5 : Fin 6) = D := rfl
-  simpa only [subst_entriesClose, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.cons_val_succ, Matrix.head_cons, Matrix.tail_cons, last'] using
+/-- Transport an entry bound along an equality of coded matrices. -/
+theorem entries_bounded_congr {A B b N R : PTm n}
+    (h : Γ ⊢[PRAAx] A ≐ B) (bound : Γ ⊢[PRAAx] entriesBounded A b N R) :
+    Γ ⊢[PRAAx] entriesBounded B b N R := by
+  simpa [subst_entriesBounded] using
+    Prf.eqSubst (entriesBounded (var 0) (var 1) (var 2) (var 3) : Fm PTm 4)
+      ![A, b, N, R] ![B, b, N, R]
+      (fun i => by fin_cases i <;> first | exact h | exact .eqRefl _)
+      (by simpa [subst_entriesBounded] using bound)
+
+/-- Transport an entry distance bound along equal matrices and equal numerators. -/
+theorem entries_close_congr {A A' B B' b N C C' D : PTm n}
+    (ha : Γ ⊢[PRAAx] A ≐ A') (hb : Γ ⊢[PRAAx] B ≐ B') (hc : Γ ⊢[PRAAx] C ≐ C')
+    (bound : Γ ⊢[PRAAx] entriesClose A B b N C D) :
+    Γ ⊢[PRAAx] entriesClose A' B' b N C' D := by
+  simpa [subst_entriesClose, vec6_5] using
     Prf.eqSubst (entriesClose (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : Fm PTm 6)
-      ![U, V, b, k, C, D] ![U, V, b, k, C', D]
-      (fun i => by
-        fin_cases i
-        · exact .eqRefl U
-        · exact .eqRefl V
-        · exact .eqRefl b
-        · exact .eqRefl k
-        · exact e
-        · exact .eqRefl D)
-      (by simpa only [subst_entriesClose, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.cons_val_succ, Matrix.head_cons, Matrix.tail_cons, last] using h)
+      ![A, B, b, N, C, D] ![A', B', b, N, C', D]
+      (fun i => by fin_cases i <;> first | exact ha | exact hb | exact hc | exact .eqRefl _)
+      (by simpa [subst_entriesClose, vec6_5] using bound)
 
 /-- When the integral filling matrix is fixed, only the coordinate variation contributes. -/
 theorem fixed_filling_entries_close (F X Y c b N k S R C D : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (hD : Γ ⊢[PRAAx] le one D) (hf : Γ ⊢[PRAAx] entriesBounded F b N S)
     (hx : Γ ⊢[PRAAx] classEntriesBounded X c N k R) (hy : Γ ⊢[PRAAx] classEntriesClose X Y c N k C D) :
     Γ ⊢[PRAAx] entriesClose (stackedRows F X c b N k) (stackedRows F Y c b N k) (b*c) k (N*(S*C)) D :=
-  entries_close_numerator_congr _ _ _ _ _ _ _ (by ipra_ring)
+  entries_close_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
     (stacked_entries_close F F X Y c b N k S R zero C D hb hD hf hx (same_entries_close F b N D hD) hy)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceShortRowsVariation
