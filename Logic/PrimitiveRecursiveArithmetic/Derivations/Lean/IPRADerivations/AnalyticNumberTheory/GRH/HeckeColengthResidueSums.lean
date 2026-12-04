@@ -70,6 +70,19 @@ private theorem coordinate_body_at (w t : PTm 2) (x j l : PTm k) :
   ipra_congr (weightedTerm w t (var 0) (var 1) (var 2) : PTm 3)
     with [fst_pair x l, .eqRefl j, snd_pair x l]
 
+/-- The actual weighted coordinate sum can be read using any body
+proved to equal its literal weighted terms on the live interval. -/
+theorem weighted_coordinate_as_residue_sum (w t f : PTm 2) (q N x y l : PTm k)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ inst2 f (var 0) (Syn.shift y) ≐
+      inst2 w (var 0) (Syn.shift x) * entry (inst2 t (var 0) (Syn.shift x)) (Syn.shift l))) :
+    Γ ⊢[PRAAx] weightedCoordinate w t q N x l ≐ rem (ap2 (sumF f) N y) q := by
+  apply congrAp2 remF _ (.eqRefl q)
+  refine sum_congr_bounded (coordinateBody w t) f (pairT x l) y N (.allI (.impI ?_))
+  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+  have live : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
+  have atTerm := coordinate_body_at (Γ := Δ) w t (Syn.shift x) (var 0) (Syn.shift l)
+  simpa only [Δ, Syn.shift, subst_pairT] using atTerm.eqTrans (h.allOpen.wk.impE live).eqSymm
+
 /-- The literal weighted coordinate is additive under pointwise
 addition of the input vectors with unchanged weights. -/
 theorem weighted_coordinate_add (w t : PTm 2) (q D N x y z l : PTm k)

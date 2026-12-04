@@ -42,7 +42,7 @@ open HeckeColengthResidueFoldLinearity (product_fold_one_factor_add)
 open HeckeColengthResidueAlgebra (product_fold_congr_bounded)
 open HeckeColengthResidueSums
   (weightedVector subst_weightedVector weighted_vector_at weighted_vector_reads_sum weightedCoordinate
-    weighted_coordinate_single weighted_coordinate_add)
+    weighted_coordinate_single weighted_coordinate_add weighted_coordinate_as_residue_sum)
 
 open scoped BigOperators
 
@@ -275,6 +275,32 @@ theorem residue_determinant_at (q T D U A m l : PTm k) (hl : Γ ⊢[PRAAx] lt l 
     Γ ⊢[PRAAx] entry (residueDeterminant q T D U A m) l ≐
       weightedCoordinate signBody productBody q (count m) (termsData q T D U A m) l :=
   weighted_vector_at _ _ _ _ _ _ _ hl
+
+/-- Read the actual signed determinant sum through a compiled body
+whose live values are these original signed residue terms. -/
+theorem residue_determinant_as_signed_sum_at (f : PTm 2) (q T D U A m l x : PTm k)
+    (hl : Γ ⊢[PRAAx] lt l D)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (count m)) ⟶
+      inst2 f (var 0) (Syn.shift x) ≐ signedResidueTerm (Syn.shift q) (Syn.shift T) (Syn.shift D)
+        (Syn.shift U) (Syn.shift A) (Syn.shift m) (var 0) (Syn.shift l))) :
+    Γ ⊢[PRAAx] entry (residueDeterminant q T D U A m) l ≐ rem (ap2 (sumF f) (count m) x) q := by
+  let y := termsData q T D U A m
+  refine (residue_determinant_at q T D U A m l hl).eqTrans
+    (weighted_coordinate_as_residue_sum signBody productBody f q (count m) y x l (.allI (.impI ?_)))
+  let Δ := lt (var 0) (Syn.shift (count m)) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let T' := Syn.shift T
+  let D' := Syn.shift D
+  let U' := Syn.shift U
+  let A' := Syn.shift A
+  let m' := Syn.shift m
+  let l' := Syn.shift l
+  let s : PTm (k+1) := var 0
+  have live : Δ ⊢[PRAAx] lt s (Syn.shift (count m)) := Prf.hyp0
+  have value := congrMul (sign_body_at (Γ := Δ) q' T' D' U' A' m' s)
+    (entry_congr (product_body_at q' T' D' U' A' m' s) (.eqRefl l'))
+  have actual := (h.allOpen.wk.impE live).eqTrans value.eqSymm
+  simpa only [Δ, y, q', T', D', U', A', m', l', s, Syn.shift, subst_termsData] using actual
 
 /-- If every retained determinant term splits, the original signed
 weighted sum splits at the same residue coordinate. -/

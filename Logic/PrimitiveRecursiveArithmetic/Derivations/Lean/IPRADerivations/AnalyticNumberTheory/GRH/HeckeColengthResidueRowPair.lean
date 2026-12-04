@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthResidueDeterminant
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColengthFiniteInvolution
 import IPRADerivations.Foundations.RuntimePermutationInverseParity
 
 /-!
@@ -15,9 +16,13 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode subst_wordCode)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueDeterminant (productTerm product_term_congr_cells signedResidueTerm signed_residue_pair_zero)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open HeckeColengthFiniteInvolution (rem_sum_zero_of_involution_pairs)
+open HeckeColengthResidueDeterminant
+  (productTerm product_term_congr_cells signedResidueTerm subst_signedResidueTerm signed_residue_pair_zero
+    residueDeterminant residue_determinant_as_signed_sum_at)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords
-  (count subst_count digit parity subst_parity digit_bound permutationBit checker_reflection retained_bound retained_valid)
+  (count subst_count digit parity subst_parity parity_cases digit_bound permutationBit checker_reflection retained_bound retained_valid)
 open LeanProofs.IPRA.Foundations.RuntimePermutationInverse
   (inverse inverseRank subst_inverseRank digit_inverse_left)
 open LeanProofs.IPRA.Foundations.RuntimePermutationInverseParity (inverse_parity)
@@ -170,5 +175,119 @@ theorem adjacent_equal_row_signed_pair_zero (q T D U A m j s l : PTm k)
       signedResidueTerm q T D U A m s l) q ≐ zero :=
   signed_residue_pair_zero q T D U A m s (rowSwapRank m j s) l hq
     (row_swap_rank_parity m j s hs hj) (adjacent_equal_row_product_pair q T D U A m j s hs hj agree)
+
+private def pairingData (q T D U A m j l : PTm k) : PTm k := pairVector 7 ![q,T,D,U,A,m,j,l]
+
+ipra_subst pairingData [pairVector, subst_pairT]
+
+private def field (x : PTm k) (i : Fin 8) : PTm k := pairVectorField 7 x i
+
+private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 8) :
+    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 7 x i
+
+private theorem field_at (q T D U A m j l : PTm k) (i : Fin 8) :
+    Γ ⊢[PRAAx] field (pairingData q T D U A m j l) i ≐ ![q,T,D,U,A,m,j,l] i :=
+  pairVectorField_eq 7 ![q,T,D,U,A,m,j,l] (.eqRefl _) i
+
+private def pairedTermBody : PTm 2 :=
+  signedResidueTerm (field (var 1) 0) (field (var 1) 1) (field (var 1) 2) (field (var 1) 3)
+    (field (var 1) 4) (field (var 1) 5) (var 0) (field (var 1) 7)
+
+private def pairedRankBody : PTm 2 := rowSwapRank (field (var 1) 5) (field (var 1) 6) (var 0)
+private def pairedParityBody : PTm 2 := parity (field (var 1) 5) (wordCode (field (var 1) 5) (var 0))
+
+private theorem paired_term_at (q T D U A m j l s : PTm k) :
+    Γ ⊢[PRAAx] inst2 pairedTermBody s (pairingData q T D U A m j l) ≐ signedResidueTerm q T D U A m s l := by
+  simp only [pairedTermBody, inst2, subst_signedResidueTerm, subst_field, Syn.subst_var, Matrix.cons_val_zero,
+    Matrix.cons_val_one]
+  ipra_congr (signedResidueTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
+    with [field_at q T D U A m j l 0, field_at q T D U A m j l 1, field_at q T D U A m j l 2,
+      field_at q T D U A m j l 3, field_at q T D U A m j l 4, field_at q T D U A m j l 5,
+      .eqRefl s, field_at q T D U A m j l 7]
+
+private theorem paired_rank_at (q T D U A m j l s : PTm k) :
+    Γ ⊢[PRAAx] inst2 pairedRankBody s (pairingData q T D U A m j l) ≐ rowSwapRank m j s := by
+  simp only [pairedRankBody, inst2, subst_rowSwapRank, subst_field, Syn.subst_var, Matrix.cons_val_zero,
+    Matrix.cons_val_one]
+  ipra_congr (rowSwapRank (var 0) (var 1) (var 2) : PTm 3)
+    with [field_at q T D U A m j l 5, field_at q T D U A m j l 6, .eqRefl s]
+
+private theorem paired_parity_at (q T D U A m j l s : PTm k) :
+    Γ ⊢[PRAAx] inst2 pairedParityBody s (pairingData q T D U A m j l) ≐ parity m (wordCode m s) := by
+  simp only [pairedParityBody, inst2, subst_parity, subst_wordCode, subst_field, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  ipra_congr (parity (var 0) (wordCode (var 0) (var 1)) : PTm 2)
+    with [field_at q T D U A m j l 5, .eqRefl s]
+
+private theorem row_pair_rules_at (q T D U A m j l s : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (hs : Γ ⊢[PRAAx] lt s (count m)) (hj : Γ ⊢[PRAAx] lt (succ j) m)
+    (agree : Γ ⊢[PRAAx] equalResidueRows A m j (succ j)) :
+    let x := pairingData q T D U A m j l
+    let r := inst2 pairedRankBody s x
+    let b := inst2 pairedParityBody s x
+    Γ ⊢[PRAAx] (lt r (count m) ⋏ (inst2 pairedRankBody r x ≐ s)) ⋏
+      (((b ≐ zero) ⋎ (b ≐ one)) ⋏ (inst2 pairedParityBody r x ≐ monus one b)) ⋏
+      (rem (inst2 pairedTermBody r x + inst2 pairedTermBody s x) q ≐ zero) := by
+  let x := pairingData q T D U A m j l
+  let t := rowSwapRank m j s
+  let r := inst2 pairedRankBody s x
+  let b := inst2 pairedParityBody s x
+  let a := parity m (wordCode m s)
+  have hRank : Γ ⊢[PRAAx] r ≐ t := paired_rank_at q T D U A m j l s
+  have hParity : Γ ⊢[PRAAx] b ≐ a := paired_parity_at q T D U A m j l s
+  have bit : Γ ⊢[PRAAx] (b ≐ zero) ⋎ (b ≐ one) :=
+    .orE (parity_cases m (wordCode m s)) (.orI₁ (hParity.wk.eqTrans Prf.hyp0))
+      (.orI₂ (hParity.wk.eqTrans Prf.hyp0))
+  have live := lt_congr hRank.eqSymm (.eqRefl _) (row_swap_rank_bound m j s hs hj)
+  have inverse := (congrInst2 pairedRankBody hRank (.eqRefl x)).eqTrans
+    ((paired_rank_at q T D U A m j l t).eqTrans (row_swap_rank_involution m j s hs hj))
+  have sign := (congrInst2 pairedParityBody hRank (.eqRefl x)).eqTrans
+    ((paired_parity_at q T D U A m j l t).eqTrans ((row_swap_rank_parity m j s hs hj).eqTrans
+      (congrMonus (.eqRefl _) hParity.eqSymm)))
+  have pair := congrAdd ((congrInst2 pairedTermBody hRank (.eqRefl x)).eqTrans (paired_term_at q T D U A m j l t))
+    (paired_term_at q T D U A m j l s)
+  exact .andI (.andI live inverse) (.andI (.andI bit sign)
+    ((congrAp2 remF pair (.eqRefl q)).eqTrans (adjacent_equal_row_signed_pair_zero q T D U A m j s l hq hs hj agree)))
+
+/-- The original determinant coordinate vanishes when two adjacent
+live residue rows agree. Involution masks sum each canceled pair once. -/
+theorem residue_determinant_zero_of_adjacent_equal_rows (q T D U A m j l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] lt l D) (hj : Γ ⊢[PRAAx] lt (succ j) m)
+    (agree : Γ ⊢[PRAAx] equalResidueRows A m j (succ j)) :
+    Γ ⊢[PRAAx] entry (residueDeterminant q T D U A m) l ≐ zero := by
+  let x := pairingData q T D U A m j l
+  let q' := Syn.shift q
+  let x' := Syn.shift x
+  let s : PTm (k+1) := var 0
+  let r := inst2 pairedRankBody s x'
+  let b := inst2 pairedParityBody s x'
+  have rules : Γ ⊢[PRAAx] .all (lt s (Syn.shift (count m)) ⟶
+      (lt r (Syn.shift (count m)) ⋏ (inst2 pairedRankBody r x' ≐ s)) ⋏
+      (((b ≐ zero) ⋎ (b ≐ one)) ⋏ (inst2 pairedParityBody r x' ≐ monus one b)) ⋏
+      (rem (inst2 pairedTermBody r x' + inst2 pairedTermBody s x') q' ≐ zero)) := by
+    refine .allI (.impI ?_)
+    let Δ := lt s (Syn.shift (count m)) :: Γ.map Fm.shift
+    let m' := Syn.shift m
+    let j' := Syn.shift j
+    have hs' : Δ ⊢[PRAAx] lt s (count m') := by
+      simpa only [Δ, m', Syn.shift, subst_count] using (Prf.hyp0 : Δ ⊢[PRAAx] lt s (Syn.shift (count m)))
+    have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk
+    have hj' : Δ ⊢[PRAAx] lt (succ j') m' := by
+      simpa only [Δ, j', m', Fm.shift, Syn.shift, subst_lt, ConciseIPRA.PTm.subst_succ] using hj.shift.wk
+    have agree' : Δ ⊢[PRAAx] equalResidueRows (Syn.shift A) m' j' (succ j') := by
+      simpa only [Δ, j', m', Fm.shift, Syn.shift, subst_equalResidueRows,
+        ConciseIPRA.PTm.subst_succ] using agree.shift.wk
+    simpa only [Δ, s, x, x', q', m', j', r, b, Syn.shift, subst_count, subst_pairingData] using
+      row_pair_rules_at q' (Syn.shift T) (Syn.shift D) (Syn.shift U) (Syn.shift A) m' j' (Syn.shift l)
+        s hq' hs' hj' agree'
+  refine (residue_determinant_as_signed_sum_at pairedTermBody q T D U A m l x hl ?_).eqTrans ?_
+  · refine .allI (.impI ?_)
+    simpa only [s, x, x', q', Syn.shift, subst_pairingData] using
+      paired_term_at q' (Syn.shift T) (Syn.shift D) (Syn.shift U) (Syn.shift A) (Syn.shift m) (Syn.shift j)
+        (Syn.shift l) (var 0)
+  · apply rem_sum_zero_of_involution_pairs pairedTermBody pairedRankBody pairedParityBody q (count m) x hq
+    · exact .allI (.impI ((rules.allOpen.wk.impE Prf.hyp0).andE₁))
+    · exact .allI (.impI ((rules.allOpen.wk.impE Prf.hyp0).andE₂.andE₁))
+    · exact .allI (.impI ((rules.allOpen.wk.impE Prf.hyp0).andE₂.andE₂))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueRowPair
