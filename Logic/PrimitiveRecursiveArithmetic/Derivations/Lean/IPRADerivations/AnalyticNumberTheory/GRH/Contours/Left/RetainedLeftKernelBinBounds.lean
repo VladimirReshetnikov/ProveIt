@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftLowBinNumerator
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftReportCellTransport
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinWeights
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftContourFold
@@ -17,7 +18,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Probability.Variance (ad)
-open GaussianCoefficientNameBounds (bounded_radius_mono)
+open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
 open ComplexLogarithmRemainder (code normSq)
 open GaussianRationalHorner (qmul qmul_canonical positive_product ofGaussian_represents)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -34,6 +35,8 @@ open RetainedHorizontalPassingMark (valueRounding)
 open RetainedHorizontalReturnedCost (rounded_reciprocal_bound)
 open RetainedKernelDividedDifference (numerator)
 open RetainedKernelDenominatorPolynomial (reciprocal_kernel_product)
+open RetainedLeftPowerAmplitude (ceilingNumerator ceiling_eighth_enclosure refined_left_abscissa_cap)
+open RetainedLeftLowBinNumerator (numerator_linear_bound)
 open RetainedLeftBinWeights (weightNumerator weightDenominator weight_denominator_positive
   weight_numerator_at_zero weight_numerator_below weight_numerator_above)
 open RetainedLeftContourFold (queryRows weightRows weight_lookup)
@@ -298,6 +301,70 @@ theorem actual_left_high_bin_weight (p k y h J H R N a b A j : PTm n) (top : Boo
   exact .andI bound (bound_congr row.eqSymm (one_mul _) (.eqRefl _)
     (bounded_product _ _ _ _ _ _ hS (positive_product _ _ hD (weight_denominator_positive J))
       (contour_step_bound S hS) bound))
+
+/-- The original low-bin row has the computed three-eighths amplitude
+scale. The floor of the report ordinate supplies the phase guard and the
+single dyadic clock covers both radial and phase rounding. -/
+theorem actual_left_low_bin_weight (p k y h J H R N a b A j : PTm n) (top : Bool)
+    (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
+    (hA : Γ ⊢[PRAAx] le one A) (hN : Γ ⊢[PRAAx] le one N)
+    (ha : Γ ⊢[PRAAx] le a N) (hb : Γ ⊢[PRAAx] le b (reportHeightDivisions R))
+    (hj : Γ ⊢[PRAAx] lt j (two*(A*heightNumerator J N (reportHeightDivisions R) b)))
+    (side : let U := A*heightNumerator J N (reportHeightDivisions R) b
+      Γ ⊢[PRAAx] if top then le U j else le j U)
+    (low : let Q := reportHeightDivisions R
+      let U := A*heightNumerator J N Q b
+      Γ ⊢[PRAAx] lt (quo (reportIndex (A*(num 8*N)) j U top) Q) H)
+    (hsmall : Γ ⊢[PRAAx] le (num 8*h) y) (hH : Γ ⊢[PRAAx] le H h)
+    (hscale : Γ ⊢[PRAAx] le y (h*H)) (hp : Γ ⊢[PRAAx] le (num 3) p)
+    (clock : Γ ⊢[PRAAx] le (num 64*pw (y+h) (num 3)) (unit p)) :
+    let Q := reportHeightDivisions R
+    let U := A*heightNumerator J N Q b
+    let S := A*meshDenominator N Q
+    let L := A*leftNumerator N Q a
+    let t := quo (reportIndex (A*(num 8*N)) j U top) Q
+    let C := ceilingNumerator k y
+    let D := unit k
+    Γ ⊢[PRAAx] bounded (kernel p y h L S j U) (C*weightNumerator J H t) (D*weightDenominator J) ⋏
+      bounded (entry (weightRows p y h S L U) j) (C*weightNumerator J H t) (S*(D*weightDenominator J)) := by
+  intro Q U S L t C D
+  have hQ := height_mesh_positive (Γ := Γ) R
+  have hD := unit_positive (Γ := Γ) k
+  have hS : Γ ⊢[PRAAx] le one S :=
+    positive_product _ _ hA
+      (positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) hN) hQ)
+  have height : Γ ⊢[PRAAx] le (ad j U) (S*succ t) := (actual_left_report_ordinate J R N b A j top hA hN side).andE₂
+  have tSmall : Γ ⊢[PRAAx] le (num 8*succ t) y :=
+    le_trans (mul_le_mul_left (num 8) (le_trans (show Γ ⊢[PRAAx] le (succ t) H from low) hH)) hsmall
+  have phase : Γ ⊢[PRAAx] le (num 8*ad j U) (S*y) :=
+    le_trans (mul_le_mul_left (num 8) height)
+      (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left S tSmall))
+  have scale : Γ ⊢[PRAAx] le (pw y (num 3)*pw D (num 8)) (pw C (num 8)) :=
+    (ceiling_eighth_enclosure k y hy).andE₂
+  have hY := le_trans hy (le_add_right (Γ := Γ) y h)
+  have cubeAbove : Γ ⊢[PRAAx] le y (pw (y+h) (num 3)) :=
+    le_trans (le_add_right y h)
+      (le_congr (one_mul _) (pw_succ (y+h) two).eqSymm
+        (mul_le_mul_right (y+h) (BlockChain.one_le_pw' hY two)))
+  have hCD : Γ ⊢[PRAAx] le D C :=
+    PowerCleared.pw_le_cancel (k := num 7) (le_trans
+      (le_congr (one_mul _) (.eqRefl _)
+        (mul_le_mul_right (pw D (num 8)) (BlockChain.one_le_pw' hy (num 3)))) scale)
+  have clockY := le_trans (mul_le_mul_left (num 64) cubeAbove) clock
+  have hHC : Γ ⊢[PRAAx] le D (h*C) :=
+    le_trans hCD (le_congr (one_mul C) (.eqRefl _) (mul_le_mul_right C hh))
+  have radialRounding : Γ ⊢[PRAAx] le (num 64*D*pw (y+h) (num 3)) (h*C*unit p) :=
+    le_congr (by ipra_ring) (.eqRefl _)
+      (Common.mul_le_mul hHC clock)
+  have numBudget := numerator_linear_bound p y h L S j U C D hy hS hD
+    (refined_left_abscissa_cap N Q A a ha) hsmall phase scale clockY radialRounding
+  have hL : Γ ⊢[PRAAx] le S (num 4*L) :=
+    le_congr (by dsimp only [S,meshDenominator]; ipra_ring) (by dsimp only [L,leftNumerator]; ipra_ring)
+      (mul_le_mul_left (num 4*(A*Q)) (le_add_right (two*N) a))
+  exact actual_left_kernel_le_bin_weight p y h J H R N a b A j C D top hh hD hA hN hb hj side
+    (first_numerator_of_linear_budget p y h L S j U C D hh hS hL hD numBudget)
+    (RetainedLeftPowerAmplitude.refined_numerator_bound_at_ceiling p k y h N Q A a j U H
+      hy hN hQ hA ha hsmall hscale hp)
 
 /-- Pay one exact cell of the literal returned-root fold by its stored
 kernel weight bound and the original rounded reciprocal at that query. -/

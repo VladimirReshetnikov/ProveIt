@@ -127,6 +127,17 @@ private theorem norm_scaled_one (A : PTm n) : Γ ⊢[PRAAx] normSq (scale A oneC
   (ComplexLogarithmRemainder.normSq_scale A oneCode).eqTrans
     ((congrMul (.eqRefl _) ComplexLogarithmRemainder.normSq_one).eqTrans (Common.mul_one_right _))
 
+/-- Read a norm bound for the literal radial sample from its cleared amplitude. -/
+theorem radial_bound_from_amplitude (p a d N C D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
+    (bound : Γ ⊢[PRAAx] le (D*amplitude p a d N) (C*unit p)) :
+    Γ ⊢[PRAAx] GaussianRationalMetric.bounded (radialSample p a d N) C D := by
+  refine GaussianRationalMetric.bounded_of_cleared _ _ _ C D (unit_positive p) hD
+    (radial_sample_represents p a d N) ?_
+  exact le_congr
+    ((by ipra_ring : Γ ⊢[PRAAx] _ ≐ (D*D)*(amplitude p a d N*amplitude p a d N)).eqTrans
+      (congrMul (.eqRefl _) (norm_scaled_one _).eqSymm))
+    (by ipra_ring) (Common.mul_le_mul bound bound)
+
 /-- The earlier radial amplitude has the sharp square-root cap before it is multiplied by a phase. -/
 theorem radial_sample_bound (p x d N L B : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hN : Γ ⊢[PRAAx] le one N) (hL : Γ ⊢[PRAAx] le one L)
@@ -144,10 +155,7 @@ theorem radial_sample_bound (p x d N L B : PTm n) (hd : Γ ⊢[PRAAx] le one d)
   have bound : Γ ⊢[PRAAx] le (num 8*A) (W*U) :=
     le_congr read.eqSymm (by dsimp only [W,U]; ipra_ring)
       (mul_le_mul_right N (root_weight_at_cut p N x d L B hN hd hL ht cut hdyadic hsquare))
-  refine GaussianRationalMetric.bounded_of_cleared _ _ U W (num 8) (unit_positive p) (Common.one_le_succ (num 7))
-    (radial_sample_represents p a d N) ?_
-  exact le_congr ((by ipra_ring : Γ ⊢[PRAAx] (num 8*A)*(num 8*A) ≐ (num 8*num 8)*(A*A)).eqTrans
-    (congrMul (.eqRefl _) (norm_scaled_one A).eqSymm)) (by ipra_ring) (Common.mul_le_mul bound bound)
+  exact radial_bound_from_amplitude p a d N W (num 8) (Common.one_le_succ (num 7)) bound
 
 private theorem radial_numerator_difference (A B : PTm n) :
     Γ ⊢[PRAAx] normSq (GaussianRootAlgebra.sub (scale A oneCode) (scale B oneCode)) ≐ ad A B*ad A B := by
@@ -172,6 +180,21 @@ private theorem radial_numerator_difference (A B : PTm n) :
     have read : Δ ⊢[PRAAx] ad A B ≐ e := (congrAdd (.eqRefl _) h).eqTrans (add_zero _)
     exact (normSq_equal eq).eqTrans ((norm_scaled_one e).eqTrans (congrMul read.eqSymm read.eqSymm))
 
+/-- Read a distance bound between two literal radial samples from their
+common-clock cleared amplitude difference. -/
+theorem radial_distance_from_amplitude (p a d M N C D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
+    (bound : Γ ⊢[PRAAx] le (D*ad (amplitude p a d M) (amplitude p a d N)) (C*unit p)) :
+    Γ ⊢[PRAAx] distanceBounded (radialSample p a d M) (radialSample p a d N) C D := by
+  let A := amplitude p a d M
+  let B := amplitude p a d N
+  let u := ad A B
+  refine (GaussianRationalMetric.bounded_difference_iff _ _ _ _ (unit p) C D (unit_positive p) hD
+    (radial_sample_represents p a d M) (radial_sample_represents p a d N)).iffMpr ?_
+  exact le_congr
+    ((by ipra_ring : Γ ⊢[PRAAx] (D*u)*(D*u) ≐ (D*D)*(u*u)).eqTrans
+      (congrMul (.eqRefl _) (radial_numerator_difference A B).eqSymm))
+    (by ipra_ring) (Common.mul_le_mul bound bound)
+
 /-- The actual scalar factor inherits the sharp cleared radial difference. -/
 theorem radial_sample_distance (p x d y h L B : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hy : Γ ⊢[PRAAx] le one y) (hL : Γ ⊢[PRAAx] le one L)
@@ -185,18 +208,11 @@ theorem radial_sample_distance (p x d y h L B : PTm n) (hd : Γ ⊢[PRAAx] le on
   intro a
   let U := unit p
   let C := num 8*U
-  let A := amplitude p a d (y+h)
-  let V := amplitude p a d y
   let E := num 15*B*h*U+num 16*pw (y+h) (num 3)
   have hU := unit_positive (Γ := Γ) p
   have hC := positive_product _ _ (Common.one_le_succ (num 7)) hU
-  refine (GaussianRationalMetric.bounded_difference_iff _ _ _ _ U E C hU hC
-    (radial_sample_represents p a d (y+h)) (radial_sample_represents p a d y)).iffMpr ?_
-  have pay := mul_le_mul_right (U*U) (Common.mul_le_mul
-    (radial_difference p x d y h L B hd hy hL short hx ht cut hdyadic hsquare)
-    (radial_difference p x d y h L B hd hy hL short hx ht cut hdyadic hsquare))
-  exact le_congr ((by dsimp only [C]; ipra_ring : Γ ⊢[PRAAx]
-    ((num 8*ad A V)*(num 8*ad A V))*(U*U) ≐ (C*C)*(ad A V*ad A V)).eqTrans
-      (congrMul (.eqRefl _) (radial_numerator_difference A V).eqSymm)) (.eqRefl _) pay
+  apply radial_distance_from_amplitude p a d (y+h) y E C hC
+  exact le_congr (by dsimp only [C]; ipra_ring) (.eqRefl _)
+    (mul_le_mul_right U (radial_difference p x d y h L B hd hy hL short hx ht cut hdyadic hsquare))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCrossedRootRadialDifference
