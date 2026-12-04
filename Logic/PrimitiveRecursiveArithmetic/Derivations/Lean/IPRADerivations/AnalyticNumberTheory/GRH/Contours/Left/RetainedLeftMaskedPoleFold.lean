@@ -57,7 +57,7 @@ open RetainedVerticalContourClearance (realGuard subst_realGuard)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def maskedBody (mask : PTm 2) : PTm 2 :=
+def maskedBody (mask : PTm 2) : PTm 2 :=
   natScale (inst2 mask (var 0) (fstT (var 1)))
     (inst2 (GaussianRationalFubini.rowBody rootCell) (var 0) (sndT (var 1)))
 
@@ -66,7 +66,7 @@ selected by the supplied bin mask. -/
 def maskedWeightedRow (mask : PTm 2) (R V T j p : PTm n) : PTm n :=
   sum (maskedBody mask) (length R) (pairT p (pairT j (foldData R V T)))
 
-private theorem masked_at (mask : PTm 2) (R V T j p k : PTm n) :
+theorem masked_at (mask : PTm 2) (R V T j p k : PTm n) :
     Γ ⊢[PRAAx] inst2 (maskedBody mask) k (pairT p (pairT j (foldData R V T))) ≐
       natScale (inst2 mask k p) (inst3 rootCell j k (foldData R V T)) := by
   change Γ ⊢[PRAAx] Syn.subst ![k, pairT p (pairT j (foldData R V T))] (maskedBody mask) ≐ _
@@ -320,7 +320,7 @@ theorem selected_left_pole_fold_le_report_budget (mask charge : PTm 2)
     le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (C*E) score)
   exact bounded_radius_mono _ _ _ _ _ hE (positive_product _ _ hE hcharge) scale fold
 
-private def complement (mask : PTm 2) : PTm 2 := monus one mask
+def complement (mask : PTm 2) : PTm 2 := monus one mask
 
 /-- Use the complementary bin mask on the same literal weighted rows. -/
 def exteriorFold (mask : PTm 2) (R V T F U lowerBins upperBins : PTm n) : PTm n :=
