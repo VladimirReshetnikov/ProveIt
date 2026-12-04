@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.QuarticTaylorBudgets
 import IPRADerivations.AnalyticNumberTheory.GRH.RetainedWideEvaluatorAgreement
 import IPRADerivations.AnalyticNumberTheory.GRH.RightGridVertexTranslation
 
@@ -29,6 +30,7 @@ open GeneratedExponentTables (count)
 open QuadraticRightBoxGrid (centeredVertex)
 open RightGridVertexTranslation (vertexNumerator centered_vertex_represents)
 open QuarticTaylorCoefficientProgram (anchor)
+open QuarticTaylorBudgets (anchor_eq_square anchor_at_least_1024)
 open RetainedTaylorWideCutoffTail (reducedAnchor wideRadiusNumerator anchor_decomposition)
 open RetainedLocalEvaluatorAgreement (centeredQuery rawData)
 open RawCharacterWeightedPhaseAgreement (coordinate ordinate)
@@ -70,17 +72,6 @@ theorem query_eq_vertex (J S H i j : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     (canonical_pair _ _ (normalize_well_formed _ _ hS) (normalize_well_formed _ _ hS)) hS
     (represents_congr (.eqRefl _) e (.eqRefl _) hd) (centered_vertex_represents J S H i j hS)
 
-private theorem anchor_four_and_square (J : PTm n) :
-    Γ ⊢[PRAAx] le (num 4) (anchor J) ⋏ (anchor J ≐ num 1024*((J+num 12)*(J+num 12))) := by
-  have eqA : Γ ⊢[PRAAx] anchor J ≐ num 1024*((J+num 12)*(J+num 12)) :=
-    congrMul (pw_numeral 2 10) (Common.pw_two _)
-  have hJ : Γ ⊢[PRAAx] le one (J+num 12) :=
-    le_trans (Common.one_le_succ (num 11)) (le_add_left (num 12) J)
-  have hs := Common.mul_le_mul hJ hJ
-  have lower : Γ ⊢[PRAAx] le (num 4) (num 1024*((J+num 12)*(J+num 12))) := by
-    ipra_le 1024*sl hs + sl (zero_le (num 1020))
-  exact .andI (le_congr (.eqRefl _) eqA.eqSymm lower) eqA
-
 private theorem ordinate_square (S H j : PTm n) (hj : Γ ⊢[PRAAx] le j (two*(S*H))) :
     Γ ⊢[PRAAx] le (normSq (ComplexPhase.numerator j (S*H))) ((S*H)*(S*H)) := by
   have h := mul_le_mul_right j hj
@@ -99,9 +90,10 @@ theorem vertex_in_wide_disk (J S H i j : PTm n)
   let G := num 128*V
   let X := monus (S*A) i
   let Z := ComplexPhase.numerator j (S*H)
-  have ha := anchor_four_and_square (Γ := Γ) J
+  have ha : Γ ⊢[PRAAx] le (num 4) A :=
+    le_trans (le_of_eq_add (d := num 1020) (by ipra_ring)) (anchor_at_least_1024 J)
   have hA : Γ ⊢[PRAAx] le i (S*A) :=
-    le_trans hr (le_congr (mul_comm _ _) (.eqRefl _) (mul_le_mul_left S ha.andE₁))
+    le_trans hr (le_congr (mul_comm _ _) (.eqRefl _) (mul_le_mul_left S ha))
   have hSplit : Γ ⊢[PRAAx] A ≐ V+num 3 :=
     (anchor_decomposition J).eqTrans (by ipra_ring)
   have ex := natEq (eq_add_of_le hA)
@@ -115,9 +107,9 @@ theorem vertex_in_wide_disk (J S H i j : PTm n)
   have hH' : Γ ⊢[PRAAx] le H (J+num 12) :=
     le_trans hH (le_of_eq_add (d := num 4) (by ipra_ring))
   have hH2 := Common.mul_le_mul hH' hH'
-  have ea := natEq ha.andE₂
+  have ea := natEq (anchor_eq_square (Γ := Γ) J)
   have hGrow : Γ ⊢[PRAAx] le (num 16384*(H*H)) (num 254*G+num 16129) := by
-    ipra_le 16384*sl hH2 + 32496*sl ha.andE₁ + sl (zero_le (num 48577)) using
+    ipra_le 16384*sl hH2 + 32496*sl ha + sl (zero_le (num 48577)) using
       dsimp only [G]
       ipra_simps
       linear_combination 16*ea - 32512*eg

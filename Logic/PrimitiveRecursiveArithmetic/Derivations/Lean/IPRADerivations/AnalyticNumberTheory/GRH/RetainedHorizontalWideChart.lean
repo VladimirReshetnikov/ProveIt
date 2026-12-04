@@ -23,7 +23,8 @@ open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation)
 open GaussianRationalTranslation (translated translated_length translation_evaluation)
 open RetainedHorizontalCostDiskMask (center)
-open RetainedTaylorDegreeBudget (innerNumerator blockSize)
+open RetainedTaylorDegreeBudget (innerNumerator blockSize radius_numerators)
+open QuarticTaylorBudgets (anchor_eq_square anchor_at_least_1024)
 open QuarticTaylorCoefficientProgram (anchor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -46,17 +47,8 @@ theorem chart_value (C N J w : PTm n) (top : Bool) (hC : Γ ⊢[PRAAx] length C 
   (dilation_evaluation (translated C N (center J top)) N diskRadius w (translated_length C N (center J top))).eqTrans
     (translation_evaluation C N (center J top) (qmul diskRadius w) hC)
 
-private theorem anchor_value (J : PTm n) :
-    Γ ⊢[PRAAx] anchor J ≐ num 1024*((J+num 12)*(J+num 12)) :=
-  congrMul (pw_numeral 2 10) (Common.pw_two (J+num 12))
-
-private theorem anchor_at_least_two (J : PTm n) : Γ ⊢[PRAAx] le two (anchor J) := by
-  let K := J+num 12
-  have k : Γ ⊢[PRAAx] le one K := le_trans (Common.one_le_succ (num 11)) (le_add_left (num 12) J)
-  have c : Γ ⊢[PRAAx] le two (num 1024 : PTm n) :=
-    le_congr (.eqRefl _) (by ipra_ring) (le_add_right two (num 1022))
-  exact le_congr (Common.mul_one_right two) (anchor_value J).eqSymm
-    (Common.mul_le_mul c (Common.one_le_mul K K k k))
+private theorem anchor_at_least_two (J : PTm n) : Γ ⊢[PRAAx] le two (anchor J) :=
+  le_trans (le_of_eq_add (d := num 1022) (by ipra_ring)) (anchor_at_least_1024 J)
 
 /-- The original disk center has at least the extra 1/64 of room
 needed beyond the radius 63/32. -/
@@ -75,7 +67,7 @@ theorem center_radius (J : PTm n) (top : Bool) :
     le_congr (.eqRefl _) (by unfold Y K; ipra_ring) (le_add_right Y (num 23))
   have yy := Common.mul_le_mul y y
   have small : Γ ⊢[PRAAx] le (num 8*(Y*Y)) X := by
-    have eA := natEq (anchor_value (Γ := Γ) J)
+    have eA := natEq (anchor_eq_square (Γ := Γ) J)
     have eX := natEq hx
     change Groth.ι (LeanProofs.IPRA.Q.mk Γ A) =
       Groth.ι (LeanProofs.IPRA.Q.mk Γ (num 1024*(K*K))) at eA
@@ -117,17 +109,13 @@ theorem query_inside (J w : PTm n) (top : Bool) (hw : Γ ⊢[PRAAx] bounded w on
   have hx : Γ ⊢[PRAAx] A ≐ two+X := eq_add_of_le (anchor_at_least_two J)
   have block : Γ ⊢[PRAAx] blockSize J ≐ num 128*A :=
     congrMul (pw_numeral 2 7) (.eqRefl _)
-  have anchorPos : Γ ⊢[PRAAx] le one A := le_trans Common.one_le_two (anchor_at_least_two J)
-  have hb : Γ ⊢[PRAAx] le two (blockSize J) :=
-    le_congr (Common.mul_one_right two) block.eqSymm
-      (Common.mul_le_mul (le_of_eq_add (d := num 126) (by ipra_ring)) anchorPos)
   have scale : Γ ⊢[PRAAx] num 128*X+num 2+num 252 ≐ innerNumerator J := by
     have eX := natEq hx
     have eB := natEq block
-    have paid := natEq (eq_add_of_le hb)
+    have paid := natEq (Γ := Γ) (radius_numerators J).andE₂.andE₂
+    change Groth.ι (LeanProofs.IPRA.Q.mk Γ (blockSize J)) =
+      Groth.ι (LeanProofs.IPRA.Q.mk Γ (succ (succ (innerNumerator J)))) at paid
     apply deriveNat
-    change Groth.ι (LeanProofs.IPRA.Q.mk Γ (num 128*X+num 2+num 252)) =
-      Groth.ι (LeanProofs.IPRA.Q.mk Γ (monus (blockSize J) two))
     try ipra_simps
     linear_combination paid-eB-128*eX
   exact bound_congr (.eqRefl _) scale (.eqRefl _)

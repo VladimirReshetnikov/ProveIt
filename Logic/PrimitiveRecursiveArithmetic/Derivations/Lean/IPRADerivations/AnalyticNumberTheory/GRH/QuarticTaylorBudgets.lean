@@ -66,13 +66,21 @@ theorem strictBinaryLength_positive (x : PTm n) : Γ ⊢[PRAAx] le one (strictBi
   have hval := (congrAp2 powF hb (.eqRefl two)).eqTrans (pw_zero two)
   exact not_succ_le_self one _ (le_congr (.eqRefl _) hval hpow.wk)
 
+/-- The squared form of the integer anchor used by the disk estimates. -/
+theorem anchor_eq_square (J : PTm n) :
+    Γ ⊢[PRAAx] anchor J ≐ num 1024*((J+num 12)*(J+num 12)) :=
+  congrMul (pw_numeral 2 10) (Common.pw_two _)
+
+/-- The literal anchor is at least its constant factor. -/
+theorem anchor_at_least_1024 (J : PTm n) : Γ ⊢[PRAAx] le (num 1024) (anchor J) := by
+  have hbase : Γ ⊢[PRAAx] le one (J+num 12) :=
+    le_trans (Common.one_le_succ (num 11)) (le_add_left _ J)
+  exact le_congr (Common.mul_one_right _) (anchor_eq_square J).eqSymm
+    (mul_le_mul_left (num 1024) (Common.one_le_mul _ _ hbase hbase))
+
 /-- The literal integer anchor is positive in iPRA. -/
-theorem anchor_positive (J : PTm n) : Γ ⊢[PRAAx] le one (anchor J) := by
-  have h12 : Γ ⊢[PRAAx] le one (num 12 : PTm n) := Common.one_le_succ (num 11)
-  have hbase : Γ ⊢[PRAAx] le one (J+num 12) := le_trans h12 (le_add_left (num 12) J)
-  exact Common.one_le_mul _ _
-    (GaussianFactorBudget.power_positive two (num 10) Common.one_le_two)
-    (GaussianFactorBudget.power_positive (J+num 12) two hbase)
+theorem anchor_positive (J : PTm n) : Γ ⊢[PRAAx] le one (anchor J) :=
+  le_trans (Common.one_le_succ (num 1023)) (anchor_at_least_1024 J)
 
 /-- The scheduled Taylor table always has at least one retained term. -/
 theorem termCountFor_positive (q J k : PTm n) : Γ ⊢[PRAAx] le one (termCountFor q J k) := by

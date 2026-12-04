@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.QuarticTaylorBudgets
 import IPRADerivations.AnalyticNumberTheory.GRH.RightGridVertexTranslation
 
 /-! The original grid only activates columns at or to the right of
@@ -15,6 +16,7 @@ open ComplexLogarithmRemainder (code normSq normSq_code eval_re_code eval_im_cod
 open GaussianRationalMetric (bounded bounded_of_cleared)
 open QuadraticRightBoxGrid (centeredVertex)
 open QuarticTaylorCoefficientProgram (anchor)
+open QuarticTaylorBudgets (anchor_eq_square anchor_at_least_1024)
 open RightGridVertexTranslation (vertexNumerator centered_vertex_represents)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -33,15 +35,8 @@ theorem centered_vertex_three_eighths_gap (J S H i j : PTm n)
   let X := monus (S*A) i
   let Y := S*H
   let Z := code (ZT.ofNat zero) ⟨j,Y⟩
-  have ha : Γ ⊢[PRAAx] A ≐ num 1024*((J+num 12)*(J+num 12)) :=
-    congrMul (pw_numeral 2 10) (Common.pw_two _)
-  have hq : Γ ⊢[PRAAx] le (num 8) A := by
-    have hJ : Γ ⊢[PRAAx] le one (J+num 12) :=
-      le_trans (Common.one_le_succ (num 11)) (le_add_left (num 12) J)
-    have hsquare := Common.mul_le_mul hJ hJ
-    have hk : Γ ⊢[PRAAx] le (num 8) (num 1024*((J+num 12)*(J+num 12))) := by
-      ipra_le 1024*sl hsquare + sl (zero_le (num 1016))
-    exact le_congr (.eqRefl _) ha.eqSymm hk
+  have hq : Γ ⊢[PRAAx] le (num 8) A :=
+    le_trans (le_of_eq_add (d := num 1016) (by ipra_ring)) (anchor_at_least_1024 J)
   have hA : Γ ⊢[PRAAx] le i (S*A) :=
     le_trans hr (le_congr (mul_comm _ _) (.eqRefl _) (mul_le_mul_left S
       (le_trans (le_of_eq_add (d := num 4) (by ipra_ring)) hq)))
@@ -70,7 +65,7 @@ theorem centered_vertex_three_eighths_gap (J S H i j : PTm n)
     have hH' : Γ ⊢[PRAAx] le H (J+num 12) :=
       le_trans hH (le_of_eq_add (d := num 4) (by ipra_ring))
     have hH2 := Common.mul_le_mul hH' hH'
-    have ea := natEq ha
+    have ea := natEq (anchor_eq_square (Γ := Γ) J)
     ipra_simps
     ipra_le 64*sl hH2 + 960*sl (zero_le ((J+num 12)*(J+num 12)))
       + 14*sl (zero_le A) + sl hq + sl (zero_le one) using

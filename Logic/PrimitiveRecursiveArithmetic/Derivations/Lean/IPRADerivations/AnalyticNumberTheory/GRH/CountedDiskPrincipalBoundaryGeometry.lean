@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.QuarticTaylorBudgets
 import IPRADerivations.AnalyticNumberTheory.GRH.CountedDiskPrincipalTaylorChart
 import IPRADerivations.AnalyticNumberTheory.GRH.PrincipalMeanFreePrefix
 
@@ -25,20 +26,14 @@ open GaussianRationalPowerDifference (bounded_sum_same bounded_sum_one)
 open PrincipalMeanFreePrefix (regularizingFactor)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open QuarticTaylorCoefficientProgram (anchor)
+open QuarticTaylorBudgets (anchor_eq_square anchor_at_least_1024)
 open RightGridVertexTranslation (vertexNumerator centered_vertex_represents)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
-private theorem anchor_lower (J : PTm n) : Γ ⊢[PRAAx] le two (anchor J) := by
-  have hK : Γ ⊢[PRAAx] le one (J+num 12) := le_trans (Common.one_le_succ (num 11)) (le_add_left _ _)
-  have hK2 := pw_one_le hK two
-  have hpower : Γ ⊢[PRAAx] le two (pw two (num 10)) :=
-    le_congr (Common.pw_one two) (.eqRefl _)
-      (pw_le_pw_exp Common.one_le_two (Common.one_le_succ (num 9)))
-  exact le_trans hpower
-    (le_congr (Common.mul_one_right _) (.eqRefl _)
-      (mul_le_mul_left (pw two (num 10)) hK2))
+private theorem anchor_lower (J : PTm n) : Γ ⊢[PRAAx] le two (anchor J) :=
+  le_trans (le_of_eq_add (d := num 1022) (by ipra_ring)) (anchor_at_least_1024 J)
 
 private theorem center_radius (J S H j : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le H (J+num 8))
@@ -51,14 +46,14 @@ private theorem center_radius (J S H j : PTm n)
   let Z := code (ZT.ofNat zero) ⟨j,Y⟩
   have hK : Γ ⊢[PRAAx] le one K := le_trans (Common.one_le_succ (num 11)) (le_add_left (num 12) J)
   have hKK := Common.mul_le_mul hK hK
-  have hAeq : Γ ⊢[PRAAx] A ≐ num 1024*(K*K) := congrMul (pw_numeral 2 10) (Common.pw_two K)
   have hHK : Γ ⊢[PRAAx] le H K :=
     le_trans hH (le_of_eq_add (d := num 4) (by unfold K; ipra_ring))
   have hHH := Common.mul_le_mul hHK hHK
   have hA : Γ ⊢[PRAAx] le two A := anchor_lower J
   have hx : Γ ⊢[PRAAx] A ≐ two+X := eq_add_of_le hA
   have hroom : Γ ⊢[PRAAx] le (num 256*(H*H)) (num 32*X+one) := by
-    have ha := natEq hAeq
+    have anchorSquare : Γ ⊢[PRAAx] A ≐ num 1024*(K*K) := anchor_eq_square J
+    have ha := natEq anchorSquare
     have e := natEq hx
     ipra_simps
     ipra_le 256*sl hHH + 63*sl hKK + 32449*sl (zero_le (K*K)) using
