@@ -31,13 +31,27 @@ def boundedInvolution (p : PTm 2) (N x : PTm k) : Fm PTm k :=
 
 ipra_subst boundedInvolution [subst_inst2, Syn.subst_shift, Syn.shift_subst]
 
-theorem bounded_involution_at (p : PTm 2) (N x i : PTm k)
-    (h : Γ ⊢[PRAAx] boundedInvolution p N x) (hi : Γ ⊢[PRAAx] lt i N) :
-    Γ ⊢[PRAAx] lt (inst2 p i x) N ⋏ (inst2 p (inst2 p i x) x ≐ i) := by
-  have rule : Γ ⊢[PRAAx] lt i N ⟶ lt (inst2 p i x) N ⋏ (inst2 p (inst2 p i x) x ≐ i) := by
-    ipra_simpa_inst [boundedInvolution, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subst_lt, subst_inst2] using
+/-- The selected index is live, and a second program recovers the
+original index. The two programs may be different. -/
+def boundedLeftInverse (p inverse : PTm 2) (N x : PTm k) : Fm PTm k :=
+  .all (lt (var 0) (Syn.shift N) ⟶
+    lt (inst2 p (var 0) (Syn.shift x)) (Syn.shift N) ⋏
+      (inst2 inverse (inst2 p (var 0) (Syn.shift x)) (Syn.shift x) ≐ var 0))
+
+ipra_subst boundedLeftInverse [subst_inst2, Syn.subst_shift, Syn.shift_subst]
+
+theorem bounded_left_inverse_at (p inverse : PTm 2) (N x i : PTm k)
+    (h : Γ ⊢[PRAAx] boundedLeftInverse p inverse N x) (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] lt (inst2 p i x) N ⋏ (inst2 inverse (inst2 p i x) x ≐ i) := by
+  have rule : Γ ⊢[PRAAx] lt i N ⟶ lt (inst2 p i x) N ⋏ (inst2 inverse (inst2 p i x) x ≐ i) := by
+    ipra_simpa_inst [boundedLeftInverse, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subst_lt, subst_inst2] using
       Prf.allE i h
   exact rule.impE hi
+
+theorem bounded_involution_at (p : PTm 2) (N x i : PTm k)
+    (h : Γ ⊢[PRAAx] boundedInvolution p N x) (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] lt (inst2 p i x) N ⋏ (inst2 p (inst2 p i x) x ≐ i) :=
+  bounded_left_inverse_at p p N x i h hi
 
 /-- Read the second body at the index selected by the first. -/
 def involutionMappedBody (f p : PTm 2) : PTm 2 :=
@@ -48,27 +62,27 @@ theorem involution_mapped_at (f p : PTm 2) (i x : PTm k) :
   change Syn.subst ![i,x] (involutionMappedBody f p) = _
   simp only [involutionMappedBody, subst_inst2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
 
-private theorem involution_range (p : PTm 2) (N x : PTm k)
-    (h : Γ ⊢[PRAAx] boundedInvolution p N x) :
+private theorem permutation_range (p inverse : PTm 2) (N x : PTm k)
+    (h : Γ ⊢[PRAAx] boundedLeftInverse p inverse N x) :
     Γ ⊢[PRAAx] Foundations.RuntimePermutationWords.range (sequence p N x) N := by
   refine .allI (.impI ?_)
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] boundedInvolution p (Syn.shift N) (Syn.shift x) := by
-    simpa only [Δ, Fm.shift, Syn.shift, subst_boundedInvolution] using h.shift.wk
+  have h' : Δ ⊢[PRAAx] boundedLeftInverse p inverse (Syn.shift N) (Syn.shift x) := by
+    simpa only [Δ, Fm.shift, Syn.shift, subst_boundedLeftInverse] using h.shift.wk
   have live : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
   simpa only [Δ, Syn.shift, subst_sequence] using
     lt_congr (sequence_decode p (x := Syn.shift x) live).eqSymm (.eqRefl _)
-      (bounded_involution_at p (Syn.shift N) (Syn.shift x) (var 0) h' live).andE₁
+      (bounded_left_inverse_at p inverse (Syn.shift N) (Syn.shift x) (var 0) h' live).andE₁
 
-private theorem involution_distinct (p : PTm 2) (N x : PTm k)
-    (h : Γ ⊢[PRAAx] boundedInvolution p N x) :
+private theorem permutation_distinct (p inverse : PTm 2) (N x : PTm k)
+    (h : Γ ⊢[PRAAx] boundedLeftInverse p inverse N x) :
     Γ ⊢[PRAAx] Foundations.RuntimePermutationWords.distinct (sequence p N x) N := by
   refine .allI (.impI (.allI (.impI ?_)))
   let Δ := lt (var 0) (var 1) :: (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift).map Fm.shift
   let N' := Syn.shift (Syn.shift N)
   let x' := Syn.shift (Syn.shift x)
-  have h' : Δ ⊢[PRAAx] boundedInvolution p N' x' := by
-    simpa only [Δ, N', x', Fm.shift, Syn.shift, subst_boundedInvolution] using h.shift.wk.shift.wk
+  have h' : Δ ⊢[PRAAx] boundedLeftInverse p inverse N' x' := by
+    simpa only [Δ, N', x', Fm.shift, Syn.shift, subst_boundedLeftInverse] using h.shift.wk.shift.wk
   have hi : Δ ⊢[PRAAx] lt (var 1) N' := by
     simpa only [Δ, N', List.map_cons, Fm.shift, Syn.shift, subst_lt, Syn.subst_var, Fin.succ_zero_eq_one] using
       (Prf.hyp1 : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift N)).shift)
@@ -78,20 +92,20 @@ private theorem involution_distinct (p : PTm 2) (N x : PTm k)
     refine .impI (.impE (Order.ne_symm (Common.ne_of_lt hji)).wk ?_)
     have eq := (sequence_decode p (x := x') hi).wk.eqSymm.eqTrans
       (Prf.hyp0.eqTrans (sequence_decode p (x := x') hj).wk)
-    exact (bounded_involution_at p N' x' (var 1) h' hi).andE₂.wk.eqSymm.eqTrans
-      ((congrInst2 p eq (.eqRefl x')).eqTrans (bounded_involution_at p N' x' (var 0) h' hj).andE₂.wk)
+    exact (bounded_left_inverse_at p inverse N' x' (var 1) h' hi).andE₂.wk.eqSymm.eqTrans
+      ((congrInst2 inverse eq (.eqRefl x')).eqTrans (bounded_left_inverse_at p inverse N' x' (var 0) h' hj).andE₂.wk)
   simpa only [Δ, N', x', Syn.shift, subst_sequence, Syn.subst_var, Fin.succ_zero_eq_one] using no
 
-/-- A finite natural sum is unchanged by the literal bounded
-involution, including an empty interval. -/
-theorem sum_reindex_involution (f p : PTm 2) (N x : PTm k)
-    (h : Γ ⊢[PRAAx] boundedInvolution p N x) :
+/-- Reindex a finite natural sum by a bounded map with a computed
+left inverse by forming its actual retained permutation code. -/
+theorem sum_reindex_left_inverse (f p inverse : PTm 2) (N x : PTm k)
+    (h : Γ ⊢[PRAAx] boundedLeftInverse p inverse N x) :
     Γ ⊢[PRAAx] ap2 (sumF (involutionMappedBody f p)) N x ≐ ap2 (sumF f) N x := by
   let A := sequence p N x
   let W := encode A N
-  have r := involution_range p N x h
+  have r := permutation_range p inverse N x h
   have valid : Γ ⊢[PRAAx] Foundations.RuntimePermutationWords.tuple A N :=
-    .andI (sequence_length p N x) (.andI r (involution_distinct p N x h))
+    .andI (sequence_length p N x) (.andI r (permutation_distinct p inverse N x h))
   have bit := (checker_reflection N W).iffMpr (encoded_tuple A N valid)
   refine (sum_congr_bounded (involutionMappedBody f p) (reader f) x
     (Foundations.RuntimePermutationSums.data N W x) N (.allI (.impI ?_))).eqTrans
@@ -101,15 +115,22 @@ theorem sum_reindex_involution (f p : PTm 2) (N x : PTm k)
   let x' := Syn.shift x
   let W' := encode (sequence p N' x') N'
   let i : PTm (k+1) := var 0
-  have h' : Δ ⊢[PRAAx] boundedInvolution p N' x' := by
-    simpa only [Δ, N', x', Fm.shift, Syn.shift, subst_boundedInvolution] using h.shift.wk
+  have h' : Δ ⊢[PRAAx] boundedLeftInverse p inverse N' x' := by
+    simpa only [Δ, N', x', Fm.shift, Syn.shift, subst_boundedLeftInverse] using h.shift.wk
   have live : Δ ⊢[PRAAx] lt i N' := Prf.hyp0
-  have atDigit := (encode_decode (sequence p N' x') N' i (involution_range p N' x' h') live).eqTrans
+  have atDigit := (encode_decode (sequence p N' x') N' i (permutation_range p inverse N' x' h') live).eqTrans
     (sequence_decode p live)
   have read := (reader_at (Γ := Δ) f N' W' x' i).eqTrans (congrInst2 f atDigit (.eqRefl x'))
   rw [involution_mapped_at]
   simpa only [Δ, A, W, N', x', W', i, Syn.shift, subst_sequence, subst_encode,
     Foundations.RuntimePermutationSums.subst_data] using read.eqSymm
+
+/-- A finite natural sum is unchanged by the literal bounded
+involution, including an empty interval. -/
+theorem sum_reindex_involution (f p : PTm 2) (N x : PTm k)
+    (h : Γ ⊢[PRAAx] boundedInvolution p N x) :
+    Γ ⊢[PRAAx] ap2 (sumF (involutionMappedBody f p)) N x ≐ ap2 (sumF f) N x :=
+  sum_reindex_left_inverse f p p N x h
 
 private def firstPart (f b : PTm 2) : PTm 2 := b * f
 private def secondPart (f b : PTm 2) : PTm 2 := monus one b * f
