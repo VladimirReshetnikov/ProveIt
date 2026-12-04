@@ -44,7 +44,7 @@ def thirteen : PTm n := fraction (num 13) one
 
 ipra_subst thirteen
 
-private theorem deficit_nonnegative (x C : PTm n) (h : Γ ⊢[PRAAx] rationalLE x C) :
+theorem deficit_nonnegative (x C : PTm n) (h : Γ ⊢[PRAAx] rationalLE x C) :
     Γ ⊢[PRAAx] GaussianPositiveRealArithmetic.sign (add C (negative x)) := by
   let D := denominatorOf C*denominatorOf x
   let d := monus (RationalArgmin.left C x) (RationalArgmin.left x C)
