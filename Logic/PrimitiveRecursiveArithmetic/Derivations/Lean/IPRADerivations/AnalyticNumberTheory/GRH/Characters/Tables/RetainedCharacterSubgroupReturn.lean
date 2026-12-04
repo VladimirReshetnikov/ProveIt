@@ -24,7 +24,7 @@ def member (f : PTm 2) (H a : PTm n) : Fm PTm n := inst2 f a H ≐ one
 
 ipra_subst member [subst_inst2]
 
-private theorem member_congr (f : PTm 2) (H : PTm n) {a b : PTm n}
+theorem member_congr (f : PTm 2) (H : PTm n) {a b : PTm n}
     (e : Γ ⊢[PRAAx] a ≐ b) (h : Γ ⊢[PRAAx] member f H a) :
     Γ ⊢[PRAAx] member f H b :=
   (congrInst2 f e (.eqRefl H)).eqSymm.eqTrans h
@@ -73,13 +73,13 @@ theorem quotient_at (f : PTm 2) (q H a b : PTm n)
       using row.allE b
   exact .impE rule (.andI hb (.andI ha hp))
 
-private theorem power_add (q u a b : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
+theorem power_add (q u a b : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
     Γ ⊢[PRAAx] unitPower q u (a+b) ≐ rem (unitPower q u a * unitPower q u b) q :=
   (congrAp2 remF (pw_add u a b) (.eqRefl q)).eqTrans
     (rem_mul_congr_both hq (Division.rem_idempotent (x := pw u a) hq).eqSymm
       (Division.rem_idempotent (x := pw u b) hq).eqSymm)
 
-private theorem member_multiples (f : PTm 2) (q u H k m : PTm n)
+theorem member_multiples (f : PTm 2) (q u H k m : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
     (hid : Γ ⊢[PRAAx] member f H (rem one q)) (hprod : Γ ⊢[PRAAx] productClosed f q H)
     (hk : Γ ⊢[PRAAx] member f H (unitPower q u k)) :
