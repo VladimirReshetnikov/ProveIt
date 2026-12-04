@@ -132,62 +132,70 @@ private theorem scale_radius_square (x y d : ℝ) (hy : y ≠ 0) :
     x*x*(d*d) = (x/y)^2*(y*d)^2 := by
   field_simp [hy]
 
-private theorem read_cleared_squares (J R a r : PTm n) (top : Bool) (e : Fin n → ℕ) :
-    let q := qsub (center J top) r
-    let y : ℝ := termValue (radiusDenominator R) e
-    let d : ℝ := termValue (rawDen q) e
-    let W := (y*d)^2
-    let L := ‖physicalCenter (termValue J e) top-physicalRoot r J e‖
+private theorem equality_read (s t : PTm n) (e : Fin n → ℕ) :
+    naturalTerms.Holds (s ≐ t) e ↔ termValue s e = termValue t e := Iff.rfl
+
+/-- Read the strict membership bit and boundary equality at any rational
+center using the original radius schedule and cleared squared distances. -/
+theorem read_cleared_disk_comparison (R c a r : PTm n) (e : Fin n → ℕ) :
+    let z := qsub c r
+    let B := radiusDenominator R
+    let A := radiusNumerator R a
+    let D := rawDen z
+    let X := B*B*normSq (rawGaussian z)
+    let Y := A*A*(D*D)
+    let L := ‖readGaussian c e-readGaussian r e‖
     let U := radiusChoice (termValue (length R) e) (termValue a e)
-    0 < W ∧ 0 ≤ U ∧
-      (termValue (clearedDistanceSquare J R r top) e : ℝ) = L^2*W ∧
-      (termValue (clearedRadiusSquare J R a r top) e : ℝ) = U^2*W := by
-  intro q y d W L U
-  have hy : 0 < y := by
+    (termValue (ltBit X Y) e = 1 ↔ L < U) ∧ (naturalTerms.Holds (X ≐ Y) e ↔ L = U) := by
+  intro z B A D X Y L U
+  let b : ℝ := termValue B e
+  let d : ℝ := termValue D e
+  let W := (b*d)^2
+  have hb : 0 < b := by
     apply Nat.cast_pos.mpr
-    dsimp only [y,radiusDenominator]
+    dsimp only [b,B,radiusDenominator]
     rw [eval_mul,eval_numeral,eval_add,eval_two]
     exact Nat.mul_pos (by decide) (by omega)
-  have hd : 0 < d := Nat.cast_pos.mpr ((holds_le one (rawDen q) e).1
-    (naturalTerms_sound (raw_den_positive (Γ := []) q) e (by simp)))
-  have dist : readGaussian q e = physicalCenter (termValue J e) top-physicalRoot r J e := by
-    change readGaussian (qsub (center J top) r) e = _
-    rw [read_qsub,read_center,physicalRoot]
-    abel
-  have rad : (termValue (radiusNumerator R a) e : ℝ)/y = U := read_radius R a e
-  refine ⟨pow_pos (mul_pos hy hd) _, ?_, ?_, ?_⟩
-  · rw [← rad]
-    exact div_nonneg (Nat.cast_nonneg _) hy.le
-  · simp only [clearedDistanceSquare, eval_mul, Nat.cast_mul, read_raw_norm_sq]
-    rw [show readGaussian (qsub (center J top) r) e =
-      physicalCenter (termValue J e) top-physicalRoot r J e from dist]
-    dsimp only [L,W,y,d,q]
+  have hd : 0 < d := Nat.cast_pos.mpr ((holds_le one (rawDen z) e).1
+    (naturalTerms_sound (raw_den_positive (Γ := []) z) e (by simp)))
+  have hW : 0 < W := pow_pos (mul_pos hb hd) _
+  have rad : (termValue A e : ℝ)/b = U := read_radius R a e
+  have hU : 0 ≤ U := by rw [← rad]; exact div_nonneg (Nat.cast_nonneg _) hb.le
+  have hX : (termValue X e : ℝ) = L^2*W := by
+    simp only [X,eval_mul,Nat.cast_mul,read_raw_norm_sq]
+    rw [show readGaussian z e = readGaussian c e-readGaussian r e from read_qsub c r e]
+    dsimp only [L,W,b,d,D]
     ring
-  · simp only [clearedRadiusSquare, eval_mul, Nat.cast_mul]
+  have hY : (termValue Y e : ℝ) = U^2*W := by
+    simp only [Y,eval_mul,Nat.cast_mul]
     rw [← rad]
-    change (termValue (radiusNumerator R a) e : ℝ)*(termValue (radiusNumerator R a) e : ℝ)*(d*d) =
-      ((termValue (radiusNumerator R a) e : ℝ)/y)^2*(y*d)^2
-    exact scale_radius_square _ _ _ hy.ne'
+    exact scale_radius_square _ _ _ hb.ne'
+  constructor
+  · rw [strict_read, holds_lt, ← Nat.cast_lt (α := ℝ), hX, hY, mul_lt_mul_iff_left₀ hW]
+    exact sq_lt_sq₀ (norm_nonneg _) hU
+  · rw [equality_read, ← Nat.cast_inj (R := ℝ), hX, hY, mul_left_inj' hW.ne']
+    exact sq_eq_sq₀ (norm_nonneg _) hU
+
+private theorem read_center_difference (J r : PTm n) (top : Bool) (e : Fin n → ℕ) :
+    readGaussian (center J top) e-readGaussian r e =
+      physicalCenter (termValue J e) top-physicalRoot r J e := by
+  rw [read_center,physicalRoot]
+  abel
 
 /-- The mask reads the strict partition at the actual returned occurrence. -/
 theorem read_disk_bit (J R a r : PTm n) (top : Bool) (e : Fin n → ℕ) :
     termValue (diskBit J R a r top) e = 1 ↔
       ‖physicalCenter (termValue J e) top-physicalRoot r J e‖ <
         radiusChoice (termValue (length R) e) (termValue a e) := by
-  have ⟨hW, hU, hL, hR⟩ := read_cleared_squares J R a r top e
-  rw [diskBit, strict_read, holds_lt, ← Nat.cast_lt (α := ℝ), hL, hR, mul_lt_mul_iff_left₀ hW]
-  exact sq_lt_sq₀ (norm_nonneg _) hU
-
-private theorem equality_read (s t : PTm n) (e : Fin n → ℕ) :
-    naturalTerms.Holds (s ≐ t) e ↔ termValue s e = termValue t e := Iff.rfl
+  simpa only [diskBit,clearedDistanceSquare,clearedRadiusSquare,read_center_difference J r top e]
+    using (read_cleared_disk_comparison R (center J top) a r e).1
 
 /-- Equality in the same cleared comparison is exactly a boundary occurrence. -/
 theorem read_disk_boundary (J R a r : PTm n) (top : Bool) (e : Fin n → ℕ) :
     naturalTerms.Holds (clearedDistanceSquare J R r top ≐ clearedRadiusSquare J R a r top) e ↔
       ‖physicalCenter (termValue J e) top-physicalRoot r J e‖ =
         radiusChoice (termValue (length R) e) (termValue a e) := by
-  have ⟨hW, hU, hL, hR⟩ := read_cleared_squares J R a r top e
-  rw [equality_read, ← Nat.cast_inj (R := ℝ), hL, hR, mul_left_inj' hW.ne']
-  exact sq_eq_sq₀ (norm_nonneg _) hU
+  simpa only [clearedDistanceSquare,clearedRadiusSquare,read_center_difference J r top e]
+    using (read_cleared_disk_comparison R (center J top) a r e).2
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalCostDiskMask

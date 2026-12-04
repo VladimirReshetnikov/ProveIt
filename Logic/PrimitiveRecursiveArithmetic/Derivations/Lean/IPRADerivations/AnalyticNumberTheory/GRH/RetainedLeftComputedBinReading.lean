@@ -14,10 +14,8 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (lt_bit_cases lt_bit_one_iff)
-open ComplexLogarithmRemainder (normSq)
-open GaussianRationalL1 (rawDen rawGaussian raw_den_positive)
-open GaussianRationalMetric (qsub)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (lt_bit_cases)
+open GaussianRationalL1 (rawDen raw_den_positive)
 open OneSidedLeftMesh (safetyRadius)
 open OneSidedRadiusChoice (radiusChoice)
 open QuarticTaylorContour (bottom)
@@ -25,7 +23,7 @@ open RetainedCenteredRadiusMark (distanceSquareAt radiusSquareAt)
 open RetainedHorizontalContourClearance (rootGapDenominator)
 open RetainedHorizontalContourFoldReading (read_centered_point)
 open RetainedHorizontalContourKernelReading (horizontalPoint)
-open RetainedHorizontalCostDiskMask (radiusNumerator radiusDenominator)
+open RetainedHorizontalCostDiskMask (read_cleared_disk_comparison)
 open RetainedHorizontalWideChart (binCenter)
 open RetainedLeftBinMask (diskBit data dataTable mask mask_at data_at radius_table_at)
 open RetainedLeftComputedBinMask (radiusTable radius_table_in_range)
@@ -35,8 +33,6 @@ open RetainedVerticalContourClearance (realGuard realGapNumerator real_guard_at)
 open RetainedVerticalContourClearanceReading (read_real_gap)
 open StandardArithmetic (eval_add eval_mul eval_succ eval_two eval_zero holds_lt holds_le eval_eq_single)
 open StandardGaussian (readGaussian)
-open StandardGaussianCoefficientError (read_qsub)
-open StandardGaussianDistance (read_raw_norm_sq)
 open StandardGaussianFiniteFolds (eval_numeral)
 open scoped Fm
 
@@ -56,26 +52,6 @@ theorem read_bin_center (J j : PTm n) (top : Bool) (e : Fin n → ℕ) :
       eval_numeral,eval_zero,eval_two,eval_one,eval_add,eval_mul,Nat.cast_zero,Nat.cast_one,
       Nat.cast_ofNat,Nat.cast_add,Nat.cast_mul,zero_sub,sub_zero] <;> ring
 
-private theorem read_radius_value (R a : PTm n) (e : Fin n → ℕ) :
-    (termValue (radiusNumerator R a) e : ℝ)/termValue (radiusDenominator R) e =
-      radiusChoice (termValue (length R) e) (termValue a e) := by
-  simp only [radiusNumerator,radiusDenominator,radiusChoice,eval_numeral,eval_two,eval_one,eval_add,eval_mul]
-
-private theorem read_lt_bit (D S : PTm n) (e : Fin n → ℕ) :
-    termValue (LeanProofs.IPRA.Foundations.BoundedSyntax.ltBit D S) e = 1 ↔ termValue D e < termValue S e := by
-  have rule := lt_bit_one_iff (Γ := []) D S
-  have left := naturalTerms_sound rule.andE₁ e (by simp)
-  have right := naturalTerms_sound rule.andE₂ e (by simp)
-  change (termValue (LeanProofs.IPRA.Foundations.BoundedSyntax.ltBit D S) e = termValue one e →
-    naturalTerms.Holds (lt D S) e) at left
-  change (naturalTerms.Holds (lt D S) e → termValue (LeanProofs.IPRA.Foundations.BoundedSyntax.ltBit D S) e = termValue one e) at right
-  rw [eval_one,holds_lt] at left right
-  exact ⟨left,right⟩
-
-private theorem scale_radius_square (x y d : ℝ) (hy : y ≠ 0) :
-    x*x*(d*d) = (x/y)^2*(y*d)^2 := by
-  field_simp [hy]
-
 private theorem read_binary (x : PTm n) (e : Fin n → ℕ)
     (proof : ([] : List (Fm PTm n)) ⊢[PRAAx] x ≐ zero ⋎ x ≐ one) :
     termValue x e = 0 ∨ termValue x e = 1 := by
@@ -87,40 +63,10 @@ private theorem read_binary (x : PTm n) (e : Fin n → ℕ)
 theorem read_disk_bit (R c a r J : PTm n) (e : Fin n → ℕ) :
     termValue (diskBit R c a r) e = 1 ↔
       ‖physicalRoot c J e-physicalRoot r J e‖ < radiusChoice (termValue (length R) e) (termValue a e) := by
-  let q := qsub c r
-  let y : ℝ := termValue (radiusDenominator R) e
-  let d : ℝ := termValue (rawDen q) e
-  let W := (y*d)^2
-  let L := ‖physicalRoot c J e-physicalRoot r J e‖
-  let U := radiusChoice (termValue (length R) e) (termValue a e)
-  have hy : 0 < y := by
-    apply Nat.cast_pos.mpr
-    dsimp only [y,radiusDenominator]
-    rw [eval_mul,eval_numeral,eval_add,eval_two]
-    exact Nat.mul_pos (by decide) (by omega)
-  have hd : 0 < d := Nat.cast_pos.mpr ((holds_le one (rawDen q) e).1
-    (naturalTerms_sound (raw_den_positive (Γ := []) q) e (by simp)))
-  have hw : 0 < W := pow_pos (mul_pos hy hd) _
-  have hdiff : readGaussian q e = physicalRoot c J e-physicalRoot r J e := by
-    change readGaussian (qsub c r) e = _
-    rw [read_qsub,physicalRoot,physicalRoot]
+  have hdiff : readGaussian c e-readGaussian r e = physicalRoot c J e-physicalRoot r J e := by
+    rw [physicalRoot,physicalRoot]
     abel
-  have rad : (termValue (radiusNumerator R a) e : ℝ)/y = U := read_radius_value R a e
-  have hu : 0 ≤ U := by rw [← rad]; exact div_nonneg (Nat.cast_nonneg _) hy.le
-  have hleft : (termValue (distanceSquareAt c R r) e : ℝ) = L^2*W := by
-    simp only [distanceSquareAt,eval_mul,Nat.cast_mul,read_raw_norm_sq]
-    rw [show readGaussian (qsub c r) e = physicalRoot c J e-physicalRoot r J e from hdiff]
-    dsimp only [L,W,y,d,q]
-    ring
-  have hright : (termValue (radiusSquareAt c R a r) e : ℝ) = U^2*W := by
-    simp only [radiusSquareAt,eval_mul,Nat.cast_mul]
-    rw [← rad]
-    change (termValue (radiusNumerator R a) e : ℝ)*(termValue (radiusNumerator R a) e : ℝ)*(d*d) =
-      ((termValue (radiusNumerator R a) e : ℝ)/y)^2*(y*d)^2
-    exact scale_radius_square _ _ _ hy.ne'
-  change termValue (LeanProofs.IPRA.Foundations.BoundedSyntax.ltBit (distanceSquareAt c R r) (radiusSquareAt c R a r)) e = 1 ↔ L < U
-  rw [read_lt_bit,← Nat.cast_lt (α := ℝ),hleft,hright,mul_lt_mul_iff_left₀ hw]
-  exact sq_lt_sq₀ (norm_nonneg _) hu
+  simpa only [diskBit,hdiff] using (read_cleared_disk_comparison R c a r e).1
 
 /-- Read the chosen radius and bit of the same original table occurrence. -/
 theorem read_computed_bin_mask (J R : PTm n) (j i : ℕ) (top : Bool) (e : Fin n → ℕ)
