@@ -1,0 +1,994 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,graphicx,xcolor,enumitem,listings}
+\usepackage{hyperref,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{ink}{HTML}{174D65}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+pdftitle={SchurPatch: Persistent Sparse Perturbations of Tree-Structured Linear Systems},
+pdfauthor={Research artifact prepared with ChatGPT}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textsc{SchurPatch}}
+\fancyhead[R]{\small Exact persistent covariance and resistance}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlist{topsep=4pt,itemsep=2pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\trans}{\mathsf T}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\id}{\mathrm I}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Oh}{O}
+\newcommand{\baseline}{A_0}
+\newcommand{\kernel}{Q_0}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+frame=single,rulecolor=\color{black!15},breaklines=true,
+backgroundcolor=\color{black!2},showstringspaces=false}
+\title{\vspace{-1.1cm}\textbf{SchurPatch}\\[3pt]
+\Large Persistent Sparse Perturbations\\of Tree-Structured Linear Systems}
+\author{Research report prepared for Vladimir Reshetnikov\\
+\small Mathematical construction and reproducible reference artifact}
+\date{December 3, 2026}
+\begin{document}
+\maketitle\vspace{-0.4cm}
+\begin{abstract}
+We propose SchurPatch, an exact, fully persistent data structure for a
+positive-definite matrix that remains close to a fixed matrix with tree
+sparsity. After shared $\Oh(n\log(n+1))$ preprocessing, a version with $k$
+currently changed unordered matrix entries supports an atomic symmetric
+update on at most two coordinates in $\Oh((k+1)^2)$ worst-case arithmetic
+operations and fresh cells. Any inverse entry takes $\Oh(\log(k+2))$ time;
+forks and determinant reads take $\Oh(1)$. Restoring an entry removes it
+from $k$, independently of the history and of other branches.
+
+The representation stores the inverse only on the endpoints of current
+changes and their lowest-common-ancestor closure. An arbitrary vertex has
+at most two conditional boundary coefficients. A cancellation identity
+therefore reconstructs an inverse entry with at most four core-matrix
+reads. Updates enlarge the core, apply constant-rank algebra, and shrink
+it by principal restriction of the inverse.
+
+For a weighted tree with $q$ current conductance changes, this yields
+$\Oh((q+1)^2)$ edits and $\Oh(\log(q+2))$ exact effective resistances,
+voltages, and transfer currents, including connected tree-edge deletions.
+The weighted spanning-tree enumerator is available in constant time.
+The same index serves covariance queries in tree-based Gaussian models
+with additional couplings. We prove the construction, identify its
+improvement over explicit dense-inverse and dense-Woodbury comparators,
+and supply an exact Python implementation, independent dense-oracle tests,
+and reproducible operation counts. The underlying Schur, Gaussian, and
+electrical identities are established tools; the contribution is their
+current-support persistent data-structure composition.
+\end{abstract}
+
+\section{Problem, result, and intended use}
+Many scenarios change a small part of a large model. A distribution
+network acquires a few extra links; a Gaussian tree model receives
+additional pairwise constraints; an engineering study branches into
+alternative local modifications. An exact all-vertex inverse is useful
+for queries but expensive to update and retain for every scenario.
+Conversely, a small low-rank correction can make updates cheap while
+still requiring a dense calculation for each query.
+
+SchurPatch keeps a small inverse and makes arbitrary-vertex queries
+sparse as well. Its parameter describes the \emph{current difference
+from a fixed baseline}. An update sequence may be arbitrarily long and
+branch at any retained version.
+
+\subsection{Precise interface and model}
+Let $\baseline\in\R^{n\times n}$ be symmetric positive definite. Its
+off-diagonal nonzero pattern is a connected tree $T$, rooted at a fixed
+vertex $r$. Every edge of $T$ has nonzero coupling. Diagonal values may
+be arbitrary subject to positive definiteness; diagonal dominance and
+negative off-diagonal signs are not required.
+
+A version represents another symmetric positive-definite matrix $A$ on
+the same vertex set. Define
+\[
+ {\cal D}(A)=\{(i,j):1\le i\le j\le n,\ A_{ij}\ne(\baseline)_{ij}\},
+ \qquad k(A)=|{\cal D}(A)|.
+\]
+One off-diagonal symmetric pair counts once. We store only nonzero
+deviations, so exact cancellation is recognized.
+
+An update specifies a set $U$ of one or two distinct vertices and a
+symmetric matrix $\Delta$ of order $|U|$, and requests
+\begin{equation}\label{eq:update}
+ A' = A+E_U\Delta E_U^\trans.
+\end{equation}
+Here $E_U$ selects those coordinates. An update is accepted exactly when
+$A'$ is positive definite. A rejected update leaves the old version
+valid. The matrix $\Delta$ may be singular or indefinite. A symmetric
+entry assignment is a special case. A two-coordinate block affects at
+most three unordered entries, so $|k(A')-k(A)|\le3$.
+
+The complexity model charges exact field operations, comparisons of
+field elements, and random-access operations on $\Oh(\log n)$-bit vertex
+identifiers. Rational inputs are an exact implementable instance.
+Section~\ref{sec:limits} separates these arithmetic bounds from bit
+complexity and floating-point stability.
+
+\begin{theorem}[Main data-structure theorem]\label{thm:main}
+After $\Oh(n\log(n+1))$ preprocessing and shared storage, there is a
+fully persistent representation with the following bounds. Let $k$ be
+the number of current changed unordered entries in the input version.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Operation or resource & Worst-case bound\\
+\midrule
+Atomic update \eqref{eq:update}, including admissibility & $\Oh((k+1)^2)$\\
+Fresh cells for an accepted effective update & $\Oh((k+1)^2)$\\
+Inverse entry $A^{-1}_{xy}$ & $\Oh(\log(k+2))$\\
+Covariance contrast $(e_x-e_y)^\trans A^{-1}(e_x-e_y)$ & $\Oh(\log(k+2))$\\
+Determinant read; retain or fork a version & $\Oh(1)$\\
+Version-specific representation & $\Oh((k+1)^2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+An inverse-entry query reads at most four entries of the stored
+core inverse. A contrast query reads at most sixteen. No bound depends
+on the age of the version or the number of edits on other branches.
+\end{theorem}
+
+The theorem gives a tradeoff. An explicitly stored full inverse has
+constant-time queries but $\Theta(n^2)$ cells to update after a generic
+constant-rank change. A straightforward dense Woodbury correction has
+$\Oh(k^2)$ update work and explicit bilinear query work, attaining
+$\Theta(k^2)$ query work when there are $\Theta(k)$ distinct endpoints.
+SchurPatch retains quadratic update work in the small parameter while
+reducing that query to logarithmic time. These are comparisons with
+specified representations, rather than lower bounds on all possible
+data structures.
+
+\subsection{A concrete example}
+Take the unit-resistance path $0,1,\ldots,m$, and add a single edge
+of conductance $c$ from $0$ to $m$. For $0\le i\le j\le m$,
+\begin{equation}\label{eq:path-example}
+ R_c(i,j)=(j-i)-\frac{c(j-i)^2}{1+cm}.
+\end{equation}
+The added link affects quadratically many pair resistances. Nevertheless,
+its endpoints and the root form a constant-size core. Every retained
+choice of $c$ has constant-size version data and constant-time
+resistance queries, after the shared path preprocessing. For example,
+when $m=10^6$ and $c=1$, the end-to-end resistance becomes
+$10^6/(10^6+1)$ instead of $10^6$. Both versions remain available.
+
+Equation~\eqref{eq:path-example} is a consequence of the general update
+formula, not a special case on which the data structure relies. General
+trees, arbitrary endpoint choices, several simultaneous deviations, and
+restorations use the same interface.
+
+\section{A constant-time baseline inverse kernel}\label{sec:baseline}
+Write $p(v)$ for the parent of $v$, and let $a^0_{uv}$ denote entries of
+$\baseline$. Process vertices from leaves to the root:
+\begin{equation}\label{eq:pivots}
+ d_v=a^0_{vv}-\sum_{c:\,p(c)=v}\frac{(a^0_{vc})^2}{d_c},
+ \qquad
+ t_v=-\frac{a^0_{v,p(v)}}{d_v}\quad(v\ne r).
+\end{equation}
+Every $d_v$ is positive because it is an elimination pivot of an SPD
+matrix. Every $t_v$ is nonzero because every baseline tree edge is
+nonzero. Define
+\begin{align}
+ g_r&=1,& g_v&=g_{p(v)}t_v,\\
+ V_r&=d_r^{-1},&
+ V_v&=d_v^{-1}+t_v^2V_{p(v)}.\label{eq:variance}
+\end{align}
+
+\begin{lemma}[Tree inverse kernel]\label{lem:kernel}
+For $z=\lca_T(u,v)$,
+\begin{equation}\label{eq:kernel}
+ \kernel(u,v):=(\baseline^{-1})_{uv}
+       =\frac{g_u g_v}{g_z^2}\,V_z.
+\end{equation}
+Also $\det\baseline=\prod_v d_v$.
+\end{lemma}
+\begin{proof}
+Completing squares in leaf-elimination order gives
+\[
+ x^\trans\baseline x
+  =d_rx_r^2+\sum_{v\ne r}d_v(x_v-t_vx_{p(v)})^2.
+\]
+The transformation from $x$ to the residuals
+$x_r$ and $x_v-t_vx_{p(v)}$ is triangular with diagonal one,
+which proves the determinant identity.
+
+Equivalently, introduce independent zero-mean formal random variables
+$\varepsilon_v$ with variances $d_v^{-1}$ and define
+$X_r=\varepsilon_r$ and
+$X_v=t_vX_{p(v)}+\varepsilon_v$.
+Their covariance is $\baseline^{-1}$. Equation~\eqref{eq:variance}
+follows immediately. The portions of the paths $z\leadsto u$ and
+$z\leadsto v$ below their common ancestor carry independent residuals.
+Their only covariance comes from $X_z$, multiplied by
+$g_u/g_z$ and $g_v/g_z$. This proves~\eqref{eq:kernel}. The same argument
+can be read purely as a triangular matrix factorization.
+\end{proof}
+
+The numerical arrays take $\Oh(n)$ arithmetic operations to construct.
+We preprocess an Euler tour of $T$ and a range-minimum sparse table, so
+LCA queries take $\Oh(1)$ time with $\Oh(n\log(n+1))$ shared storage.
+Linear-space constant-time LCA is also available
+\cite{bender2000}; the supplied implementation deliberately uses the
+simpler sparse table. Thus \eqref{eq:kernel} is a constant-time
+inverse-entry oracle for the immutable baseline.
+
+\section{A core with two-coordinate boundaries}\label{sec:core}
+Let $P$ consist of the root and all endpoints of entries in
+$\mathcal D(A)$.
+Let $S$ be the closure of $P$ under lowest common ancestors. Store
+$S$ in increasing DFS entry order, its entry times, and its
+virtual-tree parent indices. A virtual edge skips all unretained
+vertices between a retained vertex and its nearest retained ancestor.
+
+\begin{lemma}[Size and boundaries]\label{lem:closure}
+The core satisfies $|S|\le4k+1$. Every connected component of
+$T\setminus S$ has either one or two neighbors in $S$.
+Adding one new pin to an LCA-closed set adds at most two core vertices.
+\end{lemma}
+\begin{proof}
+There are at most $2k+1$ pins. In the minimal rooted subtree connecting
+them, every additional retained vertex is a branching vertex. The
+number of such vertices is at most $|P|-1$, giving
+$|S|\le2|P|-1\le4k+1$.
+
+Consider a component of $T\setminus S$. Since the root is retained,
+it has exactly one boundary vertex above it. If it had two distinct
+boundary branches below it, their lowest common ancestor would lie
+inside the component. LCA closure would retain that vertex, a
+contradiction. Hence at most one lower boundary exists.
+
+For the last assertion, let $H$ be the minimal subtree connecting the
+old retained vertices. A new pin $x$ either lies in $H$ or attaches to
+it at its first vertex $p$. If $x\in H$, inserting $x$ suffices. If
+$x\notin H$, inserting $x$ and, if necessary, $p$ makes the union
+LCA-closed. All other pairwise LCAs were already retained. Thus no more
+than two new vertices are needed.
+\end{proof}
+
+A closure can be built by sorting its pins by DFS entry time, adding
+LCAs of consecutive pins, sorting again, and suppressing duplicates.
+Its virtual parents follow from one ancestor stack scan. For
+$\Oh(k)$ pins, this costs $\Oh(k\log(k+2))$ word operations and
+$\Oh(k)$ baseline LCA queries.
+
+\subsection{Locating a boundary without searching the large tree}
+For a query vertex $x\notin S$, let $s_-$ and $s_+$ be its predecessor
+and successor in the DFS order of $S$. The predecessor always exists
+because $r\in S$. An absent successor is ignored. Put
+\begin{equation}\label{eq:projection}
+ p=\text{the deeper of }\lca(x,s_-)\text{ and }\lca(x,s_+).
+\end{equation}
+
+\begin{lemma}[Logarithmic boundary locator]\label{lem:locator}
+The vertex $p$ in \eqref{eq:projection} is the projection of $x$ onto
+the minimal subtree spanning $S$.
+If $p\in S$, the component containing $x$ has boundary $\{p\}$.
+Otherwise, let $b$ be the first core vertex in DFS order at or after
+$p$, and let $a$ be its virtual parent. Then the boundary is
+$\{a,b\}$. The complete procedure takes $\Oh(\log(k+2))$ time.
+\end{lemma}
+\begin{proof}
+The projection is the deepest $\lca(x,s)$ over all $s\in S$.
+DFS intervals of subtrees are contiguous. If a core vertex lies below
+$x$, the successor is one of them and the deepest common ancestor is
+$x$ itself. Otherwise, the last core vertex before the DFS interval
+containing $x$, or the first after it, lies in the closest retained
+neighboring branch. One of their LCAs with $x$ attains the deepest
+possible value. This gives \eqref{eq:projection}.
+
+If the projection is retained, $x$ is in a hanging component, whose
+only boundary is $p$. Otherwise $p$ lies in the interior of a virtual
+edge. No retained branch point occurs before the first core descendant
+$b$, so its virtual parent $a$ is the other endpoint of that edge.
+Side branches containing $x$ do not add a boundary. Two binary searches
+and a constant number of LCA/ancestor operations suffice.
+\end{proof}
+
+\subsection{Conditional coefficients}
+Let $Q_0=\baseline^{-1}$. Define $h_x$ as a row indexed by $S$.
+For $x\in S$, it is the corresponding unit row. Otherwise, locate the
+one- or two-vertex boundary $B$ of its component and set
+\begin{equation}\label{eq:h}
+ h_x[B]=Q_0[x,B]\bigl(Q_0[B,B]\bigr)^{-1},
+ \qquad h_x[S\setminus B]=0.
+\end{equation}
+The inverse in \eqref{eq:h} is at most $2\times2$ and is always defined,
+being a principal submatrix of an SPD matrix.
+
+\begin{lemma}[Sparse conditional extension]\label{lem:h}
+If the indices are ordered as $S,I$, with $I=V\setminus S$, then
+\[
+ H=\begin{bmatrix}\id\\-A_{0,II}^{-1}A_{0,IS}\end{bmatrix}
+\]
+has row $h_x$. In particular every row has at most two nonzeros.
+\end{lemma}
+\begin{proof}
+Each connected component of $I$ is coupled to the retained set only
+at its boundary $B$. Thus its row of
+$-A_{0,II}^{-1}A_{0,IS}$ is supported on $B$.
+From $\baseline Q_0=\id$, the $I,S$ block satisfies
+$Q_0[I,S]=-A_{0,II}^{-1}A_{0,IS}Q_0[S,S]$.
+Restricting a row to the columns $B$ gives \eqref{eq:h}, because the
+row has no other support.
+\end{proof}
+
+For a general SPD tree, the coefficients can be signed and need not
+sum to one. In particular, a vertex in a hanging branch need not have
+the same coefficients as its projection. Formula~\eqref{eq:h} uses the
+actual vertex $x$. Constant-coefficient electrical interpolation is a
+specialization, not a valid generic replacement.
+
+\section{The difference-kernel identity}\label{sec:identity}
+SchurPatch stores
+\begin{equation}\label{eq:stored}
+ K=A^{-1}[S,S],\qquad D=K-Q_0[S,S],
+\end{equation}
+where $D$ may be computed entrywise when needed. The stored $K$ is
+the inverse of a Schur complement. It is generally \emph{not}
+$(A[S,S])^{-1}$.
+
+\begin{theorem}[Sparse readout]\label{thm:readout}
+For all vertices $x,y$,
+\begin{equation}\label{eq:readout}
+ \boxed{\quad A^{-1}_{xy}=Q_0(x,y)+h_xD h_y^\trans.\quad}
+\end{equation}
+This requires at most four entries of $K$ once the boundary rows are known.
+\end{theorem}
+\begin{proof}
+Every altered entry has both endpoints in $S$. Therefore the blocks
+$A_{II}$ and $A_{IS}$ are identical to those of the baseline. For
+either matrix, block inversion gives
+\[
+ A^{-1}
+ =
+ \begin{bmatrix}0&0\\0&A_{0,II}^{-1}\end{bmatrix}
+ +H K H^\trans.
+\]
+For $A_0$, the same formula holds with $K_0=Q_0[S,S]$ and exactly the
+same first term and $H$. Subtraction cancels the full eliminated
+covariance:
+\[
+ A^{-1}-Q_0=H(K-K_0)H^\trans.
+\]
+The desired entry is \eqref{eq:readout}. Each row of $H$ has support
+at most two, giving at most four products with entries of $D$.
+\end{proof}
+
+This cancellation is useful even when two query vertices lie in the
+same eliminated component. Their residual covariance can then be
+nonzero and cannot be discarded. It is already included in
+$Q_0(x,y)$, so no special same-edge or same-branch correction is needed.
+
+For a contrast, form $h=h_x-h_y$, which has support at most four:
+\begin{equation}\label{eq:contrast}
+ (e_x-e_y)^\trans A^{-1}(e_x-e_y)
+ =Q_0(x,x)+Q_0(y,y)-2Q_0(x,y)+hDh^\trans.
+\end{equation}
+There are at most sixteen core reads. For two vertex pairs,
+\begin{equation}\label{eq:transfer}
+ (e_a-e_b)^\trans A^{-1}(e_s-e_t)
+ =Z_0(a,b;s,t)+(h_a-h_b)D(h_s-h_t)^\trans,
+\end{equation}
+with the analogous baseline contrast $Z_0$.
+
+\begin{corollary}[Selected panels]\label{cor:panel}
+For a query list of $p$ vertices, its complete $p\times p$ inverse
+submatrix can be returned in
+$\Oh(p\log(k+2)+p^2)$ arithmetic/word operations.
+\end{corollary}
+\begin{proof}
+Locate and compute each boundary row once, then use the four-term
+formula for every requested pair. The $p^2$ term accounts for output size.
+\end{proof}
+
+\section{Updates: enlarge, modify, restrict}\label{sec:update}
+All version-dependent objects are immutable. An effective accepted edit
+creates a fresh finite core array and small metadata arrays. This
+makes the persistence argument independent of amortized potentials.
+
+\subsection{An exact local admissibility test}
+Before changing anything, obtain
+\[
+ P=A^{-1}[U,U],
+ \qquad M=P^{-1}+\Delta.
+\]
+Both have order one or two.
+
+\begin{lemma}[Atomic SPD test]\label{lem:spd}
+The updated matrix \eqref{eq:update} is SPD if and only if $M\succ0$.
+\end{lemma}
+\begin{proof}
+Eliminate all vertices outside $U$. Their principal block is SPD and
+unchanged by the edit. The old Schur complement onto $U$ is
+$P^{-1}$; the new one is $P^{-1}+\Delta$. The standard block
+positive-definiteness criterion proves the equivalence.
+\end{proof}
+
+For two coordinates, check the first diagonal entry of $M$ and
+$\det M$. Positivity of a determinant multiplier alone is
+insufficient: an indefinite update can make two eigenvalues negative
+while leaving the determinant positive. The supplied tests include
+this exact failure mode.
+
+\subsection{Enlargement}
+Let
+\[
+ C=\operatorname{LCAclosure}(S\cup U).
+\]
+By Lemma~\ref{lem:closure}, $C\setminus S$ has at most four vertices.
+The old stored array is retained as its corresponding submatrix.
+For a new row or column, compute
+\begin{equation}\label{eq:expansion}
+ K_C(x,y)=Q_0(x,y)+h_xD h_y^\trans
+ \qquad(x,y\in C),
+\end{equation}
+using \emph{old-core} boundary rows.
+When $x\in S$, use its unit row directly. Hence a new/old entry needs
+at most two old correction entries, and a new/new entry needs at most
+four. Equation~\eqref{eq:expansion} constructs exactly
+$A^{-1}[C,C]$.
+
+It is important to expand all new rows using the full identity. Two
+new vertices can lie in the same old eliminated component; their
+baseline conditional covariance must be retained. Equation
+\eqref{eq:expansion} does so automatically.
+
+Copying the old dense array takes $\Oh((k+1)^2)$ cells. Computing
+the constantly many new rows takes $\Oh(k+1)$ arithmetic operations,
+in addition to the logarithmic boundary lookups. No large-matrix
+inversion is performed.
+
+\subsection{Constant-rank algebra}
+Let $Z=K_C[:,U]$ and $P=K_C[U,U]$. Define
+\begin{equation}\label{eq:W}
+ W=(\id+\Delta P)^{-1}\Delta
+   =\Delta(\id+P\Delta)^{-1}.
+\end{equation}
+An accepted update makes these inverses well-defined. We update
+\begin{align}
+ K_C'&=K_C-ZWZ^\trans,\label{eq:woodbury}\\
+ d'&=d\,\det(\id+\Delta P),\label{eq:det}
+\end{align}
+where $d=\det A$ is the stored determinant.
+
+These are standard low-rank identities, with the rank-one inverse
+update as a classical antecedent \cite{sherman1950}. Formula~\eqref{eq:W} avoids $\Delta^{-1}$, so it
+works for rank-one blocks and other singular $\Delta$. Forming every
+entry of \eqref{eq:woodbury} costs $\Oh(|C|^2)$, since $|U|\le2$.
+The determinant multiplier has constant dimension.
+
+For completeness, write $Q=A^{-1}$ and
+$W=(\id+\Delta E_U^\trans Q E_U)^{-1}\Delta$. Directly multiplying
+$A+E_U\Delta E_U^\trans$ by
+$Q-QE_UWE_U^\trans Q$ gives the identity matrix, because
+$(\id+\Delta P)W=\Delta$. Restricting to $C$ gives
+\eqref{eq:woodbury}. The determinant formula follows from
+$\det(\id+XY)=\det(\id+YX)$ applied to the update factors.
+
+\subsection{Restoration and restriction}
+Update the sorted deviation list and delete every zero entry.
+Let $S'$ be the LCA closure of the root and endpoints of the surviving
+deviations. Because every new deviation endpoint was in $S\cup U$,
+we have $S'\subseteq C$.
+
+Store simply
+\begin{equation}\label{eq:restriction}
+ K'=K_C'[S',S'].
+\end{equation}
+Indeed $K_C'=A'^{-1}[C,C]$, so the right-hand side is precisely
+$A'^{-1}[S',S']$. Equivalently, eliminating unwanted core vertices
+from a Schur complement corresponds to restricting its inverse.
+
+There is no inverse downdate for core deletion, no replay of old
+edits, and no accumulated list of obsolete vertices. If all entries
+return to baseline, the core becomes the single root immediately.
+
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 8mm,>=Latex,
+box/.style={draw=ink,rounded corners,align=center,inner sep=7pt,font=\small}]
+\node[box] (old) {Old core $S$\\$A^{-1}[S,S]$};
+\node[box,right=of old] (exp) {Enlarge to $C$\\baseline kernel + sparse rows};
+\node[box,below=of exp] (edit) {Atomic local edit\\constant-rank inverse update};
+\node[box,left=of edit] (new) {New core $S'$\\principal restriction};
+\draw[->,thick,ink] (old)--(exp);
+\draw[->,thick,ink] (exp)--(edit);
+\draw[->,thick,ink] (edit)--(new);
+\end{tikzpicture}
+\end{center}
+
+\section{Complexity, persistence, and exact cancellations}\label{sec:complexity}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The baseline construction was proved in Section~\ref{sec:baseline}.
+Every core has $\Oh(k+1)$ vertices. Its matrix, sorted deviations,
+DFS entries, and virtual parents therefore occupy $\Oh((k+1)^2)$
+cells.
+
+For a query, two boundary searches each take $\Oh(\log(k+2))$;
+LCA and kernel calls take constant time. The remaining arithmetic
+has bounded size by Theorem~\ref{thm:readout}. Contrasts have the
+same asymptotic cost.
+
+For an update, the admissibility test uses at most four inverse
+queries and constant-dimensional algebra. Building the temporary
+and final core metadata costs $\Oh((k+1)\log(k+2))$.
+Enlargement, the constant-rank edit, and restriction each write
+$\Oh((k+1)^2)$ cells. Since $k$ changes by at most three, old- and
+new-parameter versions of this bound are equivalent up to constants.
+The quadratic term absorbs metadata sorting. Determinant update
+cost is constant after the local inverse panel is known.
+
+Every accepted edit writes fresh immutable arrays. Every query reads
+its chosen version, and retaining a root is a pointer operation.
+A repeated update from the same historical root incurs the same
+proved worst-case bound each time, without spending a potential
+belonging to another branch. Exact removal of zero deviations makes
+the bound depend on the current support.
+\end{proof}
+
+For retained versions $\mathcal V$ and $H_{\rm handles}$ retained root
+handles, a safe total-space bound is
+\[
+ \Oh\!\left(n\log(n+1)+H_{\rm handles}+\sum_{v\in{\cal V}_{\rm distinct}}
+                  (k(v)+1)^2\right).
+\]
+Fork aliases add only their handles, not another matrix. The bound
+does not promise constant storage for an unbounded retained history.
+
+An initially supplied list of $k$ admissible edits can be imported by
+repeated updates in $\Oh((k+1)^3)$ work. The theorem starts with the
+baseline and charges local edits; it does not claim a quadratic bulk
+import bound for an arbitrary already-modified matrix. A direct
+dense solve on an initial core also has cubic classical cost.
+
+\section{Electrical networks and other applications}\label{sec:applications}
+\subsection{Exact electrical queries with current edge changes}
+Let $T$ be a fixed connected tree with positive conductances, and let
+$L_T$ be its Laplacian. Use
+\[
+ \baseline=L_T+e_re_r^\trans.
+\]
+For a connected nonnegative-conductance graph $G$ on the same vertices,
+let $A=L_G+e_re_r^\trans$. Both are SPD: their quadratic form is
+the sum of edge energies and the root anchor energy.
+
+Let $q$ count unordered edges whose current conductance differs from
+the baseline, where a non-tree edge has baseline conductance zero.
+An edge change of size $\delta$ is the atomic block
+\[
+ \delta(e_u-e_v)(e_u-e_v)^\trans.
+\]
+It changes at most three unordered matrix coordinates, so
+$k(A)\le3q$. This inequality is enough; overlapping diagonal changes
+may cancel, so $k$ need not equal $3q$.
+
+\begin{corollary}[Persistent electrical oracle]\label{cor:electrical}
+After shared $\Oh(n\log(n+1))$ preprocessing, a version with $q$
+current changed conductances supports:
+\begin{itemize}
+\item a nonnegative conductance assignment in
+$\Oh((q+1)^2)$ worst-case work and fresh cells, with exact rejection
+if the resulting graph is disconnected;
+\item exact effective resistance and a specified unit-demand
+transfer voltage in $\Oh(\log(q+2))$;
+\item the current through a specified edge under a specified
+unit demand in $\Oh(\log(q+2))$;
+\item a fork and the weighted spanning-tree enumerator in $\Oh(1)$.
+\end{itemize}
+The bounds permit deletion of a baseline-tree edge when the other
+current edges preserve connectivity.
+\end{corollary}
+\begin{proof}
+The generic theorem handles the atomic block. For connected $G$, the
+anchored inverse is the root-grounded Green kernel plus
+$\one\one^\trans$. The constant term cancels in every zero-sum
+contrast, so \eqref{eq:contrast} is effective resistance and
+\eqref{eq:transfer} is transfer voltage. Multiply the voltage across
+an edge by its conductance to obtain its current.
+
+By the matrix-tree theorem,
+$\det(L_G+e_re_r^\trans)$ equals the weighted spanning-tree
+enumerator $\tau(G)$. Thus the stored determinant gives the last
+operation. These electrical/Schur correspondences are classical
+\cite{dorfler2013}; here they supply concrete readouts of the same
+persistent index.
+\end{proof}
+
+For this baseline, write $\ell(v)$ for the resistance length from the
+root to $v$. The kernel simplifies to
+\begin{equation}\label{eq:electrical-kernel}
+ Q_0(x,y)=1+\ell(\lca(x,y)).
+\end{equation}
+If the projection of $x$ lies inside the virtual edge $(a,b)$, its
+two boundary coefficients are
+\[
+ h_x(a)=\frac{\ell(b)-\ell(p)}{\ell(b)-\ell(a)},\qquad
+ h_x(b)=\frac{\ell(p)-\ell(a)}{\ell(b)-\ell(a)}.
+\]
+They are nonnegative and sum to one. Hanging branches have the same
+electrical extension as their projection. The implementation uses
+the generic covariance formula, which also recovers these values.
+
+\subsection{Evaluating an edit before committing it}
+Suppose one proposes changing conductance $c_{uv}$ by $\delta$.
+Let $R_{uv}$ be the current resistance and
+$Z=Z_G(x,y;u,v)$ the transfer voltage from \eqref{eq:transfer}.
+Then
+\begin{equation}\label{eq:hypothetical}
+ R'_{xy}=R_{xy}-\frac{\delta Z^2}{1+\delta R_{uv}},
+ \qquad
+ \tau(G')=\tau(G)(1+\delta R_{uv}).
+\end{equation}
+After requiring a nonnegative new conductance, connectedness is
+equivalent to $1+\delta R_{uv}>0$. These formulas evaluate a proposed
+local change in $\Oh(\log(q+2))$ time, without allocating its
+quadratic-size new version.
+
+This is useful for screening many candidate links or weight changes
+before retaining selected scenarios. The derivative
+$\partial R_{xy}/\partial c_{uv}=-Z^2$ is another constant readout of
+the same calculation. These sensitivity identities are classical;
+their query complexity here follows from the sparse representation.
+
+For example, a unit shortcut across the eight-edge path gives
+$R(0,8)=8/9$ and $\tau=9$. Removing an interior tree edge while
+retaining that shortcut produces a connected path, and is accepted.
+Removing that edge in the original tree is rejected.
+
+\subsection{Gaussian covariance and local couplings}
+For the centered density proportional to
+$\exp(-x^\trans A x/2)$, the covariance is $A^{-1}$.
+The baseline is a Gaussian tree, while current off-tree couplings
+can create loops. A local observation contributes a diagonal
+precision term, and a penalty
+$\lambda(x_u-x_v)^2/2$ contributes the electrical-style rank-one
+block. More general symmetric two-variable factors are also allowed
+when the total precision remains SPD.
+
+Consequently SchurPatch supports branching covariance experiments,
+selected covariance panels by Corollary~\ref{cor:panel}, and exact
+precision determinants. The scalar determinant gives the Gaussian
+normalizing factor algebraically; numerical logarithms or square
+roots are separate scalar operations. For a query-time sparse right
+hand side, selected linear responses follow from the same inverse
+entries. The stored structure does not output a dense $n$-vector in
+sublinear time.
+
+Gaussian inference on trees is established \cite{weiss2001}. The
+additional operation here is exact arbitrary-vertex readout after
+persistent local edits that may add cycles. If all changes preserve
+tree structure, specialized tree-inference methods can have faster
+updates than the quadratic bound; SchurPatch is intended to also
+accommodate sparse extra couplings.
+
+\section{Relation to the repositories and prior work}\label{sec:related}
+The design was screened against Durable7's collection catalog and field
+guide \cite{durable7repo}, and the ProveIt \texttt{docs/design} catalog
+\cite{proveitdesigns} at pinned commits
+recorded in \texttt{docs/source\_provenance.md}.
+Durable7 emphasizes immutable values, exact current deviations, and
+careful persistence accounting. ProveIt's AnchorForest and related
+designs parameterize dynamic tree operations by current deviations,
+while its matrix-inverse designs address general matrices. SchurPatch
+uses a different joint contract: an immutable tree precision baseline,
+a changing small boundary inverse, and arbitrary covariance or
+resistance queries. No unproved or recently catalogued fast
+matrix-multiplication theorem is assumed.
+
+\subsection{Established ingredients and closest published indexes}
+Full persistence uses its standard meaning \cite{dsst1989}.
+LCA preprocessing is standard \cite{bender2000}. Small electrical cores
+also precede this work: Koutis, Miller, and Peng discuss degree-one and
+degree-two elimination of near-tree graphs, reducing an
+$n-1+j$-edge graph to $\Oh(j)$ size \cite{kmp2011}.
+Kron reduction and its resistance/sensitivity properties are developed
+systematically by D\"orfler and Bullo \cite{dorfler2013}.
+The inverse update is classical \cite{sherman1950}.
+
+The closest exact resistance index located was TreeIndex
+\cite{treeindex2025}. It uses decomposition labels with
+$\Oh(nh_G)$ space, $\Oh(nh_G^2d_{\max})$ construction, and
+$\Oh(h_G)$ single-pair queries, in its decomposition parameters.
+It supplies harmonic/Schur readout formulas and treats dynamic label
+maintenance as a challenging extension. SchurPatch addresses a
+restricted, persistent current-deviation model instead.
+
+Dynamic Schur-complement structures \cite{durfee2018} and indexes
+that maintain random walks \cite{liao2025dynamic} handle broader
+evolving graphs using approximation. Tree+DAG combines deterministic treatment of a
+tree-like periphery with a sampled core \cite{treedag2026}, making it
+a close conceptual core/periphery antecedent. These are different
+contracts, so we do not infer superiority over their intended graph
+classes.
+
+\subsection{The precise asymptotic improvement}
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}Xlll@{}}
+\toprule
+Representation & Local edit & Inverse query & Version data\\
+\midrule
+Explicit full inverse & $\Theta(n^2)$ & $\Oh(1)$ & $\Theta(n^2)$\\
+Explicit dense endpoint correction & $\Oh((k+1)^2)$
+ & $\Oh((k+1)^2)$ & $\Oh((k+1)^2)$\\
+SchurPatch & $\Oh((k+1)^2)$ & $\Oh(\log(k+2))$ & $\Oh((k+1)^2)$\\
+\bottomrule
+\end{tabularx}
+\caption{Named comparator implementations, in exact arithmetic after
+baseline preprocessing. The dense correction row means direct
+construction of its query vectors and explicit dense bilinear
+evaluation. Its query cost is not a lower bound on every Woodbury-based
+algorithm.}\label{tab:comparators}
+\end{table}
+
+The query improvement arises from a sparsity change in the
+\emph{query coordinates}. A perturbation-space vector can have
+$\Theta(k)$ nonzero entries. After adding the tree's branch points to
+the core, a physical vertex needs at most two boundary coefficients.
+Reading a dense $\Oh(k^2)$ correction is therefore replaced by at most
+four entry reads and a small predecessor search. This does not rely
+on a faster dense matrix product.
+
+To make the update comparison explicit, let $P_0$ be the distinct
+deviation endpoints, let $C_0=(A-A_0)[P_0,P_0]$,
+$H_0=Q_0[P_0,P_0]$, and $F=Q_0[:,P_0]$. Store
+\[
+ B=C_0(\id+H_0C_0)^{-1},\qquad
+ A^{-1}=Q_0-FBF^\trans.
+\]
+This permits singular $C_0$. Before a local edit, newly needed
+endpoints append zero rows and columns to $B$. If $J$ selects the
+edited coordinates among the endpoints, set
+\[
+ Z=J-BH_0J,\quad M=J^\trans H_0Z,\quad
+ B'=B+Z\Delta(\id+M\Delta)^{-1}Z^\trans.
+\]
+All products involving $J$ have constant width, so maintenance
+costs $\Oh(|P_0|^2)=\Oh(k^2)$. An inactive endpoint has a zero
+row and column in $B'$ and can be dropped. Direct query evaluation
+reads $\Theta(|P_0|^2)$ correction entries. Thus its worst-case
+sparse-support query cost is $\Theta(k^2)$ when $|P_0|=\Theta(k)$.
+This comparator has the same current-support discipline; the query
+improvement does not depend on an accumulating historical rank.
+
+
+The proposed research contribution is the combination of this
+query interface with dynamic enlargement, exact restoration, and
+full persistence under a current-support bound. The focused
+literature search did not identify the same complete contract, but
+it does not establish priority throughout the literature. The paper
+claims the proved construction and specified tradeoff; neither
+optimality nor a universal state-of-the-art record is established.
+
+\section{Reference implementation and verification}\label{sec:experiments}
+\subsection{Executable representation}
+The archive contains a Python 3.10+ implementation requiring only the
+standard library. Its default arithmetic is \texttt{fractions.Fraction}.
+A \texttt{TreePrecision} stores the baseline factorization, DFS
+intervals, and LCA sparse table. A frozen \texttt{Version} stores:
+\begin{itemize}
+\item the sorted exact nonzero entry deviations;
+\item the core vertices, their DFS entries, and virtual-parent slots;
+\item the dense symmetric array $K$ and the current determinant.
+\end{itemize}
+An \texttt{ElectricalVersion} adapter constructs $L_T+e_re_r^\trans$
+and translates conductance assignments into atomic blocks.
+
+No hash table is required for a theorem-critical lookup. The core is
+a sorted array with binary search, and its dense indices are direct
+array slots. Metadata rebuilding intentionally uses sorting; it is
+already dominated by the quadratic matrix work. Version arrays are
+copied rather than shared through a complicated matrix persistence
+layer. The baseline is shared and treated as read-only.
+
+The optional float mode is an experimental convenience. The exact
+claims and reported correctness checks use rational arithmetic.
+
+\subsection{Independent exact checks}
+The test oracle uses dense Gauss--Jordan inversion, separate
+determinant elimination, Sylvester's criterion, and direct
+spanning-tree subset enumeration. It does not use the sparse
+boundary locator or the core update identities. The supplied run
+passed all 12 test groups, with:
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Check & Count\\
+\midrule
+Exact inverse entries against dense inversion & 9,560\\
+Exact covariance contrasts & 9,560\\
+Bilinear contrasts & 495\\
+Determinants & 165\\
+Accepted updates / rejected updates & 119 / 18\\
+Historical snapshot rechecks & 21\\
+Electrical networks with spanning-tree enumeration & 50\\
+Hypothetical resistance comparisons & 125\\
+\bottomrule
+\end{tabular}
+\end{center}
+Cases include mixed-sign tree couplings, non-diagonally-dominant
+SPD baselines, alternate roots, one-vertex instances, nearly
+singular valid changes, singular update blocks, reversed endpoint
+orders, the positive-determinant/indefinite rank-two trap, closure
+shrinkage, restoration, random branching, and connected deletion
+of baseline-tree edges. Every comparison is exact; no numerical
+tolerance is used.
+
+A separate mathematical and implementation audit is included in
+\texttt{docs/proof\_review.md}. These model-assisted checks support
+the artifact; they are not external peer review or a proof-assistant
+formalization.
+
+\subsection{Structural operation counts}
+The experiment uses unit-resistance paths with four baseline sizes
+and six numbers of shortcuts:
+\[
+ n\in\{256,1024,4096,16384\},\qquad q\in\{1,2,4,8,16,32\}.
+\]
+The two families have disjoint intervals or overlapping intervals with
+permuted right endpoints.
+For each of the 48 configurations, it samples 24 vertex pairs and
+checks covariance and resistance using a separately constructed
+chord-space inverse. It also checks the determinant, for 2,352 exact
+checks in total. If chord $i$ joins $a_i<b_i$, set
+\begin{align*}
+ M_{ij}&=\mathbf 1_{i=j}
+        +\max\{0,\min(b_i,b_j)-\max(a_i,a_j)\},\\
+ f_x(i)&=\min(x,a_i)-\min(x,b_i).
+\end{align*}
+The rank-space comparator uses a fresh dense exact inversion to obtain
+$M^{-1}$ and evaluates
+\[
+ Q(x,y)=1+\min(x,y)-f_x^\trans M^{-1}f_y,\qquad
+ \tau(G)=\det M.
+\]
+It explicitly counts the matrix entries read by its dense bilinear
+query loop. This oracle uses the chord basis and dense elimination,
+rather than SchurPatch's retained-vertex core or boundary locator.
+
+For disjoint intervals, $M$ is diagonal. We additionally check the
+independent closed form
+\[
+ Q(x,y)=1+\min(x,y)
+ -\sum_i\frac{f_x(i)f_y(i)}{1+b_i-a_i}.
+\]
+A comparator exploiting this diagonal structure uses $\Oh(q)$
+arithmetic, and other specialized interval methods may do better.
+The figure therefore displays the \emph{overlapping} family, whose
+computed correction matrices have dense interactions. Neither
+family proves a lower bound for all competing representations.
+
+The actual implementation's counters record at most four core reads
+for covariance and sixteen for resistance. At $q=32$, all four
+baseline sizes have 65 core vertices and a retained matrix of
+$4,225$ entries. The direct dense rank-$q$ comparator would read
+$q^2=1,024$ correction entries for its explicit quadratic
+evaluation. Locator comparisons grow with the small core, while
+the dense readout count remains bounded.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/operation_counts.pdf}
+\caption{Exact structural experiments on overlapping shortcuts. Panel A shows sampled maxima
+of actual core reads, compared with the defined dense Woodbury
+evaluation count. Panel B shows binary-search comparisons for the
+same query seeds at four baseline sizes. Curves may overlap.
+These are operation counts, not a throughput benchmark or a comparison
+against tuned production solvers.}\label{fig:counts}
+\end{figure}
+
+The core-read count omits neither a scan over $k$ nor a scan over
+$n$: all baseline-kernel work consists of a constant number of
+constant-time LCA calls. The included CSV also records those calls
+and the cells allocated during enlargement, update, and restriction.
+
+\section{Limits and possible extensions}\label{sec:limits}
+The intended regime has a fixed large tree baseline and comparatively
+few current changes. If $k$ is large, storing a dense core may be
+unattractive; the construction does not improve arbitrary dense
+dynamic inversion. It also does not maintain a changing baseline tree,
+or promise sublinear output for a full inverse or full solution vector.
+
+The arithmetic model matters. Exact rational entries can grow in bit
+length, and cumulative baseline products can already be large. If
+all intermediates have at most $B$ bits, the word-count theorem must
+be multiplied by an appropriate rational-arithmetic cost; storing a
+field element then also costs $\Oh(B)$ bits. The present paper does
+not claim that $B$ is independent of $n$ or of the update values.
+
+Floating-point evaluation requires additional numerical engineering.
+The baseline propagation products can overflow or underflow on a
+long generic tree. Dense inverse updates and subtracting the baseline
+can suffer cancellation, particularly near loss of positive
+definiteness. A production implementation could use scaled
+representations, maintained factorizations, and periodic residual
+checks, but those numerical guarantees are outside the exact theorem.
+
+The main query bounds require a bounded-size local update. A larger
+atomic patch can be handled by the same algebra with its own
+rank-dependent costs; the constant-rank theorem does not charge it
+as one ordinary edit. Likewise, arbitrarily changing the source
+baseline invalidates its shared preprocessing.
+
+A possible next research direction is to replace the tree by a
+baseline decomposition with a uniformly bounded separator. The
+difference-kernel identity survives, while the query support and
+locator complexity depend on that separator. Establishing a
+complete persistent current-support theorem in that broader setting
+requires a separate construction.
+
+\appendix
+\section{Algorithms in compact form}
+\begin{lstlisting}[caption={Inverse-entry query. Attach returns at most two entries.},basicstyle=\ttfamily\footnotesize,aboveskip=3pt,belowskip=3pt]
+Covariance(version, x, y):
+    hx <- Attach(version.core_directory, x)
+    hy <- Attach(version.core_directory, y)
+    answer <- BaselineCovariance(x, y)
+    for (i, alpha) in hx:
+        for (j, beta) in hy:
+            answer += alpha * beta *
+              (version.K[i,j] - BaselineCovariance(core[i], core[j]))
+    return answer
+\end{lstlisting}
+\begin{lstlisting}[caption={Atomic local update, including restorations.}]
+Update(version, U, Delta):             # |U| is 1 or 2
+    P <- CovariancePanel(version, U)
+    reject unless inverse(P) + Delta is positive definite
+    C <- LCAClosure(version.core union U)
+    KC <- old K on old/old entries
+    fill new rows of KC with the old-core covariance query formula
+    Z <- KC[:,U]
+    W <- inverse(I + Delta*P) * Delta
+    KCnew <- KC - Z*W*transpose(Z)
+    deviations <- update exact sparse deviation list; discard zeros
+    Snew <- LCAClosure(root union endpoints(deviations))
+    Knew <- KCnew[Snew,Snew]           # principal restriction
+    detnew <- detold * det(I + Delta*P)
+    return immutable Version(deviations, Snew, Knew, detnew)
+\end{lstlisting}
+
+\section{Reproduction and artifact map}
+From the archive's top-level directory:
+\begin{lstlisting}
+python3 tests/test_schurpatch.py --json results/test_results.json
+python3 experiments/operation_counts.py
+python3 examples.py
+python3 experiments/make_figures.py
+cd paper
+latexmk -pdf -interaction=nonstopmode -halt-on-error schurpatch.tex
+\end{lstlisting}
+The first three commands use only Python's standard library.
+Figure regeneration requires Matplotlib. The delivered PDF was compiled
+with \texttt{tectonic schurpatch.tex}; alternatively use a complete
+LaTeX installation and \texttt{latexmk}. Prebuilt PDF figures are included.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Path & Purpose\\
+\midrule
+\texttt{src/schurpatch.py} & Exact generic index and electrical adapter\\
+\texttt{tests/} & Independent dense and enumerative oracle suite\\
+\texttt{experiments/} & Reproducible counts and plot generator\\
+\texttt{results/} & Actual JSON reports and CSV measurements\\
+\texttt{paper/} & This source, compiled PDF, bibliography, figures\\
+\texttt{docs/} & Related work, provenance, and proof review\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begingroup
+\raggedright
+\bibliographystyle{plainurl}
+\bibliography{references}
+\endgroup
+\end{document}
+
+

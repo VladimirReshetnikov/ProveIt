@@ -1,0 +1,168 @@
+{
+  "artifact": "ClampIndex",
+  "review_date_client": "2026-12-03",
+  "review_timezone": "America/Los_Angeles",
+  "review_scope": "Selected primary literature and repository sources relevant to persistent global clipping, nested range indexes, balanced-tree operations, and persistence. Not an exhaustive priority or optimality review.",
+  "contribution_status": "Proposed synthesis with proved bounds for the stated interface; no first-in-literature or universal optimality claim.",
+  "operation_scope": {
+    "positions": "Fixed indexed array; fixed length",
+    "bulk_actions": "Whole-array nondecreasing clipped-affine maps x -> min(hi, max(lo, a*x+b)), a >= 0, including constants",
+    "local_updates": "Point replacement",
+    "excluded": [
+      "Positional subrange bulk actions",
+      "Insertion or deletion of positions",
+      "Concatenation",
+      "Arbitrary version merging"
+    ],
+    "repository_integration": "Standalone reference; possible future Durable7 integration only; no repository mutation"
+  },
+  "repositories": [
+    {
+      "name": "VladimirReshetnikov/Durable7",
+      "url": "https://github.com/VladimirReshetnikov/Durable7",
+      "observed_commit": "6ca5902dba08d1b8eab5892274f8fcdf875ca73c",
+      "files": [
+        {
+          "path": "README.md",
+          "blob_sha": "a8e25464f331843ffff78c4a2b03df86ef592d43",
+          "url": "https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/README.md",
+          "verification": "Contents and blob SHA retrieved again at the pinned commit",
+          "role": "Collection inventory, persistence semantics, existing range-update and monotone-action structures"
+        },
+        {
+          "path": "docs/proposals/benchmark-independent-next-structures-2026-07-14.md",
+          "url": "https://github.com/VladimirReshetnikov/Durable7/blob/main/docs/proposals/benchmark-independent-next-structures-2026-07-14.md",
+          "verification": "Contents retrieved from default branch; no separate immutable content assertion",
+          "role": "Existing implicit-AVL range-update sequence and documented proposal boundaries"
+        },
+        {
+          "path": "src/Python/docs/range-update-sequence.md",
+          "blob_sha": "98905c8b571e97af51ffaf04c3e4ef34a5daaf20",
+          "url": "https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/src/Python/docs/range-update-sequence.md",
+          "verification": "Contents retrieved at the pinned commit",
+          "role": "Normative lazy-measure compatibility and complexity contract used in manuscript comparison"
+        },
+        {
+          "path": "src/Python/src/durable7/finger_tree/range_update_sequence.py",
+          "blob_sha": "d7dadde1fa411d2ec9155a14e66e9e558fbc113c",
+          "url": "https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/src/Python/src/durable7/finger_tree/range_update_sequence.py",
+          "verification": "File fetched at the pinned commit; initial implementation/protocol portion inspected",
+          "role": "Code corroboration of immutable positional tree and measure/action policy"
+        }
+      ]
+    },
+    {
+      "name": "VladimirReshetnikov/ProveIt",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt",
+      "observed_commit": "f2e8cb47ab7b0b0af1fd8c0c40c22bbb74f3b635",
+      "files": [
+        {
+          "path": "docs/design/README.md",
+          "blob_sha": "02afdd22b2b1ce6e70eab0427bafba0fcc719ad3",
+          "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/f2e8cb47ab7b0b0af1fd8c0c40c22bbb74f3b635/docs/design/README.md",
+          "verification": "Initial default-branch blob subsequently verified to be identical at the recorded commit",
+          "role": "Screening against existing design families; catalog statements do not constitute independent proof verification"
+        },
+        {
+          "path": "docs/design/persistent-collections/monotone_psq/paper/monotone_psq_paper.tex",
+          "blob_sha": "a3b7c04f2fa6d3e7b4694b66fe0f9e83727f999b",
+          "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/f2e8cb47ab7b0b0af1fd8c0c40c22bbb74f3b635/docs/design/persistent-collections/monotone_psq/paper/monotone_psq_paper.tex",
+          "verification": "Paper contents and blob SHA retrieved at the pinned commit",
+          "role": "Existing closed clipped-affine action family and persistent priority transforms; not a positional sum/quantile index",
+          "review_limit": "Used for design provenance and interface comparison; its empirical claims were not independently reproduced"
+        }
+      ]
+    }
+  ],
+  "literature": [
+    {
+      "id": "ji_beats",
+      "authors": [
+        "Ruyi Ji"
+      ],
+      "title": "A simple introduction to Segment tree beats",
+      "url": "https://codeforces.com/blog/entry/57319",
+      "source_type": "Primary author explanation",
+      "original_report": "Interval maximum value operation and historical maximum value problem, Informatics Olympiad China National Team Candidates Essay Collection, 2016, in Chinese",
+      "reviewed": "English author's post, including maximum/strict-second-maximum rule and amortized analysis discussion",
+      "supports": "Specified segment tree beats comparator and its update rule",
+      "does_not_support": "A lower bound against all persistent clipping data structures"
+    },
+    {
+      "id": "lau_ritossa",
+      "authors": [
+        "Joshua Lau",
+        "Angus Ritossa"
+      ],
+      "title": "Algorithms and Hardness for Multidimensional Range Updates and Queries",
+      "publication": "ITCS 2021, LIPIcs 185, article 35, pages 35:1-35:20",
+      "doi": "10.4230/LIPIcs.ITCS.2021.35",
+      "url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITCS.2021.35",
+      "pdf_url": "https://drops.dagstuhl.de/storage/00lipics/lipics-vol185-itcs2021/LIPIcs.ITCS.2021.35/LIPIcs.ITCS.2021.35.pdf",
+      "arxiv_url": "https://arxiv.org/abs/2101.02003",
+      "reviewed": "Relevant introduction and bibliography passages in the published PDF",
+      "supports": "Printed page 35:3 states amortized O(log^2 p) for 1D sum with add/min/set/max updates; reference 18 identifies Ji's original report"
+    },
+    {
+      "id": "pam",
+      "authors": [
+        "Yihan Sun",
+        "Daniel Ferizovic",
+        "Guy E. Blelloch"
+      ],
+      "title": "PAM: Parallel Augmented Maps",
+      "publication": "PPoPP 2018, pages 290-304",
+      "doi": "10.1145/3178487.3178509",
+      "url": "https://arxiv.org/abs/1612.05665",
+      "pdf_url": "https://www.cs.ucr.edu/~yihans/papers/2018/PPoPP18/pam.pdf",
+      "project_url": "https://cmuparlay.github.io/PAMWeb/",
+      "reviewed": "Author-hosted publication excerpts and arXiv abstract/metadata",
+      "supports": "Functional persistent augmented maps, range aggregation, and nested maps for range trees"
+    },
+    {
+      "id": "augmented_geometry",
+      "authors": [
+        "Yihan Sun",
+        "Guy E. Blelloch"
+      ],
+      "title": "Parallel Range, Segment and Rectangle Queries with Augmented Maps",
+      "publication": "ALENEX 2019, pages 159-173",
+      "doi": "10.1137/1.9781611975499.13",
+      "url": "https://arxiv.org/abs/1803.08621",
+      "pdf_url": "https://www.cs.ucr.edu/~yihans/papers/2019/ALENEX19/pam-geometry.pdf",
+      "reviewed": "Author-hosted publication excerpts and arXiv abstract/metadata",
+      "supports": "Multilevel geometric indexes modeled as an outer map augmented with inner maps"
+    },
+    {
+      "id": "join",
+      "authors": [
+        "Guy E. Blelloch",
+        "Daniel Ferizovic",
+        "Yihan Sun"
+      ],
+      "title": "Just Join for Parallel Ordered Sets",
+      "arxiv_title": "Parallel Ordered Sets Using Join",
+      "publication": "SPAA 2016",
+      "doi": "10.1145/2935764.2935768",
+      "url": "https://arxiv.org/abs/1602.02120",
+      "reviewed": "Primary arXiv abstract/metadata and official PAM publication listing",
+      "supports": "Standard join-based balanced-tree algorithms, including AVL splitting and joining; artifact invokes these bounds and checks their implementation."
+    },
+    {
+      "id": "persistence",
+      "authors": [
+        "James R. Driscoll",
+        "Neil Sarnak",
+        "Daniel D. Sleator",
+        "Robert E. Tarjan"
+      ],
+      "title": "Making Data Structures Persistent",
+      "publication": "Journal of Computer and System Sciences 38(1), 86-124, 1989",
+      "doi": "10.1016/0022-0000(89)90034-2",
+      "url": "https://www.cs.cmu.edu/~sleator/papers/Persistence.htm",
+      "pdf_url": "https://www.cs.cmu.edu/~sleator/papers/making-data-structures-persistent.pdf",
+      "reviewed": "Author-hosted abstract and paper introduction",
+      "supports": "Classical persistence framework and historical-version semantics; no claim that persistence itself is new"
+    }
+  ]
+}

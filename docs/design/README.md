@@ -1,21 +1,3 @@
-- [`BranchPath_research_2026-12-03/`](path-indexes/BranchPath_research_2026-12-03/paper.tex):
-  **BranchPath**, a real-time persistent exact distance oracle under
-  directed edge insertions and weight decreases, with negative weights
-  allowed.
-  - Each insertion is one immutable tropical outer product. Dense distance
-    checkpoints are tiled and filled in lazily by later edits.
-  - With s^(3−δ) min-plus multiplication: Õ(n^(2−2δ/3) + n^(5/3))
-    worst-case edits and O(n^(2/3)) queries. Liu's catalogued min-plus
-    bound (C11) gives Õ(n^1.994418) edits; AF-F11 gives a smaller
-    integer saving.
-- [`marked_path_histograms/`](path-indexes/marked_path_histograms/marked_path_histograms.tex):
-  **marked-path histograms**: for two endpoints and k marked vertices in a
-  weighted DAG, the exact histogram of routes by the number of marks they
-  cross, plus all k single-mark sensitivities.
-  - With h bins, h = Θ(k^ρ): at most the cost of a k×k by k×k^ρ
-    product, with a matching reverse reduction.
-  - Under the rectangular law the first Θ(√k) bins have exponent 2. The
-    full profile uses ω = 9/4 (OpenAI family 107).
 # Data structure designs
 
 This directory holds delivered research documents whose main contribution is a
@@ -54,16 +36,16 @@ these designs.
 | [`polynomial-products/`](polynomial-products/) | coefficients of products of persistent polynomials, group-algebra elements and linear factors | 3 |
 | [`quantile-indexes/`](quantile-indexes/) | quantiles and range queries over all pairwise sums or two-edge paths | 2 |
 | [`range-query-indexes/`](range-query-indexes/) | joins, comparisons, inversions, modes and set intersections over ranges of persistent arrays | 8 |
-| [`catenable-sequences/`](catenable-sequences/) | finger trees, catenable deques and ropes: persistent sequences with fast concatenation and splitting, and the summaries they maintain | 14 |
-| [`persistent-collections/`](persistent-collections/) | interval sets, interval maps over an edited line, priority search queues, mergeable affine arrays, reference-diffed and curvature-diffed arrays, and bitvector sets, with richer operations than the classical structures they extend | 8 |
-| [`persistent-distributions/`](persistent-distributions/) | weighted distributions on a fixed ordered support: sampling, scaling, comparison, transport, coupling and consensus between versions, on ordered or tree supports | 10 |
+| [`catenable-sequences/`](catenable-sequences/) | finger trees, catenable deques and ropes: persistent sequences with fast concatenation, splitting and block moves, the summaries they maintain, and comparisons between their versions | 15 |
+| [`persistent-collections/`](persistent-collections/) | interval sets, interval maps over an edited line, priority search queues, mergeable affine arrays, globally clipped arrays, reference-diffed and curvature-diffed arrays, and bitvector sets, with richer operations than the classical structures they extend | 9 |
+| [`persistent-distributions/`](persistent-distributions/) | weighted distributions on a fixed ordered support: sampling, scaling, comparison, likelihood thresholds, transport, coupling and consensus between versions, on ordered or tree supports | 11 |
 | [`tree-structured-counting/`](tree-structured-counting/) | exact satisfiability, partition counts and marginals over a tree under factor or clause edits | 4 |
 | [`subgraph-counting/`](subgraph-counting/) | four-clique and four-cycle counts of a graph under persistent edge edits | 2 |
 | [`string-indexes/`](string-indexes/) | comparisons between substrings, windows or point sequences, exactly or up to an affine map, a projective map or a renaming of symbols, and changes in their stateful annotations | 6 |
 | [`path-indexes/`](path-indexes/) | exact distances, betweenness, and checkpoint-coverage histograms of paths in graphs, DAGs and tree products | 4 |
 | [`transport-networks/`](transport-networks/) | exact transport cost after sparse supply changes or new links on cactus and tree networks | 2 |
 | [`convex-regression/`](convex-regression/) | persistent convex piecewise functions and exact dynamic isotonic regression and total-variation denoising | 3 |
-| [`sparse-deviation-indexes/`](sparse-deviation-indexes/) | dynamic forests and functional graphs whose costs depend only on the current changes from a preprocessed baseline | 3 |
+| [`sparse-deviation-indexes/`](sparse-deviation-indexes/) | dynamic forests, functional graphs, shortest paths over a tree decomposition, and inverses of tree-patterned matrices, whose costs depend only on the current changes from a preprocessed baseline | 5 |
 | [`top-k-indexes/`](top-k-indexes/) | persistent top-k sets under bulk priority actions, with coordinated weighted samples | 3 |
 | [`expiring-aggregators/`](expiring-aggregators/) | monoid sums of values whose expiry instants are known on insertion | 2 |
 | *(no family)* | dynamic Hamming-shell histograms on the Boolean cube | 1 |
@@ -392,10 +374,16 @@ exponent, by different rebuilding identities.
 
 Persistent sequences whose distinguishing operations are concatenation
 and splitting: finger trees, catenable deques and ropes. ActedFusionSpineDeque
-is a synthesis of the first five, and LogLogFusionDeque parameterizes it. All
-fourteen are unconditional, build on
-structures of the Durable7 suite, and include tested reference
-implementations.
+is a synthesis of the first five, and LogLogFusionDeque parameterizes it.
+SpliceTrace keeps a fixed set of records and compares the orders of two
+versions. All fifteen are unconditional and include tested reference
+implementations, and most build on structures of the Durable7 suite.
+
+A comparative review of the first fourteen, delivered on 4 December 2026,
+is in
+[`reports/catenable_sequences_review/`](catenable-sequences/reports/catenable_sequences_review/review.pdf).
+It reruns their supplied tests, adds cost probes, and names the claims
+that its probes or arguments do not support.
 
 - [`acted_persistent_finger_tree/`](catenable-sequences/acted_persistent_finger_tree/paper/apft_paper.tex):
   the **Acted Persistent Finger Tree** (APFT), a persistent sequence.
@@ -478,6 +466,18 @@ implementations.
   - Catenation costs O(log min(b_A, b_B)) amortized for b pieces, so
     long deque-built versions catenate in O(1). Indexing and splitting
     cost O(log b + Q(M)) for ancestry-query cost Q(M).
+- [`SpliceTrace_research/`](catenable-sequences/SpliceTrace_research/paper/splicetrace.tex):
+  **SpliceTrace**, fully persistent permutations of n stable record IDs
+  under block reversals and adjacent-block transpositions (cut and paste),
+  with an exact comparison index between any two versions.
+  - The path between two versions, of k recorded edits, is replayed on a
+    virtual identity order of signed intervals, without visiting records.
+    The relative permutation has at most min(n, 1+3k) runs, however
+    fragmented the common history.
+  - The index builds in O((k+1)·log(k+2)). Kendall distance, LCS length,
+    footrule and Hamming count then take O(1); position translation,
+    displacement quantiles and top-t overlap take O(log(r+2)) for r runs.
+    Edits take O(log(n+2)); forks and whole-order reversal take O(1).
 - [`direct_sparse_deque/`](catenable-sequences/direct_sparse_deque/direct_sparse_deque.tex):
   **DirectSparseDeque**, the opposite trade-off to FusionSpineDeque: it
   accepts sub-linear updates to step around the Ω(log n/log log n)
@@ -530,7 +530,7 @@ implementations.
 ## Persistent collections
 
 These extend classical persistent structures from the Durable7 suite with
-operations those structures lack. All eight are unconditional (they import
+operations those structures lack. All nine are unconditional (they import
 no theorem) and include tested reference implementations.
 
 - [`persistent_klee_gap_interval_tree/`](persistent-collections/persistent_klee_gap_interval_tree/paper/pkgit_paper.tex):
@@ -571,6 +571,15 @@ no theorem) and include tested reference implementations.
   - O(log(r+1)) worst-case updates and O(1) whole-array affine actions.
     Some arrays need n/2 regions with ordinary interval-affine maps but
     one region here.
+- [`clampindex_research_2026-12-03/`](persistent-collections/clampindex_research_2026-12-03/paper/clampindex.tex):
+  **ClampIndex**, a fully persistent fixed-length numerical array with the
+  whole-array action x ← clip(a·x+b, lo, hi), a ≥ 0, either bound optional.
+  - A positional tree carries a counted AVL histogram at each node. A clip
+    splits the ordered histogram at up to two boundaries and coalesces the
+    discarded tails into endpoint multiplicities.
+  - With L = log(n+2), worst case: whole-array actions O(L), point
+    replacements O(L²), global quantiles O(L), range sums, sums of squares
+    and threshold counts O(L²), range quantiles O(L³). Forks take O(1).
 - [`BoundaryPatch_research_2026-12-03/`](persistent-collections/BoundaryPatch_research_2026-12-03/paper/paper.tex):
   **BoundaryPatch**, a persistent fixed-length array with range
   assignment, restoration to a fixed reference and aligned copying, which
@@ -616,7 +625,8 @@ for CanopyBridge), with O(log n) point assignments and interval
 multiplications. They compare,
 sample or couple versions in time proportional to the edits separating
 them, not to the support size. All are unconditional, and RefreshTree
-reuses RatioBridge's certificate code. The two CDFBridge directories are
+reuses RatioBridge's certificate code. LikelihoodDAG compiles a pair of
+versions once for all likelihood thresholds. The two CDFBridge directories are
 independent write-ups of one design, which overlaps PrefixTransport.
 
 - [`scale_sample_tree/`](persistent-distributions/scale_sample_tree/paper/scale_sample_tree_paper.tex):
@@ -634,6 +644,16 @@ independent write-ups of one design, which overlaps PrefixTransport.
     2k+1 proportional runs in O(1 + k·log(1+n/k)).
   - The quotient gives exact total variation, overlap and separable
     divergences. A maximal coupled draw costs O(log(n+1)).
+- [`likelihooddag_research_2026-12-03/`](persistent-distributions/likelihooddag_research_2026-12-03/paper/likelihooddag.tex):
+  **LikelihoodDAG**, reusable likelihood-threshold queries between two
+  persistent distributions P and Q on n = 2^H coordinates.
+  - The pair compiles once into its S distinct normalized comparison
+    states, in O(S·log(S+1)). Then H(t) = Σ max(P_i − t·Q_i, 0) costs
+    O(log(T+1)) for T terminal states, and an exact sample from the
+    residual costs O(log(T+1) + H), for any new threshold t.
+  - S = O(1 + r·log(1+n/r)) for r proportional pieces, and repeated
+    patterns can make it far smaller: alternating arrays have n runs but
+    H+2 states. Point assignments and interval scalings take O(H+1).
 - [`prefix_transport_research_2026-12-03/`](persistent-distributions/prefix_transport_research_2026-12-03/paper.tex):
   **PrefixTransport**, exact distribution distances between versions:
   Wasserstein-1, Kolmogorov–Smirnov, squared CDF L², energy and
@@ -824,7 +844,8 @@ annotator on two versions.
 ## Path indexes
 
 These preprocess fixed weighted graphs, DAGs or trees so that exact path
-quantities can be queried below the cost of recomputing them.
+quantities can be queried below the cost of recomputing them. BranchPath
+also accepts edge insertions and weight decreases on any version.
 
 - [`geodesic_group_index/`](path-indexes/geodesic_group_index/geodesic_group_index.tex):
   **subcubic queries for exact group betweenness**: the fraction of
@@ -845,6 +866,24 @@ quantities can be queried below the cost of recomputing them.
   - With AF-F14, for 2 ≤ d ≤ N^(1/40): O(N²/d^0.06) words and O(d^0.424)
     worst-case queries. The same index answers exact tree-transport queries
     between stored histograms.
+- [`BranchPath_research_2026-12-03/`](path-indexes/BranchPath_research_2026-12-03/paper.tex):
+  **BranchPath**, a real-time persistent exact distance oracle under
+  directed edge insertions and weight decreases, with negative weights
+  allowed.
+  - Each insertion is one immutable tropical outer product. Dense distance
+    checkpoints are tiled and filled in lazily by later edits.
+  - With s^(3−δ) min-plus multiplication: Õ(n^(2−2δ/3) + n^(5/3))
+    worst-case edits and O(n^(2/3)) queries. Liu's catalogued min-plus
+    bound (C11) gives Õ(n^1.994418) edits; AF-F11 gives a smaller
+    integer saving.
+- [`marked_path_histograms/`](path-indexes/marked_path_histograms/marked_path_histograms.tex):
+  **marked-path histograms**: for two endpoints and k marked vertices in a
+  weighted DAG, the exact histogram of routes by the number of marks they
+  cross, plus all k single-mark sensitivities.
+  - With h bins, h = Θ(k^ρ): at most the cost of a k×k by k×k^ρ
+    product, with a matching reverse reduction.
+  - Under the rectangular law the first Θ(√k) bins have exponent 2. The
+    full profile uses ω = 9/4 (OpenAI family 107).
 
 ## Transport networks
 
@@ -907,8 +946,10 @@ All preprocess an immutable baseline once, then pay only for the k
 records that currently differ from it. They pin the changed endpoints, keep
 their LCA closure, and run a dynamic-tree backend on the compressed forest.
 PatchOrbit and DeviationForest have fully persistent O(log²(k+2))
-variants. AnchorForest is persistent by design. All three are
-unconditional.
+variants. AnchorForest is persistent by design. SeparatorPatch applies the
+same pinning to the bags of a tree decomposition, and SchurPatch to the
+off-diagonal tree of an SPD matrix. All five are unconditional;
+SeparatorPatch cites the classical worst-case top-tree theorem.
 
 - [`patchorbit_research_2026-12-03/`](sparse-deviation-indexes/patchorbit_research_2026-12-03/paper.tex):
   **PatchOrbit**, exact function iteration after sparse online rewiring of a
@@ -935,6 +976,28 @@ unconditional.
     path-product queries in O(log²(k+2)) worst case.
   - O(1) forks and component counts. Restorations remove deviations, and
     neither version age nor other branches enter the bound.
+- [`SeparatorPatch_research/`](sparse-deviation-indexes/SeparatorPatch_research/paper/paper.tex):
+  **SeparatorPatch**, exact shortest paths in sparse persistent scenarios
+  of a fixed directed graph with a tree decomposition of N bags of size at
+  most b, where k counts the arc weights that currently differ from the
+  baseline.
+  - Clean regions are replaced by complete distances among their separator
+    ports, so paths may cross a separator repeatedly. A dynamic
+    contraction tree handles the O(k+1) pinned bags.
+  - After O(b³·N·log(N+2)) preprocessing: arc edits and exact distances
+    between arbitrary terminals cost O(b³·log(k+2)) mutably or on a path
+    decomposition, and O(b³·log(k+2) + log²(k+2)) fully persistently.
+    Forks take O(1).
+- [`schurpatch_2026-12-03/`](sparse-deviation-indexes/schurpatch_2026-12-03/paper/schurpatch.tex):
+  **SchurPatch**, exact persistent covariance and effective-resistance
+  queries for an SPD matrix whose baseline off-diagonal pattern is a tree,
+  where k counts the entries that currently differ from the baseline.
+  - Elimination leaves a core of at most 4k+1 vertices. Editing an entry,
+    or a block on two vertices, costs O((k+1)²); any inverse entry or
+    contrast costs O(log(k+2)), and the determinant O(1).
+  - For a graph with q conductance changes from a positive weighted tree:
+    exact effective resistances, voltages and edge currents in
+    O(log(q+2)), and the weighted spanning-tree count in O(1).
 
 ## Top-k indexes
 

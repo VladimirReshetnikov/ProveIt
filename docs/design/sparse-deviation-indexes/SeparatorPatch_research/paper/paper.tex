@@ -1,0 +1,58 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{xcolor,graphicx,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\definecolor{ink}{HTML}{16324F}
+\definecolor{accent}{HTML}{B4542A}
+\definecolor{pale}{HTML}{EEF3F7}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,frame=single,framerule=.3pt,backgroundcolor=\color{pale},breaklines=true,showstringspaces=false}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\SP}{\textsc{SeparatorPatch}}
+\newcommand{\PP}{\textsc{PathPatch}}
+\newcommand{\base}{\mathrm{base}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Rinf}{\mathbb R_{\geq0}\cup\{+\infty\}}
+\newcommand{\Lg}{\log_2}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlist{nosep}
+\setlength{\emergencystretch}{2em}
+\title{\textbf{SeparatorPatch}\\[4pt]\large Exact shortest paths in sparse persistent graph scenarios}
+\author{Research draft prepared for Vladimir Reshetnikov}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A large graph is often shared by many scenarios, each changing only a small set of its arc weights. We propose \SP, an exact distance index whose online cost is governed by the \emph{current} deviations in the selected scenario. Suppose a fixed allowed-arc graph has a supplied tree decomposition with $N$ bags, at most $b$ vertices per bag, and nonnegative weights, with $+\infty$ representing an inactive arc. After $O(b^3N\log(N+2))$ preprocessing and $O(b^2N\log(N+2))$ shared storage, a mutable scenario with $k$ deviations supports arc assignments, restorations, and arbitrary-terminal distance queries in deterministic worst-case $O(b^3\log(k+2))$ time. Full branching persistence costs $O(b^3\log(k+2)+\log^2(k+2))$ per operation, with constant-time forks. A path decomposition admits the sharper fully persistent $O(b^3\log(k+2))$ bound directly.
+
+The construction keeps the lowest-common-ancestor closure of dirty bags, replaces clean regions by complete boundary-distance tables, and dynamically contracts the resulting $O(k)$-vertex tree. The tables retain within-boundary distances as well as cross-boundary distances; this is essential for paths that revisit separators. We separate arithmetic payloads from structural records to give a per-operation persistence proof without replay amortization. The improvement is a precise sparse-scenario tradeoff against graph-size bounds, not a universal shortest-path speedup or a claim of established publication priority. The artifact includes an asymptotically faithful persistent path specialization and an independent general-tree reduction validator; it does not include the worst-case top-tree implementation required for the general-tree time bound.
+\end{abstract}
+\tableofcontents
+\newpage
+\input{introduction}
+\input{construction}
+\input{persistence}
+\input{path}
+\input{evaluation}
+\input{discussion}
+\input{references}
+\appendix
+\input{appendix}
+\end{document}

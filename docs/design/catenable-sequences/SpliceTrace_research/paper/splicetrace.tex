@@ -1,0 +1,1101 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.93in]{geometry}
+\usepackage{microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,enumitem,graphicx,xcolor,listings}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,
+ pdftitle={SpliceTrace: Exact Historical Rank Analytics from Block-Edit Histories},
+ pdfauthor={Research draft prepared with AI assistance}}
+\definecolor{ink}{RGB}{22,48,66}
+\definecolor{accent}{RGB}{10,111,116}
+\definecolor{light}{RGB}{244,247,249}
+\lstset{basicstyle=\small\ttfamily,backgroundcolor=\color{light},frame=single,
+ rulecolor=\color{black!15},breaklines=true,columns=fullflexible,keepspaces=true,
+ showstringspaces=false,tabsize=4}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\ST}{\textnormal{\textsc{SpliceTrace}}}
+\newcommand{\Oh}{\mathcal O}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\LCS}{\operatorname{LCS}}
+\newcommand{\LIS}{\operatorname{LIS}}
+\newcommand{\clamp}{\operatorname{clamp}}
+\newcommand{\Rop}{\operatorname{Rev}}
+\newcommand{\Top}{\operatorname{Trans}}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\title{\vspace{-1.2em}\color{ink}\textbf{SpliceTrace}\\[0.3em]
+ \Large Exact Historical Rank Analytics\\from Block-Edit Histories}
+\author{Research proposal\\
+ \small Developed with AI assistance; accompanied by executable reference code}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.3em}
+\begin{abstract}
+An immutable sequence can move or reverse a million records in logarithmic
+time, while a subsequent comparison of its historical orders commonly scans
+all million records. We propose \ST, a fully persistent permutation structure
+with a query-local compiler for the positional edit history. If two retained
+versions are separated by $k$ block reversals and adjacent-block
+transpositions, the compiler constructs their relative permutation in at most
+$\min\{n,1+3k\}$ signed consecutive runs, without inspecting the $n$ records.
+This yields deterministic $\Oh((k+1)\log(k+2))$ exact Kendall distance,
+longest-common-subsequence length and compressed witness, footrule, squared
+rank displacement, and positional mismatch count. In the same construction
+time, a reusable $\Oh(k+1)$-word index supports direct and inverse rank
+translation, signed or absolute displacement quantiles, and top-prefix
+overlap in $\Oh(\log(k+2))$ time. For nonempty orders, two relative indexes compose with at most
+$r+s-1$ pieces, rather than $rs$. Ordinary edits remain
+$\Oh(\log(n+2))$ worst case and add only a constant-size history record to a
+standard persistent rope. A capped-history fallback replaces $k$ by
+$\min\{k,n\}$ in the comparison bound. The speedup is parameterized by the
+recorded edit path; it is not an unrestricted improvement for arbitrary
+explicit permutations. Signed-run encodings and the underlying metric
+algorithms are established techniques. The proposed contribution is their
+history-relative construction, the maintained interface, and the exact
+comparison indexes. Complete proofs and a standard-library Python
+implementation accompany the paper.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Fully persistent data structures; permutations;
+block edits; Kendall distance; longest common subsequence; rank displacement;
+compressed indexes.
+
+\section{Problem, result, and scope}
+
+Many applications retain several orders of the same records. An editor moves
+a section, a scheduler moves a batch of jobs, a user rearranges a playlist,
+or a scientific workflow changes the order of a fixed collection of objects.
+The records can be numerous even when the change is described by a few
+positional operations. A persistent rope is a suitable representation for
+these changes: unchanged parts are shared, and old versions remain available.
+However, ordinary sequence operations do not directly answer questions such
+as the following:
+
+\begin{itemize}
+\item How many pairs of records changed their relative order?
+\item What is the largest set of records whose mutual order stayed intact?
+\item How far did records move, including the exact median or a tail percentile?
+\item How many records entered or left the first $t$ positions?
+\end{itemize}
+
+These are different questions. A block reversal may alter quadratically many
+pairwise comparisons but have a constant-size description. A rotation may
+move every record but preserve a long common subsequence. An exact comparison
+index should expose these distinctions without forcing an enumeration of
+all moved records.
+
+\subsection{The proposed data structure}
+
+\ST\ keeps an immutable balanced sequence and a parent-linked tree of
+reversible positional edits. The additional idea is to interpret a query
+\emph{relative to its first version}. Label the records in that version by
+their current ranks $0,1,\ldots,n-1$. Replay only the edits between the two
+versions on one virtual interval of these ranks. Every edit cuts only a
+constant number of intervals, regardless of the lengths of the moved blocks.
+The result is a compact representation of the relative permutation.
+
+This observation removes dependence on both the number of records and the
+fragmentation of their common earlier history. Two snapshots can each have
+$\Theta(n)$ stored runs, yet differ by two recent block edits and require
+only a constant-size relative index. No inverse map from record IDs to current
+ranks is maintained during updates.
+
+\begin{theorem}[Main interface, informal]\label{thm:maininformal}
+For permutations of one fixed universe of $n$ distinct records, \ST\ supports
+editing any retained version by a block reversal or a cut-and-paste move in
+$\Oh(\log(n+2))$ deterministic worst-case time and new storage. Forks are
+constant time. If the parent-tree path between versions $A,B$ has $k$ edges,
+an exact pair index is constructed in $\Oh((k+1)\log(k+2))$ time and
+$\Oh(k+1)$ live auxiliary words. It contains the distance statistics in the
+abstract, a compressed LCS witness, and logarithmic-time rank, displacement,
+and prefix-overlap queries. A conventional fallback gives the same statement
+with $k$ replaced by $h=\min\{k,n\}$.
+\end{theorem}
+
+All bounds count arithmetic and comparison operations on integers with
+$\Oh(\log(n+U+2))$ bits, where $U$ is the number of retained history records.
+Section~\ref{sec:model} makes this model and its limits explicit. There is no
+probability of an incorrect answer, and no imported conjectural complexity
+result is needed.
+
+\subsection{What improves, and what is established}
+
+The baseline improved here is the common combination of a persistent sequence
+with a comparison routine that enumerates its records, constructs relative
+ranks, and runs an explicit permutation algorithm. Enumeration alone takes
+$\Theta(n)$ time. Standard comparison-based inversion counting and LIS take
+$\Oh(n\log n)$. On a recorded path of $k=o(n/\log n)$ edits, our entire index
+construction is $o(n)$, and for fixed $k$ its word-operation cost is constant
+as $n$ grows.
+
+This is an interface and parameter improvement, not a claim that
+$n\log n$ is a universal lower bound. For example, Chan and P\u{a}tra\c{s}cu
+give an $\Oh(n\sqrt{\log n})$ word-RAM inversion algorithm
+\cite{chanpatrascu}; faster integer-permutation LCS routines also exist
+\cite{moveschedules}. They operate on a supplied permutation rather than
+recovering its compact representation from a branching edit history.
+Classical strict-run compression already supports direct and inverse
+permutation access \cite{barbaynavarro,alphabet}. We do not claim to invent
+that representation, balanced ropes, weighted inversion counting, or
+weighted LIS. Section~\ref{sec:related} identifies the proposed contribution
+more precisely and records the limits of the novelty search.
+
+\section{Contract and computational model}\label{sec:model}
+
+\subsection{Records, versions, and edits}
+
+Let $X$ be a fixed set of $n$ distinct immutable record IDs. A version $V$ is
+a bijection from positions $[0,n)=\{0,\ldots,n-1\}$ to $X$. Payloads may be
+stored separately. Equality here means identity of records, so repeated
+payload values are harmless when their IDs differ. Inserting or deleting
+IDs, duplicating a record, and changing the population are outside the
+primary contract.
+
+Each new version has one parent. Any retained version can be edited, giving
+full persistence and an arbitrary branching version tree. Combining two
+parents into one new history node is outside the contract. A version stores
+its sequence root, its parent pointer, its depth, and the operation on the
+incoming edge. Forking needs no new tree node: retaining the same handle is
+sufficient.
+
+Positions are zero-based and ranges are half-open. We use two primitives:
+\begin{align*}
+ \Rop(l,r)&:\quad V[l:r]\text{ is reversed},\\
+ \Top(l,m,r)&:\quad V[l:m]\,V[m:r]\text{ is replaced by }V[m:r]\,V[l:m].
+\end{align*}
+The legal endpoints satisfy $0\le l\le r\le n$ for reversal and
+$0\le l\le m\le r\le n$ for transposition. Internal block orders are
+preserved by $\Top$. Its inverse is
+\begin{equation}\label{eq:inverseedit}
+ \Top(l,m,r)^{-1}=\Top(l,l+r-m,r),\qquad
+ \Rop(l,r)^{-1}=\Rop(l,r).
+\end{equation}
+
+An ordinary cut-and-paste operation is included. For a source interval
+$[l,r)$ of length $d$ and an insertion position $p$ measured \emph{after}
+removing that source, use $\Top(p,l,r)$ if $p<l$, or
+$\Top(l,r,p+d)$ if $p>l$. The case $p=l$ is a no-op. Fixing this convention
+is necessary: insertion coordinates measured before removal have different
+formulas.
+
+\subsection{The relative permutation}
+
+For queried versions $A,B$, define
+\begin{equation}\label{eq:relative}
+ f_{A,B}(j)=\rank_A(B[j]).
+\end{equation}
+Thus $f_{A,B}$ maps a position in $B$ to the position of the same record in
+$A$. The signed displacement convention in this paper is $f_{A,B}(j)-j$:
+a positive value means the record moved to an earlier position in $B$.
+
+Let $k$ denote the number of edges on the path from $A$ to $B$ in the
+\emph{recorded} version tree. It is not the minimum possible number of block
+edits between their orders, the number of records that moved, or the number
+of final strict runs. A long edit path can cancel completely.
+
+\subsection{Arithmetic and storage}
+
+Ranks, lengths, endpoints, and counts fit in a constant number of
+$w$-bit words for $w=\Omega(\log(n+U+2))$. Kendall distance and footrule are
+at most $n^2$; squared displacement is below $n^3$. A constant number of
+words suffices for each, with the usual fixed-number-of-words arithmetic
+model. Histogram counts and selection use exact integer arithmetic,
+including quotient and remainder. The reference implementation uses Python
+integers, so it also remains exact beyond machine-word ranges.
+
+The absence of $n$ in a word-operation bound does not remove the
+$\log n$ bits needed to read coordinates or print an answer. For a bit-cost
+interpretation, multiply the operation counts by the relevant cost of
+arithmetic on $\Oh(\log(n+U+2))$-bit integers. Neither the paper nor the
+experiments assert constant bit complexity for unbounded $n$.
+
+We distinguish retained storage, live query workspace, and cumulative
+allocations. With explicit payload IDs, initialization costs $\Oh(n)$.
+The symbolic ordering $0,\ldots,n-1$ needs one run. Retaining $U$ edits costs
+$\Oh(n+U\log(n+2))$ words in the straightforward implementation. Parent
+pointers retain the operation history; releasing a payload view does not
+automatically erase the history that a descendant uses.
+
+\section{The persistent sequence substrate}\label{sec:substrate}
+
+The historical compiler can be layered over an existing persistent rope.
+For a self-contained implementation we use an immutable AVL tree of signed
+consecutive runs. A run $(a,\ell,s)$, with $\ell>0$ and $s\in\{-1,+1\}$,
+denotes
+\[
+ a,a+s,\ldots,a+s(\ell-1).
+\]
+For the stored sequence, these integers are ranks in the initial order.
+They can index a separate immutable array of arbitrary record IDs. A leaf
+stores one run. An internal node caches subtree length and AVL height, has
+two children, and carries an optional reversal bit. The tree is balanced by
+its number of leaves, not by their represented lengths. A leaf may stand
+for $10^{18}$ symbolic records.
+
+A reversed leaf is $(a+s(\ell-1),\ell,-s)$. A reversed internal view swaps
+the order of its children and reverses each child view. This is represented
+by toggling one bit; exposing the children creates only a constant number of
+immutable nodes. Rotations act on these logical child views. No operation
+changes a node reachable from an old version.
+
+\begin{lemma}[Persistent rope operations]\label{lem:rope}
+On a rope with $b$ nonempty leaves, splitting at a represented position,
+concatenating ropes, reversing a block, and transposing adjacent blocks take
+$\Oh(\log(b+2))$ worst-case time and new nodes. Whole-rope reversal takes
+$\Oh(1)$. Indexed access takes $\Oh(\log(b+2))$ and complete run iteration
+takes $\Oh(b+1)$.
+\end{lemma}
+\begin{proof}
+The AVL height is $\Oh(\log(b+2))$. Joining trees of heights $h_1,h_2$
+descends the taller spine until their heights are within one. Each recursive
+step reduces the height gap, and exposing reversal or balancing costs
+constant time. Join therefore costs $\Oh(1+|h_1-h_2|)$.
+
+Split follows one root-to-leaf path and divides at most one leaf. On the way
+back, it joins an untouched sibling to either its prefix result or its suffix
+result. This does not introduce an extra logarithmic factor: a split
+fragment has height at most the original child, and original sibling heights
+differ by at most one. The cost of each join is bounded by a constant plus
+the increase of the corresponding result-fragment height. Prefix heights
+and suffix heights are nondecreasing on the ascent and bounded by the input
+height. Charging them separately telescopes to $\Oh(h)$; the constant charge
+per level also sums to $\Oh(h)$. Reversal and transposition use a constant
+number of splits and joins. Path copying changes the allocation count by
+only a constant factor. Access follows one path; iteration visits each
+leaf and internal node once.
+\end{proof}
+
+The leaves represent disjoint nonempty sets of original IDs, so $b\le n$.
+Thus the claimed $\Oh(\log(n+2))$ update bound is valid even without
+coalescing adjacent compatible runs. Optional coalescing reduces storage
+but is not an amortization hypothesis. Arbitrary branching never reuses an
+unpaid amortized credit. The history layer adds one constant-size record to
+each nontrivial update; provable no-ops may return the input version.
+
+\section{Compiling a pair without reading its records}\label{sec:compiler}
+
+\subsection{Recovering the path}
+
+Start at the two queried history nodes. Climb the deeper node until their
+depths match, then climb both until the pointers agree. For each edge climbed
+from the $A$ side, append its inverse edit to a list $L$. For each edge
+climbed from the $B$ side, append its forward edit to a list $R$. The desired
+script is $L$ followed by $R$ in reverse order. Exactly $k$ parent edges are
+traversed. Consequently this step takes $\Oh(k+1)$ time and space; a
+lowest-common-ancestor index and a factor involving the total history size
+are unnecessary.
+
+\subsection{Virtual identity replay}
+
+Build a temporary run rope consisting of $(0,n,+1)$, or the empty rope if
+$n=0$. Replay the recovered positional edits on it using
+Lemma~\ref{lem:rope}. This rope describes positions in $A$, not the IDs stored
+in the actual sequence roots. The actual roots are not traversed.
+
+\begin{lemma}[Label independence]\label{lem:label}
+The virtual rope after replay contains $f_{A,B}(0),\ldots,f_{A,B}(n-1)$.
+\end{lemma}
+\begin{proof}
+Replace every record in $A$ by its rank in $A$. Reversal and transposition
+depend only on positions and lengths; relabeling commutes with each edit.
+The recovered script first undoes the edits from the common ancestor to
+$A$, then performs the edits from the ancestor to $B$. It transforms $A$
+into $B$. It therefore transforms the rank labels into the same records'
+ranks in $A$, listed in $B$ order, which is exactly~\eqref{eq:relative}.
+\end{proof}
+
+\begin{lemma}[Boundary budget]\label{lem:boundary}
+If the script has $k_R$ reversals and $k_T$ transpositions, its final rope has
+at most
+\begin{equation}\label{eq:runbound}
+ r\le \min\{n,1+2k_R+3k_T\}\le\min\{n,1+3k\}
+\end{equation}
+leaves for $n>0$. Its value intervals are disjoint and partition $[0,n)$.
+The corresponding bound holds at every intermediate prefix of the script.
+\end{lemma}
+\begin{proof}
+A positional cut can divide at most one run into two nonempty runs and
+therefore increases the leaf count by at most one. Reversal has two cut
+positions; transposition has three. Reordering or reversing existing
+subtrees never subdivides their interiors, and AVL rotations do not change
+the leaves. The initial count is one. Each operation is a bijection of the
+positions, so every rank occurs once throughout. Each leaf's values form an
+integer interval; these intervals are disjoint and their union is $[0,n)$.
+There cannot be more than $n$ nonempty leaves. Coalescing can only lower the
+count.
+\end{proof}
+
+\begin{theorem}[History-relative compiler]\label{thm:compiler}
+For versions $A,B$ with recorded path length $k$, the compiler produces an
+exact signed-run representation of $f_{A,B}$ in
+$\Oh((k+1)\log(k+2))$ deterministic worst-case time and $\Oh(k+1)$ live
+auxiliary words. For $n=0$ it produces the empty representation.
+\end{theorem}
+\begin{proof}
+Path discovery costs $\Oh(k+1)$. After $t$ edits the temporary rope has at
+most $1+3t$ leaves. Summing Lemma~\ref{lem:rope} over the script gives
+$\Oh(\sum_{t=0}^{k-1}\log(t+2))=\Oh((k+1)\log(k+2))$.
+Final iteration and optional coalescing are linear in the leaf count.
+Correctness follows from Lemma~\ref{lem:label}.
+
+The edit lists have $\Oh(k+1)$ entries and the current temporary tree has
+$\Oh(k+1)$ nodes. Intermediate temporary roots are discarded. During an
+immutable update the old and new temporary trees and their recursion stacks
+still occupy $\Oh(k+1)$ live words. Cumulative allocations can be
+$\Oh(k\log(k+2))$, which is distinct from live workspace. A runtime that
+does not reclaim unreachable temporary nodes should use a query-local
+mutable rope or accept that cumulative allocation bound as its arena size.
+\end{proof}
+
+\subsection{A small branching example}\label{sec:example}
+
+Start with twelve IDs $0,\ldots,11$. One branch applies $\Rop(2,8)$ and
+another applies $\Top(1,5,10)$, yielding
+\begin{align*}
+ A&=(0,1,7,6,5,4,3,2,8,9,10,11),\\
+ B&=(0,5,6,7,8,9,1,2,3,4,10,11),\\
+ f_{A,B}&=(0,\underbrace{4,3,2}_{-},\underbrace{8,9}_{+},1,
+                  \underbrace{7,6,5}_{-},\underbrace{10,11}_{+}).
+\end{align*}
+The two-edge path gives six runs, meeting the sharper bound
+$1+2k_R+3k_T=6$. The exact results are Kendall distance $17$, LCS length $6$,
+footrule $24$, squared displacement $88$, and $8$ positional mismatches.
+The displacements are the multiset
+$\{-5,-4,-2,-1,0,0,0,0,1,3,4,4\}$.
+
+\begin{figure}[t]
+ \centering
+ \includegraphics[width=0.91\linewidth]{../figures/relative_order.pdf}
+ \caption{The example's relative permutation: horizontal coordinate is a
+ position in $B$ and vertical coordinate is the same record's position in
+ $A$. Every colored piece has slope $+1$ or $-1$. Its discrete points can be
+ summarized without enumerating a longer interval of the same form.}
+ \label{fig:relative}
+\end{figure}
+
+\section{An algebra of reusable relative indexes}\label{sec:algebra}
+
+Write the runs in target order as $(a_i,\ell_i,s_i)$ and put
+$p_i=\sum_{j<i}\ell_j$. On the domain $[p_i,p_i+\ell_i)$,
+\begin{equation}\label{eq:runmap}
+ f(p_i+t)=a_i+s_i t,\qquad 0\le t<\ell_i.
+\end{equation}
+Sorted domain starts support direct lookup by binary search. Sort the runs
+also by their value-interval lower endpoints. These intervals are disjoint,
+so inverse lookup locates the unique containing interval and solves
+$t=s_i(x-a_i)$. Both queries cost $\Oh(\log(r+2))$ with $\Oh(r+1)$ words.
+This direct/inverse representation is classical; its historical construction
+is the part supplied by Theorem~\ref{thm:compiler}.
+
+\begin{theorem}[Linear-size composition]\label{thm:composition}
+Suppose $f=f_{A,B}$ has $r$ runs and $g=f_{B,C}$ has $s$ runs, with $n>0$.
+Then $f\circ g=f_{A,C}$ has a signed-run representation with at most
+$r+s-1$ pieces before optional coalescing. It can be constructed in
+$\Oh((r+s)\log(r+s+2))$ time and $\Oh(r+s)$ space. Inversion preserves the
+number of runs and takes $\Oh(r\log(r+2))$ time.
+\end{theorem}
+\begin{proof}
+Consider the $s$ domain pieces of $g$. On one piece, $g$ maps bijectively and
+with slope $\pm1$ onto one contiguous interval of $B$ ranks. The $r-1$
+internal domain boundaries of $f$ can split these images. Because the
+images of the $g$ pieces are disjoint, each boundary can lie in the interior
+of at most one image. It creates at most one additional piece. Hence there
+are at most $s+r-1$ pieces in total. On each refined piece, composition
+multiplies the two signs and composes the affine offsets.
+
+For construction, binary-search the first domain piece of $f$ intersecting
+each image of $g$, then walk its successive intersections, in the correct
+direction. The total number of emitted intersections is at most $r+s-1$.
+Including the initial searches and ordering gives the stated bound. To
+invert, interchange each piece's domain and image, retain its sign, and sort
+by the new domain starts. An empty permutation is treated separately.
+\end{proof}
+
+The additive size bound depends on bijectivity. It need not hold for
+arbitrary piecewise maps whose images overlap. Cached pair indexes can thus
+be inverted and combined without returning to the records. The result may
+also coalesce to far fewer pieces than the path that originally created it;
+we do not claim a bound in terms of that final size for discovering an
+uncached pair.
+
+\section{Exact distances and a compressed common subsequence}\label{sec:metrics}
+
+Assign each run a distinct interval rank $q_i\in[0,r)$ by sorting its
+value-interval lower endpoint. All values of run $i$ are below all values of
+run $j$ exactly when $q_i<q_j$. This stronger property distinguishes our
+strict consecutive runs from general monotone runs with interleaving values.
+
+\subsection{Kendall distance}
+
+Kendall distance $K(A,B)$ is the number of record pairs whose orders disagree.
+Equivalently it is the inversion count of $f_{A,B}$.
+\begin{theorem}[Weighted block inversions]\label{thm:kendall}
+\begin{equation}\label{eq:kendall}
+ K(A,B)=\sum_{i<j,\ q_i>q_j}\ell_i\ell_j
+       +\sum_{i:s_i=-1}\binom{\ell_i}{2}.
+\end{equation}
+It is computed exactly in $\Oh(r\log(r+2))$ time and $\Oh(r+1)$ space.
+\end{theorem}
+\begin{proof}
+Two runs occupy disjoint value intervals. Either every cross-run pair is an
+inversion or none is, giving the first term. Within a forward run there are
+no inversions; within a reversed run every pair is inverted. Sweep the runs
+in target order. A Fenwick sum tree indexed by $q_i$ stores the total lengths
+of earlier runs. Query the mass strictly above $q_i$, multiply it by
+$\ell_i$, add the internal term, and insert $\ell_i$. Each step costs
+$\Oh(\log(r+2))$.
+\end{proof}
+
+For $n\ge2$, normalized Kendall correlation is
+$1-4K/(n(n-1))$. It can be returned as an exact rational. Counting inversions
+does not enumerate the potentially quadratic number of inverted pairs.
+
+\subsection{Longest common subsequence and single-record moves}
+
+Because IDs are unique, a common subsequence of $A,B$ is an increasing
+subsequence of $f_{A,B}$. Give a forward run weight $w_i=\ell_i$ and a
+reverse run weight $w_i=1$.
+
+\begin{theorem}[Weighted LIS reduction]\label{thm:lcs}
+The LCS length is the maximum total weight of an increasing subsequence of
+$(q_0,\ldots,q_{r-1})$. It and a compressed witness are found in
+$\Oh(r\log(r+2))$ time and $\Oh(r+1)$ space. A witness needs at most $r$
+descriptors, each selecting a whole forward run or one position in a reverse
+run.
+\end{theorem}
+\begin{proof}
+An increasing subsequence takes at most $\ell_i$ values from a forward run
+and at most one from a reverse run. The selected runs must have increasing
+interval ranks, since disjoint intervals are totally ordered. This bounds
+the subsequence length by the stated weighted optimum.
+
+Conversely, take an increasing sequence of interval ranks. Select every
+element of each chosen forward run and any one element of each chosen
+reverse run. Disjoint increasing value intervals guarantee compatibility
+across all selected runs, so the upper bound is attained. The recurrence
+\[
+ D_i=w_i+\max\bigl(\{D_j:j<i,\ q_j<q_i\}\cup\{0\}\bigr)
+\]
+is evaluated with a Fenwick maximum tree. Store an index attaining each
+maximum and one predecessor per run to reconstruct the witness.
+\end{proof}
+
+The witness is an ordered list of position intervals in $B$, plus singleton
+choices where needed. Expanding these descriptors into $z$ explicit position
+ranks takes $\Oh(z+r)$ time. Resolving them to actual record IDs with an
+ordinary rope subrange iterator takes $\Oh(z+r\log(n+2))$ time for at most
+$r$ descriptors; the supplied API returns the compressed descriptors rather
+than an ID-extraction routine. These output and rope-access costs are separate
+from the compressed bound. The minimum number
+of \emph{single-record} remove-and-reinsert moves transforming $A$ into $B$
+is $n-\LCS(A,B)$: untouched records of any move script form a common
+subsequence, while fixing an LCS and relocating all other records attains
+that count. This is the Ulam distance convention used here. It is not a
+minimum number of block moves or reversals.
+
+\subsection{Displacement moments and fixed points}
+
+For one run put $d_i=a_i-p_i$ and $e_i=s_i-1$. Its displacements are
+$d_i+e_i t$ for $0\le t<\ell_i$. Let
+$T_1(\ell)=\ell(\ell-1)/2$ and
+$T_2(\ell)=\ell(\ell-1)(2\ell-1)/6$. The squared-displacement contribution is
+\begin{equation}\label{eq:squares}
+ \ell_i d_i^2+2d_ie_iT_1(\ell_i)+e_i^2T_2(\ell_i).
+\end{equation}
+For a forward run the footrule contribution is $\ell_i|d_i|$. For a reverse
+run set
+\[
+ z_i=\clamp\!\left(\left\lfloor d_i/2\right\rfloor+1,0,\ell_i\right).
+\]
+Its contribution is
+\begin{equation}\label{eq:footrule}
+ 2\bigl(z_i d_i-z_i(z_i-1)\bigr)
+  -\bigl(\ell_i d_i-\ell_i(\ell_i-1)\bigr).
+\end{equation}
+Here $z_i$ counts the nonnegative terms of $d_i-2t$; separating them from
+the negative terms proves the formula. A forward run has $\ell_i$ fixed
+points if $d_i=0$ and none otherwise. A reverse run has one fixed point
+exactly when $d_i$ is even and $0\le d_i/2<\ell_i$. Subtracting all fixed
+points from $n$ gives positional Hamming distance. Maximum absolute
+displacement is the maximum of the absolute endpoint displacements of all
+runs. These quantities take $\Oh(r+1)$ time once the bridge exists.
+
+For $n\ge2$, Spearman correlation is
+$1-6S/(n(n^2-1))$, where $S$ is the sum in~\eqref{eq:squares}. Exact
+integer numerators and denominators avoid floating-point cancellation.
+Both normalized correlations are undefined under their usual formulas for
+$n<2$; the reference implementation exposes the unnormalized integer
+statistics, which remain well defined.
+
+\section{Exact displacement distributions}\label{sec:histogram}
+
+Scalar norms do not answer percentile questions. For example, one may want
+the 95th percentile of absolute movement or the exact number of records
+that moved at least a specified number of positions. Expanding all
+displacements would destroy the small-edit guarantee.
+
+\subsection{Parity interval representation}
+
+A forward run contributes a point mass of $\ell_i$ at $d_i$. A reverse run
+contributes one occurrence at each point of
+\[
+ d_i-2(\ell_i-1),\ d_i-2(\ell_i-2),\ldots,d_i.
+\]
+Thus the complete signed histogram is a sum of $\Oh(r)$ weighted arithmetic
+intervals of step two; a point is an interval of length one.
+
+For a contribution of multiplicity $w$ at every same-parity integer in
+$[u,v]$, create a $+w$ event at $u$ and a $-w$ event at $v+2$, acting only
+on that parity. Sort all event coordinates. Between consecutive event
+coordinates $x_j<x_{j+1}$, keep two heights $c_{j,0},c_{j,1}$: the number
+of occurrences at an even or an odd integer respectively. On this integer
+segment the height depends only on parity. Empty-mass segments can be
+dropped. There are $\Oh(r+1)$ segments.
+
+For a segment beginning at $x$, its first $t$ integer positions have mass
+\begin{equation}\label{eq:paritymass}
+ M(x,t)=\lfloor t/2\rfloor(c_0+c_1)
+          +(t\bmod2)c_{x\bmod2}.
+\end{equation}
+Store segment endpoints, both heights, and cumulative masses.
+
+\begin{theorem}[Exact movement quantiles]\label{thm:hist}
+After $\Oh(r\log(r+2))$ preprocessing and with $\Oh(r+1)$ words, the signed
+displacement histogram supports the count of values at most a threshold
+and selection by multiplicity in $\Oh(\log(r+2))$ time. The same bounds
+hold for absolute displacements.
+\end{theorem}
+\begin{proof}
+The event construction and sort have the stated cost. For a threshold,
+binary-search its segment and add the preceding cumulative mass to the
+partial mass from~\eqref{eq:paritymass}. Gaps between positive-mass segments
+contribute zero.
+
+For zero-based selection index $z$, first locate the segment by cumulative
+mass. Subtract its preceding mass, leaving local index $v$. Put
+$W=c_0+c_1$, $q=\lfloor v/W\rfloor$, and $u=v\bmod W$. The answer is
+$x+2q$ if $u<c_{x\bmod2}$, and $x+2q+1$ otherwise. If the final segment
+position is unpaired, validity of $v$ ensures selection cannot pass its end.
+Thus no binary search over the coordinate range $n$ is needed.
+
+For absolute values, split each signed arithmetic interval into its
+negative and nonnegative portions and reflect the negative part. Each
+portion is still a step-two interval, and zero is included only once.
+Each original contribution creates at most two contributions. Apply the
+same construction.
+\end{proof}
+
+Both distributions contain exactly $n$ observations. A movement quantile
+among only records that changed position is obtained by skipping the
+absolute histogram's mass at zero. Counts in an interval are differences of
+two prefix counts. These operations are exact and do not enumerate their
+possibly very large answer populations.
+
+\section{Top-prefix turnover and window overlap}\label{sec:prefix}
+
+Let $P_A(t)$ and $P_B(t)$ be the ID sets in the first $t$ positions of $A$
+and $B$, with $0\le t\le n$. Their overlap is
+\begin{equation}\label{eq:prefix}
+ O(t)=|P_A(t)\cap P_B(t)|
+     =|\{j:\max(j,f_{A,B}(j))<t\}|.
+\end{equation}
+Exactly $t-O(t)$ records enter the prefix and the same number leave it.
+The symmetric difference has size $2(t-O(t))$.
+
+\begin{theorem}[All prefix turnovers]\label{thm:prefix}
+A bridge of $r$ runs yields an index for $O(t)$ in
+$\Oh(r\log(r+2))$ construction time, $\Oh(r+1)$ words, and
+$\Oh(\log(r+2))$ query time.
+\end{theorem}
+\begin{proof}
+Index the multiset of maxima $\max(j,f(j))$. On a forward run,
+\[
+ \max(p_i+t,a_i+t)=\max(p_i,a_i)+t,
+\]
+so the maxima form one ordinary consecutive integer interval with unit
+multiplicity. On a reverse run they are $\max(p_i+t,a_i-t)$. Put
+\[
+ z=\clamp\!\left(\left\lfloor(a_i-p_i)/2\right\rfloor+1,0,\ell_i\right).
+\]
+For the first $z$ positions the maximum is $a_i-t$, giving the interval
+$[a_i-z+1,a_i]$; for the rest it is $p_i+t$, giving
+$[p_i+z,p_i+\ell_i-1]$. Omit an empty interval. Each run therefore
+contributes at most two ordinary intervals. Split each into its even and
+odd elements and use the histogram of Section~\ref{sec:histogram}.
+Equation~\eqref{eq:prefix} is its count-at-most query at $t-1$.
+\end{proof}
+
+For arbitrary windows $I=[a_0,a_1)$ in $A$ and $J=[b_0,b_1)$ in $B$, the
+common-ID count is also simple. Intersect each run's graph with $J\times I$.
+The surviving local coordinates form an integer interval, since both graph
+coordinates are affine with slope $\pm1$. Add its length. This takes
+$\Oh(r+1)$ per arbitrary-window query; the faster bound of
+Theorem~\ref{thm:prefix} is specifically for equal-length prefixes. No
+logarithmic bound is asserted for general two-window queries in this
+implementation.
+
+\section{Combined guarantees and comparison}\label{sec:guarantees}
+
+\begin{theorem}[Complete pair index]\label{thm:complete}
+The historical compiler followed by the constructions in
+Sections~\ref{sec:algebra}--\ref{sec:prefix} produces an exact index with all
+operations in Table~\ref{tab:costs}. It is valid under arbitrary branching
+of the one-parent version tree. The entire index is deterministic.
+\end{theorem}
+\begin{proof}
+The compiler produces $r\le\min\{n,1+3k\}$ runs. Sorting value intervals,
+the two Fenwick sweeps, and the three histogram builds each cost
+$\Oh(r\log(r+2))$. They use only a constant number of arrays of length
+$\Oh(r+1)$. Add this to Theorem~\ref{thm:compiler}. The remaining query
+bounds were proved individually. No proof charges work to an update on
+another branch, so persistence changes none of the bounds.
+\end{proof}
+
+\begin{table}[t]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Operation & Time & Additional live storage\\
+\midrule
+Fork (retain handle) & $\Oh(1)$ & $\Oh(1)$\\
+Block reversal or transposition & $\Oh(\log(n+2))$ & $\Oh(\log(n+2))$ retained\\
+Whole-sequence reversal & $\Oh(1)$ & $\Oh(1)$ retained\\
+Record at position & $\Oh(\log(n+2))$ & $\Oh(1)$ iterative\\
+Compile and build pair index & $\Oh((k+1)\log(k+2))$ & $\Oh(k+1)$ workspace\\
+Read cached scalar distances & $\Oh(1)$ & $\Oh(1)$\\
+Translate rank in either direction & $\Oh(\log(r+2))$ & $\Oh(1)$\\
+Signed/absolute displacement CDF or quantile & $\Oh(\log(r+2))$ & $\Oh(1)$\\
+Top-$t$ overlap or turnover & $\Oh(\log(r+2))$ & $\Oh(1)$\\
+Arbitrary two-window overlap & $\Oh(r+1)$ & $\Oh(1)$\\
+Read compressed LCS witness & $\Oh(r+1)$ & $\Oh(r+1)$ output bound\\
+Compose indexes with $r,s$ runs & $\Oh((r+s)\log(r+s+2))$ & $\Oh(r+s)$\\
+\bottomrule
+\end{tabularx}
+\caption{Worst-case word-operation bounds. Here $r\le\min\{n,1+3k\}$ for
+$n>0$. Reading all IDs or all members of a witness incurs its explicit
+output length. Retained payload/history storage is separate from query
+workspace.}\label{tab:costs}
+\end{table}
+
+\subsection{A fallback for long cancelling histories}
+
+\begin{theorem}[Capped-history comparison]\label{thm:fallback}
+Let $h=\min\{k,n\}$. A pair index can be obtained in
+$\Oh((h+1)\log(h+2))$ time and $\Oh(h+1)$ workspace without knowing $k$
+in advance.
+\end{theorem}
+\begin{proof}
+Stop the depth-guided parent traversal after at most $n$ edges. If it reaches
+the common ancestor, use the compiler. Otherwise materialize both current
+orders in $\Oh(n)$ time. Since IDs are original ranks, a direct-address array
+builds the source inverse map in $\Oh(n)$ time, and the target order gives
+the relative permutation as at most $n$ singleton runs. Build the pair index
+from them in $\Oh(n\log(n+2))$ time. The failed traversal already cost at
+most $\Oh(n)$. In this branch $k>n$, so $h=n$. Identical sequence-root
+pointers can be recognized before either route and certify the identity
+permutation. The fallback need not determine the true $k$.
+\end{proof}
+
+The fallback is useful when repeated edits cancel or when the two versions
+are genuinely remote. It is not required to obtain the history-sensitive
+speedup, and does not inspect records on a successfully compiled short
+path.
+
+\subsection{A precise asymptotic separation}
+
+Consider a sequence of arbitrary initial order and size $n$. Retain a
+snapshot $C$ after any amount of earlier fragmentation. Make $A,B$ by a
+fixed number of block edits from $C$. Their common earlier history can
+contain $\Theta(n)$ fragments; it is never visited. Theorem~\ref{thm:complete}
+gives constant word-operation construction cost, while a routine explicitly
+enumerating the two orders spends $\Omega(n)$ just to read them.
+
+In particular, let $A$ be the identity and $B$ its whole reversal. The
+relative index has one reverse run, while
+\[
+ K=\binom n2,\qquad \LCS=1\ (n>0),\qquad
+ S=\frac{n(n^2-1)}3.
+\]
+Every position may move, and the displacement support has $n$ distinct
+values. Still its exact histogram has constant descriptive size.
+
+This separation relies on retained structural information. Given only an
+unprocessed explicit permutation, even determining whether it equals the
+identity requires inspecting all but at most one entry in the worst case:
+two unread entries can be swapped without changing any observation. There
+is therefore no contradiction with the linear cost of arbitrary explicit
+input. Conversely, a previous system already retaining equivalent scripts
+and implementing this compiler can obtain the same bound. The paper claims
+a concrete design and proof, not a lower bound against every conceivable
+prior augmentation.
+
+\section{Relation to the supplied repositories and literature}\label{sec:related}
+
+\subsection{Repository review}
+
+Durable7 provides persistent sequence substrates, including measured finger
+trees, reversible deques, ropes, and a lazy implicit-AVL range-update
+sequence \cite{durable}. Its documentation also stresses that branching
+persistence needs genuine complexity guarantees, not a destructive
+amortization argument reused without justification. Our deterministic
+AVL substrate is chosen to make this issue explicit. The proposed
+history layer could instead sit over another sequence implementation with
+the same positional edits and semantics.
+
+The ProveIt design catalog includes acted finger trees, several catenable
+deque refinements, fingerprint ropes, reference-difference arrays, and
+cross-version distribution indexes \cite{proveit}. Their scopes are useful
+context, but none of the reviewed catalog entries states the combined
+historical-permutation interface developed here. In particular, a content
+diff and the global permutation metrics in this paper have different
+outputs: the latter can summarize quadratically many reordered pairs or a
+large movement distribution without reporting each discrepancy. We do not
+depend on the correctness of any unverified theorem imported by other
+catalog entries.
+
+The reviewed snapshots are recorded in \texttt{SOURCE\_NOTES.md}, together
+with individual blob identities for the catalog files:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+Durable7 & \texttt{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}\\
+ProveIt & \texttt{943cd274e3ec138f558a95716d32e98b5759ccf2}
+\end{tabular}
+\end{center}
+These are observations of the reviewed source state, not claims about later
+changes.
+
+\subsection{Established ingredients}
+
+Hinze and Paterson's finger trees give a classical persistent sequence
+representation with efficient ends, splitting, and concatenation
+\cite{fingertrees}. Tichy's block-delta work addresses covering common
+substrings and representing changes between strings \cite{tichy}. These
+explain why moving a block as one object is a familiar operation.
+
+Barbay and Navarro study compressed permutations using runs
+\cite{barbaynavarro}. Barbay, Gagie, Navarro, and Nekrich explicitly discuss
+contiguous incrementing or decrementing runs and predecessor-based direct
+and inverse access \cite[Corollary 3]{alphabet}. Thus neither signed runs
+nor their basic lookup indexes are a novelty claim here. We use simple
+binary search rather than asserting an improvement over their succinct or
+word-RAM predecessor bounds.
+
+Lipt\'ak, Masillo, and Navarro maintain permutation cycle structure under
+item transpositions, including inverse and iterated-permutation queries
+\cite{dynamicperms}. That interface differs from arbitrary historical
+rank-distance analysis. We do not claim to supersede its cycle operations.
+Piekenbrock and Perea use LCS and move schedules in dynamic persistent
+homology \cite{moveschedules}; their application supplies a relevant reason
+to care about order changes, but mathematical persistence there is distinct
+from persistence of versioned data structures.
+
+\subsection{Proposed contribution and novelty status}
+
+The defensible proposed contribution is the following combination:
+\begin{enumerate}
+\item a fully persistent order ADT with constant additional history metadata
+per logarithmic-time positional edit;
+\item construction of a relative strict-run representation for any two
+retained versions in time depending on their path, independent of old
+fragmentation and without enumerating their records;
+\item one reusable index providing exact distances, a compressed LCS,
+displacement order statistics, and every top-prefix turnover;
+\item an additive bound on composition size and a capped-history fallback.
+\end{enumerate}
+The history-labeling argument and the subsequent reductions are proved in
+this paper. Targeted searches of the cited primary literature and the
+supplied catalog did not locate this exact maintained interface. A finite
+literature search cannot establish global priority. This is a proposed
+research contribution with proved upper bounds and tested code, not an
+assertion of a certified first-in-literature breakthrough. An equivalent
+published history compiler would narrow its novelty to the remaining index
+and interface details, without changing the correctness of the construction.
+
+\section{Reference implementation and reproducible evidence}\label{sec:implementation}
+
+The accompanying package uses only the Python standard library for its data
+structure and correctness checks. The implementation is divided into
+\texttt{core.py} (immutable AVL run ropes and histories),
+\texttt{analysis.py} (pair statistics, histograms, rank translation, and
+bridge algebra), and \texttt{api.py} (the capped-history comparison).
+Every arithmetic statistic uses exact integers. The implementation neither
+hashes record contents nor approximates equality.
+
+\subsection{Public example}
+
+\begin{lstlisting}[language=Python]
+from splicetrace import History, compile_bridge, PairIndex
+
+h = History(12)
+a = h.reverse(h.root, 2, 8)
+b = h.transpose(h.root, 1, 5, 10)
+bridge = compile_bridge(a, b)
+index = PairIndex(bridge.runs, bridge.n)
+
+assert bridge.history_edges == 2
+assert index.kendall == 17
+assert index.lcs_length == 6
+assert index.footrule == 24
+assert index.squared_displacement == 88
+assert index.hamming == 8
+assert index.signed_displacements.kth(0) == -5
+assert index.absolute_displacements.count_leq(2) == 7
+\end{lstlisting}
+
+The assertion about absolute displacement counts the four zeros and the
+three observations of magnitudes $1,1,2$. The pair index's LCS witness uses
+position intervals; it can be mapped to source or target IDs on demand.
+\texttt{compare\_versions(a,b)} enables the fallback of
+Theorem~\ref{thm:fallback} and returns which route it used.
+
+\subsection{Independent checks and structural experiments}
+
+The tests use explicit arrays, quadratic inversion counting, a conventional
+two-string dynamic program for LCS, and literal sorted displacement
+multisets as small-instance oracles. They exercise inverses, historical
+branches, interval cuts, both signs, empty populations, large integer
+lengths, histogram endpoints, rank translation, and composition. These
+oracles do not merely restate the weighted-run formulas.
+
+All 17 test methods passed. Their cases include all 874 permutations of
+sizes zero through six, each encoded in two different ways; 420 randomly
+branched edits followed by 900 cross-version comparisons; 618 exhaustive
+small composition pairs and 300 longer compressed compositions; and 300
+independent parity-histogram cases. Closed forms are checked at
+$n=10^{18}$ for whole reversal and rotation. The saved validation log and
+test source give the exact workloads. These finite checks supplement the
+proofs; they are not presented as a proof over arbitrary inputs.
+
+The structural experiments count node allocations and recursive split/join
+calls. They separate a dependence on path size from dependence on represented
+length. They also measure a short comparison after a much longer fragmented
+common history, and compare with an explicit permutation baseline. Runtime
+measurements, when shown, are local observations rather than a portable
+speed claim; counters and the proofs are the evidence for the asymptotic
+statement. Cumulative allocations are reported as such, not mislabeled as
+peak memory.
+
+\input{results.tex}
+
+\subsection{Reproduction}
+
+From the package root, run:
+\begin{lstlisting}
+python3 -m unittest discover -s tests -v
+python3 scripts/run_experiments.py
+python3 examples/demo.py
+make paper
+\end{lstlisting}
+The scripts set their own source import paths. The paper build prefers a
+configured \texttt{pdflatex} installation, with an offline fallback to
+Tectonic and its already cached bundle; regenerating plots additionally
+uses Matplotlib.
+Pre-generated plots and machine-readable experiment results are included,
+so rebuilding the paper does not require plotting software. The file
+\texttt{MANIFEST.sha256} covers the delivered files.
+
+\section{Use cases and limits}\label{sec:limits}
+
+\paragraph{Ranking audit.}
+When a ranked view evolves by identified block promotion, demotion, or
+reversal, retain the positional commands. Historical comparisons can return
+Kendall disagreement, positional stability, and exact movement percentiles.
+The top-prefix index answers membership turnover at any cutoff. Freshly
+sorting all records from unrelated changing scores need not produce a
+short edit path; this workload is not promised the same speedup.
+
+\paragraph{Editors and schedules.}
+Stable IDs let an editor distinguish identical text in different records.
+A move of an entire section is one primitive, regardless of its length.
+In scheduling, block movement may describe a reorganization of a job batch.
+An LCS witness identifies a maximum-cardinality set of jobs whose relative
+order can be retained. These are applications of the representation; the
+paper does not claim scheduling feasibility or correctness of an editor's
+payload semantics from rank analytics alone.
+
+\paragraph{Scientific and database orderings.}
+Where a workflow already records block permutations, the bridge can compare
+layouts, filtration orders, or processing sequences without re-reading
+every object's payload. External applications must establish that their
+changes obey the fixed-population and stable-ID contract.
+
+\paragraph{History dependence.}
+The parameter $k$ is the recorded tree distance. An arbitrarily long
+identity-producing script defeats a final-difference-sensitive claim. The
+fallback controls the worst case by $n$, while cached composition may make
+some repeated comparisons cheaper. No shortest block-edit script is found
+or assumed.
+
+\paragraph{Output and weighted variants.}
+Listing every displaced ID, every inverted pair, or every member of an LCS
+costs its output size. The theorem promises scalar results and compressed
+certificates. Nonnegative immutable item weights permit weighted Kendall
+and weighted LCS using source-range sum, sum-of-squares, and maximum
+aggregates, but retrieving those summaries may add $\Oh(r\log n)$ time.
+Arbitrary weights on the individual positions of a reversed run can destroy
+the compact displacement histogram. The unweighted theorem must not be
+silently extended to that setting.
+
+\paragraph{Engineering limits.}
+The supplied code is a reference implementation, not a port integrated into
+Durable7's nine-language API or its release validation. Its nodes are
+immutable, but the diagnostic counters are process-local mutable state.
+No Lean, Rocq, or other machine-checked proof is claimed. The arithmetic
+proofs and independent tests are complementary evidence, not substitutes
+for such a formalization.
+
+\section{Further research questions}\label{sec:future}
+
+\begin{enumerate}
+\item \textbf{Net-change-sensitive compilation.} Can uncached comparisons be
+bounded by the number of runs in the final relative permutation, with only
+polylogarithmic update overhead, even when an arbitrarily long history
+cancels? The current compiler is path-sensitive and does not answer this.
+\item \textbf{Population edits.} Develop a precise partial-bijection version
+supporting insertions and deletions of uniquely identified intervals. Which
+distance and quantile guarantees survive when records can be absent from
+one version? Recording only positional deletes without their identities is
+insufficient for all inverse operations.
+\item \textbf{Confluent histories and caches.} Study a maintained graph of
+relative certificates, using Theorem~\ref{thm:composition} to select cheap
+routes and handle meaningful multi-parent operations. Correctness of a
+supplied certificate is separate from an efficient global cache policy.
+\item \textbf{Window queries.} Can arbitrary two-window overlap and
+window-restricted rank distances be indexed in logarithmic query time with
+near-linear space in $r$ while preserving the simple construction?
+\item \textbf{Weighted movement distributions.} Identify weight classes
+whose reversed-run distributions admit small exact indexes; piecewise
+polynomial weights are one concrete starting point. Arbitrary weights
+cannot be treated as uniform multiplicities.
+\item \textbf{Formal verification and ports.} Check each lemma separately:
+label independence, the boundary budget, weighted LIS, and the parity
+histogram. Then verify the AVL implementation and add the history layer to an existing
+Durable7 sequence API. Test branching and no-op semantics in each language.
+\end{enumerate}
+
+\clearpage
+\appendix
+\section{Pseudocode for the compiler}
+
+\begin{lstlisting}
+PATH(A, B):
+    left = []; right = []
+    while A is not B:
+        if depth(A) >= depth(B):
+            left.append(inverse(A.edit))
+            A = A.parent
+        else:
+            right.append(B.edit)
+            B = B.parent
+    return left followed by reverse(right)
+
+COMPILE(A, B):
+    require A and B belong to the same history
+    T = one signed interval (0, n, +1), or empty for n = 0
+    for edit in PATH(A, B):
+        T = apply_positional_edit(T, edit)
+    return the signed leaves of T in target order
+\end{lstlisting}
+
+At equal depth, climbing only $A$ in one iteration makes $B$ deeper on the
+next iteration, so this pseudocode is equivalent to climbing both.
+An implementation may emit the two lists using separate loops. The depth
+field counts nontrivial retained edit edges, not wall-clock time.
+
+\section{Useful identities and boundary cases}
+
+For $n=0$, all unnormalized distances, histogram masses, and prefix overlaps
+are zero; there are no runs and quantile selection has no legal index. For
+$n=1$, every order is the identity and the only displacement is zero.
+Reversing a range of length at most one and transposing an empty block are
+no-ops. A failed range check must not allocate a new history version.
+
+For any permutation, the signed displacement sum is zero because
+$\sum_j f(j)=\sum_j j$. This provides a useful independent invariant for
+the histogram's first moment. Kendall is symmetric in its two arguments;
+inverting the relative permutation also preserves LCS, footrule, squared
+displacement, Hamming count, and maximum absolute displacement. Its signed
+displacement multiset is negated. Absolute histograms and equal-prefix
+overlaps are unchanged. These relations are useful validation conditions,
+though they do not replace comparison against an explicit oracle.
+
+For a left rotation by $d$, $0<d<n$, the bridge has two forward runs, with
+signed displacements $d$ on $n-d$ records and $-(n-d)$ on $d$ records. Hence
+\[
+ K=d(n-d),\quad \LCS=\max(d,n-d),\quad
+ F=2d(n-d),\quad S=nd(n-d),\quad H=n.
+\]
+The whole-reversal formulas for $n>0$ are
+\[
+ K=\binom n2,\quad \LCS=1,\quad
+ F=\left\lfloor n^2/2\right\rfloor,\quad
+ S=n(n^2-1)/3,\quad H=n-(n\bmod2).
+\]
+They are exercised at symbolic lengths far beyond those that could be
+explicitly materialized in the test environment.
+
+\begin{thebibliography}{10}
+\raggedright
+\bibitem{durable}
+Vladimir Reshetnikov. \emph{Durable7: persistent collections in nine
+languages}. Repository README and data-structure catalog, reviewed
+December 3, 2026.
+\url{https://github.com/VladimirReshetnikov/Durable7}.
+
+\bibitem{proveit}
+Vladimir Reshetnikov. \emph{ProveIt, data structure designs}.
+\texttt{docs/design/README.md}, reviewed December 3, 2026.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}.
+
+\bibitem{fingertrees}
+Ralf Hinze and Ross Paterson. Finger trees: a simple general-purpose data
+structure. \emph{Journal of Functional Programming} 16(2), 197--217, 2006.
+\url{https://doi.org/10.1017/S0956796805005769}.
+
+\bibitem{barbaynavarro}
+J\'er\'emy Barbay and Gonzalo Navarro. On compressing permutations and
+adaptive sorting. \emph{Theoretical Computer Science} 513, 109--123, 2013.
+\url{https://doi.org/10.1016/j.tcs.2013.10.019}.
+Author version: \url{https://arxiv.org/abs/1108.4408}.
+
+\bibitem{alphabet}
+J\'er\'emy Barbay, Travis Gagie, Gonzalo Navarro, and Yakov Nekrich.
+Alphabet partitioning for compressed rank/select and applications.
+\emph{ISAAC}, 2010. Author manuscript, especially Section 4 and Corollary 3.
+\url{https://users.dcc.uchile.cl/~gnavarro/ps/isaac10.1.pdf}.
+
+\bibitem{dynamicperms}
+Zsuzsanna Lipt\'ak, Francesco Masillo, and Gonzalo Navarro. Maintaining the
+cycle structure of dynamic permutations. arXiv:2306.04470, 2023.
+\url{https://arxiv.org/abs/2306.04470}.
+
+\bibitem{tichy}
+Walter F. Tichy. The string-to-string correction problem with block moves.
+\emph{ACM Transactions on Computer Systems} 2(4), 309--321, 1984.
+\url{https://doi.org/10.1145/357401.357404}.
+
+\bibitem{moveschedules}
+Matthew Piekenbrock and Jose A. Perea. Move schedules: fast persistence
+computations in coarse dynamic settings. \emph{Journal of Applied and
+Computational Topology} 8, 301--345, 2024.
+\url{https://doi.org/10.1007/s41468-023-00156-3}.
+
+\bibitem{chanpatrascu}
+Timothy M. Chan and Mihai P\u{a}tra\c{s}cu. Counting inversions, offline
+orthogonal range counting, and related problems. \emph{SODA}, 2010.
+\url{https://doi.org/10.1137/1.9781611973075.15}.
+Author manuscript: \url{https://people.csail.mit.edu/mip/papers/invs/paper.pdf}.
+\end{thebibliography}
+\end{document}

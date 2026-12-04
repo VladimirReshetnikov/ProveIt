@@ -1,0 +1,26 @@
+\paragraph{Observed structural counts.}
+On the fixed 64-edge workload, all four symbolic population sizes $2^{20},2^{30},2^{40},2^{59}$ produced exactly 166 relative runs, 3,155 cumulative compiler node allocations, 1,090 split calls, and 1,662 join calls. The intervals are scaled from the same integer grid, so this is a controlled structural comparison, not four unrelated random inputs.
+\begin{table}[ht]\centering\small
+\begin{tabular}{rrrrr}\toprule
+Earlier edits & Stored base runs & Query path & Relative runs & Allocations\\\midrule
+0 & 1 & 2 & 6 & 22\\
+64 & 171 & 2 & 6 & 22\\
+256 & 680 & 2 & 6 & 22\\
+1,024 & 2,675 & 2 & 6 & 22\\
+4,096 & 10,044 & 2 & 6 & 22\\
+\bottomrule\end{tabular}
+\caption{A two-edit comparison after increasingly fragmented common history, at $n=65{,}536$. The final column counts compiler allocations only.}\end{table}
+\paragraph{Local timing observations.}
+The following medians are from three runs per case on Python 3.12.16 in the provided execution environment. The explicit baseline materializes both orders, computes a Fenwick inversion count and patience-sorting LIS, calculates scalar moments, and sorts the two displacement multisets. It does not build the richer top-prefix index, making these measurements a conservative task comparison. They are not a claim about a tuned native implementation or memory bandwidth.
+\begin{table}[ht]\centering\small
+\begin{tabular}{rrrrr}\toprule
+$n$ & $k$ & Runs & Compact index (ms) & Explicit baseline (ms)\\\midrule
+4,096 & 32 & 83 & 2.316 & 5.417\\
+16,384 & 32 & 83 & 2.284 & 24.223\\
+65,536 & 32 & 83 & 2.317 & 110.742\\
+262,144 & 32 & 83 & 2.343 & 534.838\\
+\bottomrule\end{tabular}
+\caption{Observed comparison times; the machine-readable CSV and exact workload are included.}\end{table}
+\begin{figure}[t]\centering
+\includegraphics[width=0.95\linewidth]{../figures/scaling.pdf}
+\caption{Structural work as recorded path length increases, and a separate explicit-input timing comparison. Both panels use generated workloads, not production traces.}\end{figure}

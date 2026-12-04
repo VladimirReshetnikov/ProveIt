@@ -1,0 +1,256 @@
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -m unittest -v test_path_index test_general_tree
+test_bad_inputs_and_wrong_owner (test_path_index.PathIndexTests.test_bad_inputs_and_wrong_owner) ... ok
+test_excursions_and_both_directions (test_path_index.PathIndexTests.test_excursions_and_both_directions) ... ok
+test_gap_products_against_direct_fold (test_path_index.PathIndexTests.test_gap_products_against_direct_fold) ... ok
+test_no_edges_disconnected_and_varying_bags (test_path_index.PathIndexTests.test_no_edges_disconnected_and_varying_bags) ... ok
+test_online_counts_independent_of_base_length (test_path_index.PathIndexTests.test_online_counts_independent_of_base_length) ... ok
+test_random_branching_updates_and_restorations (test_path_index.PathIndexTests.test_random_branching_updates_and_restorations) ... ok
+test_repeated_bags_and_arbitrary_owners (test_path_index.PathIndexTests.test_repeated_bags_and_arbitrary_owners) ... ok
+test_rotation_and_removal_stress (test_path_index.PathIndexTests.test_rotation_and_removal_stress) ... ok
+test_single_bag_and_infinity (test_path_index.PathIndexTests.test_single_bag_and_infinity) ... ok
+test_elimination_associativity (test_general_tree.AlgebraTests.test_elimination_associativity) ... ok
+test_repeated_separator_crossing (test_general_tree.AlgebraTests.test_repeated_separator_crossing) ... ok
+test_clean_side_branch_inside_corridor (test_general_tree.GeneralTreeTests.test_clean_side_branch_inside_corridor) ... ok
+test_component_summary_does_not_use_outside_dirty_arc (test_general_tree.GeneralTreeTests.test_component_summary_does_not_use_outside_dirty_arc) ... ok
+test_rerooting_single_bag_parallel_arcs_and_restoration (test_general_tree.GeneralTreeTests.test_rerooting_single_bag_parallel_arcs_and_restoration) ... ok
+test_terminal_pins_and_port_expansion (test_general_tree.GeneralTreeTests.test_terminal_pins_and_port_expansion) ... ok
+test_validation_rejects_invalid_input (test_general_tree.GeneralTreeTests.test_validation_rejects_invalid_input) ... ok
+test_virtual_tree_and_exact_sparse_reduction_under_branching (test_general_tree.GeneralTreeTests.test_virtual_tree_and_exact_sparse_reduction_under_branching) ... ok
+test_zero_cycles_disconnected_infinity_and_large_integers (test_general_tree.GeneralTreeTests.test_zero_cycles_disconnected_infinity_and_large_integers) ... ok
+test_arbitrary_branching_against_dict (test_general_tree.PersistentMapTests.test_arbitrary_branching_against_dict) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 8.629s
+
+OK
+
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 experiment_path.py
+{
+  "experiment": "fixed_eight_edit_path_replay",
+  "counts_exclude_shared_construction": true,
+  "finite_arithmetic": "exact Python integers",
+  "rows": [
+    {
+      "bags": 63,
+      "vertices": 64,
+      "max_active_arc_deviations": 8,
+      "max_dirty_bags": 8,
+      "avl_visits": 68,
+      "nodes_built": 45,
+      "static_products": 57,
+      "linkage_compositions": 161,
+      "leaf_rebuilds": 8,
+      "closure_calls": 171,
+      "relaxations": 16254,
+      "max_closure_vertices": 6,
+      "changed_distance": 71,
+      "restored_distance": 63
+    },
+    {
+      "bags": 255,
+      "vertices": 256,
+      "max_active_arc_deviations": 8,
+      "max_dirty_bags": 8,
+      "avl_visits": 68,
+      "nodes_built": 45,
+      "static_products": 57,
+      "linkage_compositions": 161,
+      "leaf_rebuilds": 8,
+      "closure_calls": 171,
+      "relaxations": 16164,
+      "max_closure_vertices": 6,
+      "changed_distance": 263,
+      "restored_distance": 255
+    },
+    {
+      "bags": 1023,
+      "vertices": 1024,
+      "max_active_arc_deviations": 8,
+      "max_dirty_bags": 8,
+      "avl_visits": 68,
+      "nodes_built": 45,
+      "static_products": 57,
+      "linkage_compositions": 161,
+      "leaf_rebuilds": 8,
+      "closure_calls": 171,
+      "relaxations": 16164,
+      "max_closure_vertices": 6,
+      "changed_distance": 1031,
+      "restored_distance": 1023
+    },
+    {
+      "bags": 4095,
+      "vertices": 4096,
+      "max_active_arc_deviations": 8,
+      "max_dirty_bags": 8,
+      "avl_visits": 68,
+      "nodes_built": 45,
+      "static_products": 57,
+      "linkage_compositions": 161,
+      "leaf_rebuilds": 8,
+      "closure_calls": 171,
+      "relaxations": 16164,
+      "max_closure_vertices": 6,
+      "changed_distance": 4103,
+      "restored_distance": 4095
+    }
+  ]
+}
+
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 run_general_experiments.py
+{
+  "implementation": "general-tree explicit virtual-skeleton reduction validator",
+  "limitations": [
+    "Queries contract O(k+1) skeleton nodes explicitly; no logarithmic top tree is implemented here.",
+    "The ancestor-corridor cache occupies O(N^2 b^2) words in the worst case.",
+    "Counters count exact Python min-plus relaxations, not machine instructions or timings."
+  ],
+  "fixed_deviation": [
+    {
+      "bags": 8,
+      "k": 1,
+      "distance": 10,
+      "cached_corridors": 28,
+      "query": {
+        "closure_calls": 11,
+        "relaxations": 161,
+        "max_boundary": 5,
+        "dirty_edges": 1,
+        "virtual_nodes": 3,
+        "corridor_lookups": 2,
+        "side_components": 0
+      }
+    },
+    {
+      "bags": 16,
+      "k": 1,
+      "distance": 18,
+      "cached_corridors": 120,
+      "query": {
+        "closure_calls": 11,
+        "relaxations": 161,
+        "max_boundary": 5,
+        "dirty_edges": 1,
+        "virtual_nodes": 3,
+        "corridor_lookups": 2,
+        "side_components": 0
+      }
+    },
+    {
+      "bags": 32,
+      "k": 1,
+      "distance": 34,
+      "cached_corridors": 496,
+      "query": {
+        "closure_calls": 11,
+        "relaxations": 161,
+        "max_boundary": 5,
+        "dirty_edges": 1,
+        "virtual_nodes": 3,
+        "corridor_lookups": 2,
+        "side_components": 0
+      }
+    },
+    {
+      "bags": 64,
+      "k": 1,
+      "distance": 66,
+      "cached_corridors": 2016,
+      "query": {
+        "closure_calls": 11,
+        "relaxations": 161,
+        "max_boundary": 5,
+        "dirty_edges": 1,
+        "virtual_nodes": 3,
+        "corridor_lookups": 2,
+        "side_components": 0
+      }
+    }
+  ],
+  "varying_deviation": [
+    {
+      "bags": 64,
+      "k": 0,
+      "distance": 64,
+      "query": {
+        "closure_calls": 5,
+        "relaxations": 64,
+        "max_boundary": 4,
+        "dirty_edges": 0,
+        "virtual_nodes": 2,
+        "corridor_lookups": 1,
+        "side_components": 0
+      }
+    },
+    {
+      "bags": 64,
+      "k": 1,
+      "distance": 65,
+      "query": {
+        "closure_calls": 11,
+        "relaxations": 161,
+        "max_boundary": 5,
+        "dirty_edges": 1,
+        "virtual_nodes": 3,
+        "corridor_lookups": 2,
+        "side_components": 0
+      }
+    },
+    {
+      "bags": 64,
+      "k": 2,
+      "distance": 66,
+      "query": {
+        "closure_calls": 15,
+        "relaxations": 246,
+        "max_boundary": 5,
+        "dirty_edges": 2,
+        "virtual_nodes": 4,
+        "corridor_lookups": 3,
+        "side_components": 0
+      }
+    },
+    {
+      "bags": 64,
+      "k": 4,
+      "distance": 68,
+      "query": {
+        "closure_calls": 23,
+        "relaxations": 416,
+        "max_boundary": 5,
+        "dirty_edges": 4,
+        "virtual_nodes": 6,
+        "corridor_lookups": 5,
+        "side_components": 0
+      }
+    },
+    {
+      "bags": 64,
+      "k": 8,
+      "distance": 72,
+      "query": {
+        "closure_calls": 39,
+        "relaxations": 756,
+        "max_boundary": 5,
+        "dirty_edges": 8,
+        "virtual_nodes": 10,
+        "corridor_lookups": 9,
+        "side_components": 0
+      }
+    },
+    {
+      "bags": 64,
+      "k": 16,
+      "distance": 80,
+      "query": {
+        "closure_calls": 71,
+        "relaxations": 1436,
+        "max_boundary": 5,
+        "dirty_edges": 16,
+        "virtual_nodes": 18,
+        "corridor_lookups": 17,
+        "side_components": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+\section{Prior work, scope, and useful applications}
+\label{sec:discussion}
+
+\subsection{What is inherited}
+Separator elimination for bounded-treewidth distance queries is established; Chaudhuri and Zaroliagis studied the problem long before this proposal \cite{chaudhuri}. The dynamic structure of Gudmundsson and Sha supplies our explicit $O(b^3\log N)$ update/query comparator \cite{beer}. Boundary-distance matrices and Floyd closure are therefore treated as tools. The published top-tree interface supplies dynamic contraction \cite{top}. Full persistence is also classical \cite{persistence}.
+
+There is prior fully persistent optimization on tree-decomposable graphs: Eppstein and Kurz turn bounded-width dynamic programs into branching data structures by path copying, including applications to shortest simple paths \cite{eppstein}. Thus ``persistent shortest paths on bounded-treewidth graphs'' would be an overbroad novelty claim. Their framework and the present one have different parameter contracts. Our proposed improvement is the online dependence on current deviations, with explicit cubic bag-size dependence and terminals chosen per query.
+
+The immediate repository predecessors are equally important. Sparse Tree Inference and PatchForest already establish the strategy of pinning current changes, using a virtual tree, and compiling mutable records persistently \cite{sparse,patchforest}. DeviationForest and AnchorForest apply related ideas to sparse changes of a baseline forest \cite{deviation,anchor}. PatchForest's semiring discussion also covers tropical finite-state inference. Our graph-distance closure is a different bounded-interface algebra: it stores $O(b^2)$ numbers and joins in $O(b^3)$ without encoding exponentially many connectivity states. It is this specific efficient interface, with the exclusion of dirty endpoints and preservation of separator excursions, that makes the shortest-path theorem go through.
+
+Distance sensitivity oracles are another relevant family. They preprocess a graph for queries involving failures, often with different assumptions on the number and type of failures, space, and approximate versus exact answers. For example Gu and Ren study exact single-failure distances in directed integer-weighted graphs \cite{gu}. Our structure maintains an online collection of restorable reweights, including decreases and activations within the fixed support, and allows branching versions. No global lower bound or dominance over sensitivity-oracle tradeoffs is asserted.
+
+\subsection{Novelty status}
+The paper proposes a new combination and proves its stated contract. The repository review and targeted primary-literature search did not identify the same complete interface and bounds. This is a limited search result, not proof of worldwide priority. In particular, the path specialization is intentionally identified as a concrete application of an existing gap-product construction, and the general persistence lemma is re-proved for transparency rather than claimed as original.
+
+A defensible research claim is therefore:
+\begin{quote}
+For a fixed graph support with a supplied decomposition, polynomial-size separator-distance linkages can be compiled into a current-deviation index with arbitrary-terminal queries and branching persistence, yielding the explicit bounds of \cref{thm:main}.
+\end{quote}
+Whether this exact theorem has appeared in less directly related sensitivity or algebraic dynamic-programming literature is a question for further independent literature review. Correctness, asymptotic separation from the named comparator, and bibliographic priority are distinct questions.
+
+\subsection{Where the interface is useful}
+The intended use is repeated analysis of modestly changed versions of a large shared network. Examples include narrow layered routing networks, series-parallel process models, and low-width dependency or control-flow graphs, when the supplied decomposition is indeed small. An experiment can fork a scenario, change a few weights, make many terminal queries, and discard or retain the result. Restoring a weight shrinks its active deviation set immediately. The direct path implementation is particularly natural for networks whose interfaces separate successive stages.
+
+These are applications of the operation interface, not empirical claims that all graphs in those domains have bounded treewidth. A generic road network, arbitrary program, or dense graph may have a large decomposition width and make $b^3$ prohibitive. Finding a suitable decomposition and choosing a useful baseline are separate tasks.
+
+One can use the index for a small batch of independent what-if tests: fork the same baseline for each, apply its changes, and query its outcomes. This does not require any synchronization or replay between siblings. A hypothetical change involving an arc outside the allowed support must be rejected or handled by rebuilding a valid decomposition; merely inserting it into a convenient owner bag would violate the model.
+
+\subsection{Costs not removed by the construction}
+Shared preprocessing adds a factor $\log N$ to the named dynamic comparator. This may be worthwhile when the baseline is reused frequently, but the asymptotic theorem does not set a universal break-even point. Persistent storage grows with retained edits and version handles, and the general-tree simulator adds a navigation logarithm. Exact arithmetic can become expensive if input bit lengths grow. Reporting an actual path is not part of the interface: a path can contain $\Theta(n)$ arcs, so its explicit output cannot take time depending only on $k$. The current artifact returns distances.
+
+The argument also depends on fixed topology at the level of allowed support. It permits activation and deactivation of declared arcs, not unrestricted graph rewiring. Its current-deviation parameter is relative to one immutable baseline; replacing that baseline is not free and has not been hidden in an amortized bound.
+
+\section{Further research questions}
+\label{sec:future}
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Remove the persistence navigation logarithm on general trees.} Can the fixed original decomposition support a directly functional dynamic contraction tree with $O(b^3\log(k+2))$ worst-case operations? The path implementation shows what is possible without parent-pointer simulation, but a general construction needs an actual balancing and routing proof.
+\item \textbf{Build the general worst-case backend.} Integrate the centroid linkage oracle with a production top-tree implementation whose guarantees match the theorem. Compare constants and retained allocation against a full-baseline persistent separator tree.
+\item \textbf{Output exact paths with honest output cost.} Store witness information with closures and compress zero-copy connector walks. A useful target is the distance-query bound plus a term proportional to the original-arc output, with no hidden scan through all bag copies.
+\item \textbf{Reduce shared preprocessing.} Determine the precise tradeoff between static path-product query cost and baseline storage for this linkage semigroup. A smaller table may be preferable even if it reintroduces a very slow-growing dependence on $N$.
+\item \textbf{Rebase sparse scenarios.} Can a frequently used scenario become the new baseline without rebuilding the full index, while preserving cheap access to older branches and an unambiguous current-deviation parameter?
+\item \textbf{Extend the weight domain.} Negative edges with guaranteed absence of negative cycles may admit the same elimination identities. Detecting negative cycles under arbitrary reweights needs a carefully specified $-\infty$ interface and separate proofs; the present result does not cover it.
+\item \textbf{Support restricted new edges.} A new edge whose endpoints already occur together in a bag is already an activation if its slot was declared. More general insertions might be parameterized jointly by support deviations and the size of a decomposition repair, without charging the entire graph.
+\item \textbf{Prove model-specific lower bounds.} Is the $\log k$ mutable or direct-path dependence optimal under a natural cell-probe model with the stated preprocessing and exact arbitrary-terminal queries? No matching lower bound is established here.
+\end{enumerate}

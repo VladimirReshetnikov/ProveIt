@@ -1,0 +1,54 @@
+\section{Full persistence without amortization across branches}
+\label{sec:persistent}
+
+The mutable reduction has a small live state, but that alone does not establish a persistent bound. Its top tree has parent pointers and auxiliary cross-links; naive path copying is not a sufficient argument. Nor can an amortized cost proved for one mutable history simply be charged again to an ancestor every time that version branches.
+
+We use the explicit live-record simulation from the local PatchForest design \cite{patchforest}, restating the proof to identify its assumptions. This is a generic persistence construction, not a new part of our contribution.
+
+\begin{lemma}[Live-record simulation]\label{lem:persistence}
+Consider a deterministic pointer program with a constant number of root registers. A structural record has constantly many scalar/address fields and pointers to immutable flat payloads. Suppose an operation makes $p$ structural reads or writes, performs $a$ additional operations including payload work, and publishes $q$ payload cells. If at most $s$ records are live during the operation, it has a fully persistent simulation in
+\[
+ O(1+a+p\log(s+2))\quad\text{time}
+\]
+and at most $O(1+q+p\log(s+2))$ new cells. Forks take $O(1)$. Structural references may have arbitrary in-degree and cycles.
+\end{lemma}
+\begin{proof}
+Represent the live memory as an immutable AVL dictionary from logical addresses to immutable records. Resolve every structural read through the current dictionary root. To write, replace that binding by path copying. To allocate, obtain a new globally unique address and insert its record. To free a record, remove its binding from the current root. A read or mutation costs $O(\log(s+2))$ worst case; a mutation allocates that many dictionary nodes. Store the constant root registers with the dictionary root in the version handle.
+
+References are logical addresses, so copying a record does not force updates to its incoming references. At each step the dictionary gives the same record values as the mutable program. Induction over program steps establishes simulation from any retained version, irrespective of subsequent activity on other branches. Old roots and records are immutable. The allocator's high-water mark does not affect dictionary height; only current live bindings do. Addresses are opaque identities and their consistent renaming does not affect the mathematical answer.
+
+Flat numerical payloads are computed in temporary local arrays and published once. A dictionary node copies their pointers, not their contents. Such work contributes $a$ and $q$ directly. Adding the dictionary costs proves the bounds. A fork shares the handle. Cycles among logical addresses do not change the argument, since every access resolves the address through the selected working root.
+\end{proof}
+
+For \SP, the dirty-bag dictionary, DFS-event dictionary, virtual-tree records, pendant gadgets, and worst-case top tree contain $s=O(k+1)$ structural records and $O((k+1)b^2)$ live numeric cells. By the locality lemma and the top-tree theorem, an operation has
+\[
+ p=O(L),\qquad a=O(b^3L),\qquad q=O(b^2L),
+ \qquad L=\log_2(K+2).
+\]
+The simulator consequently takes $O(b^3L+L^2)$ time and creates $O(b^2L+L^2)$ cells. In particular, it does \emph{not} multiply the $b^3$ arithmetic term by another logarithm: numeric matrix entries are direct immutable-array accesses, not structural memory accesses.
+
+\begin{lstlisting}[caption={Conceptual persistent scenario interface. The mutable routine uses the live-record memory API.}]
+assign(version, arc, weight):
+    mem = working_memory(version.root, version.registers)
+    owner = shared.owner[arc]
+    update_owned_matrix(mem, owner, arc, weight)
+    update_dirty_mark_and_local_virtual_topology(mem, owner)
+    refresh_changed_linkages_and_top_tree(mem)
+    return Snapshot(mem.root, mem.registers)
+
+distance(version, source, target):
+    mem = working_memory(version.root, version.registers)
+    x, y = shared.home[source], shared.home[target]
+    pin(mem, x); pin(mem, y)
+    D = expose_full_scenario(mem, x, y)
+    answer = D[shared.port[source], shared.port[target]]
+    discard_temporary_memory(mem)
+    return answer
+\end{lstlisting}
+
+Temporary query pins add only a constant number of marks. They do not become deviations and do not change the returned version state. Because a persistent query starts with a working root and discards it, no rollback log is needed. Local mutations of temporary matrix arrays are ordinary scratch work, while every published structure stays immutable.
+
+Each version reaches one dictionary node per live record and one flat table per live payload. Numerical tables have no pointers back to their input tables, so old calculation histories are not accidentally retained in current payloads. The reachable-state and total-allocation statements of \cref{thm:main} follow. This completes the proof of its general-tree assertions.
+
+\subsection{An explicit branching stress case}
+Let a baseline be retained forever. Repeatedly create a child that changes one arc, query it, and return to the baseline to create the next child. The height of the global version tree, the number of children, and the size of the global allocator can grow arbitrarily. Each child still has $k=1$, a constant-size scenario skeleton, and a constant-height live dictionary at fixed $b$. The bound is per branch operation; no future deletion or rebuilding on a sibling is needed to pay for it. Conversely, if the user retains every child, memory necessarily grows with the number of handles and published changes. The theorem makes no claim of constant total space in that workload.

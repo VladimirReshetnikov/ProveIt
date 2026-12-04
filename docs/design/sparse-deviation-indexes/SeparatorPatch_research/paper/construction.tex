@@ -1,0 +1,175 @@
+\section{Boundary distances as a compositional object}
+\label{sec:algebra}
+
+\subsection{Port expansion}
+Give every occurrence of a graph vertex $x$ in bag $X_v$ its own port $(v,x)$. For adjacent bags $v,c$, connect $(v,x)$ and $(c,x)$ by zero-weight arcs in both directions whenever $x\in X_v\cap X_c$. Put an original arc only in its owner bag, between its two ports there. Ports for the same original vertex form a connected zero-weight tree, by the running-intersection property of a tree decomposition.
+
+\begin{lemma}[Port expansion]\label{lem:ports}
+The directed distance between the home ports of $s$ and $t$ equals their distance in the original weighted graph, in every scenario.
+\end{lemma}
+\begin{proof}
+An original walk can be expanded: before traversing an arc, travel at zero cost through copies of its current vertex to the arc's owner bag. Consecutive original arcs remain connected in this way. Conversely, contract every zero connector in a port walk to its original vertex and retain its owned arcs. This gives a walk of the same weight in the original graph. The two inequalities for shortest distances follow. If no walk exists, both distances are $+\infty$.
+\end{proof}
+
+This expansion also makes interfaces literal. A connected decomposition region meets the rest of the expanded graph only at its boundary bag ports. There are no hidden shared internal vertices to be identified later.
+
+\subsection{Elimination and complete linkages}
+For a finite nonnegative directed network $H$ and a designated port set $B$, let
+\[
+ D_H[B]_{xy}=\dist_H(x,y),\qquad x,y\in B.
+\]
+The diagonal is zero and unreachable pairs have value $+\infty$. We call this the boundary closure. For an adjacency table $A$, write $\cl(A)$ for its all-pairs shortest-path closure. Floyd--Warshall computes the closure of an $r$-port table using $O(r^3)$ additions/comparisons and $O(r^2)$ storage.
+
+\begin{lemma}[Exact elimination]\label{lem:elimination}
+Suppose a network piece meets its environment only at ports $B$. Replacing it by the complete directed table $D_H[B]$ preserves all distances between vertices retained in the resulting network.
+\end{lemma}
+\begin{proof}
+Break any walk into maximal excursions in the piece and intervening environment portions. Each excursion can be replaced by a boundary arc no heavier than it. In the other direction, each finite boundary arc is realized by a shortest walk in the piece. Substituting such walks expands every walk in the replacement graph without changing its weight. Nonnegative finite networks have a minimum-weight simple path whenever the target is reachable; zero cycles cause no problem. These observations prove equality, including the unreachable case. The walk may enter and leave the piece arbitrarily many times.
+\end{proof}
+
+A \emph{linkage} has a left bag and a right bag and retains distances among \emph{all} their ports. After padding bags with isolated dummy ports, its table is $2b\times2b$. Its four blocks are $LL,LR,RL,RR$. If $A$ links $X$ to $Y$ and $B$ links $Y$ to $Z$, define
+\[
+ A\star B=\left.\cl\bigl(A\cup_Y B\bigr)\right|_{X\cup Z}.
+\]
+Here the copies of $Y$ are identified, parallel table arcs take their minimum, and all other internal vertices of the represented pieces are regarded as disjoint. The computation uses at most $3b$ ports, costs $O(b^3)$, and returns $O(b^2)$ entries. The identity linkage for a bag has zero arcs between corresponding left/right ports and no other finite off-diagonal arcs. The zero diagonal on padded dummy ports never connects them to real ports.
+
+\begin{lemma}[Associativity]\label{lem:assoc}
+Linkage composition is associative on compatible interfaces. Restricting a closed linkage to either one of its boundary bags gives the exact one-boundary summary of that piece.
+\end{lemma}
+\begin{proof}
+Both parenthesizations of $A\star B\star C$ replace the same successive pieces by boundary closures and eliminate the same internal interfaces. Apply \cref{lem:elimination} to each replacement. The second assertion is the definition of the retained entries of a closure.
+\end{proof}
+
+The algebra is not ordinary multiplication of cross-boundary min-plus matrices. To see why, let two pieces share separator ports $a,b,c$. Piece $A$ contains $x\to a$ and $b\to c$, while piece $B$ contains $a\to b$ and $c\to y$. Give all four arcs weight zero and include no others. Their union has the zero-cost path
+\[
+ x\xrightarrow{A}a\xrightarrow{B}b\xrightarrow{A}c\xrightarrow{B}y.
+\]
+There is no single-separator-crossing decomposition into a path wholly in $A$ followed by one wholly in $B$. A cross-block-only multiplication returns $+\infty$. Complete boundary closure returns zero. This counterexample is included as a regression test in the artifact.
+
+\section{Compiling the shared baseline}
+\label{sec:base}
+
+\subsection{Component-restricted messages}
+Let $A_v^0$ be the baseline adjacency table of arcs \emph{owned} by bag $v$, with zero diagonal and $+\infty$ in unused positions. Suppose $c$ is a child of $v$. Once the entire subtree rooted at $c$ has been eliminated to its bag, restrict its closure to the intersection $X_c\cap X_v$ and embed that table in the ports of $X_v$. Call the result $E_{c\to v}$. It represents an excursion from $v$ into that child component and back.
+
+Compute in postorder
+\[
+ S_v=\cl\left(A_v^0\ \cup\!\!\bigcup_{c\in\operatorname{ch}(v)}E_{c\to v}\right).
+\]
+The binary degree bound makes each step $O(b^3)$. This computes every $S_v$ and every lifted child message in $O(Nb^3)$ time and $O(Nb^2)$ space. These messages are \emph{restricted to their own component}. Substituting full-baseline distances between bag vertices would be unsound: such a path could leave that component and traverse an arc that the current scenario changes.
+
+For a downward decomposition edge $v\to c$, set
+\[
+ T_{v,c}=\cl\left(A_v^0\ \cup\!\!\bigcup_{z\in\operatorname{ch}(v),\ z\ne c}E_{z\to v}\right).
+\]
+Let $J_{vc}$ be the pure zero-connector linkage from $X_v$ to $X_c$. Define $F_{vc}$ by placing $T_{v,c}$ on its left boundary, adding $J_{vc}$, and closing. This factor owns the baseline arcs at $v$ and all its child components except the direction toward $c$. It includes no owned arc at $c$.
+
+For an ancestor $x$ of $y$, let
+\[
+ F(x,y)=F_{xv_1}\star F_{v_1v_2}\star\cdots\star F_{v_{r-1}y},
+ \qquad F(x,x)=I_{X_x}.
+\]
+The expression is a typed product: adjacent factors share the same bag and port order. Associativity permits preprocessing its values without inverses.
+
+\subsection{A constant-product static path oracle}
+\label{sec:static-oracle}
+We give the needed preprocessing explicitly rather than conceal a $\log N$ factor inside an online path query.
+
+\begin{lemma}[Static directed tree products]\label{lem:static}
+For fixed compatible linkage labels on the directed edges of a tree, there is an index using $O(N\log(N+2))$ linkage tables and that many linkage compositions to preprocess, which returns the product on an ancestor--descendant path using at most one further composition and $O(1)$ navigation operations.
+\end{lemma}
+\begin{proof}
+Build a centroid decomposition of the underlying tree. At a centroid $c$, traverse its current component and store, for every vertex $v$ of that component, the ordered product from $c$ to $v$ and from $v$ to $c$. Assign the reverse traversal of an edge the same linkage with left and right boundary order exchanged; this exchanges ports, not the directions of graph arcs. A traversal computes a new table from its predecessor table and one edge label, so its work is linear in component size. Every vertex belongs to $O(\log(N+2))$ centroid components.
+
+Preprocess constant-time LCA queries on the centroid tree. Euler tours and a sparse-table range-minimum index suffice with $O(N\log(N+2))$ preprocessing. For a query $(x,y)$, let $c$ be their centroid-tree LCA. The vertices are either in different components created by deleting $c$, or one of them equals $c$. Therefore $c$ lies on their original-tree path. The stored product from $x$ to $c$, followed by the one from $c$ to $y$, is exactly the ordered product along that path. Access the two tables by the centroid depth of $c$. At an ancestor--descendant request, both fragments are subwords of the required downward word, so they have precisely the factor semantics specified above.
+
+No cancellation, inverse, or idempotence of the product is used. The construction also precomputes products on paths that will not be requested; those are harmless algebraic table values. Only ancestor--descendant products are needed for clean bridges.
+\end{proof}
+
+Each product costs $O(b^3)$ and stores $O(b^2)$ entries. Thus the full shared time and space are the bounds in \cref{thm:main}. We also preprocess original-tree DFS entry/exit times and constant-time LCA by Euler-tour RMQ. The first child of an ancestor $x$ on the path to $y$ is found by testing the DFS intervals of the at most two children of $x$. There is no online level-ancestor or predecessor search over the baseline size.
+
+\section{The live scenario tree}
+\label{sec:scenario}
+
+\subsection{Marks and LCA closure}
+A bag is dirty precisely when at least one of its owned arc weights differs from baseline. Mark every dirty bag and the decomposition root. During a query, additionally mark the home bags of its two terminals. Close these marks under original-tree LCA and connect every retained node to its nearest retained strict ancestor. This is the scenario's virtual tree.
+
+If $z$ is the number of dirty bags, then $z\le k$. The closure of $r$ marks has at most $2r-1$ nodes: each added unmarked node branches toward at least two marked descendant groups. Thus the stored virtual tree has at most $2k+1$ nodes and a query needs at most $2k+5$. The root remains marked even in an empty scenario. Every retained node has at most one child in each original child direction.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=.9, every node/.style={font=\small},base/.style={circle,draw=black!35,fill=black!6,inner sep=2.5pt},dirty/.style={circle,draw=accent,fill=accent!15,inner sep=3pt},active/.style={circle,draw=ink,fill=ink!10,inner sep=3pt}]
+\node[active] (r) at (0,0) {$r$};
+\node[base] (a) at (-1.5,-.8) {};
+\node[active] (b) at (1.5,-.8) {$u$};
+\node[dirty] (c) at (-2.3,-1.6) {$p$};
+\node[base] (d) at (-.8,-1.6) {};
+\node[base] (e) at (.8,-1.6) {};
+\node[base] (f) at (2.3,-1.6) {};
+\node[dirty] (g) at (.3,-2.4) {$q$};
+\node[base] (h) at (1.2,-2.4) {};
+\node[dirty] (i) at (2.8,-2.4) {$z$};
+\draw[black!40] (r)--(a)--(c) (a)--(d) (r)--(b)--(e)--(g) (e)--(h) (b)--(f)--(i);
+\node at (0,-3.0) {Fixed decomposition};
+\draw[-{Stealth[length=3mm]},thick,ink] (3.5,-1.2)--(4.6,-1.2);
+\node[active] (rr) at (6.1,0) {$r$};
+\node[dirty] (cc) at (4.9,-1.1) {$p$};
+\node[active] (bb) at (7.1,-1.1) {$u$};
+\node[dirty] (gg) at (6.3,-2.4) {$q$};
+\node[dirty] (ii) at (8.0,-2.4) {$z$};
+\draw[thick,ink] (rr)--(cc) (rr)--(bb)--(gg) (bb)--(ii);
+\node at (6.6,-3.0) {Dirty bags, root, and their LCAs};
+\end{tikzpicture}
+\caption{The scenario tree keeps changed bags and the branch points required to connect them. Each blue edge denotes a complete clean-region linkage, including unchanged branches hanging from its interior. The grey vertices are processed once in the baseline.}
+\label{fig:skeleton}
+\end{figure}
+
+\subsection{Local and bridge payloads}
+Let $A_v^\nu$ be the owned-arc table at retained bag $v$. A direction is occupied if it contains a virtual child. Define the local table
+\begin{equation}
+ H_v=\cl\left(A_v^\nu\ \cup\!\!\bigcup_{c\text{ in unoccupied child directions}}E_{c\to v}\right).
+ \label{eq:local}
+\end{equation}
+Unoccupied child components contain no dirty bag, because every dirty bag is marked. They are therefore valid baseline pieces.
+
+For a virtual edge $u\to v$, let $c$ be the first original child below $u$ toward $v$. Its clean bridge is
+\begin{equation}
+ C_{uv}=J_{uc}\star F(c,v).
+ \label{eq:bridge}
+\end{equation}
+It excludes the owned arcs at \emph{both} retained endpoints. Every strict interior bag is clean, and none of its off-path children contains a mark; otherwise that branch point would be retained. Its baseline factor is consequently valid. There are only constantly many static product requests per new bridge.
+
+\begin{lemma}[Sparse network equivalence]\label{lem:sparse}
+Replace every unoccupied child component by its local-table contribution, and every virtual-edge interior by its bridge. The resulting network has exactly the original scenario's distances among all retained bag ports.
+\end{lemma}
+\begin{proof}
+Partition the unretained decomposition nodes into hanging child components and the interiors of virtual edges with their off-path branches. Every node is in exactly one such piece. Root retention ensures there is no unaccounted component above the virtual root. No piece owns a changed arc. Equations \eqref{eq:local} and \eqref{eq:bridge} describe precisely its port-expanded network with its boundary retained. Repeated application of \cref{lem:elimination} proves the result. This argument does not require shortest paths to follow the virtual tree only once; all within-boundary excursions remain available.
+\end{proof}
+
+\subsection{Constantly many topology changes per mark}
+\label{sec:locality}
+Maintain both the entry event and the exit event of each retained node in an ordered balanced dictionary, using fixed original-tree DFS times. Also store its virtual parent and up to two children. A predecessor search for the entry event of an absent site $x$ locates its nearest retained ancestor $a$: if the preceding event is an entry, use that node; if it is the exit of $w$, use $w$'s virtual parent. The permanent root guarantees an ancestor.
+
+Inspect the possible virtual child $w$ of $a$ in the original child direction toward $x$.
+\begin{enumerate}
+\item If that direction is empty, attach $x$ below $a$.
+\item If $x$ is an ancestor of $w$, subdivide $a\to w$ with $x$.
+\item Otherwise, insert $y=\lca(x,w)$ into $a\to w$ and attach $x$ below $y$.
+\end{enumerate}
+The alternative that $w$ is an ancestor of $x$ contradicts the choice of $a$. In the third case $y$ is strictly below $a$, since $x,w$ lie in its same child direction. Each case changes only a constant number of vertices and edges. Mark-reason counts distinguish a dirty bag, a root, and temporary query terminals from an unmarked LCA node.
+
+On removal of the last mark reason, keep a branching node; suppress an unmarked one-child node; or delete an unmarked leaf. Only leaf deletion can make its parent unnecessary. Suppressing that parent preserves its own parent's child count, so there is no long cascade. A deletion also changes constantly many edges. Update local payloads at the constant number of nodes whose occupied directions changed, and compile every new bridge from \eqref{eq:bridge}.
+
+An arc assignment touches only its owner bag. Store that bag's full current owned-arc table as an immutable flat payload and its number of deviating coordinates as a scalar. Copying and changing it costs $O(b^2)$; testing whether its deviation count becomes zero is constant time. A bag acquires or loses a dirty mark only on transitions between zero and nonzero. There is no scan over all current deviations and no $b^2$ sequence of persistent-map lookups.
+
+\section{Contracting the scenario with a dynamic tree}
+\label{sec:top}
+The virtual tree has vertex-local tables and edge linkages. To use a conventional edge-cluster top tree, attach one pendant leaf $v^*$ to every virtual node $v$. Give $v^*$ a duplicate of bag $X_v$, connect corresponding ports by zeros, and place $H_v$ at this pendant leaf. The pendant edge is summarized by a linkage. Each local table now belongs to one edge; no ownership convention is implicit. The skeleton degree is at most four, and the empty scenario still has a nonempty edge tree.
+
+A connected cluster has at most two boundary skeleton nodes and hence at most $2b$ boundary ports. Store its complete boundary closure. A join of two clusters identifies their common boundary bag and closes on at most $3b$ ports before dropping internal ports. Its time is $O(b^3)$ and its retained table size is $O(b^2)$. A split reveals child tables that were already retained; it performs no inverse operation.
+
+We use the deterministic \emph{worst-case} top-tree interface of Alstrup, Holm, de Lichtenberg, and Thorup \cite{top}. Its guarantee is a linear number of structural records, $O(\log(s+2))$ structural steps, and $O(\log(s+2))$ cluster joins/splits per link, cut, or exposure, where $s$ is the current tree size. Applying \cref{sec:locality}, one arc edit induces constantly many such operations on $s=O(k+1)$ nodes. A payload replacement can be implemented by a cut and relink of its gadget edge. This proves the mutable update bound.
+
+For a distance query, temporarily mark the home bags of $s,t$, perform the corresponding local changes, and expose these two skeleton nodes. The root cluster covers the entire scenario tree with those bags retained as boundaries. By \cref{lem:ports,lem:sparse,lem:elimination}, the entry for their home ports is exactly $\dist(s,t)$. If both terminals have the same home bag, expose that one node and read its one-boundary table. Remove temporary marks in the mutable variant; the persistent variant discards its temporary working root. Only constantly many additional nodes were needed, so the same time bound applies.
+
+An amortized splay-based dynamic tree is not interchangeable with the worst-case backend in this proof. The general-tree bound is a theorem using that published interface, and the artifact does not claim to have implemented that backend.

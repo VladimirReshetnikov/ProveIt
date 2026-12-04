@@ -1,0 +1,130 @@
+{
+  "title": "SeparatorPatch source and prior-art inventory",
+  "reviewed_on": "2026-12-03",
+  "timezone": "America/Los_Angeles",
+  "scope_note": "Targeted repository and primary-literature review; not a claim of exhaustive publication-priority search.",
+  "repositories": [
+    {
+      "name": "VladimirReshetnikov/Durable7",
+      "commit": "6ca5902dba08d1b8eab5892274f8fcdf875ca73c",
+      "url": "https://github.com/VladimirReshetnikov/Durable7",
+      "reviewed_paths": [
+        "README.md",
+        "docs/reference/data-structure-catalog.md",
+        "docs/reference/frontier-structure-catalog.md",
+        "docs/proposals/persistent-delta-map-2026-07-25.md",
+        "docs/proposals/persistent-run-delta-vector-2026-07-29.md"
+      ],
+      "role": "Inventory of implemented persistent structures and warning about amortization under branching."
+    },
+    {
+      "name": "VladimirReshetnikov/ProveIt",
+      "commit": "6998f3dd7e99c11b3be1ec948302001123aee1ee",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt",
+      "reviewed_paths": [
+        "docs/design/README.md",
+        "docs/design/tree-structured-counting/sparse_tree_inference/paper.tex",
+        "docs/design/tree-structured-counting/patchforest_2026-12-03/paper.tex",
+        "docs/design/tree-structured-counting/patchforest_2026-12-03/compiler.tex",
+        "docs/design/tree-structured-counting/patchforest_2026-12-03/tree.tex",
+        "docs/design/tree-structured-counting/patchforest_2026-12-03/path.tex",
+        "docs/design/tree-structured-counting/patchforest_2026-12-03/persistence_sources.md"
+      ],
+      "catalogued_related_designs": [
+        "docs/design/sparse-deviation-indexes/DeviationForest_2026-12-03",
+        "docs/design/sparse-deviation-indexes/anchorforest_research_2026-12-03"
+      ],
+      "role": "Current-deviation virtual-tree strategy, static clean-path summaries, live-record persistence, direct gap-product specialization. These source drafts are credited, and the needed reduction and compiler are proved in the new paper."
+    }
+  ],
+  "primary_literature": [
+    {
+      "key": "beer",
+      "authors": [
+        "Joachim Gudmundsson",
+        "Yuan Sha"
+      ],
+      "title": "Shortest Beer Path Queries in Digraphs with Bounded Treewidth",
+      "year": 2023,
+      "doi": "10.4230/LIPIcs.ISAAC.2023.35",
+      "url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ISAAC.2023.35",
+      "pdf": "https://drops.dagstuhl.de/storage/00lipics/lipics-vol283-isaac2023/LIPIcs.ISAAC.2023.35/LIPIcs.ISAAC.2023.35.pdf",
+      "role": "Theorem 22 is the ordinary-distance update/query comparison; separator absorption is established prior art."
+    },
+    {
+      "key": "top",
+      "authors": [
+        "Stephen Alstrup",
+        "Jacob Holm",
+        "Kristian de Lichtenberg",
+        "Mikkel Thorup"
+      ],
+      "title": "Maintaining Information in Fully Dynamic Trees with Top Trees",
+      "year": 2005,
+      "doi": "10.1145/1103963.1103966",
+      "url": "https://arxiv.org/abs/cs/0310065",
+      "pdf": "https://arxiv.org/pdf/cs/0310065",
+      "role": "Classical deterministic worst-case linear-space interface, with logarithmically many structural changes and joins/splits. Required backend is not implemented in general-tree validator."
+    },
+    {
+      "key": "chaudhuri",
+      "authors": [
+        "Shiva Chaudhuri",
+        "Christos D. Zaroliagis"
+      ],
+      "title": "Shortest Paths in Digraphs of Small Treewidth. Part I: Sequential Algorithms",
+      "year": 2000,
+      "doi": "10.1007/s004530010016",
+      "url": "https://link.springer.com/article/10.1007/s004530010016",
+      "role": "Earlier small-treewidth exact distance algorithms and a different update/query tradeoff."
+    },
+    {
+      "key": "eppstein",
+      "authors": [
+        "David Eppstein",
+        "Denis Kurz"
+      ],
+      "title": "K-Best Solutions of MSO Problems on Tree-Decomposable Graphs",
+      "year": 2017,
+      "doi": "10.4230/LIPIcs.IPEC.2017.16",
+      "url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.IPEC.2017.16",
+      "pdf": "https://drops.dagstuhl.de/storage/00lipics/lipics-vol089-ipec2017/LIPIcs.IPEC.2017.16/LIPIcs.IPEC.2017.16.pdf",
+      "role": "Earlier full persistence for bounded-treewidth optimization, including shortest-simple-path applications; avoids an overbroad novelty claim."
+    },
+    {
+      "key": "persistence",
+      "authors": [
+        "James R. Driscoll",
+        "Neil Sarnak",
+        "Daniel D. Sleator",
+        "Robert E. Tarjan"
+      ],
+      "title": "Making Data Structures Persistent",
+      "year": 1989,
+      "doi": "10.1016/0022-0000(89)90034-2",
+      "url": "https://www.sciencedirect.com/science/article/pii/0022000089900342",
+      "role": "Classical general persistence background; the simple live-record proof used here is explicitly supplied."
+    },
+    {
+      "key": "gu",
+      "authors": [
+        "Yong Gu",
+        "Hanlin Ren"
+      ],
+      "title": "Constructing a Distance Sensitivity Oracle in O(n^2.5794 M) Time",
+      "year": 2021,
+      "doi": "10.4230/LIPIcs.ICALP.2021.76",
+      "url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ICALP.2021.76",
+      "role": "Exact failure-query literature with a different space/graph/update interface; no dominance claim."
+    }
+  ],
+  "searched_topics": [
+    "dynamic exact shortest paths bounded treewidth",
+    "shortest paths sparse updates tree decomposition",
+    "persistent distance oracle treewidth",
+    "treewidth distance sensitivity oracle",
+    "worst-case top tree cluster interface"
+  ],
+  "novelty_status": "A proposed current-deviation distance interface and proved reduction; global priority is not established.",
+  "imported_recent_conjectural_results": []
+}

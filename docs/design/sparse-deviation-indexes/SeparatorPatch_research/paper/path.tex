@@ -1,0 +1,62 @@
+\section{PathPatch: a direct persistent implementation}
+\label{sec:path}
+
+For a path decomposition, the full worst-case backend can be implemented with a small immutable AVL tree. This specialization is an application of the persistent gap-product technique in PatchForest \cite{patchforest}; its distance-linkage interpretation and arbitrary-terminal assembly are supplied here. It is the artifact's implementation of the target logarithmic operation bound.
+
+\subsection{A word of typed linkages}
+Number bags $0,\ldots,N-1$ and add a dummy bag $N$, a copy of the final bag. Factor $G_i$ contains the owned arcs of bag $i$ and the zero connectors to bag $i+1$, for $0\le i<N$. The final factor is necessary to include the owned arcs of the final real bag. A scenario changes only the factor of each dirty bag. Let
+\[
+ P_\nu[\ell,r)=G_\ell^\nu\star\cdots\star G_{r-1}^\nu,
+ \qquad P_\nu[i,i)=I_{X_i}.
+\]
+The shared baseline factors are indexed by a disjoint sparse table. At each binary scale, store products extending left and right from every aligned midpoint. For a nonempty interval with distinct endpoints, the most significant differing bit of $\ell$ and $r-1$ selects two disjoint stored products that concatenate to the requested range. A length-one interval returns its factor; an empty interval returns identity. Thus a baseline range uses at most one linkage composition, and construction uses $O(N\log(N+2))$ tables and compositions. This is a semigroup table: overlapping sparse-table blocks would be incorrect for a general non-idempotent product.
+
+\subsection{The persistent gap AVL}
+The AVL contains exactly the dirty bag indices. A node stores its bag index, current owned-arc weights, deviation count, replacement linkage, child pointers, height, number of dirty bags, total deviations, minimum and maximum dirty indices, and a product covering the inclusive index span of its subtree. If a subtree spans indices $a$ through $z$, its cached product is $P_\nu[a,z+1)$, including all baseline gaps between dirty factors.
+
+To rebuild a node, join its left summary, its own replacement factor, and its right summary in that order. Fill the at most two gaps with static baseline range queries. Each rebuild uses a constant number of linkage compositions and costs $O(b^3)$. An AVL rotation rebuilds constantly many such nodes. A persistent assignment copies the search path, replaces one factor, and performs the usual balancing operations. If all owned arcs of that bag return to baseline, delete the node instead. There are $O(\log(z+2))$ copied/rebuilt nodes for $z$ dirty bags, with no parent pointers or cross-links.
+
+A range-product query prunes subtrees whose dirty-index span lies outside the interval and consumes the cached product of every fully contained subtree. Only the two boundary search paths need to be explored. Concatenate the resulting $O(\log(z+2))$ pieces in key order, inserting static products in the gaps and at the two ends. This proves the same time bound for any current range product. Empty dirty sets work without a special reconstruction step: the requested range is simply a baseline product.
+
+\begin{theorem}[Direct path specialization]\label{thm:path}
+On a supplied path decomposition, \PP\ supports full persistence with worst-case $O(b^3\log(k+2))$ assignments, restorations, and distance queries. An edit allocates $O(b^2\log(k+2))$ cells and a fork costs $O(1)$. Shared preprocessing and space are $O(b^3N\log(N+2))$ and $O(b^2N\log(N+2))$, respectively.
+\end{theorem}
+
+\subsection{A query must include both outside excursions}
+Suppose the home bags of the terminals are $i<j$. Compute three products:
+\[
+ A=P_\nu[0,i),\qquad B=P_\nu[i,j),\qquad C=P_\nu[j,N).
+\]
+The prefix contributes the $RR$ block of $A$ on bag $i$; the suffix contributes the $LL$ block of $C$ on bag $j$. Add them to the corresponding blocks of $B$ and close its $2b$ ports. Read the requested source-to-target entry. If the source is in the right bag and target in the left bag, read the opposite directed entry of this same closure. No reversal of graph-arc directions occurs.
+
+When $i=j$, close the union of $RR(P_\nu[0,i))$ and $LL(P_\nu[i,N))$ on that single bag. An empty prefix is an identity, giving only zero diagonal distances. The suffix always includes the owned arcs at the query bag. These conventions include every factor exactly once and retain every possible excursion to the left or right of the terminal interval.
+
+\begin{proof}[Proof of \cref{thm:path}]
+The gap-AVL invariant is preserved by each node rebuild, by associativity and the unchanged status of intervening baseline gaps. AVL balance bounds the number of rebuilt nodes and visited boundary-path nodes by $O(\log(z+2))$, with $z\le k$. Each numeric operation costs $O(b^3)$ and retains $O(b^2)$ cells. Direct path copying preserves all historical roots with these same worst-case bounds.
+
+For a terminal query, the prefix, corridor, and suffix partition the linkage word. Their only common interfaces are the terminal bags. By exact elimination, their restriction and final closure preserve the true graph distance. Only three range products and one constant-size closure are needed. This establishes the query bound and proves the final assertion of \cref{thm:main}.
+\end{proof}
+
+\subsection{Small executable example}
+The example below has bags $\{0,1\}$ and $\{1,2\}$. Arc identifiers are their positions in the input list. All version handles remain usable after subsequent assignments.
+
+\begin{lstlisting}[language=Python]
+from path_index import PathIndex, Arc
+from algebra import INF
+
+index = PathIndex(
+    bags=[(0, 1), (1, 2)],
+    arcs=[Arc(0, 1, 0, 5), Arc(1, 2, 1, 7)]
+)
+v0 = index.empty
+v1 = index.set_weight(v0, 0, 2)
+v2 = index.set_weight(v0, 1, INF)   # independent branch
+assert index.distance(v0, 0, 2) == 12
+assert index.distance(v1, 0, 2) == 9
+assert index.distance(v2, 0, 2) == INF
+v3 = index.restore(v1, 0)
+assert v3.deviations == 0
+assert index.distance(v3, 0, 2) == 12
+\end{lstlisting}
+
+The implementation uses Python integers and immutable tuples for exact numeric payloads. Its counts of AVL work and closure operations match the arithmetic model, while Python wall-clock time includes object, interpreter, and integer-size costs.

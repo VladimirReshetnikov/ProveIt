@@ -1,0 +1,79 @@
+\section{The problem and the improvement}
+\label{sec:intro}
+Consider a network used in many independent experiments. One scenario closes a few arcs, another changes their travel times, and a third branches from an earlier scenario and restores some of its changes. Rebuilding the graph is unnecessary, but even a balanced dynamic index over all $N$ decomposition bags pays a logarithm of $N$ on every operation. We ask whether the shared baseline can be removed from the online logarithm.
+
+Our answer is yes for a fixed allowed-arc graph with a supplied tree decomposition. The parameter is
+\[
+ k_\nu=\bigl|\{e:w_\nu(e)\ne w_0(e)\}\bigr|,
+\]
+where $w_0$ is the baseline and $\nu$ is a retained scenario. Restoring an arc removes a deviation. Neither the number of past edits nor the number of other scenarios appears in $k_\nu$.
+
+\subsection{Model and interface}
+The allowed graph is loop-free, simple, and directed. Every allowed arc has a permanent handle, an owner bag containing its endpoints, and a weight in $\Rinf$. The same directed endpoint pair has only one allowed arc. A nonexistent baseline arc can be included as an allowed slot of weight $+\infty$. An assignment to such a slot activates it. Updates do not add arcs outside this predeclared support. Thus the supplied decomposition stays valid.
+
+The decomposition is a rooted tree of $N$ bags $X_v$, with $|X_v|\le b$. By making copies of high-degree bags, it can be converted to a rooted binary tree with $O(N)$ bags and the same width; $N$ below denotes the size after this conversion. Each graph vertex has one permanent home bag and a port number within it. Each allowed arc has exactly one owner. These handles are returned during preprocessing. Looking up an external string identifier is a separate dictionary operation.
+
+The operations are:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Operation & Meaning \\
+\midrule
+\code{baseline()} & Return the shared unedited scenario.\\
+\code{fork($\nu$)} & Return another handle to $\nu$.\\
+\code{assign($\nu,e,a$)} & Set one allowed arc to $a\in\Rinf$.\\
+\code{restore($\nu,e$)} & Set that arc to its baseline weight.\\
+\code{distance($\nu,s,t$)} & Return the exact directed distance, possibly $+\infty$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+All edits accept any retained scenario and return a new one. There is no merge operation on arbitrary scenarios. An assignment equal to the baseline deletes the override, even if earlier edits to that arc occurred many times. Zero-weight arcs and directed cycles are allowed. Negative weights are outside the theorem.
+
+We count exact additions, comparisons, and word operations at unit cost. A matrix entry occupies one arithmetic cell; identifiers and pointers occupy navigation words. The word size can address all allocated cells. The bit cost of arbitrary-precision weights is not hidden in a claim of constant machine time. Integer or rational implementations must multiply the arithmetic counts by their actual comparison and addition costs.
+
+\subsection{Main theorem}
+Write $L(K)=\log_2(K+2)$. For an edit from $\nu$ to $\mu$, use $K=\max(k_\nu,k_\mu)$; for a query use $K=k_\nu$.
+
+\begin{theorem}[Sparse persistent exact distances]\label{thm:main}
+Under the preceding model, there is a deterministic data structure with shared preprocessing time $O(b^3N\log(N+2))$ and shared storage $O(b^2N\log(N+2))$ such that:
+\begin{enumerate}
+\item A mutable scenario supports an assignment, restoration, or arbitrary-terminal distance query in worst-case $O(b^3L(K))$ time, using $O(b^2(k_\nu+1))$ current scenario cells.
+\item The fully persistent version supports the same operations in worst-case
+\[
+ O\bigl(b^3L(K)+L(K)^2\bigr)
+\]
+time. An edit allocates $O(b^2L(K)+L(K)^2)$ additional retained cells. A query uses that order of temporary cells and does not change its input version.
+\item Forks and creation of another baseline handle cost $O(1)$. The nonbaseline cells reachable from one version occupy $O(b^2(k_\nu+1))$ space.
+\item On a path decomposition, direct persistence improves the edit and query bounds to $O(b^3L(K))$ and the per-edit allocation to $O(b^2L(K))$.
+\end{enumerate}
+For $V$ retained handles and edits $i$ performed during the execution, total allocation, excluding discarded query work, is at most
+\[
+ O\!\left(b^2N\log(N+2)+V+
+ \sum_i\bigl(b^2L(K_i)+L(K_i)^2\bigr)\right).
+\]
+The sum ranges over all performed edits, including ancestors whose handles were later discarded. This is an allocation bound; prompt garbage collection is not assumed.
+\end{theorem}
+
+\subsection{What is better, and in which regime?}
+Gudmundsson and Sha give an exact dynamic distance structure for a supplied width-$t$ decomposition with $O(t^3\log n)$ edge-update and distance-query bounds \cite[Theorem 22]{beer}. Its preprocessing is linear in $n$ at fixed width. We compare with that explicit, balanced update/query point, with $b=t+1$ and a decomposition having $N=\Theta(n)$ bags.
+
+\begin{center}
+\begin{tabular}{P{.34\linewidth}P{.25\linewidth}P{.29\linewidth}}
+\toprule
+Structure & Update / distance query & Shared preprocessing\\
+\midrule
+Published graph-size index \cite{beer} & $O(b^3\log N)$ & $O(b^3N)$\\
+\SP, mutable & $O(b^3\log(k+2))$ & $O(b^3N\log(N+2))$\\
+\SP, fully persistent & $O(b^3\log(k+2)+\log^2(k+2))$ & Same\\
+\PP, fully persistent path decomposition & $O(b^3\log(k+2))$ & Same order\\
+\bottomrule
+\end{tabular}
+\end{center}
+At fixed $b$ and $k=(\log N)^c$ for fixed $c$, the new mutable and path bounds are $O(\log\log N)$; the general persistent bound is $O((\log\log N)^2)$. Each is $o(\log N)$. At $k=O(1)$ they are constant in the baseline size, after preprocessing. These are asymptotic statements, not timing ratios.
+
+The general persistent bound does \emph{not} improve $O(\log N)$ for every sublinear $k$. For example $k=N^{1/10}$ makes its extra term $\Theta(\log^2 N)$. For fixed width, a sufficient and essentially exact regime for that upper bound to be $o(\log N)$ is $\log(k+2)=o(\sqrt{\log N})$. The direct path bound has no such square-log penalty. Other published tradeoffs offer faster queries with more expensive updates; we do not claim to dominate them.
+
+\subsection{Relation to the supplied repositories}
+We reviewed Durable7 at commit \code{6ca5902dba08d1b8eab5892274f8fcdf875ca73c} and the ProveIt design catalogue at commit \code{6998f3dd7e99c11b3be1ec948302001123aee1ee} \cite{durable,proveit}. The closest local predecessors are DeviationForest, AnchorForest, Sparse Tree Inference, and PatchForest. Their shared ideas---current deviations, LCA closure, static clean-path summaries, and persistence through live records---are explicitly reused. PatchForest also supplies a direct persistent path-monoid specialization.
+
+Our proposed contribution is the distance-specific compilation with a polynomial, cubic dependence on bag size and an exact arbitrary-terminal interface. A finite-state encoding of all boundary connectivity patterns can be exponential in $b$; simply replacing ordinary matrix multiplication by min-plus multiplication in the inference structure does not justify the claimed bound. The required object is a \emph{complete boundary-distance linkage}, composed by eliminating the shared boundary. This permits repeated visits to a separator and handles zero arcs, inactive arcs, and disconnection uniformly. We prove the reduction and its locality below. The basic separator method and the generic persistence transformation are not claimed as inventions here.

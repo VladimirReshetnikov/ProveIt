@@ -1,0 +1,72 @@
+\section{Executable artifacts and validation}
+\label{sec:eval}
+
+\subsection{Two implementations with different purposes}
+The artifact contains zero-dependency Python source using exact nonnegative integers and an infinity sentinel. It deliberately distinguishes the two implementation contracts in \cref{tab:implementations}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{P{.23\linewidth}P{.34\linewidth}P{.33\linewidth}}
+\toprule
+Component & What is implemented & Limit of the evidence\\
+\midrule
+\code{path\_index.py} & Direct persistent gap AVL, disjoint sparse table, all four linkage blocks, exact terminal queries. & Implements \cref{thm:path}'s arithmetic operation bound; Python overhead and bit costs remain.\\
+\addlinespace
+\code{general\_tree.py} & Exact port expansion, clean-component messages, LCA skeleton, cached bridges, terminal-aware contraction, branching overrides. & Explicitly contracts $O(k+1)$ nodes; uses a quadratic ancestor-bridge cache and binary-lifting LCA. It does not implement the general-tree top-tree bound.\\
+\bottomrule
+\end{tabular}
+\caption{The fast path case and the general reduction validator serve different roles. Neither is presented as a production benchmark.}
+\label{tab:implementations}
+\end{table}
+
+The general validator's shared cache can occupy $O(N^2b^2)$ cells and require $O(N^2b^3)$ algebraic work. It builds the query skeleton explicitly, with $O((k+1)(\log(k+2)+\log(N+2)))$ navigation work, and performs $O((k+1)b^3)$ contraction work for simple fixed support. These are its actual implemented bounds. The centroid oracle and worst-case top-tree interface in the general theorem are specified and proved but are not experimentally certified by this validator.
+
+\subsection{Differential and adversarial checks}
+The combined suite has 19 test methods. The fast path tests include 612 randomized updates from arbitrary retained parents on 18 graph instances, with 1,260 full snapshot checks against all-pairs shortest paths. A snapshot check may revisit a historical snapshot; 1,260 is not a count of distinct versions. Every source--target pair is compared with an independently assembled original-graph adjacency matrix and a direct closure. Baseline restoration, AVL balance, and the exact deviation count are also checked.
+
+Additional path tests compare 78 index intervals with direct linkage folding, stress insertion and deletion of 65 dirty bags, and check repeated bags with changing port order and arcs deliberately owned by later occurrences. The last test compares all 45 intervals in each of 12 retained scenarios, adding 540 range-product checks. This catches mistakes that a uniform sliding-window decomposition would not expose.
+
+The general-tree differential test makes 924 edits from arbitrary retained versions on 22 valid degree-three decompositions and checks 4,620 terminal-pair distances against an original-graph Floyd--Warshall implementation. Another test checks 1,200 branching AVL operations against ordinary dictionaries. Fixed adversarial cases cover:
+\begin{itemize}
+\item a path that must alternate between separator pieces, falsifying a cross-block-only product;
+\item an essential shortcut in a clean side branch of a compressed corridor;
+\item a component summary that must not use a changed outside-baseline arc;
+\item zero cycles, unreachable vertices, infinite weights, and integers too large for floating-point exactness;
+\item single-bag cases, repeated/variable bags, rerooting, temporary terminal pins, and independent branches after restoration;
+\item invalid decompositions, unsupported handles, negative or inexact finite weights, and accidental mixing of independent indexes.
+\end{itemize}
+The validator additionally accepts parallel arcs to test the reduction; the main cubic-width statement uses the stated simple-support model. Passing finite tests is evidence for the implementations and the reduction identities, not a machine-checked proof of the asymptotic theorem.
+
+\subsection{Measured online work at fixed deviation count}
+The path experiment builds four different baselines and then performs the same pattern: eight arc reweights, one distance query, eight restorations, and one further query. The eight edited positions are spread over the path. Shared construction is excluded from the counters. A retained edited version is queried again after restoration to ensure that persistence is real.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+Bags $N$ & Max $k$ & AVL visits & Nodes built & Linkage joins & Closures\\
+\midrule
+63 & 8 & 68 & 45 & 161 & 171\\
+255 & 8 & 68 & 45 & 161 & 171\\
+1,023 & 8 & 68 & 45 & 161 & 171\\
+4,095 & 8 & 68 & 45 & 161 & 171\\
+\bottomrule
+\end{tabular}
+\caption{Exact counters from \code{results/path\_operation\_counts.csv}. Every closure has at most six ports because $b=2$. The table reports the complete replay, not per-operation averages or timings.}
+\label{tab:counts}
+\end{table}
+
+There are also 57 static-range requests and eight leaf-factor rebuilds in each replay. The number of inner Floyd relaxations is 16,254 at $N=63$ and 16,164 for each larger baseline. This small difference comes from pruning unreachable matrix entries; it is why the table reports the number and maximum order of closure calls rather than claiming identical instruction counts. The important observation is that the same finite structural workload did not grow with the size of the baseline. The proof, rather than these four measurements, establishes the asymptotic independence.
+
+For the general validator, a one-deviation query on path fixtures with $N=8,16,32,64$ retains three virtual bags and performs 161 counted relaxations. Its cache contains 28, 120, 496, and 2,016 ancestor corridors, respectively, visibly exposing its quadratic preprocessing. At fixed $N=64$, its work grows with the explicitly contracted skeleton, as its documented slower algorithm predicts.
+
+\subsection{Reproduction}
+From the archive root run
+\begin{lstlisting}
+python3 reproduce.py
+python3 reproduce.py --pdf
+\end{lstlisting}
+The first command runs the complete tests and both experiments and writes logs and JSON receipts under \code{results/}. The second additionally uses Tectonic when available, or \code{latexmk} with \code{pdflatex}, to build this paper. Code tests require Python 3.10 or newer; building the paper also requires the ordinary LaTeX packages listed in \code{paper.tex}. The archive includes the already compiled PDF.
+
+The result files are reproducible operation counts, not measured speedup claims. No claim is made that these Python programs outperform a tuned graph library at the tested sizes. A production general-tree implementation, large-workload engineering measurements, and machine-checked proofs remain future work.

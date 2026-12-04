@@ -1,0 +1,1041 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,graphicx,xcolor,enumitem}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{hyperref,fancyhdr,listings}
+\definecolor{ink}{HTML}{17394D}
+\definecolor{teal}{HTML}{087E8B}
+\definecolor{warm}{HTML}{BC5A30}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=teal,
+ pdftitle={LikelihoodDAG: Reusable Threshold Queries and Exact Residual Sampling on Persistent Distributions},
+ pdfauthor={Research proposal prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small LikelihoodDAG: compiled distribution comparisons}
+\fancyhead[R]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\pos}[1]{[\,#1\,]_+}
+\newcommand{\core}{\operatorname{core}}
+\newcommand{\height}{\operatorname{ht}}
+\newcommand{\mass}{\operatorname{mass}}
+\newcommand{\Ldag}{\textsc{LikelihoodDAG}}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+ frame=single,rulecolor=\color{black!15},breaklines=true,showstringspaces=false}
+\title{\vspace{-1.3em}\textbf{\color{ink}LikelihoodDAG}\\[0.35em]
+ \Large Reusable Threshold Queries and Exact Residual Sampling\\
+ on Persistent Discrete Distributions}
+\author{Research proposal prepared for Vladimir Reshetnikov}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We design an immutable pair index for discrete distributions whose repeated
+conditional patterns may occur in many scattered coordinate blocks.
+Given probability arrays $P,Q$ on $n=2^H$ coordinates, the index compiles
+their normalized comparison states into a directed acyclic graph. Let $S$
+be the number of reachable states and $T\le S$ the number of terminal
+states. Compilation takes $\OO(S\log(S+1))$ exact arithmetic and comparison
+operations and $\OO(S)$ additional records. Subsequently, at any
+query-time rational threshold $t\ge0$, the index returns
+$\sum_i(p_i-tq_i)_+$ in $\OO(\log(T+1))$ operations and draws an exact
+coordinate with probability proportional to $(p_i-tq_i)_+$ in
+$\OO(\log(T+1)+\log n)$ arithmetic, tree, and exact random-choice
+operations. No threshold-specific residual array is constructed.
+
+The sampling mechanism stores forward probability flow and samples
+incoming graph edges in reverse. This recovers the correct coordinate
+occurrence even when exponentially many blocks share a state. We prove a
+semantic bound $S=\OO(1+r\log(1+n/r))$, where $r$ is the minimum number of
+contiguous proportional pieces, while repeated states can make $S$
+exponentially smaller than $r$. On alternating repeated distributions,
+$S=H+2$ although $r=n$; a contiguous-run index requires linear
+representation.
+
+Canonical weighted decision diagrams, normalized operation caching,
+likelihood spectra, and conditional sampling are established tools.
+Our proposed contribution is their explicit assembly into a persistent
+array interface with one reusable threshold-to-coordinate sampling index,
+together with the parameter bounds and a checked exact-rational
+implementation. We give named comparisons rather than a universal
+priority or optimality claim.
+\end{abstract}
+
+\section{The operation and why it is useful}
+
+A distribution version may assign weights to categories, events, symbolic
+states, records, or possible outcomes. Retaining historical versions is
+straightforward with persistent collections. Comparing two versions raises
+a different question: can we prepare their relationship once and use it
+for many later decisions?
+
+For probability arrays $P=(p_i)$ and $Q=(q_i)$, define
+\begin{equation}\label{eq:hockey}
+ H_t(P,Q)=\sum_{i=0}^{n-1}\pos{p_i-tq_i},\qquad t\in\QQ_{\ge0}.
+\end{equation}
+Its operational meaning is simple. Keep only the amount by which $P$
+exceeds $t$ times $Q$, and add the retained mass. If this mass is positive,
+we also want an actual outcome drawn from
+\begin{equation}\label{eq:residual}
+ R_t(i)=\frac{\pos{p_i-tq_i}}{H_t(P,Q)}.
+\end{equation}
+The threshold is supplied \emph{after} the pair has been compiled.
+
+At $t=1$, $H_1=\TV(P,Q)$ and $R_1$ samples the portion gained under $P$.
+Varying $t$ gives cost-sensitive comparisons and likelihood tests. For a
+binary decision problem with prior $\pi$ for $P$, the optimal error is
+\[
+ B(\pi)=\sum_i\min\{\pi p_i,(1-\pi)q_i\}
+       =\pi\left(1-H_{(1-\pi)/\pi}(P,Q)\right),\quad 0<\pi\le1,
+\]
+with $B(0)=0$. These statistical identities and the relation to ROC curves
+are classical~\cite{reid}. Hockey-stick curves also appear in privacy-loss
+accounting~\cite{dots}; here we compute the curve of the supplied finite
+pair, without making any claim about an entire mechanism or its adjacent
+inputs.
+
+The data-structural task is to retain both the compressed mass curve and a
+way back to an original coordinate. A likelihood histogram alone answers
+\eqref{eq:hockey}. It does not identify which of the many coordinate
+occurrences represented by a histogram atom should be returned by
+\eqref{eq:residual}.
+
+\subsection{Relationship to the supplied repositories}
+
+Durable7 provides persistent collections, structural sharing, range
+actions, and change-oriented interfaces~\cite{durable}. The reviewed
+ProveIt catalog already contains substantial distribution work, including
+RatioBridge, CDFBridge, RefreshTree, and CanopyBridge~\cite{design}.
+In particular, RatioBridge already prepares proportional intervals,
+answers all-threshold hockey-stick queries, and samples positive
+residuals~\cite{ratiobridge}. We do not present those operations as absent
+from the repository.
+
+The distinction is the representation of the pair. A contiguous
+proportional frontier stores \emph{occurrences}. \Ldag\ stores
+\emph{distinct normalized comparison states}, allows different positions
+to share one state, and retains enough incoming-edge information to
+sample the correct occurrence. This matters for repeated templates,
+hierarchical distributions, and independently rebuilt equal subarrays.
+The resulting index is complementary to a small interval frontier:
+it can save exponentially many occurrence records, but can use more space
+than a coalesced frontier when only a few edit boundaries are present.
+
+\subsection{Contribution and prior-art boundary}
+
+Affine algebraic decision diagrams already normalize operation cache keys,
+reuse equal subproblems, and exhibit exponential improvements over ordinary
+tables or ADDs~\cite{aadd}. Canonical weighted diagrams and probabilistic
+decision graphs are likewise established~\cite{sldd,pdg}. We use these
+ideas directly. The mass normalization in this paper is convenient for
+sampling; it is not a claim to have invented normalization.
+
+The reverse edge-flow identity used below is also established; for example,
+Definition~12 and Proposition~16 of GFlowNet Foundations give the same
+backward conditional probabilities and path factorization~\cite{gflownet}.
+Compiled exact sampling is an established architecture in WAPS and
+DPSampler~\cite{waps,dpsampler}. Our use of those tools is exact and requires
+no trained flow model.
+
+The proposed contribution is a concrete \emph{compiled pair index}:
+a single normalized state graph, its exact forward-flow spectrum,
+reverse occurrence samplers, and a threshold-ordered mass directory.
+These components support a family of residual distributions without a
+new diagram construction for each threshold. We prove the end-to-end
+bounds, a semantic frontier bound, and explicit separations from the
+repository's contiguous occurrence representation. A targeted search
+did not identify this exact interface and assembly, but does not establish
+worldwide priority. The result is a research design and implementation,
+not a claim of a new general decision-diagram paradigm.
+
+\section{Main guarantee and computational model}\label{sec:main}
+
+Let $n=2^H\ge1$. A non-power-of-two universe can be padded with zeros to
+the next power of two, provided public updates preserve the padding.
+Weights are nonnegative rationals, and each distribution being compared
+has positive total. Raw weights are normalized separately:
+$p_i=x_i/\sum_jx_j$ and $q_i=y_i/\sum_jy_j$.
+
+An \emph{arithmetic operation} includes exact rational addition,
+multiplication, division, comparison, and normalization. A rational is
+one scalar record in the structural model. Section~\ref{sec:limits}
+accounts separately for bit lengths. Sampling bounds count exact
+Bernoulli and uniform-integer choices as primitives; they are not
+constant fair-bit bounds.
+
+\begin{theorem}[Compiled pair index]\label{thm:main}
+Suppose $P,Q$ use the canonical immutable probability cores of
+Section~\ref{sec:core}, in one shared arena and on the same ordered
+coordinate skeleton. Let $S$ be the number of reachable normalized pair
+states defined in Section~\ref{sec:graph}, and $T$ the number of terminal
+states.
+
+A \Ldag\ pair index can be constructed deterministically using
+$\OO(S\log(S+1))$ arithmetic and exact key-comparison operations, with
+$\OO(S)$ additional records. It does not modify the input arena.
+After construction:
+\begin{enumerate}
+\item $H_t(P,Q)$ takes $\OO(\log(T+1))$ operations for any rational $t\ge0$.
+\item If $H_t>0$, an exact draw from $R_t$ takes
+$\OO(\log(T+1)+H)$ arithmetic, tree, and exact random-choice operations.
+If $H_t=0$, the index reports that the residual is empty.
+\item Any newly supplied degree-one homogeneous scalar kernel $g$
+can be aggregated as $\sum_i g(p_i,q_i)$ with $T$ kernel evaluations
+and $\OO(T)$ additional arithmetic operations.
+\item Total variation and overlap, once cached, take $\OO(1)$ time to read.
+\end{enumerate}
+The index remains valid after arbitrary later edits create other versions.
+\end{theorem}
+
+Marginal sampling is the special case $t=0$. For a marginal-only index,
+compile a root against itself; that compilation has $S=T=1$.
+
+Here a homogeneous kernel satisfies $g(ca,cb)=c\,g(a,b)$ for $c\ge0$
+and $g(0,0)=0$. Its evaluation cost and output domain must be stated.
+Rational min, max, absolute difference, and positive difference are
+immediate examples. The theorem does not silently treat transcendental
+evaluation as rational arithmetic.
+
+\begin{theorem}[Semantic and repeated-state sensitivity]\label{thm:sensitivity}
+Let $r$ be the least number of contiguous intervals partitioning the
+coordinate universe such that $P,Q$ are proportional on each interval,
+including an interval on which either vector vanishes. Then
+\[
+ S\le F=\OO\!\left(1+r\log(1+n/r)\right),
+\]
+where $F$ is the number of calls in the corresponding unshared
+synchronization traversal. In particular, $r=1$ gives $S=F=1$.
+There are pairs with $r=n$ and $S=H+2$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\caption{Bounds and the resource each one counts. Write $M$ for the number
+of retained or unreclaimed arena cores and $T\le S$ for terminal states.}
+\label{tab:bounds}
+\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule
+Operation & Bound\\
+\midrule
+Fork; global nonnegative scaling & $\OO(1)$\\
+Point assignment; interval scaling &
+ $\OO((H+1)\log(M+2))$ deterministic\\
+Same edits with expected-constant exact interning &
+ $\OO(H+1)$ expected\\
+Point value; interval mass; marginal sample & $\OO(H+1)$\\
+Compile one pair, including reverse samplers &
+ $\OO(S\log(S+1))$ deterministic\\
+Additional retained pair storage & $\OO(S)$ scalar/pointer records\\
+Any threshold mass $H_t$ & $\OO(\log(T+1))$\\
+Any threshold residual draw & $\OO(\log(T+1)+H)$\\
+Fixed cached TV / overlap & $\OO(1)$\\
+New homogeneous aggregate & $\OO(T)$ plus $T$ kernel calls\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+An exact randomized dictionary can replace comparison dictionaries, making
+the graph traversal expected $\OO(S)$ before sorting. The reference code
+uses Python dictionaries with full rational-key equality; its answers
+are exact, but Python's dictionary implementation is not a deterministic
+worst-case or adversarial hashing guarantee. The deterministic theorem
+uses balanced comparison dictionaries instead.
+
+\section{Canonical persistent probability arrays}\label{sec:core}
+
+A positive height-$h$ \emph{core} denotes a probability vector $\mu_u$ of
+length $2^h$. The one height-zero positive core denotes $(1)$. A height-$h$
+zero handle has no positive core and denotes the all-zero block.
+
+A handle $(m,u)$ consists of a total $m>0$ and a core $u$; it denotes
+$m\mu_u$. Zero handles are canonicalized by height. For $h>0$, a positive
+core stores a left probability $\alpha\in[0,1]$ and two child cores:
+\[
+ \mu_u=\alpha\mu_{u_L}\ \Vert\ (1-\alpha)\mu_{u_R}.
+\]
+A zero-probability child uses the prescribed zero sentinel.
+The interning key is the exact tuple
+\[
+ (h,\alpha,\operatorname{id}(u_L),\operatorname{id}(u_R)).
+\]
+There is no absolute starting coordinate in this key. Equal-shaped
+blocks at different positions can therefore share a core. We retain
+every coordinate level even when both children agree; this simplifies
+interval editing and coordinate reconstruction.
+
+To join two same-height handles $(a,u)$ and $(b,v)$, return zero if
+$a+b=0$. Otherwise intern a core whose left probability is $a/(a+b)$,
+and return the handle with mass $a+b$. Multiplication by $c\ge0$ changes
+only a handle's mass, with canonical zero handling when $c=0$.
+There is no chain of deferred scalar wrappers.
+
+\begin{lemma}[Exact proportionality]\label{lem:canonical}
+For positive handles at the same height in one arena, their cores are
+identical if and only if their represented vectors are proportional.
+\end{lemma}
+\begin{proof}
+Divide each vector by its total. The normalized vector determines its
+left mass $\alpha$. Each nonzero child restriction, divided by its own
+mass, determines its normalized child vector. Induction on height gives
+the child core identities; zero children have a unique prescribed
+sentinel. Thus the normalized vector determines the exact interning key.
+Conversely, one key denotes one normalized vector.
+\end{proof}
+
+\begin{lemma}[Persistent editing]\label{lem:edits}
+A point assignment or multiplication of an index interval by a
+nonnegative scalar makes $\OO(H+1)$ interning calls and new persistent
+nodes. A fork and whole-array multiplication take $\OO(1)$ operations.
+Point and interval-mass queries take $\OO(H+1)$ arithmetic operations.
+\end{lemma}
+\begin{proof}
+A point edit copies its ancestor path. Only the two endpoint paths of
+an interval can be partially covered; a completely covered subtree is
+rescaled by changing its handle. Rejoining affected children normalizes
+one new core per copied node. Old handles and cores remain immutable.
+Queries sum the usual disjoint interval cover while carrying effective
+masses. Exact interning may reuse a preexisting core and cannot increase
+the number of new records beyond the number of calls.
+\end{proof}
+
+Initialization from an explicit array reads all entries and uses
+$\OO(n)$ interning calls. A repeated block can instead be constructed by
+successive joins of the same block handle with itself, one call per
+doubling. This is a compressed input constructor, not sublinear reading
+of an explicitly supplied array.
+
+Canonicity requires a shared arena. Two foreign arenas need an explicitly
+charged import/reinterning pass; their numeric node identifiers must never
+be compared as if globally unique.
+
+\section{The operator-independent comparison graph}\label{sec:graph}
+
+Normalize the two root totals to one. A comparison state is
+\[
+ z=(u,v,\lambda),\qquad 0\le\lambda\le1,
+\]
+at the common core height, representing the pair
+$\lambda\mu_u$ and $(1-\lambda)\mu_v$.
+The initial state has $\lambda=1/2$.
+Zero-weight operands use the canonical sentinel; unused operand cores
+are discarded from state keys. The parameter $\lambda$ is essential:
+the same two conditional cores can occur at different relative masses.
+
+A state is terminal if $\lambda=0$, $\lambda=1$, or the two positive cores
+agree. Store its positive conditional core $c_z$: use the nonzero side at
+an endpoint, and the shared core otherwise.
+If a state is not terminal, let $a_b,b_b$ be the left or right conditional
+probabilities of its two cores, for bit $b\in\{0,1\}$. Put
+\begin{equation}\label{eq:transition}
+ e_{z,b}=\lambda a_b+(1-\lambda)b_b.
+\end{equation}
+Omit a branch if $e_{z,b}=0$. Otherwise create the child state
+\begin{equation}\label{eq:lambda}
+ z_b=\left(u_b,v_b,\frac{\lambda a_b}{e_{z,b}}\right)
+\end{equation}
+and retain an edge $(z,b,e_{z,b},z_b)$.
+Memoize every normalized tuple, including terminal tuples.
+
+Each edge decreases height by one, so the result is acyclic.
+There are at most $2S$ edges. Two differently labelled edges with the
+same parent and child are retained separately: their bits encode
+different coordinate occurrences.
+
+\begin{lstlisting}[float,caption={Compilation skeleton; all keys and arithmetic are exact.}]
+visit(u, v, lambda):
+    normalize unused zero-side cores in the key
+    if key already exists: return its state
+    z = new state(key)
+    if lambda == 0 or lambda == 1 or u == v:
+        z.core = the shared or nonzero conditional core
+        return z
+    for bit in {0, 1}:
+        a = lambda * branch_probability(u, bit)
+        b = (1-lambda) * branch_probability(v, bit)
+        if a+b > 0:
+            child = visit(child(u, bit), child(v, bit), a/(a+b))
+            retain labelled edge (z, bit, a+b, child)
+    return z
+\end{lstlisting}
+
+\begin{lemma}[Mixture semantics]\label{lem:mixture}
+Following graph edges according to their probabilities until a terminal,
+then drawing a suffix from the terminal core, samples the mixture
+$R=(P+Q)/2$. For every coordinate in a terminal occurrence,
+\[
+ \frac{p_i}{p_i+q_i}=\lambda_z
+\]
+whenever $p_i+q_i>0$.
+\end{lemma}
+\begin{proof}
+At state $z$, \eqref{eq:transition} is exactly the mixture's mass on
+branch $b$. Conditional on that branch, Bayes' rule gives
+\eqref{eq:lambda}. This proves the invariant by induction down the
+coordinate bits. At a terminal, the two normalized conditionals agree
+or only one operand is present. Their posterior ratio is therefore
+constant across the entire terminal block, and the common core is its
+mixture conditional distribution.
+\end{proof}
+
+The graph is independent of $t$, and also independent of any particular
+homogeneous scalar kernel. It is a refinement of the likelihood statistic
+that retains enough information to recover coordinate identities.
+
+\section{Forward flow and the finite spectrum}\label{sec:flow}
+
+Initialize $f(z_0)=1$ at the root and zero elsewhere. Process states in
+decreasing height and, for every retained edge, accumulate
+\begin{equation}\label{eq:forward}
+ f(z_b)\mathrel{+}=f(z)e_{z,b}.
+\end{equation}
+Thus $f(z)$ is the sum of the mixture probabilities of all root-to-$z$
+paths. Every reached state has positive flow. Terminal flows sum to one.
+
+For terminal $z$ define
+\begin{equation}\label{eq:terminal}
+ A_z=2f(z)\lambda_z,\qquad
+ B_z=2f(z)(1-\lambda_z).
+\end{equation}
+These are the total $P$ and $Q$ masses over \emph{all} coordinate
+occurrences represented by the terminal. In particular,
+$\sum_z A_z=\sum_z B_z=1$.
+There can be several terminal states with the same $\lambda$ and
+different cores. They may be left as separate sorted records, as in the
+reference implementation. Optional grouping reduces the number of
+likelihood atoms but is unnecessary for the stated bounds.
+
+\begin{lemma}[Sufficient spectrum]\label{lem:sufficient}
+For any degree-one homogeneous kernel $g$ defined at the relevant values,
+\[
+ \sum_i g(p_i,q_i)
+   =2\sum_{z\ {\rm terminal}}f(z)g(\lambda_z,1-\lambda_z).
+\]
+\end{lemma}
+\begin{proof}
+For a particular path to a terminal, write its mixture probability as
+$\omega$. The coordinates in that occurrence have
+$p_i=2\omega\lambda_z\mu_{c_z}(i')$ and
+$q_i=2\omega(1-\lambda_z)\mu_{c_z}(i')$.
+Homogeneity and $\sum_{i'}\mu_{c_z}(i')=1$ make its contribution
+$2\omega g(\lambda_z,1-\lambda_z)$. Sum paths reaching the same
+terminal to replace $\omega$ by $f(z)$.
+\end{proof}
+
+Sort terminal records by $\lambda_z$, retaining prefix sums of $A_z$ and
+$B_z$. For any $t\ge0$, the contributing records form the suffix
+\[
+ \lambda_z>\frac{t}{1+t}.
+\]
+Consequently,
+\begin{equation}\label{eq:threshold}
+ H_t=A_{\rm suffix}-tB_{\rm suffix}.
+\end{equation}
+A binary search and two prefix-sum differences suffice. Equality at the
+breakpoint contributes zero, so a strict suffix handles ties exactly.
+The endpoint $\lambda=1$ represents infinite likelihood ratio and always
+contributes at finite $t$; $\lambda=0$ never contributes.
+
+\begin{proposition}[Threshold curve]
+The sorted spectrum represents the whole convex, nonincreasing,
+piecewise-linear function $H_t$ with at most $T$ finite breakpoints.
+Its value at a rational threshold is exact in
+$\OO(\log(T+1))$ arithmetic and comparison operations.
+\end{proposition}
+\begin{proof}
+Each summand $(A_z-tB_z)_+$ is convex, nonincreasing, and linear on
+either side of its breakpoint. Formula~\eqref{eq:threshold} supplies
+the query algorithm. No coordinates or graph states outside the
+binary search are visited.
+\end{proof}
+
+For example, total variation is $H_1$ and overlap is $1-H_1$.
+A pair index can cache both during construction. This curve is an
+established statistical object; the contribution here is its compressed
+construction and its connection to the sampler below.
+
+\section{Exact residual sampling through reverse paths}\label{sec:reverse}
+
+Forward descent would require the residual mass of each state for the
+particular threshold. Recomputing all such masses costs a new graph pass.
+Instead, first select a terminal using its threshold mass, and then
+recover an occurrence by walking backward.
+
+\subsection{Selecting a terminal at a new threshold}
+
+Let $j$ be the first sorted terminal whose $\lambda$ exceeds $t/(1+t)$.
+For records in $[j,T)$, weights
+\[
+ w_z(t)=A_z-tB_z
+\]
+are nonnegative and their total is $H_t$.
+A balanced binary directory over the sorted records stores sums of $A$
+and $B$. Decompose the suffix into at most $\OO(\log(T+1))$
+directory blocks. Their exact weights are $A-tB$. Choose one block with
+probability proportional to its weight, then descend it by choosing
+between children in proportion to their $A-tB$ weights. A sequential
+weighted choice among the suffix blocks also takes
+$\OO(\log(T+1))$ steps. Zero-weight blocks are skipped.
+
+The reference implementation equivalently descends the balanced sorted
+index range using prefix-sum differences. Each descent uses one exact
+Bernoulli choice and reduces the current range by a constant factor.
+All calculations concern only the positive suffix, so negative
+contributions below the threshold cannot corrupt selection.
+
+\subsection{Reverse occurrence tables}
+
+For each nonroot state $v$, retain every labelled incoming edge
+$(z,b,e,v)$ with weight $f(z)e$. These weights sum to $f(v)$.
+Build an exact alias sampler on each incoming list. The alias method
+has linear preprocessing and constant structural sampling cost
+under the stated random-choice model~\cite{vose}. The total size of
+all incoming lists is at most $2S$, including parallel edges.
+
+Starting from the selected terminal $v$, choose an incoming edge with
+probability
+\begin{equation}\label{eq:reverse}
+ \Prb[(z,b,e,v)\mid v]=\frac{f(z)e}{f(v)},
+\end{equation}
+record its coordinate bit, move to $z$, and continue to the root.
+A terminal at height $h$ has already fixed the first $H-h$ coordinate
+bits. Draw the remaining $h$ bits by ordinary descent through its
+positive core. At a reversed edge whose child height is $d$, the label
+$b$ is the coefficient of $2^d$ in the resulting coordinate.
+Thus prefix bits can be inserted directly into an integer; no occurrence
+list is needed.
+
+\begin{lemma}[Backward lifting]\label{lem:reverse}
+Conditional on a terminal $v$, backward sampling followed by a core
+suffix draw returns the mixture $R$ conditional on ending in $v$.
+\end{lemma}
+\begin{proof}
+Consider one labelled path $\rho:z_0\to z_1\to\cdots\to z_k=v$.
+Its reverse probability is
+\[
+ \prod_{\ell=1}^k
+ \frac{f(z_{\ell-1})e_\ell}{f(z_\ell)}
+ =\frac{\prod_{\ell=1}^k e_\ell}{f(v)}.
+\]
+The forward-flow factors telescope, using $f(z_0)=1$.
+Multiplying by the terminal core probability of a suffix gives the
+forward mixture probability of that coordinate divided by $f(v)$.
+Different labelled paths correspond to distinct prefixes. Summing them
+proves the conditional law.
+\end{proof}
+
+\begin{theorem}[Threshold residual law]\label{thm:sampling}
+If $H_t>0$, terminal selection with weights
+$(A_z-tB_z)_+$ followed by backward lifting returns coordinate $i$ with
+probability $(p_i-tq_i)_+/H_t$.
+The operation takes $\OO(\log(T+1)+H)$ structural, arithmetic,
+and exact random-choice operations.
+\end{theorem}
+\begin{proof}
+Let coordinate $i$ lie in an occurrence of terminal $z$.
+Within the entire terminal class the residual-to-mixture factor is
+$2(\lambda_z-t(1-\lambda_z))_+$, constant across all its occurrences
+and suffixes. Selecting the terminal with probability
+\[
+ \frac{2f(z)(\lambda_z-t(1-\lambda_z))_+}{H_t}
+\]
+and then the coordinate with conditional probability $R(i)/f(z)$
+therefore gives $(p_i-tq_i)_+/H_t$.
+
+Selection costs $\OO(\log(T+1))$ steps. Reverse sampling takes
+$H-h$ steps for a height-$h$ terminal, and the suffix takes $h$ steps.
+Their sum is exactly $H$ before zero-probability branch simplifications.
+Each reverse step makes one alias lookup. If the residual mass is zero,
+the algorithm reports emptiness before any draw.
+\end{proof}
+
+\begin{remark}[Why edge labels and relative weights both matter]
+If both children of a state lead to the same child state, merging the
+two edges into an unlabelled edge preserves mass queries but destroys
+coordinate sampling. Likewise, caching only $(u,v)$ without $\lambda$
+can identify two states whose residual supports differ. The artifact
+contains regression tests for both failures.
+\end{remark}
+
+For a newly supplied nonnegative homogeneous kernel $g$, the same
+reverse tables remain usable. Build terminal weights
+$2f(z)g(\lambda_z,1-\lambda_z)$ in $\OO(T)$ time and an alias table on
+them. Subsequent draws take $\OO(H+1)$ operations. The threshold
+directory specializes this general fact to a family that supports
+logarithmic queries without rebuilding a terminal table.
+
+\section{Sensitivity and asymptotic separations}\label{sec:separation}
+
+\subsection{The semantic frontier}
+
+Call $P,Q$ proportional on interval $I$ if the matrix with rows $P_I,Q_I$
+has rank at most one. This definition includes an identically zero row.
+Let an optimal contiguous proportional partition have $r$ pieces.
+
+\begin{proof}[Proof of Theorem~\ref{thm:sensitivity}, upper bound]
+Consider first the same recursion without memoization, as a tree of
+coordinate occurrences. By Lemma~\ref{lem:canonical}, every node wholly
+inside one partition piece is terminal. An expanding node must contain
+an interior partition boundary. At depth $d$, at most
+$\min\{2^d,r-1\}$ nodes can expand. Consequently
+\[
+ F\le1+2\sum_{d=0}^{H-1}\min\{2^d,r-1\}.
+\]
+For $r=1$, this is exactly one. Otherwise split the sum at
+$d=\lceil\log_2 r\rceil$ to obtain
+$\OO(r+r\log(n/r))=\OO(1+r\log(1+n/r))$.
+Memoization only identifies occurrences of the same state; hence
+$S\le F$. The argument uses actual content and does not require an edit
+log, common ancestor, or bound on history length.
+\end{proof}
+
+If two versions result from a common ancestor by a total of $k$ point
+assignments and interval scalings, the endpoints of those edits partition
+the array into at most $2k+1$ pieces. On each piece both versions are
+scaled copies of the ancestor, except singleton assigned positions,
+which are automatically proportional. Thus
+$r\le\min(n,2k+1)$. The semantic parameter may be much smaller: restoring
+a value or independently reconstructing a proportional vector does not
+leave historical damage in the bound.
+
+This does not dominate RatioBridge's edit-sensitive cost everywhere.
+Canonical interning adds dictionary work to updates, sorting or exact
+memo dictionaries add comparison factors, and the graph may retain
+$\Theta(k\log n)$ states where a coalesced interval quotient retains only
+$\OO(k)$ records.
+
+\subsection{Repeated patterns: linear runs, logarithmic states}
+
+For $H\ge1$ and $n=2^H$, define raw weights
+\[
+ x=(1,2,1,2,\ldots),\qquad y=(2,1,2,1,\ldots),
+\]
+and normalize both by $3n/2$. The likelihood ratios alternate between
+$1/2$ and $2$. Every two adjacent coordinates have different ratios,
+so $r=n$.
+
+At each height above zero, all blocks of the same array have the same
+conditional core. There is one nonterminal pair state per positive
+height, always with $\lambda=1/2$. At height zero there are two terminal
+states, with $\lambda=1/3$ and $2/3$. Therefore
+\begin{equation}\label{eq:repeat}
+ S=H+2,\qquad |E|=2H,\qquad T=2.
+\end{equation}
+A nonmemoized aligned traversal makes $2n-1$ calls. A representation
+that explicitly stores every maximal contiguous ratio run has $n$
+records. \Ldag\ uses $\OO(\log n)$ pair records; its threshold mass
+queries take constant time here and coordinate sampling takes
+$\OO(\log n)$ bit decisions.
+
+The full curve is especially easy to verify:
+\[
+ H_t=
+ \begin{cases}
+  1-t,&0\le t\le1/2,\\
+  (2-t)/3,&1/2\le t\le2,\\
+  0,&t\ge2.
+ \end{cases}
+\]
+In particular $H_1=1/3$, and its residual sample is uniform over the
+coordinates carrying raw weight $2$ in $x$.
+
+This is a separation from contiguous occurrence indexes, including the
+described RatioBridge traversal. It is \emph{not} a separation from all
+decision diagrams: compactness on repeated or irrelevant-variable
+patterns is already a strength of that literature~\cite{aadd}.
+The contribution is using that sharing while retaining the reusable
+threshold-to-coordinate interface.
+
+\subsection{Many thresholds after one compilation}
+
+For $q$ subsequent thresholds, mass queries cost
+\[
+ \OO(S\log(S+1)+q\log(T+1)).
+\]
+If each query also requests a residual coordinate, the bound is
+\[
+ \OO(S\log(S+1)+q(\log(T+1)+H)).
+\]
+A literal separate threshold pass over all $S$ states uses
+$\Theta(qS)$ state visits, before its sampling descents.
+A dense scan uses $\Theta(qn)$ scalar visits.
+These are named algorithmic comparators, not lower bounds against all
+possible specialized algorithms. Existing likelihood-spectrum methods
+also reuse thresholds once a spectrum has been constructed; the question
+here is how the spectrum and its coordinate sampler are constructed
+and retained from shared state graphs.
+
+\begin{table}[ht]
+\centering\small
+\caption{What the improvement compares. $F_{\rm occ}$ is the visited
+occurrence-tree size; $r_{\rm occ}$ is the stored contiguous run count.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}YY@{}}
+\toprule
+Representation & Preparation / retained pair records & Applicable advantage\\
+\midrule
+Dense coordinate scan &
+$\Theta(n)$ to read; linear if retaining coordinate tables &
+\Ldag\ can have $S\ll n$.\\
+Contiguous RatioBridge spectrum &
+$\OO(F_{\rm occ}+r_{\rm occ}\log(r_{\rm occ}+1))$;
+$\OO(r_{\rm occ})$ records &
+Scattered repeated states can give $S\ll r_{\rm occ}$.\\
+Separate threshold graph pass &
+One new $\OO(S)$ pass per threshold &
+One spectrum reduces later threshold work to $\OO(\log(T+1))$.\\
+General weighted/AADD methods &
+Representation- and operation-dependent &
+Underlying sharing is inherited; no universal superiority claim.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Proof of construction and space bounds}
+
+Memoized graph construction visits each distinct state once and inspects
+at most two outgoing branches. A balanced exact dictionary for $S$
+normalized tuples costs $\OO(\log(S+1))$ comparisons per lookup.
+The graph is local to the pair; the possibly much larger arena size $M$
+does not enter these lookups. Its core identities are already available.
+
+Sorting states by decreasing height takes $\OO(S\log(S+1))$ comparisons
+and makes the forward flow computation a single linear pass.
+Alternatively, a topological order can be produced during graph
+construction. No array of length $H$ is required: if the root is terminal,
+the compiler handles one state even for a very tall input core.
+
+There are at most $2S$ labelled edges, so forward accumulation, incoming
+lists, and all reverse alias tables take $\OO(S)$ arithmetic and space.
+Sorting the $T$ terminal records and forming their prefix sums costs
+$\OO(T\log(T+1))$. These terms fit the claimed construction time.
+All retained structures together have $\OO(S)$ scalar and pointer
+records and reference, rather than copy, the input terminal cores.
+Threshold correctness follows from Lemma~\ref{lem:sufficient}, and
+Theorem~\ref{thm:sampling} proves sampling correctness and cost.
+This proves Theorem~\ref{thm:main}.
+
+The input arena remains immutable throughout compilation and queries.
+Retaining a pair index retains the cores needed by its terminal
+samplers. Creating a later version cannot invalidate an earlier pair
+index or consume an amortization credit on which its bounds depend.
+
+\section{Implementation, validation, and reproducibility}\label{sec:implementation}
+
+The reference implementation uses exact rational numbers through Python's
+\texttt{Fraction} class. It combines immutable weight/core records with a
+canonical arena, labelled pair edges, sorted terminal records, and rational
+alias tables. It has no third-party runtime dependency.
+It implements point assignment, interval scaling, ordinary weight
+queries, compressed repetition, pair compilation, threshold mass,
+and residual coordinate sampling.
+
+The tests compare against independently computed dense rational
+answers on small instances. They check branching persistence, zero
+weights, exact threshold ties, independently built proportional arrays,
+and multiple paths entering one state. The reverse sampler's probability
+law is enumerated exactly on small graphs, so correctness evidence is
+not limited to empirical frequencies. Alias probabilities are also
+checked algebraically. A separate artifact audit exercises additional
+random histories, evaluates all likelihood breakpoints and intervals,
+and checks compressed large-universe instances.
+
+The delivered gate passes 15 test methods, including 289 exhaustive
+distribution pairs and 160 branching edits. An additional audit checks
+80 rational pairs at 1,027 breakpoint/interior thresholds, including 943
+positive residual laws. A separate symbolic-execution test branches the
+actual sampler's random choices, verifying its selector and alias control
+flow in addition to the closed-form probability identity.
+
+The experiments are structural operation counts and exact identities,
+not claims of production throughput. Repeated examples use a compressed
+constructor. Their billion-coordinate universe is never materialized.
+When a comparator value is a closed-form count such as $2n-1$, the
+results label it as an analytic count; smaller cases independently run
+the literal occurrence traversal to verify that count.
+
+\IfFileExists{../results/experiment_summary.tex}{
+ \input{../results/experiment_summary.tex}
+}{
+ \paragraph{Reproducible results.}
+ Run \texttt{python3 scripts/run\_experiments.py} from the artifact root
+ to regenerate the experiment tables and plots.
+}
+
+\IfFileExists{figures/state_counts.pdf}{
+ \begin{figure}[ht]
+ \centering\includegraphics[width=\linewidth]{figures/state_counts.pdf}
+ \caption{Repeated alternating distributions. Measured normalized-state
+ counts are compared with the analytic occurrence traversal count.
+ The latter is checked by explicit traversal on the smaller cases.
+ The horizontal coordinate is the logical universe size, not the
+ number of explicitly supplied input weights.}
+ \label{fig:counts}
+ \end{figure}
+}{}
+
+\IfFileExists{figures/threshold_curve.pdf}{
+ \begin{figure}[ht]
+ \centering\includegraphics[width=0.86\linewidth]{figures/threshold_curve.pdf}
+ \caption{The reusable threshold curve for the alternating example.
+ The curve is exact and independent of the number of repeated blocks.
+ The plotted values are rational query results converted to floating
+ point only for visualization.}
+ \end{figure}
+}{}
+
+\newpage
+\subsection{Minimal use}
+
+\begin{lstlisting}[caption={An exact-rational quick start.}]
+from fractions import Fraction
+from random import Random
+from src.likelihooddag import Arena, LikelihoodIndex
+
+a = Arena()
+p = a.repeat(a.build([1, 2]), 29)  # 2**30 logical coordinates
+q = a.repeat(a.build([2, 1]), 29)
+index = LikelihoodIndex(p, q)
+assert index.h(1) == Fraction(1, 3)
+coordinate = index.sample(1, Random(20261203))
+assert coordinate % 2 == 1
+\end{lstlisting}
+
+The code enforces nonnegative exact weights and positive root totals
+for pair compilation. It rejects an invalid threshold and reports an
+empty residual instead of silently sampling a different distribution.
+A reproducible pseudorandom generator supplies the uniform integer
+primitive in demonstrations. The mathematical sampling law assumes
+ideal unbiased primitive draws.
+
+\section{Applications and tradeoffs}\label{sec:limits}
+
+\paragraph{Distribution comparison across versions.}
+A category model or simulation can retain versions, compare an old and
+new root, evaluate several relative-change thresholds, and sample
+outcomes from the gained mass. The method is particularly suitable when
+conditional patterns repeat across many namespaces or hierarchical
+contexts. The coordinate ordering is part of the compression strategy.
+
+\paragraph{Repeated decision costs and priors.}
+One compiled pair supports many Bayes priors through the formula in
+Section~1. A sampled positive residual identifies an outcome in
+proportion to the excess associated with the chosen cost ratio,
+rather than requiring the caller to scan a ranked list.
+
+\paragraph{Finite symbolic probability models.}
+A bit-indexed outcome space may have exponentially many coordinates but
+a small repeated conditional representation. The index exposes a
+likelihood spectrum and actual outcome samples. It does not solve
+arbitrary probabilistic inference efficiently; its size depends on the
+reachable normalized pair states.
+
+\paragraph{What can become large.}
+$S$ is not bounded by the product of the two source-core counts alone:
+the same core pair may occur with many different rational $\lambda$
+values. Without semantic compression, $S$ may be $\Theta(n)$.
+The algorithm has no sublinear guarantee for arbitrary unrelated
+arrays. The selected ordering can strongly affect sharing. Reducing
+unnecessary variable levels or reordering bits may help specialized
+workloads, but is outside the implemented interval-editable interface.
+
+\paragraph{Small edit frontiers.}
+A coalesced interval index may retain $\OO(k)$ records after $k$ edits,
+where \Ldag\ keeps $\OO(k\log n)$ states. It can be preferable when
+there is little repeated noncontiguous structure. A production
+implementation could offer both compilers and choose by observed
+size; this artifact does not claim a completed adaptive hybrid.
+
+\paragraph{Exact arithmetic is not unit-cost bit arithmetic.}
+Let $B$ bound the numerator and denominator bit lengths of all
+intermediate rationals, including flow sums, state keys, alias tables,
+and query calculations. If $\mathsf A(B)$ bounds one exact rational
+arithmetic/comparison operation, the deterministic structural bounds
+must be multiplied by that cost, with additional pointer/key costs as
+appropriate. Repeated rational updates and normalization can increase
+$B$ substantially. There is no bit-complexity bound in $n$ alone.
+Using floating tolerances in interning would invalidate exact
+canonicity and is not part of the proposal.
+
+\paragraph{Random bits.}
+A Bernoulli choice with probability $a/b$ can be implemented by an exact
+uniform draw in $\{0,\ldots,b-1\}$ and comparison with $a$.
+Rejection from a power-of-two range uses an expected
+$\OO(1+\log b)$ fair bits, not a fixed constant. Alias draws also
+need an exact uniform incoming-edge bucket. Thus bounded structural
+sampling depth does not mean a bounded worst-case number of random
+bits. Our sampler has no rejection loop over \emph{candidate
+coordinates}, so its structural work does not grow as $1/H_t$.
+
+\paragraph{Memory, concurrency, and persistence.}
+The simple arena retains interned cores until the arena is discarded.
+An implementation using weak interning or reference-counted reclamation
+must keep live IDs stable and unique-table entries consistent.
+The prototype does not claim concurrent mutation of its interning
+table, distributed serialization, production hardening, or a formal
+Lean/Rocq proof. The represented arrays and compiled sampling data remain
+unchanged by queries; the reference code updates only diagnostic counters.
+Its recursive compiler is subject to Python's recursion limit for
+exceptionally tall compressed inputs.
+
+\section{Concluding research assessment}
+
+\Ldag\ supplies a precise way to combine repeated-state compression
+with a reusable threshold spectrum and exact coordinate recovery.
+Its strongest proved separation is a representation result:
+one normalized comparison state can stand for many scattered
+occurrences without losing the ability to sample an original outcome.
+The reverse-flow identity makes that sharing operationally useful.
+
+The next research questions are practical and mathematical: characterize
+families with small normalized-state counts under repeated edits;
+compare mandatory-level cores with reduced weighted diagrams; obtain
+bit-growth bounds for restricted rational update languages; and build
+a size-adaptive choice between an interval frontier and a state graph.
+The present artifact establishes the stated interface and its named
+asymptotic improvements with complete elementary proofs and exact
+reproducible checks.
+
+\appendix
+\section{A worked reverse-flow example}
+
+Suppose a state $v$ is reached through labelled prefixes with mixture
+probabilities $\omega_1,\omega_2,\omega_3$. Its flow is their sum.
+Even if those prefixes have different lengths of shared ancestry,
+the probability of recovering prefix $j$ by successive reverse choices
+is $\omega_j/f(v)$, by the telescoping proof.
+Equal incoming endpoints do not remove the distinction between labels.
+
+If $\lambda_v=3/4$, the whole class has total masses
+$A_v=3f(v)/2$ and $B_v=f(v)/2$.
+At threshold $t=2$, its residual mass is $f(v)/2$.
+Every occurrence is multiplied by the same positive factor,
+so selecting the class by residual mass and then an occurrence by its
+mixture flow is exact. No threshold-dependent reverse table is needed.
+
+\section{An exact probability-checking identity}
+
+For a terminal $z$, let $\mathcal P_z$ be its labelled root paths.
+Write $e(\rho)$ for the product of forward edge probabilities and
+$\mu_z(s)$ for its conditional suffix probabilities.
+The artifact's small-instance oracle verifies
+\[
+ \Prb[\rho,s\mid z]
+ =\frac{e(\rho)\mu_z(s)}{f(z)},\qquad
+ \sum_{\rho\in\mathcal P_z,s}\Prb[\rho,s\mid z]=1.
+\]
+For every tested threshold of positive residual mass, it then verifies,
+coordinate by coordinate,
+\[
+ \sum_{z,\rho,s:\,(\rho,s)\mapsto i}
+ \frac{(A_z-tB_z)_+}{H_t}\,
+ \frac{e(\rho)\mu_z(s)}{f(z)}
+ =\frac{(p_i-tq_i)_+}{H_t}.
+\]
+All sides are reduced rational numbers and are compared for exact
+equality. Enumeration is confined to the tests, never the public
+compiler or sampler.
+
+\begin{thebibliography}{99}
+
+\bibitem{durable}
+V.~Reshetnikov.
+\emph{Durable7: persistent collections in nine languages}.
+Repository revision \texttt{6ca5902dba08} (full identifiers in the artifact's
+source review).
+\url{https://github.com/VladimirReshetnikov/Durable7}.
+Reviewed December 3, 2026.
+
+\bibitem{design}
+V.~Reshetnikov.
+\emph{ProveIt data structure design catalog}.
+README blob \texttt{02afdd22b2b1};
+reviewed alongside repository revision
+\texttt{943cd274e3ec}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/design}.
+Reviewed December 3, 2026.
+
+\bibitem{ratiobridge}
+\emph{RatioBridge: Edit-Sensitive Comparison and Maximal Coupling
+of Persistent Discrete Distributions}.
+Research draft prepared for Vladimir Reshetnikov, December 3, 2026.
+ProveIt distribution-design collection,
+source blob \texttt{3d78b1aab63ae} (full path in the artifact's source review).
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/design/persistent-distributions/RatioBridge_2026-12-03/paper/ratio_bridge.tex}{Repository source}.
+
+\bibitem{aadd}
+S.~Sanner and D.~McAllester.
+Affine algebraic decision diagrams (AADDs) and their application to
+structured probabilistic inference.
+\emph{IJCAI 2005}, 1384--1389.
+\url{https://ijcai.org/proceedings/2005/181}.
+Especially normalized operation caching and Theorem~5.2.
+
+\bibitem{sldd}
+H.~Fargier, P.~Marquis, and N.~Schmidt.
+Semiring labelled decision diagrams, revisited:
+canonicity and spatial efficiency issues.
+\emph{IJCAI 2013}, 884--889.
+\url{https://ijcai.org/proceedings/2013/136}.
+
+\bibitem{pdg}
+M.~Jaeger.
+Probabilistic decision graphs---combining verification and AI techniques
+for probabilistic inference.
+\emph{International Journal of Uncertainty, Fuzziness and
+Knowledge-Based Systems}, 12, 19--42, 2004.
+Author's conference precursor:
+\url{https://people.cs.aau.dk/~jaeger/publications/PGM02.pdf}.
+
+\bibitem{reid}
+M.~D. Reid and R.~C. Williamson.
+Information, divergence and risk for binary experiments.
+\emph{Journal of Machine Learning Research}, 12, 731--817, 2011.
+\url{https://www.jmlr.org/papers/v12/reid11a.html}.
+
+\bibitem{dots}
+V.~Doroshenko, B.~Ghazi, P.~Kamath, R.~Kumar, and P.~Manurangsi.
+Connect the dots: tighter discrete approximations of privacy loss
+distributions.
+\emph{Proceedings on Privacy Enhancing Technologies},
+2022(4), 552--570.
+\url{https://petsymposium.org/popets/2022/popets-2022-0122.php}.
+
+\bibitem{vose}
+M.~D. Vose.
+A linear algorithm for generating random numbers with a given distribution.
+\emph{IEEE Transactions on Software Engineering}, 17(9), 972--975, 1991.
+\url{https://doi.org/10.1109/32.92917}.
+
+\bibitem{gflownet}
+Y.~Bengio, S.~Lahlou, T.~Deleu, E.~J.~Hu, M.~Tiwari, and E.~Bengio.
+GFlowNet foundations.
+\emph{Journal of Machine Learning Research}, 24(210), 1--55, 2023.
+\url{https://jmlr.org/papers/v24/22-0364.html}.
+
+\bibitem{waps}
+R.~Gupta, S.~Sharma, S.~Roy, and K.~S.~Meel.
+WAPS: weighted and projected sampling.
+\emph{TACAS 2019}, LNCS 11427, 59--76.
+\url{https://doi.org/10.1007/978-3-030-17462-0_4}.
+
+\bibitem{dpsampler}
+J.~M.~Dudek, A.~A.~Shrotri, and M.~Y.~Vardi.
+DPSampler: exact weighted sampling using dynamic programming.
+\emph{IJCAI 2022}, 1795--1803.
+\url{https://ijcai.org/proceedings/2022/250}.
+
+\end{thebibliography}
+\end{document}
+

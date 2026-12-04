@@ -1,0 +1,959 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx,xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{caption}
+\definecolor{ink}{HTML}{183B4E}
+\definecolor{teal}{HTML}{116466}
+\definecolor{pale}{HTML}{F1F6F7}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={ClampIndex: Fully Persistent Arrays with Logarithmic Global Clipping and Exact Range Statistics},
+ pdfauthor={ChatGPT; research artifact prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{ink}{ClampIndex}}
+\fancyhead[R]{\small\textcolor{ink}{Persistent nonlinear calibration}}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{1.2em}
+\emergencystretch=2em
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.82}
+\setlist[itemize]{itemsep=2pt,topsep=4pt}
+\setlist[enumerate]{itemsep=3pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+\lstset{basicstyle=\small\ttfamily,backgroundcolor=\color{pale},
+ frame=single,rulecolor=\color{teal!35},columns=fullflexible,
+ keepspaces=true,breaklines=true,showstringspaces=false,xleftmargin=4pt,xrightmargin=4pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\Hist}{\mathcal H}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Id}{\operatorname{id}}
+\newcommand{\Oh}{\mathcal O}
+\newcommand{\lgp}{\log(n+2)}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{\vspace{-1.2em}\textbf{\textcolor{ink}{ClampIndex}}\\[0.35em]
+ \Large Fully Persistent Arrays with Logarithmic Global Clipping\\
+ and Exact Range Statistics}
+\author{\normalsize Research design and executable artifact prepared for Vladimir Reshetnikov\\
+ \small AI-assisted research manuscript}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We propose a fully persistent index for a numerical array on fixed positions.
+A version supports an arbitrary whole-array transformation
+$x\mapsto\clip(ax+b,L,U)$, $a\ge0$, in $\Oh(\log(n+2))$ worst-case time,
+even when every entry changes. Point replacement costs $\Oh(\log^2(n+2))$;
+positional interval sums, second moments and threshold counts have the same
+bound; global order statistics cost $\Oh(\log(n+2))$. All bounds hold under
+arbitrary branching. The representation combines a positional tree with
+persistent ordered histograms. A histogram absorbs a non-injective clamp by
+coalescing two tails. A point replacement repairs each ancestor histogram
+with one deletion and one insertion, avoiding an expensive union of child
+histograms. Initial time and space are $\Oh(n\log(n+2))$.
+
+We prove a concrete separation from the standard maximum/strict-second-maximum
+segment-tree-beats algorithm: $q$ different global caps, each applied to the
+same retained parent, cost that algorithm $\Theta(qn)$ and ClampIndex
+$\Oh(q\log(n+2))$ after construction. This is a comparison with a specified
+algorithm, not an unrestricted lower bound. We supply exact integer/rational
+Python code, differential tests, reproducible structural-work experiments,
+and logarithmic-time applications to winsorization and exact budget capping.
+The novelty claim concerns this operation set and its persistent combination;
+the component balanced-tree techniques are established.
+\end{abstract}
+
+\section{Problem and main result}
+\label{sec:problem}
+
+Consider a retained vector of scores, counters, measurements, allocations or
+simulation outputs. A user wants to try a different calibration on the entire
+vector, inspect several cohorts, correct individual records, and keep all
+earlier scenarios. Calibration often includes a floor or ceiling: values
+below a lower limit are raised, values above an upper limit are capped, and
+the middle is shifted or rescaled. This is more demanding than maintaining
+only the minimum or maximum, and it is more demanding than retaining one
+global reversible change of coordinates.
+
+The last distinction matters. After capping every value at $10$, a point
+replacement with $100$ must be allowed. That new value is a new observation;
+the old cap must not be reapplied to it. No inverse of the historical cap can
+recover a preimage for $100$. A successful representation must retain local
+transformation contexts and normalize them when individual records change.
+
+\begin{definition}[Interface]
+A version represents $X=(x_0,\ldots,x_{n-1})$ on fixed positions
+$\{0,\ldots,n-1\}$. An action is
+\[
+ f(x)=\clip(ax+b,L,U):=\min\{U,\max\{L,ax+b\}\},
+ \qquad a\ge0,\quad L\le U.
+\]
+Either bound may be absent. An update creates a new version and preserves
+its parent. A global action applies $f$ to every entry. A point replacement
+sets one current entry to an arbitrary supplied value. Queries concern an
+arbitrary retained version and a half-open positional interval $[\ell,r)$.
+\end{definition}
+
+All values and finite action parameters belong to an ordered field. The
+implementation uses exact Python integers and rational numbers and rejects
+floating-point inputs. Complexity counts scalar arithmetic, comparisons,
+and constant-size pointer operations. These are algebraic/comparison-RAM
+bounds; they are not constant-bit-cost claims for arbitrarily large
+numerators and denominators. Allocation costs constant time per node.
+Dropping a version and recursively reclaiming unreachable storage is a
+separate memory-management operation.
+
+\begin{theorem}[ClampIndex]
+\label{thm:main}
+There is a deterministic fully persistent representation with the bounds in
+Table~\ref{tab:bounds}. Construction takes $\Oh(n\lgp)$ time and words.
+For any branching history containing $u$ point replacements and $g$ global
+clipped-affine actions, total allocated persistent storage is
+\begin{equation}
+ \Oh\bigl(n\lgp+u\log^2(n+2)+g\lgp\bigr),
+ \label{eq:storage}
+\end{equation}
+in addition to the version handles. No update bound uses amortization along
+a single history path. Queries allocate no persistent tree nodes.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Worst-case bounds. Write $h=\log(n+2)$ and let $d\le n$ be the
+number of distinct values in the current root histogram.}
+\label{tab:bounds}
+\begin{tabularx}{\linewidth}{@{}Yll@{}}
+\toprule
+Operation & Time & New tree nodes\\
+\midrule
+Fork or retain a version handle & $\Oh(1)$ & $0$\\
+Global positive affine transformation & $\Oh(1)$ & $\Oh(1)$\\
+Global constant reset & $\Oh(1)$ & $\Oh(1)$\\
+Global clipped-affine transformation & $\Oh(\log(d+2))$ & $\Oh(\log(d+2))$\\
+Point lookup & $\Oh(h)$ & $0$\\
+Point replacement & $\Oh(h^2)$ & $\Oh(h^2)$\\
+Global count, sum, sum of squares & $\Oh(1)$ & $0$\\
+Global quantile or sum of $k$ smallest & $\Oh(\log(d+2))$ & $0$\\
+Interval sum, sum of squares, threshold count & $\Oh(h^2)$ & $0$\\
+Interval quantile & $\Oh(h^2\log(d+2))$ & $0$\\
+Exact cap to a prescribed total & $\Oh(\log(d+2))$ & $\Oh(\log(d+2))$\\
+Winsorize at two specified global ranks & $\Oh(\log(d+2))$ & $\Oh(\log(d+2))$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The improvement is deliberately purchased with an additional logarithmic
+factor of storage and with slower point replacement than an ordinary
+measured sequence. Fast actions cover the \emph{entire array}. A positional
+subrange clamp is not part of the fast-update contract. These choices suit
+workloads with many alternative global calibrations and comparatively
+sparse individual corrections.
+
+\section{Relation to existing structures}
+\label{sec:related}
+
+\paragraph{Durable7 and the supplied design catalog.}
+Durable7's range-update sequence is an immutable implicit AVL sequence with
+cached measures and composable lazy actions~\cite{durable7,durable-range}.
+Its logarithmic range-update contract requires an operation that transforms
+the stored measure compatibly with concatenation. For a sum measure, a
+general clamp cannot be evaluated from just the sum and count: $(0,4)$ and
+$(2,2)$ have the same count and sum, but capping at $2$ gives sums $2$ and $4$.
+One can choose a richer measure, but the cost of combining and transforming
+that richer measure must then be counted.
+
+The ProveIt design catalog already contains MonotonePSQ, which uses the
+same closed clipped-affine action family for persistent keyed priorities
+and minimum queries~\cite{catalog,monotonepsq}. Minimum commutes with any
+nondecreasing map, so it admits a constant-size transformed summary.
+ClampIndex addresses exact \emph{distribution} summaries and positional
+statistics; it does not improve MonotonePSQ's constant-time global minimum
+or whole-structure action. The repository review also checked the catalog's
+BoundaryPatch, AffineMerge, distribution-comparison and catenable-sequence
+families for overlap. The supplied \code{docs/sources.json} pins the
+inspected repository snapshots.
+
+\paragraph{Persistent maps and multilevel indexes.}
+Persistence and path copying are classical~\cite{dsst}. Join-based balanced
+search trees supply the ordered splitting and rejoining operations used
+here~\cite{join}. Functional nested maps are established in PAM and its
+geometric applications~\cite{pam,geometrymaps}. We do not claim the
+positional-tree/secondary-tree layout, order-statistic augmentation, or
+path copying as new.
+
+\paragraph{Segment tree beats.}
+Ji's segment tree beats handles non-distributive cap/floor operations by
+inspecting extrema and descending only when its local summary cannot absorb
+an update~\cite{ji}. Lau and Ritossa summarize an amortized
+$\Oh(\log^2 n)$ bound for one-dimensional sums with add/min/max/set
+updates~\cite{lau}. This is a richer positional range-update interface than
+ours. Its ephemeral amortization does not directly yield a worst-case
+guarantee for operations repeatedly branching from an old expensive state.
+Section~\ref{sec:separation} proves the exact comparison used in this paper.
+
+\paragraph{Contribution and priority boundary.}
+The proposed contribution is the joint interface in Theorem~\ref{thm:main}
+and its implementation by two operations: transforming each secondary
+histogram through a non-injective action, and repairing that histogram by
+a singleton replacement when a position changes. This avoids both a
+linear value scan during a global clamp and a union of large histograms
+during a point edit. The review found no exact match to this full contract
+in the inspected sources. That is not an exhaustive historical-priority
+result, an unrestricted optimality theorem, or a claim to dominate all
+range-update structures.
+
+\section{Action algebra and representation}
+\label{sec:representation}
+
+\subsection{Constant-size composition}
+Let $f(x)=\clip(ax+b,L,U)$ and
+$g(x)=\clip(cx+e,P,Q)$, with $a,c\ge0$. For positive slopes,
+\begin{equation}
+ (g\circ f)(x)
+ =\clip\bigl(cax+cb+e,\ g(L),\ g(U)\bigr).
+ \label{eq:compose}
+\end{equation}
+At infinite endpoints, $g(L)$ and $g(U)$ denote the appropriate one-sided
+limits. Zero slopes and equal finite endpoints are normalized to constant
+maps, so arithmetic such as $0\cdot\infty$ is never performed.
+The identity is $(a,b,L,U)=(1,0,-\infty,+\infty)$.
+
+\begin{lemma}[Closure]
+Clipped-affine actions with nonnegative slope form a monoid under composition,
+represented by constantly many scalars and bound-presence flags. Evaluating
+or composing two represented actions takes constant scalar-operation time.
+\end{lemma}
+\begin{proof}
+For a nondecreasing function $g$ of the indicated form, applying $g$ after
+clipping to $[L,U]$ is the same as clipping the unbounded affine expression
+to $[g(L),g(U)]$. Checking the three regions $ax+b\le L$,
+$L<ax+b<U$, and $ax+b\ge U$ gives~\eqref{eq:compose}. Constants are
+closed under composition with these actions. Function composition supplies
+associativity and the identity law, irrespective of whether the four
+parameters are syntactically unique.
+\end{proof}
+
+\subsection{Two ordered trees with different jobs}
+The outer tree is a fixed balanced binary partition of the positions.
+It has $n$ leaves and height $\Oh(\lgp)$; no balancing rotations of this
+tree are needed during updates. Each outer node $v$ stores its population
+size, two child pointers, an ordered histogram $H_v$, and a pending action
+$\tau_v$.
+
+An inner histogram is a counted immutable AVL tree. A distinct key $z$
+has positive multiplicity $m_z$. Each node caches its height, distinct-key
+count, minimum, maximum, and the three moments
+\[
+ M_0=\sum_z m_z,\qquad M_1=\sum_z m_z z,\qquad
+ M_2=\sum_z m_z z^2.
+\]
+It also has a \emph{strictly increasing affine} lazy tag. Such a tag can
+change keys without changing their relative order. In contrast, a clamp
+is not left as a lazy tag inside an ordered histogram: its collapsed tails
+are explicitly replaced by one or two multiplicity buckets.
+
+\begin{definition}[Local-frame invariant]
+The histogram $H_v$ contains the current values represented by node $v$,
+after $v$'s own action but before any pending actions at strict ancestors.
+For an internal node with children $v_0,v_1$,
+\begin{equation}
+ H_v=(\tau_v)_*\bigl(H_{v_0}\uplus H_{v_1}\bigr).
+ \label{eq:outer-invariant}
+\end{equation}
+Here $f_*H$ replaces every histogram key $z$ by $f(z)$ and adds
+multiplicities when transformed keys coincide. Leaves have identity tags.
+\end{definition}
+
+Every node is immutable. Updating one pointer never changes the meaning
+of a retained version. Queries carry inherited actions as temporary state
+instead of creating transformed child nodes.
+
+\section{The histogram engine}
+\label{sec:histograms}
+
+\subsection{Clipping a value distribution}
+For $a>0$, a global affine action on an inner tree takes one new root:
+transform its key and bounds, compose its tag, and replace its moments by
+\begin{align}
+ M'_0&=M_0,\notag\\
+ M'_1&=aM_1+bM_0,\label{eq:moments}\\
+ M'_2&=a^2M_2+2abM_1+b^2M_0.\notag
+\end{align}
+Children remain shared. To apply $f(x)=\clip(ax+b,L,U)$, first apply
+the positive affine part and then perform at most two ordered cuts:
+\begin{enumerate}
+ \item If a lower bound is active, split off the keys at most $L$ and
+ replace all their multiplicity by one key $L$. Join it to the strictly
+ larger keys.
+ \item If an upper bound is active, split off the keys at least $U$ and
+ replace all their multiplicity by one key $U$. Join it to the strictly
+ smaller keys.
+\end{enumerate}
+The equality choices ensure that a boundary key is present only once.
+A constant action immediately returns a one-key histogram of multiplicity
+$M_0$. Likewise, a bound beyond the occupied range either does nothing or
+collapses the entire histogram.
+
+\begin{lemma}[Histogram transformation]
+\label{lem:histaction}
+For a histogram with $d$ distinct keys, $f_*H$ can be constructed in
+$\Oh(\log(d+2))$ worst-case time and new nodes. A positive affine map
+without clipping, or a constant map, costs $\Oh(1)$.
+\end{lemma}
+\begin{proof}
+A counted AVL tree has height $\Oh(\log(d+2))$. Standard join-based
+splitting and joining each take logarithmic time~\cite{join}. Lazy
+positive affine propagation adds only constant work at each touched
+histogram node and does not change heights. The algorithm makes a
+constant number of splits and joins and replaces each discarded tail by
+one bucket. It touches paths and joining spines, not all keys in a tail.
+Path copying allocates a constant number of nodes per touched tree
+location. Boundary multiplicities are exactly the sums of the discarded
+multiplicities, which proves semantic correctness.
+\end{proof}
+
+A histogram split may make several joins as its recursion unwinds, but
+this does not introduce another logarithmic factor. The join costs are
+controlled by height differences that telescope along the one search path.
+Similarly, deleting the last occurrence of a key concatenates its left
+and right trees once, at the matched node; it does not concatenate trees
+at every ancestor. These details are reflected in the supplied AVL code.
+
+\subsection{A useful interpretation: the cap-response function}
+For a multiset $H$, define
+\begin{equation}
+ R_H(t)=\sum_z m_z\min(z,t).
+ \label{eq:response}
+\end{equation}
+Between successive distinct values, $R_H$ is affine, with slope equal to
+the number of entries above $t$. Its breakpoints and slope changes encode
+the histogram. Under a cap $c$,
+\begin{equation}
+ R_{(\min(\cdot,c))_*H}(t)=R_H(\min(t,c)).
+ \label{eq:response-cap}
+\end{equation}
+The index therefore retains a whole exact response function in a balanced
+representation, rather than trying to infer every clipped sum from one
+scalar. Equation~\eqref{eq:response-cap} also leads to the exact budget
+operation in Section~\ref{sec:applications}.
+
+\subsection{Reading under an inherited action}
+A fully covered outer node may have an inherited action $f$ from its
+ancestors. Its own histogram need not be transformed to answer a query.
+For $a>0$, obtain prefix counts, sums and squared sums through the keys
+\[
+ t_L=(L-b)/a,\qquad t_U=(U-b)/a.
+\]
+An absent bound contributes the empty prefix or the whole histogram,
+respectively. Let $(C_L,S_L,Q_L)$ be the prefix at most $t_L$, let
+$(C_M,S_M,Q_M)$ be the difference of the upper and lower prefixes, and
+let $C_H=M_0-C_L-C_M$. Then
+\begin{align}
+ \sum_z m_z f(z)
+ &= L C_L+aS_M+bC_M+U C_H,\label{eq:readsum}\\
+ \sum_z m_z f(z)^2
+ &=L^2 C_L+a^2 Q_M+2abS_M+b^2C_M+U^2C_H.
+ \label{eq:readsquare}
+\end{align}
+Terms for absent bounds are omitted. The endpoints included in the middle
+give the same value as their clipped endpoints, so equality causes no
+ambiguity. If $a=0$, these answers are $M_0f(0)$ and $M_0f(0)^2$.
+
+For a threshold $t$, the count of transformed keys at most $t$ is zero
+when $t<L$, is $M_0$ when $t\ge U$, and otherwise is the original
+histogram count at most $(t-b)/a$. Constants are handled directly.
+Every read uses at most two histogram search paths and costs
+$\Oh(\log(d+2))$. In the Python implementation these reads allocate
+temporary tuples, actions and rational values, but no persistent
+histogram or outer-tree nodes.
+
+\section{Persistent updates without histogram unions}
+\label{sec:updates}
+
+Applying $f$ to an outer subtree replaces
+\begin{equation}
+ (H_v,\tau_v)\quad\longmapsto\quad(f_*H_v,\ f\circ\tau_v)
+ \label{eq:outer-action}
+\end{equation}
+and keeps its children. At a leaf the tag can be reset to the identity
+because its histogram already records the transformed value. The public
+global operation performs~\eqref{eq:outer-action} at the root only.
+
+\begin{lemma}[Action invariant]
+Equation~\eqref{eq:outer-action} preserves the local-frame invariant and
+represents applying $f$ to every value in that subtree.
+\end{lemma}
+\begin{proof}
+If~\eqref{eq:outer-invariant} holds, then
+\[
+ f_*H_v=f_* (\tau_v)_*(H_{v_0}\uplus H_{v_1})
+       =(f\circ\tau_v)_*(H_{v_0}\uplus H_{v_1}).
+\]
+This is exactly the invariant for the replacement node. Lemma~\ref{lem:histaction}
+ensures that $f_*H_v$ includes all multiplicity collisions.
+\end{proof}
+
+For a point replacement, first read the old actual value $x$ at the position.
+Descend from the root. At an internal node, apply its pending action to both
+children, recurse into the appropriate child, and clear the pending action
+in the replacement parent. The crucial parent reconstruction is
+\begin{equation}
+ H'_v=H_v-\delta_x+\delta_y,
+ \label{eq:repair}
+\end{equation}
+where $y$ is the new supplied value. Here $\delta_z$ is a single occurrence,
+not deletion of the whole bucket at $z$. The other occurrences at $x$ are
+retained; an existing bucket at $y$ gains one occurrence.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[caption={Core update logic; ordered-tree primitives are supplied in the code.}]
+transform(node, f):
+    H = transform_histogram(node.H, f)
+    return immutable_node(H, node.children, f after node.tag)
+
+replace(node, position, old_value, new_value):
+    if node is a leaf:
+        return singleton_leaf(new_value)
+    left  = transform(node.left,  node.tag)
+    right = transform(node.right, node.tag)
+    recurse into exactly one of left and right
+    H = remove_one(node.H, old_value)
+    H = insert_one(H, new_value)
+    return immutable_node(H, updated_children, identity)
+\end{lstlisting}
+\end{minipage}
+
+\begin{lemma}[Singleton repair]
+\label{lem:repair}
+The replacement algorithm preserves every unchanged position, replaces the
+selected position by $y$, preserves the local-frame invariant, and leaves
+all retained versions unchanged.
+\end{lemma}
+\begin{proof}
+Pushing $\tau_v$ applies it to the two child roots, so their histograms
+now describe the same coordinate frame as $H_v$. All inherited actions
+have been pushed before descending into a child. Thus the old actual value
+$x$ is a valid key in every ancestor histogram used on this path.
+
+By induction, the selected child changes exactly one occurrence from $x$
+to $y$; the sibling is semantically unchanged. Their combined histogram
+is therefore precisely~\eqref{eq:repair}. The parent has identity action
+after reconstruction, establishing its invariant. The leaf case is immediate.
+No existing node is written, so the reasoning holds for every retained
+parent independently, including parents that already have other children
+in the version history.
+\end{proof}
+
+This repair is the reason the construction remains efficient. Although
+histograms behave like ordinary secondary indexes, recomputing a parent
+by taking the union of its child histograms would in general cost linear
+time in that parent's population. The point operation has a known two-item
+multiset delta, so it does not need that union.
+
+\subsection{A general design rule}
+The same argument applies to any secondary representation that supports
+three efficient primitives: transforming an entire represented multiset,
+replacing one occurrence, and evaluating a query under a pending action.
+If their respective costs on $s$ entries are $T(s)$, $D(s)$ and $Q(s)$,
+the fixed positional tree gives global update cost $T(n)+\Oh(1)$, point
+update cost
+\[
+ \Oh(\lgp)+\sum_{v\text{ on the search path}}
+ \bigl(T(|v_0|)+T(|v_1|)+D(|v|)\bigr),
+\]
+and, for queries with constant-size summaries that combine over disjoint
+blocks in constant time, positional range-query cost equal to the sum of
+$Q(|v|)$ over its canonical covered nodes, plus the outer traversal.
+If combination is more expensive, its cost must also be charged; a median
+is not such a directly composable summary. The action family must
+remain closed with bounded representation and composition cost.
+ClampIndex instantiates all three secondary costs logarithmically.
+This observation is a reusable construction principle, not a claim that
+arbitrary non-distributive updates admit a cheap secondary representation.
+
+\section{Queries and complexity proof}
+\label{sec:queries}
+
+Point lookup follows one outer path while composing inherited actions;
+at the leaf it applies the accumulated action to the leaf's stored value.
+A positional interval decomposes into $\Oh(\lgp)$ canonical subtrees.
+For each such subtree, evaluate its histogram under the inherited action
+using~\eqref{eq:readsum}, \eqref{eq:readsquare}, or the threshold rule.
+The cached root moments already include every global action, so their
+whole-array reads take constant time.
+
+\paragraph{Global selection and trimmed sums.}
+The root histogram stores subtree multiplicity, so selecting the zero-based
+rank $k$ follows one histogram path. If $k$ lies within the current bucket's
+multiplicity range, its key is the answer. Otherwise descend left or right,
+adjusting the rank and carrying the affine tag. The sum of the $k$ smallest
+values follows the same path, accumulating complete left-subtree sums and,
+if necessary, a partial multiplicity bucket.
+
+\paragraph{Interval selection.}
+For $0\le k<r-\ell$, the answer is the least root-histogram key $z$
+such that
+\begin{equation}
+ \#\{i\in[\ell,r):x_i\le z\}>k.
+ \label{eq:select-predicate}
+\end{equation}
+Search the root histogram as an ordered search tree, evaluating this
+predicate at each visited key. The predicate is monotone and the interval
+values are present among the global keys. Thus a candidate always exists,
+and the final candidate is the requested order statistic, including ties.
+This makes $\Oh(\log(d+2))$ range-count calls. It does not binary-search
+the numerical magnitude of the values or assume a bounded integer universe.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For construction, recursively merge the sorted lists of distinct-value/count
+pairs of the two positional children and build a balanced histogram directly
+from the resulting list. At each outer depth, the total population is $n$,
+so its total list-merging and histogram-building work is $\Oh(n)$. There
+are $\Oh(\lgp)$ depths. A histogram at a node with $s$ positions has at
+most $s$ keys, giving the same storage bound.
+
+The global-action bounds are Lemma~\ref{lem:histaction}. Point lookup has
+one constant-work step per outer level. A point replacement performs a
+constant number of histogram transformations, one deletion and one insertion
+at each level, plus constant outer-node reconstruction. At depth $j$ the
+subtree size is at most $\lceil n/2^j\rceil$. Consequently the total work
+and fresh nodes are bounded by
+\[
+ \Oh\!\left(\sum_{j=0}^{\lceil\log_2 n\rceil}
+       \log\bigl(\lceil n/2^j\rceil+2\bigr)\right)
+ =\Oh(\log^2(n+2)).
+\]
+An empty array is handled directly. Lemmas~\ref{lem:histaction} and
+\ref{lem:repair} prove correctness of all updates.
+
+Each canonical node in a range query costs logarithmic time by
+Section~\ref{sec:histograms}; there are logarithmically many such nodes.
+Global selection follows one histogram path. Interval selection uses
+logarithmically many range-count queries, proving the table's selection
+bound. Queries carry tags and never create a persistent node.
+
+Each individual update satisfies its bound starting from any valid root.
+Summing the fresh-node bounds over a branching history proves
+\eqref{eq:storage}; no potential is borrowed from another operation or from
+an older version. Section~\ref{sec:applications} proves the two application
+rows.\qedhere
+\end{proof}
+
+The bounds can be smaller when histograms have few distinct values.
+For example, the cost of a point update is controlled by the logarithms of
+the distinct-key counts of the parent and child histograms actually touched.
+This includes the cost of normalizing stale child histograms. A constant
+root reset is cheap immediately, but one must not infer that every retained
+child histogram has already collapsed; the outer tag records that collapse
+until it is pushed. For a constant tag, pushing itself costs constant time.
+
+\section{An explicit asymptotic improvement under branching}
+\label{sec:separation}
+
+For clarity, specify the comparison algorithm. A standard cap-only beats
+node stores the sum, maximum $M$, strict second maximum $M_2$, and the
+multiplicity of $M$. For a cap $c$ it stops if $M\le c$, performs a
+constant-time maximum-class correction if $M_2<c<M$, and otherwise
+descends. We also allow the useful additional shortcut that a cap at or
+below the node's minimum makes the whole node constant. The included
+\code{beats\_baseline.py} uses exactly these rules and path copying.
+
+\begin{theorem}[Branching separation]
+\label{thm:separation}
+Let $n=2m\ge4$ be a power of two and let $q\ge1$. There is an
+integer array and $q$ distinct whole-array caps, each applied independently
+to its original retained version, for which the specified beats algorithm
+visits and allocates $n-1$ nodes per cap. Its update work is
+$\Theta(qn)$. ClampIndex executes the same semantic updates in
+$\Oh(q\lgp)$ time and fresh nodes after construction.
+Including construction, setting $q=n$ separates $\Theta(n^2)$ from
+$\Oh(n\log(n+2))$ total work.
+\end{theorem}
+\begin{proof}
+For $1\le i\le m$, set
+\begin{equation}
+ x_{2i-2}=-i,\qquad x_{2i-1}=q+i.
+ \label{eq:witness}
+\end{equation}
+For each $j=1,\ldots,q$, branch from this original array and cap at $j$.
+Every aligned positional subtree with at least four entries contains at
+least two distinct high values greater than $j$ and at least two low values
+less than $j$. Its maximum exceeds $j$, its strict second maximum exceeds
+$j$, and its minimum is below $j$. None of the three stopping rules applies.
+
+The algorithm therefore visits every bottom pair. In each pair the low
+value is its strict second maximum and is below $j$, so the maximum-class
+correction applies without visiting the leaves. The visited recursion tree
+has $m$ bottom pairs and $m-1$ internal nodes, totaling $2m-1=n-1$.
+Every visited node changes its summary and is copied. The original parent
+is never modified, so the same argument applies to all $q$ branches.
+
+ClampIndex applies Lemma~\ref{lem:histaction} once at the root for each
+branch. Its initial construction costs $\Oh(n\lgp)$, while the beats
+baseline has linear construction. For $q=n$, their respective totals
+are as stated. The witness's keys have $\Oh(\log n)$ bits when $q=n$,
+so no large-number encoding is responsible for the separation.
+\end{proof}
+
+Distinct cap thresholds make this more than repeated evaluation of an
+identical memoizable operation. Nevertheless, the theorem is an
+\emph{algorithm-specific separation}. A richer histogram representation,
+including the one proposed here, can avoid the adversary. The theorem is
+not a lower bound for every persistent structure, and it does not replace
+the richer positional range-update contract of ephemeral beats.
+
+\section{Applications available from the same index}
+\label{sec:applications}
+
+\subsection{Exact capping to a total budget}
+Suppose $n>0$ and a target $B$ is at most the current total. Find $c$ such
+that
+\[
+ \sum_i \min(x_i,c)=B.
+\]
+For $B$ below the total this ceiling is unique; at equality choose the
+largest current value. Positivity of the entries is not required.
+
+\begin{corollary}[Budget cap]
+The exact ceiling and the corresponding persistent capped array can be
+computed in $\Oh(\log(d+2))$ worst-case time and new nodes.
+\end{corollary}
+\begin{proof}
+At a histogram key $z$, let $N_{<z}$ and $S_{<z}$ be the count and sum
+of all keys strictly below $z$. The cap-response value is
+\[
+ R_H(z)=S_{<z}+(n-N_{<z})z.
+\]
+Descend the histogram in key order. Keep the count and sum of the keys
+discarded to the left. At each node, its left-subtree moments give
+$R_H(z)$ in constant time. Descend left if $B\le R_H(z)$, and right
+otherwise, in the latter case adding the left subtree and the node's
+multiplicity to the discarded prefix.
+
+At termination, let that prefix have count $N_0$ and sum $S_0$.
+The desired ceiling lies in the remaining gap between consecutive
+breakpoints and is
+\begin{equation}
+ c=\frac{B-S_0}{n-N_0}.
+ \label{eq:budget}
+\end{equation}
+The denominator is positive: a search that discarded every key would
+require $B>R_H(\max H)=\sum_i x_i$. Equality at a breakpoint causes
+no problem because moving values equal to $c$ between the prefix and
+the capped tail preserves~\eqref{eq:budget}. The search follows one AVL
+path; apply the resulting cap with Lemma~\ref{lem:histaction}.
+\end{proof}
+
+This supports exact what-if allocation ceilings without scanning every
+record or choosing a numerical bisection tolerance. For example, for
+$(2,8,20)$ and target $18$, the ceiling is $8$ and the result is
+$(2,8,8)$. After retaining that scenario, an individual correction may
+again insert a value larger than $8$; it is a new point replacement.
+
+\subsection{Winsorization and cohort statistics}
+Retrieve the values at global ranks $k_L\le k_U$ and apply the clamp
+between those two values. This takes logarithmic time, returns a persistent
+winsorized version, and keeps exact positional identities. Interval sums,
+second moments and threshold counts can then compare arbitrary cohorts.
+The population variance on a nonempty interval with moments $(N,S,Q)$ is
+$Q/N-(S/N)^2$, with exact rational arithmetic in the reference code.
+Global trimmed sums are differences of two smallest-$k$ sums.
+
+Potential uses include versioned robust preprocessing, alternative score
+calibrations, capped resource-allocation scenarios, and bounded numerical
+simulation outputs. These are workload matches to the interface, not claims
+of deployed production benchmarks or application-specific statistical
+validity.
+
+\subsection{Fixed additional moments and weights}
+For a fixed degree $p$, store moments $M_j=\sum_z m_z z^j$ for
+$0\le j\le p$. A positive affine action uses
+\[
+ M'_j=\sum_{t=0}^j {j\choose t}a^t b^{j-t}M_t.
+\]
+Collapsed tails contribute their mass times the appropriate endpoint
+power. This gives the same asymptotics in $n$, with an $\Oh(p^2)$
+scalar-operation factor. Fixed nonnegative weights attached to positions
+can likewise replace multiplicity in the moment calculations while an
+independent count retains ordinary order statistics. A point replacement
+then moves that position's weight between buckets. These are theoretical
+extensions; the supplied core implements unweighted moments through
+degree two.
+
+\section{Executable artifact and verification}
+\label{sec:artifact}
+
+The reference consists of deterministic immutable Python dataclasses and
+AVL trees. It uses no randomized balancing, hashing, numerical approximation
+or external runtime dependency beyond Python's standard library. It accepts
+\code{int} and \code{fractions.Fraction}; floats and Boolean numeric values
+are rejected. Positional bounds and ranks are checked. The source contains
+an exhaustive diagnostic invariant checker, separate from normal operations.
+
+\paragraph{Correctness tests.}
+The eight test groups include exhaustive arrays of length at most three over
+a three-value alphabet, twelve representative actions, composed-action
+checks, arbitrary historical-parent selection, deep AVL paths at 1,024
+positions, the explicit beats replay witness, boundary/error cases, and
+exact budget/winsorization applications. The recorded run contains:
+\begin{itemize}
+ \item 6,600 branching updates, including 600 deeper-tree operations;
+ \item 2,882 complete snapshot checks, including all global ranks;
+ \item 12,326 positional interval checks;
+ \item 3,600 explicit composed-action value checks;
+ \item eight passing test groups, with zero failures or errors.
+\end{itemize}
+Snapshot checking compares enumerated values, counts, sums, squared sums,
+point lookups, quantiles and selected range answers to an independent list
+oracle. The internal checker separately verifies AVL heights, ordering,
+positive multiplicities, cached moments and the local-frame invariant.
+The tests also verify that a mixture of read-only operations allocates
+zero persistent nodes. These finite checks supplement the proofs; they
+are not a machine-checked formal proof.
+
+A specifically included regression case uses $\{0,\tfrac12,1\}$ and
+$f(x)=\clip(2x,0,1)$. This action fixes both extrema but changes the
+middle value. It prevents the unsound optimization of declaring an action
+to be the identity merely because it fixes the minimum and maximum.
+
+\paragraph{Structural-work experiments.}
+For each $n=2^6,\ldots,2^{15}$, the replay experiment uses
+Equation~\eqref{eq:witness} with $q=16$ and retains all 16 result roots.
+An event is a histogram/outer-node inspection or a persistent-node
+allocation; for the baseline it is a node inspection or allocation.
+These events have different constant costs. They are recorded to expose
+growth and allocation patterns, not to estimate hardware speedup.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Measured events and fresh tree nodes per independent cap.
+All figures are exact counts for the supplied deterministic workload.}
+\label{tab:experiment}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & ClampIndex events & Beats events & ClampIndex nodes & Beats nodes\\
+\midrule
+64 & 30 & 126 & 16 & 63\\
+1,024 & 54 & 2,046 & 28 & 1,023\\
+16,384 & 78 & 32,766 & 40 & 16,383\\
+32,768 & 84 & 65,534 & 43 & 32,767\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../results/structural_work.pdf}
+\caption{Deterministic structural-event counts. Left: 16 caps independently
+branching from one retained parent at each size. Right: point replacement
+and positional queries after a pending global clip on a shuffled array.
+Both axes are logarithmic. No elapsed-time speedup is inferred.}
+\label{fig:work}
+\end{figure}
+
+The second experiment shuffles distinct values with a fixed seed, performs
+a global clipped affine action, and measures a point replacement plus range
+sum, count and quantile queries. This exercises the work needed to evaluate
+or push deferred actions on mixed positional subtrees. At $n=32{,}768$,
+the observed events are 4,053 for the point replacement, 212 for the range
+sum, 127 for the range count, and 1,778 for the range quantile. All three
+queries allocate zero persistent nodes. These are representative measured
+costs for one deterministic workload, not worst-case lower bounds.
+
+The artifact provides the raw CSV, JSON metadata, test report, chart script,
+and both PDF and PNG plots. The \code{Makefile} reproduces the example,
+tests, work counts, figures and paper. Building the charts needs Matplotlib;
+the implementation, tests and event-count experiments use only Python's
+standard library. The paper can be compiled with Tectonic or a conventional
+LaTeX installation.
+
+\section{Tradeoffs, limits, and integration}
+\label{sec:limits}
+
+\paragraph{Global actions are essential to the advertised bound.}
+An arbitrary positional range clamp would transform many values in each
+ancestor histogram. Its multiset delta need not be small, so
+Equation~\eqref{eq:repair} would not apply. Merely tagging the canonical
+nodes of the edited interval leaves those ancestor indexes incorrect.
+The present paper does not supply a logarithmic repair for that operation.
+Range copying, insertion or deletion of positions, and sequence concatenation
+are likewise outside the implemented fast contract.
+
+\paragraph{A whole-vector descriptor alone is insufficient.}
+On a static array, one may retain a single action and a static range index.
+ClampIndex is intended for interleaved arbitrary point replacements and
+branching. Each replacement can escape an old clamp's image, so it cannot
+generally be represented by changing a base value under the same global
+non-invertible descriptor. The local-frame invariant makes these new values
+and old transformations coexist without a growing chain of historical
+operations.
+
+\paragraph{The storage and update tradeoff is real.}
+The $\Oh(n\lgp)$ initial secondary indexes can dominate memory use when
+almost every value is distinct. A scalar augmented tree can be preferable
+when global nonlinear statistics are rare. The reference Python implementation
+emphasizes exactness and auditability, not compact node layout. Its constant
+factors and allocation pressure are not evaluated as a production replacement
+for Durable7's nine language implementations.
+
+\paragraph{Action restrictions.}
+Nonnegative affine slope preserves histogram order. Nonmonotone maps can
+interleave the images of different key ranges, requiring costly ordered-set
+unions. Arbitrary piecewise-affine maps may accumulate an unbounded number
+of breakpoints under composition. The closed clipped-affine family avoids
+both issues. Signed affine slopes could be studied with explicit order
+reversal, but are not supported here.
+
+\paragraph{Numerics, memory management and persistence.}
+Exact rational values can grow in bit length under long histories. The
+complexity theorem counts exact arithmetic operations, and a bit-complexity
+analysis must charge their operand lengths. Immutable nodes make arbitrary
+historical branching correct, but reclamation of a discarded history can
+still visit many unreachable nodes. The stated operation costs exclude such
+eager recursive reclamation. Persistent-node counts are reproducible;
+temporary Python allocation and interpreter overhead are separate.
+
+\paragraph{A route to library integration.}
+A natural future Durable7 entry would be a fixed-index numerical collection
+with the same snapshot semantics and explicit range-statistics API. The
+first integration target should preserve exact contracts for action order,
+boundary equality, point replacement after a clamp, and no-op behavior.
+Porting should retain deterministic operation-count probes alongside value
+tests. This artifact is a standalone design and reference implementation;
+it does not claim to be merged into or validated across the nine ports.
+
+\section{Closing perspective}
+The central choice is to store enough information for a nonlinear global
+update to act on a value distribution, then use the known singleton delta
+of a point edit to maintain all positional secondary indexes. This provides
+a concrete worst-case improvement on a branching workload where a familiar
+amortized algorithm repeatedly revisits its expensive state. The resulting
+structure serves fixed-position scenarios with global clipped calibrations
+and sparse corrections. Reducing secondary-index space and supporting
+positional subrange clipping remain open directions for this design.
+
+\appendix
+\section{Artifact map and reproduction}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Path & Purpose\\
+\midrule
+\code{paper/clampindex.tex}, \code{.pdf} & This manuscript and its compiled output.\\
+\code{src/} & Core index, budget and winsorization helpers, beats comparator, runnable example.\\
+\code{tests/} & Exact list oracles and invariant validation.\\
+\code{experiments/} & Deterministic event counts and plot-generation scripts.\\
+\code{results/} & Raw counts, validation JSON, metadata, and figures.\\
+\code{docs/} & Prior-art scope and pinned source provenance.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+From the extracted artifact directory:
+\begin{lstlisting}
+python3 src/example.py
+python3 tests/test_clampindex.py --json results/validation.json
+python3 experiments/work_counts.py --output results
+python3 experiments/plot_results.py
+cd paper
+tectonic clampindex.tex
+\end{lstlisting}
+Alternatively run \code{make reproduce}; a conventional LaTeX installation
+can run \code{pdflatex clampindex.tex} twice from \code{paper/}.
+
+\begin{thebibliography}{10}
+\small
+\raggedright
+\bibitem{durable7}
+Vladimir Reshetnikov.
+\emph{Durable7: Persistent collections in nine languages}.
+Repository snapshot \code{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}, 2026.
+\url{https://github.com/VladimirReshetnikov/Durable7}.
+
+\bibitem{durable-range}
+Durable7 contributors.
+\emph{Python range-update sequence specification}.
+Path \path{src/Python/docs/range-update-sequence.md} in the same snapshot.
+\href{https://github.com/VladimirReshetnikov/Durable7/blob/6ca5902dba08d1b8eab5892274f8fcdf875ca73c/src/Python/docs/range-update-sequence.md}{Pinned source specification}.
+
+\bibitem{catalog}
+Vladimir Reshetnikov.
+\emph{ProveIt data structure design catalog}.
+Repository snapshot \code{f2e8cb47ab7b0b0af1fd8c0c40c22bbb74f3b635}, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/f2e8cb47ab7b0b0af1fd8c0c40c22bbb74f3b635/docs/design}{Pinned design catalog}.
+
+\bibitem{monotonepsq}
+ProveIt research artifact.
+\emph{Persistent Monotone-Action Priority Search Queues: Logarithmic Key-Range
+Priority Transforms and Optimal Batch Threshold Eviction}, 2026.
+\path{docs/design/persistent-collections/monotone_psq/paper/monotone_psq_paper.tex}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/f2e8cb47ab7b0b0af1fd8c0c40c22bbb74f3b635/docs/design/persistent-collections/monotone_psq/paper/monotone_psq_paper.tex}{Pinned paper source}.
+
+\bibitem{dsst}
+James R. Driscoll, Neil Sarnak, Daniel D. Sleator, and Robert E. Tarjan.
+Making data structures persistent.
+\emph{Journal of Computer and System Sciences} 38(1), 86--124, 1989.
+\href{https://doi.org/10.1016/0022-0000(89)90034-2}{doi:10.1016/0022-0000(89)90034-2}.
+\url{https://www.cs.cmu.edu/~sleator/papers/making-data-structures-persistent.pdf}.
+
+\bibitem{join}
+Guy E. Blelloch, Daniel Ferizovic, and Yihan Sun.
+Just join for parallel ordered sets.
+\emph{SPAA 2016}, 253--264, 2016.
+Expanded preprint: \emph{Parallel Ordered Sets Using Join},
+\url{https://arxiv.org/abs/1602.02120}.
+
+\bibitem{pam}
+Yihan Sun, Daniel Ferizovic, and Guy E. Blelloch.
+PAM: Parallel augmented maps.
+\emph{PPoPP 2018}, 290--304, 2018.
+\href{https://doi.org/10.1145/3178487.3178509}{doi:10.1145/3178487.3178509}.
+\url{https://arxiv.org/abs/1612.05665}.
+
+\bibitem{geometrymaps}
+Yihan Sun and Guy E. Blelloch.
+Parallel range, segment and rectangle queries with augmented maps.
+\emph{ALENEX 2019}, 159--173, 2019.
+\href{https://doi.org/10.1137/1.9781611975499.13}{doi:10.1137/1.9781611975499.13}.
+\url{https://arxiv.org/abs/1803.08621}.
+
+\bibitem{ji}
+Ruyi Ji.
+\emph{A simple introduction to ``Segment tree beats''}.
+Author's English exposition of the 2016 Chinese National Team Candidates
+essay, 2017.
+\url{https://codeforces.com/blog/entry/57319}.
+
+\bibitem{lau}
+Joshua Lau and Angus Ritossa.
+Algorithms and hardness for multidimensional range updates and queries.
+\emph{ITCS 2021}, LIPIcs 185, 35:1--35:20, 2021.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2021.35}{doi:10.4230/LIPIcs.ITCS.2021.35}.
+\url{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITCS.2021.35}.
+\end{thebibliography}
+\end{document}
