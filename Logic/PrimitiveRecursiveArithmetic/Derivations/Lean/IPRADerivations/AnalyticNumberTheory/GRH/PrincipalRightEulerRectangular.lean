@@ -111,6 +111,16 @@ private theorem dirichlet_rows (q l K p tpos tneg den X : PTm n)
     (dirichlet_row_bound (s q) (s K) (s p) (s tpos) (s tneg) (s den) (succ i)
       (Common.one_le_succ _) hp'.wk hd'.wk)
 
+/-- A reciprocal-square bound on the actual prime-power Euler head. -/
+theorem euler_head_bound (q l K p tpos tneg den X B : PTm n)
+    (hX : Γ ⊢[PRAAx] le one X) (hp : Γ ⊢[PRAAx] le (num 7) p)
+    (hden : Γ ⊢[PRAAx] le one den) (hB : Γ ⊢[PRAAx] le X (unit B)) :
+    Γ ⊢[PRAAx] bounded (eulerHead q l K p tpos tneg den X) (num 34*B) (num 16) :=
+  bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (RetainedBoundedSquareSummation.prefix_bound (shiftBody eulerBody) X (num 17*B) (num 16)
+      (data q l K p tpos tneg den) hX (Common.one_le_succ (num 15))
+      (euler_rows q l K p tpos tneg den X B hp hden hB))
+
 theorem original_product_at_hyperbola (q l K p tpos tneg den X Y B : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hp : Γ ⊢[PRAAx] le (num 7) p) (hden : Γ ⊢[PRAAx] le one den)
     (hB : Γ ⊢[PRAAx] le X (unit B)) (hY : Γ ⊢[PRAAx] le one Y) (hYY : Γ ⊢[PRAAx] le (Y*Y) X) :

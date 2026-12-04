@@ -69,6 +69,42 @@ theorem source_phase_at_least_seven (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q
     Γ ⊢[PRAAx] le (num 7) (sourcePhaseClock q J L) :=
   le_trans (original_precision q J L hq).andE₁ (le_trans (le_add_right _ _) (le_add_right _ _))
 
+private theorem literal_prefix_against_later (q J L S H i j X K p : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hS : Γ ⊢[PRAAx] le one S)
+    (hi : Γ ⊢[PRAAx] le (two*S) i)
+    (hX : Γ ⊢[PRAAx] le one X) (hcut : Γ ⊢[PRAAx] le X (cutoff q J L))
+    (hp : Γ ⊢[PRAAx] le (sourcePhaseClock q J L) p)
+    (hsource : Γ ⊢[PRAAx] le (sourceWeightClock q J L S) K) :
+    let U := unit (sourcePhaseClock q J L)
+    let Q := num 64*X
+    Γ ⊢[PRAAx] distanceBounded (unitPrefix q J L S H i j)
+      (rawHead X q K p i S j (S*H) S) (num 65*U+(X*num 4)*Q) (Q*U) :=
+  prefix_at_later_clock (cutoff q J L) X q (sourceWeightClock q J L S) K (sourcePhaseClock q J L) p
+    i S j (S*H) S hq hX hcut (source_phase_at_least_seven q J L hq) hS hi hS
+    (phase_clock_le_source q J L S hS) hsource hp
+
+/-- The literal base value, truncated and retimed to the normalized
+real anchor while preserving all of its original ordinate data. -/
+theorem literal_anchor_against_normalized (q J L S H j X K p : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hS : Γ ⊢[PRAAx] le one S)
+    (hX : Γ ⊢[PRAAx] le one X) (hcut : Γ ⊢[PRAAx] le X (cutoff q J L))
+    (hp : Γ ⊢[PRAAx] le (sourcePhaseClock q J L) p)
+    (hsource : Γ ⊢[PRAAx] le (sourceWeightClock q J L S) K)
+    (hfloor : Γ ⊢[PRAAx] le (weightFloor p one S) K) :
+    let U := unit (sourcePhaseClock q J L)
+    let Q := num 64*X
+    let C := num 65*U+(X*num 4)*Q
+    Γ ⊢[PRAAx] distanceBounded (unitPrefix q J L S H (two*S) j)
+      (rawHead X q K p two one j (S*H) S) (C+(X*num 18)*Q) (Q*U) := by
+  intro U Q C
+  have hQ := positive_product (Γ := Γ) _ _ (Common.one_le_succ (num 63)) hX
+  have hU := unit_positive (Γ := Γ) (sourcePhaseClock q J L)
+  have literal := literal_prefix_against_later q J L S H (two*S) j X K p hq hS (le_refl _) hX hcut hp hsource
+  have anchor := distance_radius_mono_den hU (unit_monotone hp)
+    (prefix_at_anchor X q K p S j (S*H) S hq hS hS hfloor)
+  exact distance_triangle_same _ _ _ _ _ _ (positive_product _ _ hQ hU) literal
+    (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (mul_comm U Q) (distance_radius_scale hU hQ anchor))
+
 /-- The literal two-query difference and the normalized real difference
 use the same physical step and ordinate, with both raw clocks retimed. -/
 theorem literal_adjacent_against_normalized (q J L S H j X K p : PTm n)
@@ -87,29 +123,18 @@ theorem literal_adjacent_against_normalized (q J L S H j X K p : PTm n)
         (rawHead X q K p (two*S+one) S j (S*H) S) S)
       (S*(two*C+(X*num 18)*Q)) (Q*U) := by
   intro U Q C
-  let N := cutoff q J L
-  let p₀ := sourcePhaseClock q J L
-  let K₀ := sourceWeightClock q J L S
   let i := two*S
   let den := Q*U
-  have p7 := source_phase_at_least_seven q J L hq
   have hQ := positive_product (Γ := Γ) _ _ (Common.one_le_succ (num 63)) hX
-  have hU := unit_positive (Γ := Γ) p₀
+  have hU := unit_positive (Γ := Γ) (sourcePhaseClock q J L)
   have hden := positive_product _ _ hQ hU
-  have row (a : PTm n) (ha : Γ ⊢[PRAAx] le i a) :
-      Γ ⊢[PRAAx] distanceBounded (unitPrefix q J L S H a j)
-        (rawHead X q K p a S j (S*H) S) C den :=
-    prefix_at_later_clock N X q K₀ K p₀ p a S j (S*H) S hq hX hcut
-      p7 hS ha hS (phase_clock_le_source q J L S hS) hsource hp
+  have next := literal_prefix_against_later q J L S H (succ i) j X K p hq hS (le_succ_self i) hX hcut hp hsource
   have highRead : Γ ⊢[PRAAx] rawHead X q K p (succ i) S j (S*H) S ≐
       rawHead X q K p (i+one) S j (S*H) S := by
     ipra_congr (rawHead (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 5) : PTm 8)
       with [.eqRefl X,.eqRefl q,.eqRefl K,.eqRefl p,succ_eq_add_one i,.eqRefl S,.eqRefl j,.eqRefl (S*H)]
-  have high := distance_congr (.eqRefl _) highRead (.eqRefl _) (.eqRefl _) (row (succ i) (le_succ_self i))
-  have lowAnchor := distance_radius_mono_den hU (unit_monotone hp)
-    (prefix_at_anchor X q K p S j (S*H) S hq hS hS hfloor)
-  have low := distance_triangle_same _ _ _ _ _ _ hden (row i (le_refl i))
-    (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (mul_comm U Q) (distance_radius_scale hU hQ lowAnchor))
+  have high := distance_congr (.eqRefl _) highRead (.eqRefl _) (.eqRefl _) next
+  have low := literal_anchor_against_normalized q J L S H j X K p hq hS hX hcut hp hsource hfloor
   have merged := distance_difference_same _ _ _ _ _ _ _ hden high low
   have err : Γ ⊢[PRAAx] S*(C+(C+(X*num 18)*Q)) ≐ S*(two*C+(X*num 18)*Q) := by ipra_ring
   exact distance_congr (.eqRefl _) (.eqRefl _) err (.eqRefl _)
