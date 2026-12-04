@@ -32,6 +32,12 @@ def lowerNumerator (q J P : PTm n) : PTm n :=
 
 def upperNumerator (q J P : PTm n) : PTm n := lowerNumerator q J P+factor q J P
 
+ipra_subst chargeArgument [PTm.subst_num]
+ipra_subst factor [subst_ap2, ConciseIPRA.PTm.subst_zero]
+ipra_subst denominator
+ipra_subst lowerNumerator [subst_ap2, PTm.subst_monus]
+ipra_subst upperNumerator
+
 theorem denominator_positive (q J P : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
     Γ ⊢[PRAAx] le one (denominator q J P) :=
   GaussianRationalHorner.positive_product _ _ hP (GammaEulerMesh.factorial_positive _)

@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalMarkSearch
 open_ipra
 open LeanProofs.IPRA.Foundations.BoundedSyntax
   (BFm formula bit bit_subst bit_cases formula_subst bounded_reflection)
-open LeanProofs.IPRA.Search.Finite (applyBody mu search_spec search_found)
+open LeanProofs.IPRA.Search.Finite (applyBody mu subst_mu search_spec search_found)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
@@ -33,7 +33,8 @@ open RetainedRectangleRootSelection (physicalRoot)
 open OneSidedSplitPolynomial (splitPolynomial)
 open OneSidedRadiusChoice (radiusChoice)
 open StandardGaussian (readGaussian)
-open RetainedHorizontalReportCharge (denominator lowerNumerator upperNumerator)
+open RetainedHorizontalReportCharge (denominator lowerNumerator upperNumerator
+  subst_denominator subst_lowerNumerator subst_upperNumerator)
 open RetainedHorizontalCostFold (signedCostSyntax subst_signedCostSyntax)
 open StandardArithmetic (holds_le)
 open StandardGaussianFiniteFolds (eval_numeral)
@@ -138,6 +139,35 @@ private def parameters (q J R a c : PTm n) : Fin 9 → PTm n :=
 def findMark (q J R a c : PTm n) : PTm n :=
   mu searchBody (succ (reportHeightDivisions R)) (parameters q J R a c)
 
+ipra_subst valueRounding [subst_length, ConciseIPRA.PTm.subst_succ]
+ipra_subst quadratureCount [subst_safetyDenominator, subst_valueRounding]
+
+@[simp] theorem subst_findMark {m : ℕ} (σ : Fin n → PTm m) (q J R a c : PTm n) :
+    Syn.subst σ (findMark q J R a c) =
+      findMark (Syn.subst σ q) (Syn.subst σ J) (Syn.subst σ R) (Syn.subst σ a) (Syn.subst σ c) := by
+  simp only [findMark, subst_mu, subst_reportHeightDivisions, ConciseIPRA.PTm.subst_succ]
+  congr 1
+  funext i
+  fin_cases i
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · exact subst_quadratureCount σ R
+  · exact subst_valueRounding σ R
+  · change Syn.subst σ (denominator q J (num 16)) = denominator (Syn.subst σ q) (Syn.subst σ J) (num 16)
+    simpa only [PTm.subst_num] using subst_denominator σ q J (num 16)
+  · change Syn.subst σ (lowerNumerator q J (num 16)) = lowerNumerator (Syn.subst σ q) (Syn.subst σ J) (num 16)
+    simpa only [PTm.subst_num] using subst_lowerNumerator σ q J (num 16)
+  · change Syn.subst σ (upperNumerator q J (num 16)) = upperNumerator (Syn.subst σ q) (Syn.subst σ J) (num 16)
+    simpa only [PTm.subst_num] using subst_upperNumerator σ q J (num 16)
+
+@[simp] theorem subst_eligible {m : ℕ} (σ : Fin n → PTm m) (q J R a c b : PTm n) :
+    (eligible q J R a c b).subst σ =
+      eligible (Syn.subst σ q) (Syn.subst σ J) (Syn.subst σ R) (Syn.subst σ a) (Syn.subst σ c) (Syn.subst σ b) := by
+  simp only [← eligible_formula, ← formula_subst, subst_markSyntax, subst_quadratureCount,
+    subst_valueRounding, subst_denominator, subst_lowerNumerator, subst_upperNumerator, PTm.subst_num]
+
 theorem find_mark_accepted (q J R a c : PTm n)
     (h : Γ ⊢[PRAAx] le (findMark q J R a c) (reportHeightDivisions R)) :
     Γ ⊢[PRAAx] eligible q J R a c (findMark q J R a c) := by
@@ -162,6 +192,26 @@ theorem find_mark_of_witness (q J R a c b : PTm n)
     (Order.lt_succ_of_le hb)
   have within := Order.le_of_lt_succ first.andE₁
   exact .andI first.andE₂.andE₂ (.andI within (find_mark_accepted q J R a c within))
+
+/-- The object existential over the prescribed mesh. -/
+def eligibleExists (q J R a c : PTm n) : Fm PTm n :=
+  .ex (le (var 0) (reportHeightDivisions (Syn.shift R)) ⋏
+    eligible (Syn.shift q) (Syn.shift J) (Syn.shift R) (Syn.shift a) (Syn.shift c) (var 0))
+
+/-- An internal existence derivation suffices to use the computed mark. -/
+theorem find_mark_of_exists (q J R a c : PTm n) (h : Γ ⊢[PRAAx] eligibleExists q J R a c) :
+    let b := findMark q J R a c
+    Γ ⊢[PRAAx] le b (reportHeightDivisions R) ⋏ eligible q J R a c b := by
+  intro b
+  refine .exE h ?_
+  let sh (v : PTm n) := Syn.shift v
+  let i : PTm (n+1) := var 0
+  let A := le i (reportHeightDivisions (sh R)) ⋏ eligible (sh q) (sh J) (sh R) (sh a) (sh c) i
+  let Δ := A :: Γ.map Fm.shift
+  have witness : Δ ⊢[PRAAx] A := Prf.hyp0
+  have select := find_mark_of_witness (sh q) (sh J) (sh R) (sh a) (sh c) i witness.andE₁ witness.andE₂
+  simpa only [b, Δ, A, sh, i, Fm.shift, Syn.shift, Fm.subst_and, subst_le, subst_findMark, subst_eligible,
+    subst_reportHeightDivisions] using select.andE₂
 
 /-- Standard-model reading of the exact iPRA search from a passing mark. -/
 theorem read_find_mark_of_witness (q J R a c : PTm n) (e : Fin n → ℕ) (b : ℕ)
