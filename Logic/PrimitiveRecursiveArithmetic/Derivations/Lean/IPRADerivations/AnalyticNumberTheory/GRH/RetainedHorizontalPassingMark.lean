@@ -197,6 +197,44 @@ theorem exists_passing_mark_of_caps (q J R a c : PTm n) (e : Fin n → ℕ)
   refine ⟨accepts_of_slack q J R a c (num b) e hq ?_, hguard⟩
   simpa only [A,Finset.card_range,eval_numeral] using cheap
 
+/-- Disk-value bounds guarantee a passing original height for any two
+indices in the original radius schedule. -/
+theorem exists_passing_mark_at_radii (q J R leading a c : PTm n) (e : Fin n → ℕ)
+    (hq : 0 < termValue q e) (ha : termValue a e ≤ termValue (length R) e)
+    (hc : termValue c e ≤ termValue (length R) e) :
+    let n := termValue (length R) e
+    let A := Finset.range n
+    let α := fun j => physicalRoot (entry R (num j)) J e
+    let center := fun top => physicalCenter (termValue J e) top
+    let p := splitPolynomial A α (readGaussian leading e)
+    (∀ top : Bool, ∀ z ∈ Metric.sphere (center top) (63/32),
+      ‖p.eval z‖ ≤ 200*(termValue q e : ℝ)*((termValue J e : ℝ)+8)^2) →
+    (∀ top : Bool, 1/8 ≤ ‖p.eval (center top)‖) →
+    let M := reportHeightDivisions R
+    let G := safetyDenominator R
+    ∃ b ≤ termValue M e,
+      let U := J*M+num b
+      naturalTerms.Holds (accepts q J R a c (num b)) e ∧
+      naturalTerms.Holds (heightGuard R M U zero one G) e ∧
+      naturalTerms.Holds (heightGuard R M zero U one G) e := by
+  intro rootCount A α center p upper lower M G
+  have cap (top : Bool) (mark : PTm n) (hmark : termValue mark e ≤ rootCount) :
+      ((picked J R mark top e).card : ℝ) ≤
+        45*Real.log (1600*(termValue q e : ℝ)*((termValue J e : ℝ)+8)^2) := by
+    let D := picked J R mark top e
+    have inner : ∀ j ∈ D, ‖center top-α j‖ ≤ (77/40 : ℝ) := by
+      intro j hj
+      have hh := hj
+      rw [show D = picked J R mark top e from rfl,picked_eq_original,Finset.mem_filter] at hh
+      have dist : ‖center top-α j‖ < radiusChoice rootCount (termValue mark e) := by
+        simpa only [center,α,rootCount] using hh.2
+      exact (dist.trans (radius_between hmark).2).le
+    exact (contour_root_caps A D ∅ α (readGaussian leading e) (center top)
+      (termValue q e) (termValue J e)
+      (picked_subset J R mark top e) (Finset.empty_subset A)
+      inner (by simp) (upper top) (lower top)).1
+  exact exists_passing_mark_of_caps q J R a c e hq (cap true a ha) (cap false c hc)
+
 /-- Starting with the original disk-value hypotheses on the returned split
 polynomial, choose its two original admissible radii and a passing original
 height mark for the integer budget and the two clearance tests. -/
@@ -224,23 +262,8 @@ theorem exists_passing_mark_of_disks (q J R leading : PTm n) (e : Fin n → ℕ)
   obtain ⟨c,hc,sc⟩ := exists_radius A α (center false)
   have har : a ≤ rootCount := by simpa only [A,Finset.card_range] using ha
   have hcr : c ≤ rootCount := by simpa only [A,Finset.card_range] using hc
-  have cap (top : Bool) (mark : ℕ) (hmark : mark ≤ rootCount) :
-      ((picked J R (num mark) top e).card : ℝ) ≤
-        45*Real.log (1600*(termValue q e : ℝ)*((termValue J e : ℝ)+8)^2) := by
-    let D := picked J R (num mark) top e
-    have inner : ∀ j ∈ D, ‖center top-α j‖ ≤ (77/40 : ℝ) := by
-      intro j hj
-      have hh := hj
-      rw [show D = picked J R (num mark) top e from rfl,picked_eq_original,Finset.mem_filter] at hh
-      have dist : ‖center top-α j‖ < radiusChoice rootCount mark := by
-        simpa only [center,α,rootCount,eval_numeral] using hh.2
-      exact (dist.trans (radius_between hmark).2).le
-    exact (contour_root_caps A D ∅ α (readGaussian leading e) (center top)
-      (termValue q e) (termValue J e)
-      (picked_subset J R (num mark) top e) (Finset.empty_subset A)
-      inner (by simp) (upper top) (lower top)).1
-  refine ⟨a,har,c,hcr,?_,exists_passing_mark_of_caps q J R (num a) (num c) e hq
-    (cap true a har) (cap false c hcr)⟩
+  refine ⟨a,har,c,hcr,?_,exists_passing_mark_at_radii q J R leading (num a) (num c) e hq
+    (by simpa only [eval_numeral] using har) (by simpa only [eval_numeral] using hcr) upper lower⟩
   intro j hj
   have hmem : j ∈ A := Finset.mem_range.2 hj
   simpa only [A,Finset.card_range] using And.intro (sa j hmem) (sc j hmem)
