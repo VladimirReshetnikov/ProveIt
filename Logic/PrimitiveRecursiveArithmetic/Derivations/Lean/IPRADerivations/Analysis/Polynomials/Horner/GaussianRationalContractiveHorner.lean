@@ -72,9 +72,16 @@ private theorem prefix_bounded (C w p M i : PTm n)
           (advance (sh w) _ _ (sh p) (sh M*succ (sh p)) ws.wk.wk (Prf.andE₂ ih) (Prf.andE₁ ih)))
   ipra_simpa_inst [subst_prefixBounds,sh] using result
 
+/-- The same derivative cap at any live Horner prefix. -/
+theorem derivative_prefix_bounded (C w p M i : PTm n)
+    (hw : Γ ⊢[PRAAx] bounded w p (succ p))
+    (hC : Γ ⊢[PRAAx] coefficientBounds C M) (hi : Γ ⊢[PRAAx] le i (length C)) :
+    Γ ⊢[PRAAx] bounded (derivativePrefix C w i) (M*succ p*succ p) one :=
+  (prefix_bounded C w p M i hw hC hi).andE₂
+
 theorem derivative_bounded (C w p M : PTm n) (hw : Γ ⊢[PRAAx] bounded w p (succ p))
     (hC : Γ ⊢[PRAAx] coefficientBounds C M) :
     Γ ⊢[PRAAx] bounded (evaluate C w) (M*succ p*succ p) one :=
-  Prf.andE₂ (prefix_bounded C w p M (length C) hw hC (le_refl _))
+  derivative_prefix_bounded C w p M (length C) hw hC (le_refl _)
 
 end LeanProofs.IPRA.Analysis.GaussianRationalContractiveHorner
