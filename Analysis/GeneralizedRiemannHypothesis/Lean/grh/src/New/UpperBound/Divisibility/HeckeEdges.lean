@@ -753,45 +753,38 @@ end Columns
 
 /-! ### The bound for the scaled Hecke operator -/
 
-/-- Let `Λ` be a marked set of primes above `p` and `l ∈ Λ`. Let `T` be a Frobenius cycle on the
-valuation ring `W` of `l`: ring maps `T.embedding i` to `embValRing` for `i` modulo `N`, alternately
-even and odd, each congruent modulo `p` to the `P`-th power of the one before, with
-`P = p ^ T.frobExp` and `P ^ N` the size of the residue field. Assume that `T.p = p` is not a unit,
-that `t` numbers the a-places that induce `l` or `star l`, that `T.embedding i` is the embedding
-`Φ (t i)`, composed with conjugation unless `i` is even, and that `heckeScalingExponent l` is `a`
-times the number of even letters. With `k = D.k`, `a = D.a` and `r` the least natural number with
-`D.m ≤ p ^ r` (`D.ceilLogLifts p`), assume the size conditions `IsLargeDegree`: `0 < r`, `2 r ≤ k`,
-`0 < θ ≤ 1`, `a ^ 4 ≤ q` and `(N k log q / θ) ^ 5 P ^ (3 r) ≤ a`, where `q = P ^ N`. Let `Y` be the
-scaled Hecke operator at `l`. Then `Y` preserves the module `M` of integral source forms, and for
-every natural `j₀` the index of `Y M + p ^ j₀ M` in `M` divides `p ^ e` for a natural
-`e ≤ (3 c + θ j₀) * dim`. Here `c = T.divisorConstant k a r = N a (P ^ (-2 r) + r ^ 2 / (k P))`, and
-`dim` is the complex dimension of `D.SourceForm`. -/
-lemma isOntoUpToColength_scaledHeckeOperator_of_frobeniusCycle {P : Parameters} {p : ℕ} {D : Data P}
+/-- The literal edge coordinates of the original marked scaled Hecke
+operator, including its rational-part Schur transitions. -/
+lemma exists_edge_coordinates_for_scaledHeckeOperator {P : Parameters} {p : ℕ} {D : Data P}
     [Fact p.Prime] [PadicPlace p]
-    {Λ : Finset (FinPlace D.E)} {l : FinPlace D.E} {N : ℕ} {W : ValuationSubring D.E} {θ : ℝ}
-    {Q : D.Φ → Prop} [NeZero N] (hΛ : D.IsMarked Λ) (hlΛ : l ∈ Λ)
-    (hW : W = (l.valuation D.E).valuationSubring) (T : FrobeniusCycle N W embValRing)
-    (hp_nonunit : ¬IsUnit (T.p : embValRing)) (hTp : T.p = p) (t : ZMod N ≃ Subtype Q)
+    {Λ : Finset (FinPlace D.E)} {l : FinPlace D.E} {N : ℕ}
+    {Q : D.Φ → Prop} [DecidablePred Q] [NeZero N] (hΛ : D.IsMarked Λ) (hlΛ : l ∈ Λ)
+    (T : FrobeniusCycle N (valuationRingAt l) embValRing) (hTp : T.p = p) (t : ZMod N ≃ Subtype Q)
     (hQ : ∀ σ : D.Φ, Q σ ↔ σ ∈ D.aPlaces ∧ (inducedPlace σ = l ∨ inducedPlace σ = star l))
-    (hι : ∀ (i : ZMod N) (x : W),
+    (hι : ∀ (i : ZMod N) (x : valuationRingAt l),
       T.embedding i x = (if T.isEven i then Φ (t i).val else (Φ (t i)).comp conj) x)
     (h_exponent : heckeScalingExponent l = D.a * #{i : ZMod N | T.isEven i})
-    (h_size : T.IsLargeDegree D.k D.a (D.ceilLogLifts p) θ) (j₀ : ℕ) :
-    IsOntoUpToColength (T.p : embValRing) D.integralSourceForms j₀ (hΛ.scaledHeckeOperator ⟨l, hlΛ⟩)
-      ((3 * T.divisorConstant D.k D.a (D.ceilLogLifts p) + θ * j₀) * Module.finrank ℂ
-        D.SourceForm) := by
-  -- Evaluation at representatives of the classes turns integral source forms into families of
-  -- integral vectors, and the scaled Hecke operator into the edge Hecke operator of the edges at
-  -- `l`.
+    (hr : D.ceilLogLifts p < D.k)
+    (parahoric : Fintype (ParahoricCosets (valuationRingAt l) D.k (D.ceilLogLifts p))) :
+    let r := D.ceilLogLifts p
+    let : Fintype (ParahoricCosets (valuationRingAt l) D.k r) := parahoric
+    let H := WeylIndex (D.X 0) (fun τ : {τ : D.Φ // ¬Q τ} ↦ D.columnCount τ)
+    ∃ (C : HeckeEdges D.k p r (D.levelX 0) (hΛ.isSplit hlΛ))
+      (J : WeylIndex (D.X 0) D.columnCount ≃ Exponents N D.k D.a × H)
+      (E : EdgeCoordinates (valuationRingAt l) embValRing D.k r (StdClasses (D.levelX 0)) H),
+      E.origin = C.origin ∧ E.originBasisChange = C.originBasisChange ∧
+      E.terminusBasisChange = (fun (b : ParahoricCosets (valuationRingAt l) D.k r) ↦ b.out⁻¹) ∧
+      (∀ e, schur (fun τ : {τ : D.Φ // ¬Q τ} ↦ D.columnCount τ)
+        (fun τ ↦ (C.rationalPart e).val.val.map ((Φ τ.val).comp conj)) =
+          (E.transition e).val.map embValRing.subtype) ∧
+      hΛ.scaledHeckeOperator ⟨l, hlΛ⟩ ∘ₗ sourceFormOfValues C.mk_rep =
+        sourceFormOfValues C.mk_rep ∘ₗ T.edgeHeckeOperator D.a J E := by
   classical
-  subst hW
-  set r : ℕ := D.ceilLogLifts p
-  have hr : r < D.k := by linarith [h_size.block_pos, h_size.two_mul_block_le]
+  let r : ℕ := D.ceilLogLifts p
+  let : Fintype (ParahoricCosets (valuationRingAt l) D.k r) := parahoric
   have hl : l.IsSplit := hΛ.isSplit hlΛ
   have hp_val : l.valuation D.E p = exp (-1) := hΛ.valuation_natCast_eq_exp_neg_one hlΛ
   have hK : maxCompactAt (D.X 0) l ≤ D.levelX 0 := hΛ.maxCompactAt_le_levelX hlΛ
-  have := T.finite_residueField
-  have : Fintype (ParahoricCosets (valuationRingAt l) D.k r) := .ofFinite _
   -- The edges, the splitting `J` of the weight space, and the integral matrices `m e` by which the
   -- rational parts of the edges act outside `Q`.
   have q : D.X 0 ≃ Fin D.k := Fintype.equivFinOfCardEq (by simp [D.card_X 0, Data.n])
@@ -857,6 +850,47 @@ lemma isOntoUpToColength_scaledHeckeOperator_of_frobeniusCycle {P : Parameters} 
     push_cast
     simp only [f, sourceFormOfValues_apply_rep, weightRep_column_apply, Pi.smul_apply, smul_eq_mul,
       Finset.sum_apply, mulVec, dotProduct, mul_sum, ← mul_assoc, h_edge, h_origin]
+  exact ⟨C, J, 𝓔, rfl, rfl, rfl, hm, h_lift⟩
+
+/-- Let `Λ` be a marked set of primes above `p` and `l ∈ Λ`. Let `T` be a Frobenius cycle on the
+valuation ring `W` of `l`: ring maps `T.embedding i` to `embValRing` for `i` modulo `N`, alternately
+even and odd, each congruent modulo `p` to the `P`-th power of the one before, with
+`P = p ^ T.frobExp` and `P ^ N` the size of the residue field. Assume that `T.p = p` is not a unit,
+that `t` numbers the a-places that induce `l` or `star l`, that `T.embedding i` is the embedding
+`Φ (t i)`, composed with conjugation unless `i` is even, and that `heckeScalingExponent l` is `a`
+times the number of even letters. With `k = D.k`, `a = D.a` and `r` the least natural number with
+`D.m ≤ p ^ r` (`D.ceilLogLifts p`), assume the size conditions `IsLargeDegree`: `0 < r`, `2 r ≤ k`,
+`0 < θ ≤ 1`, `a ^ 4 ≤ q` and `(N k log q / θ) ^ 5 P ^ (3 r) ≤ a`, where `q = P ^ N`. Let `Y` be the
+scaled Hecke operator at `l`. Then `Y` preserves the module `M` of integral source forms, and for
+every natural `j₀` the index of `Y M + p ^ j₀ M` in `M` divides `p ^ e` for a natural
+`e ≤ (3 c + θ j₀) * dim`. Here `c = T.divisorConstant k a r = N a (P ^ (-2 r) + r ^ 2 / (k P))`, and
+`dim` is the complex dimension of `D.SourceForm`. -/
+lemma isOntoUpToColength_scaledHeckeOperator_of_frobeniusCycle {P : Parameters} {p : ℕ} {D : Data P}
+    [Fact p.Prime] [PadicPlace p]
+    {Λ : Finset (FinPlace D.E)} {l : FinPlace D.E} {N : ℕ} {W : ValuationSubring D.E} {θ : ℝ}
+    {Q : D.Φ → Prop} [NeZero N] (hΛ : D.IsMarked Λ) (hlΛ : l ∈ Λ)
+    (hW : W = (l.valuation D.E).valuationSubring) (T : FrobeniusCycle N W embValRing)
+    (hp_nonunit : ¬IsUnit (T.p : embValRing)) (hTp : T.p = p) (t : ZMod N ≃ Subtype Q)
+    (hQ : ∀ σ : D.Φ, Q σ ↔ σ ∈ D.aPlaces ∧ (inducedPlace σ = l ∨ inducedPlace σ = star l))
+    (hι : ∀ (i : ZMod N) (x : W),
+      T.embedding i x = (if T.isEven i then Φ (t i).val else (Φ (t i)).comp conj) x)
+    (h_exponent : heckeScalingExponent l = D.a * #{i : ZMod N | T.isEven i})
+    (h_size : T.IsLargeDegree D.k D.a (D.ceilLogLifts p) θ) (j₀ : ℕ) :
+    IsOntoUpToColength (T.p : embValRing) D.integralSourceForms j₀ (hΛ.scaledHeckeOperator ⟨l, hlΛ⟩)
+      ((3 * T.divisorConstant D.k D.a (D.ceilLogLifts p) + θ * j₀) * Module.finrank ℂ
+        D.SourceForm) := by
+  -- Evaluation at representatives of the classes turns integral source forms into families of
+  -- integral vectors, and the scaled Hecke operator into the edge Hecke operator of the edges at
+  -- `l`.
+  classical
+  subst hW
+  set r : ℕ := D.ceilLogLifts p
+  have hr : r < D.k := by linarith [h_size.block_pos, h_size.two_mul_block_le]
+  have := T.finite_residueField
+  have : Fintype (ParahoricCosets (valuationRingAt l) D.k r) := .ofFinite _
+  obtain ⟨C, J, 𝓔, -, -, -, -, h_lift⟩ :=
+    exists_edge_coordinates_for_scaledHeckeOperator hΛ hlΛ T hTp t hQ hι h_exponent hr inferInstance
+  let f := sourceFormOfValues C.mk_rep
   have h_dim : (Module.finrank ℂ D.SourceForm : ℝ) =
       Nat.card (StdClasses (D.levelX 0)) * Nat.card (WeylIndex (D.X 0) D.columnCount) := by
     simp [finrank_levelSpace_smoothFormRep D.classAut_levelX_zero_eq_bot]

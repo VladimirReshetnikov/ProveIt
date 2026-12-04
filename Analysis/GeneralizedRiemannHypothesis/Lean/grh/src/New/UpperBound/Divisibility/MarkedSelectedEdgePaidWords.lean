@@ -17,10 +17,10 @@ set_option autoImplicit false
 set_option maxHeartbeats 820000
 
 variable {P : Parameters} {D : Data P} {p : ℕ} [Fact p.Prime] [PadicPlace p]
-  {X I H M : Type} [Fintype X] [DecidableEq X] [Fintype I] [DecidableEq I] [Fintype H] [DecidableEq H]
+  {V X I H M : Type} [CommRing V] [IsLocalRing V] [Fintype X] [DecidableEq X] [Fintype I] [DecidableEq I] [Fintype H] [DecidableEq H]
   [AddCommGroup M] [Module embValRing M]
   {N k r n j : ℕ} [NeZero N] {l : FinPlace D.E}
-  [Fintype (ParahoricCosets (l.valuationSubringAtPrime D.E) k r)]
+  [Fintype (ParahoricCosets V k r)]
 
 private theorem augmented_selected_reindex {R T : Type*} [CommRing R] [DecidableEq T]
     {m : ℕ} (A : Matrix T T R) (a : R) (b : Fin m ≃ T) (s : T → T ⊕ T) :
@@ -36,16 +36,54 @@ private theorem augmented_selected_reindex {R T : Type*} [CommRing R] [Decidable
     simp only [s', colengthAugmentedMatrix, submatrix_apply, id_eq, hv, Sum.map_inr, Sum.elim_inr,
       Matrix.smul_apply, Matrix.one_apply, b.eq_symm_apply]
 
+/-- The selected marked input and payment, with the original
+edge determinant budget and row addresses. -/
+abbrev MarkedEdgePaidWords
+    (T : FrobeniusCycle N V embValRing)
+    (J : I ≃ Exponents N k n × H)
+    (𝓔 : EdgeCoordinates V embValRing k r X H)
+    (hLetter : ∀ s x, T.embedding s x ∈ D.integralSourceCoefficients (p := p))
+    (hTransition : ∀ t i j, 𝓔.transition t i j ∈ D.integralSourceCoefficients (p := p))
+    (θ : ℝ) (FWord : ℕ) : Prop :=
+  let m := Fintype.card (X × I)
+  let R := RawEdgeInput X (ParahoricCosets V k r) H N k
+  let v := Fintype.card R
+  let index := (Fintype.equivFin (X × I)).symm
+  let rawIndex := Fintype.equivFin R
+  let F := padicDigitMonicPolynomial (p := p) (orderOf (D.placeOfInt (-p))) FWord
+  ∃ e : ℕ, e ≤ (3 * T.divisorConstant k n r + θ * j) * (Nat.card X * Nat.card I) ∧
+    ∃ s : Fin m → Fin m ⊕ Fin m,
+      ∃ (τ : D.Φ) (σ : D.E →+* PadicAlgCl p), placeOfEmb σ = l ∧
+        ∃ hσ : ∀ x : D.E, (σ x : ℂ_[p]) = ιₚ ((Φ τ) x),
+          let L := adjoin ℚ_[p] (Set.range σ)
+          let O := integralClosure ℤ_[p] L
+          ∃ basis : IsAdjoinRootMonic O F,
+            let Q := Ideal.Quotient.mk (padicResidueIdeal L (e+1))
+            let a := markedEdgeRawIntegrals τ σ hσ T 𝓔 hLetter hTransition
+            let rawWord := padicMonicRawWord L basis (e+1) (a ∘ rawIndex.symm)
+            let read := fun u ↦ readPadicMonicWordRow L basis (e+1) rawWord (F.natDegree*(rawIndex u).val)
+            let A := (colengthAugmentedMatrix ((T.edgeHeckeMatrix n J 𝓔).submatrix index index)
+              ((p : embValRing)^j)).submatrix id s
+            let B := (colengthAugmentedMatrix (edgeMatrixFromRaw T J 𝓔 index a)
+              ((p : O)^j)).submatrix id s
+            let C := (colengthAugmentedMatrix (edgeMatrixFromRaw T J 𝓔 index read)
+              ((p : PadicResidueQuotient L (e+1))^j)).submatrix id s
+            A.det ∣ (p : embValRing)^e ∧ rawWord < (p^(e+1))^(v*F.natDegree) ∧ B.map Q = C ∧
+              ∃ AWord < (p^(e+1))^((m*m)*F.natDegree), ∃ W < (p^(e+1))^F.natDegree,
+                (∀ i t, readPadicMonicWordRow L basis (e+1) AWord (F.natDegree*(t.val+m*i.val)) =
+                  C i t) ∧
+                C.det * readPadicMonicWordRow L basis (e+1) W 0 = (p : PadicResidueQuotient L (e+1))^e
+
 /-- The original scaled-edge elementary-divisor estimate returns a
 row-major Smith input and its bounded payment word in the prescribed
 marked power basis. The selected matrix is also identified with the
 contraction of the original raw word in that quotient. -/
 theorem IsMarked.exists_selected_edge_paid_words {Λ : Finset (FinPlace D.E)}
     (mark : D.IsMarked Λ) (hl : l ∈ Λ)
-    (T : FrobeniusCycle N (l.valuationSubringAtPrime D.E) embValRing)
+    (T : FrobeniusCycle N V embValRing)
     (prime : T.p = p) {θ : ℝ} (hLarge : T.IsLargeDegree k n r θ)
     (J : I ≃ Exponents N k n × H)
-    (𝓔 : EdgeCoordinates (l.valuationSubringAtPrime D.E) embValRing k r X H)
+    (𝓔 : EdgeCoordinates V embValRing k r X H)
     (f : (X → I → embValRing) →ₗ[embValRing] M) (injective : Function.Injective f)
     (Y : Module.End embValRing M) (intertwines : Y ∘ₗ f = f ∘ₗ T.edgeHeckeOperator n J 𝓔)
     (hLetter : ∀ s x, T.embedding s x ∈ D.integralSourceCoefficients (p := p))
@@ -53,35 +91,9 @@ theorem IsMarked.exists_selected_edge_paid_words {Λ : Finset (FinPlace D.E)}
     (FWord : ℕ) (irreducible : let d := orderOf (D.placeOfInt (-p))
       Irreducible (Polynomial.X^d + ∑ i ∈ Finset.range d,
         Polynomial.monomial i (((FWord / p^i) % p : ℕ) : ZMod p))) :
-    let m := Fintype.card (X × I)
-    let R := RawEdgeInput X (ParahoricCosets (l.valuationSubringAtPrime D.E) k r) H N k
-    let v := Fintype.card R
-    let index := (Fintype.equivFin (X × I)).symm
-    let rawIndex := Fintype.equivFin R
-    let F := padicDigitMonicPolynomial (p := p) (orderOf (D.placeOfInt (-p))) FWord
-    ∃ e : ℕ, e ≤ (3 * T.divisorConstant k n r + θ * j) * (Nat.card X * Nat.card I) ∧
-      ∃ s : Fin m → Fin m ⊕ Fin m,
-        ∃ (τ : D.Φ) (σ : D.E →+* PadicAlgCl p), placeOfEmb σ = l ∧
-          ∃ hσ : ∀ x : D.E, (σ x : ℂ_[p]) = ιₚ ((Φ τ) x),
-            let L := adjoin ℚ_[p] (Set.range σ)
-            let O := integralClosure ℤ_[p] L
-            ∃ basis : IsAdjoinRootMonic O F,
-              let Q := Ideal.Quotient.mk (padicResidueIdeal L (e+1))
-              let a := markedEdgeRawIntegrals τ σ hσ T 𝓔 hLetter hTransition
-              let rawWord := padicMonicRawWord L basis (e+1) (a ∘ rawIndex.symm)
-              let read := fun u ↦ readPadicMonicWordRow L basis (e+1) rawWord (F.natDegree*(rawIndex u).val)
-              let A := (colengthAugmentedMatrix ((T.edgeHeckeMatrix n J 𝓔).submatrix index index)
-                ((p : embValRing)^j)).submatrix id s
-              let B := (colengthAugmentedMatrix (edgeMatrixFromRaw T J 𝓔 index a)
-                ((p : O)^j)).submatrix id s
-              let C := (colengthAugmentedMatrix (edgeMatrixFromRaw T J 𝓔 index read)
-                ((p : PadicResidueQuotient L (e+1))^j)).submatrix id s
-              A.det ∣ (p : embValRing)^e ∧ rawWord < (p^(e+1))^(v*F.natDegree) ∧ B.map Q = C ∧
-                ∃ AWord < (p^(e+1))^((m*m)*F.natDegree), ∃ W < (p^(e+1))^F.natDegree,
-                  (∀ i t, readPadicMonicWordRow L basis (e+1) AWord (F.natDegree*(t.val+m*i.val)) =
-                    C i t) ∧
-                  C.det * readPadicMonicWordRow L basis (e+1) W 0 = (p : PadicResidueQuotient L (e+1))^e := by
+    MarkedEdgePaidWords (l := l) (j := j) T J 𝓔 hLetter hTransition θ FWord := by
   classical
+  unfold MarkedEdgePaidWords
   intro m R v index rawIndex F
   have nonunit : ¬IsUnit (T.p : embValRing) := by
     simpa only [prime] using (not_isUnit_natCast_embValRing (p := p))

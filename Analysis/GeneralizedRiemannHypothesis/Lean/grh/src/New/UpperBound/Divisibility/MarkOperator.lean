@@ -333,21 +333,23 @@ theorem IsMarked.exists_frobeniusCycle {P : Parameters} {D : Data P} {p : ℕ} [
 
 end Ring
 
-/-- Let `Λ` be a marked set of finite places above `p`, let `l ∈ Λ`, and let `j₀` be a natural
-number. The scaled Hecke operator at `l` acts on `D.SourceForm`, the forms of weight `D.columnCount`
-and level `D.levelX 0`; it is `p ^ A` times the Hecke operator of index `r` at `l`, where
-`A = D.heckeScalingExponent l` is `D.a` times the number of a-places inducing `l` and
-`r = D.ceilLogLifts p` is least with `m ≤ p ^ r`. It maps the module of integral source forms (gauge
-at most `1`) to itself, and it is onto modulo `p ^ j₀` up to an index dividing `p ^ i` for some
-natural `i ≤ (12 A / (m p) + j₀ / (m ^ 2 f)) * dim`, the divisions being those of real numbers. Here
-`m = D.m` and `f = D.f` are the numerical parameters of `D`, and `dim` is the complex dimension of
-`D.SourceForm`. -/
-theorem IsMarked.isOntoUpToColength_scaledHeckeOperator {P : Parameters} {p : ℕ} {D : Data P}
-    [Fact p.Prime] [PadicPlace p] {Λ : Finset (FinPlace D.E)} (hΛ : D.IsMarked Λ) (j₀ : ℕ)
+/-- The original orbit and Frobenius cycle for the marked scaled
+Hecke operator, including the original size and cost bounds. -/
+theorem IsMarked.exists_scaledHecke_frobenius_input {P : Parameters} {p : ℕ} {D : Data P}
+    [Fact p.Prime] [PadicPlace p] {Λ : Finset (FinPlace D.E)} (hΛ : D.IsMarked Λ)
     {l : FinPlace D.E} (hl : l ∈ Λ) :
-    IsOntoUpToColength (p : embValRing) D.integralSourceForms j₀ (hΛ.scaledHeckeOperator ⟨l, hl⟩)
-      ((12 * D.heckeScalingExponent l / (D.m * p) + 1 / (D.m ^ 2 * D.f) * j₀) *
-        finrank ℂ D.SourceForm) := by
+    ∃ (N : ℕ) (nonzero : NeZero N),
+      letI : NeZero N := nonzero
+      ∃ (T : FrobeniusCycle N (l.valuationSubringAtPrime D.E) embValRing) (t : ZMod N → D.Φ),
+        T.p = p ∧ t.Injective ∧
+        (∀ τ : D.Φ, τ ∈ Set.range t ↔
+          τ ∈ D.aPlaces ∧ (inducedPlace τ = l ∨ inducedPlace τ = star l)) ∧
+        (∀ (i : ZMod N) (x : l.valuationSubringAtPrime D.E),
+          T.embedding i x = (if T.isEven i then Φ (t i) else (Φ (t i)).comp (starRingEnd D.E)) x) ∧
+        heckeScalingExponent l = D.a * #{i : ZMod N | T.isEven i} ∧
+        T.IsLargeDegree D.k D.a (D.ceilLogLifts p) (1 / (D.m ^ 2 * D.f)) ∧
+        3 * T.divisorConstant D.k D.a (D.ceilLogLifts p) ≤
+          12 * D.heckeScalingExponent l / (D.m * p) := by
   classical
   -- The a-places that induce `l` or `star l` form one orbit `t` under the place named by `-p ^ o₀`.
   -- Apply the bound for the edge Hecke operator to the Frobenius cycle of this orbit.
@@ -359,7 +361,7 @@ theorem IsMarked.isOntoUpToColength_scaledHeckeOperator {P : Parameters} {p : �
   have hN : orderOf (D.placeOfInt (-p)) = D.o₀ p * N := by
     have h_dvd : D.o₀ p ∣ orderOf (D.placeOfInt (-p)) := orderOf_map_dvd _ _
     rw [hN_def, orderOf_pow_of_dvd h_odd.pos.ne' h_dvd, Nat.mul_div_cancel' h_dvd]
-  have : NeZero N := .of_pos (orderOf_pos _)
+  let nonzero : NeZero N := .of_pos (orderOf_pos _)
   obtain ⟨t, ht_inj, ht_succ, ht_range⟩ : ∃ t : ZMod N → D.Φ, t.Injective ∧
       (∀ i : ZMod N, t (i + 1) = D.placeOfInt (-p ^ D.o₀ p) * t i) ∧
       ∀ σ : D.Φ, σ ∈ Set.range t ↔
@@ -373,8 +375,6 @@ theorem IsMarked.isOntoUpToColength_scaledHeckeOperator {P : Parameters} {p : �
         (∀ i : ZMod N, T.isEven i ↔ inducedPlace (t i) = l) ∧
         ∀ i : ZMod N, T.embedding i = letterEmbedding (t i) (ht_ind i) :=
     hΛ.exists_frobeniusCycle hl hN ht_succ ht_ind
-  have h_nonunit : ¬IsUnit (T.p : embValRing) := by
-    simpa only [hT_p] using not_isUnit_natCast_embValRing
   have hι (i : ZMod N) (x : l.valuationSubringAtPrime D.E) :
       T.embedding i x = (if T.isEven i then Φ (t i) else (Φ (t i)).comp (starRingEnd D.E)) x := by
     simp only [hT_ι, hT_even, coe_letterEmbedding, embeddingToward]
@@ -403,6 +403,29 @@ theorem IsMarked.isOntoUpToColength_scaledHeckeOperator {P : Parameters} {p : �
       12 * D.heckeScalingExponent l / (D.m * p) := by
     simpa only [hT_p, h_exponent] using
       D.three_mul_divisorConstant_le T hfrobExp_pos hfrobExp_le T.card_isEven_add_self
+  exact ⟨N, nonzero, T, t, hT_p, ht_inj, ht_range, hι, h_exponent, h_large, h_cost⟩
+
+/-- Let `Λ` be a marked set of finite places above `p`, let `l ∈ Λ`, and let `j₀` be a natural
+number. The scaled Hecke operator at `l` acts on `D.SourceForm`, the forms of weight `D.columnCount`
+and level `D.levelX 0`; it is `p ^ A` times the Hecke operator of index `r` at `l`, where
+`A = D.heckeScalingExponent l` is `D.a` times the number of a-places inducing `l` and
+`r = D.ceilLogLifts p` is least with `m ≤ p ^ r`. It maps the module of integral source forms (gauge
+at most `1`) to itself, and it is onto modulo `p ^ j₀` up to an index dividing `p ^ i` for some
+natural `i ≤ (12 A / (m p) + j₀ / (m ^ 2 f)) * dim`, the divisions being those of real numbers. Here
+`m = D.m` and `f = D.f` are the numerical parameters of `D`, and `dim` is the complex dimension of
+`D.SourceForm`. -/
+theorem IsMarked.isOntoUpToColength_scaledHeckeOperator {P : Parameters} {p : ℕ} {D : Data P}
+    [Fact p.Prime] [PadicPlace p] {Λ : Finset (FinPlace D.E)} (hΛ : D.IsMarked Λ) (j₀ : ℕ)
+    {l : FinPlace D.E} (hl : l ∈ Λ) :
+    IsOntoUpToColength (p : embValRing) D.integralSourceForms j₀ (hΛ.scaledHeckeOperator ⟨l, hl⟩)
+      ((12 * D.heckeScalingExponent l / (D.m * p) + 1 / (D.m ^ 2 * D.f) * j₀) *
+        finrank ℂ D.SourceForm) := by
+  classical
+  obtain ⟨N, nonzero, T, t, hT_p, ht_inj, ht_range, hι, h_exponent, h_large, h_cost⟩ :=
+    hΛ.exists_scaledHecke_frobenius_input hl
+  let : NeZero N := nonzero
+  have h_nonunit : ¬IsUnit (T.p : embValRing) := by
+    simpa only [hT_p] using not_isUnit_natCast_embValRing
   -- The constant of the Frobenius cycle is at most the stated one.
   obtain ⟨h_stable, i, hi, h_index⟩ :
       IsOntoUpToColength (p : embValRing) D.integralSourceForms j₀ (hΛ.scaledHeckeOperator ⟨l, hl⟩)

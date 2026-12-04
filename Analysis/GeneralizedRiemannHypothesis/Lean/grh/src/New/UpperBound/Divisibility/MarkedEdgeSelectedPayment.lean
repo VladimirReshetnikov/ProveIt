@@ -15,18 +15,18 @@ set_option autoImplicit false
 set_option maxHeartbeats 800000
 
 variable {P : Parameters} {D : Data P} {p : ℕ} [Fact p.Prime] [PadicPlace p]
-  {X I H : Type} [Fintype X] [DecidableEq X] [Fintype I] [DecidableEq I] [Fintype H] [DecidableEq H]
-  {N k r n m M : ℕ} [NeZero N] {l : FinPlace D.E}
-  [Fintype (ParahoricCosets (l.valuationSubringAtPrime D.E) k r)]
+  {V X I H : Type} [CommRing V] [IsLocalRing V] [Fintype X] [DecidableEq X] [Fintype I] [DecidableEq I] [Fintype H] [DecidableEq H]
+  {N k r n m M : ℕ} [NeZero N]
+  [Fintype (ParahoricCosets V k r)]
 
 /-- The Hecke matrix computed by contracting the supplied values at
 the original raw input addresses. -/
 def edgeMatrixFromRaw {R : Type} [CommRing R]
-    (T : FrobeniusCycle N (l.valuationSubringAtPrime D.E) embValRing)
+    (T : FrobeniusCycle N V embValRing)
     (J : I ≃ Exponents N k n × H)
-    (𝓔 : EdgeCoordinates (l.valuationSubringAtPrime D.E) embValRing k r X H)
+    (𝓔 : EdgeCoordinates V embValRing k r X H)
     (index : Fin m ≃ X × I)
-    (a : RawEdgeInput X (ParahoricCosets (l.valuationSubringAtPrime D.E) k r) H N k → R) :
+    (a : RawEdgeInput X (ParahoricCosets V k r) H N k → R) :
     Matrix (Fin m) (Fin m) R := fun i j ↦
   let (x,u) := index i
   let (y,v) := index j
@@ -52,12 +52,12 @@ columns and to their contraction from the literal marked raw word. -/
 theorem marked_edge_selected_lift_reads (τ : D.Φ) (σ : D.E →+* PadicAlgCl p)
     (hσ : ∀ x : D.E, (σ x : ℂ_[p]) = ιₚ ((Φ τ) x)) {F : ℤ_[p][X]}
     (basis : IsAdjoinRootMonic (integralClosure ℤ_[p] (adjoin ℚ_[p] (Set.range σ))) F)
-    (T : FrobeniusCycle N (l.valuationSubringAtPrime D.E) embValRing)
+    (T : FrobeniusCycle N V embValRing)
     (J : I ≃ Exponents N k n × H)
-    (𝓔 : EdgeCoordinates (l.valuationSubringAtPrime D.E) embValRing k r X H)
+    (𝓔 : EdgeCoordinates V embValRing k r X H)
     (hLetter : ∀ s x, T.embedding s x ∈ D.integralSourceCoefficients (p := p))
     (hTransition : ∀ t i j, 𝓔.transition t i j ∈ D.integralSourceCoefficients (p := p))
-    (rawIndex : RawEdgeInput X (ParahoricCosets (l.valuationSubringAtPrime D.E) k r) H N k ≃ Fin M)
+    (rawIndex : RawEdgeInput X (ParahoricCosets V k r) H N k ≃ Fin M)
     (index : Fin m ≃ X × I) (e j : ℕ) (s : Fin m → Fin m ⊕ Fin m) :
     let L := adjoin ℚ_[p] (Set.range σ)
     let O := integralClosure ℤ_[p] L
@@ -108,12 +108,12 @@ word in the same power basis. -/
 theorem marked_edge_raw_selected_payment (τ : D.Φ) (σ : D.E →+* PadicAlgCl p)
     (hσ : ∀ x : D.E, (σ x : ℂ_[p]) = ιₚ ((Φ τ) x)) {F : ℤ_[p][X]}
     (basis : IsAdjoinRootMonic (integralClosure ℤ_[p] (adjoin ℚ_[p] (Set.range σ))) F)
-    (T : FrobeniusCycle N (l.valuationSubringAtPrime D.E) embValRing)
+    (T : FrobeniusCycle N V embValRing)
     (J : I ≃ Exponents N k n × H)
-    (𝓔 : EdgeCoordinates (l.valuationSubringAtPrime D.E) embValRing k r X H)
+    (𝓔 : EdgeCoordinates V embValRing k r X H)
     (hLetter : ∀ s x, T.embedding s x ∈ D.integralSourceCoefficients (p := p))
     (hTransition : ∀ t i j, 𝓔.transition t i j ∈ D.integralSourceCoefficients (p := p))
-    (rawIndex : RawEdgeInput X (ParahoricCosets (l.valuationSubringAtPrime D.E) k r) H N k ≃ Fin M)
+    (rawIndex : RawEdgeInput X (ParahoricCosets V k r) H N k ≃ Fin M)
     (index : Fin m ≃ X × I) (e j : ℕ) (s : Fin m → Fin m ⊕ Fin m) :
     let L := adjoin ℚ_[p] (Set.range σ)
     let O := integralClosure ℤ_[p] L
