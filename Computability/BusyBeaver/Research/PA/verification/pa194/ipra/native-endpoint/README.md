@@ -1,6 +1,6 @@
 # The native iPRA equivalence for literal PA194
 
-The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/pra/UNIFICATION-PLAN.md)
 uses this exact Foundation endpoint and its ConciseIPRA
 export as a regression check.
 

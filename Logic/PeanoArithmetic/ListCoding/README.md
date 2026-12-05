@@ -1,6 +1,6 @@
 # Coding finite lists in Peano arithmetic
 
-The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/pra/UNIFICATION-PLAN.md)
 records the `ExactTrace` boundary between these list-
 coding results, Hilbert’s tenth problem, and its iPRA clients.
 

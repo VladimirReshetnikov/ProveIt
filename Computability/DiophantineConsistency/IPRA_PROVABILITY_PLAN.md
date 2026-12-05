@@ -1,7 +1,7 @@
 # Intuitionistic PRA proof-existence target
 
 For the shared arithmetic and cross-framework work used by this project,
-see the [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md). This document tracks the exact equation endpoints
+see the [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/pra/UNIFICATION-PLAN.md). This document tracks the exact equation endpoints
 and their replay evidence.
 
 The active objective is a Lean proof that the chosen literal equation's

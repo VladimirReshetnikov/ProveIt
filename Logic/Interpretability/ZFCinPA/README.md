@@ -1,6 +1,6 @@
 # ZFCinPA — `PA ⊢ ∀ n, Prov_ZFC(⌜Conₙ(ZFC)⌝)`
 
-The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/pra/UNIFICATION-PLAN.md)
 records how iPRA clients use the exact arithmetization
 and proof-code interfaces of this project.
 

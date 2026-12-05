@@ -1,6 +1,6 @@
 # From IΣ₁ to iPRA for consistency machines
 
-The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/pra/UNIFICATION-PLAN.md)
 records the distinction between this transfer to iPRA
 and translation between iPRA proof calculi.
 

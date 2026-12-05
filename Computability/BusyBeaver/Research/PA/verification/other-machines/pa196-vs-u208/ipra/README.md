@@ -1,6 +1,6 @@
 # PA196 bounded halting in the iPRA language
 
-See the [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+See the [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/pra/UNIFICATION-PLAN.md)
 for reuse of shared arithmetic and preservation of the exact premises and
 proved directions for PA196.
 

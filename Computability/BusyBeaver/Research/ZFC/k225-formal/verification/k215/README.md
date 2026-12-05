@@ -1,6 +1,6 @@
 # Formal correctness of the exact 215-state machine
 
-The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/pra/UNIFICATION-PLAN.md)
 records the role of this exact Lean and Rocq
 verification in the repository-wide migration.
 

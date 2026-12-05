@@ -1,6 +1,6 @@
 # Computability
 
-The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/pra/UNIFICATION-PLAN.md)
 covers the shared arithmetic used by BusyBeaver and
 DiophantineConsistency and the interfaces to Hilbert’s tenth problem.
 

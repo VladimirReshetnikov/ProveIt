@@ -99,9 +99,9 @@ replays are documented in the [proof plan](IPRA_PROVABILITY_PLAN.md); a fully
 authenticated current-source closure remains open. The endpoint uses the native negation of
 Foundation's particular arithmetized ZFC refutation predicate, not an
 unverified identification with every possible proof coding. The checked
-[Foundation–ConciseIPRA bridge](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/Bridge/README.md)
+[Foundation–ConciseIPRA bridge](https://github.com/VladimirReshetnikov/RH/blob/main/pra/Bridge/README.md)
 now transports closed derivations in both directions. The
-[iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+[iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/pra/UNIFICATION-PLAN.md)
 records the scope of that comparison and the next steps.
 
 The newly added [`IPRAStandardTheory.lean`](Lean/DiophantineConsistency/IPRAStandardTheory.lean)

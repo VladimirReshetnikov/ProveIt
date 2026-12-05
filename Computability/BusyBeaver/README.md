@@ -8,6 +8,6 @@
 - [ZFC consistency machines](Research/ZFC/README.md) tracks machine designs,
   exact verification, and the strength of internal consistency results.
 
-The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/pra/UNIFICATION-PLAN.md)
 describes arithmetic reuse and the verification steps for migrating machine
 proofs at their published interfaces.

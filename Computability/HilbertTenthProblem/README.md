@@ -1,6 +1,6 @@
 # Hilbert's tenth problem: Jones's articles on Diophantine representation
 
-The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/pra/UNIFICATION-PLAN.md)
 describes downstream adapters for selected reductions
 and their separate object-theory checks.
 

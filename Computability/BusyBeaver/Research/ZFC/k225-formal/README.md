@@ -1,6 +1,6 @@
 # Formal endpoints for the K-family candidates
 
-The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/Logic/PrimitiveRecursiveArithmetic/UNIFICATION-PLAN.md)
+The [iPRA unification plan](https://github.com/VladimirReshetnikov/RH/blob/main/pra/UNIFICATION-PLAN.md)
 identifies how new shared arithmetic clients should
 connect to the pinned K-family verification.
 
