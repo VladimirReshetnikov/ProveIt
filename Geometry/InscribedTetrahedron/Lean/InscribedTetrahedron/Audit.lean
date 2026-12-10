@@ -1,0 +1,9 @@
+import InscribedTetrahedron
+
+#print axioms InscribedTetrahedron.sperner2D
+#print axioms InscribedTetrahedron.exists_equal_on_stdSimplex2
+#print axioms InscribedTetrahedron.exists_equilateralCone_equal
+#print axioms InscribedTetrahedron.exists_inscribed_regularTetrahedron_of_isCompact
+#print axioms InscribedTetrahedron.interior_nonempty_iff_volume_pos
+#print axioms InscribedTetrahedron.exists_inscribed_regularTetrahedron_of_volume_pos
+#print axioms InscribedTetrahedron.exists_inscribed_regularTetrahedron_of_isClosed_volume_pos
