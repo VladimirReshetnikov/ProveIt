@@ -1,0 +1,380 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,lmodern}
+\usepackage{xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={A Further Improvement of the Universal Tetrahedral Enclosure Bound via Averaged Near-Minimal Star Contacts},pdfsubject={Convex geometry; quantitative simplex enclosure}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Tetrahedral enclosure}\rhead{\small Averaged star contacts}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\C}{\mathcal C}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\D}{\mathcal D}
+\title{A Further Improvement of the Universal\\ Tetrahedral Enclosure Bound via\\ Averaged Near-Minimal Star Contacts}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{10 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $m(K)$ be the smallest volume of a tetrahedron containing a three-dimensional compact convex body $K$ with interior. We prove $m(K)<(27000/3071)\vol(K)$, so that the universal ratio is at most $8.791924454575\ldots$, improving the two supplied upper bounds $67500/7673$ and $270000/30691$. The proof retains the opposite supporting tetrahedron and the directional mixed-volume method of the supplied reports, but adds two restrictions. First, the individual star inequalities bound the maximum barycentric coordinate of points in the opposite enclosure. This sharpens the directional affine support minorant. Second, the four tilted stars are forced into a near-minimal regime, and their facet-centroid tetrahedra, with quantitative error terms, can be averaged by Minkowski addition. An explicit inclusion of a Minkowski combination of the original simplex and its reflection yields a contradiction. All finite numerical comparisons are rational and independently reproducible with the accompanying Python certificate. No numerical optimizer, symmetry assumption on $K$, or conjectural geometric statement is required.
+\end{abstract}
+
+\section{Statement and context}
+Write $|K|=\vol(K)$ and
+\[
+ \tau(K)=\frac{m(K)}{|K|},\qquad v_*=\sup_K\tau(K).
+\]
+The conjecture $v_*=9/2$ is the three-dimensional question discussed in the introduction of Galicer--Merzbacher--Pinasco \cite{GMP}; the classical estimate $v_*\le9$ follows from the general dimension-dependent bound of Chakerian \cite{Chakerian} and Kanazawa \cite{Kanazawa}. The two supplied reports \cite{Refinement,Stars} improve nine via directional estimates and tilted competitors. We establish a further, modest but rigorous, numerical improvement over both.
+\begin{theorem}\label{thm:main}
+For every three-dimensional convex body $K$, 
+\[
+ m(K)<\frac{27000}{3071}|K|.
+\]
+Consequently $9/2\le v_*\le27000/3071=8.791924454575057\ldots$.
+\end{theorem}
+\begin{center}
+\begin{tabular}{@{}lrr@{}}\toprule
+Source & Exact upper endpoint & Approximation\\\midrule
+Classical & $9$ & $9.000000000000$\\
+Tilted-star report \cite{Stars} & $270000/30691$ & $8.797367306376$\\
+Refinement report \cite{Refinement} & $67500/7673$ & $8.797080672488$\\
+Theorem~\ref{thm:main} & $27000/3071$ & $8.791924454575$\\\bottomrule
+\end{tabular}
+\end{center}
+The reduction in the strongest supplied upper endpoint is $121500/23563783=0.00515621791289\ldots$; the interval width shrinks by about $0.119994\%$. The lower endpoint is unchanged. We do not assert bibliographic priority over all other work; the comparison is with the supplied reports.
+
+\paragraph{Proof architecture.} Normalize a minimum enclosure so that the facet-centroid tetrahedron $P$ lies in $K$. Let $L$ be the scale of its oppositely oriented supporting tetrahedron and $B$ the mixed-volume width parameter. Assuming $r=|K|/|P|\le3.071$, the old mixed-volume estimate forces $L>3.069$ and $4.621<B<4.642$. The new cap on barycentric coordinates strengthens the upper bound to $B<4.6285$. Then the four tilted stars have total intercept lengths close to their common minimum. Their averaged approximate contact tetrahedra contain, modulo a controlled error, a fixed Minkowski combination of $P$ and $-P$. This forces $r>3.16175$, a contradiction.
+
+\section{Normalization and mixed volumes}\label{sec:normal}
+We give the geometric details to make the argument independent of the attachments apart from standard mixed-volume theory \cite{Schneider}.
+A minimum tetrahedron exists. Indeed, $K$ contains a ball of radius $a>0$, and a tetrahedron containing this ball and a vertex $x$ contains the cone from $x$ over the disk of radius $a$ in the plane through the ball center perpendicular to $x$ minus that center. A volume bound therefore bounds all four vertices. A convergent subsequence of a minimizing sequence yields an enclosure; its volume is nonzero since it contains the ball.
+
+\begin{lemma}[Facet centroids]\label{lem:centroid}
+Every facet centroid of a minimum enclosing tetrahedron belongs to $K$.
+\end{lemma}
+\begin{proof}
+Use barycentric coordinates $y_j$ of the tetrahedron. If the centroid of $y_i=0$ is outside $K$, separation gives an affine functional with values $d_j$ on the vertices such that $\sum_jd_jy_j\le0$ on $K$ and $\sum_{j\ne i}d_j>0$. Replace $y_i\ge0$ by $y_i\ge k\sum_{j\ne i}d_jy_j$ for sufficiently small $k>0$, retaining the other three facets. The new inequality holds on $K$ since its right side is at most $-kd_i y_i$ and $1+kd_i>0$. The new tetrahedron has volume divided by $\prod_{j\ne i}(1+kd_j)$, a product greater than one for sufficiently small $k$. This contradicts minimality.
+\end{proof}
+Let $P$ be the convex hull of these four centroids. Affinely normalize so that
+\[
+\begin{aligned}
+ v_1&=(1,1,1),&v_2&=(1,-1,-1),\\
+ v_3&=(-1,1,-1),&v_4&=(-1,-1,1),
+\end{aligned}
+\quad P=\conv(v_1,v_2,v_3,v_4),\qquad S=-3P.
+\]
+Thus $P\subseteq K\subseteq S$, $|P|=8/3$, $m(K)=|S|=72$, $h_K(v_i)=3$, and $\tau(K)=27/r$, where $r=|K|/|P|$. Here $h_C(u)=\max_{x\in C}u\cdot x$ denotes the support function. The opposite supporting tetrahedron is
+\[
+ T=t+LP=\{x:-v_i\cdot x\le h_K(-v_i),\ i=1,\ldots,4\},
+ \qquad L=\frac14\sum_i h_K(-v_i).
+\]
+All its facets meet $K$, and $|T|/m(K)=(L/3)^3$.
+Let $V$ denote symmetric mixed volume, normalized by $V(C,C,C)=|C|$. We use translation invariance, multilinearity for Minkowski addition and nonnegative homotheties, and monotonicity in each argument. For a polytope $A$, $V(A,A,K)=\frac13\sum_F|F|h_K(n_F)$, with unit facet normals. Set
+\[
+ A=\frac{V(P,P,K)}{|P|},\qquad B=\frac{V(P,-P,K)}{|P|}.
+\]
+The four facets of $P$ have area $2\sqrt3$ and normals $-v_i/\sqrt3$, so $A=L$. Because $P\subseteq K$ and $T$ is an enclosure, 
+\begin{equation}\label{eq:base}
+ 3\le L\le r,\qquad \tau(K)=27/r.
+\end{equation}
+This already proves the classical bound. The difference body $D=P-P$ has vertices $(\pm2,\pm2,0)$ and coordinate permutations thereof. Its eight triangular facets have the areas and normals of the facets of $P$ and $-P$; its six square facets have area 8 and normals $\pm e_j$. Apply the support formula to $2V(P,-P,K)=V(D,D,K)-V(P,P,K)-V(-P,-P,K)$ to obtain
+\begin{equation}\label{eq:width}
+ B=\frac12\sum_{j=1}^3\bigl(h_K(e_j)+h_K(-e_j)\bigr).
+\end{equation}
+The affine barycentric coordinates of $P$ are $z_i(x)=(1+v_i\cdot x)/4$, with $\sum_i z_i=1$. In these coordinates $S=\{z_i\le1\}$ and
+\begin{equation}\label{eq:bary}
+ a_i=-\min_K z_i\ge0,\quad b_{ij}=-\min_K(z_i+z_j)\ge0\ (i\ne j),\quad L=1+\sum_i a_i,\quad B=3+\sum_{i<j}b_{ij}.
+\end{equation}
+Indeed, the six pair sums are $(1\pm x_j)/2$ for $j=1,2,3$, giving the last identity by \eqref{eq:width}. The opposite tetrahedron in these coordinates is $z_i\ge-a_i$, and its barycentric coordinates are $y_i=(z_i+a_i)/L$.
+
+\section{Four tilted supporting stars}\label{sec:star}
+We recall the shared star construction, preserving each competitor rather than just its averaged constraint. Fix $0\le\alpha<1/3$, and for $i=1,\ldots,4$ put
+\[
+ n_{ij}=-v_{ij}e_j+\alpha v_i\ (1\le j\le3),\qquad n_{i4}=(1-3\alpha)v_i.
+\]
+These normals sum to zero. Their first three rows form $(-I+\alpha J)\operatorname{diag}(v_i)$, where $J$ is the all-ones matrix. The determinant has absolute value $1-3\alpha$. The supporting offsets are $h_{ij}=h_K(n_{ij})$. Define $T_i=\{x:n_{ij}\cdot x\le h_{ij},\ j=1,\ldots,4\}$ and $H_i=\sum_j h_{ij}$. The first three slack coordinates form an affine bijection to $s_j\ge0,\ \sum_{j=1}^3 s_j\le H_i$. Hence $H_i>0$ and
+\begin{equation}\label{eq:starvol}
+ |T_i|=\frac{H_i^3}{6(1-3\alpha)},\qquad H_i\ge H_*:=[432(1-3\alpha)]^{1/3}.
+\end{equation}
+Every $T_i$ contains $K$ and is supporting, since its offsets are actual support values. The second inequality uses global minimality, not stationarity of $S$.
+For each $i,j\le3$, $v_k=2v_{ij}e_j-v_i$ is another vertex of $P$, and $n_{ij}=(1-2\alpha)(-v_{ij}e_j)+\alpha(-v_k)$. By subadditivity of support functions, counting each signed coordinate direction twice and each opposite vertex direction three times over all four stars gives
+\begin{equation}\label{eq:staravg}
+ \frac14\sum_iH_i\le(1-2\alpha)B+3-9\alpha+3\alpha L.
+\end{equation}
+This is the tilted-star inequality of the attachments. At $\alpha=0$ one obtains a further useful \emph{individual} constraint: write $d_i=\sum_{j\ne i}b_{ij}$. The three coordinate supports in the $i$th star are exactly $1+2b_{ij}$, $j\ne i$ (in some order), and the fourth support is 3. Therefore
+\begin{equation}\label{eq:degree}
+ H_i=6+2d_i\quad(\alpha=0),\qquad d_i\ge\sqrt[3]{54}-3.
+\end{equation}
+It is important not to replace \eqref{eq:degree} by only its average. We shall combine it with a cap implied by $K\subseteq S$.
+
+\section{Directional contact estimates}\label{sec:direction}
+This section proves the two estimates needed below. For any tetrahedron $W$ enclosing $K$, normalize a nonconstant affine functional $\ell$ so that its minimum and maximum on $W$ are 0 and 1. Choose a vertex with value 0; write the other three values as $w_1,w_2,w_3\in[0,1]$, at least one being 1, and put $\theta=w_1+w_2+w_3\in[1,3]$, $h=\max_K\ell$. Let $\rho=|W|/m(K)\ge1$. The maximum of $\ell$ on the centroid tetrahedron of $W$ is $\theta/3$.
+
+\begin{lemma}[Intercept inequality]\label{lem:intercept}
+For every $c_0\ge0$,
+\begin{equation}\label{eq:intercept}
+ h\ge\rho^{-1/3}\biggl(\prod_{j=1}^3(w_j+c_0)\biggr)^{1/3}-c_0.
+\end{equation}
+In addition, if $0\le k<1$ then $\prod_{j=1}^3(1+k(w_j-h))\le\rho$.
+\end{lemma}
+\begin{proof}
+Retain the three nonnegative barycentric coordinates $y_j$ associated with the retained vertices, and replace their sum bound by $\sum_j(w_j+c_0)y_j\le h+c_0$. This contains $K$, since $\ell=\sum_j w_jy_j\le h$ and $\sum_j y_j\le1$ there. If all coefficients are positive, the volume is $|W|(h+c_0)^3/\prod_j(w_j+c_0)$; otherwise the displayed lower bound is trivial. The second statement follows by taking $c_0=k^{-1}-h>0$ for $k>0$ and rearranging. At $k=0$ it is immediate.
+\end{proof}
+For fixed $\theta$ and nonnegative shift the product is minimized by triples $(0,\theta-1,1)$ for $1\le\theta\le2$, and $(\theta-2,1,1)$ for $2\le\theta\le3$: fix a maximum entry, and the product of the other shifted entries is a concave quadratic at fixed sum. For any $0<\kappa\le\rho^{-1/3}$ the corresponding bound is
+\begin{equation}\label{eq:G}
+ h\ge G_\kappa(\theta,c_0)=\begin{cases}
+ \kappa[(1+c_0)(\theta-1+c_0)c_0]^{1/3}-c_0,&1\le\theta\le2,\\
+ \kappa[(1+c_0)^2(\theta-2+c_0)]^{1/3}-c_0,&2\le\theta\le3.
+ \end{cases}
+\end{equation}
+On each interval it is jointly concave in $(\theta,c_0)$ because the geometric mean of three nonnegative arguments is concave. One proof of the latter fact is its representation as the infimum of the affine forms $\sum_j\lambda_j x_j/3$ for $\lambda_j>0$ and $\prod_j\lambda_j=1$, by AM--GM and continuity. Consequently endpoint certificates with different choices of $c_0$ imply an affine lower bound throughout either interval.
+
+\begin{lemma}[Uniform and directional centroid control]\label{lem:oldcontact}
+Define
+\[
+ \C(e)=\frac4{(1+3e)(2-3e)^2},\qquad 0\le e\le1/6.
+\]
+If $1\le\rho<32/27$, let $e$ be the unique solution $\C(e)=\rho$ and put $\gamma=(2/3-e)(\sqrt\rho-1)$. Then
+\begin{equation}\label{eq:uniform}
+ h\ge\theta/3-e.
+\end{equation}
+If $W$ is supporting, then also
+\begin{equation}\label{eq:dir}
+ h\ge\theta/3-e(3-\theta)-\gamma(\theta-2).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The case $\rho=1$ follows from Lemma~\ref{lem:centroid}. For $\rho>1$, $\C$ is strictly increasing on $[0,1/6]$ with endpoints 1 and $32/27$, as follows from $(1+3e)(2-3e)^2=4-27e^2+27e^3$. Put $p=1/3+e$, $q=2/3-e$, $k_0=e/(pq)$; then $0<k_0<1$. At $\theta=2$ the product of the three factors in Lemma~\ref{lem:intercept} at $h=2/3-e$ is
+\[
+ (1-k_0q)(1+k_0p)^2=\C(e)=\rho.
+\]
+For the threshold $h=\theta/3-e$, the product at $\theta=1$ exceeds this by $4k_0^3/27$, by expansion, and at $\theta=3$ it is $(1+k_0e)^3\ge\rho$ by AM--GM. On each of the two intervals the three extremal factors at that threshold are positive affine functions of $\theta$; log-concavity of their product bounds it below by the smaller endpoint. Any smaller actual $h$ increases all factors strictly, contradicting Lemma~\ref{lem:intercept}. This proves \eqref{eq:uniform}.
+
+For \eqref{eq:dir}, $0\le\gamma\le e$ because $\gamma=e-2/3+2/(3\sqrt{1+3e})$. At $\theta=1$ the claimed affine bound is no greater than $1/3-e$; at $\theta=2$ it is $q$. The product proof at these endpoints supplies choices $c_0=1/k_0-(\theta/3-e)>0$ in \eqref{eq:G} giving at least these bounds. Joint concavity proves the affine minorant on $[1,2]$. Put $z_1=\rho^{-1/2}\in(0,1)$; the minorant equals $z_1$ at $\theta=2+z_1$, since $q+\gamma=q/z_1$. At that point \eqref{eq:G} with $c_0=0$ gives $\rho^{-1/3}z_1^{1/3}=z_1$. Joint concavity interpolates from $\theta=2$. Finally, for $\theta=2+z\ge2+z_1$, all retained values are at least $z$. The facet omitting the zero vertex touches $K$, so $h\ge z$. This line dominates the claimed line after their intersection at $z_1$ (its slope is 1 instead of $1/3+e-\gamma<1$).
+\end{proof}
+Equation \eqref{eq:uniform} is uniform in direction. If $Q_W$ is the facet-centroid tetrahedron of $W$, its unnormalized version is the actual Minkowski inclusion
+\begin{equation}\label{eq:uniformincl}
+ Q_W\subseteq K+e(W-W).
+\end{equation}
+This follows because the range of a linear functional on $W$ is $h_{W-W}(u)$. No set subtraction is used in the inclusion.
+
+\section{The mixed-volume comparison and an initial localization}\label{sec:old}
+For $W=T=t+LP$, let $p_u=h_P(u)$ and $q_u=h_{-P}(u)$. The normalized functional has sum of vertex values $\theta=4q_u/(p_u+q_u)$, because the vertices of $P$ sum to zero. If a directional lower bound takes the affine form
+\[
+ h\ge\eta+\sigma(\theta-2),\qquad c=2\sigma-\eta\ge0,\quad \lambda=\eta+2\sigma-1>0,
+\]
+then multiplying by the range $L(p_u+q_u)$ and adding the minimum $u\cdot t-Lq_u$ gives $h_K(u)\ge u\cdot t-Lc p_u+L\lambda q_u$. Thus
+\begin{equation}\label{eq:master}
+ t+L\lambda(-P)\subseteq K+LcP,\qquad r\ge L(\lambda B-cL).
+\end{equation}
+For the second inequality apply $V(P,\cdot,K)$ to the inclusion, use $V(P,P,K)=L|P|$ and $V(P,K,K)\le|K|$. This is a comparison of genuine convex bodies with nonnegative coefficients.
+For $3\le L<\sqrt[3]{32}$ use Lemma~\ref{lem:oldcontact} with $\rho=(L/3)^3$, $e=e(L)$ and $\gamma=\gamma(L)$. Then $\eta=2/3-e$, $\sigma=1/3+e-\gamma$ and \eqref{eq:master} becomes the old comparison of \cite{Refinement}:
+\begin{equation}\label{eq:old}
+ r\ge L[(1/3+e-2\gamma)B-(3e-2\gamma)L].
+\end{equation}
+Here the coefficient of $B$ is positive and the other scaling factor nonnegative.
+
+\begin{lemma}[Monotonic localization]\label{lem:mono}
+If $3<X<b_0<6$, $X^3<32$, $X^4<108$, then on $[3,X]$
+\[
+ F_{b_0}(L)=L[b_0/3+e(L)(b_0-3L)+2\gamma(L)(L-b_0)]
+\]
+is strictly decreasing. If $B\ge b_0$, then $r\ge F_{b_0}(L)$.
+\end{lemma}
+\begin{proof}
+The second assertion is \eqref{eq:old}. Put $w=1-3e$. The defining relation is $2+3w-w^3=108/L^3$. For $L>3$, differentiation gives $e'=36/[L^4(1-w^2)]>1/3$. Also $\gamma=e-2/3+2/(3\sqrt{1+3e})$ is increasing in $e$. Differentiation gives
+\[
+ F_{b_0}'=b_0/3+e(b_0-6L)+2\gamma(2L-b_0)+Le'(b_0-3L)+2L\gamma'(L-b_0).
+\]
+The middle two terms involving $e,\gamma$ without derivatives have sum at most $-e(b_0+2L)\le0$, because $2L-b_0>0$ and $\gamma\le e$. The last term is nonpositive. The term with $e'$ is strictly less than $L(b_0-3L)/3$. Hence $F_{b_0}'<[b_0(1+L)-3L^2]/3\le(4b_0-27)/3<0$. Continuity covers $L=3$.
+\end{proof}
+For the rest of the proof assume for contradiction that
+\begin{equation}\label{eq:target}
+ r\le R=3.071,\qquad l=3.069,\quad b=4.621,\quad B_0=4.642,\quad B_1=4.6285.
+\end{equation}
+All terminating decimals used in proofs are exact rationals. By \eqref{eq:base}, $L\le R$. Take $\alpha=1/13$ in \eqref{eq:staravg}. Define
+\[
+ \mathcal H(B,L)=\frac{11B+30+3L}{13},\qquad H_*^3=4320/13.
+\]
+Since $H_*^3>\mathcal H(b,R)^3$ (certificate below), $B>b$. We now certify $B<B_0$ and $L>l$. For a given $X$ and upper bounds $E>e(X)$, $G>\gamma(X)$, the signs $b_0-3X<0$, $X-b_0<0$ give
+\begin{equation}\label{eq:oldcert}
+ F_{b_0}(X)>X[(1/3+E-2G)b_0-(3E-2G)X].
+\end{equation}
+The following table supplies the needed rational bounds and strictly positive margins (rounded for display).
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+$X$ & $b_0$ & $E$ & $G$ & RHS of \eqref{eq:oldcert} minus $R$\\\midrule
+$R$ & $B_0$ & $0.105970$ & $0.020023$ & $0.0000988780$\\
+$l$ & $b$ & $0.104446$ & $0.019509$ & $0.0004184989$\\\bottomrule
+\end{tabular}
+\end{center}
+The checks are $\C(E)>(X/3)^3$ and $9(1+3E)(G+2/3-E)^2>4$ with $G+2/3-E>0$. The latter bounds $\gamma(E)$ by $G$, and $\gamma$ increases with $e$. All the hypotheses of Lemma~\ref{lem:mono} hold at the two table entries. If $B\ge B_0$ use the first row and monotonicity to contradict $r\le R$; if $L\le l$, use the second row with $B>b$ to contradict it. We have proved
+\begin{equation}\label{eq:initial}
+ l<L\le R,\qquad b<B<B_0.
+\end{equation}
+
+\section{New restriction I: a barycentric cap}\label{sec:cap}
+The weaker of the supplied reports \cite{Stars} gives a convenient intercept-concavity proof of the directional minorant, and the stronger one \cite{Refinement} tracks the tight omitted facet. We strengthen that facet argument by restricting the amount of mass which a contact point can place at any retained vertex.
+\begin{lemma}[Cap from individual stars]\label{lem:cap}
+Under \eqref{eq:initial}, every $x\in K$ has $y_j(x)<M=0.756$ in the barycentric coordinates of $T$.
+\end{lemma}
+\begin{proof}
+Put $d=0.7797$. By \eqref{eq:degree}, $d_i>d$ for all $i$, since $(3+d)^3<54$. At a minimizer of $z_i$ on $K$, $z_j\le1$ for all $j\ne i$ because $K\subseteq S$. Thus $b_{ij}\ge a_i-1$, and $3(a_i-1)\le d_i$. But $\sum_jd_j=2(B-3)$, so
+\[
+ a_i\le1+\frac{d_i}{3}<1+\frac{2(B_0-3)-3d}{3}=:a_{\max}.
+\]
+Since $y_i=(z_i+a_i)/L\le(1+a_i)/L$, use $M l>1+a_{\max}$ to prove the result. The margin of this last inequality is $1949/375000>0$.
+\end{proof}
+For a functional on $T$ with retained values $w_j$ and sum $\theta$, the omitted facet contains a contact point $x\in K$. Its omitted barycentric coordinate vanishes, and the other coordinates sum to one and are bounded by $M$. Therefore
+\begin{equation}\label{eq:newcap}
+ h\ge\ell(x)=1-\sum_{j\ \mathrm{retained}}(1-w_j)y_j(x)\ge1-M(3-\theta).
+\end{equation}
+Unlike the old estimate $h\ge\theta-2$ for $\theta\ge2$, this slope is strictly less than one. This uses both the existence of the facet contact and the individual constraints, not just an averaged width inequality.
+
+\begin{proposition}[Improved affine minorant]\label{prop:new}
+Under \eqref{eq:initial}, set
+\[
+ \eta=0.56069,\quad z=0.9455,\quad c_0=1.764,\quad h_*=1-M(1-z),\qquad \sigma=(h_*-\eta)/z.
+\]
+Then every normalized functional on $T$ satisfies $h\ge\eta+\sigma(\theta-2)$, and $B<B_1$.
+\end{proposition}
+\begin{proof}
+Use \eqref{eq:G} with $\kappa=3/R$. At the three values $\theta=1,2,2+z$ respectively choose the shifts $1,c_0,0$. The three positive rational comparisons
+\[
+ 2\kappa^3>(1+\eta-\sigma)^3,\qquad
+ \kappa^3 c_0(1+c_0)^2>(\eta+c_0)^3,\qquad
+ \kappa^3 z>h_*^3
+\]
+certify the claimed line there; the first cube's base is positive. Joint concavity in \eqref{eq:G} interpolates on the two intervals. Beyond $2+z$, the improved cap \eqref{eq:newcap} has slope $M>\sigma$ and agrees with the line at $2+z$, so it proves the rest. Apply \eqref{eq:master} with the exact coefficients
+\[
+ \lambda=\frac{76169679}{189100000}>0,\qquad c=\frac{53216721}{189100000}>0.
+\]
+If $B\ge B_1$, then $r\ge L(\lambda B_1-cL)$. This quadratic is concave, hence its minimum on $[l,R]$ occurs at an endpoint. The margins over $R$ at $l$ and $R$ are respectively $238003099/2440000000000$ and $140093249591/378200000000000$, both positive. This contradicts \eqref{eq:target} and proves $B<B_1$.
+\end{proof}
+
+\section{New restriction II: averaging four near-minimal stars}\label{sec:average}
+We now return to the four supporting tetrahedra $T_i$ with $\alpha=1/13$. The key new idea is that \eqref{eq:staravg} is not only a width bound: in the narrow interval $b<B<B_1$ it ensures all four stars are near-minimum enclosures. Lemma~\ref{lem:oldcontact} therefore gives approximate membership of their four centroid tetrahedra. Their shapes are explicit; combining them by Minkowski addition yields a nontrivial new mixed-volume inequality. This is distinct from taking the Minkowski symmetrization of $K$, which might change its volume and would not justify a lower bound on $|K|$.
+
+\subsection{A common template and its averaged inclusion}
+Let $\beta=\alpha/(1-3\alpha)=1/10$ and define
+\[
+ U_i=\conv\bigl(0,-v_{i1}e_1-\beta v_i,-v_{i2}e_2-\beta v_i,-v_{i3}e_3-\beta v_i\bigr),
+ \qquad g_i=\operatorname{centroid}(U_i).
+\]
+Write $Q_i$ for the facet-centroid tetrahedron of $T_i$ and $t_i$ for their common centroid. The inverse of $-I+\alpha J$ is $-I-\beta J$. In the slack coordinates of Section~\ref{sec:star}, the four vertices of $T_i$ are a translate of $H_i\conv(0,v_{ij}e_j+\beta v_i:1\le j\le3)=-H_iU_i$. Reflecting and scaling by $1/3$ about the centroid consequently gives
+\begin{equation}\label{eq:template}
+ Q_i=t_i+\frac{H_i}{3}(U_i-g_i),\qquad T_i-T_i=H_i(U_i-U_i).
+\end{equation}
+In particular $g_i=-(1+3\beta)v_i/4$ and $\sum_i g_i=0$.
+
+\begin{lemma}[Minkowski template inclusion]\label{lem:template}
+For $U=U_1+U_2+U_3+U_4$,
+\begin{equation}\label{eq:sum}
+ \frac14P+\frac54(-P)\subseteq U,\qquad U_i-U_i\subseteq\frac{11}{20}(P-P)\quad(1\le i\le4).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The first inclusion has a short exact certificate: select one point in each $U_i$ as follows (the second point is the midpoint of its second and third nonzero vertices):
+\begin{center}\begin{tabular}{@{}crrr@{}}\toprule
+$i$ & $x_1$ & $x_2$ & $x_3$\\\midrule
+1 & $-11/10$ & $-1/10$ & $-1/10$\\
+2 & $-1/10$ & $3/5$ & $3/5$\\
+3 & $1/10$ & $-1/10$ & $11/10$\\
+4 & $1/10$ & $11/10$ & $-1/10$\\\midrule
+sum & $-1$ & $3/2$ & $3/2$\\\bottomrule
+\end{tabular}\end{center}
+The sum equals $v_1/4-5v_2/4$. Coordinate permutations and even coordinate sign changes preserve the family $\{U_i\}$ and act as the full tetrahedral permutation group on the four vertices $v_i$: there are $6\cdot4=24$ transformations, acting faithfully on the vertices. Thus $U$ contains $v_i/4-5v_j/4$ for every $i\ne j$. It also contains the four remaining points $-v_i$ required for the Minkowski combination. Indeed, for a fixed $i$, the average of $v_j/4-5v_i/4$ over the three $j\ne i$ is $-4v_i/3$; moreover $0\in U$, so $-v_i\in U$. Convexity now proves the first inclusion.
+
+For the second inclusion, $D=P-P$ equals $\{x:\|x\|_\infty\le2,\ \|x\|_1\le4\}$. To see this, intersect each coordinate orthant with the two bounds: the extreme points of that intersection are the origin, signed axis points of magnitude 2, and signed two-coordinate points of magnitude 2. All are in the convex hull of the difference vertices (axis points are midpoints, and the origin is their convex combination). The reverse containment is immediate. The vertex differences of $U_i$ are the differences between the listed nonzero vertices and zero, with coordinate magnitudes bounded by $11/10$ and $\ell^1$ norm at most $13/10$, and between two nonzero vertices, with magnitudes bounded by 1 and $\ell^1$ norm 2. All belong to $(11/20)D$, and convexity proves the inclusion of the whole difference body.
+\end{proof}
+
+\subsection{Mean deficit rather than worst individual deficit}
+Let $\rho_i=|T_i|/m(K)=(H_i/H_*)^3$, and if $\rho_i<32/27$ define $e_i$ by $\C(e_i)=\rho_i$. Suppose $e_i\le1/20$. The defining equation gives
+\[
+ e_i^2(1-e_i)=\frac4{27}(1-\rho_i^{-1})\le\frac4{27}(\rho_i-1),\qquad
+ e_i^2\le\frac{80}{513}(\rho_i-1).
+\]
+We will verify the small-deficit assumption below. By \eqref{eq:uniformincl} and \eqref{eq:template}, $Q_i\subseteq K+e_iH_i(U_i-U_i)$. Since $K$ is convex, its fourfold Minkowski average equals $K$, so
+\[
+ \frac14\sum_i Q_i\subseteq K+\frac14\sum_i e_iH_i(U_i-U_i)\subseteq K+\delta_{\rm act}D,
+ \qquad \delta_{\rm act}=\frac{11}{20}\frac14\sum_i e_iH_i.
+\]
+On the other hand $U_i-g_i$ contains the origin, and $H_i\ge H_*$. Thus \eqref{eq:template}, $\sum_i g_i=0$, and Lemma~\ref{lem:template} imply
+\[
+ \bar t+\frac{H_*}{48}P+\frac{5H_*}{48}(-P)
+ \subseteq\frac14\sum_i Q_i,
+ \qquad \bar t=\tfrac14\sum_i t_i.
+\]
+Combining the two actual inclusions and applying $V(P,\cdot,K)$ gives
+\begin{equation}\label{eq:newmaster}
+ \boxed{r\ge\left(\frac{H_*}{48}-\delta_{\rm act}\right)L+
+ \left(\frac{5H_*}{48}-\delta_{\rm act}\right)B.}
+\end{equation}
+Indeed $V(P,D,K)/|P|=L+B$, and $V(P,K,K)/|P|\le r$. Translation of the average $\bar t$ is irrelevant. This avoids having to locate the actual contact points of the individual stars or estimate their translations. It is also why averaging contact \emph{bodies}, rather than just their support sums, is effective.
+
+\section{Closing the exact certificate}\label{sec:cert}
+By Proposition~\ref{prop:new}, $B<B_1$, hence the average intercept is less than $\bar H=\mathcal H(B_1,R)$. Choose the exact rational floor $h_0=6.92649<H_*$ and put
+\[
+ \Delta=\bar H-h_0>0,\qquad H_{\max}=h_0+4\Delta,\qquad x=H_{\max}/h_0.
+\]
+Every $H_i\ge H_*>h_0$, so $H_i\le H_{\max}$. For each star $1\le H_i/H_*\le x$. Moreover
+\begin{align*}
+ \frac14\sum_i(\rho_i-1)&=\frac14\sum_i
+ \left(\frac{H_i}{H_*}-1\right)\left(1+\frac{H_i}{H_*}+\frac{H_i^2}{H_*^2}\right)\\
+ &\le (1+x+x^2)\frac{\bar H-H_*}{H_*}
+ \le (1+x+x^2)\frac{\Delta}{h_0}=:\mu.
+\end{align*}
+The rational comparison $x^3<\C(1/20)$ implies $\rho_i<\C(1/20)<32/27$ and $e_i<1/20$. By Cauchy--Schwarz,
+\[
+ \delta_{\rm act}\le\frac{11}{20}H_{\max}\sqrt{\frac14\sum_i e_i^2}
+ \le\frac{11}{20}H_{\max}\sqrt{\frac{80}{513}\mu}<\delta=0.080.
+\]
+The last inequality is verified by squaring two nonnegative sides. The rational constants are $\bar H=180253/26000$, $H_{\max}=9037289/1300000$. In particular the bounds allow different $H_i$ and $e_i$; replacing their mean by the largest possible error would needlessly lose the improvement.
+Using $H_*>h_0$, $\delta_{\rm act}<\delta$ and the positivity of both $h_0/48-\delta$ and $5h_0/48-\delta$, \eqref{eq:newmaster} and \eqref{eq:initial} give
+\begin{align*}
+ r&> (h_0/48-\delta)l+(5h_0/48-\delta)b\\
+ &=R+\frac{72605821}{800000000}=3.16175727625>R.
+\end{align*}
+This contradicts the assumed $r\le R$. Thus $r>3071/1000$ for every normalized body, establishing Theorem~\ref{thm:main} by \eqref{eq:base}.
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}\toprule
+Rational comparison (positive margin) & Approximation\\\midrule
+$H_*^3-\mathcal H(b,R)^3$ & $0.004677831050$\\
+$\C(E)-(X/3)^3$ ($X=R$) & $0.000000234473$\\
+$9(1+3E)(G+2/3-E)^2-4$ ($X=R$) & $0.000012338710$\\
+$\C(E)-(X/3)^3$ ($X=l$) & $0.000001131215$\\
+$9(1+3E)(G+2/3-E)^2-4$ ($X=l$) & $0.000013381242$\\
+$54-(3+d)^3$ & $0.002706539427$\\
+$Ml-(1+a_{\max})$ & $0.005197333333$\\
+$2\kappa^3-(1+\eta-\sigma)^3$ & $0.384345980077$\\
+$\kappa^3c_0(1+c_0)^2-(\eta+c_0)^3$ & $0.000110813825$\\
+$\kappa^3z-h_*^3$ & $0.000009111993$\\
+$H_*^3-h_0^3$ & $0.000581413057$\\
+$\C(1/20)-x^3$ & $0.005307185954$\\
+$\delta^2-(11H_{\max}/20)^2(80/513)\mu$ & $0.000139086871$\\
+Final contradiction margin & $0.090757276250$\\\bottomrule
+\end{tabular}
+\end{center}
+The script \texttt{verify.py} checks all these comparisons, the two old comparison margins, the two improved comparison margins, and the requisite signs. It also verifies the finite template witness, group orbit, and vertex-difference bounds. It prints exact fractions in \texttt{verification.txt}. No assertion in that script uses floating-point arithmetic; decimal approximations are for readability only. The proof does not require solving any polynomial numerically.
+
+\section{The lower endpoint and directions for further research}
+For completeness, the lower endpoint follows from the exact cube ratio. Let $C=[0,1]^3$. For an enclosing tetrahedron, rescale its four outward normals $u_i$ by positive coefficients so that $\sum_i u_i=0$ (use the facet areas). Tightening offsets to the support values only decreases the volume. Set $H=\sum_i h_C(u_i)$ and $D_0=|\det(u_1,u_2,u_3)|>0$. The slack-coordinate formula gives volume $H^3/(6D_0)$. For each of the three columns $w_j=(u_{ij})_{i=1}^4$, put $a'_j=\tfrac12\sum_i|u_{ij}|>0$. Then $H=\sum_j a'_j$, since $h_C(u)=\sum_j(u_j)_+$. A zero-sum column divided by $a'_j$ is a convex combination of $e_p-e_q$ in $\mathbb R^4$ (transport the positive mass to the negative mass). The determinant of three such root columns with row four deleted is $0$ or $\pm1$: cycles give dependence, and three acyclic edges on four vertices form a tree, whose reduced incidence determinant has magnitude one by leaf expansion. Multilinearity and AM--GM therefore give $D_0\le a'_1a'_2a'_3\le(H/3)^3$. Every enclosure has volume at least $9/2$, and the tetrahedron $x_j\ge0$, $\sum_j x_j\le3$ attains $9/2$. Thus $\tau(C)=9/2$.
+
+The attachments were both useful. The stronger report supplies the analytic, monotonic localization and the directional dependence on the true opposite scale. The slightly weaker report supplies a particularly concise intercept-product and joint-concavity method, which makes the strengthened rational affine line easy to certify. Both derive tilted stars, but use their average mainly as a constraint on $B$. In the present argument the individual untilted stars give the cap, and the individual tilted stars produce four new approximate contact bodies. The exact template inclusion \eqref{eq:sum} is the second new ingredient. The reflected-hull and box arguments mentioned in the attachments are complementary, but our proof does not assume an inscribed reflected simplex or a large inscribed parallelepiped without paying for the contact error.
+
+Several promising extensions remain. The mean-error estimate used only a scalar deficit and the inclusion $U_i-U_i\subseteq(11/20)D$. A direction-dependent error, or a direct estimate of the weighted sum of their mixed volumes, may substantially improve the star-contact comparison. The template inclusion uses a single Minkowski combination of $P$ and $-P$; other sub-bodies or a combination of different tilts could retain more of the averaged contact information. Finally, near equality in the star estimate forces simultaneous near equality in the support-subadditivity inequalities, which may be turned into additional contact constraints. None of these extensions is claimed as a proved further bound. The improvement here does not resolve the cube conjecture.
+
+\paragraph{Scope.} The work is an analytic proof with a finite rational certificate, not a Lean or other proof-assistant formalization. The literature check is targeted. The supplied LaTeX sources, their exact checkers, and their source records were inspected and both original checkers were rerun. The present argument uses the same geometric problem, normalization, and exact lower endpoint, and introduces the two explicit restrictions above. The complete source, PDF, and verification artifacts accompany this note.
+
+\clearpage
+\begin{thebibliography}{9}\small
+\bibitem{Refinement} \emph{A Smaller Universal Tetrahedral Enclosure Bound}, supplied research note, 10 Dec. 2026. Archive \texttt{tetrahedral\_refinement(1).zip}, source \texttt{tetrahedral\_refinement.tex}. Upper bound $67500/7673$.
+\bibitem{Stars} \emph{Directional support inequalities and tilted star tetrahedra}, supplied research note, 10 Dec. 2026. Archive \texttt{tilted\_star\_enclosure(1).zip}, source \texttt{tetrahedral\_enclosure.tex}. Upper bound $270000/30691$.
+\bibitem{GMP} D. Galicer, M. Merzbacher, D. Pinasco, The minimal volume of simplices containing a convex body, \emph{J. Geom. Anal.} 29 (2019), 717--732. \href{https://arxiv.org/abs/1707.03246}{arXiv:1707.03246}; \href{https://doi.org/10.1007/s12220-018-0016-4}{DOI}.
+\bibitem{Chakerian} G. D. Chakerian, Minimum area of circumscribed polygons, \emph{Elem. Math.} 28 (1973), 108--111. \href{https://doi.org/10.5169/seals-29458}{DOI}. Classical bound, Corollary 5 (as cited by \cite{GMP}).
+\bibitem{Kanazawa} A. Kanazawa, On the minimal volume of simplices enclosing a convex body, \emph{Arch. Math.} 102 (2014), 489--492. \href{https://doi.org/10.1007/s00013-014-0616-6}{DOI}.
+\bibitem{Schneider} R. Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory}, 2nd expanded ed., Cambridge University Press, 2014, Ch. 5.
+\end{thebibliography}
+\end{document}
