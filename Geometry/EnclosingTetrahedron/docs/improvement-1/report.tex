@@ -1,0 +1,692 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,tabularx,array,graphicx,xcolor,caption}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+
+\definecolor{ink}{HTML}{17394A}
+\definecolor{muted}{HTML}{526775}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{muted}{Normal-skeleton localization and four-star averaging}}
+\fancyhead[R]{\small\textcolor{muted}{10 December 2026}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\vstar}{v_*}
+\newcommand{\Cmax}{\mathcal C}
+\newcommand{\Ns}{\widetilde{\mathcal N}_1}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{ink!6}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{ink}#1.}\hspace{0.4em}#2\vspace{3pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\hypersetup{
+  pdftitle={Normal-Skeleton Localization and Linearized Four-Star Averaging: A Universal Tetrahedral Enclosure Bound Below 35/4},
+  pdfauthor={Research paper prepared for Vladimir Reshetnikov},
+  pdfsubject={Convex bodies, minimum enclosing tetrahedra, mixed volumes, normal-skeleton localization}
+}
+
+\title{\color{ink}\bfseries Normal-Skeleton Localization and\\Linearized Four-Star Averaging\\[6pt]
+\large A universal three-dimensional tetrahedral enclosure bound below \(35/4\)}
+\author{Research paper prepared for Vladimir Reshetnikov}
+\date{10 December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+For a three-dimensional compact convex body \(K\subset\R^3\) with nonempty interior, let \(m(K)\) denote the minimum volume of a tetrahedron containing \(K\), and define \(v_*=\sup_K m(K)/|K|\). Four supplied research reports establish successive upper bounds on \(v_*\): \(270000/30691=8.797367306\ldots\), \(67500/7673=8.797080672\ldots\), \(60000/6821=8.796364169\ldots\), and \(27000/3071=8.791924455\ldots\). By synthesizing structural ideas from all four reports with three new geometric tools, we prove the strict pointwise bound \(m(K)<(5625/643)|K|\) and hence narrow the universal interval to
+\[
+  \boxed{\frac92\le v_*\le\frac{5625}{643}=8.748055987558\ldots<\frac{35}{4}=8.75.}
+\]
+The upper endpoint drops by \(86625/1974653=0.043868467\ldots\) below the strongest supplied report---more than eight and a half times the previous refinement step---reducing the remaining interval width above \(9/2\) by a further \(1.022\%\) (and by \(5.599\%\) relative to the classical bound \(9\)).
+
+Three innovations drive the gain. First, an elementary polytope-perturbation theorem shows that mixed-volume inequalities of the form \(V(P,K,A)\le V(P,K,B)\) require support comparison \(h_A\le h_B\) only on the one-dimensional normal skeleton of the contact simplex \(P\), rather than on the full sphere. Second, an exact affine-coordinate sum identity \(d_i\ge 2a_i-1\) combined with three tilted star enclosures lowers the barycentric coordinate cap on the opposite enclosure from \(0.756\) to \(0.664\text{--}0.678\). Third, unnormalizing the geometric-mean intercept inequality on four tilted supporting stars produces an exact linear dependence on their individual support sums \(H_i\), removing the \(32/27\) volume-ratio singularity of Cauchy--Schwarz deficit averaging; evaluating the actual three-vertex geometric mean on five affine subsegments of the normal skeleton yields one unconditional rational quadratic lower bound \(r\ge\Phi(L,B)\). Every finite comparison is certified in exact rational arithmetic by a standard-library Python script. The lower endpoint \(9/2\) remains the sharp parallelepiped obstruction, and the cube conjecture remains open.
+\end{abstract}
+
+\vfill
+\noindent\textbf{Scope.} This paper is a self-contained analytic proof using classical mixed-volume properties, accompanied by an exact rational arithmetic verifier. No floating-point solver, directional sampling grid, or symmetry assumption on \(K\) enters the logical chain. Exhaustive bibliographic priority and optimality of the constant \(5625/643\) are not claimed.
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Introduction and synthesis of the supplied reports}\label{sec:intro}
+
+Let \(K\subset\R^3\) be a convex body, meaning a compact convex set with nonempty interior, and write \(|K|=\vol(K)\) for its three-dimensional Lebesgue measure. Allowing enclosing tetrahedra of unrestricted shape and orientation, define
+\[
+  m(K)=\min\{|T|:K\subseteq T,\ T\subset\R^3\text{ a tetrahedron}\},\qquad
+  \tau(K)=\frac{m(K)}{|K|},\qquad
+  \vstar=\sup_K\tau(K).
+\]
+The functional \(\tau(K)\) is invariant under invertible affine transformations. Because any enclosing tetrahedron can be dilated about an interior point of \(K\) to achieve any prescribed larger volume, bounding \(\vstar\) is equivalent to finding the smallest universal factor \(c\) such that every unit-volume convex body is contained in a tetrahedron of volume \(c\).
+
+Chakerian \cite[Corollary~5]{Chakerian} and Kanazawa \cite{Kanazawa} proved the general \(n\)-dimensional bound \(n^{n-1}\) for enclosing simplices, which yields \(\vstar\le 9\) in dimension three. In the opposite direction, Lassak \cite{Lassak} proved that the largest parallelotope contained in a three-dimensional simplex occupies volume fraction \(2/9\), so every three-dimensional parallelepiped \(C\) satisfies \(\tau(C)=9/2\). Galicer, Merzbacher, and Pinasco \cite[Problem~1.1]{GMP} discuss the longstanding open conjecture \(\vstar=9/2\) in dimension three and establish the asymptotically sharp order \(O(n^{n/2})\) in general dimension up to an unspecified absolute constant.
+
+\begin{theorem}[Main theorem]\label{thm:main}
+Every three-dimensional convex body \(K\subset\R^3\) satisfies the strict inequality
+\[
+  m(K)<\frac{5625}{643}\,|K|.
+\]
+Consequently,
+\[
+  \boxed{\frac92\le\vstar\le\frac{5625}{643}=8.748055987558320\ldots<\frac{35}{4}.}
+\]
+\end{theorem}
+
+\subsection{Quantitative comparison with the four supplied reports}
+
+We examined all four supplied archives in full---reading their \LaTeX\ manuscripts, auditing their geometric lemmas, and rerunning their exact rational verification scripts:
+\begin{enumerate}
+\item \textbf{Report T} \cite{ReportT} (\texttt{tilted\_star\_enclosure.zip}), \emph{Directional support inequalities and tilted star tetrahedra}, proves \(\vstar\le 270000/30691=8.797367306\ldots\) (\(r>3.0691\)).
+\item \textbf{Report R} \cite{ReportR} (\texttt{tetrahedral\_refinement.zip}), \emph{A Smaller Universal Tetrahedral Enclosure Bound}, proves \(\vstar\le 67500/7673=8.797080672\ldots\) (\(r>3.0692\)).
+\item \textbf{Report CA} \cite{ReportCA} (\texttt{tetrahedral\_centroid\_averaging.zip}), \emph{Averaging Near-Minimal Tetrahedra Improves a Universal Enclosure Bound}, proves \(\vstar\le 60000/6821=8.796364169\ldots\) (\(r>3.06945\)).
+\item \textbf{Report SC} \cite{ReportSC} (\texttt{tetrahedral\_star\_contacts.zip}), \emph{A Further Improvement of the Universal Tetrahedral Enclosure Bound via Averaged Near-Minimal Star Contacts}, proves \(\vstar\le 27000/3071=8.791924455\ldots\) (\(r>3.071\)).
+\end{enumerate}
+Reports T and R themselves refine two earlier manuscripts cited within them: a reflected-hull and inscribed-parallelepiped report proving \(112499/12500=8.99992\) and an untilted star mixed-volume report proving \(90000/10097=8.913538675\ldots\). Table~\ref{tab:comparison} summarizes the progression of universal intervals.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}Xlrrr@{}}
+\toprule
+Bound source & Exact upper bound & Decimal value & Excluded \(r\) & Width above \(9/2\) \\
+\midrule
+Classical \cite{Chakerian,Kanazawa} & \(9\) & \(9.000000000\) & \(<3.000000\) & \(4.500000000\) \\
+Precursor hull/box report & \(112499/12500\) & \(8.999920000\) & \(\le 3.000027\) & \(4.499920000\) \\
+Precursor star report & \(90000/10097\) & \(8.913538675\) & \(\le 3.029070\) & \(4.413538675\) \\
+Report T \cite{ReportT} & \(270000/30691\) & \(8.797367306\) & \(\le 3.069100\) & \(4.297367306\) \\
+Report R \cite{ReportR} & \(67500/7673\) & \(8.797080672\) & \(\le 3.069200\) & \(4.297080672\) \\
+Report CA \cite{ReportCA} & \(60000/6821\) & \(8.796364169\) & \(\le 3.069450\) & \(4.296364169\) \\
+Report SC \cite{ReportSC} & \(27000/3071\) & \(8.791924455\) & \(\le 3.071000\) & \(4.291924455\) \\
+\textbf{Present paper (Theorem~\ref{thm:main})} & \(\mathbf{5625/643}\) & \(\mathbf{8.748055988}\) & \(\mathbf{\le 3.086400}\) & \(\mathbf{4.248055988}\) \\
+\bottomrule
+\end{tabularx}
+\caption{Progression of universal three-dimensional tetrahedral enclosure bounds. Every interval has lower endpoint \(9/2\), attained by all parallelepipeds, and normalized volume ratio \(\tau(K)=27/r\).}
+\label{tab:comparison}
+\end{table}
+
+Relative to the strongest supplied bound \(27000/3071\) of Report SC, Theorem~\ref{thm:main} reduces the upper endpoint by
+\[
+  \frac{27000}{3071}-\frac{5625}{643}=\frac{86625}{1974653}=0.043868467017\ldots,
+\]
+shrinking the remaining interval width above \(9/2\) by an additional \(1.022116\%\) (and by \(1.140883\%\) relative to Report R).
+
+\subsection{How ideas from all four reports combine with three new mechanisms}
+
+Each of the four supplied manuscripts contributes an essential building block, while leaving specific geometric slack that our three new mechanisms remove:
+\begin{itemize}
+\item \textbf{From Report R \cite{ReportR}:} We retain the affine normalization \(P\subseteq K\subseteq S=-3P\), the one-parameter tilted-star support budget, and the strictly decreasing comparison function \(F_{b_0}(L)\), which eliminates the lower regime \(L\in[3,3.067]\) in a single step.
+\item \textbf{From Report T \cite{ReportT}:} Report T reformulates finite facet tilts as a jointly concave geometric-mean intercept inequality with a shift parameter \(c_0\ge 0\), and introduces multi-interval rational certificates. Crucially, when we unnormalize Report T's intercept inequality on the four tilted star enclosures, the unknown individual scale \(H_i\) cancels inside the cube root and survives \emph{only linearly}. This completely removes the \(\rho_i<32/27\) blow-up that severely restricts Cauchy--Schwarz averaging in Reports CA and SC.
+\item \textbf{From Reports CA \cite{ReportCA} and SC \cite{ReportSC}:} Both reports observe that when the width parameter \(B\) is not large, all four tilted stars have near-minimal volume, so their facet-centroid simplices are approximately contained in \(K\). Report CA takes the convex hull volume \(|\conv(P,zW)|\), which ignores \(B\) in the final volume step, whereas Report SC pairs the Minkowski average of the four star centroid simplices against \(V(P,\cdot,K)\) and introduces a barycentric coordinate cap on the opposite enclosure \(T\). However, Report SC uses a uniform all-sphere error \(e_i\), relaxes the averaged star shape to an inner template \(\frac14 P+\frac54(-P)\) (losing roughly \(0.65\) in normalized mixed volume), and leaves an unbalanced \(+0.0908\) surplus in its star contradiction at \(B_1=4.6285\).
+\end{itemize}
+
+\takeaway{Summary of the three new mechanisms}{First, Theorem~\ref{thm:skeleton} proves that testing support inequalities against \(V(P,K,\cdot)\) requires checking only the six line-segment cones of the normal 1-skeleton \(\Ns(P)\), where the star vertex triples are interior rather than extremal and cut the effective centroid error nearly in half. Second, Lemma~\ref{lem:degbound} and Proposition~\ref{prop:supercap} replace \(d_i\ge 3(a_i-1)\) by the exact sum identity \(d_i\ge 2a_i-1\) and tilt the three complementary stars, dropping the barycentric cap on \(T\) from \(0.756\) to \(0.664\text{--}0.678\). Third, Theorem~\ref{thm:starquadratic} chooses an index-independent shift \(C_{i,0}(u)\) on \(\Ns(P)\) and minorizes the resulting concave star functional by \(\{\pm P,\pm W_i(0)\}\), producing one unconditional quadratic bound \(r\ge\Phi(L,B)\) that crosses the capped opposite-enclosure bound past \(R_*=1929/625=3.0864\).}
+
+\section{Minimum-enclosure position and star mixed-volume identities}\label{sec:prelim}
+
+For a compact convex set \(A\subset\R^3\), its support function is \(h_A(u)=\max_{x\in A}\ip{u}{x}\) (\(u\in\R^3\)). Support functions are positively \(1\)-homogeneous, subadditive (\(h_A(u+v)\le h_A(u)+h_A(v)\)), and satisfy \(h_{A+B}=h_A+h_B\) and \(h_{\lambda A}=\lambda h_A\) for \(\lambda\ge 0\); moreover \(A\subseteq B\) if and only if \(h_A\le h_B\) pointwise.
+
+We use the symmetric three-dimensional mixed volume \(V(A,B,C)\), normalized by \(V(A,A,A)=|A|\). Mixed volume is translation invariant in each argument, multilinear under Minkowski addition and nonnegative scalar multiplication, monotone under set inclusion, and continuous with respect to the Hausdorff metric on compact convex sets \cite[Chapter~5]{Schneider}. When \(A\) is a polytope,
+\begin{equation}\label{eq:polytope-mv}
+  V(A,A,C)=\frac13\sum_F |F|\,h_C(n_F)=\frac13\sum_F c_F\,h_C(\tilde n_F),
+\end{equation}
+where \(F\) runs over the facets of \(A\), \(n_F\) is the outward unit normal of \(F\), \(\tilde n_F=\|\tilde n_F\|n_F\) is any positively rescaled outward normal, and \(c_F=|F|/\|\tilde n_F\|\) \cite[Chapter~5]{Schneider}, \cite[Section~2]{BihanSoprunov}.
+
+\begin{lemma}[Existence and facet-centroid contact]\label{lem:centroid}
+For every convex body \(K\subset\R^3\), the minimum in \(m(K)\) is attained by at least one tetrahedron \(S\), and the centroid of each of the four facets of \(S\) belongs to \(K\).
+\end{lemma}
+\begin{proof}
+Translate \(K\) so that it contains a closed Euclidean ball \(aB^3\) of radius \(a>0\) centered at the origin. If a tetrahedron \(T'\supseteq K\) has volume at most \(M\) and a vertex \(x\ne 0\), then \(T'\) contains the cone with apex \(x\) over the two-dimensional disk \(aB^3\cap x^\perp\), whose volume is \(\pi a^2\|x\|/3\le M\). Hence the vertices of a volume-minimizing sequence of enclosing tetrahedra are uniformly bounded. Passing to a convergent subsequence of ordered vertex quadruples yields a compact convex hull containing \(K\) (thus having nonempty interior) whose volume equals \(m(K)\) by continuity of the determinant.
+
+Let \(y_1,y_2,y_3,y_4\) be the vertex barycentric coordinates of a minimizing enclosure \(S=\conv\{p_1,p_2,p_3,p_4\}\). Suppose the centroid \(q_i\) of the facet \(y_i=0\) did not belong to \(K\). By strict separation of compact convex sets, there exists an affine functional \(\ell\) such that \(\ell(q_i)>\max_K\ell=:h\). Put \(d_j=\ell(p_j)-h\). Then \(\sum_{j=1}^4 d_j y_j\le 0\) on \(K\), whereas \(\sum_{j\ne i}d_j=3(\ell(q_i)-h)>0\). For sufficiently small \(k>0\) satisfying \(1+kd_j>0\) for all \(j\), replace \(y_i\ge 0\) by \(y_i\ge k\sum_{j\ne i}d_j y_j\) while keeping \(y_j\ge 0\) for \(j\ne i\). Every point of \(K\) satisfies \(k\sum_{j\ne i}d_j y_j\le -kd_i y_i\le y_i\), so the perturbed tetrahedron still encloses \(K\). Written in the three coordinates \((y_j)_{j\ne i}\), the new constraint is \(\sum_{j\ne i}(1+kd_j)y_j\le 1\), which scales the volume of \(S\) by \(\prod_{j\ne i}(1+kd_j)^{-1}\). Since \(\frac{d}{dk}\prod_{j\ne i}(1+kd_j)\big|_{k=0}=\sum_{j\ne i}d_j>0\), choosing \(k>0\) small yields an enclosing tetrahedron of volume strictly smaller than \(|S|\), contradicting minimality.
+\end{proof}
+
+\begin{lemma}[Volume of a supporting tetrahedron]\label{lem:supportvol}
+Let \(u_1,u_2,u_3\in\R^3\) be linearly independent and set \(u_4=-u_1-u_2-u_3\). For any convex body \(K\subset\R^3\), the four supporting halfspaces \(\ip{u_m}{x}\le h_K(u_m)\) (\(m=1,2,3,4\)) define a tetrahedron enclosing \(K\) of volume
+\[
+  \frac{H^3}{6D},\qquad H=\sum_{m=1}^4 h_K(u_m)>0,\qquad D=|\det(u_1,u_2,u_3)|.
+\]
+\end{lemma}
+\begin{proof}
+Translate an interior point of \(K\) to the origin so that \(h_K(u_m)>0\) for each \(m\); their sum \(H\) is translation invariant because \(\sum_{m=1}^4 u_m=0\). Under the affine map \(s_j=h_K(u_j)-\ip{u_j}{x}\) (\(j=1,2,3\)), whose Jacobian determinant has absolute value \(D\), the four inequalities become \(s_1,s_2,s_3\ge 0\) and \(s_1+s_2+s_3=H-(h_K(u_4)-\ip{u_4}{x})\le H\). The simplex \(\{s\in\R^3_{\ge 0}:s_1+s_2+s_3\le H\}\) has volume \(H^3/6\), so pulling back by the Jacobian divides by \(D\).
+\end{proof}
+
+\subsection{Affine normalization and barycentric excursions}
+
+Let \(S\) be a minimum-volume enclosing tetrahedron of \(K\), and let \(P\) be the tetrahedron spanned by the four facet centroids of \(S\). Because \(P\) is homothetic to \(-S\) by scale \(1/3\) about their common centroid, we may apply an invertible affine transformation so that \(P=\conv\{v_1,v_2,v_3,v_4\}\) with
+\begin{equation}\label{eq:P-coords}
+  v_1=(1,1,1),\qquad v_2=(1,-1,-1),\qquad v_3=(-1,1,-1),\qquad v_4=(-1,-1,1).
+\end{equation}
+By Lemma~\ref{lem:centroid}, every \(v_i\in K\), and therefore
+\begin{equation}\label{eq:norm-pos}
+  P\subseteq K\subseteq S=-3P=\{x\in\R^3:\ip{v_i}{x}\le 3,\ 1\le i\le 4\},\quad
+  |P|=\frac83,\quad m(K)=|S|=72=27|P|,
+\end{equation}
+with exact support values \(h_K(v_i)=3\) for \(i=1,2,3,4\). Define the opposite supporting tetrahedron
+\begin{equation}\label{eq:T-opp}
+  T=\{x\in\R^3:\ip{-v_i}{x}\le q_i,\ 1\le i\le 4\}=t+LP,\qquad
+  q_i=h_K(-v_i)\ge 1,\quad L=\frac14\sum_{i=1}^4 q_i,
+\end{equation}
+where \(t=\frac14\sum_{i=1}^4(L-q_i)v_i\). By construction, every facet of \(T\) touches \(K\). Set
+\begin{equation}\label{eq:rAB}
+  r=\frac{|K|}{|P|},\qquad A=\frac{V(P,P,K)}{|P|},\qquad B=\frac{V(P,-P,K)}{|P|}.
+\end{equation}
+Each facet of \(P\) has area \(2\sqrt3\) and outward unit normal \(-v_i/\sqrt3\), so \eqref{eq:polytope-mv} gives \(A=L\). Since \(|T|=L^3|P|\ge m(K)=27|P|\) and \(P\subseteq K\) implies \(L|P|=V(P,P,K)\le V(K,K,K)=|K|\), we obtain the classical relations
+\begin{equation}\label{eq:classical}
+  3\le L=A\le r,\qquad \frac{|T|}{m(K)}=\left(\frac{L}{3}\right)^3,\qquad \tau(K)=\frac{27}{r}.
+\end{equation}
+
+The affine barycentric coordinates of \(P\) are \(z_i(x)=(1+\ip{v_i}{x})/4\) for \(i=1,2,3,4\); since \(\sum_{i=1}^4 v_i=0\), they satisfy \(\sum_{i=1}^4 z_i(x)\equiv 1\) identically on \(\R^3\), and \(S=\{x:z_i(x)\le 1\}\). Define the nonnegative excursions
+\begin{equation}\label{eq:excursions}
+  a_i=-\min_{x\in K}z_i(x)=\frac{q_i-1}{4}\ge 0,\qquad
+  b_{ij}=-\min_{x\in K}\bigl(z_i(x)+z_j(x)\bigr)\ge 0\quad(i\ne j),
+\end{equation}
+so that \(L=1+\sum_{i=1}^4 a_i\), and the vertex barycentric coordinates of \(T\) are \(y_i(x)=(z_i(x)+a_i)/L\).
+
+\begin{lemma}[Exact mixed-volume formulas for \(-P\) and the untilted star templates]\label{lem:exact-mv}
+For each \(i\in\{1,2,3,4\}\), define the untilted star reference simplex
+\[
+  W_i(0)=\bigl\{x\in\R^3:-v_{ij}x_j\le 1\ (j=1,2,3),\ \ip{v_i}{x}\le 1\bigr\}
+  =\conv\bigl\{3v_{i1}e_1-v_{i2}e_2-v_{i3}e_3,\ \ldots,\ -v_i\bigr\}.
+\]
+Then every convex body \(K\subset\R^3\) satisfies
+\begin{align}
+  B=\frac{V(P,-P,K)}{|P|}&=\frac12\sum_{j=1}^3\bigl(h_K(e_j)+h_K(-e_j)\bigr)=3+\sum_{1\le i<j\le 4}b_{ij},\label{eq:B-width}\\
+  \frac{V(P,-W_i(0),K)}{|P|}&=h_K(-v_i)+\sum_{j=1}^3 h_K(v_{ij}e_j),\label{eq:W0-minus}\\
+  \frac{V(P,W_i(0),K)}{|P|}&=\frac12\left(\sum_{k\ne i}h_K(-v_k)+\sum_{j=1}^3 h_K(-v_{ij}e_j)\right).\label{eq:W0-plus}
+\end{align}
+In particular, averaging over \(i=1,2,3,4\) gives the exact \((L,B)\)-identities
+\begin{equation}\label{eq:W0-averages}
+  \frac14\sum_{i=1}^4\frac{V(P,-W_i(0),K)}{|P|}=L+B,\qquad
+  \frac14\sum_{i=1}^4\frac{V(P,W_i(0),K)}{|P|}=\frac32\,L+\frac12\,B.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For \eqref{eq:B-width}, \(D=P-P\) is the cuboctahedron with vertices consisting of permutations of \((0,\pm 2,\pm 2)\): it has six square facets in \(x_j=\pm 2\) of area \(8\) and eight triangular facets of area \(2\sqrt3\) with outward unit normals \(\pm v_i/\sqrt3\), matching the facet areas and normals of \(P\) and \(-P\). Polarizing \(2V(P,-P,K)=V(D,D,K)-V(P,P,K)-V(-P,-P,K)\) via \eqref{eq:polytope-mv} cancels the eight triangles and leaves \(2V(P,-P,K)=\frac83\sum_{j=1}^3(h_K(e_j)+h_K(-e_j))\). Dividing by \(2|P|=16/3\) gives the first equality in \eqref{eq:B-width}; noting that the six pair sums \(z_i(x)+z_j(x)\) are \((1\pm x_m)/2\) gives \(3+\sum_{i<j}b_{ij}\).
+
+For \eqref{eq:W0-minus} and \eqref{eq:W0-plus}, by the diagonal sign symmetries \(\diag(v_i)\) preserving \(P\), it suffices to verify \(i=1\), where \(v_1=(1,1,1)\) and \(W_1(0)\) has vertices \((3,-1,-1),(-1,3,-1),(-1,-1,3),(-1,-1,-1)\). Its three coordinate facets have area \(8\) (outward normals \(-e_j\)) and its fourth facet has area \(8\sqrt3\) (outward unit normal \(v_1/\sqrt3\)).
+\begin{itemize}
+\item In \(P-W_1(0)\), every facet normal lies in \(\{-v_1,-v_2,-v_3,-v_4,e_1,e_2,e_3\}\):
+  in direction \(-v_1/\sqrt3\), the facet of \(P\) is an equilateral triangle of side \(s_1=2\sqrt2\) (area \(2\sqrt3\)) and the facet of \(-W_1(0)\) is an anti-homothetic equilateral triangle of side \(s_2=4\sqrt2\) (area \(8\sqrt3\)), whose Minkowski sum is a semi-regular hexagon of area \(\frac{\sqrt3}{4}(s_1^2+4s_1 s_2+s_2^2)=26\sqrt3\) (excess area \(26\sqrt3-2\sqrt3-8\sqrt3=16\sqrt3\), so \(\Delta c_{-v_1}=16\));
+  the three facets with normals \(-v_2,-v_3,-v_4\) have no parallel facet in \(-W_1(0)\) and retain area \(2\sqrt3\) (\(\Delta c=0\));
+  and each coordinate normal \(+e_j\) (\(j=1,2,3\)) gains the parallelogram spanned by the edge of \(P\) orthogonal to \(e_j\) that maximizes \(x_j\) and the facet of \(-W_1(0)\) in \(x_j=1\), increasing the facet area from \(8\) to \(24\) (\(\Delta c_{e_j}=16\)).
+  Applying \eqref{eq:polytope-mv} to \(2V(P,-W_1(0),K)=V(P-W_1(0),P-W_1(0),K)-V(P,P,K)-V(-W_1(0),-W_1(0),K)\) yields \(2V(P,-W_1(0),K)=\frac13\bigl[16\,h_K(-v_1)+16\sum_{j=1}^3 h_K(e_j)\bigr]\), and dividing by \(2|P|=16/3\) gives \eqref{eq:W0-minus}.
+\item Similarly, in \(P+W_1(0)\), the facet normal \(-v_1/\sqrt3\) has no parallel facet in \(W_1(0)\) (\(\Delta c_{-v_1}=0\)); the facet normal \(+v_1/\sqrt3\) has no parallel facet in \(P\) (\(\Delta c_{v_1}=0\)); each normal \(-v_k/\sqrt3\) (\(k\in\{2,3,4\}\)) acquires a parallelogram of normalized cross-product weight \(\Delta c_{-v_k}=8\) between an edge of \(P\) and an edge of \(W_1(0)\); and each normal \(-e_j\) (\(j=1,2,3\)) increases its facet area from \(8\) to \(16\) (\(\Delta c_{-e_j}=8\)). Dividing \(\frac13\bigl[8\sum_{k\ne 1}h_K(-v_k)+8\sum_{j=1}^3 h_K(-e_j)\bigr]\) by \(2|P|=16/3\) gives \eqref{eq:W0-plus}.
+\end{itemize}
+Both polytopes \(P\pm W_1(0)\), their exact vertex-facet incidences, and their area vectors are also verified in exact rational arithmetic by \texttt{verify.py}. Finally, summing \eqref{eq:W0-minus} and \eqref{eq:W0-plus} over \(i=1,2,3,4\) counts each \(\pm e_j\) twice, proving \eqref{eq:W0-averages}.
+\end{proof}
+
+\section{Normal-skeleton localization of mixed-volume inequalities}\label{sec:skeleton}
+
+In all four supplied reports, a directional lower bound on \(h_K(u)\) had to hold across the entire unit sphere \(S^2\) so that it could be converted into a global Minkowski inclusion before applying \(V(P,\cdot,K)\). Our first new theorem eliminates directions outside the normal 1-skeleton of \(P\).
+
+Define the \emph{normal 1-skeleton cone} of \(P\) by
+\begin{equation}\label{eq:N1-def}
+  \Ns(P)=\bigl\{u\in\R^3:\text{at least two indices }i\in\{1,2,3,4\}\text{ satisfy }\ip{u}{v_i}=h_P(u)\bigr\}.
+\end{equation}
+
+\begin{lemma}[Two-ray parametrization of \(\Ns(P)\)]\label{lem:N1-param}
+A vector \(u\in\R^3\setminus\{0\}\) belongs to \(\Ns(P)\) if and only if there exist an unordered pair \(\{a,b\}\subset\{1,2,3,4\}\) (\(a\ne b\)), a scalar \(\rho>0\), and a parameter \(t\in[0,1]\) such that
+\begin{equation}\label{eq:uab}
+  u=\rho\,u_{ab}(t),\qquad u_{ab}(t):=(1-t)(-v_a)+t(-v_b).
+\end{equation}
+Along every ray \(\rho\,u_{ab}(t)\) (\(t\in[0,1]\)), the four inner products \(\ip{u_{ab}(t)}{v_m}\) are \(1,1,1-4(1-t),1-4t\), so \(h_P(u_{ab}(t))=1\) and \(h_{-P}(u_{ab}(t))=1+2|1-2t|\in[1,3]\).
+\end{lemma}
+\begin{proof}
+Let \(\{c,d\}=\{1,2,3,4\}\setminus\{a,b\}\). Because \(\sum_{m=1}^4(-v_m)=0\) and any three of \(-v_1,-v_2,-v_3,-v_4\) span \(\R^3\), every \(u\in\R^3\) can be written uniquely as \(u=\sum_{m=1}^4\lambda_m(-v_m)\) subject to \(\lambda_c+\lambda_d=0\). Using \(\ip{-v_m}{v_k}=-3\) for \(m=k\) and \(+1\) for \(m\ne k\), we have \(\ip{u}{v_k}=\sum_{m=1}^4\lambda_m-4\lambda_k\). Thus \(\ip{u}{v_c}=\ip{u}{v_d}\) holds if and only if \(\lambda_c=\lambda_d\), which together with \(\lambda_c+\lambda_d=0\) forces \(\lambda_c=\lambda_d=0\). Maximality \(\ip{u}{v_c}\ge\max\{\ip{u}{v_a},\ip{u}{v_b}\}\) then holds if and only if \(\lambda_a\ge 0\) and \(\lambda_b\ge 0\). For \(u\ne 0\), setting \(\rho=\lambda_a+\lambda_b>0\) and \(t=\lambda_b/\rho\in[0,1]\) yields \eqref{eq:uab}; the four inner products follow immediately.
+\end{proof}
+
+\begin{theorem}[Normal-skeleton mixed-volume comparison]\label{thm:skeleton}
+Let \(A\) and \(B\) be compact convex subsets of \(\R^3\) and let \(w\in\R^3\). If
+\begin{equation}\label{eq:N1-hyp}
+  h_A(u)\le\ip{u}{w}+h_B(u)\qquad\text{for all }u\in\Ns(P),
+\end{equation}
+then for every convex body \(K\subset\R^3\),
+\[
+  V(P,K,A)\le V(P,K,B).
+\]
+\end{theorem}
+\begin{proof}
+Replace \(B\) by its translate \(\{w\}+B\); by translation invariance of mixed volumes, \(V(P,K,\{w\}+B)=V(P,K,B)\), and \eqref{eq:N1-hyp} becomes \(h_A(u)\le h_B(u)\) for all \(u\in\Ns(P)\).
+
+Assume first that \(K\) is a convex polytope. For \(\varepsilon>0\), \(Q_\varepsilon:=P+\varepsilon K\) is a convex polytope. For each unit vector \(u\in S^2\), write \(F(C,u)=\{x\in C:\ip{u}{x}=h_C(u)\}\) for the support face of a polytope \(C\). Because \(F(Q_\varepsilon,u)=F(P,u)+\varepsilon F(K,u)\) lies in a plane orthogonal to \(u\), its two-dimensional area expands as a quadratic polynomial in \(\varepsilon\):
+\[
+  |F(Q_\varepsilon,u)|_2=|F(P,u)|_2+2\varepsilon\,v_2\bigl(F(P,u),F(K,u)\bigr)+\varepsilon^2|F(K,u)|_2,
+\]
+where \(v_2\ge 0\) denotes two-dimensional mixed area. Applying \eqref{eq:polytope-mv} to \(V(Q_\varepsilon,Q_\varepsilon,C)\) for \(C\in\{A,B\}\) and equating the coefficient of \(\varepsilon^1\) with the multilinear expansion \(V(P+\varepsilon K,P+\varepsilon K,C)=V(P,P,C)+2\varepsilon V(P,K,C)+\varepsilon^2 V(K,K,C)\) gives
+\[
+  V(P,K,C)=\frac13\sum_{u}v_2\bigl(F(P,u),F(K,u)\bigr)\,h_C(u),
+\]
+summed over the finitely many unit facet normals \(u\) of \(Q_\varepsilon\). Whenever \(u\in S^2\setminus\Ns(P)\), \(\ip{u}{\cdot}\) achieves its maximum on \(P\) at a unique vertex \(v_i\), so \(F(P,u)=\{v_i\}\) is a singleton; by translation invariance of two-dimensional area, \(|\{v_i\}+\varepsilon F(K,u)|_2=\varepsilon^2|F(K,u)|_2\), and hence \(v_2(F(P,u),F(K,u))=0\). Every surviving term has \(u\in S^2\cap\Ns(P)\), where \(v_2(F(P,u),F(K,u))\ge 0\) and \(h_A(u)\le h_B(u)\). Thus \(V(P,K,A)\le V(P,K,B)\) holds for all convex polytopes \(K\).
+
+For an arbitrary convex body \(K\subset\R^3\), choose a sequence of convex polytopes \(K_m\to K\) in the Hausdorff metric. Continuity of mixed volumes \cite[Chapter~5]{Schneider} gives \(V(P,K,A)=\lim_{m\to\infty}V(P,K_m,A)\le\lim_{m\to\infty}V(P,K_m,B)=V(P,K,B)\).
+\end{proof}
+
+\section{A sharpened tilted-star barycentric cap on the opposite enclosure}\label{sec:cap}
+
+We first record the one-parameter tilted star enclosures common to all four reports and use them to derive a substantially tighter barycentric coordinate cap on \(T\) than Lemma~6 of Report SC \cite{ReportSC}.
+
+\begin{lemma}[Tilted supporting star enclosures]\label{lem:tilted-stars}
+Fix \(0\le\alpha<1/3\). For each \(i\in\{1,2,3,4\}\), set
+\begin{equation}\label{eq:nij}
+  n_{ij}=-v_{ij}e_j+\alpha v_i\quad(j=1,2,3),\qquad n_{i4}=(1-3\alpha)v_i,
+\end{equation}
+and define the supporting enclosure \(T_i(\alpha)=\{x\in\R^3:\ip{n_{ij}}{x}\le h_K(n_{ij}),\ 1\le j\le 4\}\) with support sum \(H_i(\alpha)=\sum_{j=1}^4 h_K(n_{ij})\). Set \(d_i=\sum_{j\ne i}b_{ij}\). Then every \(T_i(\alpha)\) is a supporting tetrahedron enclosing \(K\) and satisfies
+\begin{align}
+  |T_i(\alpha)|&=\frac{H_i(\alpha)^3}{6(1-3\alpha)},\qquad H_i(\alpha)\ge H_*(\alpha):=\bigl[432(1-3\alpha)\bigr]^{1/3},\label{eq:Hi-min}\\
+  H_i(\alpha)&\le(1-2\alpha)(3+2d_i)+\alpha\sum_{k\ne i}(1+4a_k)+3(1-3\alpha),\label{eq:Hi-indiv}\\
+  \frac14\sum_{i=1}^4 H_i(\alpha)&\le\overline H_\alpha(B,L):=B+3-\alpha(2B+9-3L).\label{eq:Hi-avg}
+\end{align}
+\end{lemma}
+\begin{proof}
+For fixed \(i\), \(\sum_{j=1}^4 n_{ij}=0\) and the first three rows form \((-I+\alpha\mathbf 1\mathbf 1^\top)\diag(v_i)\), whose determinant has absolute value \(1-3\alpha>0\). Lemma~\ref{lem:supportvol} and \(|T_i(\alpha)|\ge m(K)=72\) prove \eqref{eq:Hi-min}. For each \(j\in\{1,2,3\}\), \(v_{k(i,j)}=2v_{ij}e_j-v_i\) is one of the three vertices of \(P\) other than \(v_i\), and \(n_{ij}=(1-2\alpha)(-v_{ij}e_j)+\alpha(-v_{k(i,j)})\) with nonnegative coefficients \(1-2\alpha>0\) and \(\alpha\ge 0\). Subadditivity of \(h_K\), the identities \(\sum_{j=1}^3 h_K(-v_{ij}e_j)=3+2d_i\), \(q_k=1+4a_k\), and \(h_K(n_{i4})=3(1-3\alpha)\) yield \eqref{eq:Hi-indiv}. Averaging \eqref{eq:Hi-indiv} over \(i=1,2,3,4\) and using \(\sum_{i=1}^4 d_i=2(B-3)\) and \(\sum_{k=1}^4 a_k=L-1\) gives \eqref{eq:Hi-avg}.
+\end{proof}
+
+\begin{lemma}[Affine-sum degree inequality]\label{lem:degbound}
+In minimum-enclosure position, every index \(i\in\{1,2,3,4\}\) satisfies
+\begin{equation}\label{eq:degbound}
+  d_i=\sum_{j\ne i}b_{ij}\ge 2a_i-1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+By compactness of \(K\), choose \(x^*\in K\) attaining the minimum \(z_i(x^*)=-a_i\). For each of the three indices \(j\ne i\), the definition \eqref{eq:excursions} gives \(b_{ij}\ge -\bigl(z_i(x^*)+z_j(x^*)\bigr)=a_i-z_j(x^*)\). Summing over \(j\ne i\) and using the affine identity \(\sum_{m=1}^4 z_m(x^*)=1\) yields
+\[
+  d_i\ge 3a_i-\sum_{j\ne i}z_j(x^*)=3a_i-\bigl(1-z_i(x^*)\bigr)=3a_i-(1+a_i)=2a_i-1.\qedhere
+\]
+\end{proof}
+
+\begin{remark}
+Report SC \cite[Lemma~6]{ReportSC} bounded \(z_j(x^*)\le 1\) individually on \(S\) to obtain \(d_i\ge 3(a_i-1)\). Because \((2a_i-1)-3(a_i-1)=2-a_i\), Lemma~\ref{lem:degbound} is strictly stronger whenever \(a_i<2\) (gaining roughly \(0.9\) in degree slack in our parameter range, and agreeing with equality at the extremal cube value \(a_i=2\)).
+\end{remark}
+
+\begin{proposition}[Three-star tilted barycentric cap on \(T\)]\label{prop:supercap}
+Fix \(0\le\alpha_0<1/3\) and any rational floor \(h_{\mathrm{cap}}\le H_*(\alpha_0)\). For every \(i\in\{1,2,3,4\}\),
+\begin{equation}\label{eq:ai-bound}
+  a_i\le a_{\max}(L,B;\alpha_0):=\frac{(1-2\alpha_0)(4B-1)+\alpha_0(8L-2)+9(1-3\alpha_0)-3h_{\mathrm{cap}}}{4(1-3\alpha_0)}.
+\end{equation}
+Consequently, in the barycentric coordinates \(y_i(x)=(z_i(x)+a_i)/L\) of the opposite enclosure \(T\), every point \(x\in K\) satisfies \(y_i(x)\le\bigl(1+a_{\max}(L,B;\alpha_0)\bigr)/L\).
+\end{proposition}
+\begin{proof}
+Fix \(i\) and sum the three individual inequalities \(H_k(\alpha_0)\ge h_{\mathrm{cap}}\) from \eqref{eq:Hi-min}--\eqref{eq:Hi-indiv} over \(k\ne i\). Noting that \(\sum_{k\ne i}d_k=2(B-3)-d_i\) and \(\sum_{k\ne i}\sum_{m\ne k}(1+4a_m)=8L-2+4a_i\), we obtain
+\[
+  3h_{\mathrm{cap}}\le(1-2\alpha_0)(4B-3-2d_i)+\alpha_0(8L-2+4a_i)+9(1-3\alpha_0).
+\]
+Since \(1-2\alpha_0>0\), substituting \(-2d_i\le 2-4a_i\) from Lemma~\ref{lem:degbound} combines the \(a_i\)-terms into \(-4(1-3\alpha_0)a_i\) with \(1-3\alpha_0>0\). Rearranging gives \eqref{eq:ai-bound}, and \(z_i(x)\le 1\) on \(K\subseteq S\) yields the cap on \(y_i(x)\).
+\end{proof}
+
+\subsection{Baseline and barycentric-capped opposite-enclosure comparisons}
+
+We recall the intercept inequality and baseline monotonic comparison from Reports T and R, and then incorporate Proposition~\ref{prop:supercap} on \(\Ns(P)\).
+
+\begin{lemma}[Intercept inequality {\cite[Lemma~3.1]{ReportT}}]\label{lem:intercept}
+Let \(W\) be an enclosing tetrahedron of \(K\) with volume ratio \(\rho=|W|/m(K)\ge 1\). Normalize a nonconstant affine functional \(\ell\) on \(W\) to have minimum \(0\) and maximum \(1\), omit a vertex of \(W\) where \(\ell=0\), let \(w_1,w_2,w_3\in[0,1]\) be the remaining three vertex values, and put \(h=\max_K\ell\). Then for every \(c_0\ge 0\),
+\begin{equation}\label{eq:intercept}
+  h\ge\rho^{-1/3}\bigl((w_1+c_0)(w_2+c_0)(w_3+c_0)\bigr)^{1/3}-c_0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+In vertex barycentric coordinates \((y_0,y_1,y_2,y_3)\) of \(W\) (with \(y_0\) at the omitted \(\ell=0\) vertex), every \(x\in K\) satisfies \(\sum_{j=1}^3 w_j y_j=\ell(x)\le h\) and \(\sum_{j=1}^3 y_j\le 1\), hence \(\sum_{j=1}^3(w_j+c_0)y_j\le h+c_0\). Together with \(y_1,y_2,y_3\ge 0\), this halfspace defines an enclosing simplex of volume \(|W|(h+c_0)^3/\prod_{j=1}^3(w_j+c_0)\ge m(K)\) whenever all \(w_j+c_0>0\) (if some \(w_j+c_0=0\), then \(c_0=0\) and \eqref{eq:intercept} reduces to \(h\ge 0\), which holds since \(K\) has interior). Taking cube roots proves \eqref{eq:intercept}.
+\end{proof}
+
+\begin{proposition}[Baseline monotonic comparison {\cite[Theorem~6.1 and Lemma~7.1]{ReportR}}]\label{prop:baseline}
+For \(0\le e\le 1/6\), define \(\Cmax(e)=4/[(1+3e)(2-3e)^2]\), which increases strictly from \(1\) to \(32/27\). For \(3\le L<\sqrt[3]{32}\), let \(e(L)\in[0,1/6)\) be the unique solution of \(\Cmax(e)=(L/3)^3\), and set \(\gamma(L)=(2/3-e(L))((L/3)^{3/2}-1)=e(L)-2/3+\frac{2}{3\sqrt{1+3e(L)}}\). Then:
+\begin{enumerate}
+\item \(r\ge L\bigl[(1/3+e(L)-2\gamma(L))B-(3e(L)-2\gamma(L))L\bigr]\).
+\item Whenever \(3<X<b_0<6\), \(X^3<32\), and \(X^4<108\), the function
+\[
+  F_{b_0}(L)=L\bigl[b_0/3+e(L)(b_0-3L)+2\gamma(L)(L-b_0)\bigr]
+\]
+is continuous and strictly decreasing on \([3,X]\).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:N1-param}, every nonzero \(u\in\Ns(P)\) satisfies \(c_P=h_P(u)>0\) and \(a_P=h_{-P}(u)\in[c_P,3c_P]\), with sorted inner products \((-a_P,a_P-2c_P,c_P,c_P)\) on \(P\). Normalizing \(\ip{u}{\cdot}\) on \(T=t+LP\) to \([0,1]\) therefore produces the exact retained triple \((z,1,1)\) with \(z=\frac{2(a_P-c_P)}{a_P+c_P}\in[0,1]\) and sum \(\theta=2+z\in[2,3]\). Let \(\rho=(L/3)^3\); for \(L=3\), \(e=\gamma=0\) and Lemma~\ref{lem:centroid} gives \(h\ge\theta/3=(2+z)/3\). For \(L>3\), put \(p=1/3+e\), \(q_0=2/3-e\), and \(k_0=e/(pq_0)\in(0,1)\), so \((1-k_0 q_0)(1+k_0 p)^2=\Cmax(e)=\rho\).
+
+At \(z=0\), choosing \(c_0=k_0^{-1}-q_0>0\) in Lemma~\ref{lem:intercept} gives \(\rho^{-1/3}((1+c_0)^2 c_0)^{1/3}-c_0=q_0\). At \(z_1=\rho^{-1/2}\in(0,1)\), choosing \(c_0=0\) in Lemma~\ref{lem:intercept} gives \(\rho^{-1/3}z_1^{1/3}=z_1\). Meanwhile, \(\gamma=q_0(z_1^{-1}-1)\) implies \(e(1-z_1)+\gamma z_1=(e+q_0)(1-z_1)=\frac23(1-z_1)\), so \(\frac{2+z_1}{3}-\bigl(e(1-z_1)+\gamma z_1\bigr)=z_1\) as well. Because \((z,c_0)\mapsto\rho^{-1/3}((1+c_0)^2(z+c_0))^{1/3}-c_0\) is jointly concave on \([0,1]\times[0,\infty)\) (the geometric mean of three nonnegative affine forms is concave), linear interpolation of \(c_0\) from \(z=0\) to \(z=z_1\) proves \(h\ge\frac{2+z}{3}-e(1-z)-\gamma z\) for \(z\in[0,z_1]\). For \(z\in[z_1,1]\), the facet of \(T\) opposite the \(0\)-vertex touches \(K\) at some point \(x\in K\), where all three retained values \((z,1,1)\) are at least \(z\); hence \(h\ge z\ge\frac{2+z}{3}-e(1-z)-\gamma z\), because both affine functions equal \(z_1\) at \(z=z_1\) and \(1\ge 1-\gamma\) at \(z=1\).
+
+Multiplying \(h\ge\frac{2+z}{3}-e(1-z)-\gamma z\) by the range \(L(a_P+c_P)\) and adding \(\ip{u}{t}-La_P\) gives
+\[
+  L(1/3+e-2\gamma)a_P\le -\ip{u}{t}+h_K(u)+L(3e-2\gamma)c_P\qquad\text{for all }u\in\Ns(P).
+\]
+Since \(0\le\gamma\le e<1/6\), both coefficients \(1/3+e-2\gamma>0\) and \(3e-2\gamma\ge 0\) are nonnegative. Applying Theorem~\ref{thm:skeleton} and \(V(P,K,K)\le |K|\) proves~(1).
+
+For~(2), set \(w=1-3e(L)\in(1/2,1]\), so \(2+3w-w^3=108/L^3\). Implicit differentiation for \(L\in(3,X]\) gives \(e'(L)=36/[L^4(1-w^2)]>36/X^4>1/3\), while \(\gamma'(L)=(1-(1+3e)^{-3/2})e'(L)\ge 0\). Since \(2L-b_0\ge 6-b_0>0\), \(\gamma\le e\), \(L-b_0<0\), and \(b_0-3L<0\),
+\begin{align*}
+  F_{b_0}'(L)&=\frac{b_0}{3}+e(b_0-6L)+2\gamma(2L-b_0)+Le'(b_0-3L)+2L\gamma'(L-b_0)\\
+  &<\frac{b_0(1+L)-3L^2}{3}\le\frac{4b_0-27}{3}<0,
+\end{align*}
+because \(\frac{d}{dL}[b_0(1+L)-3L^2]=b_0-6L<0\) on \(L\ge 3\). Continuity extends strict decrease to \([3,X]\).
+\end{proof}
+
+\begin{proposition}[Barycentric-capped opposite-enclosure inequality]\label{prop:capped-opp}
+Suppose \(3\le l\le L\le u_{\max}\) and every \(x\in K\) satisfies \(y_j(x)\le M\) (\(j=1,2,3,4\)) in the barycentric coordinates of \(T\), where \(0<M<1\). Put \(\kappa=3/u_{\max}\), and suppose \(\eta\in(0,1)\), \(z_*\in(0,1)\), and \(c_2>0\) satisfy
+\begin{equation}\label{eq:cap-cert}
+  \kappa^3 c_2(1+c_2)^2\ge(\eta+c_2)^3,\qquad
+  \kappa^3 z_*\ge h_*^3,\qquad
+  0<\sigma:=\frac{h_*-\eta}{z_*}\le M,
+\end{equation}
+where \(h_*=1-M(1-z_*)\), together with \(\lambda:=\eta+2\sigma-1>0\) and \(c:=2\sigma-\eta\ge 0\). Then
+\begin{equation}\label{eq:capped-quad}
+  r\ge L(\lambda B-cL).
+\end{equation}
+\end{proposition}
+\begin{proof}
+As shown in the proof of Proposition~\ref{prop:baseline}, every nonzero \(u\in\Ns(P)\) induces on \(T\) the normalized retained triple \((z,1,1)\) with \(z=\frac{2(a_P-c_P)}{a_P+c_P}\in[0,1]\), and \(\rho^{-1/3}=3/L\ge\kappa\). By \eqref{eq:cap-cert} and Lemma~\ref{lem:intercept}, the concave function \(G(z,c_0)=\kappa((1+c_0)^2(z+c_0))^{1/3}-c_0\) satisfies \(G(0,c_2)\ge\eta\) and \(G(z_*,0)\ge h_*=\eta+\sigma z_*\). Joint concavity of \(G\) on \([0,z_*]\times[0,\infty)\) implies \(h\ge\eta+\sigma z\) for all \(z\in[0,z_*]\).
+
+For \(z\in[z_*,1]\), choose a contact point \(x\in K\) on the omitted facet \(y_{i_0}(x)=0\) of \(T\). Letting \(y_{i_1}(x)\) be the barycentric coordinate corresponding to the retained vertex of normalized value \(z\) (the other two retained vertices having value \(1\)), we have
+\[
+  h\ge\ell(x)=z\,y_{i_1}(x)+1\cdot\bigl(1-y_{i_1}(x)\bigr)=1-(1-z)y_{i_1}(x)\ge 1-M(1-z).
+\]
+Since \(1-M(1-z)\) agrees with \(\eta+\sigma z\) at \(z=z_*\) and has slope \(M\ge\sigma\), it dominates \(\eta+\sigma z\) on \([z_*,1]\). Thus \(h\ge\eta+\sigma z\) holds for all \(u\in\Ns(P)\). Multiplying by \(L(a_P+c_P)\), adding \(\ip{u}{t}-La_P\), and rearranging gives
+\[
+  L\lambda h_{-P}(u)\le -\ip{u}{t}+h_K(u)+Lc\,h_P(u)\qquad\text{for all }u\in\Ns(P).
+\]
+Applying Theorem~\ref{thm:skeleton} and \(V(P,K,K)\le |K|\) proves \eqref{eq:capped-quad}.
+\end{proof}
+
+\section{Linearized four-star averaging on the normal skeleton}\label{sec:fourstar}
+
+To break past the \(32/27\) singularity of Cauchy--Schwarz deficit averaging, we unnormalize Lemma~\ref{lem:intercept} directly on the four tilted supporting stars \(T_i(\alpha)\) of Lemma~\ref{lem:tilted-stars}.
+
+For \(0\le\alpha<1/3\) and \(i\in\{1,2,3,4\}\), define the reference star simplex \(W_i(\alpha)=\{x\in\R^3:\ip{n_{ij}}{x}\le 1,\ 1\le j\le 4\}\). Direct inversion of \((-I+\alpha\mathbf 1\mathbf 1^\top)\diag(v_i)\) shows that \(W_i(\alpha)=\diag(v_i)W_1(\alpha)\), where \((1-3\alpha)W_1(\alpha)\) has the four rational vertices
+\begin{equation}\label{eq:W1-verts}
+  (3-8\alpha,-1+4\alpha,-1+4\alpha),\quad
+  (-1+4\alpha,3-8\alpha,-1+4\alpha),\quad
+  (-1+4\alpha,-1+4\alpha,3-8\alpha),\quad
+  (-1,-1,-1),
+\end{equation}
+whose centroid is the origin. Because \(\sum_{j=1}^4 n_{ij}=0\) and \(H_i(\alpha)=\sum_{j=1}^4 h_K(n_{ij})\), the \(i\)th supporting star enclosure is a translate
+\begin{equation}\label{eq:Ti-translate}
+  T_i(\alpha)=t_i+\frac{H_i(\alpha)}{4}\,W_i(\alpha).
+\end{equation}
+
+\begin{theorem}[Linearized unnormalized star support bound]\label{thm:linear-Hi}
+Fix \(0\le\alpha<1/3\) and any rational floor \(h_{\min}\le H_*(\alpha)=[432(1-3\alpha)]^{1/3}\). For \(i\in\{1,2,3,4\}\) and \(u\in\R^3\setminus\{0\}\), let \(\mu_{i,0}(u)\le\mu_{i,1}(u)\le\mu_{i,2}(u)\le\mu_{i,3}(u)\) be the sorted values of \(\ip{u}{\cdot}\) on the four vertices of \(W_i(\alpha)\), and put \(a_{W_i(\alpha)}(u)=-\mu_{i,0}(u)=h_{-W_i(\alpha)}(u)\) and \(V_{i,r}(u)=\mu_{i,r}(u)+a_{W_i(\alpha)}(u)\ge 0\) (\(r=1,2,3\)). Then for every scalar shift \(C_{i,0}(u)\ge 0\) and every value of \(H_i(\alpha)\ge H_*(\alpha)\) (with no upper bound on \(H_i(\alpha)\)),
+\begin{multline}\label{eq:linear-Hi}
+  h_K(u)-\ip{u}{t_i}\ge\frac{h_{\min}}{4}\Bigl(\bigl(V_{i,1}(u)+C_{i,0}(u)\bigr)\bigl(V_{i,2}(u)+C_{i,0}(u)\bigr)\bigl(V_{i,3}(u)+C_{i,0}(u)\bigr)\Bigr)^{1/3}\\
+  -\frac{H_i(\alpha)}{4}\bigl(a_{W_i(\alpha)}(u)+C_{i,0}(u)\bigr).
+\end{multline}
+\end{theorem}
+\begin{proof}
+Write \(H_i=H_i(\alpha)\). On \(T_i(\alpha)=t_i+(H_i/4)W_i(\alpha)\), \(\ip{u}{\cdot}\) has minimum \(\ip{u}{t_i}-(H_i/4)a_{W_i(\alpha)}(u)\), maximum \(\ip{u}{t_i}+(H_i/4)\mu_{i,3}(u)\), and range \((H_i/4)V_{i,3}(u)>0\). Its normalized retained vertex values are \(w_r=V_{i,r}(u)/V_{i,3}(u)\) (\(r=1,2,3\)), and its normalized maximum on \(K\) is
+\[
+  h=\frac{h_K(u)-\ip{u}{t_i}+(H_i/4)a_{W_i(\alpha)}(u)}{(H_i/4)V_{i,3}(u)}.
+\]
+By \eqref{eq:Hi-min}, \(\rho_i=|T_i(\alpha)|/m(K)=(H_i/H_*(\alpha))^3\), so \(\rho_i^{-1/3}=H_*(\alpha)/H_i\ge h_{\min}/H_i\). Applying Lemma~\ref{lem:intercept} with \(c_0=C_{i,0}(u)/V_{i,3}(u)\ge 0\) gives
+\[
+  \frac{h_K(u)-\ip{u}{t_i}+(H_i/4)a_{W_i(\alpha)}(u)}{(H_i/4)V_{i,3}(u)}
+  \ge\frac{h_{\min}}{H_i}\cdot\frac{\bigl(\prod_{r=1}^3(V_{i,r}(u)+C_{i,0}(u))\bigr)^{1/3}}{V_{i,3}(u)}-\frac{C_{i,0}(u)}{V_{i,3}(u)}.
+\]
+Multiplying both sides by \((H_i/4)V_{i,3}(u)>0\) cancels both \(H_i\) and \(V_{i,3}(u)\) in the first term on the right-hand side; subtracting \((H_i/4)a_{W_i(\alpha)}(u)\) yields \eqref{eq:linear-Hi}.
+\end{proof}
+
+\subsection{Five affine subsegments on \texorpdfstring{\(\Ns(P)\)}{N1(P)} and the universal four-star quadratic}
+
+Now fix the rational tilt parameter and floor
+\begin{equation}\label{eq:alpha-star}
+  \alpha_*=\frac{9}{250},\qquad 1-3\alpha_*=\frac{223}{250},\qquad h_{\min}=\frac{145539}{20000},
+\end{equation}
+where \(h_{\min}^3<432(223/250)\) holds by exact rational comparison. Choose the index-independent shift
+\begin{equation}\label{eq:C0-choice}
+  C_{i,0}(u):=\kappa_a h_{-P}(u)+\kappa_c h_P(u)-a_{W_i(\alpha_*)}(u),\qquad
+  \kappa_a=\frac{959}{500},\quad \kappa_c=\frac{3239}{1000}.
+\end{equation}
+Because \(a_{W_i(\alpha_*)}(u)+C_{i,0}(u)=\kappa_a h_{-P}(u)+\kappa_c h_P(u)\) is \emph{independent of \(i\)}, the coefficient multiplying \(H_i(\alpha_*)\) in \eqref{eq:linear-Hi} depends only on \(P\) and \(-P\). Define the target four-basis minorant
+\begin{equation}\label{eq:Li-def}
+  \mathcal L_i(u):=\eta_1 h_{-P}(u)+\eta_2 h_P(u)+\eta_3 h_{-W_i(0)}(u)+\eta_4 h_{W_i(0)}(u),
+\end{equation}
+with the four exact rational coefficients
+\begin{equation}\label{eq:etas}
+  \eta_1=\frac{35971}{10000},\qquad
+  \eta_2=\frac{307739}{50000},\qquad
+  \eta_3=\frac{29507}{50000},\qquad
+  \eta_4=-\frac{14883}{50000}.
+\end{equation}
+
+\begin{lemma}[Piecewise-concave certification across \(\Ns(P)\)]\label{lem:N1-cert}
+For every \(i\in\{1,2,3,4\}\) and every \(u\in\Ns(P)\), the shift \(C_{i,0}(u)\) in \eqref{eq:C0-choice} is nonnegative and
+\begin{equation}\label{eq:G-ge-L}
+  \mathcal G_i(u):=\frac{h_{\min}}{4}\Bigl(\bigl(V_{i,1}(u)+C_{i,0}(u)\bigr)\bigl(V_{i,2}(u)+C_{i,0}(u)\bigr)\bigl(V_{i,3}(u)+C_{i,0}(u)\bigr)\Bigr)^{1/3}\ge\mathcal L_i(u).
+\end{equation}
+\end{lemma}
+\begin{proof}
+By positive \(1\)-homogeneity, it suffices to verify \(C_{i,0}(u)>0\) and \(\mathcal G_i(u)>\mathcal L_i(u)\) along the six segments \(u_{ab}(t)=(1-t)(-v_a)+t(-v_b)\), \(t\in[0,1]\). Let \(\mathcal G_{\mathrm{tet}}\) be the group of \(24\) linear isometries generated by coordinate permutations and even diagonal sign changes \(\diag(v_m)\). Every element of \(\mathcal G_{\mathrm{tet}}\) permutes \(\{v_1,v_2,v_3,v_4\}\) and permutes the pairs \((W_i(\alpha_*),W_i(0))\) accordingly, so it suffices to prove the inequalities for \(i=1\) across all six pairs \(\{a,b\}\). Moreover, the subgroup of coordinate permutations of \((x_1,x_2,x_3)\) fixes \(v_1=(1,1,1)\), \(W_1(\alpha_*)\), and \(W_1(0)\), and divides the six unordered pairs \(\{a,b\}\) into two orbits:
+\begin{enumerate}
+\item \emph{Incident-edge orbit} (represented by \(\{a,b\}=\{3,4\}\), corresponding to the edge \(\conv(v_1,v_2)\) incident to \(v_1\)): \(u_{34}(t)=(1,-1+2t,1-2t)\). Swapping coordinates \(x_2\leftrightarrow x_3\) sends \(u_{34}(t)\mapsto u_{34}(1-t)\), so \(t\in[0,1/2]\) covers the entire segment. On \(t\in[0,1/2]\), direct evaluation on \eqref{eq:W1-verts} shows that the four vertex inner products on \((1-3\alpha_*)W_1(\alpha_*)\) are \(3-8\alpha_*\), \((3-8\alpha_*)-4(2-6\alpha_*)t\), \(-1\), and \((-5+16\alpha_*)+4(2-6\alpha_*)t\). At \(\alpha_*=9/250\), the first two stay strictly above \(-1\) throughout \([0,1/2]\), while the last two cross at the unique interior rational point
+\[
+  t_{\mathrm{inc}}=\frac{1-4\alpha_*}{2(1-3\alpha_*)}=\frac{107}{223}\in\Bigl(0,\frac12\Bigr).
+\]
+Neither \(P\), \(-P\), \(W_1(0)\), nor \(-W_1(0)\) changes vertex order on \([0,1/2]\). Thus \([0,107/223]\) and \([107/223,1/2]\) are two subintervals on each of which \(a_{W_1(\alpha_*)}\), \(V_{1,1}\), \(V_{1,2}\), \(V_{1,3}\), \(C_{1,0}\), and \(\mathcal L_1\) are all affine in \(t\).
+\item \emph{Opposite-edge orbit} (represented by \(\{a,b\}=\{1,2\}\), corresponding to the edge \(\conv(v_3,v_4)\) opposite \(v_1\)): \(u_{12}(t)=(-1,-1+2t,-1+2t)\) for \(t\in[0,1]\). From \eqref{eq:W1-verts}, the four vertex inner products on \((1-3\alpha_*)W_1(\alpha_*)\) are \(-1-(4-16\alpha_*)t\), two equal copies of \(-1+4(1-2\alpha_*)t\), and \(3-4t\). Throughout \([0,1]\), \(-1-(4-16\alpha_*)t\) remains the unique minimum, while the maximum switches between \(3-4t\) and \(-1+4(1-2\alpha_*)t\) at the unique point
+\[
+  t_{\mathrm{opp}}=\frac{1}{2(1-\alpha_*)}=\frac{125}{241}\in\Bigl(\frac12,1\Bigr).
+\]
+Meanwhile \(-P\) and \(\pm W_1(0)\) switch only at \(t=1/2\). Thus \([0,1/2]\), \([1/2,125/241]\), and \([125/241,1]\) partition \([0,1]\) into three subintervals on each of which all constituent vertex functions, \(C_{1,0}\), and \(\mathcal L_1\) are affine in \(t\).
+\end{enumerate}
+
+On each of these five subintervals, \(C_{1,0}(u(t))\) is affine and strictly positive at both endpoints (Table~\ref{tab:N1-endpoints}), hence strictly positive throughout. Consequently \(V_{1,r}(u(t))+C_{1,0}(u(t))>0\) (\(r=1,2,3\)) are positive affine functions of \(t\), so their geometric mean \(\mathcal G_1(u(t))\) is concave in \(t\), while \(\mathcal L_1(u(t))\) is affine in \(t\). Checking \(h_{\min}^3\prod_{r=1}^3(V_{1,r}+C_{1,0})>(4\mathcal L_1)^3\) at the seven distinct rational breakpoints (\(t\in\{0,107/223,1/2\}\) on \(u_{34}\) and \(t\in\{0,1/2,125/241,1\}\) on \(u_{12}\)), as certified in Table~\ref{tab:N1-endpoints}, proves \eqref{eq:G-ge-L} everywhere on \(\Ns(P)\).
+\end{proof}
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}Xlrrr@{}}
+\toprule
+Orbit segment & Breakpoint \(t\) & Shift \(C_{1,0}(u(t))\) & Minorant \(\mathcal L_1(u(t))\) & Cubic margin \(\Delta_{\mathrm{cub}}(t)\) \\
+\midrule
+Incident \(u_{34}(t)\) & \(0\) & \(4.033359\) & \(19.003800\) & \(1.469987\) \\
+Incident \(u_{34}(t)\) & \(107/223\) & \(4.190740\) & \(11.539393\) & \(0.659264\) \\
+Incident \(u_{34}(t)\) & \(1/2\) & \(4.035924\) & \(11.244960\) & \(1657.475819\) \\
+Opposite \(u_{12}(t)\) & \(0\) & \(7.871924\) & \(16.642680\) & \(1.541083\) \\
+Opposite \(u_{12}(t)\) & \(1/2\) & \(2.116641\) & \(11.244960\) & \(0.737692\) \\
+Opposite \(u_{12}(t)\) & \(125/241\) & \(2.188220\) & \(11.537083\) & \(368.266945\) \\
+Opposite \(u_{12}(t)\) & \(1\) & \(4.033359\) & \(19.003800\) & \(1.469987\) \\
+\bottomrule
+\end{tabularx}
+\caption{Exact rational certification of Lemma~\ref{lem:N1-cert} across the seven breakpoints of the five affine subsegments of \(\Ns(P)\), where \(\Delta_{\mathrm{cub}}(t)=h_{\min}^3\prod_{r=1}^3(V_{1,r}+C_{1,0})-(4\mathcal L_1)^3\). Values are rounded to six decimals for display; \texttt{verify.py} checks exact fractions.}
+\label{tab:N1-endpoints}
+\end{table}
+
+\begin{theorem}[Unconditional four-star quadratic bound]\label{thm:starquadratic}
+Every convex body \(K\subset\R^3\) in minimum-enclosure position \eqref{eq:norm-pos} satisfies
+\begin{equation}\label{eq:Phi-bound}
+  \boxed{r\ge\Phi(L,B):=\frac{629843}{100000}\,L+\frac{403841}{100000}\,B
+  -\frac{1}{4}\left(\frac{232}{250}B+\frac{27}{250}L+\frac{669}{250}\right)\left(\frac{959}{500}B+\frac{3239}{1000}L\right).}
+\end{equation}
+Moreover, \(\partial^2\Phi/\partial B^2=-27811/31250<0\) and \(\partial^2\Phi/\partial L^2=-87453/500000<0\), so \(\Phi\) attains its minimum over any rectangle \([l_1,l_2]\times[b_1,b_2]\) at one of the four corners.
+\end{theorem}
+\begin{proof}
+Combine Theorem~\ref{thm:linear-Hi} (at \(\alpha_*=9/250\)), \eqref{eq:C0-choice}, and Lemma~\ref{lem:N1-cert}. Separating the single negative coefficient \(\eta_4=-14883/50000=-|\eta_4|\) onto the opposite side gives, for each \(i\in\{1,2,3,4\}\) and every \(u\in\Ns(P)\),
+\[
+  \eta_1 h_{-P}(u)+\eta_2 h_P(u)+\eta_3 h_{-W_i(0)}(u)
+  \le -\ip{u}{t_i}+h_K(u)+|\eta_4|\,h_{W_i(0)}(u)+\frac{H_i(\alpha_*)}{4}\bigl(\kappa_a h_{-P}(u)+\kappa_c h_P(u)\bigr).
+\]
+Every scalar weight on both sides is nonnegative, so both sides are support functions of genuine compact convex sets. Applying Theorem~\ref{thm:skeleton}, dividing by \(|P|\), and using \(V(P,K,K)/|P|\le r\), \(V(P,K,P)/|P|=L\), and \(V(P,K,-P)/|P|=B\) yields
+\[
+  \eta_1 B+\eta_2 L+\eta_3\frac{V(P,-W_i(0),K)}{|P|}
+  \le r+|\eta_4|\,\frac{V(P,W_i(0),K)}{|P|}+\frac{H_i(\alpha_*)}{4}(\kappa_a B+\kappa_c L).
+\]
+Now average over \(i=1,2,3,4\). By Lemma~\ref{lem:exact-mv}, the two \(W_i(0)\) mixed volumes average to \(L+B\) and \(\frac32 L+\frac12 B\). Because \(\kappa_a B+\kappa_c L>0\) (both \(L\ge 3\) and \(B\ge 3\) are positive), Lemma~\ref{lem:tilted-stars} bounds \(\frac14\sum_{i=1}^4 H_i(\alpha_*)\le\overline H_{\alpha_*}(B,L)=\frac{232}{250}B+\frac{27}{250}L+\frac{669}{250}\). Combining the linear coefficients
+\[
+  \eta_2+\eta_3+\frac32\eta_4=\frac{629843}{100000},\qquad
+  \eta_1+\eta_3+\frac12\eta_4=\frac{403841}{100000}
+\]
+produces \eqref{eq:Phi-bound}. Finally, for any \((L,B)\in[l_1,l_2]\times[b_1,b_2]\), strict concavity of \(b\mapsto\Phi(L,b)\) implies \(\Phi(L,B)\ge\min\{\Phi(L,b_1),\Phi(L,b_2)\}\), and strict concavity of \(\ell\mapsto\Phi(\ell,b_m)\) (\(m=1,2\)) bounds each by its smaller endpoint value at \(\ell\in\{l_1,l_2\}\).
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/normal_skeleton_crossover.pdf}
+\caption{Illustration of the two complementary mechanisms. (a) Along the opposite normal-skeleton segment \(u_{12}(t)\) (\(t\in[0,1]\)), the four-basis piecewise-linear minorant \(\mathcal L_1(u(t))\) tracks the concave three-vertex geometric-mean functional \(\mathcal G_1(u(t))\) across the breakpoints \(t=1/2\) and \(t=125/241\). (b) In the \((L,B)\) plane, the tilted-cap opposite-enclosure bound excludes the upper region while the universal four-star quadratic \(\Phi(L,B)>R_*\) excludes the lower region, crossing beyond \(R_*=1929/625=3.0864\). All theorem inequalities are proved by exact rational arithmetic independent of the plots.}
+\label{fig:crossover}
+\end{figure}
+
+\section{Exact rational certificate and proof of the main theorem}\label{sec:proof}
+
+We now assemble the finite rational certificate proving \(r>R_*:=\frac{1929}{625}=3.0864\). All terminating decimals below denote exact rational fractions.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\(X\) & \(b_0\) & \(E\) ceiling & \(G\) ceiling & \(\Cmax(E)-(X/3)^3\) & \(\Delta_\gamma(E,G)\) & \(F_{\mathrm{cert}}(X)-R_*\) \\
+\midrule
+\(3.0670\) & \(4.6168\) & \(0.102900\) & \(0.018993\) & \(2.528\times 10^{-6}\) & \(1.467\times 10^{-5}\) & \(0.006205\) \\
+\(3.0815\) & \(4.7630\) & \(0.113642\) & \(0.022690\) & \(2.278\times 10^{-6}\) & \(1.765\times 10^{-5}\) & \(0.001490\) \\
+\(3.0864\) & \(4.8110\) & \(0.117049\) & \(0.023916\) & \(1.619\times 10^{-6}\) & \(2.719\times 10^{-5}\) & \(0.001599\) \\
+\bottomrule
+\end{tabular}
+\caption{Exact rational baseline evaluations for Proposition~\ref{prop:baseline}, where \(\Delta_\gamma(E,G)=9(1+3E)(G+\frac23-E)^2-4\) and \(F_{\mathrm{cert}}(X)=X[(1/3+E-2G)b_0-(3E-2G)X]\).}
+\label{tab:baseline-cert}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+\(l\) & \(u_{\max}\) & \(B_{\mathrm{up}}\) & Cap \(M\) & \(\eta\) & \(z_*\) & \(c_2\) & \(B_{\mathrm{next}}\) & \(q(l)-R_*\) & \(q(u_{\max})-R_*\) \\
+\midrule
+\(3.0670\) & \(3.0815\) & \(4.7630\) & \(0.6639\) & \(0.55302\) & \(0.9199\) & \(1.62\) & \(4.7316\) & \(0.000182\) & \(0.001229\) \\
+\(3.0815\) & \(3.0864\) & \(4.8110\) & \(0.6777\) & \(0.54961\) & \(0.9187\) & \(1.57\) & \(4.7781\) & \(0.000097\) & \(0.000302\) \\
+\(3.0815\) & \(3.0864\) & \(4.7781\) & \(0.6663\) & \(0.54961\) & \(0.9158\) & \(1.57\) & \(4.7759\) & \(0.000079\) & \(0.000277\) \\
+\bottomrule
+\end{tabular}
+\caption{Two-bin tilted-cap opposite-enclosure reductions via Propositions~\ref{prop:supercap} and~\ref{prop:capped-opp} using \(\alpha_0=3/50\) and \(h_{\mathrm{cap}}=7.0756\). Here \(q(L)=L(\lambda B_{\mathrm{next}}-cL)\). Every slack in \eqref{eq:ai-bound} and \eqref{eq:cap-cert} is strictly positive.}
+\label{tab:capped-cert}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Rectangle \([l_1,l_2]\times[b_1,b_2]\) & \(\Phi(l_1,b_1)-R_*\) & \(\Phi(l_2,b_1)-R_*\) & \(\Phi(l_1,b_2)-R_*\) & \(\Phi(l_2,b_2)-R_*\) \\
+\midrule
+\([3.0670,3.0815]\times[4.6168,4.7316]\) & \(+0.624759\) & \(+0.623099\) & \(+0.180706\) & \(+0.177708\) \\
+\([3.0815,3.0864]\times[4.6168,4.7759]\) & \(+0.623099\) & \(+0.622529\) & \(+0.002700\) & \(+0.001505\) \\
+\bottomrule
+\end{tabular}
+\caption{Exact four-corner verification of \(\Phi(L,B)>R_*=1929/625\) for Theorem~\ref{thm:starquadratic}.}
+\label{tab:corners}
+\end{table}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:main}]
+Normalize a minimum-volume enclosing tetrahedron of \(K\) as in \eqref{eq:norm-pos}, and assume for contradiction that \(r\le R_*=1929/625=3.0864\). By \eqref{eq:classical}, \(3\le L\le R_*\).
+
+\paragraph{Step 1: Global width floor.}
+Apply Lemma~\ref{lem:tilted-stars} with \(\alpha_{\mathrm{base}}=19/250\) and set \(b_{\mathrm{glob}}=5771/1250=4.6168\). Because \(1-2\alpha_{\mathrm{base}}=212/250>0\) and \(3\alpha_{\mathrm{base}}>0\), if \(B\le b_{\mathrm{glob}}\) then \(\overline H_{\alpha_{\mathrm{base}}}(B,L)\le\overline H_{\alpha_{\mathrm{base}}}(b_{\mathrm{glob}},R_*)=2163109/312500\), whose cube is strictly smaller than \(432(1-3\alpha_{\mathrm{base}})=83376/250\) by margin \(0.007254>0\), contradicting \eqref{eq:Hi-min}--\eqref{eq:Hi-avg}. Hence \(B>b_{\mathrm{glob}}=4.6168\).
+
+\paragraph{Step 2: Exclusion of \(L\in[3,3.0670]\).}
+If \(3\le L\le 3.0670\), Proposition~\ref{prop:baseline} and Row~1 of Table~\ref{tab:baseline-cert} imply \(e(3.0670)<E=0.102900\), \(\gamma(3.0670)<G=0.018993\) (by squaring positive sides and monotonicity of \(e\mapsto e-2/3+\frac{2}{3\sqrt{1+3e}}\)), and hence, since \(b_{\mathrm{glob}}-3(3.0670)<0\) and \(3.0670-b_{\mathrm{glob}}<0\),
+\[
+  r\ge F_{b_{\mathrm{glob}}}(L)\ge F_{b_{\mathrm{glob}}}(3.0670)>R_*+0.006205,
+\]
+contradicting \(r\le R_*\). Thus \(L\in(3.0670,3.0864]\), which is covered by the two closed bins \(I_1=[3.0670,3.0815]\) and \(I_2=[3.0815,3.0864]\).
+
+\paragraph{Step 3: Exclusion of \(I_1=[3.0670,3.0815]\).}
+Suppose \(L\in I_1\). If \(B\ge 4.7630\), Proposition~\ref{prop:baseline} and Row~2 of Table~\ref{tab:baseline-cert} give \(r\ge F_{4.7630}(L)\ge F_{4.7630}(3.0815)>R_*\), a contradiction. Thus \(B<4.7630\). Using \(\alpha_0=3/50\) and \(h_{\mathrm{cap}}=7.0756\) (certified by \(432(41/50)-7.0756^3=0.006345>0\)), Proposition~\ref{prop:supercap} yields \(y_j(x)<0.6639\) on \(K\). Row~1 of Table~\ref{tab:capped-cert} satisfies all hypotheses of Proposition~\ref{prop:capped-opp}; if \(B\ge 4.7316\), concavity of \(L\mapsto L(\lambda\cdot 4.7316-cL)\) on \(I_1\) forces \(r>R_*\). Hence \(B\in(4.6168,4.7316)\). On the rectangle \(I_1\times[4.6168,4.7316]\), Theorem~\ref{thm:starquadratic} and Row~1 of Table~\ref{tab:corners} force \(r\ge\Phi(L,B)>R_*+0.1777\), a contradiction.
+
+\paragraph{Step 4: Exclusion of \(I_2=[3.0815,3.0864]\).}
+Suppose \(L\in I_2\). Row~3 of Table~\ref{tab:baseline-cert} excludes \(B\ge 4.8110\) via Proposition~\ref{prop:baseline}. Applying Propositions~\ref{prop:supercap} and~\ref{prop:capped-opp} twice in succession---first with \(B<4.8110\) (Row~2 of Table~\ref{tab:capped-cert}, excluding \(B\ge 4.7781\)) and then with \(B<4.7781\) (Row~3 of Table~\ref{tab:capped-cert}, excluding \(B\ge 4.7759\))---confines \(B\) to \((4.6168,4.7759)\). On the rectangle \(I_2\times[4.6168,4.7759]\), Theorem~\ref{thm:starquadratic} and Row~2 of Table~\ref{tab:corners} give \(r\ge\Phi(L,B)\ge\Phi(3.0864,4.7759)=R_*+\frac{30106024647}{20000000000000}>R_*\) (margin \(+0.001505\)), a final contradiction.
+
+Therefore every convex body \(K\subset\R^3\) in minimum-enclosure position obeys \(r>1929/625\), so \(\tau(K)=27/r<27/(1929/625)=5625/643\).
+\end{proof}
+
+\section{The lower endpoint and complementary structural bounds}\label{sec:cube}
+
+To make the universal interval \([9/2,5625/643]\) completely self-contained, we include the determinant proof of the parallelepiped lower bound \cite{Lassak} and summarize two complementary special-case consequences from the supplied reports.
+
+\begin{lemma}[Zero-sum column determinant bound]\label{lem:det-cube}
+Let \(c_1,c_2,c_3\in\R^4\) satisfy \(\sum_{i=1}^4 c_{ij}=0\) for \(j=1,2,3\), and let \(N\) be the \(3\times 3\) matrix obtained by deleting the fourth row of \((c_1,c_2,c_3)\). Then \(|\det N|\le\prod_{j=1}^3(\|c_j\|_1/2)\).
+\end{lemma}
+\begin{proof}
+If some column vanishes, both sides are zero. Otherwise put \(s_j=\|c_j\|_1/2>0\). Because the positive and negative parts of \(c_j\) each sum to \(s_j\), we may write \(c_j/s_j=\sum_{p,q=1}^4\frac{c_{pj}^+ c_{qj}^-}{s_j^2}(e_p-e_q)\) as a convex combination of root vectors \(e_p-e_q\). By multilinearity of the determinant, it suffices to show that deleting row~4 from any matrix of three root columns \((e_{p_1}-e_{q_1},e_{p_2}-e_{q_2},e_{p_3}-e_{q_3})\) yields determinant \(0\) or \(\pm 1\). Viewing the three roots as directed edges on four vertices, any cycle or repeated undirected edge produces linear dependence (determinant \(0\)); otherwise the three edges form a spanning tree on \(\{1,2,3,4\}\), and successive cofactor expansion at leaves other than vertex~4 yields determinant \(\pm 1\).
+\end{proof}
+
+\begin{theorem}[Sharp parallelepiped obstruction {\cite{Lassak}}]\label{thm:cube}
+Every three-dimensional parallelepiped \(C\subset\R^3\) satisfies \(m(C)=\frac92\,|C|\). In particular, \(\vstar\ge 9/2\).
+\end{theorem}
+\begin{proof}
+By affine invariance take \(C=[-1/2,1/2]^3\), of unit volume. For any enclosing tetrahedron of \(C\), weight its outward unit facet normals by the corresponding facet areas to obtain \(u_1,u_2,u_3,u_4\) with \(\sum_{i=1}^4 u_i=0\) (by the divergence theorem). Moving each facet inward until it supports \(C\) does not increase volume and produces a supporting enclosure of volume \(H^3/(6D)\) by Lemma~\ref{lem:supportvol}, where \(D=|\det(u_1,u_2,u_3)|\) and \(H=\sum_{i=1}^4 h_C(u_i)\). Letting \(c_1,c_2,c_3\in\R^4\) denote the columns of the \(4\times 3\) matrix with rows \(u_i\) and putting \(s_j=\|c_j\|_1/2\), we have \(h_C(u_i)=\|u_i\|_1/2\), hence \(H=s_1+s_2+s_3\). Lemma~\ref{lem:det-cube} and AM--GM give \(D\le s_1 s_2 s_3\le (H/3)^3\), so the volume is at least \(H^3/[6(H/3)^3]=27/6=9/2\). Conversely, for \([0,1]^3\), the tetrahedron \(\{x\in\R^3_{\ge 0}:x_1+x_2+x_3\le 3\}\) has volume \(27/6=9/2\).
+\end{proof}
+
+\paragraph{Complementary structural results.}
+When \(T\) itself has minimum volume (\(L=3\))---which holds automatically whenever \(K\) is centrally symmetric, since reflecting \(S\) across the center of \(K\) yields an opposite minimum enclosure---Proposition~\ref{prop:baseline} gives \(r\ge B\), while optimizing \(\alpha=(B-3)/(4B)\) in \eqref{eq:Hi-avg} yields \(B(B+9)^2\ge 864\), forcing \(\tau(K)\le 27/b_*=5.8160399229\ldots\) as noted in Report R \cite[Corollary~9.1]{ReportR}. Moreover, as discussed in Report T \cite[Section~8]{ReportT}, the precursor hull report's exact translated-hull identity \(|\conv(P,t-P)|/|P|\ge 3+\frac12\|t\|_1\) is actually \emph{sharp} on the extremal cube \(C^*\) inscribed in \(S\) (where \(r=6\), \(L=3\), \(B=6\), \(q=(9,1,1,1)\), and \(t=(-2,-2,-2)\) give \(3+\frac12(6)=6\)), and the precursor inscribed-box estimate \(\tau(K)\le\frac92(|K|/|Q|)^2\) (for any parallelepiped \(Q\subseteq K\)) already beats \(5625/643\) whenever \(K\) contains a parallelepiped of volume at least \(0.718\,|K|\).
+
+\section{Verification scope and open directions}\label{sec:discussion}
+
+The accompanying standard-library script \texttt{verify.py} certifies all finite rational assertions in exact \texttt{fractions.Fraction} arithmetic: the vertex-facet incidences and mixed-volume weights of \(P\pm W_1(0)\) in Lemma~\ref{lem:exact-mv}, the vertex orderings on all five affine subintervals and cubic inequalities at all seven breakpoints in Table~\ref{tab:N1-endpoints}, the baseline and tilted-cap inequalities in Tables~\ref{tab:baseline-cert} and~\ref{tab:capped-cert}, and the coordinate-wise concavity and four-corner inequalities in Table~\ref{tab:corners}. No floating-point computation or directional mesh is used in any proof step. This computational check certifies finite rational algebra rather than providing a machine-checked formalization of continuous convex geometry in a proof assistant such as Lean or Rocq.
+
+Even within the present analytic framework, \(5625/643\) is not the theoretical limit, and closing the large remaining gap toward \(9/2\) (\(r=6\)) invites several natural extensions:
+\begin{enumerate}
+\item \emph{Retaining the supporting-facet cap on the four tilted stars.} Theorem~\ref{thm:linear-Hi} used only the linearized intercept branch on \(T_i(\alpha_*)\). Incorporating the supporting-facet cap on the middle opposite-edge subsegment near \(t=125/241\) and adding a finer partition of \([3.067,R_*]\) pushes the crossing threshold slightly further (empirically near \(r\approx 3.0866\), or \(v_*\approx 8.7475\)).
+\item \emph{Second-generation star enclosures and rhombic widths.} Just as \(T\) pairs with \(P\) via coordinate widths \(B\), each star template \(W_i(0)\) pairs with \(-W_i(0)\) via the twelve rhombic-dodecahedron face-diagonal directions \(\pm e_j\pm e_k\). Controlling \(V(W_i(\alpha),K,K)\) without a factor-\(1.89\) containment loss would unlock a second cascade of directional mixed-volume bounds.
+\item \emph{Translation-coupled multi-simplex hulls.} On the true extremal cube \(C^*\) (\(r=6\)), asymmetry concentrates all opposite excursion into a single vertex (\(q=(9,1,1,1)\), \(B=6\)), whereas our crossover bottleneck occurs near symmetric configurations (\(L\approx 3.086\), \(B\approx 4.776\)). Coupling translation-sensitive convex-hull volume estimates across \(P\), \(T\), and the four star centroid simplices simultaneously appears promising for moving substantially closer to \(9/2\).
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\small
+
+\bibitem{ReportT}
+\emph{Directional support inequalities and tilted star tetrahedra: A further improvement of the universal tetrahedral enclosure bound}. Supplied research report, 10 December 2026. Archive \texttt{tilted\_star\_enclosure.zip}; upper bound \(270000/30691\).
+
+\bibitem{ReportR}
+\emph{A Smaller Universal Tetrahedral Enclosure Bound: Directional facet-centroid control and four families of tilted enclosures}. Supplied research report, 10 December 2026. Archive \texttt{tetrahedral\_refinement.zip}; upper bound \(67500/7673\).
+
+\bibitem{ReportCA}
+\emph{Averaging Near-Minimal Tetrahedra Improves a Universal Enclosure Bound}. Supplied research report, 10 December 2026. Archive \texttt{tetrahedral\_centroid\_averaging.zip}; upper bound \(60000/6821\).
+
+\bibitem{ReportSC}
+\emph{A Further Improvement of the Universal Tetrahedral Enclosure Bound via Averaged Near-Minimal Star Contacts}. Supplied research report, 10 December 2026. Archive \texttt{tetrahedral\_star\_contacts.zip}; upper bound \(27000/3071\).
+
+\bibitem{Chakerian}
+G.~D. Chakerian, Minimum area of circumscribed polygons, \emph{Elemente der Mathematik} \textbf{28} (1973), 108--111, Corollary~5. \href{https://doi.org/10.5169/seals-29458}{doi:10.5169/seals-29458}.
+
+\bibitem{Kanazawa}
+A.~Kanazawa, On the minimal volume of simplices enclosing a convex body, \emph{Archiv der Mathematik} \textbf{102} (2014), 489--492. \href{https://doi.org/10.1007/s00013-014-0616-6}{doi:10.1007/s00013-014-0616-6}.
+
+\bibitem{Lassak}
+M.~Lassak, Parallelotopes of maximum volume in a simplex, \emph{Discrete \& Computational Geometry} \textbf{21} (1999), 449--462. \href{https://doi.org/10.1007/PL00009432}{doi:10.1007/PL00009432}.
+
+\bibitem{GMP}
+D.~Galicer, M.~Merzbacher, and D.~Pinasco, The minimal volume of simplices containing a convex body, \emph{Journal of Geometric Analysis} \textbf{29} (2019), 717--732. \href{https://doi.org/10.1007/s12220-018-0016-4}{doi:10.1007/s12220-018-0016-4}; \href{https://arxiv.org/abs/1707.03246}{arXiv:1707.03246v2}.
+
+\bibitem{Schneider}
+R.~Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory}, second expanded edition, Cambridge University Press, 2014, Chapter~5.
+
+\bibitem{BihanSoprunov}
+F.~Bihan and I.~Soprunov, Criteria for strict monotonicity of the mixed volume of convex polytopes, \emph{Advances in Geometry} \textbf{19} (2019), 527--540. \href{https://arxiv.org/abs/1702.07676}{arXiv:1702.07676v2}.
+
+\end{thebibliography}
+
+\end{document}
