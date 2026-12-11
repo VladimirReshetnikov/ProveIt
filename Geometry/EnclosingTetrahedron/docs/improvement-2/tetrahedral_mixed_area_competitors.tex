@@ -1,0 +1,658 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,xcolor,enumitem}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+
+\definecolor{ink}{HTML}{17394A}
+\definecolor{muted}{HTML}{526775}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textcolor{muted}{Competitor tetrahedra from mixed area measures}}
+\fancyhead[R]{\small\textcolor{muted}{10 December 2026}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=2pt,topsep=4pt}
+\allowdisplaybreaks[2]
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\vstar}{v_*}
+\newcommand{\Sph}{S^2}
+% ---- final constants (set by the verified certificate) ----
+\newcommand{\TAUfrac}{\frac{6}{5}}
+\newcommand{\Rfrac}{\frac{51}{16}}
+\newcommand{\Rdec}{3.1875}
+\newcommand{\UBfrac}{\frac{144}{17}}
+\newcommand{\UBdec}{8.470588}
+\newcommand{\UBshort}{8.48}
+\newcommand{\NLEAF}{2{,}324{,}903}
+\newcommand{\NINT}{2{,}324{,}902}
+
+\hypersetup{pdftitle={Competitor Tetrahedra from Mixed Area Measures: A Universal Tetrahedral Enclosure Bound Below \UBshort},
+ pdfauthor={Research paper prepared for Vladimir Reshetnikov},
+ pdfsubject={Convex bodies, minimum enclosing tetrahedra, mixed volumes, mixed area measures}}
+
+\title{\color{ink}\bfseries Competitor Tetrahedra from Mixed Area Measures\\[4pt]
+\large A universal three-dimensional tetrahedral enclosure bound below \(\UBshort\)}
+\author{Research paper prepared for Vladimir Reshetnikov}
+\date{10 December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+Let \(m(K)\) be the least volume of a tetrahedron containing a convex body \(K\subset\R^3\) and let
+\(\vstar=\sup_K m(K)/|K|\). The conjectured value is \(9/2\) (attained by parallelepipeds); the classical
+bound is \(\vstar\le 9\), and the strongest of the three supplied reports proves
+\(\vstar\le5625/643=8.74805\ldots\). We prove
+\[
+ \boxed{\;\frac92\;\le\;\vstar\;\le\;\UBfrac=\UBdec\ldots\;}
+\]
+The gain does not come from sharpening the estimates of the reports; it comes from a new and much larger
+supply of competitor tetrahedra. If \(A,B\subseteq K\) are convex bodies and the mixed area measure
+\(S(A,B,\cdot)\) is split into four pieces with vector sums \(w_1,\dots,w_4\), then
+\(m(K)\le\frac92|K|^3/|\det(w_1,w_2,w_3)|\). The classical bound \(9\), and the sharp value \(9/2\) for the cube,
+are the two simplest instances. Applied to the facet-centroid tetrahedron \(P\) of a minimum enclosure and
+to a triangle inscribed in \(K\), the inequality takes a purely geometric form: \(m(K)\le |K|^3/(|P|\,|\Xi|)\),
+where \(\Xi\) is a ``corner simplex'' cut from a translated vertex cone of \(P\) by three points of \(K\).
+Choosing the three points among contact points of \(K\) with its opposite supporting tetrahedron,
+vertices of \(P\) and midpoints of the two reduces the theorem to a nine-parameter polynomial statement,
+which is proved by an exact branch-and-bound certificate (\NLEAF\ boxes, integer arithmetic, verified by
+a standard-library Python program). Numerical experiments, reported separately from the proved
+statements, indicate that the same inequality could give \(\vstar\le 9/\sqrt[3]{2}=7.143\ldots\).
+\end{abstract}
+
+\vfill
+\noindent\textbf{Scope.} Theorems~\ref{thm:main}, \ref{thm:competitor} and \ref{thm:corner} are proved in full,
+apart from standard facts about mixed volumes. The proof of Theorem~\ref{thm:main} is computer-assisted:
+its last step is a finite certificate checked in exact integer arithmetic; it is not a
+proof-assistant formalization. Section~\ref{sec:numerics} contains numerical observations and conjectures
+only. The literature check is targeted, and bibliographic priority is not claimed; the comparison is with
+the supplied reports.
+\newpage
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+A \emph{convex body} is a compact convex subset of \(\R^3\) with nonempty interior, \(|\cdot|\) denotes
+volume, and
+\[
+ m(K)=\min\{|W|: K\subseteq W,\ W\text{ a tetrahedron}\},\qquad \vstar=\sup_K\frac{m(K)}{|K|}.
+\]
+The ratio \(m(K)/|K|\) is affinely invariant. In the plane the analogous constant is \(2\), attained only by
+parallelograms. In space every parallelepiped has ratio exactly \(9/2\), and it is an old question whether
+\(\vstar=9/2\); see Galicer, Merzbacher and Pinasco \cite[Introduction]{GMP}. The general bound
+\(n^{n-1}\) of Chakerian \cite{Chakerian} and Kanazawa \cite{Kanazawa} gives \(\vstar\le9\).
+
+\begin{theorem}[Main result]\label{thm:main}
+Every convex body \(K\subset\R^3\) satisfies
+\[
+ m(K)\le\UBfrac\,|K| ,\qquad\text{hence}\qquad
+ \frac92\le\vstar\le\UBfrac=\UBdec\ldots
+\]
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}\toprule
+Source & Upper endpoint & Width above \(9/2\)\\\midrule
+Classical \cite{Chakerian,Kanazawa} & \(9\) & \(4.5000\)\\
+Report CA \cite{ReportCA} & \(60000/6821=8.7964\) & \(4.2964\)\\
+Report SC \cite{ReportSC} & \(27000/3071=8.7919\) & \(4.2919\)\\
+Report NS \cite{ReportNS} & \(5625/643=8.7481\) & \(4.2481\)\\
+Theorem~\ref{thm:main} & \(\UBfrac=8.4706\) & \(3.9706\)\\\bottomrule
+\end{tabular}
+\end{center}
+In the normalization used by all reports (Section~\ref{sec:position}) the statement reads
+\(r:=|K|/|P|\ge \Rfrac=\Rdec\), where \(P\) is the facet-centroid tetrahedron of a minimum enclosure and
+\(m(K)/|K|=27/r\). The reports obtained \(r>3.06945\), \(r>3.071\) and \(r>3.0864\); the classical bound is
+\(r\ge3\) and the conjecture is \(r\ge6\).
+
+\subsection{The new tool}
+All three reports work with a fixed, small family of competitor tetrahedra (the opposite homothet of \(P\) and
+four one-parameter ``star'' families) and extract more and more from them by quantitative contact
+estimates. Here the family of competitors is enlarged instead.
+
+\begin{theorem}[Competitor tetrahedra from a mixed area measure]\label{thm:competitor}
+Let \(K\subset\R^3\) be a convex body and let \(A,B\) be convex polytopes (possibly lower-dimensional).
+Let \(\mu=S(A,B,\cdot)\) be their mixed area measure, a finite sum of point masses on \(\Sph\), let
+\(\Sph=E_1\sqcup E_2\sqcup E_3\sqcup E_4\) be a partition, and put \(w_g=\int_{E_g}u\,d\mu(u)\).
+Then \(w_1+w_2+w_3+w_4=0\), and if \(\Delta:=|\det(w_1,w_2,w_3)|>0\), the tetrahedron
+\(\{x:\ip{w_g}{x}\le h_K(w_g),\ g=1,\dots,4\}\) contains \(K\) and
+\[
+ m(K)\;\le\;\frac{9}{2}\,\frac{V(K,A,B)^3}{\Delta}.
+\]
+If translates of \(A\) and \(B\) lie in \(K\), then \(m(K)\le\frac92|K|^3/\Delta\).
+\end{theorem}
+
+For \(A=B\) a tetrahedron and the partition into its four facet normals, \(\Delta=\frac92|A|^2\) and the
+theorem is the classical argument (Remark~\ref{rem:classical}). For \(A=B=K\) a polytope it says: \emph{if
+the boundary of \(K\) is divided into four parts with vector areas \(w_g\), then
+\(m(K)\le\frac92|K|^3/|\det(w_1,w_2,w_3)|\)}; for the cube, with three faces at a vertex as one part and the
+other three faces as single parts, this is the sharp value \(\frac92|K|\).
+
+The instance that drives Theorem~\ref{thm:main} has a clean geometric form. Let \(P=\conv\{v_1,\dots,v_4\}\)
+with barycentric coordinates \(z_1,\dots,z_4\).
+
+\begin{theorem}[Corner-simplex inequality]\label{thm:corner}
+Let \(P\subseteq K\) be a tetrahedron in a convex body, let \(\{m,j,k,l\}=\{1,2,3,4\}\), and let
+\(q_j,q_k,q_l\in K\) satisfy \(G_{xy}:=z_y(q_x)-z_y(q_y)\ge0\) for all distinct \(x,y\in\{j,k,l\}\). Put
+\[
+ T=G_{jk}G_{kl}G_{lj}+G_{jl}G_{lk}G_{kj}.
+\]
+If \(T>0\) then
+\[
+ m(K)\;\le\;\frac{|K|^3}{|P|^2\,T}=\frac{|K|^3}{|P|\,|\Xi|},
+\]
+where \(\Xi=\conv\{\delta,q_j,q_k,q_l\}\) and \(\delta\) is the point with \(z_y(\delta)=z_y(q_y)\) for
+\(y\in\{j,k,l\}\). Geometrically, the cone \(\{x:z_y(x)\ge z_y(\delta),\ y=j,k,l\}\) is the translate, with apex \(\delta\), of
+the vertex cone of \(P\) at \(v_m\); the point \(q_y\) lies on its face \(\{z_y=z_y(\delta)\}\), and
+\(|\Xi|=T|P|\).
+\end{theorem}
+
+With \(q_j,q_k,q_l\) three vertices of \(P\) one gets \(T=1\) and the classical bound; for the cube \(K=[-1,1]^3\),
+its inscribed regular tetrahedron \(P\) and \(q_y=-v_y\) one gets \(T=2\) and the sharp value
+(Example~\ref{ex:cube}).
+
+\subsection{How Theorem~\ref{thm:main} follows}
+Let \(S\) be a minimum enclosing tetrahedron of \(K\), normalized so that its facet-centroid tetrahedron is
+the regular tetrahedron \(P\subseteq K\) and \(S=-3P\). The opposite supporting tetrahedron
+\(T_K=\{z_l\ge-a_l\}\) is a homothet of \(P\) of ratio \(L=1+\sum a_l\), and minimality of \(S\) gives \(L\ge3\).
+Choose contact points \(c_l\in K\) with \(z_l(c_l)=-a_l\). By convexity, \(K\) contains the eight points
+\(v_w,c_l\) and all midpoints \((c_l+v_w)/2\). Theorem~\ref{thm:corner} applied to triples of such points gives
+\(r^3\ge27T\) for explicit cubic polynomials \(T\) in the numbers \(a_l\) and \(z_i(c_l)\). Together with
+\(r\ge L\) this is a finite-dimensional problem: show that for every admissible contact configuration either
+\(L\ge\Rfrac\) or some polynomial is at least \(\TAUfrac\). After discarding the contact point of a shallowest
+facet, nine parameters remain, and the statement is proved by an exact branch-and-bound certificate
+(Sections~\ref{sec:finite}--\ref{sec:cert}). Since \((\Rfrac)^3\le27\cdot\TAUfrac\), this yields \(r\ge\Rfrac\).
+
+\subsection{Relation to the supplied reports}
+\begin{itemize}
+\item From all reports \cite{ReportSC,ReportCA,ReportNS} we keep the minimum-enclosure normalization, the
+facet-centroid lemma, the opposite tetrahedron and the inequality \(3\le L\le r\). The proofs are short
+and are repeated in Section~\ref{sec:position}.
+\item Report NS \cite{ReportNS} observed that mixed volumes \(V(P,K,\cdot)\) only see the \emph{normal
+1-skeleton} of \(P\). This is the statement that \(S(P,K,\cdot)\) is concentrated on the six great-circle arcs
+that are the normal cones of the edges of \(P\). Report NS uses this to weaken hypotheses of comparison
+inequalities; here the measure itself is used: its partial vector sums along arcs are facet normals of new
+competitors (Lemma~\ref{lem:arc}).
+\item Reports SC and CA \cite{ReportSC,ReportCA} extract information from four tilted star tetrahedra being
+nearly minimal. No near-minimality argument, no contact-deficit estimate and no star family is used
+here. The weaker report of the two originally supplied (CA) already stressed that \emph{inscribed bodies}
+forced by contact are the useful objects; in the present argument the inscribed bodies are simply the
+triangles spanned by contact points, vertices and midpoints.
+\end{itemize}
+
+%=====================================================================
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Mixed volumes of polytopes}
+For compact convex \(C\) let \(h_C(u)=\max_{x\in C}\ip ux\) and, for a unit vector \(u\),
+\(F(C,u)=\{x\in C:\ip ux=h_C(u)\}\). The mixed volume \(V(\cdot,\cdot,\cdot)\) is symmetric, multilinear
+with respect to Minkowski addition and nonnegative scaling, translation invariant in each argument,
+monotone with respect to inclusion in each argument, continuous in the Hausdorff metric, and normalized
+by \(V(C,C,C)=|C|\) \cite[Ch.~5]{Schneider}. For planar compact convex sets \(F,F'\) lying in planes
+orthogonal to the same unit vector, \(v(F,F')\ge0\) denotes their mixed area, defined by
+\(|F+\varepsilon F'|_2=|F|_2+2\varepsilon v(F,F')+\varepsilon^2|F'|_2\).
+
+\begin{lemma}[Mixed area measure of two polytopes]\label{lem:mixedarea}
+Let \(A,B\subset\R^3\) be convex polytopes and \(K\) a compact convex set. Then
+\begin{equation}\label{eq:mixedarea}
+ V(K,A,B)=\frac13\sum_{u\in\Sph}v\bigl(F(A,u),F(B,u)\bigr)\,h_K(u),
+\end{equation}
+where only finitely many terms are nonzero, and \(\sum_u v(F(A,u),F(B,u))\,u=0\).
+\end{lemma}
+\begin{proof}
+This is the polytope case of the integral representation \(V(K,A,B)=\frac13\int h_K\,dS(A,B,\cdot)\)
+\cite[Sec.~5.1]{Schneider}. A direct proof: for a polytope \(Q\) one has
+\(V(K,Q,Q)=\frac13\sum_u|F(Q,u)|_2h_K(u)\). Apply this to \(Q=A+\varepsilon B\), whose faces are
+\(F(A,u)+\varepsilon F(B,u)\), expand the areas by the definition of \(v\), expand
+\(V(K,A+\varepsilon B,A+\varepsilon B)\) by multilinearity, and compare the coefficients of \(\varepsilon\).
+Only directions \(u\) for which \(F(A,u)+F(B,u)\) is two-dimensional contribute. Replacing \(K\) by \(K+t\)
+changes \(h_K(u)\) by \(\ip ut\) and leaves the left side unchanged, which gives the last assertion.
+\end{proof}
+We write \(S(A,B,\cdot)=\sum_u v(F(A,u),F(B,u))\delta_u\). Two elementary values of \(v\) will be used: if
+\(e,e'\) are non-parallel segments then \(v(e,e')=\frac12|e\times e'|\); if \(e\) is a segment and \(F\) a
+planar convex set in a plane parallel to \(e\), then \(v(e,F)=\frac12|e|\,\omega\), where \(\omega\) is the
+width of \(F\) in the in-plane direction orthogonal to \(e\).
+
+\begin{lemma}[Volume from four normals]\label{lem:fournormals}
+Let \(w_1,w_2,w_3\in\R^3\) be linearly independent and \(w_4=-w_1-w_2-w_3\). For a convex body \(K\), the set
+\(W=\{x:\ip{w_g}x\le h_K(w_g),\ 1\le g\le4\}\) is a tetrahedron containing \(K\), and
+\[
+ |W|=\frac{H^3}{6\,|\det(w_1,w_2,w_3)|},\qquad H=\sum_{g=1}^4h_K(w_g)>0 .
+\]
+\end{lemma}
+\begin{proof}
+In the coordinates \(s_g=h_K(w_g)-\ip{w_g}x\), \(g\le3\), the set \(W\) is \(\{s_g\ge0,\ s_1+s_2+s_3\le H\}\), and
+the Jacobian has absolute value \(|\det(w_1,w_2,w_3)|\). Translating an interior point of \(K\) to the origin
+makes every \(h_K(w_g)\) positive, and \(H\) is translation invariant because \(\sum w_g=0\).
+\end{proof}
+
+\subsection{Minimum-enclosure position}\label{sec:position}
+\begin{lemma}\label{lem:centroid}
+A minimum-volume enclosing tetrahedron of a convex body \(K\) exists, and each of its facet centroids
+belongs to \(K\).
+\end{lemma}
+\begin{proof}
+\(K\) contains a ball of radius \(\rho>0\) about a point \(o\); an enclosing tetrahedron with a vertex \(x\)
+contains the cone from \(x\) over a disc of radius \(\rho\) about \(o\), so its volume is at least
+\(\pi\rho^2|x-o|/3\). Hence vertices of a minimizing sequence stay bounded and a limit enclosure exists.
+Let \(y_1,\dots,y_4\) be the barycentric coordinates of a minimum enclosure and suppose the centroid of the
+facet \(y_i=0\) is not in \(K\). Separation gives an affine function \(\sum_jd_jy_j\) that is \(\le0\) on \(K\) with
+\(\sum_{j\ne i}d_j>0\). For small \(\kappa>0\) replace \(y_i\ge0\) by \(y_i\ge\kappa\sum_{j\ne i}d_jy_j\); on \(K\) the
+right side is at most \(-\kappa d_iy_i\), so \(K\) is still enclosed, and the volume is divided by
+\(\prod_{j\ne i}(1+\kappa d_j)>1\). This contradicts minimality.
+\end{proof}
+
+Apply an affine map so that the facet centroids of a minimum enclosure \(S\) are
+\[
+ v_1=(1,1,1),\quad v_2=(1,-1,-1),\quad v_3=(-1,1,-1),\quad v_4=(-1,-1,1),\qquad P=\conv\{v_1,\dots,v_4\}.
+\]
+Then \(S=-3P\), \(|P|=8/3\), \(m(K)=|S|=72=27|P|\). The barycentric coordinates of \(P\) are
+\(z_i(x)=(1+\ip{v_i}x)/4\); they sum to \(1\), \(P=\{z_i\ge0\}\) and \(S=\{z_i\le1\}\). Thus
+\begin{equation}\label{eq:position}
+ P\subseteq K\subseteq S,\qquad r:=\frac{|K|}{|P|},\qquad \frac{m(K)}{|K|}=\frac{27}{r}.
+\end{equation}
+The facet of \(P\) opposite \(v_i\) has area \(2\sqrt3\) and outward area vector
+\begin{equation}\label{eq:u}
+ u_i=-2v_i,\qquad\sum_iu_i=0,\qquad|\det(u_j,u_k,u_l)|=32=\tfrac92|P|^2\ \ (j,k,l\text{ distinct}).
+\end{equation}
+Define the \emph{depths} and the opposite supporting tetrahedron
+\begin{equation}\label{eq:depth}
+ a_l=-\min_{x\in K}z_l(x)\ge0,\qquad T_K=\{x:z_l(x)\ge-a_l,\ 1\le l\le4\},\qquad L=1+\sum_{l=1}^4a_l .
+\end{equation}
+In the coordinates \((z_l+a_l)/L\) one sees that \(T_K\) is a homothet of \(P\) with ratio \(L\); it contains
+\(K\), so \(L^3|P|\ge m(K)=27|P|\). The facet formula for \(V(K,P,P)\) gives
+\(V(K,P,P)=\frac13\sum_l2\sqrt3\,h_K(-v_l/\sqrt3)=\frac23\sum_l(1+4a_l)=L|P|\), and monotonicity gives
+\(V(K,P,P)\le|K|\). Hence
+\begin{equation}\label{eq:basic}
+ 3\le L\le r .
+\end{equation}
+This is the classical bound \(\vstar\le9\).
+
+%=====================================================================
+\section{Competitor tetrahedra from mixed area measures}\label{sec:competitor}
+
+\begin{proof}[Proof of Theorem~\ref{thm:competitor}]
+By Lemma~\ref{lem:mixedarea}, \(\mu=\sum_u\mu_u\delta_u\) with finitely many weights \(\mu_u>0\), and
+\(\sum_gw_g=\sum_u\mu_uu=0\). The support function is sublinear, so
+\[
+ h_K(w_g)=h_K\Bigl(\sum_{u\in E_g}\mu_uu\Bigr)\le\sum_{u\in E_g}\mu_uh_K(u),\qquad
+ H:=\sum_{g=1}^4h_K(w_g)\le\sum_u\mu_uh_K(u)=3V(K,A,B).
+\]
+By Lemma~\ref{lem:fournormals} the tetrahedron with outward normals \(w_g\) supporting \(K\) contains \(K\) and
+has volume \(H^3/(6\Delta)\le27V(K,A,B)^3/(6\Delta)\). If translates of \(A\) and \(B\) lie in \(K\), then
+\(V(K,A,B)\le V(K,K,K)=|K|\) by translation invariance and monotonicity.
+\end{proof}
+
+\begin{remark}[The classical bound and the cube]\label{rem:classical}
+(i) Let \(A=B=P\) be a tetrahedron in \(K\) and let the four parts be its facet normals. Then
+\(w_g\) are the facet area vectors, \(\Delta=\frac92|P|^2\), and \(m(K)\le|K|^3/|P|^2\). For the
+facet-centroid tetrahedron, \(|P|=m(K)/27\), which gives \(m(K)\le9|K|\).
+(ii) For a polytope \(A=B=K\) the atoms of \(\mu\) are the facet area vectors of \(K\), so any division of the
+facets of \(K\) into four groups with vector areas \(w_g\) gives \(m(K)\le\frac92|K|^3/\Delta\). For the unit cube
+take \(w_1=(1,1,1)\) (three faces at a vertex) and \(w_2,w_3,w_4=-e_1,-e_2,-e_3\); then \(\Delta=1\) and
+\(m(K)\le\frac92\), which is sharp (Section~\ref{sec:cube}).
+(iii) The theorem holds for arbitrary convex bodies \(A,B\) and Borel partitions, with the same proof and
+the integral representation of mixed volumes; only the polytope case is needed below.
+\end{remark}
+
+%=====================================================================
+\section{The corner-simplex inequality}\label{sec:corner}
+Throughout this section \(P=\conv\{v_1,\dots,v_4\}\) is an arbitrary tetrahedron, \(z_i\) its barycentric
+coordinates and \(u_i\) the outward area vector of the facet opposite \(v_i\); \(\bar u_i=u_i/|u_i|\). Then
+\(\sum u_i=0\) and \(|\det(u_j,u_k,u_l)|=\frac92|P|^2\) (if \(a,b,c\) are edge vectors at a vertex, the area
+vectors are \(\frac12a\times b\) etc.\ and \(\det(a\times b,b\times c,c\times a)=\det(a,b,c)^2\)).
+Since \(z_i\) is affine, vanishes on the facet opposite \(v_i\) and is positive at \(v_i\), its gradient is a
+negative multiple of \(u_i\): \emph{maximizing \(\ip{u_i}{\cdot}\) is minimizing \(z_i\).}
+
+\begin{lemma}[Chord identity]\label{lem:chord}
+Let \(\{j,k\}\sqcup\{l,i\}=\{1,2,3,4\}\). There is a sign \(\epsilon\in\{\pm1\}\), depending only on \(P\) and the
+ordered indices, such that for all \(p,q\in\R^3\)
+\[
+ \tfrac12(v_j-v_k)\times(q-p)=\epsilon\Bigl[\bigl(z_i(p)-z_i(q)\bigr)u_l+\bigl(z_l(q)-z_l(p)\bigr)u_i\Bigr].
+\]
+\end{lemma}
+\begin{proof}
+The map \(\Phi(q)=\frac12(v_j-q)\times(v_k-q)\) is affine in \(q\) (the quadratic terms cancel) and
+\(\Phi(q)-\Phi(p)=\frac12(v_j-v_k)\times(q-p)\). It vanishes at \(v_j,v_k\). At \(q=v_l\) it is \(\pm\) the area
+vector of the facet \(v_lv_jv_k\), that is \(\pm u_i\), and at \(q=v_i\) it is \(\pm u_l\). The scalar triple
+products \(\ip{2\Phi(v_l)}{v_i-v_l}\) and \(\ip{2\Phi(v_i)}{v_l-v_i}\) are the determinants of the same four
+points with \(v_i\) and \(v_l\) interchanged, so they have opposite signs; since \(\ip{u_i}{v_i-v_l}<0\) and
+\(\ip{u_l}{v_l-v_i}<0\), we get \(\Phi(v_l)=-\epsilon u_i\) and \(\Phi(v_i)=\epsilon u_l\) with the same
+\(\epsilon\). The affine map \(q\mapsto\epsilon[z_i(q)u_l-z_l(q)u_i]\) has the same four values, hence equals
+\(\Phi\).
+\end{proof}
+
+For an edge \([v_j,v_k]\) of \(P\) let \(\mathcal A_{jk}\subset\Sph\) be the set of unit vectors \(u\) with
+\(F(P,u)=[v_j,v_k]\). It is the open great-circle arc from \(\bar u_l\) to \(\bar u_i\) (the normals of the two
+facets containing the edge), of length less than \(\pi\), and all its points are orthogonal to \(v_j-v_k\).
+
+\begin{lemma}[Arc sums]\label{lem:arc}
+Let \(Q\) be a convex polytope and suppose that \(q_l\) is the unique minimizer of \(z_l\) on \(Q\) and \(q_i\) the
+unique minimizer of \(z_i\) on \(Q\). Then
+\[
+ \sum_{u\in\mathcal A_{jk}}v\bigl([v_j,v_k],F(Q,u)\bigr)\,u
+ =\bigl(z_i(q_l)-z_i(q_i)\bigr)u_l+\bigl(z_l(q_i)-z_l(q_l)\bigr)u_i .
+\]
+\end{lemma}
+\begin{proof}
+Write \(e=v_j-v_k\), \(\hat e=e/|e|\), and parametrize the arc by \(u(\theta)\), \(0<\theta<\theta_0\), rotating
+about \(\hat e\), with \(u(0)=\bar u_l\), \(u(\theta_0)=\bar u_i\) and \(u'(\theta)=\sigma\,\hat e\times u(\theta)\)
+for a fixed \(\sigma\in\{\pm1\}\). For all but finitely many \(\theta\) the face \(F(Q,u(\theta))\) is a vertex
+of \(Q\) or an edge of \(Q\) parallel to \(e\), locally constant in \(\theta\); let \(x(\theta)\) be any of its
+points. Such a face has zero mixed area with \([v_j,v_k]\), and \(e\times x(\theta)\) does not depend on the
+choice of the point, which is all that is used below. At an exceptional parameter \(\theta_s\) let
+\(p_s^{\pm}\in F(Q,u(\theta_s))\) be points where \(\sigma\ip{\hat e\times u(\theta_s)}{\cdot}\) is maximal,
+resp.\ minimal, on that face. For \(\theta\) slightly larger than \(\theta_s\) the maximizers of
+\(\ip{u(\theta)}{\cdot}\) on \(Q\) are the maximizers of \(\sigma\ip{\hat e\times u(\theta_s)}{\cdot}\) on
+\(F(Q,u(\theta_s))\); hence \(x(\theta_s+)=p_s^+\), and likewise \(x(\theta_s-)=p_s^-\).
+The vector \(p_s^+-p_s^-\) is orthogonal to \(u_s:=u(\theta_s)\), so
+\(p_s^+-p_s^-=\alpha\hat e+\sigma\omega_s\,\hat e\times u_s\), where \(\omega_s\ge0\) is the width of the face
+orthogonal to \(e\); using \(\hat e\times(\hat e\times u_s)=-u_s\) we get
+\(e\times(p_s^+-p_s^-)=-\sigma|e|\omega_su_s\), i.e.
+\[
+ v\bigl([v_j,v_k],F(Q,u_s)\bigr)u_s=\tfrac12|e|\omega_su_s=\tfrac{\sigma}{2}\,e\times(p_s^--p_s^+).
+\]
+Summing over \(s\) telescopes, because \(p_s^+=p_{s+1}^-\) is the vertex \(x(\theta)\) between consecutive
+exceptional parameters: the sum is \(\frac\sigma2e\times(x(0+)-x(\theta_0-))\). By uniqueness of the
+minimizers, \(F(Q,\bar u_l)=\{q_l\}\) and \(F(Q,\bar u_i)=\{q_i\}\), so \(x(0+)=q_l\) and \(x(\theta_0-)=q_i\).
+By Lemma~\ref{lem:chord} with \(p=q_i\), \(q=q_l\), the sum equals
+\(\sigma\epsilon[(z_i(q_i)-z_i(q_l))u_l+(z_l(q_l)-z_l(q_i))u_i]=-\sigma\epsilon\,[G\,u_l+G'u_i]\) with
+\(G=z_i(q_l)-z_i(q_i)\ge0\), \(G'=z_l(q_i)-z_l(q_l)\ge0\). The left side is a nonnegative combination of vectors
+of the arc and therefore lies in the cone spanned by \(u_l,u_i\); the signs \(\sigma,\epsilon\) do not depend
+on \(Q\), and for some \(Q\) (two points with \(G,G'>0\)) the sum is not zero. Hence \(-\sigma\epsilon=1\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:corner}]
+Assume first that all six \(G_{xy}\) are positive and let \(Q=\conv\{q_j,q_k,q_l\}\). Then \(q_x\) is the unique
+minimizer of \(z_x\) on \(Q\) for \(x\in\{j,k,l\}\). Consider the three arcs joining
+\(\bar u_j,\bar u_k,\bar u_l\) pairwise: \(E_j=\mathcal A_{mj}\) (from \(\bar u_k\) to \(\bar u_l\)),
+\(E_k=\mathcal A_{mk}\), \(E_l=\mathcal A_{ml}\), and let \(E_0\) be the rest of the sphere. By
+Lemma~\ref{lem:arc} the vector sums of \(\mu=S(P,Q,\cdot)\) over these arcs are
+\[
+ w_j=G_{kl}u_k+G_{lk}u_l,\qquad w_k=G_{jl}u_j+G_{lj}u_l,\qquad w_l=G_{jk}u_j+G_{kj}u_k .
+\]
+In the basis \((u_j,u_k,u_l)\) the coordinate matrix of \((w_j,w_k,w_l)\) has zero diagonal, and its
+determinant is \(G_{kl}G_{lj}G_{jk}+G_{lk}G_{jl}G_{kj}=T\). Hence
+\(|\det(w_j,w_k,w_l)|=\frac92|P|^2T\), and Theorem~\ref{thm:competitor} gives
+\begin{equation}\label{eq:cornerV}
+ m(K)\le\frac{V(K,P,Q)^3}{|P|^2\,T}.
+\end{equation}
+If some \(G_{xy}\) vanish, replace \(q_x\) by \(q_x^\eta=q_x+\eta(v_m-v_x)\), \(\eta>0\). This lowers \(z_x(q_x)\)
+by \(\eta\) and leaves \(z_y(q_x)\) unchanged for \(y\in\{j,k,l\}\setminus\{x\}\), so every \(G_{xy}\) increases by
+\(\eta\). Inequality \eqref{eq:cornerV} holds for the perturbed triangle (it does not require
+\(Q\subseteq K\)), and both sides are continuous as \(\eta\to0\). Finally \(V(K,P,Q)\le|K|\) because
+\(P,Q\subseteq K\).
+
+For the geometric form, use the affine coordinates \((z_j,z_k,z_l)\), in which
+\(P\) is the standard simplex of volume \(1/6\). The rows \(q_x-\delta\) form the matrix \((G_{xy})\)
+with zero diagonal, so \(|\Xi|/|P|=|\det(G_{xy})|=T\).
+\end{proof}
+
+\begin{corollary}[Normalized form]\label{cor:normalized}
+In minimum-enclosure position \eqref{eq:position}, for every admissible triple of
+Theorem~\ref{thm:corner}, \(r^3\ge27\,T\).
+\end{corollary}
+\begin{proof}
+\(27|P|=m(K)\le|K|^3/(|P|^2T)=r^3|P|/T\).
+\end{proof}
+
+\begin{example}[The cube]\label{ex:cube}
+Let \(K=[-1,1]^3\), \(P\) the inscribed regular tetrahedron of Section~\ref{sec:position}, \(m=1\) and
+\(q_y=-v_y\) for \(y=2,3,4\). Then \(z(q_y)\) has entries \(1/2\) except \(z_y(q_y)=-1/2\), so all
+\(G_{xy}=1\), \(T=2\), and Theorem~\ref{thm:corner} gives \(m(K)\le 8^3/((8/3)^2\cdot2)=36=\frac92|K|\). The
+inequality is sharp. (Here \(P\) is of course not the facet-centroid tetrahedron of a minimum enclosure of
+the cube.)
+\end{example}
+
+\begin{remark}[The sum over the four corners]\label{rem:sum}
+Let \(q_1,\dots,q_4\in K\) be such that \(q_x\) minimizes \(z_x\) among the four points, let \(N\) be the
+\(4\times4\) matrix with rows \(z(q_x)\), and \(\Lambda=1-\operatorname{tr}N\). Writing \(T_m\) for the quantity
+of Theorem~\ref{thm:corner} formed with the three points other than \(q_m\), one has the identity
+\[
+ \sum_{m=1}^4T_m=\Lambda^2+\Lambda\sum_{x<y}\bigl(N_{xx}N_{yy}-N_{xy}N_{yx}\bigr)+\det N ,
+\]
+which follows from \(\sum_mT_m=\frac13\operatorname{tr}(Y^3)\) for \(Y=N-\mathbf 1\,\mathrm{diag}(N)^{\!\top}\) and
+\(N\mathbf 1=\mathbf 1\). It is not used in the proof below, but it explains which configurations are
+dangerous: those in which pairs of points have large products \(N_{xy}N_{yx}\), such as nearly collinear
+contact points.
+\end{remark}
+
+%=====================================================================
+\section{Reduction to a finite statement}\label{sec:finite}
+Return to minimum-enclosure position, with the depths \(a_l\) of \eqref{eq:depth}. For each \(l\) fix a
+\emph{contact point} \(c_l\in K\) with \(z_l(c_l)=-a_l\) and write \(\xi_{li}=z_i(c_l)\) for \(i\ne l\).
+
+\begin{lemma}[Necessary conditions]\label{lem:necessary}
+For all \(l\ne i\): \(-a_i\le\xi_{li}\le1\); for all \(l\): \(\sum_{i\ne l}\xi_{li}=1+a_l\); and
+\(\sum_la_l=L-1\ge2\).
+\end{lemma}
+\begin{proof}
+\(\xi_{li}\ge-a_i\) by the definition of \(a_i\), \(\xi_{li}\le1\) because \(K\subseteq S\), the coordinates sum to
+one, and \(L\ge3\) is \eqref{eq:basic}.
+\end{proof}
+
+\begin{definition}[Admissible triples]\label{def:admissible}
+For a role \(x\in\{1,2,3,4\}\) the \emph{candidate points} are: the contact point \(c_x\); the three vertices
+\(v_w\), \(w\ne x\); and the three midpoints \(\frac12(c_x+v_w)\), \(w\ne x\). All lie in \(K\). Their coordinates are
+\(z(v_w)=e_w\) and \(z(c_x)=(\xi_{x\cdot})\) with \(z_x(c_x)=-a_x\). An \emph{admissible triple} consists of a
+special index \(m\) and candidate points \(q_x\) for the three roles \(x\ne m\) such that all
+\(G_{xy}=z_y(q_x)-z_y(q_y)\ge0\). Its value is \(T\) as in Theorem~\ref{thm:corner}.
+\end{definition}
+Examples: three vertices in cyclic position give \(T=1\); one contact point and two vertices give
+\(T=(1+a_l)\xi_{li}\); three contact points give \(T=y_{jk}y_{kl}y_{lj}+y_{jl}y_{lk}y_{kj}\) with
+\(y_{li}=\xi_{li}+a_i\), which equals \(2\) for the cube-like configuration \(a_l=\xi_{li}=\frac12\).
+
+\begin{proposition}[Finite statement]\label{prop:finite}
+Let \(\tau=\TAUfrac\) and \(R=\Rfrac\). Let \(a_0\ge a_1\ge a_2\ge0\) with \(a_0+a_1+a_2\ge\frac32\), and let
+\(\xi_{li}\) \((l\in\{0,1,2\},\ i\in\{0,1,2,3\},\ i\ne l)\) be real numbers with
+\[
+ -a_i\le\xi_{li}\le1\ (i\le2),\qquad -a_2\le\xi_{l3}\le1,\qquad \sum_{i\ne l}\xi_{li}=1+a_l .
+\]
+Then at least one of the following holds.
+\begin{itemize}
+\item[\textup{(L)}] \(a_0+a_1+a_2\ge R-1\).
+\item[\textup{(S)}] There is an admissible triple in the sense of Definition~\ref{def:admissible}, formed with
+the index set \(\{0,1,2,3\}\), in which the role \(3\) (if present) is played by a vertex, with value
+\(T\ge\tau\).
+\end{itemize}
+\end{proposition}
+The proof is the certificate of Section~\ref{sec:cert}. Note that neither \(a_3\) nor the contact point
+\(c_3\) enters the statement.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let \(K\) be in minimum-enclosure position. Relabel the vertices of \(P\) (a symmetry of the whole setting)
+with labels \(0,1,2,3\) so that \(a_3=\min_la_l\) and \(a_0\ge a_1\ge a_2\). Then
+\(a_0+a_1+a_2=\sum_la_l-a_3\ge\frac34\sum_la_l\ge\frac32\) by Lemma~\ref{lem:necessary}, the bounds on
+\(\xi_{li}\) hold by Lemma~\ref{lem:necessary} and \(a_3\le a_2\), and Proposition~\ref{prop:finite} applies to
+the rows \(l=0,1,2\). In case (L), \(r\ge L=1+\sum a_l\ge R\) by \eqref{eq:basic}. In case (S),
+Corollary~\ref{cor:normalized} gives \(r^3\ge27\tau\ge R^3\); the last inequality is the integer comparison
+\(132651\cdot5\le27\cdot6\cdot4096\). Thus \(r\ge R\) in all cases and
+\(m(K)/|K|=27/r\le27/R=\UBfrac\). The lower bound \(\vstar\ge9/2\) is Section~\ref{sec:cube}.
+\end{proof}
+
+%=====================================================================
+\section{The certificate}\label{sec:cert}
+\subsection{What is checked}
+The nine free parameters are \(a_0,a_1,a_2\) and \(\xi_{li}\) for distinct \(l,i\in\{0,1,2\}\); the remaining
+coordinates are \(\xi_{l3}=1+a_l-\xi_{li}-\xi_{lk}\). A \emph{box} is a product of nine closed intervals with
+dyadic endpoints. The certificate is a binary tree of boxes: the root is \([0,4]^3\times[-4,4]^6\), which
+contains all parameter vectors allowed by Proposition~\ref{prop:finite} (indeed \(a_l\le2\) and
+\(\xi_{li}\ge-2\)); an internal node bisects one coordinate at its midpoint; and each leaf carries one of
+three claims, proved on the whole box.
+
+\paragraph{Contraction.} Before a node is examined its box is shrunk by rules, each of which is a consequence
+of the hypotheses of Proposition~\ref{prop:finite}, so no admissible parameter vector is lost:
+\(a_l\ge0\); \(a_0\ge a_1\ge a_2\); \(a_l\ge\frac32-\) (upper ends of the other two); \(\xi_{li}\le1\);
+\(\xi_{li}\ge-a_i\) (used in both directions); and, from \(-a_2\le\xi_{l3}\le1\),
+\(a_l\le\xi_{li}+\xi_{lk}\le1+a_l+a_2\) (used to tighten \(\xi_{li}\), \(\xi_{lk}\) and \(a_l\)). The rules are applied
+three times in a fixed order. Interval endpoints are only added, subtracted and compared, so all
+endpoints stay dyadic.
+
+\paragraph{Leaves.} \emph{(E)} the contracted box is empty; \emph{(L)} the lower endpoints satisfy
+\(a_0+a_1+a_2\ge R-1\); \emph{(S)} a named admissible triple has value at least \(\tau\) on the whole box.
+For (S) the verifier computes, for each needed coordinate of each chosen point, an interval enclosure:
+a vertex has constant coordinates; a contact point \(c_x\) has \(z_y(c_x)=\xi_{xy}\in[\underline\xi_{xy},
+\overline\xi_{xy}]\), \(z_x(c_x)=-a_x\), and \(z_3(c_x)\) is enclosed using the row-sum identity and
+\(-a_2\le\xi_{x3}\le1\); a midpoint has the averaged enclosure. Then
+\(G_{xy}\ge\underline{z_y(q_x)}-\overline{z_y(q_y)}=:\underline G_{xy}\). If all six lower bounds are
+nonnegative, the triple is admissible for every parameter vector in the box, and since
+\(T\) is a polynomial with nonnegative coefficients in the \(G_{xy}\),
+\[
+ T\ \ge\ \underline G_{jk}\underline G_{kl}\underline G_{lj}+\underline G_{jl}\underline G_{lk}\underline G_{kj}.
+\]
+The leaf is accepted if this rational number is \(\ge\tau\). For triples of three contact points with special
+index \(3\) the bound is attained at the lower corner of the box, so nothing is lost there.
+
+\subsection{Search and verification}
+The tree was found by a depth-first search (\texttt{search\_certificate.cpp}, double precision; this
+program is not part of the proof). At each undecided box it evaluates all \(4\cdot7^3\) triples and, if none
+succeeds, bisects a coordinate chosen by a look-ahead on the best ten triples. The result is stored in
+pre-order as \texttt{certificate.bin.xz}.
+
+The verifier \texttt{verify\_certificate.py} uses only the Python standard library and only integer
+arithmetic: endpoints are integers in units of \(2^{-40}\), midpoints are checked to be exact, and the leaf
+inequality \(T\ge\tau\) is the integer comparison
+\(\tau_{\rm den}\cdot(8\cdot2^{120}T)\ge8\,\tau_{\rm num}\cdot2^{120}\). It rebuilds every box from the root,
+applies the contraction, and re-proves every leaf claim; it also checks that the tree is complete (every
+token is consumed and every branch ends in a leaf) and that \(R^3\le27\tau\).
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}\toprule
+\(\tau\) & \(\TAUfrac\)\\
+\(R\) & \(\Rfrac=\Rdec\)\\
+internal nodes & \NINT\\
+leaves of type (S) & 2{,}324{,}889\\
+leaves of type (L) & 0\\
+leaves of type (E) & 14\\\bottomrule
+\end{tabular}
+\end{center}
+The recorded output is in \texttt{verification.txt}. A floating-point script \texttt{sanity\_checks.py}
+(not part of the proof) tests the key inequality \(\sum_gh_K(w_g)\le3|K|\) of Theorem~\ref{thm:corner} on random
+polytopes, reproduces Example~\ref{ex:cube}, and samples Proposition~\ref{prop:finite} at random
+parameter vectors with an independent implementation.
+
+\begin{proof}[Proof of Proposition~\ref{prop:finite}]
+Every parameter vector satisfying the hypotheses lies in the root box, is never removed by contraction,
+and therefore lies in a leaf box; it cannot lie in a leaf of type (E), and in a leaf of type (L) or (S) the
+corresponding alternative holds by the two paragraphs above. The verifier confirms that all leaf claims
+hold.
+\end{proof}
+
+%=====================================================================
+\section{The lower endpoint}\label{sec:cube}
+For completeness we recall why every parallelepiped has ratio exactly \(9/2\); see also Lassak
+\cite{Lassak} and the supplied reports. Let \(C=[0,1]^3\). The tetrahedron \(x_j\ge0\), \(x_1+x_2+x_3\le3\)
+has volume \(9/2\) (and Example~\ref{ex:cube} gives the same bound). Conversely let \(W\supseteq C\) be a
+tetrahedron with outward normals \(w_g\) scaled so that \(\sum w_g=0\); shrinking \(W\) to supporting position,
+\(|W|\ge H^3/(6D)\) with \(H=\sum_gh_C(w_g)\) and \(D=|\det(w_1,w_2,w_3)|\). For the \(j\)th coordinate column
+\((w_{gj})_{g=1}^4\), which sums to zero, put \(\alpha_j=\frac12\sum_g|w_{gj}|\); then \(H=\sum_j\alpha_j\)
+because \(h_C(w)=\sum_j(w_j)_+\). Each column divided by \(\alpha_j\) is a convex combination of vectors
+\(e_p-e_q\in\R^4\), and a \(3\times3\) determinant formed from three such vectors with one coordinate deleted
+is \(0\) or \(\pm1\) (the reduced incidence matrix of a graph with three edges on four vertices). By
+multilinearity and the arithmetic--geometric mean inequality, \(D\le\alpha_1\alpha_2\alpha_3\le(H/3)^3\),
+so \(|W|\ge27/6=9/2\).
+
+%=====================================================================
+\section{Numerical observations and open problems}\label{sec:numerics}
+\emph{Nothing in this section is proved.} The experiments were floating-point optimizations
+(differential evolution over contact configurations); they are reported because they suggest how far the
+method of Theorem~\ref{thm:competitor} can go, and which configurations a complete analysis must handle.
+
+\paragraph{1. Corner simplices with interpolated points.} Allowing \(q_x=(1-s)v_w+s\,c_x\) with \(s\) on a grid
+of six values (instead of \(s\in\{0,\frac12,1\}\)), all four special indices and all four contact points
+(twelve parameters), the smallest value of \(\max T\) found over admissible contact configurations with
+\(L\) close to \(3\) was \(1.4999\). Two very different configurations are critical:
+\begin{itemize}
+\item the \emph{double spike} \(K_*=\conv(P\cup\{\pm3e_1\})\), an octahedron of volume \(3|P|\) for which
+\(c_1=c_2\) and \(c_3=c_4\) lie on edges of \(S\); the best triple found is one contact point and two vertices,
+with \(T=(1+a_l)\xi_{li}=\frac32\cdot1\) (all triples of contact points give \(T=0\) here);
+\item a \emph{Latin} configuration with \(a_l=\frac12\) and rows \(\xi_{l\cdot}\) equal to permutations of
+\((0,\frac12,1)\), for which triples of contact points give exactly \(T=\frac32\) for every special index
+(interpolated points raise this to about \(1.56\)).
+\end{itemize}
+If \(\max T\ge\frac32\) could be proved for all admissible configurations, one would obtain
+\(r\ge3(3/2)^{1/3}=3.434\ldots\) and \(\vstar\le9(2/3)^{1/3}=7.862\ldots\). The certificate of
+Section~\ref{sec:cert} stops at \(\tau=\TAUfrac\) only because of the size of the search tree and because
+the contact point of the shallowest facet is not used. With the present search program the number of
+leaves was about \(1.5\cdot10^5\), \(5.4\cdot10^5\) and \(2.3\cdot10^6\) for \(\tau=1.10,\,1.15,\,1.20\), and a run
+for \(\tau=1.25\) (which would give \(\vstar<8.36\)) was stopped after more than \(2\cdot10^7\) leaves; for the nine-parameter problem with the points of
+Definition~\ref{def:admissible} an optimizer found configurations with \(\max T\approx1.40\), so that this
+particular reduction cannot be pushed beyond \(r\approx3.35\).
+
+\paragraph{2. All groupings.} Theorem~\ref{thm:competitor} with \(A=P\) and \(B=\conv(P\cup\{c_1,\dots,c_4\})\)
+allows every grouping of the atoms of \(S(P,B,\cdot)\) on the six arcs (two atoms on an arc whenever the
+corresponding edge of \(P\) is exposed). Maximizing over all groupings by local search, the smallest value of
+the resulting lower bound for \(r\) found over admissible contact configurations was \(3.856\), while the
+cube-like configuration \(c_l=-v_l\) gives \(3\cdot2^{1/3}=3.7798\); the full facet measure of
+\(\conv(P\cup\{c_l\})\) behaved in the same way (smallest value found \(3.805\)). We therefore conjecture:
+
+\smallskip
+\noindent\emph{Conjecture.} In minimum-enclosure position, some grouping of the atoms of
+\(S(P,\conv(P\cup\{c_l\}),\cdot)\) has \(\Delta\ge64\); consequently \(r\ge3\sqrt[3]2\) and
+\(\vstar\le9/\sqrt[3]{2}=7.1433\ldots\)
+
+\smallskip
+\noindent The cube-like configuration shows that contact with the opposite tetrahedron alone cannot give
+more than this; to go further one has to feed Theorem~\ref{thm:competitor} with contact points of further
+competitors (for instance those produced by the theorem itself).
+
+\paragraph{3. The partition functional.} For \(A=B=K\) the theorem suggests the affine invariant
+\(\Lambda(K)=\sup\Delta/|K|^2\) over divisions of \(\partial K\) into four parts, with
+\(m(K)/|K|\le\frac{9}{2\Lambda(K)}\). One has \(\Lambda=\frac92\) for tetrahedra, \(\Lambda\ge2\) for triangular
+prisms, \(\Lambda\ge1\) for parallelepipeds, and for the ball the division by the normal fan of a regular
+tetrahedron gives \(\Delta\approx9.87\), i.e.\ \(\Lambda\gtrsim0.5624\) (Monte Carlo; consistent with
+\(\Delta=\pi^2\), \(\Lambda=9/16\)). Whether \(\inf_K\Lambda(K)\) is attained by ellipsoids is a natural
+question; if it were, and if \(9/16\) were the value for the ball, one would get \(\vstar\le8\) with no
+reference to minimum enclosures, but not the values above.
+
+\paragraph{Open problems.} (a) Prove the bound \(\max T\ge\frac32\) of item~1 by hand, perhaps via
+Remark~\ref{rem:sum}. (b) Prove the conjecture of item~2. (c) Iterate: the facets of the competitors
+produced by Theorem~\ref{thm:competitor} touch \(K\) at new points, which can be added to \(B\).
+(d) Determine \(\inf_K\Lambda(K)\).
+
+\paragraph{Reproducibility.} The archive contains this source, the compiled paper, the certificate, the
+exact verifier and its recorded output, the search program, the sanity-check script and its recorded
+output, a source record and a proof audit.
+
+\begin{thebibliography}{9}\small
+\bibitem{ReportSC} \emph{A Further Improvement of the Universal Tetrahedral Enclosure Bound via Averaged
+Near-Minimal Star Contacts}, supplied research note, 10 Dec.\ 2026, archive
+\texttt{tetrahedral\_star\_contacts.zip}. Upper bound \(27000/3071\).
+\bibitem{ReportCA} \emph{Averaging Near-Minimal Tetrahedra Improves a Universal Enclosure Bound}, supplied
+research note, 10 Dec.\ 2026, archive \texttt{tetrahedral\_centroid\_averaging.zip}. Upper bound
+\(60000/6821\).
+\bibitem{ReportNS} \emph{Normal-Skeleton Localization and Linearized Four-Star Averaging}, supplied research
+note, 10 Dec.\ 2026, archive \texttt{tetrahedral\_normal\_skeleton.zip}. Upper bound \(5625/643\).
+\bibitem{Chakerian} G.~D.~Chakerian, Minimum area of circumscribed polygons, \emph{Elem.\ Math.}\ 28 (1973),
+108--111. \href{https://doi.org/10.5169/seals-29458}{doi:10.5169/seals-29458}.
+\bibitem{Kanazawa} A.~Kanazawa, On the minimal volume of simplices enclosing a convex body, \emph{Arch.\
+Math.}\ 102 (2014), 489--492. \href{https://doi.org/10.1007/s00013-014-0616-6}{doi:10.1007/s00013-014-0616-6}.
+\bibitem{GMP} D.~Galicer, M.~Merzbacher, D.~Pinasco, The minimal volume of simplices containing a convex body,
+\emph{J.\ Geom.\ Anal.}\ 29 (2019), 717--732. \href{https://arxiv.org/abs/1707.03246}{arXiv:1707.03246}.
+\bibitem{Lassak} M.~Lassak, Parallelotopes of maximum volume in a simplex, \emph{Discrete Comput.\ Geom.}\ 21
+(1999), 449--462. \href{https://doi.org/10.1007/PL00009432}{doi:10.1007/PL00009432}.
+\bibitem{Schneider} R.~Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory}, 2nd expanded ed.,
+Cambridge University Press, 2014, Chapter~5.
+\end{thebibliography}
+\end{document}
